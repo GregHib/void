@@ -78,3 +78,10 @@ tags = ["duel_spawn", "no_obstacles"]
 x = [3367, 3383]
 y = [3208, 3218]
 tags = ["duel_spawn", "obstacles"]
+
+[duel_arena_bank]
+# nav-editor: named area only
+x = [3381, 3381]
+y = [3268, 3269]
+level = 0
+tags = ["bank"]
