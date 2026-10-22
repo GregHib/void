@@ -23,6 +23,7 @@ val quests = setOf(
     "imp_catcher",
     "pirates_treasure",
     "ernest_the_chicken",
+    "vampire_slayer",
     // members
     "biohazard",
     "creature_of_fenkenstrain",
