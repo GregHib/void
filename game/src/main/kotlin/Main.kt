@@ -34,6 +34,7 @@ import java.nio.file.Paths
 import java.util.*
 import kotlin.concurrent.thread
 import kotlin.io.path.exists
+import kotlin.system.exitProcess
 
 /**
  * @author GregHib <greg@gregs.world>
@@ -65,12 +66,13 @@ object Main {
         } catch (ex: Exception) {
             logger.error(ex) { "Error loading files." }
             server.stop()
+            exitProcess(1)
         }
 
         // Web server
         var site: Job? = null
         if (Settings["web.server.enabled", false]) {
-            site = webServer(port)
+            site = webServer(port, cache)
             if (site == null) {
                 server.stop()
                 return
@@ -195,15 +197,15 @@ object Main {
     }
 
     @Suppress("HttpUrlsUsage")
-    private fun webServer(port: Int): Job? {
-        val path = Paths.get(Settings["web.client.zip", ""])
+    private fun webServer(port: Int, cache: Cache): Job? {
+        val path = Paths.get(Settings["web.client.path", ""])
         if (!path.exists()) {
-            logger.error { "No webclient zip file found at path: $path" }
+            logger.error { "No webclient file found at path: $path" }
             return null
         }
         val webPort = Settings["web.server.port"].toInt()
         val address = "localhost"
-        val webServer = WebServer(path, webPort, address, port, get<Storage>(), get<QuestDefinitions>())
+        val webServer = WebServer(path, webPort, address, port, get<Storage>(), get<QuestDefinitions>(), cache)
         val scope = CoroutineScope(Dispatchers.IO)
         return scope.launch {
             logger.info { "Webserver online at http://$address:$webPort/" }
