@@ -21,7 +21,7 @@ id = 60
 
 [castle_wars_status_overlay]
 id = 57
-type = "dialogue_box"
+type = "game_screen_overlay"
 
 [castle_wars_status_overlay_saradomin]
 id = 58

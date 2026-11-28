@@ -12,3 +12,15 @@ tags = ["teleport"]
 [castle_wars]
 x = [2431, 2384, 2368, 2368, 2415, 2431]
 y = [3072, 3072, 3088, 3135, 3135, 3119]
+
+[castle_wars_basement]
+x = [2368, 2431]
+y = [9472, 9535]
+
+[castle_wars_zamorak_waiting_room]
+x = [2410, 2430]
+y = [9513, 9534]
+
+[castle_wars_saradomin_waiting_room]
+x = [2369, 2393]
+y = [9481, 9498]
