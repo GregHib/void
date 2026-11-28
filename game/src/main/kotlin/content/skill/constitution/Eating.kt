@@ -61,7 +61,7 @@ class Eating : Script {
             return
         }
         val replacement = item.def["excess", ""]
-        val message = item.def["eat_message", ""]
+        val message = item.def["eat_message", "null"]
         val smash = player["vial_smashing", false] && replacement == "vial"
         if (replacement.isEmpty() || smash) {
             player.inventory.remove(slot, item.id)
@@ -69,9 +69,9 @@ class Eating : Script {
             player.inventory.replace(slot, item.id, replacement)
         }
         player.anim("eat_drink")
-        if (message.isNotEmpty()) {
+        if (message != "null" && message.isNotBlank()) {
             player.message(message, ChatType.Filter)
-        } else {
+        } else if (message == "null") {
             player.message("You ${if (drink) "drink" else "eat"} the ${item.def.name.lowercase()}.", ChatType.Filter)
         }
         player.sound(if (drink) "drink" else "eat")
