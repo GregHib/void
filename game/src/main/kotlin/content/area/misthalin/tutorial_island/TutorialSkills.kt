@@ -43,7 +43,7 @@ class TutorialSkills : Script {
         }
 
         experience { skill, from, to ->
-            if (from <= to) {
+            if (to <= from) {
                 return@experience
             }
             when (skill) {
