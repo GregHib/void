@@ -43,40 +43,35 @@ class CastleWars : Script {
             enter("guthix")
         }
 
-
         objectOperate("Enter", "zamorak_portal_castle_wars") {
             enter("zamorak")
         }
 
         entered("castle_wars") {
+            val team: String = get("castle_wars_team") ?: return@entered
             if (options.get(1) != "Attack") {
                 options.set(1, "Attack")
             }
-            val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
-            if (interfaces.contains("castle_wars_status_overlay_${team}")) {
-                open("castle_wars_status_overlay_${team}")
+            if (interfaces.contains("castle_wars_status_overlay_$team")) {
+                open("castle_wars_status_overlay_$team")
             }
         }
 
         exited("castle_wars") {
-            if (tile in Areas["castle_wars_basement"]) {
-                return@exited
+            removeIfOutside()
+        }
+
+        exited("castle_wars_basement") {
+            removeIfOutside()
+        }
+
+        playerDeath {
+            val team: String = get("castle_wars_team") ?: return@playerDeath
+            if (this !in playingList(team)) {
+                return@playerDeath
             }
-            options.remove("Attack")
-            val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
-            equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
-            equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
-            close("castle_wars_status_overlay_${team}")
-            for (item in items) {
-                inventory.removeToLimit(item, 28)
-            }
-            equipment.remove(
-                EquipSlot.Weapon.index, when (team) {
-                    "zamorak" -> "saradomin_flag"
-                    "saradomin" -> "zamorak_flag"
-                    else -> return@exited
-                }
-            )
+            it.dropItems = false
+            it.teleport = Areas["castle_wars_${team}_start_room_teleport"].random()
         }
 
         entered("castle_wars_saradomin_waiting_room") {
@@ -87,26 +82,17 @@ class CastleWars : Script {
             open("castle_wars_status_overlay")
         }
 
-        exited("castle_wars_saradomin_waiting_room") {
-            close("castle_wars_status_overlay_saradomin")
-            leave()
-            clearTransform()
-        }
-
-        exited("castle_wars_zamorak_waiting_room") {
-            close("castle_wars_status_overlay_zamorak")
-            leave()
-            clearTransform()
-        }
-
         objectOperate("Exit", "castle_wars_zamorak_exit") {
-            leave()
+            quit()
         }
 
         objectOperate("Exit", "castle_wars_saradomin_exit") {
-            leave()
+            quit()
         }
 
+        playerDespawn {
+            quit()
+        }
 
         // https://youtu.be/c6Wn-zKCEEI?t=214
         // message("Your familiar has been killed.")
@@ -140,7 +126,7 @@ class CastleWars : Script {
                 say("The next game will start in ${5 - timer} ${"minute".plural(5 - timer)}")
             }
             val saradomin = get<MutableList<Player>>("saradomin_waiting") ?: return@npcTimerTick Timer.CONTINUE
-            val zamorak = get<MutableList<Player>>("saradomin_waiting") ?: return@npcTimerTick Timer.CONTINUE
+            val zamorak = get<MutableList<Player>>("zamorak_waiting") ?: return@npcTimerTick Timer.CONTINUE
             for (player in saradomin) {
                 player["castle_wars_count_down_minutes"] = timer
             }
@@ -148,32 +134,49 @@ class CastleWars : Script {
                 player["castle_wars_count_down_minutes"] = timer
             }
             if (timer == 5) {
-                for (player in saradomin) {
-                    player.tele(Areas["castle_wars_saradomin_start_room_teleport"])
+                // Copy as starting removes players from the waiting lists
+                for (player in saradomin.toList()) {
+                    player.start("saradomin")
                 }
-                for (player in zamorak) {
-                    player.tele(Areas["castle_wars_zamorak_start_room_teleport"])
+                for (player in zamorak.toList()) {
+                    player.start("zamorak")
                 }
             }
             Timer.CONTINUE
         }
     }
 
-    private fun Player.leave() {
-        val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
-        val tile = when (team) {
+    private fun Player.quit() {
+        val tile = when (removeFromGame() ?: return) {
             "saradomin" -> Tile(2440, 3096)
-            "zamorak" -> Tile(2440, 3083)
-            else -> {
-                tele(2442, 3090)
-                return
-            }
+            else -> Tile(2440, 3083)
         }
+        tele(tile)
+    }
+
+    private fun Player.removeIfOutside() {
+        if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
+            return
+        }
+        removeFromGame()
+    }
+
+    private fun Player.removeFromGame(): String? {
+        val team: String = remove("castle_wars_team") ?: return null
+        waitingList(team).remove(this)
+        playingList(team).remove(this)
+        options.remove("Attack")
+        close("castle_wars_status_overlay")
+        close("castle_wars_status_overlay_$team")
         equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
         equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
-        waitingList(team).remove(this)
-        tele(tile)
+        for (item in items) {
+            inventory.removeToLimit(item, 28)
+        }
+        equipment.remove(EquipSlot.Weapon.index, if (team == "saradomin") "zamorak_flag" else "saradomin_flag")
+        clearTransform()
         offer()
+        return team
     }
 
     private fun offer() {
@@ -196,8 +199,6 @@ class CastleWars : Script {
                         if (team.size >= other.size) {
                             return@option
                         }
-                        team.add(player)
-                        waiting.remove(player)
                         start(name)
                     }
                     option("No, thanks.")
@@ -207,6 +208,12 @@ class CastleWars : Script {
     }
 
     private fun Player.start(team: String) {
+        if (!waitingList(team).remove(this)) {
+            return
+        }
+        playingList(team).add(this)
+        close("castle_wars_status_overlay")
+        clearTransform()
         tele(Areas["castle_wars_${team}_start_room_teleport"])
     }
 
@@ -244,6 +251,7 @@ class CastleWars : Script {
             return
         }
 
+        set("castle_wars_team", team)
         tele(Areas["castle_wars_${team}_waiting_room_teleport"])
         teamList.add(this)
         if (teamList.size >= 2 && otherList.size >= 2) {
@@ -259,13 +267,9 @@ class CastleWars : Script {
         offer()
     }
 
-    private fun waitingList(team: String): MutableList<Player> {
-        return lanthus().getOrPut("${team}_waiting") { mutableListOf() }
-    }
+    private fun waitingList(team: String): MutableList<Player> = lanthus().getOrPut("${team}_waiting") { mutableListOf() }
 
-    private fun playingList(team: String): MutableList<Player> {
-        return lanthus().getOrPut("${team}_playing") { mutableListOf() }
-    }
+    private fun playingList(team: String): MutableList<Player> = lanthus().getOrPut("${team}_playing") { mutableListOf() }
 
     private fun lanthus(): NPC = NPCs.findBySpawn(Tile(2442, 3089), "lanthus")
 
