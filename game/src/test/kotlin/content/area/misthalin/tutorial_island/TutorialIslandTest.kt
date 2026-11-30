@@ -4,6 +4,8 @@ import WorldTest
 import content.entity.player.modal.GameFrame
 import content.entity.player.modal.Tab
 import dialogueOption
+import interfaceOption
+import itemOnItem
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -17,6 +19,7 @@ import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
@@ -126,6 +129,33 @@ class TutorialIslandTest : WorldTest() {
         assertEquals(5, player.tutorialStage)
         assertTrue(player.inventory.contains("bronze_hatchet"))
         assertTrue(player.inventory.contains("tinderbox"))
+    }
+
+    @Test
+    fun `Lighting a fire completes the firemaking section`() {
+        val player = createPlayer(Tile(3101, 3095)) { it.startTutorial(6) }
+        player.inventory.add("tinderbox")
+
+        player.inventory.add("logs")
+        tick()
+        assertEquals(7, player.tutorialStage)
+
+        player.itemOnItem("tinderbox", "logs")
+        tickIf { player.experience.get(Skill.Firemaking) == 0.0 }
+        assertEquals(8, player.tutorialStage)
+
+        player.interfaceOption("toplevel", "stats", "Stats")
+        tick()
+        assertEquals(9, player.tutorialStage)
+    }
+
+    @Test
+    fun `Unchanged experience doesn't complete the firemaking stage`() {
+        val player = createPlayer(guideRoom) { it.startTutorial(7) }
+
+        player.experience.update(Skill.Firemaking)
+
+        assertEquals(7, player.tutorialStage)
     }
 
     @Test
