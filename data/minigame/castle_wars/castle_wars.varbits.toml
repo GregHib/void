@@ -5,3 +5,57 @@ format = "int"
 [catapult_y]
 id = 157
 format = "int"
+
+[castle_wars_zamorak_score]
+id = 155
+format = "int"
+
+[castle_wars_saradomin_score]
+id = 145
+format = "int"
+
+[castle_wars_saradomin_door_health_percent]
+id = 136
+format = "int"
+
+[castle_wars_saradomin_side_door_open]
+id = 137
+format = "boolean"
+
+[castle_wars_saradomin_flag]
+id = 143
+format = "list"
+values = ["safe", "taken", "dropped"]
+
+[castle_wars_zamorak_flag]
+id = 153
+format = "list"
+values = ["safe", "taken", "dropped"]
+
+[castle_wars_saradomin_debris_cleared_1]
+id = 138
+format = "boolean"
+
+[castle_wars_saradomin_debris_cleared_2]
+id = 139
+format = "boolean"
+
+[castle_wars_saradomin_catapult_destroyed]
+id = 139
+format = "boolean"
+
+[castle_wars_zamorak_door_health_percent]
+id = 146
+format = "int"
+
+[castle_wars_zamorak_debris_cleared_1]
+id = 148
+format = "boolean"
+
+[castle_wars_zamorak_debris_cleared_2]
+id = 149
+format = "boolean"
+
+[castle_wars_zamorak_catapult_destroyed]
+id = 150
+format = "boolean"
