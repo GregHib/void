@@ -5,6 +5,7 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
+import content.bot.behaviour.condition.Condition
 import content.bot.behaviour.navigation.NavigationShortcut
 import content.bot.behaviour.setup.Resolver
 import world.gregs.voidps.engine.data.definition.Areas
@@ -13,8 +14,11 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.timer.toTicks
 import java.util.concurrent.TimeUnit
 
-data class BotGoTo(val target: String) : BotAction {
+data class BotGoTo(val target: String, val condition: Condition? = null) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
+        if (condition != null && !condition.check(bot.player)) {
+            return BehaviourState.Success
+        }
         val def = Areas.getOrNull(target) ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$target'."))
         if (bot.tile in def.area) {
             return BehaviourState.Success

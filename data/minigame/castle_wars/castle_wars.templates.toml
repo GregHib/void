@@ -1,7 +1,8 @@
-# Castle Wars bots: join the $team portal, wait for a game, leave the start room and head to their post.
+# Castle Wars bots: join the $team portal, wait for a game, take bandages and supplies, leave the castle and head to their post.
 # Every action is skipped or succeeds straight away when already done, so restarting from the top after a
 # death (respawning in the start room) or the end of a game (back in the lobby) resumes the right step.
 
+# Attackers fight at the enemy gate, blow up barricades with explosive potions then break down the door when no enemies are around.
 [castle_wars_attacker]
 setup = [
     { loadout = { id = "castle_wars_melee" } },
@@ -9,15 +10,21 @@ setup = [
 actions = [
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_${enemy}_gate" } },
     { player = { option = "Attack", radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
-    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, success = { any = [{ enemies_nearby = { radius = 12 } }, { variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 100 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { item_on_npc = { id = "explosive_potion", npc = "castle_wars_barricade_${enemy}*", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion" }] }, { npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10 } }] }, success = { any = [{ npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion", max = 0 }] }, { enemies_nearby = { radius = 12 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, success = { any = [{ enemies_nearby = { radius = 12 } }, { variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { restart = { success = { area = { id = "castle_wars", present = false } } } },
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
 ]
 
+# Defenders guard their gate, repair their door when it's broken and set up barricades in front of the gate when no enemies are around.
 [castle_wars_defender]
 setup = [
     { loadout = { id = "castle_wars_melee" } },
@@ -25,11 +32,19 @@ setup = [
 actions = [
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_barricades_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "barricade_castle_wars" }] } } },
+    { object = { option = "Take-1", id = "castle_wars_counter_toolbox_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "toolkit_castle_wars" }] } } },
     { go_to = { area = "castle_wars_${team}_gate" } },
     { player = { option = "Attack", radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Repair", id = "castle_wars_${team}_broken_door_*", radius = 8, if = { all = [{ variable = { id = "castle_wars_${team}_door_health_percent", equals = 0, default = 0 } }, { inventory = [{ id = "toolkit_castle_wars" }] }] }, success = { any = [{ variable = { id = "castle_wars_${team}_door_health_percent", equals = 100, default = 0 } }, { enemies_nearby = { radius = 8 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${team}_barricade_line", if = { all = [{ inventory = [{ id = "barricade_castle_wars" }] }, { enemies_nearby = { radius = 12, max = 0 } }] } } },
+    { interface = { option = "Set-up", id = "inventory:inventory:barricade_castle_wars", if = { all = [{ inventory = [{ id = "barricade_castle_wars" }] }, { area = { id = "castle_wars_${team}_barricade_line" } }] }, success = { any = [{ inventory = [{ id = "barricade_castle_wars", max = 0 }] }, { enemies_nearby = { radius = 12 } }] } } },
     { wait = { ticks = 2 } },
     { restart = { success = { area = { id = "castle_wars", present = false } } } },
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
 ]

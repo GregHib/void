@@ -15,7 +15,7 @@ saved = "boolean" # May reuse saved bot accounts, see bots.spawnSavedChance.
 saved_default = false
 starter_items = "list<pair<string, int>>" # Items given to brand-new accounts, and to role bots each time they're provisioned.
 restock_areas = "list<string>" # Areas which re-provision a role bot on entry, e.g. after teleporting out.
-restock_on_death = "boolean" # Re-provision a role bot after it dies, false for minigames which keep gear on death.
+restock_on_death = "boolean" # Re-provision a role bot after it dies, false for minigames which keep gear on death (the role still restarts).
 restock_on_death_default = true
 roles = "list<row>" # bot_roles rows, weighted mode only.
 

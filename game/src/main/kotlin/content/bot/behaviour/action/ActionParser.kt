@@ -225,6 +225,24 @@ sealed class ActionParser {
         }
     }
 
+    object ItemOnNpcParser : ActionParser() {
+        override val required = setOf("id", "npc")
+        override val optional = setOf("radius", "delay", "if", "success")
+
+        override fun parse(map: Map<String, Any>): BotAction {
+            val radius = map["radius"] as? Int ?: 10
+            radiusCheck(radius)
+            return BotItemOnNpc(
+                item = map["id"] as String,
+                id = map["npc"] as String,
+                radius = radius,
+                delay = map["delay"] as? Int ?: 0,
+                condition = requirement(map, "if").singleOrNull(),
+                success = requirement(map, "success").singleOrNull(),
+            )
+        }
+    }
+
     object ItemOnObjectParser : ActionParser() {
         override val required = setOf("id", "object")
         override val optional = setOf("success", "delay")
@@ -286,9 +304,9 @@ sealed class ActionParser {
     }
 
     object GoToParser : ActionParser() {
-        override val optional = setOf("area", "nearest")
+        override val optional = setOf("area", "nearest", "if")
         override fun parse(map: Map<String, Any>) = when {
-            map.containsKey("area") -> BotGoTo(map["area"] as String)
+            map.containsKey("area") -> BotGoTo(map["area"] as String, requirement(map, "if").singleOrNull())
             map.containsKey("nearest") -> BotGoToNearest(map["nearest"] as String)
             else -> error("Expected field 'area' or 'nearest', but got '${map["area"]}'")
         }
@@ -385,6 +403,7 @@ sealed class ActionParser {
             "object" to InteractObjectParser,
             "floor_item" to InteractFloorItemParser,
             "item_on_object" to ItemOnObjectParser,
+            "item_on_npc" to ItemOnNpcParser,
             "item_on_item" to ItemOnItemParser,
             "go_to" to GoToParser,
             "tile" to WalkToParser,

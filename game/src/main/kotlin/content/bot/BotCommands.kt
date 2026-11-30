@@ -95,13 +95,12 @@ class BotCommands(
             if (!isBot) return@playerDeath
             val bot = bot
             val allocation = BotSpawns.getOrNull(bot.allocation ?: return@playerDeath) ?: return@playerDeath
-            if (!allocation.config.restockOnDeath) return@playerDeath
             val role = allocation.role(bot.role ?: return@playerDeath) ?: return@playerDeath
             val account = accountName
             World.queue("respawn_role_$account", initialDelay = 10) {
-                val target = Players.find(account) ?: return@queue
+                val target = Players.findByAccount(account) ?: return@queue
                 if (!target.isBot) return@queue
-                refresh(target.bot, allocation, role)
+                refresh(target.bot, allocation, role, restock = allocation.config.restockOnDeath)
             }
         }
 
@@ -361,8 +360,10 @@ class BotCommands(
     /**
      * Restock a role [bot] after death or on entering one of its allocation's restock areas and restart its role.
      */
-    private fun refresh(bot: Bot, allocation: BotSpawnStrategy, role: BotRole) {
-        provisioner.restore(bot, role, allocation.config.starterItems)
+    private fun refresh(bot: Bot, allocation: BotSpawnStrategy, role: BotRole, restock: Boolean = true) {
+        if (restock) {
+            provisioner.restore(bot, role, allocation.config.starterItems)
+        }
         manager.stop(bot)
         bot.blocked.remove(role.activity)
         bot.evaluate.clear()

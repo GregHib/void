@@ -46,10 +46,12 @@ y = [3078, 3100]
 [castle_wars_saradomin_gate]
 x = [2420, 2430]
 y = [3089, 3094]
+level = 0
 
 [castle_wars_zamorak_gate]
 x = [2369, 2379]
 y = [3112, 3117]
+level = 0
 
 [castle_wars_saradomin_start_room]
 x = [2423, 2430]
@@ -60,3 +62,23 @@ level = 1
 x = [2369, 2376]
 y = [3127, 3134]
 level = 1
+
+[castle_wars_saradomin_supplies]
+x = [2414, 2431]
+y = [3072, 3088]
+level = 0
+
+[castle_wars_zamorak_supplies]
+x = [2368, 2385]
+y = [3119, 3135]
+level = 0
+
+[castle_wars_saradomin_barricade_line]
+x = [2416, 2430]
+y = [3096, 3100]
+level = 0
+
+[castle_wars_zamorak_barricade_line]
+x = [2369, 2382]
+y = [3104, 3108]
+level = 0

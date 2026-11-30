@@ -8,7 +8,7 @@ package content.bot.allocation
  * @param saved whether previously saved bot accounts may be reused (see `bots.spawnSavedChance`)
  * @param starterItems items given to brand-new accounts (and to role bots each time they're provisioned)
  * @param restockAreas areas which re-provision a role bot on entry (e.g. restocking after teleporting out)
- * @param restockOnDeath re-provision a role bot after it dies, disabled for minigames where gear is kept on death
+ * @param restockOnDeath re-provision a role bot after it dies, disabled for minigames where gear is kept on death (the role still restarts)
  */
 data class BotSpawnConfig(
     val id: String,

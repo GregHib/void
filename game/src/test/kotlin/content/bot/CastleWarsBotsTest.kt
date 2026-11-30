@@ -3,9 +3,11 @@ package content.bot
 import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
-import content.entity.combat.underAttack
+import content.entity.combat.target
 import content.minigame.castle_wars.CastleWars
+import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -14,10 +16,13 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.MapDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
@@ -101,11 +106,13 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Attackers fight the defenders at the enemy gate`() {
+    fun `Bots fight enemy team members`() {
         val bots = startGame(ROLES)
-        val (saradominAttacker, _, _, zamorakDefender) = bots
-        until(500, bots) { !saradominAttacker.underAttack && !zamorakDefender.underAttack }
-        assertTrue(saradominAttacker.tile in Areas["castle_wars_zamorak_gate"] || zamorakDefender.tile in Areas["castle_wars_zamorak_gate"])
+        until(500, bots) { bots.none { it.target is Player } }
+        for (bot in bots) {
+            val target = bot.target as? Player ?: continue
+            assertNotEquals(bot["castle_wars_team", ""], target["castle_wars_team", ""])
+        }
     }
 
     @Test
@@ -142,6 +149,66 @@ class CastleWarsBotsTest : WorldTest() {
         assertTrue(bots.all { it.tile in Areas["castle_wars_saradomin_waiting_room"] || it.tile in Areas["castle_wars_zamorak_waiting_room"] }, describe(bots))
     }
 
+    @Test
+    fun `Bots take bandages and supplies before leaving their castle`() {
+        val (attacker, defender) = startGame(ROLES)
+        until(300, listOf(attacker, defender)) {
+            !attacker.inventory.contains("explosive_potion") || !defender.inventory.contains("toolkit_castle_wars")
+        }
+        assertEquals(5, attacker.inventory.count("bandages_castle_wars"))
+        assertEquals(5, attacker.inventory.count("explosive_potion"))
+        assertEquals(5, defender.inventory.count("bandages_castle_wars"))
+        assertEquals(5, defender.inventory.count("barricade_castle_wars"))
+        assertEquals(1, defender.inventory.count("toolkit_castle_wars"))
+    }
+
+    @Test
+    fun `Bots heal with bandages`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        defender.inventory.remove("lobster", 12)
+        defender.levels.drain(Skill.Constitution, defender.levels.getMax(Skill.Constitution) / 2)
+        val bandages = defender.inventory.count("bandages_castle_wars")
+        until(10, bots) { defender.inventory.count("bandages_castle_wars") == bandages }
+        assertTrue(defender.levels.get(Skill.Constitution) > defender.levels.getMax(Skill.Constitution) / 2)
+    }
+
+    @Test
+    fun `Defenders set up barricades in front of their gate`() {
+        val bots = startGame(listOf("castle_wars_saradomin_defender", "castle_wars_saradomin_defender", "castle_wars_zamorak_defender", "castle_wars_zamorak_defender"))
+        until(500, bots) { barricades("castle_wars_barricade_saradomin", "castle_wars_saradomin_barricade_line") < 5 }
+        assertTrue(bots.take(2).any { it.inventory.count("barricade_castle_wars") < 5 })
+    }
+
+    @Test
+    fun `Attackers blow up enemy barricades`() {
+        val bots = startGame(listOf("castle_wars_saradomin_attacker", "castle_wars_saradomin_attacker", "castle_wars_zamorak_defender", "castle_wars_zamorak_defender"))
+        for (defender in bots.drop(2)) {
+            manager.remove(defender.bot)
+            defender.tele(Tile(2372, 3130, 1))
+        }
+        val barricade = NPCs.add("castle_wars_barricade_zamorak", Tile(2374, 3114))
+        until(400, bots) { NPCs.indexed(barricade.index) == barricade }
+        assertTrue(bots.take(2).any { it.inventory.count("explosive_potion") < 5 })
+    }
+
+    @Test
+    fun `Defenders repair their broken door`() {
+        val bots = startGame(ROLES)
+        val (_, defender, attacker) = bots
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] || !defender.inventory.contains("toolkit_castle_wars") }
+        manager.remove(attacker.bot)
+        attacker.tele(Tile(2426, 3090))
+        until(100, bots) { GameObjects.findOrNull(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed") == null }
+        attacker.objectOption(GameObjects.find(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed"), "Attack")
+        until(20, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 0 }
+        attacker.tele(Tile(2372, 3130, 1))
+        until(100, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 100 }
+    }
+
+    private fun barricades(id: String, area: String): Int = Areas[area].toList().sumOf { tile -> NPCs.at(tile).count { it.id == id } }
+
     private fun startGame(roles: List<String>): List<Player> {
         val bots = roles.map { spawn(it) }
         until(50, bots) { bots.any { it["castle_wars_team", ""].isEmpty() } }
@@ -160,7 +227,7 @@ class CastleWarsBotsTest : WorldTest() {
 
     private fun describe(bots: List<Player>) = bots.joinToString("\n") { player ->
         val bot = player.bot
-        "${player.accountName} ${player.tile} team=${player["castle_wars_team", ""]} frames=${bot.frames.map { "${it.behaviour.id}[${it.index}]=${it.state}" }}"
+        "${player.accountName} ${player.tile} team=${player["castle_wars_team", ""]} inv=${player.inventory.items.filter { it.isNotEmpty() }.groupingBy { it.id }.eachCount()} frames=${bot.frames.map { "${it.behaviour.id}[${it.index}]=${it.state}" }}"
     }
 
     private var count = 0

@@ -6,9 +6,11 @@ import content.bot.FakeWorld
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.Reason
+import content.bot.behaviour.condition.BotHasClock
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
@@ -49,6 +51,36 @@ class BotGoToTest {
         val state = action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
         assertEquals(BehaviourState.Success, state)
+    }
+
+    @Test
+    fun `Start returns success if condition fails`() {
+        val action = BotGoTo("missing", BotHasClock("nope"))
+
+        val state = action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Success, state)
+    }
+
+    @Test
+    fun `Start continues if condition passes`() {
+        player.start("yes", 10)
+
+        val action = BotGoTo("missing", BotHasClock("yes"))
+
+        val state = action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
+
+        assertTrue(state is BehaviourState.Failed)
+    }
+
+    @Test
+    fun `Parse go_to with if condition`() {
+        val action = ActionParser.parse(
+            listOf("go_to" to mapOf("area" to "home", "if" to mapOf("clock" to mapOf("id" to "a")))),
+            "test",
+        ).single()
+
+        assertEquals(BotGoTo("home", BotHasClock("a")), action)
     }
 
     @Test
