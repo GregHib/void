@@ -41,7 +41,7 @@ id = 139
 format = "boolean"
 
 [castle_wars_saradomin_catapult_destroyed]
-id = 139
+id = 140
 format = "boolean"
 
 [castle_wars_zamorak_door_health_percent]

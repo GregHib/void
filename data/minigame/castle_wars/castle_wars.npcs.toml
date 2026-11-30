@@ -45,3 +45,6 @@ immune_poison = true
 id = 1535
 retaliates = false
 immune_poison = true
+
+[castle_wars_sheep]
+id = 1529

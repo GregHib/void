@@ -44,7 +44,7 @@ class Equipping : Script {
                 return@itemOption
             }
             if (item.id.startsWith("saradomin_team")) {
-                if (tile in Areas["castle_wars"]) {
+                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
                     message("You can't remove your team's colours.")
                 } else {
                     equipment.clear(slot)
@@ -52,7 +52,7 @@ class Equipping : Script {
                 return@itemOption
             }
             if (item.id.startsWith("zamorak_team")) {
-                if (tile in Areas["castle_wars"]) {
+                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
                     message("You can't remove your team's colours.")
                 } else {
                     equipment.clear(slot)

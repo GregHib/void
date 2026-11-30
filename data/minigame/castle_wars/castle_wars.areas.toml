@@ -24,3 +24,21 @@ y = [9513, 9534]
 [castle_wars_saradomin_waiting_room]
 x = [2369, 2393]
 y = [9481, 9498]
+
+[castle_wars_zamorak_waiting_room_teleport]
+x = [2420, 2427]
+y = [9520, 9525]
+
+[castle_wars_saradomin_waiting_room_teleport]
+x = [2378, 2383]
+y = [9486, 9490]
+
+[castle_wars_saradomin_start_room_teleport]
+x = [2424, 2424, 2430, 2430, 2428, 2428]
+y = [3073, 3079, 3079, 3075, 3075, 3073]
+level = 1
+
+[castle_wars_zamorak_start_room_teleport]
+x = [2369, 2369, 2371, 2371, 2375, 2375]
+y = [3128, 3132, 3132, 3134, 3134, 3128]
+level = 1

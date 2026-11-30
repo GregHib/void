@@ -1,25 +1,31 @@
 package content.minigame.castle_wars
 
+import content.entity.effect.clearTransform
+import content.entity.effect.transform
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.slot
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
-import world.gregs.voidps.engine.timer.resetCurrentTime
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -30,8 +36,6 @@ class CastleWars : Script {
         // TODO if leave and rejoin flag count is reset.
         // 25 minute rotation, 5 in lobby, 20 in game
         objectOperate("Enter", "saradomin_portal_castle_wars") {
-            // https://youtu.be/fMI0QS8HX24?t=748
-            message("The Saradomin team is powerful enough already! Guthix demands balance - join the Zamorak team instead!")
             enter("saradomin")
         }
 
@@ -41,21 +45,7 @@ class CastleWars : Script {
 
 
         objectOperate("Enter", "zamorak_portal_castle_wars") {
-            message("The Zamorak team is powerful enough already! Guthix demands balance - join the Saradomin team instead!")
             enter("zamorak")
-        }
-
-        objectOperate("", "") {
-            // https://youtu.be/s-MRj2b37PU?t=51
-            choice("There's a free space - do you want to join?") {
-                option("Yes, please!") {
-
-                }
-                option("No, thanks.") {
-
-                }
-            }
-
         }
 
         entered("castle_wars") {
@@ -97,6 +87,26 @@ class CastleWars : Script {
             open("castle_wars_status_overlay")
         }
 
+        exited("castle_wars_saradomin_waiting_room") {
+            close("castle_wars_status_overlay_saradomin")
+            leave()
+            clearTransform()
+        }
+
+        exited("castle_wars_zamorak_waiting_room") {
+            close("castle_wars_status_overlay_zamorak")
+            leave()
+            clearTransform()
+        }
+
+        objectOperate("Exit", "castle_wars_zamorak_exit") {
+            leave()
+        }
+
+        objectOperate("Exit", "castle_wars_saradomin_exit") {
+            leave()
+        }
+
 
         // https://youtu.be/c6Wn-zKCEEI?t=214
         // message("Your familiar has been killed.")
@@ -106,12 +116,20 @@ class CastleWars : Script {
             <red>You've won 2 games of Castle Wars!
          */
 
-        itemOnPlayerOperate("bandages_castle_wars") { (target) ->
+        itemOnPlayerOperate("bandages_castle_wars") { (target, _, item, slot) ->
             if (target.equipped(EquipSlot.Cape).id != equipped(EquipSlot.Cape).id) {
                 message("You don't want to be healing your enemies!")
                 return@itemOnPlayerOperate
             }
-            // TODO heal or give?
+            // TODO anim
+            delay(3)
+            inventory.remove(slot, item.id)
+            val range: IntRange = item.def.getOrNull("heals") ?: return@itemOnPlayerOperate
+            val amount = range.random()
+            if (amount <= 0) {
+                return@itemOnPlayerOperate
+            }
+            target.levels.restore(Skill.Constitution, amount)
         }
 
         npcTimerStart("castle_wars_count_down") { TimeUnit.SECONDS.toTicks(60) }
@@ -129,49 +147,127 @@ class CastleWars : Script {
             for (player in zamorak) {
                 player["castle_wars_count_down_minutes"] = timer
             }
+            if (timer == 5) {
+                for (player in saradomin) {
+                    player.tele(Areas["castle_wars_saradomin_start_room_teleport"])
+                }
+                for (player in zamorak) {
+                    player.tele(Areas["castle_wars_zamorak_start_room_teleport"])
+                }
+            }
             Timer.CONTINUE
         }
+    }
+
+    private fun Player.leave() {
+        val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
+        val tile = when (team) {
+            "saradomin" -> Tile(2440, 3096)
+            "zamorak" -> Tile(2440, 3083)
+            else -> {
+                tele(2442, 3090)
+                return
+            }
+        }
+        equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
+        equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
+        waitingList(team).remove(this)
+        tele(tile)
+        offer()
+    }
+
+    private fun offer() {
+        // https://youtu.be/s-MRj2b37PU?t=51
+        val saradomin = playingList("saradomin")
+        val zamorak = playingList("zamorak")
+        if (saradomin.size < zamorak.size) {
+            offer("saradomin", saradomin, zamorak)
+        } else if (zamorak.size < saradomin.size) {
+            offer("zamorak", zamorak, saradomin)
+        }
+    }
+
+    private fun offer(name: String, team: MutableList<Player>, other: MutableList<Player>) {
+        val waiting = waitingList(name)
+        for (player in waiting) {
+            player.queue("castle_wars_entry") {
+                choice("There's a free space - do you want to join?") {
+                    option("Yes, please!") {
+                        if (team.size >= other.size) {
+                            return@option
+                        }
+                        team.add(player)
+                        waiting.remove(player)
+                        start(name)
+                    }
+                    option("No, thanks.")
+                }
+            }
+        }
+    }
+
+    private fun Player.start(team: String) {
+        tele(Areas["castle_wars_${team}_start_room_teleport"])
     }
 
     private suspend fun Player.enter(team: String) {
         var team = team
         if (equipped(EquipSlot.Cape).isNotEmpty()) {
-            // TODO message
+            message("No capes!") // TODO proper message
             return
         }
         if (equipped(EquipSlot.Hat).isNotEmpty()) {
-            // TODO message
+            message("No hats!") // TODO proper message
             return
         }
         // TODO equipment checks
+//      set("castle_wars_count_down_minutes", -1)
+        if (team == "guthix") {
+            val saradomin = waitingList("saradomin")
+            val zamorak = waitingList("zamorak")
+            team = if (saradomin.size < zamorak.size) "saradomin" else "zamorak"
+        }
+        val opposite = if (team == "saradomin") "zamorak" else "saradomin"
+        val teamList = waitingList(team)
+        val otherList = waitingList(opposite)
+        if (teamList.size >= otherList.size + 2) {
+            // https://youtu.be/fMI0QS8HX24?t=748
+            message("The ${team.toTitleCase()} team is powerful enough already! Guthix demands balance - join the ${opposite.toTitleCase()} team instead!")
+            return
+        }
         equipment.transaction {
             set(EquipSlot.Hat.index, Item("${team}_team_hood"))
             set(EquipSlot.Cape.index, Item("${team}_team_cape"))
         }
         if (equipment.transaction.error != TransactionError.None) {
+            println(equipment.transaction.error)
             return
         }
-//        statement("I pity your faith in my brothers. I shall bless you with some time in the most holy of forms; maybe its wisdom will rub off on you and you'll see the errors of your ways.")
-        set("castle_wars_count_down_minutes", -1)
-        val lanthus = NPCs.findBySpawn(Tile(2442, 3089), "lanthus")
-        val saradomin = lanthus.getOrPut<MutableList<Player>>("saradomin_waiting") { mutableListOf() }
-        val zamorak = lanthus.getOrPut<MutableList<Player>>("zamorak_waiting") { mutableListOf() }
-        if (team == "guthix") {
-            team = when {
-                saradomin.size < zamorak.size -> "saradomin"
-                else -> "zamorak"
-            }
-        }
-        when (team) {
-            "saradomin" -> saradomin.add(this)
-            "zamorak" -> saradomin.add(this)
-        }
-        if (saradomin.size >= 2 && zamorak.size >= 2) {
+
+        tele(Areas["castle_wars_${team}_waiting_room_teleport"])
+        teamList.add(this)
+        if (teamList.size >= 2 && otherList.size >= 2) {
+            val lanthus = lanthus()
             lanthus.softTimers.startIfAbsent("castle_wars_count_down")
         } else {
             set("castle_wars_count_down_minutes", -1)
         }
+        if (equipment.items.any { it.isNotEmpty() && it.slot.ordinal >= 2 && it.def["god", ""] == opposite }) {
+            transform("castle_wars_sheep")
+            statement("I pity your faith in my brothers. I shall bless you with some time in the most holy of forms; maybe its wisdom will rub off on you and you'll see the errors of your ways.")
+        }
+        offer()
     }
+
+    private fun waitingList(team: String): MutableList<Player> {
+        return lanthus().getOrPut("${team}_waiting") { mutableListOf() }
+    }
+
+    private fun playingList(team: String): MutableList<Player> {
+        return lanthus().getOrPut("${team}_playing") { mutableListOf() }
+    }
+
+    private fun lanthus(): NPC = NPCs.findBySpawn(Tile(2442, 3089), "lanthus")
 
     companion object {
         private val items = listOf(

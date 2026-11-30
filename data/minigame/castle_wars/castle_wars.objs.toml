@@ -276,3 +276,9 @@ id = 4439
 
 [castle_wars_cave_wall_rockslide]
 id = 4448
+
+[castle_wars_saradomin_exit]
+id = 4389
+
+[castle_wars_zamorak_exit]
+id = 4390
