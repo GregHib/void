@@ -58,7 +58,7 @@ object Target {
                     return false
                 }
             }
-            if (source is Player && source.tile in Areas["castle_wars"] && target.isFamiliar && target.owner?.equipped(EquipSlot.Cape) == source.equipped(EquipSlot.Cape)) {
+            if (source is Player && (source.tile in Areas["castle_wars"] || source.tile in Areas["castle_wars_basement"]) && target.isFamiliar && target.owner?.equipped(EquipSlot.Cape) == source.equipped(EquipSlot.Cape)) {
                 // https://youtu.be/yWkyD0WOJK8?t=254
                 val team = source.equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
                 source.message("${team.replaceFirstChar { char -> char.uppercase() }} wants you to kill your enemies' familiars instead!")
@@ -97,13 +97,13 @@ object Target {
             return duelAttackable(duel, source, target, message)
         }
         if (source is Player && target is Player) {
-            if (source.tile in Areas["castle_wars"]) {
+            if (source.tile in Areas["castle_wars"] || source.tile in Areas["castle_wars_basement"]) {
                 if (target.equipped(EquipSlot.Cape) == source.equipped(EquipSlot.Cape)) {
                     // https://youtu.be/UUiSohxhRuw?t=94
                     val team = source.equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
                     source.message("${team.replaceFirstChar { char -> char.uppercase() }} wants you to kill your enemies!")
                     return false
-                } else {
+                } else if (target.tile in Areas["castle_wars"] || target.tile in Areas["castle_wars_basement"]) {
                     return true
                 }
             }

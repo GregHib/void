@@ -80,7 +80,7 @@ option = "Climb-up"
 tile = { x = 2430, y = 9482 }
 to = { x = 2430, y = 3081 }
 
-[castle_wars_ladder_from_cellar_directional_nutral]
+[castle_wars_ladder_from_cellar_directional_neutral]
 option = "Climb-up"
 tile = { x = 2399, y = 9499 }
 to = { x = 2399, y = 3100 }

@@ -52,7 +52,8 @@ class CastleWars : Script {
             if (options.get(1) != "Attack") {
                 options.set(1, "Attack")
             }
-            if (interfaces.contains("castle_wars_status_overlay_$team")) {
+            if (interfaces.contains("castle_wars_status_overlay")) {
+                close("castle_wars_status_overlay")
                 open("castle_wars_status_overlay_$team")
             }
         }
@@ -94,6 +95,15 @@ class CastleWars : Script {
             quit()
         }
 
+        playerDeath {
+            if (tile !in Areas["castle_wars"] && tile !in Areas["castle_wars_basement"]) {
+                return@playerDeath
+            }
+            val team: String = get("castle_wars_team") ?: return@playerDeath
+            it.dropItems = false
+            it.teleport = Areas["castle_wars_${team}_start_room_teleport"].random()
+        }
+
         // https://youtu.be/c6Wn-zKCEEI?t=214
         // message("Your familiar has been killed.")
         /*
@@ -107,7 +117,7 @@ class CastleWars : Script {
                 message("You don't want to be healing your enemies!")
                 return@itemOnPlayerOperate
             }
-            // TODO anim
+            // TODO give anim
             delay(3)
             inventory.remove(slot, item.id)
             val range: IntRange = item.def.getOrNull("heals") ?: return@itemOnPlayerOperate
@@ -115,7 +125,7 @@ class CastleWars : Script {
             if (amount <= 0) {
                 return@itemOnPlayerOperate
             }
-            target.levels.restore(Skill.Constitution, amount)
+            target.levels.restore(Skill.Constitution, multiplier = 0.1)
         }
 
         npcTimerStart("castle_wars_count_down") { TimeUnit.SECONDS.toTicks(60) }
@@ -170,6 +180,7 @@ class CastleWars : Script {
         close("castle_wars_status_overlay_$team")
         equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
         equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
+        equipment.remove(EquipSlot.Weapon.index, "bronze_pickaxe")
         for (item in items) {
             inventory.removeToLimit(item, 28)
         }
@@ -285,6 +296,7 @@ class CastleWars : Script {
             "bucket",
             "tinderbox",
             "bronze_pickaxe",
+            "bucket_of_water",
         )
     }
 }

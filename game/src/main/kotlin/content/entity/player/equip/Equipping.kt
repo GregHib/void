@@ -91,6 +91,10 @@ class Equipping : Script {
             player.message(player["blocked_equip_message", "You can't equip that here."])
             return
         }
+        if ((item.slot == EquipSlot.Hat || item.slot == EquipSlot.Cape) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
+            player.message("You can't remove your team's colours.")
+            return
+        }
         if (item.id.contains("greegree") && player.tile !in Areas["ape_atoll"] && player.tile !in Areas["ape_atoll_agility_dungeon"]) {
             player.message("You attempt to use the Monkey Greegree but nothing happens.")
             return

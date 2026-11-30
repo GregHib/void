@@ -53,7 +53,7 @@ class CastleWarsBarricade : Script {
             }
             if (NPCs.remove(target)) {
                 inventory.remove("explosive_potion")
-                areaGfx("fire_wave_impact", tile)
+                areaGfx("fire_wave_impact", target.tile)
             }
         }
 

@@ -31,6 +31,7 @@ class CastleWarsRocks : Script {
                 anim("bronze_pickaxe_swing_low")
                 delay(8)
                 if (random.nextInt(1) == 0) { // TODO success rate
+                    val target = GameObjects.getShape(target.tile, target.shape) ?: break
                     if (decrease(target)) {
                         break
                     }

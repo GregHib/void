@@ -16,7 +16,7 @@ import world.gregs.voidps.type.Tile
 class CastleWarsCatapult : Script {
     init {
         objectOperate("Operate", "castle_wars_catapult_saradomin") {
-            if (inventory.contains("castle_wars_rock")) {
+            if (inventory.contains("rock_castle_wars")) {
                 message("You need a rock to launch from the catapult!")
                 return@objectOperate
             }
@@ -28,7 +28,7 @@ class CastleWarsCatapult : Script {
         }
 
         objectOperate("Operate", "castle_wars_catapult_zamorak") {
-            if (inventory.contains("castle_wars_rock")) {
+            if (inventory.contains("rock_castle_wars")) {
                 message("You need a rock to launch from the catapult!")
                 return@objectOperate
             }
