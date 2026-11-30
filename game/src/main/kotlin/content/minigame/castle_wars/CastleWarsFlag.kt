@@ -26,7 +26,10 @@ class CastleWarsFlag : Script {
         }
 
         objTeleportTakeOff("Climb-down", "castle_wars_zamorak_spawn_trapdoor") { _, _ ->
-            if (equipped(EquipSlot.Weapon).id == "saradomin_flag") {
+            if (equipped(EquipSlot.Cape).id != "zamorak_team_cape") {
+                message("You're not allowed into the other team's starting room.")
+                Teleport.CANCEL
+            } else if (equipped(EquipSlot.Weapon).id == "saradomin_flag") {
                 message("You can't take a flag into the starting room.")
                 Teleport.CANCEL
             } else {
@@ -35,7 +38,10 @@ class CastleWarsFlag : Script {
         }
 
         objTeleportTakeOff("Climb-down", "castle_wars_saradomin_spawn_trapdoor") { _, _ ->
-            if (equipped(EquipSlot.Weapon).id == "zamorak_flag") {
+            if (equipped(EquipSlot.Cape).id != "saradomin_team_cape") {
+                message("You're not allowed into the other team's starting room.")
+                Teleport.CANCEL
+            } else if (equipped(EquipSlot.Weapon).id == "zamorak_flag") {
                 message("You can't take a flag into the starting room.")
                 Teleport.CANCEL
             } else {

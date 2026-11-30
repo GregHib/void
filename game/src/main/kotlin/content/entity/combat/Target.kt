@@ -8,6 +8,7 @@ import content.area.wilderness.inWilderness
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
+import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
@@ -18,10 +19,10 @@ import content.skill.slayer.categories
 import content.skill.summoning.isFamiliar
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
-import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
@@ -58,11 +59,14 @@ object Target {
                     return false
                 }
             }
-            if (source is Player && (source.tile in Areas["castle_wars"] || source.tile in Areas["castle_wars_basement"]) && target.isFamiliar && target.owner?.equipped(EquipSlot.Cape) == source.equipped(EquipSlot.Cape)) {
-                // https://youtu.be/yWkyD0WOJK8?t=254
-                val team = source.equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
-                source.message("${team.replaceFirstChar { char -> char.uppercase() }} wants you to kill your enemies' familiars instead!")
-                return false
+            if (source is Player && target.isFamiliar) {
+                val team = CastleWars.playingTeam(source)
+                val owner = target.owner
+                if (team != null && owner != null && CastleWars.playingTeam(owner) == team) {
+                    // https://youtu.be/yWkyD0WOJK8?t=254
+                    if (message) source.message("${team.toTitleCase()} wants you to kill your enemies' familiars instead!")
+                    return false
+                }
             }
             if ((source.spell == "bind" || source.spell == "snare" || source.spell == "entangle") && target.id.endsWith("_impling")) {
                 return true
@@ -97,15 +101,10 @@ object Target {
             return duelAttackable(duel, source, target, message)
         }
         if (source is Player && target is Player) {
-            if (source.tile in Areas["castle_wars"] || source.tile in Areas["castle_wars_basement"]) {
-                if (target.equipped(EquipSlot.Cape) == source.equipped(EquipSlot.Cape)) {
-                    // https://youtu.be/UUiSohxhRuw?t=94
-                    val team = source.equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
-                    source.message("${team.replaceFirstChar { char -> char.uppercase() }} wants you to kill your enemies!")
-                    return false
-                } else if (target.tile in Areas["castle_wars"] || target.tile in Areas["castle_wars_basement"]) {
-                    return true
-                }
+            val sourceTeam = CastleWars.playingTeam(source)
+            val targetTeam = CastleWars.playingTeam(target)
+            if (sourceTeam != null || targetTeam != null) {
+                return castleWarsAttackable(source, sourceTeam, targetTeam, message)
             }
             if (!Settings["combat.pvp", true]) {
                 if (message) source.message("Player-vs-player has been disabled in this world.")
@@ -150,6 +149,26 @@ object Target {
             return false
         }
         // PVP area, slayer requirements, in combat etc..
+        return true
+    }
+
+    /**
+     * Players in a Castle Wars game can only fight the opposing team
+     */
+    private fun castleWarsAttackable(source: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {
+        if (sourceTeam == null || targetTeam == null) {
+            if (message) {
+                source.message("You can only attack players taking part in the game.") // TODO proper message
+            }
+            return false
+        }
+        if (sourceTeam == targetTeam) {
+            if (message) {
+                // https://youtu.be/UUiSohxhRuw?t=94
+                source.message("${sourceTeam.toTitleCase()} wants you to kill your enemies!")
+            }
+            return false
+        }
         return true
     }
 

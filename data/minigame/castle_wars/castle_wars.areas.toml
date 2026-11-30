@@ -1,9 +1,3 @@
-[castle_wars_multi_area]
-x = [2368, 2431]
-y = [3072, 3135]
-level = 0
-tags = ["multi_combat", "no_cannon"]
-
 [castle_wars_teleport]
 x = [2440, 2444]
 y = [3087, 3091]
@@ -12,10 +6,12 @@ tags = ["teleport"]
 [castle_wars]
 x = [2431, 2384, 2368, 2368, 2415, 2431]
 y = [3072, 3072, 3088, 3135, 3135, 3119]
+tags = ["multi_combat", "no_cannon"]
 
 [castle_wars_basement]
 x = [2368, 2431]
 y = [9472, 9535]
+tags = ["multi_combat", "no_cannon"]
 
 [castle_wars_zamorak_waiting_room]
 x = [2410, 2430]

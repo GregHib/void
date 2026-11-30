@@ -16,6 +16,23 @@ import world.gregs.voidps.type.random
 
 class CastleWarsDoors : Script {
     init {
+        // Tracked by object as the side doors also close by themselves
+        objectSpawn("castle_wars_saradomin_side_door_opened") {
+            CastleWars.updateStatus("castle_wars_saradomin_side_door_open", true)
+        }
+
+        objectDespawn("castle_wars_saradomin_side_door_opened") {
+            CastleWars.updateStatus("castle_wars_saradomin_side_door_open", false)
+        }
+
+        objectSpawn("castle_wars_zamorak_side_door_opened") {
+            CastleWars.updateStatus("castle_wars_zamorak_side_door_open", true)
+        }
+
+        objectDespawn("castle_wars_zamorak_side_door_opened") {
+            CastleWars.updateStatus("castle_wars_zamorak_side_door_open", false)
+        }
+
         objectOperate("Open", "castle_wars_zamorak_main_door_*_closed") { (target) ->
             if (equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
@@ -108,6 +125,7 @@ class CastleWarsDoors : Script {
             // TODO anim
             val double = DoubleDoor.get(this, target, target.def, 1) ?: return
             DoubleDoor.close(this, target, target.def, double, -1) { "${it.stringId.replace("_broken", "_main")}_closed" }
+            CastleWars.updateStatus("castle_wars_${team}_door_health_percent", 100)
         } else {
             message("You don't want to repair your opponents door.")
         }
@@ -125,6 +143,8 @@ class CastleWarsDoors : Script {
                 DoubleDoor.open(this, obj, def, double, -1, convert = {
                     it.stringId.replace("_main", "_broken").removeSuffix("_closed")
                 })
+                val team = if (obj.id.startsWith("castle_wars_saradomin")) "saradomin" else "zamorak"
+                CastleWars.updateStatus("castle_wars_${team}_door_health_percent", 0)
                 break
             }
             delay(3)

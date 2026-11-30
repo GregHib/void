@@ -1,13 +1,19 @@
 package content.minigame.castle_wars
 
 import WorldTest
+import content.area.wilderness.inMultiCombat
+import content.entity.combat.Target
+import itemOnObject
+import itemOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -15,7 +21,10 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -148,6 +157,324 @@ internal class CastleWarsTest : WorldTest() {
         assertEquals(Tile(2440, 3083), player.tile)
         assertRemoved(player)
     }
+
+    @Test
+    fun `Starting a game opens the team overlay`() {
+        for ((team, members) in startGame()) {
+            for (player in members) {
+                assertTrue(player.interfaces.contains("castle_wars_status_overlay_$team"))
+                assertFalse(player.interfaces.contains("castle_wars_status_overlay"))
+            }
+        }
+    }
+
+    @Test
+    fun `Ending a game returns players to the lobby and rewards the winners`() {
+        val players = startGame()
+        CastleWars.updateStatus("castle_wars_saradomin_score", 1)
+
+        playFullGame()
+
+        for ((team, members) in players) {
+            for (player in members) {
+                assertEquals(lobbyTile(team), player.tile)
+                assertEquals(if (team == "saradomin") 2 else 0, player.inventory.count("castle_wars_ticket_gold"))
+                assertNotNull(player.dialogue)
+                assertRemoved(player)
+            }
+        }
+    }
+
+    @Test
+    fun `A drawn game rewards everyone one ticket`() {
+        val players = startGame()
+
+        playFullGame()
+
+        for (player in players.values.flatten()) {
+            assertEquals(1, player.inventory.count("castle_wars_ticket_gold"))
+        }
+    }
+
+    @Test
+    fun `A second game can start after the first has ended`() {
+        startGame()
+        endGame()
+
+        val players = startGame()
+
+        for ((team, members) in players) {
+            assertEquals(members, list("${team}_playing"))
+        }
+    }
+
+    @Test
+    fun `Players waiting during a game start the next one after it ends`() {
+        val first = startGame().values.flatten()
+        val waiting = listOf(join("saradomin"), join("saradomin"), join("zamorak"), join("zamorak"))
+        for (player in waiting) {
+            assertEquals(24, player["castle_wars_count_down_minutes", 0])
+        }
+        tick(200)
+        for (player in waiting) {
+            assertEquals(25 - lanthus["castle_wars_timer", 0], player["castle_wars_count_down_minutes", 0])
+        }
+
+        endGame()
+        tick(501)
+
+        assertEquals(waiting.toSet(), (list("saradomin_playing") + list("zamorak_playing")).toSet())
+        assertTrue(first.none { it in list("saradomin_playing") || it in list("zamorak_playing") })
+    }
+
+    @Test
+    fun `A game ends once everyone playing has left`() {
+        for (player in startGame().values.flatten()) {
+            player.tele(lobby)
+            tick()
+        }
+
+        assertFalse(lanthus["castle_wars_game_active", false])
+        assertFalse(lanthus.softTimers.contains("castle_wars_rotation"))
+    }
+
+    @Test
+    fun `Count down stops when there are no longer enough players`() {
+        val players = listOf(join("saradomin"), join("zamorak"), join("saradomin"), join("zamorak"))
+        assertTrue(lanthus.softTimers.contains("castle_wars_rotation"))
+
+        players.first().tele(lobby)
+        tick(501)
+
+        assertFalse(lanthus.softTimers.contains("castle_wars_rotation"))
+        assertEquals(emptyList<Player>(), list("saradomin_playing"))
+        assertEquals(-1, players.last()["castle_wars_count_down_minutes", 0])
+    }
+
+    @Test
+    fun `Joining part way through a count down shows the current time`() {
+        repeat(2) {
+            join("saradomin")
+            join("zamorak")
+        }
+        tick(200)
+
+        val player = join("saradomin")
+
+        assertEquals(5 - lanthus["castle_wars_timer", 0], player["castle_wars_count_down_minutes", 0])
+        assertTrue(player["castle_wars_count_down_minutes", 0] < 5)
+    }
+
+    @Test
+    fun `Dying in the waiting room stays in the waiting room`() {
+        val player = join("saradomin")
+        player.inventory.add("coins", 100)
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertTrue(player.tile in Areas["castle_wars_saradomin_waiting_room"])
+        assertEquals(100, player.inventory.count("coins"))
+        assertEquals(listOf(player), list("saradomin_waiting"))
+        assertEquals(emptyList<Player>(), list("saradomin_playing"))
+    }
+
+    @Test
+    fun `A game ending during death respawns in the lobby`() {
+        val player = startGame().getValue("saradomin").first()
+        player.levels.drain(Skill.Constitution, 1000)
+        tick()
+
+        lanthus["castle_wars_timer"] = 19
+        tickIf { lanthus["castle_wars_game_active", false] }
+        tick(10)
+
+        assertEquals(lobbyTile("saradomin"), player.tile)
+        assertRemoved(player)
+    }
+
+    @Test
+    fun `Flags are dropped on death`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2400, 3100))
+        player.equipment.set(EquipSlot.Weapon.index, "zamorak_flag")
+        tick()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertTrue(player.equipped(EquipSlot.Weapon).isEmpty())
+        assertNotNull(FloorItems.firstOrNull(Tile(2400, 3100), "zamorak_flag"))
+
+        endGame()
+
+        assertNull(FloorItems.firstOrNull(Tile(2400, 3100), "zamorak_flag"))
+    }
+
+    @Test
+    fun `Only opposing players in a game can attack each other`() {
+        val players = startGame()
+        val (first, second) = players.getValue("saradomin")
+        val enemy = players.getValue("zamorak").first()
+        val waitingSaradomin = join("saradomin")
+        val waitingZamorak = join("zamorak")
+        for (player in listOf(first, second, enemy)) {
+            player.tele(Tile(2400, 3100))
+        }
+        tick()
+
+        assertTrue(Target.attackable(first, enemy))
+        assertFalse(Target.attackable(first, second))
+        assertFalse(Target.attackable(waitingSaradomin, waitingZamorak))
+    }
+
+    @Test
+    fun `Arena and basement are multi combat`() {
+        val player = startGame().getValue("saradomin").first()
+        assertTrue(player.inMultiCombat)
+
+        player.tele(Tile(2430, 9483))
+        tick()
+
+        assertTrue(player.inMultiCombat)
+    }
+
+    @Test
+    fun `Logging in inside without a team returns to the lobby`() {
+        val player = createPlayer(Tile(2400, 3100)) {
+            it.equipment.set(EquipSlot.Cape.index, "zamorak_team_cape")
+            it.inventory.add("bandages_castle_wars")
+        }
+
+        assertEquals(lobbyTile("zamorak"), player.tile)
+        assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
+        assertFalse(player.inventory.contains("bandages_castle_wars"))
+    }
+
+    @Test
+    fun `Bandages heal ten percent`() {
+        val player = startGame().getValue("saradomin").first()
+        player.experience.set(Skill.Constitution, 13_034_431.0)
+        player.levels.clear()
+        player.levels.drain(Skill.Constitution, 500)
+        val before = player.levels.get(Skill.Constitution)
+        player.inventory.add("bandages_castle_wars")
+
+        player.itemOption("Heal", "bandages_castle_wars")
+        tick()
+
+        assertEquals(before + player.levels.getMax(Skill.Constitution) / 10, player.levels.get(Skill.Constitution))
+        assertFalse(player.inventory.contains("bandages_castle_wars"))
+    }
+
+    @Test
+    fun `Players need fifteen minutes in a game to earn tickets`() {
+        val players = startGame()
+
+        endGame()
+
+        for (player in players.values.flatten()) {
+            assertEquals(0, player.inventory.count("castle_wars_ticket_gold"))
+            assertNotNull(player.dialogue)
+        }
+    }
+
+    @Test
+    fun `Players in game are shown the time remaining`() {
+        val player = startGame().getValue("saradomin").first()
+        val before = player["castle_wars_count_down_minutes", 0]
+        assertEquals(20 - lanthus["castle_wars_timer", 0], before)
+
+        tick(100)
+
+        assertEquals(before - 1, player["castle_wars_count_down_minutes", 0])
+    }
+
+    @Test
+    fun `Starting a game while dying respawns in the start room`() {
+        val players = listOf(join("saradomin"), join("zamorak"), join("saradomin"), join("zamorak"))
+        lanthus["castle_wars_timer"] = 4
+        tick(lanthus.softTimers.remaining("castle_wars_rotation") - 2)
+        val player = players.first()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertTrue(player.tile in Areas["castle_wars_saradomin_start_room_teleport"])
+        assertTrue(player in list("saradomin_playing"))
+    }
+
+    @Test
+    fun `Dropped flags are shown to everyone playing`() {
+        val players = startGame()
+        val carrier = players.getValue("saradomin").first()
+        val other = players.getValue("zamorak").first()
+        assertEquals(100, other["castle_wars_saradomin_door_health_percent", 0])
+        carrier.tele(Tile(2400, 3100))
+        carrier.equipment.set(EquipSlot.Weapon.index, "zamorak_flag")
+        tick()
+
+        carrier.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertEquals("dropped", other["castle_wars_zamorak_flag", "safe"])
+    }
+
+    @Test
+    fun `Side doors opening and closing update the game status`() {
+        val player = startGame().getValue("saradomin").first()
+
+        val door = createObject("castle_wars_zamorak_side_door_opened", Tile(2400, 3100))
+        assertTrue(player["castle_wars_zamorak_side_door_open", false])
+
+        GameObjects.remove(door)
+        assertFalse(player["castle_wars_zamorak_side_door_open", false])
+    }
+
+    @Test
+    fun `Clearing a tunnel updates the game status`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2401, 9496))
+        val tunnel = createObject("castle_wars_blocked_tunnel_2", Tile(2401, 9494))
+        player.inventory.add("explosive_potion")
+        tick()
+
+        player.itemOnObject(tunnel, player.inventory.indexOf("explosive_potion"))
+        tick(3)
+
+        assertTrue(player["castle_wars_saradomin_debris_cleared_1", false])
+    }
+
+    @Test
+    fun `Leaving clears the player's game variables`() {
+        val players = startGame()
+        val player = players.getValue("saradomin").first()
+        CastleWars.updateStatus("castle_wars_saradomin_score", 2)
+        player["castle_wars_flags_captured"] = 2
+        player["castle_wars_kills"] = 3
+
+        player.tele(lobby)
+        tick()
+
+        for (key in listOf("flags_captured", "kills", "start_tick", "saradomin_score", "saradomin_door_health_percent")) {
+            assertNull(player.get<Int>("castle_wars_$key"), key)
+        }
+        assertEquals(0, player["castle_wars_count_down_minutes", 0])
+        assertEquals(2, players.getValue("zamorak").first()["castle_wars_saradomin_score", 0])
+    }
+
+    private fun playFullGame() {
+        tickIf(2100) { lanthus["castle_wars_game_active", false] }
+        tick()
+    }
+
+    private fun endGame() {
+        lanthus["castle_wars_timer"] = 19
+        tickIf { lanthus["castle_wars_game_active", false] }
+        tick()
+    }
+
+    private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
 
     private fun join(team: String): Player {
         val player = createPlayer(lobby)

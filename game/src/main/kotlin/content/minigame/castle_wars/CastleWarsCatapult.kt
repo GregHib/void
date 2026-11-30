@@ -6,17 +6,15 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
-import world.gregs.voidps.engine.entity.obj.GameObjects
-import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import world.gregs.voidps.type.Tile
 
 class CastleWarsCatapult : Script {
     init {
-        objectOperate("Operate", "castle_wars_catapult_saradomin") {
-            if (inventory.contains("rock_castle_wars")) {
+        objectOperate("Operate", "castle_wars_catapult_saradomin") { (target) ->
+            if (!inventory.contains("rock_castle_wars")) {
                 message("You need a rock to launch from the catapult!")
                 return@objectOperate
             }
@@ -24,11 +22,12 @@ class CastleWarsCatapult : Script {
                 message("You can't use the other team's catapult!")
                 return@objectOperate
             }
+            set("castle_wars_catapult", target)
             open("castle_wars_catapult_controls")
         }
 
-        objectOperate("Operate", "castle_wars_catapult_zamorak") {
-            if (inventory.contains("rock_castle_wars")) {
+        objectOperate("Operate", "castle_wars_catapult_zamorak") { (target) ->
+            if (!inventory.contains("rock_castle_wars")) {
                 message("You need a rock to launch from the catapult!")
                 return@objectOperate
             }
@@ -36,6 +35,7 @@ class CastleWarsCatapult : Script {
                 message("You can't use the other team's catapult!")
                 return@objectOperate
             }
+            set("castle_wars_catapult", target)
             open("castle_wars_catapult_controls")
         }
 
@@ -65,7 +65,7 @@ class CastleWarsCatapult : Script {
         }
 
         interfaceOption("Fire", "castle_wars_catapult_controls:fire") {
-            val catapult = GameObjects.getLayer(Tile(2384, 3117), ObjectLayer.GROUND) ?: return@interfaceOption
+            val catapult: GameObject = get("castle_wars_catapult") ?: return@interfaceOption
             catapult.anim("castle_wars_catapult_release")
             delay(4)
             catapult.anim("castle_wars_catapult_ready")

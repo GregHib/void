@@ -76,11 +76,12 @@ class CastleWarsRocks : Script {
         val obj = GameObjects.getLayer(tile, ObjectLayer.GROUND) ?: return
         if (obj.id == "castle_wars_blocked_tunnel_3") {
             obj.replace("castle_wars_blocked_tunnel_1")
+            updateDebris(obj.tile, cleared = false)
             // https://youtu.be/izRAfNAXS9s?t=286
             message("You've collapsed the tunnel!")
             for (x in 0 until 2) {
                 for (y in 0 until 2) {
-                    for (player in Players.at(target.tile.add(x, y))) {
+                    for (player in Players.at(obj.tile.add(x, y))) {
                         player.directHit(player.levels.get(Skill.Constitution))
                     }
                 }
@@ -102,6 +103,21 @@ class CastleWarsRocks : Script {
             else -> return false
         }
         target.replace(target.id.replace("_$id", "_${id + 1}"))
+        if (id == 2) {
+            updateDebris(target.tile, cleared = true)
+        }
         return id == 2
+    }
+
+    private fun updateDebris(tunnel: Tile, cleared: Boolean) {
+        // Each team has the two tunnels on their side, which of them is 1 or 2 is a guess
+        val key = when {
+            tunnel.y < 9497 -> "saradomin_debris_cleared_1"
+            tunnel.x > 2406 -> "saradomin_debris_cleared_2"
+            tunnel.y > 9510 -> "zamorak_debris_cleared_1"
+            tunnel.x < 2394 -> "zamorak_debris_cleared_2"
+            else -> return
+        }
+        CastleWars.updateStatus("castle_wars_$key", cleared)
     }
 }
