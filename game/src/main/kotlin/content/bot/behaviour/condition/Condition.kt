@@ -114,6 +114,7 @@ sealed class Condition(val priority: Int) {
             "target_hp_percent" -> parseTargetHpPercent(list)
             "target_frozen" -> parseTargetFrozen(list)
             "pvp_retreat_needed" -> BotPvpRetreatNeeded()
+            "enemies_nearby" -> parseEnemiesNearby(list)
             "any" -> parseAny(list)
             else -> null
         }
@@ -152,6 +153,16 @@ sealed class Condition(val priority: Int) {
             val max = (map["max"] as? Number)?.toDouble()
             if (min == null && max == null) return null
             return BotTargetHpPercent(min = min, max = max)
+        }
+
+        private fun parseEnemiesNearby(list: List<Map<String, Any>>): Condition {
+            val map = list.singleOrNull() ?: emptyMap()
+            var min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) {
+                min = 1
+            }
+            return BotEnemiesNearby(radius = map["radius"] as? Int ?: 10, min = min, max = max)
         }
 
         private fun parseTargetFrozen(list: List<Map<String, Any>>): Condition {

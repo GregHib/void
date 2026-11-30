@@ -1,0 +1,35 @@
+# Castle Wars bots: join the $team portal, wait for a game, leave the start room and head to their post.
+# Every action is skipped or succeeds straight away when already done, so restarting from the top after a
+# death (respawning in the start room) or the end of a game (back in the lobby) resumes the right step.
+
+[castle_wars_attacker]
+setup = [
+    { loadout = { id = "castle_wars_melee" } },
+]
+actions = [
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { go_to = { area = "castle_wars_${enemy}_gate" } },
+    { player = { option = "Attack", radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, success = { any = [{ enemies_nearby = { radius = 12 } }, { variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 100 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+]
+
+[castle_wars_defender]
+setup = [
+    { loadout = { id = "castle_wars_melee" } },
+]
+actions = [
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_gate" } },
+    { player = { option = "Attack", radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+]

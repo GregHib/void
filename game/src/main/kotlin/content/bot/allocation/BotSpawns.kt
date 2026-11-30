@@ -60,6 +60,7 @@ object BotSpawns {
             saved = row.boolOrNull("saved") ?: false,
             starterItems = Tables.strIntListOrNull("${row.stringId}.starter_items") ?: emptyList(),
             restockAreas = restock,
+            restockOnDeath = row.boolOrNull("restock_on_death") ?: true,
         )
         return when (val mode = row.stringOrNull("mode") ?: "capacity") {
             "capacity" -> BotCapacitySpawn(config)

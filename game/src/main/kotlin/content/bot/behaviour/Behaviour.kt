@@ -369,10 +369,10 @@ private data class Fragment(
     }
 
     private fun String.reference(): String {
-        if (startsWith('$')) {
+        val index = indexOf($$"${")
+        if (index == -1 && startsWith('$')) {
             return this
         }
-        val index = indexOf($$"${")
         if (index == -1) {
             return "\$${substringAfter('$')}"
         }

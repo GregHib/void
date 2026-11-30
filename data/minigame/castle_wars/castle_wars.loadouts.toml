@@ -1,0 +1,9 @@
+# No hat or cape slots, players can't enter Castle Wars wearing either.
+[castle_wars_melee]
+weapon = { gear = "low_level_melee_weapons" }
+chest = { gear = "low_level_melee_bodies" }
+legs = { gear = "low_level_melee_legs" }
+shield = { gear = "low_level_melee_shields" }
+inventory = [
+    { id = "lobster", min = 12 },
+]

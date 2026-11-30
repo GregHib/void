@@ -38,3 +38,25 @@ level = 1
 x = [2369, 2369, 2371, 2371, 2375, 2375]
 y = [3128, 3132, 3132, 3134, 3134, 3128]
 level = 1
+
+[castle_wars_lobby]
+x = [2435, 2447]
+y = [3078, 3100]
+
+[castle_wars_saradomin_gate]
+x = [2420, 2430]
+y = [3089, 3094]
+
+[castle_wars_zamorak_gate]
+x = [2369, 2379]
+y = [3112, 3117]
+
+[castle_wars_saradomin_start_room]
+x = [2423, 2430]
+y = [3073, 3080]
+level = 1
+
+[castle_wars_zamorak_start_room]
+x = [2369, 2376]
+y = [3127, 3134]
+level = 1

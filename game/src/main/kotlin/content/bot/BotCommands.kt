@@ -95,6 +95,7 @@ class BotCommands(
             if (!isBot) return@playerDeath
             val bot = bot
             val allocation = BotSpawns.getOrNull(bot.allocation ?: return@playerDeath) ?: return@playerDeath
+            if (!allocation.config.restockOnDeath) return@playerDeath
             val role = allocation.role(bot.role ?: return@playerDeath) ?: return@playerDeath
             val account = accountName
             World.queue("respawn_role_$account", initialDelay = 10) {

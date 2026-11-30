@@ -69,6 +69,34 @@ activity = "clan_wars_ffa_dangerous_hybrid"
 builds = [["bot_builds.clan_wars_dangerous_hybrid", 1]]
 combat_style = "slash"
 
+[.castle_wars_saradomin_attacker]
+activity = "castle_wars_saradomin_attacker"
+weight = 3
+max = 3
+builds = [["bot_builds.castle_wars_melee", 1]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_defender]
+activity = "castle_wars_saradomin_defender"
+weight = 2
+max = 2
+builds = [["bot_builds.castle_wars_melee", 1]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_attacker]
+activity = "castle_wars_zamorak_attacker"
+weight = 3
+max = 3
+builds = [["bot_builds.castle_wars_melee", 1]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_defender]
+activity = "castle_wars_zamorak_defender"
+weight = 2
+max = 2
+builds = [["bot_builds.castle_wars_melee", 1]]
+combat_style = "slash"
+
 [bot_builds]
 # Unique id of the build row.
 row_id = "string"
@@ -185,3 +213,9 @@ magic = [94, 94]
 defence = [60, 60]
 constitution = [80, 80]
 prayer = [95, 95]
+
+[.castle_wars_melee]
+attack = [60, 75]
+strength = [60, 75]
+defence = [50, 70]
+constitution = [60, 75]

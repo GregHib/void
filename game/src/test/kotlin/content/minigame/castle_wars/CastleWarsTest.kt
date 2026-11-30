@@ -23,6 +23,7 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -466,6 +467,23 @@ internal class CastleWarsTest : WorldTest() {
     private fun playFullGame() {
         tickIf(2100) { lanthus["castle_wars_game_active", false] }
         tick()
+    }
+
+    @Test
+    fun `Saradomin players can pass through their start room barriers`() {
+        val player = startGame().getValue("saradomin").first()
+        val west = createObject("castle_wars_saradomin_spawn_door", Tile(2423, 3076, 1), shape = ObjectShape.WALL_STRAIGHT, rotation = 0)
+        player.tele(Tile(2423, 3076, 1))
+        player.objectOption(west, "Pass")
+        tick(3)
+        assertEquals(Tile(2422, 3076, 1), player.tile)
+
+        val north = createObject("castle_wars_saradomin_spawn_door", Tile(2426, 3080, 1), shape = ObjectShape.WALL_STRAIGHT, rotation = 1)
+        player.tele(Tile(2426, 3080, 1))
+        tick()
+        player.objectOption(north, "Pass")
+        tick(3)
+        assertEquals(Tile(2426, 3081, 1), player.tile)
     }
 
     private fun endGame() {

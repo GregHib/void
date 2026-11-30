@@ -1,0 +1,19 @@
+[castle_wars_saradomin_attacker]
+template = "castle_wars_attacker"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak" }
+
+[castle_wars_saradomin_defender]
+template = "castle_wars_defender"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak" }
+
+[castle_wars_zamorak_attacker]
+template = "castle_wars_attacker"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin" }
+
+[castle_wars_zamorak_defender]
+template = "castle_wars_defender"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin" }

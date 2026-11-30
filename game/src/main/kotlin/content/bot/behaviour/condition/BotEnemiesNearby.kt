@@ -1,0 +1,23 @@
+package content.bot.behaviour.condition
+
+import content.entity.combat.Target
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
+
+/**
+ * Number of attackable players within [radius] tiles is between [min] and [max].
+ * Lets bots switch between fighting and other objectives, e.g. attacking a door when no enemies are around.
+ */
+data class BotEnemiesNearby(val radius: Int, val min: Int? = null, val max: Int? = null) : Condition(1) {
+    override fun keys() = emptySet<String>()
+    override fun events() = emptySet<String>()
+    override fun check(player: Player): Boolean {
+        var count = 0
+        Players.forEachInRadius(player.tile, radius) { other ->
+            if (other !== player && !other.dead && Target.attackable(player, other, message = false)) {
+                count++
+            }
+        }
+        return Condition.inRange(count, min, max)
+    }
+}

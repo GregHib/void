@@ -15,6 +15,8 @@ saved = "boolean" # May reuse saved bot accounts, see bots.spawnSavedChance.
 saved_default = false
 starter_items = "list<pair<string, int>>" # Items given to brand-new accounts, and to role bots each time they're provisioned.
 restock_areas = "list<string>" # Areas which re-provision a role bot on entry, e.g. after teleporting out.
+restock_on_death = "boolean" # Re-provision a role bot after it dies, false for minigames which keep gear on death.
+restock_on_death_default = true
 roles = "list<row>" # bot_roles rows, weighted mode only.
 
 [.world]
@@ -56,4 +58,20 @@ roles = [
     "bot_roles.clan_wars_dangerous_ranged",
     "bot_roles.clan_wars_dangerous_magic",
     "bot_roles.clan_wars_dangerous_hybrid",
+]
+
+[.castle_wars]
+mode = "weighted"
+count_setting = "bots.minigame.castle_wars.count"
+spawn_seconds = 5
+spawn_seconds_setting = "bots.minigame.castle_wars.spawnSeconds"
+spawn_areas = ["castle_wars_teleport"]
+refill = true
+restock_areas = ["castle_wars_lobby"]
+restock_on_death = false
+roles = [
+    "bot_roles.castle_wars_saradomin_attacker",
+    "bot_roles.castle_wars_saradomin_defender",
+    "bot_roles.castle_wars_zamorak_attacker",
+    "bot_roles.castle_wars_zamorak_defender",
 ]
