@@ -53,7 +53,7 @@ object DoubleDoor {
         ticks: Int,
         collision: Boolean = true,
         onRevert: (() -> Unit)? = null,
-        convert: (ObjectDefinition) -> String = { it.opened }
+        convert: (ObjectDefinition) -> String = { it.opened },
     ) {
         val delta = obj.tile.delta(double.tile)
         val dir = Direction.cardinal[obj.rotation]

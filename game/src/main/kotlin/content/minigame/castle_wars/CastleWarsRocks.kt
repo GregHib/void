@@ -100,7 +100,7 @@ class CastleWarsRocks : Script {
             }
             else -> return false
         }
-        target.replace(target.id.replace("_${id}", "_${id + 1}"))
+        target.replace(target.id.replace("_$id", "_${id + 1}"))
         return id == 2
     }
 }

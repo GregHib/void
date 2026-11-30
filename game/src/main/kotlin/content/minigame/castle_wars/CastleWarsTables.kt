@@ -72,5 +72,4 @@ class CastleWarsTables : Script {
         }
         inventory.addToLimit(item, amount)
     }
-
 }

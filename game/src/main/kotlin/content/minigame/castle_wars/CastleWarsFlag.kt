@@ -20,7 +20,6 @@ class CastleWarsFlag : Script {
                 return@objectOperate
             }
 
-
             // TODO unequip shield and weapon and if when failed
             inventoryFull()
             message("Their standard has already been taken!")

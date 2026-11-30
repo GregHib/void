@@ -40,7 +40,6 @@ import world.gregs.voidps.type.random
 import kotlin.math.abs
 import kotlin.math.atan2
 
-
 /**
  * The dwarf multicannon assembles from four parts, then rotates one octant per tick, firing a
  * single cannonball into the wedge it faces - eight balls per 4.8 second revolution. Neighbouring
@@ -372,7 +371,6 @@ class DwarfMulticannon(private val lineValidator: LineValidator) : Script {
             CollisionFlag.OBJECT or
             CollisionFlag.BLOCK_PLAYERS or
             CollisionFlag.BLOCK_NPCS
-
 
         /**
          * The four pieces a dwarf multicannon is carried and assembled in, in build order.
