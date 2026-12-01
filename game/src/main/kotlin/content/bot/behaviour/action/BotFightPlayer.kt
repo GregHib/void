@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -31,6 +32,11 @@ data class BotFightPlayer(
     val lootStrategy: BotLootStrategy = BotLootStrategy.DEFAULT,
     val area: String? = null,
     val chase: Condition? = null,
+    /**
+     * Checked against each enemy in [radius], the nearest match is attacked before any other enemy,
+     * switching to it mid-fight if one comes into range.
+     */
+    val priority: Condition? = null,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Chasing comes before success, as there are no enemies nearby once a target has changed floor
@@ -62,6 +68,8 @@ data class BotFightPlayer(
         // activity even at low HP — otherwise eat() spins forever when food is exhausted.
         success?.check(bot.player) == true -> BehaviourState.Success
         bot.mode is PlayerOnPlayerInteract -> handleEngaged(bot, world)
+        // Once an attack has started the interaction is replaced by combat movement
+        bot.mode is CombatMovement && priority != null -> switchToPriority(bot, world)
         bot.mode is PlayerOnFloorItemInteract -> BehaviourState.Running
         bot.mode is EmptyMode -> search(bot, world)
         else -> null
@@ -74,9 +82,34 @@ data class BotFightPlayer(
             // sign of a teleport-out). Clear the stale interact so search() picks a new target
             // when the activity loops back via restart.
             bot.player.mode = EmptyMode
+        } else if (priority != null && !priority.check(mode.target)) {
+            val preferred = pickTarget(bot, priority)
+            if (preferred != null) {
+                val option = bot.player.options.indexOf("Attack")
+                if (option != -1 && world.execute(bot.player, InteractPlayer(preferred.index, option))) {
+                    return BehaviourState.Running
+                }
+            }
         }
         BotArenaCenter.maybeRecenter(bot, world, area)
         return if (success == null) BehaviourState.Success else BehaviourState.Running
+    }
+
+    /**
+     * Swaps the current target for a [priority] enemy in range when it isn't one already
+     */
+    private fun switchToPriority(bot: Bot, world: BotWorld): BehaviourState? {
+        val priority = priority ?: return null
+        val target = (bot.mode as? CombatMovement)?.target as? Player ?: return null
+        if (priority.check(target)) {
+            return null
+        }
+        val preferred = pickTarget(bot, priority) ?: return null
+        val option = bot.player.options.indexOf("Attack")
+        if (option == -1 || !world.execute(bot.player, InteractPlayer(preferred.index, option))) {
+            return null
+        }
+        return BehaviourState.Running
     }
 
     /**
@@ -101,7 +134,7 @@ data class BotFightPlayer(
         if (attackOption == -1) {
             return handleNoTarget()
         }
-        val target = pickTarget(bot)
+        val target = (if (priority != null) pickTarget(bot, priority) else null) ?: pickTarget(bot)
         if (target != null) {
             val valid = world.execute(bot.player, InteractPlayer(target.index, attackOption))
             if (!valid) {
@@ -156,9 +189,10 @@ data class BotFightPlayer(
         return BehaviourState.Running
     }
 
-    private fun pickTarget(bot: Bot): Player? {
+    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? {
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            val first = enemiesAt(bot, tile).firstOrNull()
+            val enemies = enemiesAt(bot, tile)
+            val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
             if (first != null) return first
         }
         return null

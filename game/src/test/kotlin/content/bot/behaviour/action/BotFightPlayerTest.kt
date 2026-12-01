@@ -7,6 +7,8 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.BotHasClock
+import content.bot.behaviour.perception.BotCombatContext
+import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -17,6 +19,7 @@ import world.gregs.voidps.cache.definition.data.ItemDefinition
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -28,6 +31,8 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.restrict.ValidItemRestriction
 import world.gregs.voidps.engine.inv.stack.ItemDependentStack
 import world.gregs.voidps.network.client.instruction.InteractFloorItem
+import world.gregs.voidps.network.client.instruction.InteractPlayer
+import world.gregs.voidps.type.Tile
 
 class BotFightPlayerTest {
 
@@ -365,5 +370,96 @@ class BotFightPlayerTest {
         val state = action.update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
         assertEquals(BehaviourState.Running, state)
+    }
+
+    @Test
+    fun `Priority enemy is attacked before a nearer enemy`() {
+        val (nearer, preferred) = enemies()
+        val attacked = mutableListOf<Int>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? InteractPlayer)?.let { attacked.add(it.playerIndex) } != null })
+
+        val state = BotFightPlayer(success = BotHasClock("false"), priority = BotHasClock("priority")).update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Running, state)
+        assertEquals(listOf(preferred.index), attacked)
+        assertTrue(nearer.index !in attacked)
+    }
+
+    @Test
+    fun `Nearest enemy is attacked when none match the priority`() {
+        val (nearer, _) = enemies()
+        val attacked = mutableListOf<Int>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? InteractPlayer)?.let { attacked.add(it.playerIndex) } != null })
+
+        BotFightPlayer(success = BotHasClock("false"), priority = BotHasClock("missing")).update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(listOf(nearer.index), attacked)
+    }
+
+    @Test
+    fun `Switches to a priority enemy mid fight`() {
+        val (nearer, preferred) = enemies()
+        bot.mode = engagedWith(nearer)
+        val attacked = mutableListOf<Int>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? InteractPlayer)?.let { attacked.add(it.playerIndex) } != null })
+
+        val state = BotFightPlayer(success = BotHasClock("false"), priority = BotHasClock("priority")).update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Running, state)
+        assertEquals(listOf(preferred.index), attacked)
+    }
+
+    @Test
+    fun `Doesn't switch when already fighting a priority enemy`() {
+        val (_, preferred) = enemies()
+        bot.mode = engagedWith(preferred)
+        val attacked = mutableListOf<Int>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? InteractPlayer)?.let { attacked.add(it.playerIndex) } != null })
+
+        BotFightPlayer(success = BotHasClock("false"), priority = BotHasClock("priority")).update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertTrue(attacked.isEmpty())
+    }
+
+    @Test
+    fun `Switches to a priority enemy once combat has started`() {
+        val (nearer, preferred) = enemies()
+        bot.mode = mockk<CombatMovement>(relaxed = true) { every { this@mockk.target } returns nearer }
+        val attacked = mutableListOf<Int>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? InteractPlayer)?.let { attacked.add(it.playerIndex) } != null })
+
+        val state = BotFightPlayer(success = BotHasClock("false"), priority = BotHasClock("priority")).update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Running, state)
+        assertEquals(listOf(preferred.index), attacked)
+    }
+
+    @Test
+    fun `Doesn't switch once combat has started without a priority`() {
+        val (nearer, _) = enemies()
+        bot.mode = mockk<CombatMovement>(relaxed = true) { every { this@mockk.target } returns nearer }
+        val attacked = mutableListOf<Int>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? InteractPlayer)?.let { attacked.add(it.playerIndex) } != null })
+
+        BotFightPlayer(success = BotHasClock("false")).update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertTrue(attacked.isEmpty())
+    }
+
+    private fun engagedWith(target: Player) = mockk<PlayerOnPlayerInteract>(relaxed = true) {
+        every { this@mockk.target } returns target
+    }
+
+    /**
+     * A nearer enemy and a priority enemy further away, all in the bot's combat context
+     */
+    private fun enemies(): Pair<Player, Player> {
+        player.tile = Tile(100, 100)
+        player.options.set(1, "Attack")
+        val nearer = Player(index = 2, tile = Tile(101, 100))
+        val preferred = Player(index = 3, tile = Tile(105, 100))
+        preferred.start("priority", 10)
+        bot.combatContext = BotCombatContext(null, scan = listOf(nearer, preferred).groupBy { it.tile.id }) { emptyMap() }
+        return nearer to preferred
     }
 }

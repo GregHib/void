@@ -1,0 +1,117 @@
+# Tiered magic gear for the magic_low, magic_mid and magic_high loadouts, ordered best -> worst.
+# The runes for each tier's spells are carried in the loadout inventory.
+
+# Low: elemental staves and wizard robes for strike and bolt spells plus bind on the modern spellbook.
+[magic_low_weapons]
+items = [
+    "staff_of_fire",
+    "staff_of_water",
+    "staff_of_earth",
+    "staff_of_air",
+]
+
+[magic_low_bodies]
+items = [
+    "zamorak_robe_top",
+    "wizard_robe_top",
+]
+
+[magic_low_legs]
+items = [
+    "zamorak_robe_bottom",
+    "wizard_robe_skirt",
+]
+
+# Mid: mystic staves and robes, battlestaff, for blast spells plus snare and entangle.
+[magic_mid_weapons]
+items = [
+    "mystic_water_staff",
+    "mystic_earth_staff",
+    "mystic_air_staff",
+    "mystic_fire_staff",
+    "battlestaff",
+]
+
+[magic_mid_hats]
+items = [
+    "mystic_hat_blue",
+    "splitbark_helm",
+]
+
+[magic_mid_bodies]
+items = [
+    "mystic_robe_top_blue",
+    "splitbark_body",
+]
+
+[magic_mid_legs]
+items = [
+    "mystic_robe_bottom_blue",
+    "splitbark_legs",
+]
+
+[magic_mid_hands]
+items = [
+    "mystic_gloves_blue",
+    "splitbark_gauntlets",
+]
+
+[magic_mid_feet]
+items = [
+    "mystic_boots_blue",
+    "splitbark_boots",
+]
+
+[magic_mid_amulets]
+items = [
+    "amulet_of_magic",
+]
+
+# High: ancient staff and ahrim's or infinity robes for ancient magicks ice spells.
+[magic_high_weapons]
+items = [
+    "ahrims_staff",
+    "ancient_staff",
+]
+
+[magic_high_hats]
+items = [
+    "ahrims_hood",
+    "infinity_hat",
+    "mystic_hat_blue",
+]
+
+[magic_high_bodies]
+items = [
+    "ahrims_robe_top",
+    "infinity_top",
+]
+
+[magic_high_legs]
+items = [
+    "ahrims_robe_skirt",
+    "infinity_bottoms",
+]
+
+[magic_high_hands]
+items = [
+    "infinity_gloves",
+    "mystic_gloves_blue",
+]
+
+[magic_high_feet]
+items = [
+    "infinity_boots",
+    "mystic_boots_blue",
+]
+
+[magic_high_amulets]
+items = [
+    "amulet_of_glory_4",
+    "amulet_of_magic",
+]
+
+[magic_high_capes]
+items = [
+    "saradomin_cape",
+]

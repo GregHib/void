@@ -1,0 +1,57 @@
+# Tiered magic loadouts matching the magic_low, magic_mid and magic_high builds.
+# Runes are carried in the inventory, the spellbook is opened when a spell is cast (see BotCastSpell).
+
+# Strike and bolt spells with bind (modern spellbook)
+[magic_low]
+weapon = { gear = "magic_low_weapons" }
+chest = { gear = "magic_low_bodies" }
+legs = { gear = "magic_low_legs" }
+inventory = [
+    { id = "lobster", min = 12 },
+    { id = "air_rune", min = 1000 },
+    { id = "mind_rune", min = 1000 },
+    { id = "water_rune", min = 1000 },
+    { id = "earth_rune", min = 1000 },
+    { id = "fire_rune", min = 1000 },
+    { id = "chaos_rune", min = 1000 },
+    { id = "nature_rune", min = 500 },
+]
+
+# Blast spells with snare and entangle (modern spellbook)
+[magic_mid]
+weapon = { gear = "magic_mid_weapons" }
+hat = { gear = "magic_mid_hats", optional = true }
+chest = { gear = "magic_mid_bodies" }
+legs = { gear = "magic_mid_legs" }
+hands = { gear = "magic_mid_hands", optional = true }
+feet = { gear = "magic_mid_feet", optional = true }
+amulet = { gear = "magic_mid_amulets", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+    { id = "air_rune", min = 1000 },
+    { id = "water_rune", min = 1000 },
+    { id = "earth_rune", min = 1000 },
+    { id = "fire_rune", min = 1000 },
+    { id = "death_rune", min = 1000 },
+    { id = "chaos_rune", min = 1000 },
+    { id = "nature_rune", min = 500 },
+]
+
+# Ice spells (ancient spellbook)
+[magic_high]
+weapon = { gear = "magic_high_weapons" }
+hat = { gear = "magic_high_hats", optional = true }
+chest = { gear = "magic_high_bodies" }
+legs = { gear = "magic_high_legs" }
+hands = { gear = "magic_high_hands", optional = true }
+feet = { gear = "magic_high_feet", optional = true }
+amulet = { gear = "magic_high_amulets", optional = true }
+cape = { gear = "magic_high_capes", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+    { id = "blood_rune", min = 2000 },
+    { id = "death_rune", min = 2000 },
+    { id = "water_rune", min = 5000 },
+    { id = "chaos_rune", min = 2000 },
+    { id = "air_rune", min = 2000 },
+]

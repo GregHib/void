@@ -17,3 +17,54 @@ fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_sara
 template = "castle_wars_defender"
 timeout = 3000
 fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+
+[castle_wars_saradomin_hunter]
+template = "castle_wars_hunter"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118 }
+
+[castle_wars_zamorak_hunter]
+template = "castle_wars_hunter"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+
+[castle_wars_saradomin_escort]
+template = "castle_wars_escort"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak" }
+
+[castle_wars_zamorak_escort]
+template = "castle_wars_escort"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin" }
+
+[castle_wars_saradomin_archer]
+template = "castle_wars_archer"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak" }
+
+[castle_wars_zamorak_archer]
+template = "castle_wars_archer"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin" }
+
+# The square aimed at is on the enemy's approach, well away from the gate, see CastleWarsCatapult for the grid
+[castle_wars_saradomin_catapult]
+template = "castle_wars_catapult"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", target = "5_6" }
+
+[castle_wars_zamorak_catapult]
+template = "castle_wars_catapult"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", target = "4_3" }
+
+[castle_wars_saradomin_mage]
+template = "castle_wars_mage"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118 }
+
+[castle_wars_zamorak_mage]
+template = "castle_wars_mage"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }

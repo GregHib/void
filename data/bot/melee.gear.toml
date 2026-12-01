@@ -68,3 +68,163 @@ items = [
     "iron_kiteshield",
     "bronze_kiteshield",
 ]
+
+# Tiered melee gear for the melee_low, melee_mid and melee_high loadouts. Each list only holds items of its tier,
+# so a loadout only qualifies once a bot can use at least the tier's worst item in every required slot.
+
+# Low: iron to adamant, attack and defence 1-30.
+[melee_low_weapons]
+items = [
+    "adamant_scimitar",
+    "adamant_longsword",
+    "adamant_sword",
+    "mithril_scimitar",
+    "mithril_longsword",
+    "mithril_sword",
+    "black_scimitar",
+    "black_longsword",
+    "black_sword",
+    "steel_scimitar",
+    "steel_longsword",
+    "steel_sword",
+    "iron_scimitar",
+    "iron_longsword",
+    "iron_sword",
+]
+
+[melee_low_helms]
+items = [
+    "adamant_full_helm",
+    "mithril_full_helm",
+    "black_full_helm",
+    "steel_full_helm",
+    "iron_full_helm",
+]
+
+[melee_low_bodies]
+items = [
+    "adamant_platebody",
+    "mithril_platebody",
+    "black_platebody",
+    "steel_platebody",
+    "iron_platebody",
+]
+
+[melee_low_legs]
+items = [
+    "adamant_platelegs",
+    "mithril_platelegs",
+    "black_platelegs",
+    "steel_platelegs",
+    "iron_platelegs",
+]
+
+[melee_low_shields]
+items = [
+    "adamant_kiteshield",
+    "mithril_kiteshield",
+    "black_kiteshield",
+    "steel_kiteshield",
+    "iron_kiteshield",
+]
+
+# Mid: rune armour and weapons, dragon scimitar, attack and defence 40+.
+[melee_mid_weapons]
+items = [
+    "dragon_scimitar",
+    "dragon_longsword",
+    "rune_scimitar",
+    "rune_longsword",
+    "rune_sword",
+]
+
+[melee_mid_helms]
+items = [
+    "dragon_med_helm",
+    "rune_full_helm",
+]
+
+[melee_mid_bodies]
+items = [
+    "dragon_chainbody",
+    "fighter_torso",
+    "rune_platebody",
+    "rune_chainbody",
+]
+
+[melee_mid_legs]
+items = [
+    "dragon_platelegs",
+    "rune_platelegs",
+]
+
+[melee_mid_shields]
+items = [
+    "dragon_sq_shield",
+    "rune_defender",
+    "rune_kiteshield",
+]
+
+[melee_mid_feet]
+items = [
+    "dragon_boots",
+    "rune_boots",
+]
+
+[melee_mid_amulets]
+items = [
+    "amulet_of_power",
+    "amulet_of_strength",
+]
+
+# High: whip, dragon and barrows, attack and defence 60+.
+[melee_high_weapons]
+items = [
+    "abyssal_whip",
+    "veracs_flail",
+    "dragon_longsword",
+    "dragon_scimitar",
+]
+
+[melee_high_helms]
+items = [
+    "dharoks_helm",
+    "veracs_helm",
+    "guthans_helm",
+    "helm_of_neitiznot",
+    "dragon_med_helm",
+]
+
+[melee_high_bodies]
+items = [
+    "dharoks_platebody",
+    "guthans_platebody",
+    "veracs_brassard",
+    "dragon_chainbody",
+]
+
+[melee_high_legs]
+items = [
+    "dharoks_platelegs",
+    "guthans_chainskirt",
+    "veracs_plateskirt",
+    "dragon_platelegs",
+]
+
+[melee_high_shields]
+items = [
+    "dragon_defender",
+    "dragon_sq_shield",
+]
+
+[melee_high_amulets]
+items = [
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+    "amulet_of_power",
+]
+
+[melee_high_capes]
+items = [
+    "fire_cape",
+]

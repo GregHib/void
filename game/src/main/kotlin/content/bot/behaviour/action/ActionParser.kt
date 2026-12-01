@@ -47,7 +47,7 @@ sealed class ActionParser {
 
     object InteractPlayerParser : ActionParser() {
         override val required = setOf("option")
-        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase")
+        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -60,7 +60,8 @@ sealed class ActionParser {
             val lootStrategy = BotLootStrategy.of(map["loot_strategy"] as? String)
             val area = map["area"] as? String
             val chase = requirement(map, "chase").singleOrNull()
-            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase)
+            val priority = requirement(map, "priority").singleOrNull()
+            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority)
         }
     }
 
@@ -117,7 +118,7 @@ sealed class ActionParser {
     }
 
     object CastSpellParser : ActionParser() {
-        override val optional = setOf("delay", "success", "radius", "family", "kite", "area")
+        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val delay = map["delay"] as? Int ?: 0
@@ -127,7 +128,8 @@ sealed class ActionParser {
             val family = map["family"] as? String ?: "ice"
             val kite = map["kite"] as? Boolean ?: true
             val area = map["area"] as? String
-            return BotCastSpell(delay, success, radius, family, kite, area)
+            val priority = requirement(map, "priority").singleOrNull()
+            return BotCastSpell(delay, success, radius, family, kite, area, priority)
         }
     }
 
@@ -331,7 +333,8 @@ sealed class ActionParser {
 
     object WaitParser : ActionParser() {
         override val required = setOf("ticks")
-        override fun parse(map: Map<String, Any>) = BotWait(map["ticks"] as Int)
+        override val optional = setOf("if")
+        override fun parse(map: Map<String, Any>) = BotWait(map["ticks"] as Int, condition = requirement(map, "if").singleOrNull())
     }
 
     object EnterParser : ActionParser() {

@@ -44,6 +44,16 @@ edges = [
     { from = { x = 2369, y = 3127, level = 2 }, to = { x = 2379, y = 3127, level = 1 }, cost = 10, actions = [{ object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2369, y = 3126, radius = 1, success = { tile = { level = 1 } } } }, { tile = { x = 2379, y = 3127, radius = 1 } }] },
     { from = { x = 2369, y = 3127, level = 2 }, to = { x = 2373, y = 3133, level = 3 }, cost = 8, actions = [{ object = { option = "Climb-up", id = "castle_wars_stairs_04_bottom_red_mirror", x = 2374, y = 3131, radius = 1, success = { tile = { level = 3 } } } }, { tile = { x = 2373, y = 3133, radius = 1 } }] },
     { from = { x = 2373, y = 3133, level = 3 }, to = { x = 2369, y = 3127, level = 2 }, cost = 8, actions = [{ object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2374, y = 3133, radius = 1, success = { tile = { level = 2 } } } }, { tile = { x = 2369, y = 3127, radius = 1 } }] },
+    # Saradomin catapult pen: the stairs beside the castle's side door lead from the ground floor to the strip along the castle wall, which runs up to the catapult
+    { from = { x = 2419, y = 3077 }, to = { x = 2415, y = 3076 }, cost = 5, actions = [{ object = { option = "Climb-up", id = "castle_wars_stairs_03_bottom_blue_mirror_lower", x = 2417, y = 3077, radius = 1, success = { tile = { x = 2416, y = 3075 } } } }, { tile = { x = 2415, y = 3076, radius = 1 } }] },
+    { from = { x = 2415, y = 3076 }, to = { x = 2419, y = 3077 }, cost = 5, actions = [{ object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2417, y = 3075, radius = 1, success = { tile = { x = 2417, y = 3078 } } } }, { tile = { x = 2419, y = 3077, radius = 2 } }] },
+    { from = { x = 2415, y = 3076 }, to = { x = 2412, y = 3088 } },
+    { from = { x = 2412, y = 3088 }, to = { x = 2415, y = 3076 } },
+    # Zamorak catapult pen
+    { from = { x = 2380, y = 3130 }, to = { x = 2384, y = 3131 }, cost = 5, actions = [{ object = { option = "Climb-up", id = "castle_wars_stairs_03_bottom_red_mirror_lower", x = 2382, y = 3130, radius = 1, success = { tile = { x = 2383, y = 3132 } } } }, { tile = { x = 2384, y = 3131, radius = 1 } }] },
+    { from = { x = 2384, y = 3131 }, to = { x = 2380, y = 3130 }, cost = 5, actions = [{ object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2382, y = 3132, radius = 1, success = { tile = { x = 2382, y = 3129 } } } }, { tile = { x = 2380, y = 3130, radius = 2 } }] },
+    { from = { x = 2384, y = 3131 }, to = { x = 2383, y = 3117 } },
+    { from = { x = 2383, y = 3117 }, to = { x = 2384, y = 3131 } },
     # Battlefield
     { from = { x = 2370, y = 3090 }, to = { x = 2378, y = 3097 } },
     { from = { x = 2369, y = 3097 }, to = { x = 2370, y = 3090 } },

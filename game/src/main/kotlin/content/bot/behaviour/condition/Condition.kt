@@ -114,6 +114,10 @@ sealed class Condition(val priority: Int) {
             "target_hp_percent" -> parseTargetHpPercent(list)
             "target_frozen" -> parseTargetFrozen(list)
             "pvp_retreat_needed" -> BotPvpRetreatNeeded()
+            "praying" -> parsePraying(list)
+            "target" -> BotTarget(parseChildren(list, "target").single())
+            "target_fighting_back" -> BotTargetFightingBack
+            "target_combat_difference" -> parseTargetCombatDifference(list)
             "enemies_nearby" -> parseEnemiesNearby(list)
             "npc_nearby" -> parseNpcNearby(list)
             "floor_item_nearby" -> parseFloorItemNearby(list)
@@ -188,6 +192,20 @@ sealed class Condition(val priority: Int) {
             val max = (map["max"] as? Number)?.toDouble()
             if (min == null && max == null) return null
             return BotTargetHpPercent(min = min, max = max)
+        }
+
+        private fun parsePraying(list: List<Map<String, Any>>): Condition? {
+            val ids = strings(list.single()["id"]).toSet()
+            if (ids.isEmpty()) return null
+            return BotPraying(ids)
+        }
+
+        private fun parseTargetCombatDifference(list: List<Map<String, Any>>): Condition? {
+            val map = list.single()
+            val min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) return null
+            return BotTargetCombatDifference(min, max)
         }
 
         private fun parseEnemiesNearby(list: List<Map<String, Any>>): Condition {

@@ -69,9 +69,22 @@ spawn_areas = ["castle_wars_teleport"]
 refill = true
 restock_areas = ["castle_wars_lobby"]
 restock_on_death = false
+# Role order breaks ties between equally full roles, alternating teams keeps both the same size
 roles = [
     "bot_roles.castle_wars_saradomin_attacker",
-    "bot_roles.castle_wars_saradomin_defender",
     "bot_roles.castle_wars_zamorak_attacker",
+    "bot_roles.castle_wars_saradomin_attacker_2",
+    "bot_roles.castle_wars_zamorak_attacker_2",
+    "bot_roles.castle_wars_saradomin_hunter",
+    "bot_roles.castle_wars_zamorak_hunter",
+    "bot_roles.castle_wars_saradomin_defender",
     "bot_roles.castle_wars_zamorak_defender",
+    "bot_roles.castle_wars_saradomin_escort",
+    "bot_roles.castle_wars_zamorak_archer",
+    "bot_roles.castle_wars_zamorak_escort",
+    "bot_roles.castle_wars_saradomin_archer",
+    "bot_roles.castle_wars_saradomin_mage",
+    "bot_roles.castle_wars_zamorak_mage",
+    "bot_roles.castle_wars_saradomin_catapult",
+    "bot_roles.castle_wars_zamorak_catapult",
 ]

@@ -92,3 +92,25 @@ level = 3
 x = [2368, 2375]
 y = [3130, 3135]
 level = 3
+
+# The landing at the top of the stairs below each flag room, every flag taker has to cross it
+[castle_wars_saradomin_battlements]
+x = [2423, 2431]
+y = [3072, 3080]
+level = 2
+
+[castle_wars_zamorak_battlements]
+x = [2368, 2376]
+y = [3127, 3135]
+level = 2
+
+# Beside each team's catapult, in the pen beside their castle wall which is reached by the stairs next to the side door
+[castle_wars_saradomin_catapult]
+x = [2412, 2416]
+y = [3087, 3089]
+level = 0
+
+[castle_wars_zamorak_catapult]
+x = [2382, 2385]
+y = [3116, 3118]
+level = 0
