@@ -197,11 +197,12 @@ Role activities use templates from `data/bot/minigame_combat.templates.toml`. Th
 
 Bots follow the same death rules as players, so respawn tiles and item drops come from the minigame's own content (e.g. `ClanWarsFreeForAll`). `restock_areas` lists areas which re-provision a role bot when it enters them. `clan_wars_ffa_dangerous` sets `restock_areas = ["clan_wars_teleport"]` so bots that retreat are restocked before walking back in. Set `restock_on_death = false` when gear is kept on death, as Castle Wars does so bots keep their team colours.
 
-Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers and defenders on each team by the `castle_wars` allocation. They join through their team's portal, wait in the waiting room and leave the start room using `castle_wars.nav-edges.toml`, closing their main door behind them. After (re)spawning they take bandages in the start room and visit the supply tables on their castle's ground floor (`go_to` with `if`):
+Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers and defenders on each team by the `castle_wars` allocation. They join through their team's portal, wait in the waiting room and leave the start room using `castle_wars.nav-edges.toml`, which also covers the stairs up to each flag room. Route searches only start from nav nodes the bot can actually walk to, so walls between a bot and a nearby node are respected. After (re)spawning they take bandages in the start room and visit the supply tables on their castle's ground floor (`go_to` with `if`):
 
 - Defenders take barricades and a toolkit, guard their gate, repair the door when it's broken and set up barricades in front of the gate when no enemies are around.
-- Attackers take explosive potions, fight at the enemy gate, then use `item_on_npc` to blow up enemy barricades and break down the door when `enemies_nearby = { radius = 12, max = 0 }` holds.
-- Both heal with bandages below 60% Constitution, gated with an `all` condition.
+- Attackers take explosive potions, fight at the enemy gate, then use `item_on_npc` to blow up enemy barricades and break down the door when `enemies_nearby = { radius = 12, max = 0 }` holds. Once the enemy door is open or broken they take the enemy flag, carry it to their own stand and wait there until they can capture it.
+- Defenders whose flag has been taken go after the carrier in the enemy flag room, and any bot picks up its own team's dropped flag (`floor_item` with `if = { floor_item_nearby = ... }`) to return it.
+- Both heal with bandages below 60% Constitution, gated with an `all` condition. `not` negates a condition, e.g. `{ not = { equipment = { weapon = { id = "zamorak_flag" } } } }`.
 
 Set `bots.minigame.castle_wars.count` or use `::bots 10 castle_wars`.
 

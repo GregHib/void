@@ -3,6 +3,7 @@ package content.minigame.castle_wars
 import WorldTest
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
+import floorItemOption
 import itemOnObject
 import itemOption
 import objectOption
@@ -467,6 +468,102 @@ internal class CastleWarsTest : WorldTest() {
     private fun playFullGame() {
         tickIf(2100) { lanthus["castle_wars_game_active", false] }
         tick()
+    }
+
+    @Test
+    fun `Taking the enemy flag wields it and empties their stand`() {
+        val player = startGame().getValue("saradomin").first()
+        player.equipment.set(EquipSlot.Weapon.index, "rune_scimitar")
+        player.equipment.set(EquipSlot.Shield.index, "rune_kiteshield")
+        val stand = createObject("castle_wars_zamorak_banner_stand", Tile(2370, 3133, 3))
+        player.tele(Tile(2371, 3133, 3))
+        tick()
+
+        player.objectOption(stand, "Capture")
+        tick(2)
+
+        assertEquals("zamorak_flag", player.equipped(EquipSlot.Weapon).id)
+        assertTrue(player.equipped(EquipSlot.Shield).isEmpty())
+        assertTrue(player.inventory.contains("rune_scimitar"))
+        assertTrue(player.inventory.contains("rune_kiteshield"))
+        assertEquals("taken", lanthus["castle_wars_zamorak_flag", "safe"])
+        assertTrue(GameObjects.at(Tile(2370, 3133, 3)).any { it.id == "castle_wars_zamorak_banner_stand_empty" })
+    }
+
+    @Test
+    fun `Players can't take their own flag`() {
+        val player = startGame().getValue("saradomin").first()
+        val stand = createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
+        player.tele(Tile(2428, 3074, 3))
+        tick()
+
+        player.objectOption(stand, "Capture")
+        tick(2)
+
+        assertTrue(player.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals("safe", lanthus["castle_wars_saradomin_flag", "safe"])
+    }
+
+    @Test
+    fun `Bringing the enemy flag to your stand scores a point`() {
+        val player = startGame().getValue("saradomin").first()
+        val enemyStand = createObject("castle_wars_zamorak_banner_stand", Tile(2370, 3133, 3))
+        val stand = createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
+        player.tele(Tile(2371, 3133, 3))
+        tick()
+        player.objectOption(enemyStand, "Capture")
+        tick(2)
+
+        player.tele(Tile(2428, 3074, 3))
+        tick()
+        player.objectOption(stand, "Capture")
+        tick(2)
+
+        assertTrue(player.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals(1, lanthus["castle_wars_saradomin_score", 0])
+        assertEquals(1, player["castle_wars_flags_captured", 0])
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "taken"])
+        assertTrue(GameObjects.at(Tile(2370, 3133, 3)).any { it.id == "castle_wars_zamorak_banner_stand" })
+    }
+
+    @Test
+    fun `Picking up your own dropped flag returns it to its stand`() {
+        val players = startGame()
+        val carrier = players.getValue("zamorak").first()
+        val saradomin = players.getValue("saradomin").first()
+        val stand = createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
+        carrier.tele(Tile(2428, 3074, 3))
+        tick()
+        carrier.objectOption(stand, "Capture")
+        tick(2)
+        carrier.tele(Tile(2400, 3100))
+        tick()
+        carrier.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+        assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"])
+
+        saradomin.tele(Tile(2400, 3101))
+        tick()
+        saradomin.floorItemOption(FloorItems.first(Tile(2400, 3100), "saradomin_flag"), "Take")
+        tick(2)
+
+        assertFalse(saradomin.inventory.contains("saradomin_flag"))
+        assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
+        assertTrue(GameObjects.at(Tile(2429, 3074, 3)).any { it.id == "castle_wars_saradomin_banner_stand" })
+    }
+
+    @Test
+    fun `Picking up the enemies dropped flag wields it`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2400, 3101))
+        val flag = createFloorItem("zamorak_flag", Tile(2400, 3100))
+        tick()
+
+        player.floorItemOption(flag, "Take")
+        tick(2)
+
+        assertEquals("zamorak_flag", player.equipped(EquipSlot.Weapon).id)
+        assertEquals("taken", lanthus["castle_wars_zamorak_flag", "safe"])
     }
 
     @Test

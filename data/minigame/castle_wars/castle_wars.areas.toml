@@ -82,3 +82,13 @@ level = 0
 x = [2369, 2382]
 y = [3104, 3108]
 level = 0
+
+[castle_wars_saradomin_flag_room]
+x = [2424, 2431]
+y = [3072, 3077]
+level = 3
+
+[castle_wars_zamorak_flag_room]
+x = [2368, 2375]
+y = [3130, 3135]
+level = 3

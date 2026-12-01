@@ -138,6 +138,34 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Attackers capture the enemy flag once their door is down`() {
+        val bots = startGame(listOf("castle_wars_saradomin_attacker", "castle_wars_saradomin_attacker", "castle_wars_zamorak_defender", "castle_wars_zamorak_defender"))
+        for (defender in bots.drop(2)) {
+            manager.remove(defender.bot)
+            defender.tele(Tile(2372, 3130, 1))
+        }
+        until(1200, bots) { lanthus["castle_wars_zamorak_flag", "safe"] == "safe" }
+        assertTrue(bots.take(2).any { it.equipped(EquipSlot.Weapon).id == "zamorak_flag" })
+        until(1200, bots) { lanthus["castle_wars_saradomin_score", 0] == 0 }
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "safe"])
+    }
+
+    @Test
+    fun `Defenders pick up their dropped flag to return it`() {
+        val bots = startGame(ROLES)
+        val (_, defender, carrier) = bots
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        manager.remove(carrier.bot)
+        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        carrier.tele(Tile(2424, 3093))
+        tick()
+        carrier.levels.drain(Skill.Constitution, 1000)
+        until(20, bots) { lanthus["castle_wars_saradomin_flag", "safe"] != "dropped" }
+        until(100, bots) { lanthus["castle_wars_saradomin_flag", "safe"] != "safe" }
+        assertTrue(GameObjects.at(Tile(2429, 3074, 3)).any { it.id == "castle_wars_saradomin_banner_stand" })
+    }
+
+    @Test
     fun `Bots rejoin once a game ends`() {
         val bots = startGame(ROLES)
         tick(20)
@@ -200,7 +228,14 @@ class CastleWarsBotsTest : WorldTest() {
         until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] || !defender.inventory.contains("toolkit_castle_wars") }
         manager.remove(attacker.bot)
         attacker.tele(Tile(2426, 3090))
-        until(100, bots) { GameObjects.findOrNull(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed") == null }
+        val opened = GameObjects.findOrNull(Tile(2426, 3089), "castle_wars_saradomin_main_door_l_opened")
+        if (opened != null) {
+            manager.remove(defender.bot)
+            defender.objectOption(opened, "Close")
+            until(10, bots) { GameObjects.findOrNull(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed") == null }
+            manager.add(defender.bot)
+            manager.assign(defender.bot, "castle_wars_saradomin_defender")
+        }
         attacker.objectOption(GameObjects.find(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed"), "Attack")
         until(20, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 0 }
         attacker.tele(Tile(2372, 3130, 1))

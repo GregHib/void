@@ -1,9 +1,10 @@
 package content.minigame.castle_wars
 
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
-import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
@@ -11,18 +12,19 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 class CastleWarsFlag : Script {
     init {
         objectOperate("Capture", "castle_wars_saradomin_banner_stand") {
-            if (equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
-                message("Saradomin wants the other team's standard!")
-                return@objectOperate
-            }
-            if (inventory.isFull()) {
-                message("You don't have enough free inventory space to do that.")
-                return@objectOperate
-            }
+            capture("saradomin")
+        }
 
-            // TODO unequip shield and weapon and if when failed
-            inventoryFull()
-            message("Their standard has already been taken!")
+        objectOperate("Capture", "castle_wars_zamorak_banner_stand") {
+            capture("zamorak")
+        }
+
+        objectOperate("Capture", "castle_wars_saradomin_banner_stand_empty") {
+            emptyStand("saradomin")
+        }
+
+        objectOperate("Capture", "castle_wars_zamorak_banner_stand_empty") {
+            emptyStand("zamorak")
         }
 
         objTeleportTakeOff("Climb-down", "castle_wars_zamorak_spawn_trapdoor") { _, _ ->
@@ -47,6 +49,32 @@ class CastleWarsFlag : Script {
             } else {
                 Teleport.CONTINUE
             }
+        }
+    }
+
+    private fun Player.capture(owner: String) {
+        val team = CastleWars.playingTeam(this) ?: return
+        val enemy = if (team == "saradomin") "zamorak" else "saradomin"
+        if (team != owner) {
+            if (CastleWars.takeFlag(this, owner)) {
+                message("You take the ${owner.toTitleCase()} flag!") // TODO proper message
+            }
+            return
+        }
+        if (equipped(EquipSlot.Weapon).id != "${enemy}_flag" && !inventory.contains("${enemy}_flag")) {
+            message("${team.toTitleCase()} wants the other team's standard!")
+            return
+        }
+        CastleWars.captureFlag(this, team, enemy)
+        message("You capture the ${enemy.toTitleCase()} flag!") // TODO proper message
+    }
+
+    private fun Player.emptyStand(owner: String) {
+        val team = CastleWars.playingTeam(this) ?: return
+        if (team == owner) {
+            message("You can't capture a flag until your own has been returned.") // TODO proper message
+        } else {
+            message("Their standard has already been taken!")
         }
     }
 }

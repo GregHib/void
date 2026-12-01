@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.move
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.inv.transact.TransactionError
@@ -91,12 +92,12 @@ class CastleWars : Script {
             enterWaitingRoom()
         }
 
-        taken("saradomin_flag") {
-            updateStatus("castle_wars_saradomin_flag", "taken")
+        taken("saradomin_flag") { item ->
+            pickUpFlag(item, "saradomin")
         }
 
-        taken("zamorak_flag") {
-            updateStatus("castle_wars_zamorak_flag", "taken")
+        taken("zamorak_flag") { item ->
+            pickUpFlag(item, "zamorak")
         }
 
         objectOperate("Exit", "castle_wars_zamorak_exit") {
@@ -374,11 +375,23 @@ class CastleWars : Script {
     }
 
     private fun Player.returnFlags() {
-        for (flag in listOf("saradomin_flag", "zamorak_flag")) {
-            if (equipped(EquipSlot.Weapon).id == flag || inventory.contains(flag)) {
-                updateStatus("castle_wars_$flag", "safe")
+        for (team in listOf("saradomin", "zamorak")) {
+            if (equipped(EquipSlot.Weapon).id == "${team}_flag" || inventory.contains("${team}_flag")) {
+                returnFlag(team)
             }
         }
+    }
+
+    private fun Player.pickUpFlag(item: FloorItem, owner: String) {
+        lanthus().get<MutableList<FloorItem>>("castle_wars_dropped_flags")?.remove(item)
+        if (playingTeam(this) == owner) {
+            inventory.remove("${owner}_flag")
+            returnFlag(owner)
+            message("You return your team's flag to its stand.") // TODO proper message
+            return
+        }
+        holdFlag("${owner}_flag")
+        updateStatus("castle_wars_${owner}_flag", "taken")
     }
 
     private fun Player.clearGameVariables() {
@@ -573,6 +586,63 @@ class CastleWars : Script {
         }
 
         private fun status(key: String): Any = lanthus()[key] ?: statusDefaults.getValue(key)
+
+        private fun standTile(team: String) = if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3)
+
+        /**
+         * Takes [team]'s flag off of its stand and into [player]'s hands
+         */
+        fun takeFlag(player: Player, team: String): Boolean {
+            val stand = GameObjects.at(standTile(team)).firstOrNull { it.id == "castle_wars_${team}_banner_stand" } ?: return false
+            if (!player.holdFlag("${team}_flag")) {
+                return false
+            }
+            GameObjects.replace(stand, "castle_wars_${team}_banner_stand_empty")
+            updateStatus("castle_wars_${team}_flag", "taken")
+            return true
+        }
+
+        /**
+         * Puts [team]'s flag back on its stand
+         */
+        fun returnFlag(team: String) {
+            val empty = GameObjects.at(standTile(team)).firstOrNull { it.id == "castle_wars_${team}_banner_stand_empty" }
+            if (empty != null) {
+                GameObjects.replace(empty, "castle_wars_${team}_banner_stand")
+            }
+            updateStatus("castle_wars_${team}_flag", "safe")
+        }
+
+        /**
+         * [player] scores a point for [team] by bringing back the [enemy]s flag
+         */
+        fun captureFlag(player: Player, team: String, enemy: String) {
+            if (!player.equipment.remove(EquipSlot.Weapon.index, "${enemy}_flag") && !player.inventory.remove("${enemy}_flag")) {
+                return
+            }
+            returnFlag(enemy)
+            updateStatus("castle_wars_${team}_score", status("castle_wars_${team}_score") as Int + 1)
+            player.inc("castle_wars_flags_captured")
+        }
+
+        /**
+         * Wield [flag], moving any weapon and shield into the inventory
+         */
+        private fun Player.holdFlag(flag: String): Boolean {
+            val slots = listOf(EquipSlot.Weapon, EquipSlot.Shield).filter { equipment[it.index].isNotEmpty() && equipment[it.index].id != flag }
+            val carried = inventory.contains(flag)
+            if (inventory.spaces + (if (carried) 1 else 0) < slots.size) {
+                message("You don't have enough free inventory space to do that.")
+                return false
+            }
+            if (carried && !inventory.remove(flag)) {
+                return false
+            }
+            for (slot in slots) {
+                equipment.move(slot.index, inventory)
+            }
+            return equipment.transaction { set(EquipSlot.Weapon.index, Item(flag)) }
+        }
 
         /**
          * The team [player] is currently playing a game for, if any

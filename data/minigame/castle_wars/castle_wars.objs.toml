@@ -282,3 +282,9 @@ id = 4389
 
 [castle_wars_zamorak_exit]
 id = 4390
+
+[castle_wars_saradomin_banner_stand_empty]
+id = 4377
+
+[castle_wars_zamorak_banner_stand_empty]
+id = 4378

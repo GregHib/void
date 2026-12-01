@@ -25,10 +25,12 @@ data class BotInteractFloorItem(
     val radius: Int = 10,
     val x: Int? = null,
     val y: Int? = null,
+    val condition: Condition? = null,
 ) : BotAction {
-    override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame) = BehaviourState.Running
+    override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame) = if (condition != null && !condition.check(bot.player)) BehaviourState.Success else BehaviourState.Running
 
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame) = when {
+        condition != null && !condition.check(bot.player) -> BehaviourState.Success
         success?.check(bot.player) == true -> BehaviourState.Success
         bot.mode is PlayerOnFloorItemInteract -> if (success == null) BehaviourState.Success else BehaviourState.Running
         bot.mode is EmptyMode -> search(bot, world)
@@ -54,9 +56,9 @@ data class BotInteractFloorItem(
         if (index == -1) {
             return null
         }
-        val valid = world.execute(player, InteractFloorItem(item.def.id, item.tile.x, item.tile.y, index + 1))
+        val valid = world.execute(player, InteractFloorItem(item.def.id, item.tile.x, item.tile.y, index))
         if (!valid) {
-            return BehaviourState.Failed(Reason.Invalid("Invalid floor item interaction: $item ${index + 1}"))
+            return BehaviourState.Failed(Reason.Invalid("Invalid floor item interaction: $item $index"))
         }
         return BehaviourState.Running
     }

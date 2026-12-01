@@ -288,7 +288,7 @@ sealed class ActionParser {
 
     object InteractFloorItemParser : ActionParser() {
         override val required = setOf("option", "id", "success")
-        override val optional = setOf("delay", "radius", "x", "y")
+        override val optional = setOf("delay", "radius", "x", "y", "if")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -299,7 +299,7 @@ sealed class ActionParser {
             radiusCheck(radius)
             val x = map["x"] as? Int
             val y = map["y"] as? Int
-            return BotInteractFloorItem(option, id, delay, success, radius, x, y)
+            return BotInteractFloorItem(option, id, delay, success, radius, x, y, requirement(map, "if").singleOrNull())
         }
     }
 
