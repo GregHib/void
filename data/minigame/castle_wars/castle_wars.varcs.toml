@@ -1,0 +1,9 @@
+[castle_wars_catapult_view]
+id = 1278
+format = "int"
+default = 1
+
+# Set by the client when fire is clicked, stopping the view from being changed until cleared
+[castle_wars_catapult_firing]
+id = 1280
+format = "boolean"
