@@ -27,6 +27,22 @@ class CastleWarsFlag : Script {
             emptyStand("zamorak")
         }
 
+        objectOperate("Take", "castle_wars_saradomin_banner") { (target) ->
+            CastleWars.takeDroppedFlag(this, "saradomin", target)
+        }
+
+        objectOperate("Take", "castle_wars_zamorak_banner") { (target) ->
+            CastleWars.takeDroppedFlag(this, "zamorak", target)
+        }
+
+        itemOption("Remove", "saradomin_flag", "worn_equipment") {
+            CastleWars.dropFlag(this)
+        }
+
+        itemOption("Remove", "zamorak_flag", "worn_equipment") {
+            CastleWars.dropFlag(this)
+        }
+
         objTeleportTakeOff("Climb-down", "castle_wars_zamorak_spawn_trapdoor") { _, _ ->
             if (equipped(EquipSlot.Cape).id != "zamorak_team_cape") {
                 message("You're not allowed into the other team's starting room.")

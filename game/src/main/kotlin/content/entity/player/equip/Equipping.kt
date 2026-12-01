@@ -1,6 +1,7 @@
 package content.entity.player.equip
 
 import com.github.michaelbull.logging.InlineLogger
+import content.minigame.castle_wars.CastleWars
 import content.quest.miniquest.barbarian_training.BarbarianTraining
 import content.quest.miniquest.barbarian_training.barbarianTraining
 import world.gregs.voidps.cache.definition.data.ItemDefinition
@@ -202,6 +203,9 @@ class Equipping : Script {
 
         fun equip(player: Player, item: Item, slot: Int): Boolean {
             val def = item.def
+            if (item.slot == EquipSlot.Weapon || item.slot == EquipSlot.Shield) {
+                CastleWars.dropFlag(player)
+            }
             if (replaceWeaponShieldWith2h(player, def) && !player.equipment.move(EquipSlot.Shield.index, player.inventory)) {
                 return false
             }

@@ -5,9 +5,14 @@ import content.entity.effect.transform
 import content.entity.player.bank.bank
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.entity.player.modal.Tab
+import content.quest.closeTabs
+import content.quest.openTabs
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearHint
+import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
@@ -20,10 +25,9 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.Item
-import world.gregs.voidps.engine.entity.item.floor.FloorItem
-import world.gregs.voidps.engine.entity.item.floor.FloorItems
-import world.gregs.voidps.engine.entity.item.slot
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -31,9 +35,11 @@ import world.gregs.voidps.engine.inv.move
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
+import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -63,9 +69,10 @@ class CastleWars : Script {
 
         // The team isn't saved, so anyone logging in here didn't leave cleanly
         playerSpawn {
-            if (inGameArea() && !contains("castle_wars_team")) {
-                recover()
-            }
+            // TODO re-enable after completed
+//            if (inGameArea() && !contains("castle_wars_team")) {
+//                recover()
+//            }
         }
 
         playerDeath { onDeath ->
@@ -75,7 +82,7 @@ class CastleWars : Script {
                 in waitingList(team) -> "waiting_room"
                 else -> return@playerDeath
             }
-            dropFlag()
+            dropFlag(this)
             onDeath.dropItems = false
             onDeath.teleport = Areas["castle_wars_${team}_${respawn}_teleport"].random()
         }
@@ -90,14 +97,6 @@ class CastleWars : Script {
 
         entered("castle_wars_zamorak_waiting_room") {
             enterWaitingRoom()
-        }
-
-        taken("saradomin_flag") { item ->
-            pickUpFlag(item, "saradomin")
-        }
-
-        taken("zamorak_flag") { item ->
-            pickUpFlag(item, "zamorak")
         }
 
         objectOperate("Exit", "castle_wars_zamorak_exit") {
@@ -232,9 +231,9 @@ class CastleWars : Script {
         for (npc in NPCs.filter { it.id.startsWith("castle_wars_barricade_") }) {
             NPCs.remove(npc)
         }
-        val flags: List<FloorItem> = lanthus().remove("castle_wars_dropped_flags") ?: emptyList()
-        for (flag in flags) {
-            FloorItems.remove(flag)
+        for (team in listOf("saradomin", "zamorak")) {
+            removeDroppedFlag(team)
+            lanthus().clear("castle_wars_${team}_flag_carrier")
         }
         // Restores doors, tunnels and catapults
         for (level in 0..3) {
@@ -362,6 +361,7 @@ class CastleWars : Script {
         playingList(team).remove(this)
         returnFlags()
         clearGameVariables()
+        clearFlagHint()
         options.remove("Attack")
         close("castle_wars_status_overlay")
         close("castle_wars_status_overlay_$team")
@@ -380,18 +380,6 @@ class CastleWars : Script {
                 returnFlag(team)
             }
         }
-    }
-
-    private fun Player.pickUpFlag(item: FloorItem, owner: String) {
-        lanthus().get<MutableList<FloorItem>>("castle_wars_dropped_flags")?.remove(item)
-        if (playingTeam(this) == owner) {
-            inventory.remove("${owner}_flag")
-            returnFlag(owner)
-            message("You return your team's flag to its stand.") // TODO proper message
-            return
-        }
-        holdFlag("${owner}_flag")
-        updateStatus("castle_wars_${owner}_flag", "taken")
     }
 
     private fun Player.clearGameVariables() {
@@ -420,18 +408,20 @@ class CastleWars : Script {
         for (item in items) {
             inventory.removeToLimit(item, 28)
         }
-        clearTransform()
+        removeDisguise()
     }
 
-    private fun Player.dropFlag() {
-        for (flag in listOf("saradomin_flag", "zamorak_flag")) {
-            if (!equipment.remove(EquipSlot.Weapon.index, flag) && !inventory.remove(flag)) {
-                continue
-            }
-            val dropped: MutableList<FloorItem> = lanthus().getOrPut("castle_wars_dropped_flags") { mutableListOf() }
-            dropped.add(FloorItems.add(tile, flag))
-            updateStatus("castle_wars_$flag", "dropped")
+    private fun Player.disguise(npc: String) {
+        transform(npc, collision = false)
+        closeTabs(*transformTabs)
+    }
+
+    private fun Player.removeDisguise() {
+        if (transform !in transforms) {
+            return
         }
+        clearTransform()
+        openTabs(*transformTabs)
     }
 
     private fun offer() {
@@ -469,7 +459,7 @@ class CastleWars : Script {
         playingList(team).add(this)
         set("castle_wars_start_tick", GameLoop.tick)
         close("castle_wars_status_overlay")
-        clearTransform()
+        removeDisguise()
         tele(Areas["castle_wars_${team}_start_room_teleport"])
         options.set(1, "Attack")
         for (key in statusDefaults.keys) {
@@ -477,6 +467,7 @@ class CastleWars : Script {
         }
         updateTimers()
         open("castle_wars_status_overlay_$team")
+        showFlagHint(team)
     }
 
     private suspend fun Player.enter(portal: String) {
@@ -514,9 +505,17 @@ class CastleWars : Script {
         if (gameActive()) {
             offer()
         }
-        if (equipment.items.any { it.isNotEmpty() && it.slot.ordinal >= 2 && it.def["god", ""] == opposite }) {
-            transform("castle_wars_sheep")
-            statement("I pity your faith in my brothers. I shall bless you with some time in the most holy of forms; maybe its wisdom will rub off on you and you'll see the errors of your ways.")
+        val enemyGods = setOf(opposite, "guthix")
+        if (equipment.items.none { it.isNotEmpty() && it.def["god", ""] in enemyGods }) {
+            return
+        }
+        when (portal) {
+            "saradomin" -> disguise("castle_wars_rabbit")
+            "zamorak" -> disguise("castle_wars_imp")
+            else -> {
+                disguise("castle_wars_sheep")
+                statement("I pity your faith in my brothers. I shall bless you with some time in the most holy of forms; maybe its wisdom will rub off on you and you'll see the errors of your ways.")
+            }
         }
     }
 
@@ -540,9 +539,11 @@ class CastleWars : Script {
         private const val MINIMUM_PLAYERS = 2
         private const val MINIMUM_PLAY_MINUTES = 15
 
-        // 25 minute rotation, 5 in lobby, 20 in game
         private const val LOBBY_MINUTES = 5
         private const val GAME_MINUTES = 20
+
+        private val transforms = setOf("castle_wars_sheep", "castle_wars_rabbit", "castle_wars_imp")
+        private val transformTabs = arrayOf(Tab.FriendsList, Tab.IgnoreList, Tab.ClanChat)
 
         private val items = listOf(
             "rock_castle_wars",
@@ -598,19 +599,100 @@ class CastleWars : Script {
                 return false
             }
             GameObjects.replace(stand, "castle_wars_${team}_banner_stand_empty")
-            updateStatus("castle_wars_${team}_flag", "taken")
+            carry(player, team)
             return true
+        }
+
+        /**
+         * [player] picks [owner]s flag up off of the floor, returning it if it's their own team's
+         */
+        fun takeDroppedFlag(player: Player, owner: String, flag: GameObject) {
+            val team = playingTeam(player) ?: return
+            if (droppedFlag(owner) != flag) {
+                return
+            }
+            if (team == owner) {
+                returnFlag(owner)
+                player.message("You return your team's flag to its stand.") // TODO proper message
+                return
+            }
+            if (!player.holdFlag("${owner}_flag")) {
+                return
+            }
+            removeDroppedFlag(owner)
+            carry(player, owner)
+        }
+
+        /**
+         * Puts the flag [player] is holding, if any, on the floor
+         */
+        fun dropFlag(player: Player) {
+            for (team in listOf("saradomin", "zamorak")) {
+                if (!player.equipment.remove(EquipSlot.Weapon.index, "${team}_flag") || playingTeam(player) == null) {
+                    continue
+                }
+                lanthus().clear("castle_wars_${team}_flag_carrier")
+                // Collision is skipped so the flag doesn't block anyone in
+                lanthus()["castle_wars_${team}_dropped_flag"] = GameObjects.add("castle_wars_${team}_banner", dropTile(player.tile), collision = false)
+                updateStatus("castle_wars_${team}_flag", "dropped")
+                refreshFlagHints(team)
+            }
+        }
+
+        /**
+         * [tile], or the closest tile to it where a flag won't replace another object
+         */
+        private fun dropTile(tile: Tile): Tile = Spiral.spiral(tile, 2).asSequence().firstOrNull { GameObjects.getLayer(it, ObjectLayer.GROUND) == null } ?: tile
+
+        private fun carry(player: Player, team: String) {
+            lanthus()["castle_wars_${team}_flag_carrier"] = player
+            updateStatus("castle_wars_${team}_flag", "taken")
+            refreshFlagHints(team)
+        }
+
+        private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
+
+        private fun removeDroppedFlag(team: String) {
+            val flag: GameObject = lanthus().remove("castle_wars_${team}_dropped_flag") ?: return
+            GameObjects.remove(flag, collision = false)
+        }
+
+        /**
+         * Points everyone on [team] to wherever their flag has been taken
+         */
+        private fun refreshFlagHints(team: String) {
+            for (player in playingList(team)) {
+                player.showFlagHint(team)
+            }
+        }
+
+        private fun Player.showFlagHint(team: String) {
+            clearFlagHint()
+            val carrier: Player? = lanthus()["castle_wars_${team}_flag_carrier"]
+            if (carrier != null) {
+                markHint(carrier)
+                return
+            }
+            markHint(droppedFlag(team)?.tile ?: return)
+        }
+
+        private fun Player.clearFlagHint() {
+            clearHint(HintType.PLAYER)
+            clearHint(HintType.TILE)
         }
 
         /**
          * Puts [team]'s flag back on its stand
          */
         fun returnFlag(team: String) {
+            removeDroppedFlag(team)
+            lanthus().clear("castle_wars_${team}_flag_carrier")
             val empty = GameObjects.at(standTile(team)).firstOrNull { it.id == "castle_wars_${team}_banner_stand_empty" }
             if (empty != null) {
                 GameObjects.replace(empty, "castle_wars_${team}_banner_stand")
             }
             updateStatus("castle_wars_${team}_flag", "safe")
+            refreshFlagHints(team)
         }
 
         /**

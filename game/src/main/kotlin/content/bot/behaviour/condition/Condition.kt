@@ -117,6 +117,7 @@ sealed class Condition(val priority: Int) {
             "enemies_nearby" -> parseEnemiesNearby(list)
             "npc_nearby" -> parseNpcNearby(list)
             "floor_item_nearby" -> parseFloorItemNearby(list)
+            "object_nearby" -> parseObjectNearby(list)
             "any" -> BotAnyCondition(parseChildren(list, "any"))
             "all" -> BotAllCondition(parseChildren(list, "all"))
             "not" -> BotNotCondition(parseChildren(list, "not").single())
@@ -148,6 +149,16 @@ sealed class Condition(val priority: Int) {
                 min = 1
             }
             return BotFloorItemNearby(id = map["id"] as String, radius = map["radius"] as? Int ?: 10, min = min, max = max)
+        }
+
+        private fun parseObjectNearby(list: List<Map<String, Any>>): Condition {
+            val map = list.single()
+            var min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) {
+                min = 1
+            }
+            return BotObjectNearby(id = map["id"] as String, radius = map["radius"] as? Int ?: 10, min = min, max = max)
         }
 
         private fun parseNpcNearby(list: List<Map<String, Any>>): Condition {

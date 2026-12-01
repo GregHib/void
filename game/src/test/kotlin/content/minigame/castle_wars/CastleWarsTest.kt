@@ -3,7 +3,7 @@ package content.minigame.castle_wars
 import WorldTest
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
-import floorItemOption
+import content.entity.effect.transform
 import itemOnObject
 import itemOption
 import objectOption
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -28,6 +29,8 @@ import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
@@ -306,11 +309,12 @@ internal class CastleWarsTest : WorldTest() {
         tick(10)
 
         assertTrue(player.equipped(EquipSlot.Weapon).isEmpty())
-        assertNotNull(FloorItems.firstOrNull(Tile(2400, 3100), "zamorak_flag"))
+        assertTrue(FloorItems.at(Tile(2400, 3100)).isEmpty())
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
 
         endGame()
 
-        assertNull(FloorItems.firstOrNull(Tile(2400, 3100), "zamorak_flag"))
+        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
     }
 
     @Test
@@ -544,26 +548,161 @@ internal class CastleWarsTest : WorldTest() {
 
         saradomin.tele(Tile(2400, 3101))
         tick()
-        saradomin.floorItemOption(FloorItems.first(Tile(2400, 3100), "saradomin_flag"), "Take")
+        saradomin.objectOption(GameObjects.find(Tile(2400, 3100), "castle_wars_saradomin_banner"), "Take")
         tick(2)
 
-        assertFalse(saradomin.inventory.contains("saradomin_flag"))
+        assertTrue(saradomin.equipped(EquipSlot.Weapon).isEmpty())
+        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_saradomin_banner"))
         assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
         assertTrue(GameObjects.at(Tile(2429, 3074, 3)).any { it.id == "castle_wars_saradomin_banner_stand" })
     }
 
     @Test
     fun `Picking up the enemies dropped flag wields it`() {
-        val player = startGame().getValue("saradomin").first()
-        player.tele(Tile(2400, 3101))
-        val flag = createFloorItem("zamorak_flag", Tile(2400, 3100))
+        val (first, second) = startGame().getValue("saradomin")
+        takeEnemyFlag(first)
+        first.tele(Tile(2400, 3100))
+        tick()
+        first.itemOption("Remove", "zamorak_flag", id = "worn_equipment", component = "weapon_slot", inventory = "worn_equipment", slot = EquipSlot.Weapon.index)
+        tick()
+        second.tele(Tile(2400, 3101))
         tick()
 
-        player.floorItemOption(flag, "Take")
+        second.objectOption(GameObjects.find(Tile(2400, 3100), "castle_wars_zamorak_banner"), "Take")
         tick(2)
 
-        assertEquals("zamorak_flag", player.equipped(EquipSlot.Weapon).id)
+        assertEquals("zamorak_flag", second.equipped(EquipSlot.Weapon).id)
         assertEquals("taken", lanthus["castle_wars_zamorak_flag", "safe"])
+        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        assertTrue(GameObjects.at(Tile(2370, 3133, 3)).any { it.id == "castle_wars_zamorak_banner_stand_empty" })
+    }
+
+    @Test
+    fun `Unequipping a flag drops it on the floor`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2400, 3100))
+        tick()
+
+        player.itemOption("Remove", "zamorak_flag", id = "worn_equipment", component = "weapon_slot", inventory = "worn_equipment", slot = EquipSlot.Weapon.index)
+        tick()
+
+        assertTrue(player.equipped(EquipSlot.Weapon).isEmpty())
+        assertFalse(player.inventory.contains("zamorak_flag"))
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+    }
+
+    @Test
+    fun `Wielding a weapon drops the flag on the floor`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2400, 3100))
+        player.inventory.add("bronze_sword")
+        tick()
+
+        player.itemOption("Wield", "bronze_sword")
+        tick()
+
+        assertEquals("bronze_sword", player.equipped(EquipSlot.Weapon).id)
+        assertFalse(player.inventory.contains("zamorak_flag"))
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+    }
+
+    @Test
+    fun `Flags dropped on the same tile don't replace each other`() {
+        val players = startGame()
+        val saradomin = players.getValue("saradomin").first()
+        val zamorak = players.getValue("zamorak").first()
+        for ((player, enemy) in listOf(saradomin to "zamorak", zamorak to "saradomin")) {
+            player.tele(Tile(2400, 3100))
+            player.equipment.set(EquipSlot.Weapon.index, "${enemy}_flag")
+            CastleWars.dropFlag(player)
+        }
+
+        val banners = Spiral.spiral(Tile(2400, 3100), 2).asSequence().flatMap { GameObjects.at(it) }.map { it.id }.toList()
+
+        assertTrue("castle_wars_zamorak_banner" in banners)
+        assertTrue("castle_wars_saradomin_banner" in banners)
+    }
+
+    @Test
+    fun `Opponents are shown where the flag carrier and dropped flag are`() {
+        val players = startGame()
+        val (carrier, teammate) = players.getValue("saradomin")
+        val opponents = players.getValue("zamorak")
+
+        takeEnemyFlag(carrier)
+
+        for (opponent in opponents) {
+            assertEquals(carrier.index, opponent.viewport!!.hints[PLAYER_HINT])
+        }
+        assertEquals(0, teammate.viewport!!.hints[PLAYER_HINT])
+
+        carrier.tele(Tile(2400, 3100))
+        tick()
+        CastleWars.dropFlag(carrier)
+
+        for (opponent in opponents) {
+            assertEquals(0, opponent.viewport!!.hints[PLAYER_HINT])
+            assertEquals(HintType.TILE, opponent.viewport!!.hints[TILE_HINT])
+        }
+
+        CastleWars.returnFlag("zamorak")
+
+        for (opponent in opponents) {
+            assertEquals(0, opponent.viewport!!.hints[TILE_HINT])
+        }
+    }
+
+    @Test
+    fun `Leaving a game clears the flag carrier marker`() {
+        val players = startGame()
+        val carrier = players.getValue("saradomin").first()
+        val opponent = players.getValue("zamorak").first()
+        takeEnemyFlag(carrier)
+
+        opponent.tele(lobby)
+        tick()
+
+        assertEquals(0, opponent.viewport!!.hints[PLAYER_HINT])
+    }
+
+    @Test
+    fun `Entering with enemy equipment disguises players until they leave`() {
+        for ((portal, npc) in listOf("saradomin" to "castle_wars_rabbit", "zamorak" to "castle_wars_imp", "guthix" to "castle_wars_sheep")) {
+            val player = join(portal) { it.equipment.set(EquipSlot.Chest.index, "guthix_robe_top") }
+
+            assertEquals(npc, player.transform, portal)
+            for (tab in listOf("inventory", "worn_equipment", "stats", "friends_list", "clan_chat", "modern_spellbook")) {
+                assertFalse(player.interfaces.contains(tab), tab)
+            }
+            assertTrue(player.interfaces.contains("options"))
+            assertTrue(player.interfaces.contains("music_player"))
+
+            player.tele(lobby)
+            tick()
+
+            assertEquals("", player.transform)
+            for (tab in listOf("inventory", "worn_equipment", "stats", "friends_list", "clan_chat", "modern_spellbook")) {
+                assertTrue(player.interfaces.contains(tab), tab)
+            }
+        }
+    }
+
+    @Test
+    fun `Entering with the enemy god's equipment disguises players`() {
+        val player = join("saradomin") { it.equipment.set(EquipSlot.Chest.index, "zamorak_robe_top") }
+
+        assertEquals("castle_wars_rabbit", player.transform)
+    }
+
+    @Test
+    fun `Entering with your own god's equipment doesn't disguise players`() {
+        val player = join("saradomin") { it.equipment.set(EquipSlot.Chest.index, "saradomin_robe_top") }
+
+        assertEquals("", player.transform)
+        assertTrue(player.interfaces.contains("inventory"))
     }
 
     @Test
@@ -589,10 +728,21 @@ internal class CastleWarsTest : WorldTest() {
         tick()
     }
 
+    private companion object {
+        private const val PLAYER_HINT = 7
+        private const val TILE_HINT = 1
+    }
+
     private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
 
-    private fun join(team: String): Player {
-        val player = createPlayer(lobby)
+    private fun takeEnemyFlag(player: Player) {
+        createObject("castle_wars_zamorak_banner_stand", Tile(2370, 3133, 3))
+        assertTrue(CastleWars.takeFlag(player, "zamorak"))
+    }
+
+    private fun join(team: String, setup: (Player) -> Unit = {}): Player {
+        val player = createPlayer(lobby, setup = setup)
+        player.open(player.interfaces.gameFrame)
         val portal = createObject("${team}_portal_castle_wars", lobby.addX(1))
         player.objectOption(portal, "Enter")
         tick(3)
