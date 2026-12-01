@@ -34,7 +34,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Open", "castle_wars_zamorak_main_door_*_closed") { (target) ->
-            if (equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
+            if (target.tile.y <= 3118 && equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
                 message("It's shut. You'll have to break it down.")
                 return@objectOperate
@@ -43,7 +43,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Open", "castle_wars_saradomin_main_door_*_closed") { (target) ->
-            if (equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
+            if (target.tile.y >= 3089 && equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
                 message("It's shut. You'll have to break it down.")
                 return@objectOperate
@@ -68,7 +68,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Unlock", "castle_wars_zamorak_side_door_closed") { (target) ->
-            if (equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
+            if (target.tile.x <= 2384 || equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
                 openDoor(target)
             } else {
                 // TODO chances
@@ -78,7 +78,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Unlock", "castle_wars_saradomin_side_door_closed") { (target) ->
-            if (equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
+            if (target.tile.x >= 2415 || equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
                 openDoor(target)
             } else {
                 // TODO chances
