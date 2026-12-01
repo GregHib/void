@@ -47,7 +47,7 @@ sealed class ActionParser {
 
     object InteractPlayerParser : ActionParser() {
         override val required = setOf("option")
-        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area")
+        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -59,7 +59,8 @@ sealed class ActionParser {
             val lootOverValue = map["loot_over_value"] as? Int ?: 0
             val lootStrategy = BotLootStrategy.of(map["loot_strategy"] as? String)
             val area = map["area"] as? String
-            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area)
+            val chase = requirement(map, "chase").singleOrNull()
+            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase)
         }
     }
 

@@ -30,8 +30,34 @@ data class BotFightPlayer(
     val lootOverValue: Int = 0,
     val lootStrategy: BotLootStrategy = BotLootStrategy.DEFAULT,
     val area: String? = null,
+    val chase: Condition? = null,
 ) : BotAction {
-    override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame) = when {
+    override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
+        // Chasing comes before success, as there are no enemies nearby once a target has changed floor
+        val following = follow(bot, world)
+        if (following != null) {
+            return following
+        }
+        val state = fight(bot, world)
+        if (state == BehaviourState.Success) {
+            bot.chase = null
+        }
+        return state
+    }
+
+    private fun follow(bot: Bot, world: BotWorld): BehaviourState? {
+        if (chase == null || !chase.check(bot.player)) {
+            bot.chase = null
+            return null
+        }
+        val engaged = (bot.mode as? PlayerOnPlayerInteract)?.target
+        if (engaged != null && engaged !== bot.chase?.target) {
+            bot.chase = BotChase(engaged)
+        }
+        return bot.chase?.update(bot, world, radius)
+    }
+
+    private fun fight(bot: Bot, world: BotWorld) = when {
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
         // activity even at low HP — otherwise eat() spins forever when food is exhausted.
         success?.check(bot.player) == true -> BehaviourState.Success

@@ -203,6 +203,7 @@ Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers and def
 - Attackers take explosive potions, fight at the enemy gate, then use `item_on_npc` to blow up enemy barricades and break down the door when `enemies_nearby = { radius = 12, max = 0 }` holds. Once the enemy door is open or broken they take the enemy flag, carry it to their own stand and wait there until they can capture it.
 - Defenders whose flag has been taken go after the carrier in the enemy flag room, and any bot picks up its own team's dropped flag (`object` with `if = { object_nearby = ... }`) to return it.
 - Both re-equip their weapon and shield (`equip_loadout`) once they're no longer holding a flag, turn run back on above 30% energy and use the protection prayer matching their attacker's combat style.
+- Both follow the player they're fighting up and down stairs and ladders. A `player` action does this while its `chase` condition holds, here while inside the arena and not carrying a flag.
 - Both heal with bandages below 60% Constitution, gated with an `all` condition. `not` negates a condition, e.g. `{ not = { equipment = { weapon = { id = "zamorak_flag" } } } }`.
 
 Set `bots.minigame.castle_wars.count` or use `::bots 10 castle_wars`.

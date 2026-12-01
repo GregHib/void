@@ -3,6 +3,13 @@ package content.bot
 import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
+import content.bot.behaviour.BehaviourFrame
+import content.bot.behaviour.BehaviourState
+import content.bot.behaviour.BotGameWorld
+import content.bot.behaviour.action.BotFightPlayer
+import content.bot.behaviour.activity.BotActivity
+import content.bot.behaviour.condition.BotEnemiesNearby
+import content.bot.behaviour.condition.BotInArea
 import content.entity.combat.attacker
 import content.entity.combat.attackers
 import content.entity.combat.target
@@ -296,6 +303,56 @@ class CastleWarsBotsTest : WorldTest() {
         until(3, bots) { !defender.praying("protect_from_melee") }
         defender.stop("under_attack")
         until(3, bots) { defender.praying("protect_from_melee") }
+    }
+
+    @Test
+    fun `Bots follow their target up and down stairs`() {
+        val bots = startGame(ROLES)
+        val (_, defender, target) = bots
+        manager.remove(defender.bot)
+        manager.remove(target.bot)
+        target["auto_retaliate"] = false
+        defender.tele(Tile(2421, 3077))
+        target.tele(Tile(2419, 3077))
+        tick(2)
+
+        val action = BotFightPlayer(
+            success = BotEnemiesNearby(radius = 10, max = 0),
+            chase = BotInArea("castle_wars"),
+        )
+        val bot = defender.bot
+        val world = BotGameWorld()
+        val frame = BehaviourFrame(BotActivity("chase"))
+        val states = mutableListOf<BehaviourState>()
+        fun fight(ticks: Int) = repeat(ticks) {
+            target.levels.restore(Skill.Constitution, 1000)
+            defender.levels.restore(Skill.Constitution, 1000)
+            action.update(bot, world, frame)?.let { states.add(it) }
+            tick()
+        }
+        fight(3)
+        assertEquals(target, bot.chase?.target)
+
+        val route = listOf(
+            Tile(2419, 3078) to "Climb-up",
+            Tile(2428, 3081, 1) to "Climb-up",
+            Tile(2430, 3081, 2) to "Climb-down",
+            Tile(2419, 3080, 1) to "Climb-down",
+        )
+        for ((tile, option) in route) {
+            val level = target.tile.level
+            val stairs = GameObjects.at(tile).first { it.def(target).options?.contains(option) == true }
+            target.objectOption(stairs, option)
+            var remaining = 30
+            while (target.tile.level == level) {
+                check(remaining-- > 0) { "Target didn't climb $stairs\n${describe(listOf(target))}" }
+                fight(1)
+            }
+            fight(20)
+            assertEquals(target.tile.level, defender.tile.level, "Didn't follow $option $stairs ${defender.tile} ${bot.chase}")
+            assertEquals(target, bot.chase?.target)
+        }
+        assertTrue(states.none { it == BehaviourState.Success })
     }
 
     private fun barricades(id: String, area: String): Int = Areas[area].toList().sumOf { tile -> NPCs.at(tile).count { it.id == id } }

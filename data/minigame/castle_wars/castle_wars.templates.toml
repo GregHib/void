@@ -17,7 +17,7 @@ actions = [
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_${enemy}_gate", if = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
-    { player = { option = "Attack", radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { all = [{ any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }] }, { equipment = { weapon = { id = "${enemy}_flag" } } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { all = [{ any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }] }, { equipment = { weapon = { id = "${enemy}_flag" } } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12 } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12, max = 0 } }] } } },
     { item_on_npc = { id = "explosive_potion", npc = "castle_wars_barricade_${enemy}*", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion" }] }, { npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion", max = 0 }] }, { enemies_nearby = { radius = 12 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
@@ -32,6 +32,11 @@ actions = [
 reactive = [
     { eat = { heal_percent = 50 } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { pray = { id = "protect_from_melee", if = { attacker_style = { equals = "melee" } } } },
+    { pray = { id = "protect_from_missiles", if = { attacker_style = { equals = "ranged" } } } },
+    { pray = { id = "protect_from_magic", if = { attacker_style = { equals = "magic" } } } },
 ]
 
 # Defenders guard their gate, repair their door when it's broken and set up barricades in front of the gate when no enemies are around.
@@ -48,10 +53,10 @@ actions = [
     { object = { option = "Take-5", id = "castle_wars_counter_barricades_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "barricade_castle_wars" }] } } },
     { object = { option = "Take-1", id = "castle_wars_counter_toolbox_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "toolkit_castle_wars" }] } } },
     { go_to = { area = "castle_wars_${enemy}_flag_room", if = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }] } } },
-    { player = { option = "Attack", radius = 10, delay = 1, success = { any = [{ enemies_nearby = { radius = 10, max = 0 } }, { area = { id = "castle_wars_${enemy}_flag_room", present = false } }, { area = { id = "castle_wars", present = false } }] } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 10, delay = 1, success = { any = [{ enemies_nearby = { radius = 10, max = 0 } }, { all = [{ area = { id = "castle_wars_${enemy}_flag_room", present = false } }, { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { go_to = { area = "castle_wars_${team}_gate" } },
-    { player = { option = "Attack", radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { object = { option = "Repair", id = "castle_wars_${team}_broken_door_*", radius = 8, if = { all = [{ variable = { id = "castle_wars_${team}_door_health_percent", equals = 0, default = 0 } }, { inventory = [{ id = "toolkit_castle_wars" }] }] }, success = { any = [{ variable = { id = "castle_wars_${team}_door_health_percent", equals = 100, default = 0 } }, { enemies_nearby = { radius = 8 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { go_to = { area = "castle_wars_${team}_barricade_line", if = { all = [{ inventory = [{ id = "barricade_castle_wars" }] }, { enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } }] } } },
@@ -62,4 +67,11 @@ actions = [
 reactive = [
     { eat = { heal_percent = 50 } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    # Energy is out of 10,000, so this turns run back on above 30%
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { pray = { id = "protect_from_melee", if = { attacker_style = { equals = "melee" } } } },
+    { pray = { id = "protect_from_missiles", if = { attacker_style = { equals = "ranged" } } } },
+    { pray = { id = "protect_from_magic", if = { attacker_style = { equals = "magic" } } } },
 ]
