@@ -36,26 +36,31 @@ class CastleWarsBarriers : Script {
     }
 
     private suspend fun Player.pass(target: GameObject) {
-        if (target.rotation == 0) {
-            val x = if (tile.x >= target.tile.x) target.tile.x - 1 else target.tile.x
-            val y = tile.y.coerceIn(target.tile.y, target.tile.y + 1)
-            walkOverDelay(tile.copy(y = y))
-            walkOverDelay(Tile(x, y))
-        } else if (target.rotation == 1) {
-            val x = tile.x.coerceIn(target.tile.x, target.tile.x + 1)
-            val y = if (tile.y <= target.tile.y) target.tile.y + 1 else target.tile.y
-            walkOverDelay(tile.copy(x = x))
-            walkOverDelay(Tile(x, y))
-        } else if (target.rotation == 2) {
-            val x = if (tile.x <= target.tile.x) target.tile.x + 1 else target.tile.x
-            val y = tile.y.coerceIn(target.tile.y, target.tile.y + 1)
-            walkOverDelay(tile.copy(y = y))
-            walkOverDelay(Tile(x, y))
-        } else if (target.rotation == 3) {
-            val x = tile.x.coerceIn(target.tile.x, target.tile.x + 1)
-            val y = if (tile.y >= target.tile.y) target.tile.y - 1 else target.tile.y
-            walkOverDelay(tile.copy(x = x))
-            walkOverDelay(Tile(x, y))
+        when {
+            target.rotation == 0 -> {
+                val x = if (tile.x >= target.tile.x) target.tile.x - 1 else target.tile.x
+                val y = tile.y.coerceIn(target.tile.y, target.tile.y)
+                walkOverDelay(tile.copy(y = y))
+                walkOverDelay(Tile(x, y))
+            }
+            target.rotation == 1 -> {
+                val x = tile.x.coerceIn(target.tile.x, target.tile.x)
+                val y = if (tile.y <= target.tile.y) target.tile.y + 1 else target.tile.y
+                walkOverDelay(tile.copy(x = x))
+                walkOverDelay(Tile(x, y))
+            }
+            target.rotation == 2 -> {
+                val x = if (tile.x <= target.tile.x) target.tile.x + 1 else target.tile.x
+                val y = tile.y.coerceIn(target.tile.y, target.tile.y)
+                walkOverDelay(tile.copy(y = y))
+                walkOverDelay(Tile(x, y))
+            }
+            target.rotation == 3 -> {
+                val x = tile.x.coerceIn(target.tile.x, target.tile.x)
+                val y = if (tile.y >= target.tile.y) target.tile.y - 1 else target.tile.y
+                walkOverDelay(tile.copy(x = x))
+                walkOverDelay(Tile(x, y))
+            }
         }
     }
 }
