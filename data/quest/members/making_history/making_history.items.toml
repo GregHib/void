@@ -54,6 +54,7 @@ price = 3847
 limit = 100
 weight = 2.267
 slot = "Weapon"
+god = "guthix"
 type = "TwoHanded"
 destroy = "Maybe there are more buried around the world?"
 examine = "A Guthix Mjolnir."

@@ -545,6 +545,7 @@ id = 18744
 tradeable = false
 weight = 0.453
 slot = "Hat"
+god = "guthix"
 type = "HairMid"
 examine = "Halo with the protection of Guthix."
 kept = "Reclaim"
