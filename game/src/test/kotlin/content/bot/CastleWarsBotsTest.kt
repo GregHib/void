@@ -3,17 +3,25 @@ package content.bot
 import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
+import content.entity.combat.attacker
+import content.entity.combat.attackers
 import content.entity.combat.target
+import content.entity.player.effect.energy.runEnergy
 import content.minigame.castle_wars.CastleWars
+import content.skill.prayer.praying
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.koin.test.get
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.MapDefinitions
+import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -21,6 +29,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
@@ -227,6 +236,9 @@ class CastleWarsBotsTest : WorldTest() {
         val (_, defender, attacker) = bots
         until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] || !defender.inventory.contains("toolkit_castle_wars") }
         manager.remove(attacker.bot)
+        // Return the flag if it's already been taken, otherwise the defender goes after it instead
+        attacker.equipment.remove(EquipSlot.Weapon.index, "saradomin_flag")
+        CastleWars.returnFlag("saradomin")
         attacker.tele(Tile(2426, 3090))
         val opened = GameObjects.findOrNull(Tile(2426, 3089), "castle_wars_saradomin_main_door_l_opened")
         if (opened != null) {
@@ -240,6 +252,50 @@ class CastleWarsBotsTest : WorldTest() {
         until(20, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 0 }
         attacker.tele(Tile(2372, 3130, 1))
         until(100, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 100 }
+    }
+
+    @Test
+    fun `Bots re-equip their weapon and shield once they no longer hold a flag`() {
+        val bots = startGame(ROLES)
+        val (_, defender, carrier) = bots
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        manager.remove(defender.bot)
+        val weapon = carrier.equipped(EquipSlot.Weapon).id
+        val shield = carrier.equipped(EquipSlot.Shield).id
+        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        tick(5)
+        assertEquals("saradomin_flag", carrier.equipped(EquipSlot.Weapon).id)
+        assertTrue(carrier.equipped(EquipSlot.Shield).isEmpty())
+        CastleWars.captureFlag(carrier, "zamorak", "saradomin")
+        until(10, bots) { carrier.equipped(EquipSlot.Weapon).id != weapon || carrier.equipped(EquipSlot.Shield).id != shield }
+    }
+
+    @Test
+    fun `Bots turn run back on once they have enough energy`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        defender.runEnergy = 2000
+        defender.running = false
+        tick(3)
+        assertFalse(defender.running)
+        defender.runEnergy = 5000
+        until(5, bots) { !defender.running }
+    }
+
+    @Test
+    fun `Bots use protection prayers against attackers`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        val attacker = bots[2]
+        assertTrue(defender.levels.getMax(Skill.Prayer) >= 43)
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        manager.remove(attacker.bot)
+        defender.attackers.add(attacker)
+        defender.attacker = attacker
+        defender.start("under_attack", 8)
+        until(3, bots) { !defender.praying("protect_from_melee") }
+        defender.stop("under_attack")
+        until(3, bots) { defender.praying("protect_from_melee") }
     }
 
     private fun barricades(id: String, area: String): Int = Areas[area].toList().sumOf { tile -> NPCs.at(tile).count { it.id == id } }

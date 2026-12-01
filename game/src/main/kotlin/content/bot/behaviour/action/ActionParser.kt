@@ -145,6 +145,12 @@ sealed class ActionParser {
         }
     }
 
+    object EquipLoadoutParser : ActionParser() {
+        override val optional = setOf("if")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotEquipLoadout(requirement(map, "if").singleOrNull())
+    }
+
     object SwitchLoadoutParser : ActionParser() {
         override val optional = setOf("to", "counter_attacker", "if", "cooldown", "swaps_per_tick")
 
@@ -419,6 +425,7 @@ sealed class ActionParser {
             "cast_spell" to CastSpellParser,
             "switch_setup" to SwitchSetupParser,
             "switch_loadout" to SwitchLoadoutParser,
+            "equip_loadout" to EquipLoadoutParser,
             "retreat" to RetreatParser,
             "interface_close" to CloseInterfaceParser,
             "continue" to DialogueParser,

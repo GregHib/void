@@ -435,6 +435,38 @@ class BotManagerTest {
     }
 
     @Test
+    fun `Hard failure in resolver doesn't leave a pinned activity blocked`() {
+        val condition = BotAtTile(100, 100, 2)
+        val resolver = Resolver(
+            id = "walk",
+            weight = 1,
+            actions = listOf(BotWait(1)),
+        )
+        val activity = testActivity(
+            id = "enter_zone",
+            resolves = listOf(condition),
+            plan = listOf(BotWait(1)),
+        )
+        val manager = BotManager(
+            mutableMapOf(activity.id to activity),
+            mutableMapOf(condition.keys().first() to mutableListOf(resolver)),
+            world = FakeWorld(),
+        )
+
+        val bot = testBot(activity)
+        bot.pinned = activity.id
+        manager.tick(bot)
+        // A resolver queued by an action which is running, e.g. go_to walking a route
+        bot.blocked.add(activity.id)
+        bot.queue(BehaviourFrame(resolver))
+        bot.frame().fail(Reason.Timeout)
+        manager.tick(bot)
+        manager.tick(bot)
+
+        assertEquals(activity.id, bot.frames.first().behaviour.id)
+    }
+
+    @Test
     fun `Soft failure in resolver only pops resolver`() {
         val condition = BotAtTile(100, 100, 2)
         val resolver = Resolver(
