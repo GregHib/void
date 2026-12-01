@@ -1,0 +1,131 @@
+# Lanthus's ticket exchange, rows are named after castle_wars_shop components
+[castle_wars_rewards]
+items = "list<item>"
+top_up = "int"
+
+[.basic_decorative_helm]
+items = ["basic_decorative_helm"]
+
+[.basic_decorative_platebody]
+items = ["basic_decorative_platebody"]
+
+[.basic_decorative_platelegs]
+items = ["basic_decorative_platelegs"]
+
+[.basic_decorative_shield]
+items = ["basic_decorative_shield"]
+
+[.basic_decorative_sword]
+items = ["basic_decorative_sword"]
+
+[.detailed_decorative_helm]
+items = ["detailed_decorative_helm"]
+
+[.detailed_decorative_platebody]
+items = ["detailed_decorative_platebody"]
+
+[.detailed_decorative_platelegs]
+items = ["detailed_decorative_platelegs"]
+
+[.detailed_decorative_shield]
+items = ["detailed_decorative_shield"]
+
+[.detailed_decorative_sword]
+items = ["detailed_decorative_sword"]
+
+[.intricate_decorative_helm]
+items = ["intricate_decorative_helm"]
+
+[.intricate_decorative_platebody]
+items = ["intricate_decorative_platebody"]
+
+[.intricate_decorative_platelegs]
+items = ["intricate_decorative_platelegs"]
+
+[.intricate_decorative_shield]
+items = ["intricate_decorative_shield"]
+
+[.intricate_decorative_sword]
+items = ["intricate_decorative_sword"]
+
+[.profound_decorative_helm]
+items = ["profound_decorative_helm"]
+
+[.profound_decorative_platebody]
+items = ["profound_decorative_platebody"]
+
+[.profound_decorative_platelegs]
+items = ["profound_decorative_platelegs"]
+
+[.profound_decorative_shield]
+items = ["profound_decorative_shield"]
+
+[.profound_decorative_sword]
+items = ["profound_decorative_sword"]
+
+[.ballista_base]
+items = ["ballista_base"]
+
+[.ballista_bolt_stack]
+items = ["ballista_bolt_stack"]
+
+[.ballista_bow]
+items = ["ballista_bow"]
+
+[.ballista_chamber]
+items = ["ballista_chamber"]
+
+[.ballista_ammo]
+items = ["ballista_ammo"]
+top_up = 100
+
+[.melee_potion_set]
+items = ["cw_super_attack_potion_4", "cw_super_strength_potion_4", "cw_super_defence_potion_4", "cw_super_energy_potion_4"]
+
+[.ranged_potion_set]
+items = ["cw_super_ranging_potion_4", "cw_super_defence_potion_4", "cw_super_energy_potion_4"]
+
+[.magic_potion_set]
+items = ["cw_super_magic_potion_4", "cw_super_defence_potion_4", "cw_super_energy_potion_4"]
+
+[.saradomin_team_cape]
+items = ["saradomin_team_cape"]
+
+[.zamorak_team_cape]
+items = ["zamorak_team_cape"]
+
+[.saradomin_team_hood]
+items = ["saradomin_team_hood"]
+
+[.zamorak_team_hood]
+items = ["zamorak_team_hood"]
+
+[.castle_wars_flag_cape]
+items = ["castle_wars_flag_cape"]
+
+[.castle_wars_kills_cape]
+items = ["castle_wars_kills_cape"]
+
+[.castle_wars_hobbyist_cape]
+items = ["castle_wars_hobbyist_cape"]
+
+[.castle_wars_enthusiast_cape]
+items = ["castle_wars_enthusiast_cape"]
+
+[.castle_wars_professional_cape]
+items = ["castle_wars_professional_cape"]
+
+[.guthix_halo]
+items = ["guthix_halo"]
+
+[.saradomin_halo]
+items = ["saradomin_halo"]
+
+[.zamorak_halo]
+items = ["zamorak_halo"]
+
+[.faithful_shield]
+items = ["faithful_shield"]
+
+[.castle_wars_manual]
+items = ["castle_wars_manual"]

@@ -1,10 +1,25 @@
 package content.minigame.castle_wars
 
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.EnumDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.event.AuditLog
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 
 class Lanthus : Script {
+
+    private val tabs = listOf("armour", "consumables", "misc")
+
     init {
         npcOperate("Trade-with", "lanthus") {
             open("castle_wars_shop")
@@ -16,6 +31,57 @@ class Lanthus : Script {
 
         interfaceClosed("castle_wars_shop") {
             close("castle_wars_shopside")
+        }
+
+        interfaceOption(id = "castle_wars_shop:*_tab") {
+            val selected = it.component.removeSuffix("_tab")
+            for (tab in tabs) {
+                interfaces.sendVisibility("castle_wars_shop", tab, tab == selected)
+            }
+        }
+
+        interfaceOption("Buy", "castle_wars_shop:*") {
+            val reward = Tables.get("castle_wars_rewards").rows().firstOrNull { row -> row.rowId == it.component } ?: return@interfaceOption
+            buy(reward)
+        }
+
+        interfaceOption("Examine", "castle_wars_shop:*") {
+            val reward = Tables.get("castle_wars_rewards").rows().firstOrNull { row -> row.rowId == it.component } ?: return@interfaceOption
+            for (item in reward.itemList("items")) {
+                message(ItemDefinitions.get(item).getOrNull("examine") ?: continue, ChatType.ItemExamine)
+            }
+        }
+    }
+
+    private fun Player.buy(reward: RowDefinition) {
+        val items = reward.itemList("items")
+        val cost = EnumDefinitions.int("castle_wars_ticket_prices", items.first())
+        // Ammo is sold as a refill up to a maximum amount rather than a fixed quantity
+        val topUp = reward.int("top_up")
+        val amount = if (topUp > 0) topUp - inventory.count(items.single()) else 1
+        if (amount <= 0) {
+            message("You can't carry any more of those.")
+            return
+        }
+        if (cost > 0 && inventory.count("castle_wars_ticket_gold") < cost) {
+            message("You don't have enough Castle Wars tickets to buy that.")
+            return
+        }
+        inventory.transaction {
+            if (cost > 0) {
+                remove("castle_wars_ticket_gold", cost)
+            }
+            for (item in items) {
+                add(item, amount)
+            }
+        }
+        when (inventory.transaction.error) {
+            TransactionError.None -> {
+                message(EnumDefinitions.string("castle_wars_purchase_messages", items.first()))
+                AuditLog.event(this, "castle_wars_reward", reward.rowId, cost)
+            }
+            is TransactionError.Full -> message("You don't have enough inventory space.")
+            else -> return
         }
     }
 }

@@ -118,6 +118,10 @@ class CastleWars : Script {
             You've been awarded 4 tickets for your contributions.
             You now have 7 tickets.
             <red>You've won 2 games of Castle Wars!
+
+            https://youtu.be/5g30mPtSkx8?t=132
+            "<b><red><name> is the might of Saradomin!"
+            "<b><red><name> is the wrath of Zamorak!"
          */
 
         npcTimerStart("castle_wars_rotation") { TimeUnit.SECONDS.toTicks(60) }

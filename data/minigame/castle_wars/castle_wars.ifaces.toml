@@ -13,11 +13,525 @@ type = "overlay_tab"
 [.close]
 id = 3
 
+[.ammo]
+id = 6
+
 [.fire]
 id = 8
 
+[.view_1]
+id = 13
+
+[.view_2]
+id = 14
+
+[.view_3]
+id = 15
+
+[.view_button_1]
+id = 16
+
+[.view_button_2]
+id = 17
+
+[.view_button_3]
+id = 18
+
+# "You are here!" labels over each team's castle on the map
+[.here_zamorak]
+id = 19
+
+[.here_saradomin]
+id = 21
+
+# The map is an 8x8 grid of 8x8 tile squares numbered from the north west, excluding the 2x2 corners covered by the castles.
+# Each square is a clickable target within its own layer so it can be hidden.
+
+[.square_3_1]
+id = 24
+
+[.target_3_1]
+id = 25
+
+[.square_4_1]
+id = 26
+
+[.target_4_1]
+id = 27
+
+[.square_5_1]
+id = 28
+
+[.target_5_1]
+id = 29
+
+[.square_6_1]
+id = 30
+
+[.target_6_1]
+id = 31
+
+[.square_7_1]
+id = 32
+
+[.target_7_1]
+id = 33
+
+[.square_8_1]
+id = 34
+
+[.target_8_1]
+id = 35
+
+[.square_3_2]
+id = 36
+
+[.target_3_2]
+id = 37
+
+[.square_4_2]
+id = 38
+
+[.target_4_2]
+id = 39
+
+[.square_5_2]
+id = 40
+
+[.target_5_2]
+id = 41
+
+[.square_6_2]
+id = 42
+
+[.target_6_2]
+id = 43
+
+[.square_7_2]
+id = 44
+
+[.target_7_2]
+id = 45
+
+[.square_8_2]
+id = 46
+
+[.target_8_2]
+id = 47
+
+[.square_1_3]
+id = 48
+
+[.target_1_3]
+id = 49
+
+[.square_2_3]
+id = 50
+
+[.target_2_3]
+id = 51
+
+[.square_3_3]
+id = 52
+
+[.target_3_3]
+id = 53
+
+[.square_4_3]
+id = 54
+
+[.target_4_3]
+id = 55
+
+[.square_5_3]
+id = 56
+
+[.target_5_3]
+id = 57
+
+[.square_6_3]
+id = 58
+
+[.target_6_3]
+id = 59
+
+[.square_7_3]
+id = 60
+
+[.target_7_3]
+id = 61
+
+[.square_8_3]
+id = 62
+
+[.target_8_3]
+id = 63
+
+[.square_1_4]
+id = 64
+
+[.target_1_4]
+id = 65
+
+[.square_2_4]
+id = 66
+
+[.target_2_4]
+id = 67
+
+[.square_3_4]
+id = 68
+
+[.target_3_4]
+id = 69
+
+[.square_4_4]
+id = 70
+
+[.target_4_4]
+id = 71
+
+[.square_5_4]
+id = 72
+
+[.target_5_4]
+id = 73
+
+[.square_6_4]
+id = 74
+
+[.target_6_4]
+id = 75
+
+[.square_7_4]
+id = 76
+
+[.target_7_4]
+id = 77
+
+[.square_8_4]
+id = 78
+
+[.target_8_4]
+id = 79
+
+[.square_1_5]
+id = 80
+
+[.target_1_5]
+id = 81
+
+[.square_2_5]
+id = 82
+
+[.target_2_5]
+id = 83
+
+[.square_3_5]
+id = 84
+
+[.target_3_5]
+id = 85
+
+[.square_4_5]
+id = 86
+
+[.target_4_5]
+id = 87
+
+[.square_5_5]
+id = 88
+
+[.target_5_5]
+id = 89
+
+[.square_6_5]
+id = 90
+
+[.target_6_5]
+id = 91
+
+[.square_7_5]
+id = 92
+
+[.target_7_5]
+id = 93
+
+[.square_8_5]
+id = 94
+
+[.target_8_5]
+id = 95
+
+[.square_1_6]
+id = 96
+
+[.target_1_6]
+id = 97
+
+[.square_2_6]
+id = 98
+
+[.target_2_6]
+id = 99
+
+[.square_3_6]
+id = 100
+
+[.target_3_6]
+id = 101
+
+[.square_4_6]
+id = 102
+
+[.target_4_6]
+id = 103
+
+[.square_5_6]
+id = 104
+
+[.target_5_6]
+id = 105
+
+[.square_6_6]
+id = 106
+
+[.target_6_6]
+id = 107
+
+[.square_7_6]
+id = 108
+
+[.target_7_6]
+id = 109
+
+[.square_8_6]
+id = 110
+
+[.target_8_6]
+id = 111
+
+[.square_1_7]
+id = 112
+
+[.target_1_7]
+id = 113
+
+[.square_2_7]
+id = 114
+
+[.target_2_7]
+id = 115
+
+[.square_3_7]
+id = 116
+
+[.target_3_7]
+id = 117
+
+[.square_4_7]
+id = 118
+
+[.target_4_7]
+id = 119
+
+[.square_5_7]
+id = 120
+
+[.target_5_7]
+id = 121
+
+[.square_6_7]
+id = 122
+
+[.target_6_7]
+id = 123
+
+[.square_1_8]
+id = 124
+
+[.target_1_8]
+id = 125
+
+[.square_2_8]
+id = 126
+
+[.target_2_8]
+id = 127
+
+[.square_3_8]
+id = 128
+
+[.target_3_8]
+id = 129
+
+[.square_4_8]
+id = 130
+
+[.target_4_8]
+id = 131
+
+[.square_5_8]
+id = 132
+
+[.target_5_8]
+id = 133
+
+[.square_6_8]
+id = 134
+
+[.target_6_8]
+id = 135
+
 [castle_wars_shop]
 id = 60
+
+[.close]
+id = 33
+
+[.armour_tab]
+id = 1
+
+[.consumables_tab]
+id = 5
+
+[.misc_tab]
+id = 9
+
+[.armour]
+id = 45
+
+[.consumables]
+id = 46
+
+[.misc]
+id = 87
+
+[.basic_decorative_helm]
+id = 173
+
+[.basic_decorative_platebody]
+id = 178
+
+[.basic_decorative_platelegs]
+id = 183
+
+[.basic_decorative_shield]
+id = 188
+
+[.basic_decorative_sword]
+id = 193
+
+[.detailed_decorative_helm]
+id = 198
+
+[.detailed_decorative_platebody]
+id = 203
+
+[.detailed_decorative_platelegs]
+id = 208
+
+[.detailed_decorative_shield]
+id = 213
+
+[.detailed_decorative_sword]
+id = 218
+
+[.intricate_decorative_helm]
+id = 163
+
+[.intricate_decorative_platebody]
+id = 164
+
+[.intricate_decorative_platelegs]
+id = 165
+
+[.intricate_decorative_shield]
+id = 166
+
+[.intricate_decorative_sword]
+id = 167
+
+[.profound_decorative_helm]
+id = 168
+
+[.profound_decorative_platebody]
+id = 169
+
+[.profound_decorative_platelegs]
+id = 170
+
+[.profound_decorative_shield]
+id = 171
+
+[.profound_decorative_sword]
+id = 172
+
+[.ballista_base]
+id = 47
+
+[.ballista_bolt_stack]
+id = 48
+
+[.ballista_bow]
+id = 49
+
+[.ballista_chamber]
+id = 54
+
+[.ballista_ammo]
+id = 55
+
+[.melee_potion_set]
+id = 56
+
+[.ranged_potion_set]
+id = 57
+
+[.magic_potion_set]
+id = 58
+
+[.saradomin_team_cape]
+id = 93
+
+[.zamorak_team_cape]
+id = 98
+
+[.saradomin_team_hood]
+id = 103
+
+[.zamorak_team_hood]
+id = 108
+
+[.castle_wars_flag_cape]
+id = 109
+
+[.castle_wars_kills_cape]
+id = 110
+
+[.castle_wars_hobbyist_cape]
+id = 111
+
+[.castle_wars_enthusiast_cape]
+id = 112
+
+[.castle_wars_professional_cape]
+id = 113
+
+[.guthix_halo]
+id = 114
+
+[.saradomin_halo]
+id = 115
+
+[.zamorak_halo]
+id = 116
+
+[.faithful_shield]
+id = 117
+
+[.castle_wars_manual]
+id = 118
 
 [castle_wars_status_overlay]
 id = 57
