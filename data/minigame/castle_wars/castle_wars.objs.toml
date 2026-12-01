@@ -288,3 +288,30 @@ id = 4377
 
 [castle_wars_zamorak_banner_stand_empty]
 id = 4378
+
+[castle_wars_saradomin_banner_stand_inactive]
+id = 4906
+
+[castle_wars_zamorak_banner_stand_inactive]
+id = 4907
+
+[castle_wars_battlements_saradomin_climbable]
+id = 4446
+
+[castle_wars_battlements_zamorak_climbable]
+id = 4447
+
+[castle_wars_saradomin_banner]
+id = 4900
+
+[castle_wars_zamorak_banner]
+id = 4901
+
+[castle_wars_battlements_rope]
+id = 36312
+
+[castle_wars_battlements_saradomin_climbable_with_rope]
+id = 36313
+
+[castle_wars_battlements_zamorak_climbable_with_rope]
+id = 36314

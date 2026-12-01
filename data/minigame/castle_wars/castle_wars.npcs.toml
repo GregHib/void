@@ -56,3 +56,15 @@ blocks_players = true
 
 [castle_wars_sheep]
 id = 1529
+
+[castle_wars_rabbit]
+id = 1530
+
+[castle_wars_imp]
+id = 1531
+
+[castle_wars_ballista_saradomin]
+id = 11450
+
+[castle_wars_ballista_zamorak]
+id = 11451
