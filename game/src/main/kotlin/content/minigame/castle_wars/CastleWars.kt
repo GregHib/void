@@ -599,6 +599,48 @@ class CastleWars : Script {
             return if (player in playingList(team)) team else null
         }
 
+        /**
+         * The tier of decorative armour set (basic, detailed, intricate or profound) [player] is wearing,
+         * which needs the platebody, platelegs and shield of the same tier
+         */
+        fun decorativeSet(player: Player): String? {
+            val tier = player.equipped(EquipSlot.Chest).id.removeSuffix("_decorative_platebody")
+            if (tier !in decorativeTiers) {
+                return null
+            }
+            return tier.takeIf {
+                player.equipped(EquipSlot.Legs).id == "${tier}_decorative_platelegs" &&
+                        player.equipped(EquipSlot.Shield).id == "${tier}_decorative_shield"
+            }
+        }
+
+        /**
+         * Percentage bonus damage dealt by [source] to [target] from a decorative armour set
+         */
+        fun decorativeDamageBonus(source: Player, target: Character): Int {
+            if (playingTeam(source) == null) {
+                return 0
+            }
+            val tier = decorativeSet(source) ?: return 0
+            return when (target) {
+                is Player if playingTeam(target) != null -> when (tier) {
+                    "basic" -> 10
+                    "detailed" -> 15
+                    "intricate" -> 20
+                    else -> 25
+                }
+                is NPC if tier != "basic" && (target.id.startsWith("castle_wars_barricade_") || target.id.startsWith("castle_wars_ballista_")) -> 10
+                else -> 0
+            }
+        }
+
+        /**
+         * Intricate and profound sets make a player immune to catapult damage
+         */
+        fun catapultImmune(player: Player) = decorativeSet(player).let { it == "intricate" || it == "profound" }
+
+        private val decorativeTiers = setOf("basic", "detailed", "intricate", "profound")
+
         fun waitingList(team: String): MutableList<Player> = lanthus().getOrPut("${team}_waiting") { mutableListOf() }
 
         fun playingList(team: String): MutableList<Player> = lanthus().getOrPut("${team}_playing") { mutableListOf() }

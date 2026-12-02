@@ -722,6 +722,36 @@ internal class CastleWarsTest : WorldTest() {
         assertEquals(Tile(2426, 3081, 1), player.tile)
     }
 
+    @Test
+    fun `Decorative armour sets boost damage against players and structures`() {
+        val players = startGame()
+        val player = players.getValue("saradomin").first()
+        val enemy = players.getValue("zamorak").first()
+        val barricade = createNPC("castle_wars_barricade_zamorak", Tile(2400, 3100))
+        fun wear(tier: String) {
+            player.equipment.set(EquipSlot.Chest.index, "${tier}_decorative_platebody")
+            player.equipment.set(EquipSlot.Legs.index, "${tier}_decorative_platelegs")
+            player.equipment.set(EquipSlot.Shield.index, "${tier}_decorative_shield")
+        }
+
+        assertEquals(0, CastleWars.decorativeDamageBonus(player, enemy))
+        wear("basic")
+        assertEquals(10, CastleWars.decorativeDamageBonus(player, enemy))
+        assertEquals(0, CastleWars.decorativeDamageBonus(player, barricade))
+        wear("detailed")
+        assertEquals(15, CastleWars.decorativeDamageBonus(player, enemy))
+        assertEquals(10, CastleWars.decorativeDamageBonus(player, barricade))
+        assertFalse(CastleWars.catapultImmune(player))
+        wear("intricate")
+        assertEquals(20, CastleWars.decorativeDamageBonus(player, enemy))
+        assertTrue(CastleWars.catapultImmune(player))
+        wear("profound")
+        assertEquals(25, CastleWars.decorativeDamageBonus(player, enemy))
+        assertTrue(CastleWars.catapultImmune(player))
+        player.equipment.set(EquipSlot.Shield.index, "")
+        assertEquals(0, CastleWars.decorativeDamageBonus(player, enemy))
+    }
+
     private fun endGame() {
         lanthus["castle_wars_timer"] = 19
         tickIf { lanthus["castle_wars_game_active", false] }
