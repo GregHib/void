@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.dialogue
@@ -27,6 +28,7 @@ import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.Spiral
@@ -38,6 +40,19 @@ internal class CastleWarsTest : WorldTest() {
 
     private lateinit var lanthus: NPC
     private val lobby = Tile(2442, 3090)
+
+    private val configuredLobbyMinutes = Settings["castleWars.lobbyMinutes", 5]
+
+    @BeforeEach
+    fun pinLobbyMinutes() {
+        // The tests are written for the default length, whatever the server is configured to
+        Settings.load(mapOf("castleWars.lobbyMinutes" to "5"))
+    }
+
+    @AfterEach
+    fun restoreLobbyMinutes() {
+        Settings.load(mapOf("castleWars.lobbyMinutes" to configuredLobbyMinutes.toString()))
+    }
 
     @BeforeEach
     fun spawnLanthus() {

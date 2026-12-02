@@ -69,7 +69,7 @@ reactive = [
 # When their flag is taken they go after the carrier in the enemy flag room and pick their flag back up when it's dropped.
 [castle_wars_defender]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -127,7 +127,7 @@ reactive = [
 # When their flag is taken they go after the carrier in the enemy flag room and pick their flag back up when it's dropped.
 [castle_wars_guard]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -320,7 +320,7 @@ reactive = [
 # dropped within reach, and never chase out of their area, so the whole map has fights all over it rather than a line of bots between the castles.
 [castle_wars_skirmisher]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
