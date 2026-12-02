@@ -129,7 +129,7 @@ class BotCommands(
             loadSettings()
         }
 
-        adminCommand("bots", intArg("count", optional = true), stringArg("allocation", optional = true, autofill = { BotSpawns.ids }), desc = "Spawn (count) number of bots into an allocation (default world)", handler = ::spawn)
+        adminCommand("bots", intArg("count", optional = true), stringArg("spawn", optional = true, autofill = { BotSpawns.ids }), desc = "Spawn (count) number of bots into an spawn (default world)", handler = ::spawn)
         adminCommand("clear_bots", intArg("count", optional = true), desc = "Clear all or some amount of bots", handler = ::clear)
         adminCommand("bot", stringArg("task", optional = true, autofill = manager.activityNames), desc = "Toggle yourself on/off as a bot player", handler = ::toggle)
         adminCommand("bot_info", stringArg("name", optional = true, desc = "Filter by bot name", autofill = accountDefinitions.displayNames.keys), desc = "Print bot info", handler = ::info)

@@ -34,7 +34,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Open", "castle_wars_zamorak_main_door_*_closed") { (target) ->
-            if (target.tile.y <= 3118 && equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
+            if (tile.y <= 3118 && equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
                 message("It's shut. You'll have to break it down.")
                 return@objectOperate
@@ -43,7 +43,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Open", "castle_wars_saradomin_main_door_*_closed") { (target) ->
-            if (target.tile.y >= 3089 && equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
+            if (tile.y >= 3089 && equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
                 message("It's shut. You'll have to break it down.")
                 return@objectOperate
@@ -52,6 +52,10 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Attack", "castle_wars_zamorak_main_door_*_closed") { (target) ->
+            if (tile.y >= 3119) {
+                message("You can't break down the door from the inside.")
+                return@objectOperate
+            }
             if (equipped(EquipSlot.Cape).id != "saradomin_team_cape") {
                 message("You don't want to damage your own doors.")
                 return@objectOperate
@@ -60,6 +64,10 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Attack", "castle_wars_saradomin_main_door_*_closed") { (target) ->
+            if (tile.y <= 3088) {
+                message("You can't break down the door from the inside.")
+                return@objectOperate
+            }
             if (equipped(EquipSlot.Cape).id != "zamorak_team_cape") {
                 message("You don't want to damage your own doors.")
                 return@objectOperate

@@ -56,7 +56,7 @@ data class BotFightPlayer(
             bot.chase = null
             return null
         }
-        val engaged = (bot.mode as? PlayerOnPlayerInteract)?.target
+        val engaged = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
         if (engaged != null && engaged !== bot.chase?.target) {
             bot.chase = BotChase(engaged)
         }

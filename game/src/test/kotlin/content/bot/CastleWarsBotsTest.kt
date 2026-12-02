@@ -21,10 +21,12 @@ import content.entity.player.effect.energy.runEnergy
 import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
 import content.skill.prayer.praying
+import containsMessage
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -135,7 +137,7 @@ class CastleWarsBotsTest : WorldTest() {
         assertTrue(player.equipped(EquipSlot.Hat).isEmpty())
         assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
         assertTrue(player.equipped(EquipSlot.Weapon).isNotEmpty())
-        assertTrue(player.inventory.contains("lobster"))
+        assertFalse(player.inventory.contains("lobster"))
     }
 
     @Test
@@ -175,7 +177,6 @@ class CastleWarsBotsTest : WorldTest() {
                     val weapon = player.equipped(EquipSlot.Weapon).id
                     assertTrue(weapons.any { weapon.contains(it) }, "$description wields $weapon")
                     assertTrue(player.equipped(EquipSlot.Chest).isNotEmpty(), "$description has no body")
-                    assertTrue(player.inventory.contains("lobster"), "$description has no lobsters")
                     if (buildId.startsWith("ranged")) {
                         assertTrue(player.equipped(EquipSlot.Ammo).isNotEmpty(), "$description has no ammo")
                     }
@@ -290,6 +291,16 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots wait in the lobby after a game ends before entering the portal`() {
+        val bots = startGame(ROLES)
+        tick(20)
+        lanthus["castle_wars_timer"] = 19
+        until(110, bots) { lanthus["castle_wars_game_active", false] }
+        tick(5)
+        assertTrue(bots.all { it.tile in Areas["castle_wars_lobby"] }, describe(bots))
+    }
+
+    @Test
     fun `Bots rejoin once a game ends`() {
         val bots = startGame(ROLES)
         tick(20)
@@ -307,9 +318,9 @@ class CastleWarsBotsTest : WorldTest() {
         until(300, listOf(attacker, defender)) {
             !attacker.inventory.contains("explosive_potion") || !defender.inventory.contains("toolkit_castle_wars")
         }
-        assertEquals(5, attacker.inventory.count("bandages_castle_wars"))
+        assertEquals(20, attacker.inventory.count("bandages_castle_wars"))
         assertEquals(5, attacker.inventory.count("explosive_potion"))
-        assertEquals(5, defender.inventory.count("bandages_castle_wars"))
+        assertEquals(20, defender.inventory.count("bandages_castle_wars"))
         assertEquals(5, defender.inventory.count("barricade_castle_wars"))
         assertEquals(1, defender.inventory.count("toolkit_castle_wars"))
     }
@@ -319,7 +330,6 @@ class CastleWarsBotsTest : WorldTest() {
         val bots = startGame(ROLES)
         val defender = bots[1]
         until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
-        defender.inventory.remove("lobster", 12)
         defender.levels.drain(Skill.Constitution, defender.levels.getMax(Skill.Constitution) / 2)
         val bandages = defender.inventory.count("bandages_castle_wars")
         until(10, bots) { defender.inventory.count("bandages_castle_wars") == bandages }
@@ -327,10 +337,11 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Defenders set up barricades in front of their gate`() {
+    fun `Defenders set up barricades on level 1 outside their start room`() {
         val bots = startGame(listOf("castle_wars_saradomin_defender", "castle_wars_saradomin_defender", "castle_wars_zamorak_defender", "castle_wars_zamorak_defender"))
-        until(500, bots) { barricades("castle_wars_barricade_saradomin", "castle_wars_saradomin_barricade_line") < 5 }
+        until(800, bots) { barricades("castle_wars_barricade_saradomin", "castle_wars_saradomin_barricade_line") < 1 || barricades("castle_wars_barricade_zamorak", "castle_wars_zamorak_barricade_line") < 1 }
         assertTrue(bots.take(2).any { it.inventory.count("barricade_castle_wars") < 5 })
+        assertEquals(1, Areas["castle_wars_saradomin_barricade_line"].toList().map { it.level }.distinct().single())
     }
 
     @Test
@@ -343,6 +354,23 @@ class CastleWarsBotsTest : WorldTest() {
         val barricade = NPCs.add("castle_wars_barricade_zamorak", Tile(2374, 3114))
         until(400, bots) { NPCs.indexed(barricade.index) == barricade }
         assertTrue(bots.take(2).any { it.inventory.count("explosive_potion") < 5 })
+    }
+
+    @Test
+    fun `Doors can be opened by anyone from the inside but only broken from the outside`() {
+        val bots = startGame(ROLES)
+        val (_, defender, enemy) = bots
+        manager.remove(defender.bot)
+        manager.remove(enemy.bot)
+        // Zamorak player inside the Saradomin castle
+        enemy.tele(Tile(2426, 3087))
+        val door = GameObjects.find(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed")
+        enemy.objectOption(door, "Attack")
+        tick(10)
+        assertTrue(enemy.containsMessage("from the inside"))
+        assertEquals(100, lanthus["castle_wars_saradomin_door_health_percent", 100])
+        enemy.objectOption(door, "Open")
+        until(20, listOf(enemy)) { GameObjects.findOrNull(Tile(2426, 3089), "castle_wars_saradomin_main_door_l_opened") == null }
     }
 
     @Test
@@ -415,6 +443,44 @@ class CastleWarsBotsTest : WorldTest() {
 
     @Test
     fun `Bots follow their target up and down stairs`() {
+        followRoute(
+            Tile(2421, 3077),
+            Tile(2419, 3077),
+            listOf(
+                Tile(2419, 3078) to "Climb-up",
+                Tile(2428, 3081, 1) to "Climb-up",
+                Tile(2430, 3081, 2) to "Climb-down",
+                Tile(2419, 3080, 1) to "Climb-down",
+            ),
+        )
+    }
+
+    @Test
+    fun `Bots follow their target up and down cellar ladders`() {
+        followRoute(
+            Tile(2429, 9484),
+            Tile(2430, 9483),
+            listOf(
+                Tile(2430, 9482) to "Climb-up",
+                Tile(2430, 3082) to "Climb-down",
+            ),
+        )
+    }
+
+    @Test
+    fun `Bots follow their target onto the castle wall`() {
+        followRoute(
+            Tile(2419, 3075),
+            Tile(2419, 3076),
+            listOf(
+                Tile(2417, 3077) to "Climb-up",
+                Tile(2417, 3075) to "Climb-down",
+            ),
+        )
+    }
+
+    @Test
+    fun `Bots stop chasing a target in their start room`() {
         val bots = startGame(ROLES)
         val (_, defender, target) = bots
         manager.remove(defender.bot)
@@ -423,10 +489,36 @@ class CastleWarsBotsTest : WorldTest() {
         defender.tele(Tile(2421, 3077))
         target.tele(Tile(2419, 3077))
         tick(2)
+        val action = BotFightPlayer(success = BotEnemiesNearby(radius = 10, max = 0), chase = BotInArea("castle_wars"))
+        val bot = defender.bot
+        val world = BotGameWorld()
+        val frame = BehaviourFrame(BotActivity("chase"))
+        repeat(3) {
+            action.update(bot, world, frame)
+            tick()
+        }
+        assertEquals(target, bot.chase?.target)
+        target.tele(Tile(2427, 3076, 1))
+        repeat(3) {
+            action.update(bot, world, frame)
+            tick()
+        }
+        assertNull(bot.chase)
+    }
+
+    private fun followRoute(defenderTile: Tile, targetTile: Tile, route: List<Pair<Tile, String>>) {
+        val bots = startGame(ROLES)
+        val (_, defender, target) = bots
+        manager.remove(defender.bot)
+        manager.remove(target.bot)
+        target["auto_retaliate"] = false
+        defender.tele(defenderTile)
+        target.tele(targetTile)
+        tick(2)
 
         val action = BotFightPlayer(
             success = BotEnemiesNearby(radius = 10, max = 0),
-            chase = BotInArea("castle_wars"),
+            chase = BotInArea(listOf("castle_wars", "castle_wars_basement")),
         )
         val bot = defender.bot
         val world = BotGameWorld()
@@ -441,23 +533,18 @@ class CastleWarsBotsTest : WorldTest() {
         fight(3)
         assertEquals(target, bot.chase?.target)
 
-        val route = listOf(
-            Tile(2419, 3078) to "Climb-up",
-            Tile(2428, 3081, 1) to "Climb-up",
-            Tile(2430, 3081, 2) to "Climb-down",
-            Tile(2419, 3080, 1) to "Climb-down",
-        )
         for ((tile, option) in route) {
-            val level = target.tile.level
+            val before = target.tile
             val stairs = GameObjects.at(tile).first { it.def(target).options?.contains(option) == true }
             target.objectOption(stairs, option)
             var remaining = 30
-            while (target.tile.level == level) {
-                check(remaining-- > 0) { "Target didn't climb $stairs\n${describe(listOf(target))}" }
+            while (target.tile == before) {
+                check(remaining-- > 0) { "Target didn't climb $stairs ${describe(listOf(target))}" }
                 fight(1)
             }
-            fight(20)
+            fight(40)
             assertEquals(target.tile.level, defender.tile.level, "Didn't follow $option $stairs ${defender.tile} ${bot.chase}")
+            assertTrue(defender.tile.distanceTo(target.tile) < 20, "Didn't follow $option $stairs ${defender.tile} ${target.tile} ${bot.chase}")
             assertEquals(target, bot.chase?.target)
         }
         assertTrue(states.none { it == BehaviourState.Success })
@@ -576,6 +663,29 @@ class CastleWarsBotsTest : WorldTest() {
         until(60, bots) { operator.inventory.count("rock_castle_wars") == 4 }
         assertTrue(GameLoop.tick - fired >= 20, "Fired again after ${GameLoop.tick - fired} ticks")
         assertEquals(3, operator.inventory.count("rock_castle_wars"))
+    }
+
+    @Test
+    fun `Mages cast spells at nearby enemies`() {
+        val bots = startGame(listOf("castle_wars_saradomin_mage", "castle_wars_saradomin_defender", "castle_wars_zamorak_attacker", "castle_wars_zamorak_defender"))
+        val (mage, defender, enemy, other) = bots
+        val start = mage.inventory.count("air_rune")
+        for (frozen in listOf(defender, enemy, other)) {
+            manager.remove(frozen.bot)
+            frozen["auto_retaliate"] = false
+        }
+        until(600, bots) { mage.tile !in Areas["castle_wars_saradomin_gate"] }
+        assertEquals(start, mage.inventory.count("air_rune"))
+        enemy.levels.restore(Skill.Constitution, 1000)
+        val before = enemy.levels.get(Skill.Constitution)
+        // Low magic levels rarely land a spell on well armoured enemies
+        setRandom(object : FakeRandom() {
+            override fun nextInt(from: Int, until: Int) = until - 1
+        })
+        enemy.tele(mage.tile.add(-4, 0))
+        until(80, bots) { enemy.levels.get(Skill.Constitution) >= before }
+        assertTrue(enemy.levels.get(Skill.Constitution) < before)
+        assertTrue(mage["autocast_spell", ""].isNotEmpty())
     }
 
     @Test

@@ -11,9 +11,11 @@ setup = [
     { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 9 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_${enemy}_gate", if = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
@@ -21,7 +23,7 @@ actions = [
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12 } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12, max = 0 } }] } } },
     { item_on_npc = { id = "explosive_potion", npc = "castle_wars_barricade_${enemy}*", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion" }] }, { npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion", max = 0 }] }, { enemies_nearby = { radius = 12 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
-    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, success = { any = [{ enemies_nearby = { radius = 4 } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { equipment = { weapon = { id = "${enemy}_flag" } } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, if = { area = { id = "castle_wars_${enemy}_supplies", present = false } }, success = { any = [{ enemies_nearby = { radius = 4 } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { equipment = { weapon = { id = "${enemy}_flag" } } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { go_to = { area = "castle_wars_${enemy}_flag_room", if = { all = [{ any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }] } } },
     { object = { option = "Capture", id = "castle_wars_${enemy}_banner_stand", radius = 8, if = { area = { id = "castle_wars_${enemy}_flag_room" } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }] } } },
     { go_to = { area = "castle_wars_${team}_flag_room", if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
@@ -46,9 +48,11 @@ setup = [
     { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 9 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_barricades_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "barricade_castle_wars" }] } } },
     { object = { option = "Take-1", id = "castle_wars_counter_toolbox_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "toolkit_castle_wars" }] } } },
@@ -84,9 +88,11 @@ setup = [
     { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 9 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
@@ -95,7 +101,7 @@ actions = [
     { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { area = { id = "castle_wars_${enemy}_flag_room", present = false } }] }, { all = [{ not = { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } } }, { area = { id = "castle_wars_${enemy}_flag_room" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { item_on_npc = { id = "explosive_potion", npc = "castle_wars_barricade_${enemy}*", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion" }] }, { npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10 } }] }, success = { any = [{ npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion", max = 0 }] }, { enemies_nearby = { radius = 12 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
-    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, success = { any = [{ enemies_nearby = { radius = 4 } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 8, delay = 2, if = { area = { id = "castle_wars_${enemy}_supplies", present = false } }, success = { any = [{ enemies_nearby = { radius = 4 } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
     { restart = { success = { area = { id = "castle_wars", present = false } } } },
 ]
 reactive = [
@@ -121,9 +127,11 @@ setup = [
     { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 5 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { go_to = { area = "castle_wars_${enemy}_flag_room", if = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }] } } },
@@ -151,9 +159,11 @@ setup = [
     { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 9 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { go_to = { area = "castle_wars_${team}_flag_room", if = { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } } } },
@@ -182,9 +192,11 @@ setup = [
     { loadout = [{ id = "castle_wars_ranged_low", weight = 1 }, { id = "castle_wars_ranged_mid", weight = 3 }, { id = "castle_wars_ranged_high", weight = 5 }, { id = "castle_wars_ranged_high_crossbow", weight = 4 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 12 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { go_to = { area = "castle_wars_${team}_battlements" } },
@@ -211,9 +223,11 @@ setup = [
     { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 9 }] },
 ]
 actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
     { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
-    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars" }] } } },
+    { wait = { ticks = 5, max_ticks = 30, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_rocks_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "rock_castle_wars" }] } } },
     { go_to = { area = "castle_wars_${team}_catapult", if = { all = [{ inventory = [{ id = "rock_castle_wars" }] }, { not = { object_nearby = { id = "castle_wars_catapult_${team}", radius = 4 } } }] } } },

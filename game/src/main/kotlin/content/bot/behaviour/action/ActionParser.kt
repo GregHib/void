@@ -333,8 +333,13 @@ sealed class ActionParser {
 
     object WaitParser : ActionParser() {
         override val required = setOf("ticks")
-        override val optional = setOf("if")
-        override fun parse(map: Map<String, Any>) = BotWait(map["ticks"] as Int, condition = requirement(map, "if").singleOrNull())
+        override val optional = setOf("if", "max_ticks")
+        override fun parse(map: Map<String, Any>): BotWait {
+            val ticks = map["ticks"] as Int
+            val max = map["max_ticks"] as? Int ?: ticks
+            require(max >= ticks) { "Wait max_ticks must be at least ticks." }
+            return BotWait(ticks, condition = requirement(map, "if").singleOrNull(), maxTicks = max)
+        }
     }
 
     object EnterParser : ActionParser() {

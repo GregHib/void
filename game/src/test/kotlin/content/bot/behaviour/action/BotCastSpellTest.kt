@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.combatLevel
@@ -97,6 +98,21 @@ class BotCastSpellTest : WorldTest() {
     private fun modernRunes() = mapOf("air_rune" to 1000, "water_rune" to 1000, "earth_rune" to 1000, "fire_rune" to 1000, "mind_rune" to 1000, "chaos_rune" to 1000, "nature_rune" to 1000)
 
     private fun ancientRunes() = modernRunes() + mapOf("death_rune" to 1000, "blood_rune" to 1000)
+
+    @Test
+    fun `Bots damage their target with the spells they autocast`() {
+        for ((magic, runes) in listOf(15 to modernRunes(), 40 to modernRunes(), 75 to ancientRunes())) {
+            val bot = mage(magic, runes)
+            val target = victim(spot.add(3, 0))
+            val before = target.levels.get(Skill.Constitution)
+
+            run(bot, BotCastSpell(radius = 8, kite = false), ticks = 30) { target.levels.get(Skill.Constitution) < before }
+
+            assertTrue(target.levels.get(Skill.Constitution) < before, "Magic $magic bot didn't hurt its target")
+            bot.player.tele(Tile(3100, 3900))
+            target.tele(Tile(3100, 3890))
+        }
+    }
 
     @Test
     fun `Low magic bots autocast the best modern strike they can`() {

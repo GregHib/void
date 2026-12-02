@@ -65,7 +65,7 @@ class CastleWarsCatapult : Script {
                     return@objectOperate
                 }
                 set("castle_wars_catapult", target)
-                open(ID)
+                open("castle_wars_catapult_controls")
             }
         }
 
@@ -83,28 +83,28 @@ class CastleWarsCatapult : Script {
             }
         }
 
-        interfaceOpened(ID) {
+        interfaceOpened("castle_wars_catapult_controls") {
             // TODO anim?
             setupControls()
             walkTrigger {
-                close(ID)
+                close("castle_wars_catapult_controls")
             }
         }
 
-        interfaceClosed(ID) {
+        interfaceClosed("castle_wars_catapult_controls") {
             clearCamera()
             clear("castle_wars_catapult")
         }
 
-        interfaceOption("Close", "$ID:close") {
-            close(ID)
+        interfaceOption("Close", "castle_wars_catapult_controls:close") {
+            close("castle_wars_catapult_controls")
         }
 
-        interfaceOption(id = "$ID:view_*") {
+        interfaceOption(id = "castle_wars_catapult_controls:view_*") {
             changeView(it.component.substringAfterLast("_").toInt())
         }
 
-        interfaceOption("Select", "$ID:target_*") {
+        interfaceOption("Select", "castle_wars_catapult_controls:target_*") {
             val (x, y) = it.component.removePrefix("target_").split("_").map(String::toInt)
             val team = capeTeam() ?: return@interfaceOption
             if (!reachable(team, Square(x, y))) {
@@ -114,7 +114,7 @@ class CastleWarsCatapult : Script {
             set("catapult_y", y)
         }
 
-        interfaceOption("Fire", "$ID:fire") {
+        interfaceOption("Fire", "castle_wars_catapult_controls:fire") {
             fire()
         }
 
@@ -138,10 +138,10 @@ class CastleWarsCatapult : Script {
 
     private fun Player.setupControls() {
         val team = capeTeam() ?: return
-        interfaces.sendVisibility(ID, "here_saradomin", team == "saradomin")
-        interfaces.sendVisibility(ID, "here_zamorak", team == "zamorak")
+        interfaces.sendVisibility("castle_wars_catapult_controls", "here_saradomin", team == "saradomin")
+        interfaces.sendVisibility("castle_wars_catapult_controls", "here_zamorak", team == "zamorak")
         for (square in squares) {
-            interfaces.sendVisibility(ID, "square_${square.x}_${square.y}", reachable(team, square))
+            interfaces.sendVisibility("castle_wars_catapult_controls", "square_${square.x}_${square.y}", reachable(team, square))
         }
         if (!reachable(team, Square(get("catapult_x", 0), get("catapult_y", 0)))) {
             clear("catapult_x")
@@ -159,7 +159,7 @@ class CastleWarsCatapult : Script {
     }
 
     private fun Player.updateAmmo() {
-        interfaces.sendText(ID, "ammo", "Ammo: ${inventory.count("rock_castle_wars")}")
+        interfaces.sendText("castle_wars_catapult_controls", "ammo", "Ammo: ${inventory.count("rock_castle_wars")}")
     }
 
     private fun Player.changeView(view: Int) {
@@ -203,7 +203,6 @@ class CastleWarsCatapult : Script {
             return
         }
         updateAmmo()
-        // Up to around 9 seconds to reach the far corners
         val flight = (catapult.tile.distanceTo(square.centre) / TILES_PER_TICK).coerceAtLeast(MINIMUM_FLIGHT_TICKS)
         set("castle_wars_catapult_landing", GameLoop.tick + flight)
         set("castle_wars_catapult_firing", true)
@@ -317,7 +316,7 @@ class CastleWarsCatapult : Script {
 
     private fun showOperators(team: String) {
         for (player in Players) {
-            if (player.hasOpen(ID) && player.capeTeam() == team) {
+            if (player.hasOpen("castle_wars_catapult_controls") && player.capeTeam() == team) {
                 player.showFlares(team)
             }
         }
@@ -334,8 +333,6 @@ class CastleWarsCatapult : Script {
     }
 
     private companion object {
-        private const val ID = "castle_wars_catapult_controls"
-
         private const val ARENA_X = 2368
         private const val ARENA_Y = 3072
         private const val GRID_SIZE = 8

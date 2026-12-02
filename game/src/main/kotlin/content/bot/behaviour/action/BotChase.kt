@@ -4,7 +4,9 @@ import content.bot.Bot
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.entity.combat.Target
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -34,6 +36,11 @@ class BotChase(val target: Player) {
         if (player.dead || target.dead || Players.indexed(target.index) !== target) {
             return stop(bot)
         }
+        if (Areas.tagged(STOP_TAG).any { target.tile in it.area }) {
+            // Safe, nothing to gain by following
+            stopFighting(bot)
+            return stop(bot)
+        }
         val targetFloor = floor(target.tile)
         val floor = floor(player.tile)
         lastSeen[targetFloor] = target.tile
@@ -48,9 +55,7 @@ class BotChase(val target: Player) {
             ticks = 0
             return attack(bot, world)
         }
-        if (bot.mode is PlayerOnPlayerInteract) {
-            player.mode = EmptyMode
-        }
+        stopFighting(bot)
         if (++ticks > TIMEOUT) {
             return stop(bot)
         }
@@ -64,6 +69,15 @@ class BotChase(val target: Player) {
         }
         val option = if (targetFloor > floor) "Climb-up" else "Climb-down"
         return if (climb(player, world, tile, option)) BehaviourState.Running else stop(bot)
+    }
+
+    /**
+     * Combat movement keeps hold of a bot when its target has left, so it can't walk to the stairs
+     */
+    private fun stopFighting(bot: Bot) {
+        if (bot.mode is PlayerOnPlayerInteract || bot.mode is CombatMovement) {
+            bot.player.mode = EmptyMode
+        }
     }
 
     private fun stop(bot: Bot): BehaviourState? {
@@ -93,13 +107,26 @@ class BotChase(val target: Player) {
     }
 
     /**
-     * Cellars are on the same level as the ground floor, but far to the north
+     * Cellars are on the same level as the ground floor, but far to the north,
+     * and [ELEVATED_TAG] areas such as castle walls are only reachable by climbing stairs.
      */
-    private fun floor(tile: Tile) = if (tile.y >= UNDERGROUND) -1 else tile.level
+    private fun floor(tile: Tile): Int {
+        if (tile.y >= UNDERGROUND) {
+            return -1
+        }
+        val elevated = Areas.tagged(ELEVATED_TAG).firstOrNull { tile in it.area }
+        if (elevated != null) {
+            return ELEVATED + (elevated.name.hashCode() and 0xffff)
+        }
+        return tile.level
+    }
 
     private companion object {
         private const val TIMEOUT = 30
         private const val SEARCH_RADIUS = 4
         private const val UNDERGROUND = 6400
+        private const val ELEVATED = 1000
+        private const val ELEVATED_TAG = "chase_elevated"
+        private const val STOP_TAG = "chase_stop"
     }
 }
