@@ -275,6 +275,30 @@ weight = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
+[.castle_wars_saradomin_runner]
+activity = "castle_wars_saradomin_runner"
+weight = 2
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_runner_trapdoor]
+activity = "castle_wars_saradomin_runner_trapdoor"
+weight = 2
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_runner]
+activity = "castle_wars_zamorak_runner"
+weight = 2
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_runner_trapdoor]
+activity = "castle_wars_zamorak_runner_trapdoor"
+weight = 2
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
 [bot_builds]
 # Unique id of the build row.
 row_id = "string"

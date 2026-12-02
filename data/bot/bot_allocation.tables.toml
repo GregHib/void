@@ -103,4 +103,8 @@ roles = [
     "bot_roles.castle_wars_zamorak_guard_side",
     "bot_roles.castle_wars_saradomin_attacker_centre",
     "bot_roles.castle_wars_zamorak_attacker_centre",
+    "bot_roles.castle_wars_saradomin_runner",
+    "bot_roles.castle_wars_zamorak_runner",
+    "bot_roles.castle_wars_saradomin_runner_trapdoor",
+    "bot_roles.castle_wars_zamorak_runner_trapdoor",
 ]
