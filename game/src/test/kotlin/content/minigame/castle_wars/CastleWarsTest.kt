@@ -617,7 +617,7 @@ internal class CastleWarsTest : WorldTest() {
         for ((player, enemy) in listOf(saradomin to "zamorak", zamorak to "saradomin")) {
             player.tele(Tile(2400, 3100))
             player.equipment.set(EquipSlot.Weapon.index, "${enemy}_flag")
-            CastleWars.dropFlag(player)
+            CastleWarsFlag.dropFlag(player)
         }
 
         val banners = Spiral.spiral(Tile(2400, 3100), 2).asSequence().flatMap { GameObjects.at(it) }.map { it.id }.toList()
@@ -641,14 +641,14 @@ internal class CastleWarsTest : WorldTest() {
 
         carrier.tele(Tile(2400, 3100))
         tick()
-        CastleWars.dropFlag(carrier)
+        CastleWarsFlag.dropFlag(carrier)
 
         for (opponent in opponents) {
             assertEquals(0, opponent.viewport!!.hints[PLAYER_HINT])
             assertEquals(HintType.TILE, opponent.viewport!!.hints[TILE_HINT])
         }
 
-        CastleWars.returnFlag("zamorak")
+        CastleWarsFlag.returnFlag("zamorak")
 
         for (opponent in opponents) {
             assertEquals(0, opponent.viewport!!.hints[TILE_HINT])
@@ -737,7 +737,7 @@ internal class CastleWarsTest : WorldTest() {
 
     private fun takeEnemyFlag(player: Player) {
         createObject("castle_wars_zamorak_banner_stand", Tile(2370, 3133, 3))
-        assertTrue(CastleWars.takeFlag(player, "zamorak"))
+        assertTrue(CastleWarsFlag.takeFlag(player, "zamorak"))
     }
 
     private fun join(team: String, setup: (Player) -> Unit = {}): Player {

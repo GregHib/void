@@ -1,13 +1,29 @@
 package content.minigame.castle_wars
 
+import content.minigame.castle_wars.CastleWars.Companion.lanthus
+import content.minigame.castle_wars.CastleWars.Companion.playingList
+import content.minigame.castle_wars.CastleWars.Companion.playingTeam
+import content.minigame.castle_wars.CastleWars.Companion.updateStatus
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearHint
+import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.move
+import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.Tile
 
 class CastleWarsFlag : Script {
     init {
@@ -28,19 +44,19 @@ class CastleWarsFlag : Script {
         }
 
         objectOperate("Take", "castle_wars_saradomin_banner") { (target) ->
-            CastleWars.takeDroppedFlag(this, "saradomin", target)
+            takeDroppedFlag(this, "saradomin", target)
         }
 
         objectOperate("Take", "castle_wars_zamorak_banner") { (target) ->
-            CastleWars.takeDroppedFlag(this, "zamorak", target)
+            takeDroppedFlag(this, "zamorak", target)
         }
 
         itemOption("Remove", "saradomin_flag", "worn_equipment") {
-            CastleWars.dropFlag(this)
+            dropFlag(this)
         }
 
         itemOption("Remove", "zamorak_flag", "worn_equipment") {
-            CastleWars.dropFlag(this)
+            dropFlag(this)
         }
 
         objTeleportTakeOff("Climb-down", "castle_wars_zamorak_spawn_trapdoor") { _, _ ->
@@ -72,7 +88,7 @@ class CastleWarsFlag : Script {
         val team = CastleWars.playingTeam(this) ?: return
         val enemy = if (team == "saradomin") "zamorak" else "saradomin"
         if (team != owner) {
-            if (CastleWars.takeFlag(this, owner)) {
+            if (CastleWarsFlag.takeFlag(this, owner)) {
                 message("You take the ${owner.toTitleCase()} flag!") // TODO proper message
             }
             return
@@ -81,7 +97,7 @@ class CastleWarsFlag : Script {
             message("${team.toTitleCase()} wants the other team's standard!")
             return
         }
-        CastleWars.captureFlag(this, team, enemy)
+        CastleWarsFlag.captureFlag(this, team, enemy)
         message("You capture the ${enemy.toTitleCase()} flag!") // TODO proper message
     }
 
@@ -92,5 +108,146 @@ class CastleWarsFlag : Script {
         } else {
             message("Their standard has already been taken!")
         }
+    }
+
+    /**
+     * [player] picks [owner]s flag up off of the floor, returning it if it's their own team's
+     */
+    fun takeDroppedFlag(player: Player, owner: String, flag: GameObject) {
+        val team = playingTeam(player) ?: return
+        if (droppedFlag(owner) != flag) {
+            return
+        }
+        if (team == owner) {
+            returnFlag(owner)
+            player.message("You return your team's flag to its stand.") // TODO proper message
+            return
+        }
+        if (!player.holdFlag("${owner}_flag")) {
+            return
+        }
+        removeDroppedFlag(owner)
+        carry(player, owner)
+    }
+    
+    companion object {
+
+        private fun standTile(team: String) = if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3)
+
+        /**
+         * Takes [team]'s flag off of its stand and into [player]'s hands
+         */
+        fun takeFlag(player: Player, team: String): Boolean {
+            val stand = GameObjects.at(standTile(team)).firstOrNull { it.id == "castle_wars_${team}_banner_stand" } ?: return false
+            if (!player.holdFlag("${team}_flag")) {
+                return false
+            }
+            GameObjects.replace(stand, "castle_wars_${team}_banner_stand_empty")
+            carry(player, team)
+            return true
+        }
+        
+        /**
+         * Wield [flag], moving any weapon and shield into the inventory
+         */
+        private fun Player.holdFlag(flag: String): Boolean {
+            val slots = listOf(EquipSlot.Weapon, EquipSlot.Shield).filter { equipment[it.index].isNotEmpty() && equipment[it.index].id != flag }
+            val carried = inventory.contains(flag)
+            if (inventory.spaces + (if (carried) 1 else 0) < slots.size) {
+                message("You don't have enough free inventory space to do that.")
+                return false
+            }
+            if (carried && !inventory.remove(flag)) {
+                return false
+            }
+            for (slot in slots) {
+                equipment.move(slot.index, inventory)
+            }
+            return equipment.transaction { set(EquipSlot.Weapon.index, Item(flag)) }
+        }
+        
+        private fun carry(player: Player, team: String) {
+            lanthus()["castle_wars_${team}_flag_carrier"] = player
+            updateStatus("castle_wars_${team}_flag", "taken")
+            refreshFlagHints(team)
+        }
+        
+        /**
+         * Points everyone on [team] to wherever their flag has been taken
+         */
+        private fun refreshFlagHints(team: String) {
+            for (player in playingList(team)) {
+                player.showFlagHint(team)
+            }
+        }
+
+        internal fun Player.clearFlagHint() {
+            clearHint(HintType.PLAYER)
+            clearHint(HintType.TILE)
+        }
+
+        internal fun Player.showFlagHint(team: String) {
+            clearFlagHint()
+            val carrier: Player? = lanthus()["castle_wars_${team}_flag_carrier"]
+            if (carrier != null) {
+                markHint(carrier)
+                return
+            }
+            markHint(droppedFlag(team)?.tile ?: return)
+        }
+        
+        private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
+
+        private fun removeDroppedFlag(team: String) {
+            val flag: GameObject = lanthus().remove("castle_wars_${team}_dropped_flag") ?: return
+            GameObjects.remove(flag, collision = false)
+        }
+        
+        /**
+         * Puts [team]'s flag back on its stand
+         */
+        fun returnFlag(team: String) {
+            removeDroppedFlag(team)
+            lanthus().clear("castle_wars_${team}_flag_carrier")
+            val empty = GameObjects.at(standTile(team)).firstOrNull { it.id == "castle_wars_${team}_banner_stand_empty" }
+            if (empty != null) {
+                GameObjects.replace(empty, "castle_wars_${team}_banner_stand")
+            }
+            updateStatus("castle_wars_${team}_flag", "safe")
+            refreshFlagHints(team)
+        }
+
+        /**
+         * [player] scores a point for [team] by bringing back the [enemy]s flag
+         */
+        fun captureFlag(player: Player, team: String, enemy: String) {
+            if (!player.equipment.remove(EquipSlot.Weapon.index, "${enemy}_flag") && !player.inventory.remove("${enemy}_flag")) {
+                return
+            }
+            returnFlag(enemy)
+            updateStatus("castle_wars_${team}_score", CastleWars.status("castle_wars_${team}_score") as Int + 1)
+            player.inc("castle_wars_flags_captured")
+        }
+
+        /**
+         * Puts the flag [player] is holding, if any, on the floor
+         */
+        fun dropFlag(player: Player) {
+            for (team in listOf("saradomin", "zamorak")) {
+                if (!player.equipment.remove(EquipSlot.Weapon.index, "${team}_flag") || playingTeam(player) == null) {
+                    continue
+                }
+                lanthus().clear("castle_wars_${team}_flag_carrier")
+                lanthus()["castle_wars_${team}_dropped_flag"] = GameObjects.add("castle_wars_${team}_banner", dropTile(player.tile), collision = false)
+                updateStatus("castle_wars_${team}_flag", "dropped")
+                refreshFlagHints(team)
+            }
+        }
+
+        /**
+         * [tile], or the closest tile to it where a flag won't replace another object
+         */
+        private fun dropTile(tile: Tile): Tile = Spiral.spiral(tile, 2).asSequence().firstOrNull { GameObjects.getLayer(it, ObjectLayer.GROUND) == null } ?: tile
+
     }
 }

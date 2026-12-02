@@ -19,6 +19,7 @@ import content.entity.combat.target
 import content.entity.effect.frozen
 import content.entity.player.effect.energy.runEnergy
 import content.minigame.castle_wars.CastleWars
+import content.minigame.castle_wars.CastleWarsFlag
 import content.skill.prayer.praying
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -279,7 +280,7 @@ class CastleWarsBotsTest : WorldTest() {
         val (_, defender, carrier) = bots
         until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
         manager.remove(carrier.bot)
-        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         carrier.tele(Tile(2424, 3093))
         tick()
         carrier.levels.drain(Skill.Constitution, 1000)
@@ -352,7 +353,7 @@ class CastleWarsBotsTest : WorldTest() {
         manager.remove(attacker.bot)
         // Return the flag if it's already been taken, otherwise the defender goes after it instead
         attacker.equipment.remove(EquipSlot.Weapon.index, "saradomin_flag")
-        CastleWars.returnFlag("saradomin")
+        CastleWarsFlag.returnFlag("saradomin")
         attacker.tele(Tile(2426, 3090))
         val opened = GameObjects.findOrNull(Tile(2426, 3089), "castle_wars_saradomin_main_door_l_opened")
         if (opened != null) {
@@ -376,11 +377,11 @@ class CastleWarsBotsTest : WorldTest() {
         manager.remove(defender.bot)
         val weapon = carrier.equipped(EquipSlot.Weapon).id
         val shield = carrier.equipped(EquipSlot.Shield).id
-        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         tick(5)
         assertEquals("saradomin_flag", carrier.equipped(EquipSlot.Weapon).id)
         assertTrue(carrier.equipped(EquipSlot.Shield).isEmpty())
-        CastleWars.captureFlag(carrier, "zamorak", "saradomin")
+        CastleWarsFlag.captureFlag(carrier, "zamorak", "saradomin")
         until(10, bots) { carrier.equipped(EquipSlot.Weapon).id != weapon || carrier.equipped(EquipSlot.Shield).id != shield }
     }
 
@@ -471,7 +472,7 @@ class CastleWarsBotsTest : WorldTest() {
             other["auto_retaliate"] = false
         }
         until(600, bots) { hunter.tile !in Areas["castle_wars_zamorak_gate"] }
-        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         decoy.tele(hunter.tile.add(1, 0))
         carrier.tele(hunter.tile.add(-4, 0))
         assertTrue(hunter.tile.distanceTo(decoy.tile) < hunter.tile.distanceTo(carrier.tile))
@@ -490,7 +491,7 @@ class CastleWarsBotsTest : WorldTest() {
         until(600, bots) { hunter.tile !in Areas["castle_wars_zamorak_gate"] }
         decoy.tele(hunter.tile.add(1, 0))
         until(20, bots) { hunter.target != decoy }
-        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         carrier.tele(hunter.tile.add(-4, 0))
         until(20, bots) { hunter.target != carrier }
         assertEquals(carrier, hunter.target)
@@ -502,9 +503,9 @@ class CastleWarsBotsTest : WorldTest() {
         val (escort, carrier) = bots
         manager.remove(carrier.bot)
         until(600, bots) { escort.tile !in Areas["castle_wars_saradomin_gate"] }
-        assertTrue(CastleWars.takeFlag(carrier, "zamorak"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "zamorak"))
         until(800, bots) { escort.tile !in Areas["castle_wars_saradomin_flag_room"] }
-        CastleWars.captureFlag(carrier, "saradomin", "zamorak")
+        CastleWarsFlag.captureFlag(carrier, "saradomin", "zamorak")
         until(800, bots) { escort.tile !in Areas["castle_wars_saradomin_gate"] }
     }
 
@@ -536,7 +537,7 @@ class CastleWarsBotsTest : WorldTest() {
             frozen["auto_retaliate"] = false
         }
         until(800, bots) { archer.tile !in Areas["castle_wars_zamorak_battlements"] }
-        assertTrue(CastleWars.takeFlag(carrier, "zamorak"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "zamorak"))
         decoy.tele(archer.tile.add(1, 0))
         carrier.tele(archer.tile.add(0, 4))
         until(30, bots) { archer.target != carrier }
@@ -597,7 +598,7 @@ class CastleWarsBotsTest : WorldTest() {
             override fun nextInt(from: Int, until: Int) = until - 1
         })
 
-        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         decoy.tele(mage.tile.add(1, 0))
         carrier.tele(mage.tile.add(-4, 0))
         until(60, bots) { !carrier.frozen }
@@ -614,7 +615,7 @@ class CastleWarsBotsTest : WorldTest() {
             other.tele(Tile(2372, 3130, 1))
         }
         until(600, bots) { mage.tile !in Areas["castle_wars_saradomin_gate"] }
-        assertTrue(CastleWars.takeFlag(carrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         carrier.tele(Tile(2371, 3132, 3))
         // The door is still up
         CastleWars.updateStatus("castle_wars_zamorak_door_health_percent", 100)
@@ -695,11 +696,11 @@ class CastleWarsBotsTest : WorldTest() {
         manager.remove(theirCarrier.bot)
         manager.remove(defender.bot)
         // Both teams are holding the other's flag, theirs waiting at their stand
-        assertTrue(CastleWars.takeFlag(theirCarrier, "saradomin"))
+        assertTrue(CastleWarsFlag.takeFlag(theirCarrier, "saradomin"))
         theirCarrier.tele(Tile(2371, 3132, 3))
         defender.tele(Tile(2372, 3130, 1))
         until(600, bots) { ourCarrier.tile in Areas["castle_wars_saradomin_start_room"] }
-        assertTrue(CastleWars.takeFlag(ourCarrier, "zamorak"))
+        assertTrue(CastleWarsFlag.takeFlag(ourCarrier, "zamorak"))
         assertEquals("taken", lanthus["castle_wars_saradomin_flag", "safe"])
         assertEquals("taken", lanthus["castle_wars_zamorak_flag", "safe"])
 
