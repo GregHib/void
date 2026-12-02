@@ -129,7 +129,7 @@ class CastleWarsFlag : Script {
         removeDroppedFlag(owner)
         carry(player, owner)
     }
-    
+
     companion object {
 
         private fun standTile(team: String) = if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3)
@@ -146,7 +146,7 @@ class CastleWarsFlag : Script {
             carry(player, team)
             return true
         }
-        
+
         /**
          * Wield [flag], moving any weapon and shield into the inventory
          */
@@ -165,13 +165,13 @@ class CastleWarsFlag : Script {
             }
             return equipment.transaction { set(EquipSlot.Weapon.index, Item(flag)) }
         }
-        
+
         private fun carry(player: Player, team: String) {
             lanthus()["castle_wars_${team}_flag_carrier"] = player
             updateStatus("castle_wars_${team}_flag", "taken")
             refreshFlagHints(team)
         }
-        
+
         /**
          * Points everyone on [team] to wherever their flag has been taken
          */
@@ -195,14 +195,14 @@ class CastleWarsFlag : Script {
             }
             markHint(droppedFlag(team)?.tile ?: return)
         }
-        
+
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
 
         private fun removeDroppedFlag(team: String) {
             val flag: GameObject = lanthus().remove("castle_wars_${team}_dropped_flag") ?: return
             GameObjects.remove(flag, collision = false)
         }
-        
+
         /**
          * Puts [team]'s flag back on its stand
          */
@@ -248,6 +248,5 @@ class CastleWarsFlag : Script {
          * [tile], or the closest tile to it where a flag won't replace another object
          */
         private fun dropTile(tile: Tile): Tile = Spiral.spiral(tile, 2).asSequence().firstOrNull { GameObjects.getLayer(it, ObjectLayer.GROUND) == null } ?: tile
-
     }
 }

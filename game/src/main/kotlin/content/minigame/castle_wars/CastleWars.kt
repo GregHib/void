@@ -293,7 +293,7 @@ class CastleWars : Script {
         val lanthus = lanthus()
         val minutes = lanthus["castle_wars_timer", 0]
         return when {
-            gameActive() -> (gameMinutes + lobbyMinutes - minutes).coerceAtMost(24)// The client shows a value of 25 as 0
+            gameActive() -> (gameMinutes + lobbyMinutes - minutes).coerceAtMost(24) // The client shows a value of 25 as 0
             lanthus.softTimers.contains("castle_wars_rotation") -> lobbyMinutes - minutes
             else -> -1
         }
