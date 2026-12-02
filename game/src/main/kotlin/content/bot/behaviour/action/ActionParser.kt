@@ -94,12 +94,12 @@ sealed class ActionParser {
 
     object PrayParser : ActionParser() {
         override val required = setOf("id")
-        override val optional = setOf("if")
+        override val optional = setOf("if", "cooldown")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val id = map["id"] as String
             val condition = requirement(map, "if").singleOrNull()
-            return BotPray(id, condition)
+            return BotPray(id, condition, (map["cooldown"] as? Number)?.toInt() ?: 0)
         }
     }
 
@@ -340,9 +340,9 @@ sealed class ActionParser {
     }
 
     object GoToParser : ActionParser() {
-        override val optional = setOf("area", "nearest", "if", "spread")
+        override val optional = setOf("area", "nearest", "if", "spread", "scatter")
         override fun parse(map: Map<String, Any>) = when {
-            map.containsKey("area") -> BotGoTo(map["area"] as String, requirement(map, "if").singleOrNull(), map["spread"] as? Boolean ?: false)
+            map.containsKey("area") -> BotGoTo(map["area"] as String, requirement(map, "if").singleOrNull(), map["spread"] as? Boolean ?: false, map["scatter"] as? Boolean ?: false)
             map.containsKey("nearest") -> BotGoToNearest(map["nearest"] as String)
             else -> error("Expected field 'area' or 'nearest', but got '${map["area"]}'")
         }
