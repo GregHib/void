@@ -103,12 +103,8 @@ internal class CastleWarsCatapultTest : WorldTest() {
     }
 
     @Test
-    fun `Decorative armour doesn't always protect against a rock`() {
-        setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until - 1
-        })
-
-        val (_, enemy, health) = fireAtArmouredEnemy()
+    fun `Incomplete decorative armour sets don't protect against a rock`() {
+        val (_, enemy, health) = fireAtArmouredEnemy(full = false)
 
         assertTrue(enemy.levels.get(Skill.Constitution) < health)
     }
@@ -236,10 +232,14 @@ internal class CastleWarsCatapultTest : WorldTest() {
         assertFalse(operator.hasOpen(ID))
     }
 
-    private fun fireAtArmouredEnemy(): Triple<Player, Player, Int> {
+    private fun fireAtArmouredEnemy(full: Boolean = true): Triple<Player, Player, Int> {
         val operator = operate("saradomin")
         val enemy = players.getValue("zamorak").first()
         enemy.equipment.set(EquipSlot.Chest.index, "profound_decorative_platebody")
+        if (full) {
+            enemy.equipment.set(EquipSlot.Legs.index, "profound_decorative_platelegs")
+            enemy.equipment.set(EquipSlot.Shield.index, "profound_decorative_shield")
+        }
         enemy.tele(square.add(2, 2))
         tick()
         val health = enemy.levels.get(Skill.Constitution)

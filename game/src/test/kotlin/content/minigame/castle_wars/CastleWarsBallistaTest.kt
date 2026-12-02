@@ -143,6 +143,24 @@ internal class CastleWarsBallistaTest : WorldTest() {
     }
 
     @Test
+    fun `Returning all gives set up ballistas and their ammo back to their owner`() {
+        val player = operator()
+        val ballista = createNPC("castle_wars_ballista_saradomin", platform)
+        ballista["ballista_owner"] = player.accountName
+        ballista["ballista_ammo"] = 7
+
+        CastleWarsBallista.returnAll()
+        tick()
+
+        assertEquals(1, player.inventory.count("ballista_base"))
+        assertEquals(1, player.inventory.count("ballista_bolt_stack"))
+        assertEquals(1, player.inventory.count("ballista_bow"))
+        assertEquals(1, player.inventory.count("ballista_chamber"))
+        assertEquals(7, player.inventory.count("ballista_ammo"))
+        assertNull(NPCs.at(platform).firstOrNull { it.id.startsWith("castle_wars_ballista_") })
+    }
+
+    @Test
     fun `Can't operate the other team's ballista`() {
         val player = operator("zamorak")
         val ballista = createNPC("castle_wars_ballista_saradomin", platform)

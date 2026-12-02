@@ -17,8 +17,14 @@ class BotWeightedSpawn(config: BotSpawnConfig, val roles: List<BotRole>) : BotSp
         if (below != null) {
             return below
         }
+        val groups = HashMap<String, Int>()
+        for (role in roles) {
+            val group = role.group ?: continue
+            groups[group] = (groups[group] ?: 0) + current.getValue(role.id)
+        }
         return roles
             .filter { it.weight > 0 && current.getValue(it.id) < (it.max ?: Int.MAX_VALUE) }
+            .filter { it.group == null || it.groupMax == null || groups.getValue(it.group) < it.groupMax }
             .minWithOrNull(compareBy<BotRole> { current.getValue(it.id).toDouble() / it.weight }.thenByDescending { it.weight })
     }
 }

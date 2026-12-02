@@ -3,8 +3,10 @@ package content.minigame.castle_wars
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -16,6 +18,7 @@ import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.Tile
 
 class CastleWarsBarricade : Script {
     init {
@@ -30,12 +33,24 @@ class CastleWarsBarricade : Script {
                 message("You can't set up a barricade here.")
                 return@itemOption
             }
+            if (placed[tile]?.first == GameLoop.tick) {
+                message("You can't set up a barricade here.")
+                return@itemOption
+            }
+            val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
+            placed.values.removeIf { it.first != GameLoop.tick }
+            val existing = NPCs.count { it.id == "castle_wars_barricade_$team" && !it.dead }
+            val pending = placed.values.count { it.second == team }
+            val maxBarricades = Settings["castleWars.barricadeTeamLimit", 10]
+            if (existing + pending >= maxBarricades) {
+                message("Your team has already set up $maxBarricades defensive barricades.")
+                return@itemOption
+            }
             if (!inventory.remove("barricade_castle_wars")) {
                 return@itemOption
             }
-//            message("Your team has already set up 10 defensive barricades.") TODO
-            val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
-            val npc = NPCs.add("castle_wars_barricade_$team", tile) // TODO what if both queued on same tick?
+            placed[tile] = GameLoop.tick to team
+            val npc = NPCs.add("castle_wars_barricade_$team", tile)
             stepAway(npc, tile)
         }
 
@@ -70,6 +85,11 @@ class CastleWarsBarricade : Script {
             }
         }
     }
+
+    /**
+     * Barricades placed this tick by tile, which aren't spawned yet, with their team
+     */
+    private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {
         private const val BURN_TICKS = 50

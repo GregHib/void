@@ -10,7 +10,6 @@ import content.bot.behaviour.navigation.NavigationShortcut
 import content.bot.behaviour.setup.Resolver
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
-import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.type.Area
@@ -19,14 +18,15 @@ import java.util.concurrent.TimeUnit
 /**
  * Walks to the area [target], then when [spread] is set on to a random tile inside it so groups of bots
  * heading to the same place fan out instead of stopping in a clump at its edge.
+ * With [scatter] bots already inside the area do the same, for areas where bots are placed in a clump by teleport.
  */
-data class BotGoTo(val target: String, val condition: Condition? = null, val spread: Boolean = false) : BotAction {
+data class BotGoTo(val target: String, val condition: Condition? = null, val spread: Boolean = false, val scatter: Boolean = false) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         if (condition != null && !condition.check(bot.player)) {
             return BehaviourState.Success
         }
         val def = Areas.getOrNull(target) ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$target'."))
-        if (bot.tile in def.area) {
+        if (bot.tile in def.area && !scatter) {
             return BehaviourState.Success
         }
         return BehaviourState.Running
@@ -38,7 +38,7 @@ data class BotGoTo(val target: String, val condition: Condition? = null, val spr
         }
         val def = Areas.getOrNull(target) ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$target'."))
         if (bot.tile in def.area) {
-            return if (spread) settle(bot, world, def.area) else BehaviourState.Success
+            return if (spread || scatter) settle(bot, world, def.area) else BehaviourState.Success
         }
 
         val list = mutableListOf<Int>()

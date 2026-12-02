@@ -151,6 +151,15 @@ class BotGoToTest {
     }
 
     @Test
+    fun `Scatter keeps running at start when already in the area`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val world = FakeWorld()
+
+        assertEquals(BehaviourState.Success, BotGoTo("home", spread = true).start(bot, world, BehaviourFrame(FakeBehaviour())))
+        assertEquals(BehaviourState.Running, BotGoTo("home", scatter = true).start(bot, world, BehaviourFrame(FakeBehaviour())))
+    }
+
+    @Test
     fun `Without spread arriving in the area is enough`() {
         Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
         val walks = mutableListOf<Walk>()

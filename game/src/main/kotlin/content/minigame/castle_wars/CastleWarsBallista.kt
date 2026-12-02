@@ -3,6 +3,7 @@ package content.minigame.castle_wars
 import content.entity.combat.Combat
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
+import content.entity.player.bank.bank
 import content.skill.melee.weapon.attackRange
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
@@ -48,6 +49,7 @@ class CastleWarsBallista : Script {
             }
             anim("castle_wars_player_place_ballista")
             val ballista = NPCs.add("castle_wars_ballista_$team", target.tile)
+            ballista["ballista_owner"] = accountName
             ballista.anim("castle_wars_ballista_setup")
             ballista.face(Direction.NORTH)
         }
@@ -195,6 +197,34 @@ class CastleWarsBallista : Script {
     }
 
     companion object {
+        /**
+         * Gives every ballista set up in the arena, along with its loaded ammo, back to the player who set it up
+         * Items go to the bank when the inventory is full, and are lost if the owner is offline
+         */
+        fun returnAll() {
+            for (ballista in NPCs.filter { it.id.startsWith("castle_wars_ballista_") }.toList()) {
+                val owner: String? = ballista["ballista_owner"]
+                val player = Players.firstOrNull { it.accountName == owner }
+                NPCs.remove(ballista)
+                if (player == null) {
+                    continue
+                }
+                val ammo: Int = ballista["ballista_ammo", 0]
+                for (part in parts) {
+                    player.give(part, 1)
+                }
+                if (ammo > 0) {
+                    player.give("ballista_ammo", ammo)
+                }
+            }
+        }
+
+        private fun Player.give(item: String, amount: Int) {
+            if (!inventory.add(item, amount)) {
+                bank.add(item, amount)
+            }
+        }
+
         private const val MAX_AMMO = 100
         private const val RANGE = 12
         private const val MAX_DAMAGE = 250

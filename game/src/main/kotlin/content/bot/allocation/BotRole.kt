@@ -12,6 +12,8 @@ data class BotRole(
     val weight: Int = 1,
     val min: Int = 0,
     val max: Int? = null,
+    val group: String? = null,
+    val groupMax: Int? = null,
     val builds: List<Pair<Build, Int>> = emptyList(),
     val combatStyle: String? = null,
 ) {

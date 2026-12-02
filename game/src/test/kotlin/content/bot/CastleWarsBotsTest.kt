@@ -144,7 +144,9 @@ class CastleWarsBotsTest : WorldTest() {
             assertEquals(1, large["castle_wars_${team}_catapult"])
             assertEquals(1, large["castle_wars_${team}_mage"])
             assertEquals(1, large["castle_wars_${team}_wall_mage"])
-            assertTrue(large.getValue("castle_wars_${team}_guard") > 5)
+            assertTrue(large.getValue("castle_wars_${team}_guard") > 2)
+            assertTrue(large.getValue("castle_wars_${team}_skirmisher_north_east") > 5)
+            assertTrue(large.getValue("castle_wars_${team}_skirmisher_south_west") > 5)
             assertEquals(60, large.filterKeys { it.startsWith("castle_wars_$team") }.values.sum(), team)
         }
         assertTrue(allocation().allocate(members) != null)
@@ -288,6 +290,15 @@ class CastleWarsBotsTest : WorldTest() {
         until(20, bots) { defender.tile !in Areas["castle_wars_saradomin_start_room"] }
         assertEquals("saradomin_team_cape", defender.equipped(EquipSlot.Cape).id)
         until(200, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+    }
+
+    @Test
+    fun `Skirmishers settle in their battlefield area and stay there`() {
+        val bots = startGame(listOf("castle_wars_saradomin_skirmisher_north_east", "castle_wars_zamorak_skirmisher_south_west", "castle_wars_saradomin_defender", "castle_wars_zamorak_defender"))
+        val lanes = listOf("castle_wars_battlefield_north_east", "castle_wars_battlefield_south_west")
+        for ((index, lane) in lanes.withIndex()) {
+            until(1500, bots) { bots[index].tile in Areas[lane] }
+        }
     }
 
     @Test
@@ -538,7 +549,9 @@ class CastleWarsBotsTest : WorldTest() {
         bot.steps.last = 0
         bot.inventory.add("explosive_potion")
         val action = BotClearBarricade()
-        bot.bot.queue(BehaviourFrame(BotActivity("test", actions = listOf(BotGoTo("castle_wars_lobby")))))
+        bot.bot.queue(BehaviourFrame(BotActivity("test", actions = listOf(BotGoTo("castle_wars_lobby"))), BehaviourState.Running))
+        // Spawned npcs are only added to the world on the next tick
+        tick()
         action.update(bot.bot, BotGameWorld(), bot.bot.frame())
         until(10, bots) { NPCs.indexed(barricade.index) == barricade }
         assertEquals(0, bot.inventory.count("explosive_potion"))
@@ -1035,7 +1048,7 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Mages go to the enemy flag room once their flag is taken and the door is down`() {
+    fun `Mages stay at their gate when their flag is taken and the door is down`() {
         val bots = startGame(listOf("castle_wars_saradomin_mage", "castle_wars_saradomin_defender", "castle_wars_zamorak_attacker", "castle_wars_zamorak_defender"))
         val (mage, defender, carrier, decoy) = bots
         for (other in listOf(defender, carrier, decoy)) {
@@ -1051,7 +1064,8 @@ class CastleWarsBotsTest : WorldTest() {
         assertTrue(mage.tile in Areas["castle_wars_saradomin_gate"], "Mage left its gate at ${mage.tile}")
 
         CastleWars.updateStatus("castle_wars_zamorak_door_health_percent", 0)
-        until(1500, bots) { mage.tile !in Areas["castle_wars_zamorak_flag_room"] }
+        tick(100)
+        assertTrue(mage.tile !in Areas["castle_wars_zamorak_flag_room"], "Mage went to the enemy flag room")
     }
 
     @Test

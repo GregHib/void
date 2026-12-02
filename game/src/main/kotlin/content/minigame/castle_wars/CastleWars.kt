@@ -19,6 +19,7 @@ import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -60,12 +61,10 @@ class CastleWars : Script {
             removeIfOutside()
         }
 
-        // The team isn't saved, so anyone logging in here didn't leave cleanly
         playerSpawn {
-            // TODO re-enable after completed
-//            if (inGameArea() && !contains("castle_wars_team")) {
-//                recover()
-//            }
+            if (inGameArea() && !contains("castle_wars_team")) {
+                recover()
+            }
         }
 
         playerDeath { onDeath ->
@@ -174,11 +173,12 @@ class CastleWars : Script {
         lanthus.clear("castle_wars_game_active")
         lanthus.clear("castle_wars_timer")
         lanthus.softTimers.stop("castle_wars_rotation")
+        CastleWarsBallista.returnAll()
         for (team in listOf("saradomin", "zamorak")) {
             for (player in playingList(team).toList()) {
                 val playTime = GameLoop.tick - player["castle_wars_start_tick", GameLoop.tick]
                 player.removeFromGame()
-                player.tele(lobbyTile(team))
+                player.tele(Areas["castle_wars_teleport"])
                 player.reward(team, winner, playTime)
             }
         }
@@ -235,12 +235,15 @@ class CastleWars : Script {
             lanthus().clear("castle_wars_${team}_flag_carrier")
         }
         // Restores doors, tunnels and catapults
+        // Doors opened by players revert on a timer, which would otherwise fire in a later game and re-add the closed door over the reset one
         for (level in 0..3) {
             for (zone in Areas["castle_wars"].toZones(level)) {
+                GameObjects.timers.cancel(zone)
                 GameObjects.reset(zone)
             }
         }
         for (zone in Areas["castle_wars_basement"].toZones(0)) {
+            GameObjects.timers.cancel(zone)
             GameObjects.reset(zone)
         }
     }
@@ -337,8 +340,7 @@ class CastleWars : Script {
         }
         val team: String? = get("castle_wars_team")
         if (team == null) {
-            val side = if (tile in Areas["castle_wars_saradomin_start_room_teleport"]) "saradomin" else "zamorak"
-            tele(lobbyTile(side))
+            tele(Areas["castle_wars_teleport"])
             return
         }
         val room = if (this in playingList(team)) "start_room" else "waiting_room"
@@ -358,6 +360,7 @@ class CastleWars : Script {
 
     private fun Player.removeFromGame(): String? {
         val team: String = remove("castle_wars_team") ?: return null
+        clear("castle_wars_playing")
         waitingList(team).remove(this)
         playingList(team).remove(this)
         returnFlags()
@@ -458,6 +461,7 @@ class CastleWars : Script {
             return
         }
         playingList(team).add(this)
+        set("castle_wars_playing", true)
         set("castle_wars_start_tick", GameLoop.tick)
         close("castle_wars_status_overlay")
         removeDisguise()
@@ -592,11 +596,14 @@ class CastleWars : Script {
         fun status(key: String): Any = lanthus()[key] ?: statusDefaults.getValue(key)
 
         /**
-         * The team [player] is currently playing a game for, if any
+         * The team [player] is currently playing a game for, if any.
+         * Called for every combat check so it reads flags on the player instead of searching the team's list
          */
         fun playingTeam(player: Player): String? {
-            val team: String = player["castle_wars_team"] ?: return null
-            return if (player in playingList(team)) team else null
+            if (!player["castle_wars_playing", false]) {
+                return null
+            }
+            return player["castle_wars_team"]
         }
 
         /**

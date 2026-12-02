@@ -6,6 +6,8 @@ weight_default = 1
 min = "int" # Minimum number of bots assigned to this role.
 min_default = 0
 max = "int" # Optional maximum number of bots assigned to this role.
+group = "string" # Optional group name, roles sharing a group share group_max.
+group_max = "int" # Optional maximum number of bots assigned across every role in the group.
 builds = "list<pair<string, int>>" # Weighted bot_builds rows, e.g. [["bot_builds.example", 1]].
 combat_style = "string"
 
@@ -72,82 +74,102 @@ combat_style = "slash"
 # Castle Wars roles. Roles are filled in order of fewest bots per weight, so every role gets one bot before any gets a second;
 # the second attacker row exists so a team of five is two attackers, a hunter, a defender and a guard, the two roles holding the first floor.
 # Escorts, archers, mages and the single, rare catapult operator only appear once a team is bigger than that.
+# Each team's first ten bots fill the core roles (min = 1, in allocation order); after that the heavily weighted skirmishers spread out over the battlefield.
 # Only the singleton roles (mages, catapult) are capped, the rest keep growing in proportion to their weight so there is no population limit.
 [.castle_wars_saradomin_attacker]
 activity = "castle_wars_saradomin_attacker"
 weight = 5
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_attacker]
 activity = "castle_wars_zamorak_attacker"
 weight = 5
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_attacker_2]
 activity = "castle_wars_saradomin_attacker"
 weight = 4
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_attacker_2]
 activity = "castle_wars_zamorak_attacker"
 weight = 4
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_hunter]
 activity = "castle_wars_saradomin_hunter"
 weight = 3
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_hunter]
 activity = "castle_wars_zamorak_hunter"
 weight = 3
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_defender]
 activity = "castle_wars_saradomin_defender"
+max = 15
 weight = 3
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_defender]
 activity = "castle_wars_zamorak_defender"
+max = 15
 weight = 3
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_escort]
 activity = "castle_wars_saradomin_escort"
 weight = 2
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_archer]
 activity = "castle_wars_zamorak_archer"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
 weight = 2
+min = 1
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
 [.castle_wars_zamorak_escort]
 activity = "castle_wars_zamorak_escort"
 weight = 2
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_archer]
 activity = "castle_wars_saradomin_archer"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
 weight = 2
+min = 1
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
 [.castle_wars_saradomin_mage]
 activity = "castle_wars_saradomin_mage"
 weight = 2
+min = 1
 max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
@@ -155,6 +177,7 @@ combat_style = "accurate"
 [.castle_wars_saradomin_catapult]
 activity = "castle_wars_saradomin_catapult"
 weight = 1
+min = 1
 max = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
@@ -162,6 +185,7 @@ combat_style = "slash"
 [.castle_wars_zamorak_mage]
 activity = "castle_wars_zamorak_mage"
 weight = 2
+min = 1
 max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
@@ -169,6 +193,7 @@ combat_style = "accurate"
 [.castle_wars_zamorak_catapult]
 activity = "castle_wars_zamorak_catapult"
 weight = 1
+min = 1
 max = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
@@ -176,31 +201,41 @@ combat_style = "slash"
 [.castle_wars_saradomin_guard]
 activity = "castle_wars_saradomin_guard"
 weight = 4
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_guard]
 activity = "castle_wars_zamorak_guard"
 weight = 4
+min = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_wall_mage]
 activity = "castle_wars_saradomin_wall_mage"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
 weight = 2
+min = 1
 max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
 
 [.castle_wars_zamorak_wall_mage]
 activity = "castle_wars_zamorak_wall_mage"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
 weight = 2
+min = 1
 max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
 
 [.castle_wars_saradomin_archer_side]
 activity = "castle_wars_saradomin_archer_side"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
 weight = 1
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
@@ -213,6 +248,8 @@ combat_style = "rapid"
 
 [.castle_wars_saradomin_wall_mage_side]
 activity = "castle_wars_saradomin_wall_mage_side"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
 weight = 1
 max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
@@ -227,18 +264,20 @@ combat_style = "accurate"
 
 [.castle_wars_saradomin_guard_side]
 activity = "castle_wars_saradomin_guard_side"
-weight = 2
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_attacker_centre]
 activity = "castle_wars_saradomin_attacker_centre"
-weight = 3
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_archer_side]
 activity = "castle_wars_zamorak_archer_side"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
 weight = 1
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
@@ -251,6 +290,8 @@ combat_style = "rapid"
 
 [.castle_wars_zamorak_wall_mage_side]
 activity = "castle_wars_zamorak_wall_mage_side"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
 weight = 1
 max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
@@ -265,37 +306,74 @@ combat_style = "accurate"
 
 [.castle_wars_zamorak_guard_side]
 activity = "castle_wars_zamorak_guard_side"
-weight = 2
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_attacker_centre]
 activity = "castle_wars_zamorak_attacker_centre"
-weight = 3
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_runner]
 activity = "castle_wars_saradomin_runner"
-weight = 2
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_runner_trapdoor]
 activity = "castle_wars_saradomin_runner_trapdoor"
-weight = 2
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_runner]
 activity = "castle_wars_zamorak_runner"
-weight = 2
+weight = 1
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_runner_trapdoor]
 activity = "castle_wars_zamorak_runner_trapdoor"
-weight = 2
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+# Skirmishers hold a battlefield area all game and are the bulk of a big population, so fights are spread over the whole map
+[.castle_wars_saradomin_skirmisher_north_east]
+activity = "castle_wars_saradomin_skirmisher_north_east"
+weight = 12
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_skirmisher_north_east]
+activity = "castle_wars_zamorak_skirmisher_north_east"
+weight = 12
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_skirmisher_south_west]
+activity = "castle_wars_saradomin_skirmisher_south_west"
+weight = 12
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_skirmisher_south_west]
+activity = "castle_wars_zamorak_skirmisher_south_west"
+weight = 12
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_skirmisher_centre]
+activity = "castle_wars_saradomin_skirmisher_centre"
+weight = 6
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_skirmisher_centre]
+activity = "castle_wars_zamorak_skirmisher_centre"
+weight = 6
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 

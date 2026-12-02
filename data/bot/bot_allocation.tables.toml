@@ -107,4 +107,10 @@ roles = [
     "bot_roles.castle_wars_zamorak_runner",
     "bot_roles.castle_wars_saradomin_runner_trapdoor",
     "bot_roles.castle_wars_zamorak_runner_trapdoor",
+    "bot_roles.castle_wars_saradomin_skirmisher_north_east",
+    "bot_roles.castle_wars_zamorak_skirmisher_north_east",
+    "bot_roles.castle_wars_saradomin_skirmisher_south_west",
+    "bot_roles.castle_wars_zamorak_skirmisher_south_west",
+    "bot_roles.castle_wars_saradomin_skirmisher_centre",
+    "bot_roles.castle_wars_zamorak_skirmisher_centre",
 ]

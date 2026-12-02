@@ -24,12 +24,10 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObject
-import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
-import world.gregs.voidps.type.random
 
 class CastleWarsCatapult : Script {
 
@@ -281,13 +279,9 @@ class CastleWarsCatapult : Script {
     }
 
     /**
-     * Each piece of decorative armour worn adds to the chance of a rock missing
+     * Intricate and profound decorative armour sets give immunity to catapult damage
      */
-    private fun Player.protectedByDecorativeArmour(): Boolean {
-        val pieces = equipment.items.count { item -> decorativeArmour.any { item.id.endsWith(it) } }
-        // The chance is made up
-        return random.nextInt(100) < pieces * ARMOUR_PROTECTION_PERCENT
-    }
+    private fun Player.protectedByDecorativeArmour() = CastleWars.catapultImmune(this)
 
     // Checked directly as skipped quests shouldn't give out the reward
     private fun Player.completedCatapultConstruction() = quest("catapult_construction") == "completed"
@@ -352,9 +346,6 @@ class CastleWarsCatapult : Script {
         private const val DAMAGE_PERMILLE = 125
         private const val BONUS_DAMAGE_PERMILLE = 225
         private const val NAMED_HITS = 2
-        private const val ARMOUR_PROTECTION_PERCENT = 5
-
-        private val decorativeArmour = listOf("_decorative_helm", "_decorative_platebody", "_decorative_platelegs", "_decorative_shield")
 
         private const val SQUARE_COLOUR = 0xff3333
         private const val FLARE_COLOUR = 0xffff00

@@ -182,7 +182,7 @@ internal class CastleWarsTest : WorldTest() {
 
         for ((team, members) in players) {
             for (player in members) {
-                assertEquals(lobbyTile(team), player.tile)
+                assertTrue(player.tile in Areas["castle_wars_teleport"])
                 assertEquals(if (team == "saradomin") 2 else 0, player.inventory.count("castle_wars_ticket_gold"))
                 assertNotNull(player.dialogue)
                 assertRemoved(player)
@@ -294,7 +294,7 @@ internal class CastleWarsTest : WorldTest() {
         tickIf { lanthus["castle_wars_game_active", false] }
         tick(10)
 
-        assertEquals(lobbyTile("saradomin"), player.tile)
+        assertTrue(player.tile in Areas["castle_wars_teleport"])
         assertRemoved(player)
     }
 

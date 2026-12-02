@@ -44,13 +44,13 @@ x = [2435, 2447]
 y = [3078, 3100]
 
 [castle_wars_saradomin_gate]
-x = [2420, 2430]
-y = [3089, 3094]
+x = [2418, 2430]
+y = [3091, 3107]
 level = 0
 
 [castle_wars_zamorak_gate]
-x = [2369, 2379]
-y = [3112, 3117]
+x = [2369, 2380]
+y = [3102, 3117]
 level = 0
 
 [castle_wars_saradomin_start_room]
@@ -147,7 +147,7 @@ y = [3075, 3087, 3087, 3075]
 level = 0
 
 [castle_wars_saradomin_side]
-x = [2406, 2413]
+x = [2392, 2413]
 y = [3072, 3084]
 level = 0
 
@@ -162,8 +162,8 @@ y = [3107, 3109]
 level = 0
 
 [castle_wars_zamorak_side]
-x = [2386, 2394]
-y = [3123, 3135]
+x = [2386, 2406]
+y = [3122, 3135]
 level = 0
 
 [castle_wars_zamorak_battlement_side]
@@ -195,4 +195,25 @@ level = 0
 [castle_wars_zamorak_cellar_exit]
 x = [2368, 2371]
 y = [3125, 3128]
+level = 0
+
+# The banks either side of each set of stepping stones, skirmishers alternate between them so they keep using the stones
+[castle_wars_stones_west_south]
+x = [2376, 2381]
+y = [3079, 3083]
+level = 0
+
+[castle_wars_stones_west_north]
+x = [2374, 2380]
+y = [3089, 3093]
+level = 0
+
+[castle_wars_stones_east_south]
+x = [2419, 2424]
+y = [3118, 3122]
+level = 0
+
+[castle_wars_stones_east_north]
+x = [2415, 2419]
+y = [3126, 3129]
 level = 0
