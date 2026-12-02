@@ -325,9 +325,9 @@ sealed class ActionParser {
     }
 
     object GoToParser : ActionParser() {
-        override val optional = setOf("area", "nearest", "if")
+        override val optional = setOf("area", "nearest", "if", "spread")
         override fun parse(map: Map<String, Any>) = when {
-            map.containsKey("area") -> BotGoTo(map["area"] as String, requirement(map, "if").singleOrNull())
+            map.containsKey("area") -> BotGoTo(map["area"] as String, requirement(map, "if").singleOrNull(), map["spread"] as? Boolean ?: false)
             map.containsKey("nearest") -> BotGoToNearest(map["nearest"] as String)
             else -> error("Expected field 'area' or 'nearest', but got '${map["area"]}'")
         }

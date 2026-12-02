@@ -12,9 +12,15 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.timer.toTicks
+import world.gregs.voidps.network.client.instruction.Walk
+import world.gregs.voidps.type.Area
 import java.util.concurrent.TimeUnit
 
-data class BotGoTo(val target: String, val condition: Condition? = null) : BotAction {
+/**
+ * Walks to the area [target], then when [spread] is set on to a random tile inside it so groups of bots
+ * heading to the same place fan out instead of stopping in a clump at its edge.
+ */
+data class BotGoTo(val target: String, val condition: Condition? = null, val spread: Boolean = false) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         if (condition != null && !condition.check(bot.player)) {
             return BehaviourState.Success
@@ -32,7 +38,7 @@ data class BotGoTo(val target: String, val condition: Condition? = null) : BotAc
         }
         val def = Areas.getOrNull(target) ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$target'."))
         if (bot.tile in def.area) {
-            return BehaviourState.Success
+            return if (spread) settle(bot, world, def.area) else BehaviourState.Success
         }
 
         val list = mutableListOf<Int>()
@@ -40,7 +46,27 @@ data class BotGoTo(val target: String, val condition: Condition? = null) : BotAc
         return queueRoute(success, list, world, bot, target)
     }
 
+    /**
+     * Walks to a random tile of [area], finishing once the bot is idle again (arrived or blocked)
+     */
+    private fun settle(bot: Bot, world: BotWorld, area: Area): BehaviourState {
+        val player = bot.player
+        if (player.contains(SPREAD)) {
+            player.clear(SPREAD)
+            return BehaviourState.Success
+        }
+        val tile = area.random()
+        if (tile.level != bot.tile.level || tile == bot.tile) {
+            return BehaviourState.Success
+        }
+        player[SPREAD] = true
+        world.execute(player, Walk(tile.x, tile.y))
+        return BehaviourState.Running
+    }
+
     companion object {
+        private const val SPREAD = "go_to_spreading"
+
         internal fun queueRoute(success: Boolean, list: MutableList<Int>, world: BotWorld, bot: Bot, target: String): BehaviourState {
             if (!success) {
                 return BehaviourState.Failed(Reason.NoRoute)

@@ -21,6 +21,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.move
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.network.login.protocol.encode.HintArrow
 import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -190,10 +191,10 @@ class CastleWarsFlag : Script {
             clearFlagHint()
             val carrier: Player? = lanthus()["castle_wars_${team}_flag_carrier"]
             if (carrier != null) {
-                markHint(carrier)
+                markHint(carrier, HintArrow.OUTLINE)
                 return
             }
-            markHint(droppedFlag(team)?.tile ?: return)
+            markHint(droppedFlag(team)?.tile ?: return, HintArrow.OUTLINE)
         }
 
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]

@@ -1,5 +1,6 @@
 package content.bot.behaviour.action
 
+import FakeRandom
 import content.bot.Bot
 import content.bot.FakeBehaviour
 import content.bot.FakeWorld
@@ -15,7 +16,9 @@ import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 import world.gregs.voidps.type.area.Rectangle
 
 class BotGoToTest {
@@ -25,6 +28,7 @@ class BotGoToTest {
 
     @BeforeEach
     fun setup() {
+        setRandom(FakeRandom())
         Areas.clear()
         player = Player(tile = Tile(1234, 1234))
         bot = Bot(player)
@@ -129,5 +133,32 @@ class BotGoToTest {
         val state = action.update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
         assertEquals(BehaviourState.Running, state)
+    }
+
+    @Test
+    fun `Spread walks on to another tile of the area once inside then succeeds`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val walks = mutableListOf<Walk>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? Walk)?.let { walks.add(it) } != null })
+        val action = BotGoTo("home", spread = true)
+
+        val first = action.update(bot, world, BehaviourFrame(FakeBehaviour()))
+        val second = action.update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Running, first)
+        assertEquals(1, walks.size)
+        assertEquals(BehaviourState.Success, second)
+    }
+
+    @Test
+    fun `Without spread arriving in the area is enough`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val walks = mutableListOf<Walk>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? Walk)?.let { walks.add(it) } != null })
+
+        val state = BotGoTo("home").update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Success, state)
+        assertTrue(walks.isEmpty())
     }
 }
