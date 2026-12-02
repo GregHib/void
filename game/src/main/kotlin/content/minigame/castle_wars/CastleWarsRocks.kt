@@ -42,7 +42,7 @@ class CastleWarsRocks : Script {
         itemOnObjectOperate("explosive_potion", "castle_wars_blocked_tunnel_*") { (target) ->
             if (inventory.remove("explosive_potion")) {
                 decrease(target)
-                areaGfx("fire_wave_impact", tile.add(1, 1))
+                areaGfx("fire_wave_impact", target.tile.add(1, 1), height = 60)
             }
         }
 
@@ -60,7 +60,7 @@ class CastleWarsRocks : Script {
         itemOnObjectOperate("explosive_potion", "castle_wars_cave_wall_rockslide") { (target) ->
             if (inventory.remove("explosive_potion")) {
                 collapse(target)
-                areaGfx("fire_wave_impact", tile)
+                areaGfx("fire_wave_impact", target.tile, height = 90)
             }
         }
     }

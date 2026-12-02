@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.entity.obj.stepAway
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class CastleWarsBarricade : Script {
@@ -39,21 +40,26 @@ class CastleWarsBarricade : Script {
         }
 
         itemOnNPCOperate("tinderbox", "castle_wars_barricade_*") { (target) ->
-            if (target.id.endsWith("burning")) {
+            if (target.transformId.endsWith("burning")) {
                 noInterest()
                 return@itemOnNPCOperate
             }
             target.transform("${target.id}_burning")
+            target.queue("barricade_burn_down", BURN_TICKS) {
+                if (target.transformId.endsWith("burning")) {
+                    NPCs.remove(target)
+                }
+            }
         }
 
         itemOnNPCOperate("explosive_potion", "castle_wars_barricade_*") { (target) ->
-            if (target.id.endsWith("burning")) {
+            if (target.transformId.endsWith("burning")) {
                 noInterest()
                 return@itemOnNPCOperate
             }
             if (NPCs.remove(target)) {
                 inventory.remove("explosive_potion")
-                areaGfx("fire_wave_impact", target.tile)
+                areaGfx("fire_wave_impact", target.tile, height = 60)
             }
         }
 
@@ -63,5 +69,9 @@ class CastleWarsBarricade : Script {
                 message("You put out the fire!")
             }
         }
+    }
+
+    companion object {
+        private const val BURN_TICKS = 50
     }
 }

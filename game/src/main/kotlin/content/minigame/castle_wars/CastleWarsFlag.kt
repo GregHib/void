@@ -191,10 +191,10 @@ class CastleWarsFlag : Script {
             clearFlagHint()
             val carrier: Player? = lanthus()["castle_wars_${team}_flag_carrier"]
             if (carrier != null) {
-                markHint(carrier, HintArrow.OUTLINE)
+                markHint(carrier, arrow = HintArrow.OUTLINE)
                 return
             }
-            markHint(droppedFlag(team)?.tile ?: return, HintArrow.OUTLINE)
+            markHint(droppedFlag(team)?.tile ?: return, arrow = HintArrow.OUTLINE)
         }
 
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
