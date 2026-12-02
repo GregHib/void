@@ -5,22 +5,35 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.condition.Condition
+import content.entity.combat.target
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
+import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.client.instruction.InteractInterface
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.random
 
+/**
+ * Queues the special attack of the weapon being worn, swapping to [weapon] first and back to [fallback] after if they're set.
+ * With no [weapon] any wielded weapon with a special attack is used once the bot has the energy for it and is fighting,
+ * on a [chance] out of 100 each time it's checked so bots don't all fire the instant they can.
+ */
 data class BotSpecAttack(
-    val weapon: String,
-    val fallback: String,
+    val weapon: String = "",
+    val fallback: String = "",
     val minEnergy: Int = 250,
     val condition: Condition? = null,
+    val chance: Int = 100,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         val player = bot.player
+        if (weapon.isEmpty()) {
+            return wielded(player)
+        }
         val worn = player.equipped(EquipSlot.Weapon).id
         val queued = player.specialAttack
         val sameWeapon = weapon == fallback
@@ -41,6 +54,16 @@ data class BotSpecAttack(
                 player.specialAttack = true
             }
         }
+        return BehaviourState.Success
+    }
+
+    private fun wielded(player: Player): BehaviourState {
+        if (player.specialAttack || player.target == null) return BehaviourState.Success
+        if (condition != null && !condition.check(player)) return BehaviourState.Success
+        val cost: Int = player.weapon.def.getOrNull("special_energy") ?: return BehaviourState.Success
+        if (player.specialAttackEnergy < cost) return BehaviourState.Success
+        if (chance < 100 && random.nextInt(100) >= chance) return BehaviourState.Success
+        player.specialAttack = true
         return BehaviourState.Success
     }
 

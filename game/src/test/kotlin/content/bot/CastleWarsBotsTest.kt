@@ -10,6 +10,7 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotGameWorld
 import content.bot.behaviour.action.BotFightPlayer
+import content.bot.behaviour.action.BotSpecAttack
 import content.bot.behaviour.activity.BotActivity
 import content.bot.behaviour.condition.BotEnemiesNearby
 import content.bot.behaviour.condition.BotInArea
@@ -18,6 +19,8 @@ import content.entity.combat.attacker
 import content.entity.combat.attackers
 import content.entity.combat.hit.directHit
 import content.entity.combat.target
+import content.entity.player.combat.special.specialAttack
+import content.entity.player.combat.special.specialAttackEnergy
 import content.entity.effect.frozen
 import content.entity.player.effect.energy.runEnergy
 import content.minigame.castle_wars.CastleWars
@@ -504,6 +507,28 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots use the special attack of their weapon in a fight once they have the energy`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        val attacker = bots[2]
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        manager.remove(attacker.bot)
+        manager.remove(defender.bot)
+        defender.equipment.set(EquipSlot.Weapon.index, "dragon_dagger")
+        defender.specialAttack = false
+        defender.specialAttackEnergy = 100
+        val action = BotSpecAttack(chance = 100)
+        action.update(defender.bot, BotGameWorld(), BehaviourFrame(FakeBehaviour()))
+        assertFalse(defender.specialAttack, "not fighting and not enough energy")
+        defender.specialAttackEnergy = 1000
+        action.update(defender.bot, BotGameWorld(), BehaviourFrame(FakeBehaviour()))
+        assertFalse(defender.specialAttack, "not fighting")
+        defender.target = attacker
+        action.update(defender.bot, BotGameWorld(), BehaviourFrame(FakeBehaviour()))
+        assertTrue(defender.specialAttack)
+    }
+
+    @Test
     fun `Bots follow their target up and down stairs`() {
         followRoute(
             Tile(2421, 3077),
@@ -666,7 +691,7 @@ class CastleWarsBotsTest : WorldTest() {
             manager.remove(frozen.bot)
             frozen["auto_retaliate"] = false
         }
-        until(800, bots) { archer.tile !in Areas["castle_wars_saradomin_battlement"] }
+        until(800, bots) { archer.tile !in Areas["castle_wars_saradomin_battlement_front"] }
         assertTrue(archer.equipped(EquipSlot.Weapon).id.endsWith("shortbow"), archer.equipped(EquipSlot.Weapon).id)
         assertTrue(archer.equipped(EquipSlot.Ammo).amount > 100)
         assertEquals("saradomin_team_cape", archer.equipped(EquipSlot.Cape).id)
@@ -674,7 +699,7 @@ class CastleWarsBotsTest : WorldTest() {
         enemy.tele(archer.tile.add(0, 5))
         until(30, bots) { archer.target != enemy }
         assertEquals(enemy, archer.target)
-        assertTrue(archer.tile in Areas["castle_wars_saradomin_battlement"])
+        assertTrue(archer.tile in Areas["castle_wars_saradomin_battlement_front"])
     }
 
     @Test
@@ -685,7 +710,7 @@ class CastleWarsBotsTest : WorldTest() {
             manager.remove(frozen.bot)
             frozen["auto_retaliate"] = false
         }
-        until(800, bots) { archer.tile !in Areas["castle_wars_zamorak_battlement"] }
+        until(800, bots) { archer.tile !in Areas["castle_wars_zamorak_battlement_front"] }
         assertTrue(CastleWarsFlag.takeFlag(carrier, "zamorak"))
         decoy.tele(archer.tile.add(1, 0))
         carrier.tele(archer.tile.add(0, -4))
@@ -807,6 +832,47 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Saradomin archers stand on the side wall (archer_side)`() = reachesPost("saradomin", "zamorak", "archer_side", "battlement_side")
+
+    @Test
+    fun `Saradomin archers stand in the tower (archer_tower)`() = reachesPost("saradomin", "zamorak", "archer_tower", "tower")
+
+    @Test
+    fun `Saradomin wall mages stand on the side wall (wall_mage_side)`() = reachesPost("saradomin", "zamorak", "wall_mage_side", "battlement_side")
+
+    @Test
+    fun `Saradomin wall mages stand in the tower (wall_mage_tower)`() = reachesPost("saradomin", "zamorak", "wall_mage_tower", "tower")
+
+    @Test
+    fun `Saradomin guards stand beside the castle (guard_side)`() = reachesPost("saradomin", "zamorak", "guard_side", "side")
+
+    @Test
+    fun `Zamorak archers stand on the side wall (archer_side)`() = reachesPost("zamorak", "saradomin", "archer_side", "battlement_side")
+
+    @Test
+    fun `Zamorak archers stand in the tower (archer_tower)`() = reachesPost("zamorak", "saradomin", "archer_tower", "tower")
+
+    @Test
+    fun `Zamorak wall mages stand on the side wall (wall_mage_side)`() = reachesPost("zamorak", "saradomin", "wall_mage_side", "battlement_side")
+
+    @Test
+    fun `Zamorak wall mages stand in the tower (wall_mage_tower)`() = reachesPost("zamorak", "saradomin", "wall_mage_tower", "tower")
+
+    @Test
+    fun `Zamorak guards stand beside the castle (guard_side)`() = reachesPost("zamorak", "saradomin", "guard_side", "side")
+
+    private fun reachesPost(team: String, enemyTeam: String, role: String, area: String) {
+        val bots = startGame(listOf("castle_wars_${team}_$role", "castle_wars_${team}_defender", "castle_wars_${enemyTeam}_attacker", "castle_wars_${enemyTeam}_defender"))
+        val bot = bots.first()
+        for (frozen in bots.drop(1)) {
+            manager.remove(frozen.bot)
+            frozen["auto_retaliate"] = false
+        }
+        until(1500, bots) { bot.tile !in Areas["castle_wars_${team}_$area"] }
+        assertTrue(bot.tile in Areas["castle_wars_${team}_$area"], "$role at ${bot.tile}")
+    }
+
+    @Test
     fun `Saradomin wall mages cast spells at nearby enemies from their battlement`() = wallMageCasts("saradomin", "zamorak")
 
     @Test
@@ -819,7 +885,7 @@ class CastleWarsBotsTest : WorldTest() {
             manager.remove(frozen.bot)
             frozen["auto_retaliate"] = false
         }
-        until(800, bots) { mage.tile !in Areas["castle_wars_${team}_battlement"] }
+        until(800, bots) { mage.tile !in Areas["castle_wars_${team}_battlement_front"] }
         assertTrue(mage.equipped(EquipSlot.Weapon).id.contains("staff"), mage.equipped(EquipSlot.Weapon).id)
         enemy.levels.restore(Skill.Constitution, 1000)
         val before = enemy.levels.get(Skill.Constitution)
@@ -830,7 +896,7 @@ class CastleWarsBotsTest : WorldTest() {
         enemy.tele(mage.tile.add(0, if (team == "saradomin") 5 else -5))
         until(80, bots) { enemy.levels.get(Skill.Constitution) >= before }
         assertTrue(enemy.levels.get(Skill.Constitution) < before, team)
-        assertTrue(mage.tile in Areas["castle_wars_${team}_battlement"], "Wall mage left its battlement at ${mage.tile}")
+        assertTrue(mage.tile in Areas["castle_wars_${team}_battlement_front"], "Wall mage left its battlement at ${mage.tile}")
     }
 
     @Test

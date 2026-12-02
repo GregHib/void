@@ -89,15 +89,15 @@ sealed class ActionParser {
     }
 
     object SpecAttackParser : ActionParser() {
-        override val required = setOf("weapon", "fallback")
-        override val optional = setOf("min_energy", "if")
+        override val optional = setOf("weapon", "fallback", "min_energy", "if", "chance")
 
         override fun parse(map: Map<String, Any>): BotAction {
-            val weapon = map["weapon"] as String
-            val fallback = map["fallback"] as String
+            val weapon = map["weapon"] as? String ?: ""
+            val fallback = map["fallback"] as? String ?: ""
+            require(weapon.isEmpty() == fallback.isEmpty()) { "spec_attack needs both 'weapon' and 'fallback', or neither for the wielded weapon, in $map." }
             val minEnergy = map["min_energy"] as? Int ?: 250
             val condition = requirement(map, "if").singleOrNull()
-            return BotSpecAttack(weapon, fallback, minEnergy, condition)
+            return BotSpecAttack(weapon, fallback, minEnergy, condition, map["chance"] as? Int ?: 100)
         }
     }
 
