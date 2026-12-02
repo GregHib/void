@@ -1,7 +1,7 @@
 [castle_wars_saradomin_attacker]
 template = "castle_wars_attacker"
 timeout = 3000
-fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118 }
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118, lane = "north_east" }
 
 [castle_wars_saradomin_defender]
 template = "castle_wars_defender"
@@ -11,7 +11,7 @@ fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamo
 [castle_wars_zamorak_attacker]
 template = "castle_wars_attacker"
 timeout = 3000
-fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089, lane = "south_west" }
 
 [castle_wars_zamorak_defender]
 template = "castle_wars_defender"
@@ -21,12 +21,12 @@ fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_sara
 [castle_wars_saradomin_hunter]
 template = "castle_wars_hunter"
 timeout = 3000
-fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118 }
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118, lane = "centre" }
 
 [castle_wars_zamorak_hunter]
 template = "castle_wars_hunter"
 timeout = 3000
-fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089, lane = "centre" }
 
 [castle_wars_saradomin_escort]
 template = "castle_wars_escort"
@@ -41,12 +41,12 @@ fields = { team = "zamorak", enemy = "saradomin" }
 [castle_wars_saradomin_archer]
 template = "castle_wars_archer"
 timeout = 3000
-fields = { team = "saradomin", enemy = "zamorak" }
+fields = { team = "saradomin", enemy = "zamorak", post = "battlement_front" }
 
 [castle_wars_zamorak_archer]
 template = "castle_wars_archer"
 timeout = 3000
-fields = { team = "zamorak", enemy = "saradomin" }
+fields = { team = "zamorak", enemy = "saradomin", post = "battlement_front" }
 
 # The square aimed at is on the enemy's approach, well away from the gate, see CastleWarsCatapult for the grid
 [castle_wars_saradomin_catapult]
@@ -72,19 +72,83 @@ fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_sara
 [castle_wars_saradomin_guard]
 template = "castle_wars_guard"
 timeout = 3000
-fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118 }
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118, post = "first_floor" }
 
 [castle_wars_zamorak_guard]
 template = "castle_wars_guard"
 timeout = 3000
-fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089, post = "first_floor" }
 
 [castle_wars_saradomin_wall_mage]
 template = "castle_wars_wall_mage"
 timeout = 3000
-fields = { team = "saradomin", enemy = "zamorak" }
+fields = { team = "saradomin", enemy = "zamorak", post = "battlement_front" }
 
 [castle_wars_zamorak_wall_mage]
 template = "castle_wars_wall_mage"
 timeout = 3000
-fields = { team = "zamorak", enemy = "saradomin" }
+fields = { team = "zamorak", enemy = "saradomin", post = "battlement_front" }
+
+[castle_wars_saradomin_archer_side]
+template = "castle_wars_archer"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", post = "battlement_side" }
+
+[castle_wars_saradomin_archer_tower]
+template = "castle_wars_archer"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", post = "tower" }
+
+[castle_wars_saradomin_wall_mage_side]
+template = "castle_wars_wall_mage"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", post = "battlement_side" }
+
+[castle_wars_saradomin_wall_mage_tower]
+template = "castle_wars_wall_mage"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", post = "tower" }
+
+[castle_wars_saradomin_guard_side]
+template = "castle_wars_guard"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118, post = "side" }
+
+[castle_wars_saradomin_attacker_centre]
+template = "castle_wars_attacker"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118, lane = "centre" }
+
+[castle_wars_zamorak_archer_side]
+template = "castle_wars_archer"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", post = "battlement_side" }
+
+# The square aimed at is on the enemy's approach, well away from the gate, see CastleWarsCatapult for the grid
+
+[castle_wars_zamorak_archer_tower]
+template = "castle_wars_archer"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", post = "tower" }
+
+# The square aimed at is on the enemy's approach, well away from the gate, see CastleWarsCatapult for the grid
+
+[castle_wars_zamorak_wall_mage_side]
+template = "castle_wars_wall_mage"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", post = "battlement_side" }
+
+[castle_wars_zamorak_wall_mage_tower]
+template = "castle_wars_wall_mage"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", post = "tower" }
+
+[castle_wars_zamorak_guard_side]
+template = "castle_wars_guard"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089, post = "side" }
+
+[castle_wars_zamorak_attacker_centre]
+template = "castle_wars_attacker"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089, lane = "centre" }

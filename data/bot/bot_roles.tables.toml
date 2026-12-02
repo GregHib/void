@@ -199,6 +199,82 @@ max = 1
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
 
+[.castle_wars_saradomin_archer_side]
+activity = "castle_wars_saradomin_archer_side"
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_archer_tower]
+activity = "castle_wars_saradomin_archer_tower"
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_wall_mage_side]
+activity = "castle_wars_saradomin_wall_mage_side"
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_saradomin_wall_mage_tower]
+activity = "castle_wars_saradomin_wall_mage_tower"
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_saradomin_guard_side]
+activity = "castle_wars_saradomin_guard_side"
+weight = 2
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_attacker_centre]
+activity = "castle_wars_saradomin_attacker_centre"
+weight = 3
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_archer_side]
+activity = "castle_wars_zamorak_archer_side"
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_archer_tower]
+activity = "castle_wars_zamorak_archer_tower"
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_wall_mage_side]
+activity = "castle_wars_zamorak_wall_mage_side"
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_zamorak_wall_mage_tower]
+activity = "castle_wars_zamorak_wall_mage_tower"
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_zamorak_guard_side]
+activity = "castle_wars_zamorak_guard_side"
+weight = 2
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_attacker_centre]
+activity = "castle_wars_zamorak_attacker_centre"
+weight = 3
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
 [bot_builds]
 # Unique id of the build row.
 row_id = "string"

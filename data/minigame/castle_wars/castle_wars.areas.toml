@@ -129,14 +129,59 @@ x = [2382, 2385]
 y = [3116, 3118]
 level = 0
 
-[castle_wars_saradomin_battlement]
-x = [2414, 2414, 2417, 2424, 2424, 2417, 2416, 2416]
-y = [3075, 3087, 3089, 3089, 3087, 3087, 3086, 3075]
+[castle_wars_saradomin_battlement_front]
+x = [2417, 2424, 2424, 2417]
+y = [3089, 3089, 3087, 3087]
 level = 0
 tags = ["chase_elevated"]
 
-[castle_wars_zamorak_battlement]
-x = [2383, 2385, 2385, 2382, 2375, 2375, 2382, 2383]
-y = [3132, 3132, 3120, 3118, 3118, 3120, 3120, 3121]
+[castle_wars_zamorak_battlement_front]
+x = [2382, 2375, 2375, 2382]
+y = [3118, 3118, 3120, 3120]
 level = 0
 tags = ["chase_elevated"]
+
+[castle_wars_saradomin_battlement_side]
+x = [2414, 2414, 2416, 2416]
+y = [3075, 3087, 3087, 3075]
+level = 0
+
+[castle_wars_saradomin_side]
+x = [2406, 2413]
+y = [3072, 3084]
+level = 0
+
+[castle_wars_saradomin_tower]
+x = [2402, 2404]
+y = [3099, 3101]
+level = 0
+
+[castle_wars_zamorak_tower]
+x = [2396, 2398]
+y = [3107, 3109]
+level = 0
+
+[castle_wars_zamorak_side]
+x = [2386, 2394]
+y = [3123, 3135]
+level = 0
+
+[castle_wars_zamorak_battlement_side]
+x = [2383, 2385]
+y = [3120, 3132]
+level = 0
+
+[castle_wars_battlefield_north_east]
+x = [2431, 2414, 2409, 2410, 2419, 2427]
+y = [3116, 3113, 3121, 3135, 3131, 3123]
+level = 0
+
+[castle_wars_battlefield_south_west]
+x = [2368, 2369, 2381, 2390, 2380]
+y = [3098, 3088, 3075, 3085, 3098]
+level = 0
+
+[castle_wars_battlefield_centre]
+x = [2391, 2408]
+y = [3099, 3108]
+level = 0

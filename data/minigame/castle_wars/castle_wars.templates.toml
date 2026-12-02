@@ -37,6 +37,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -87,6 +89,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -134,6 +138,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -181,6 +187,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -225,6 +233,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -263,6 +273,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -305,6 +317,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -343,6 +357,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -388,6 +404,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
