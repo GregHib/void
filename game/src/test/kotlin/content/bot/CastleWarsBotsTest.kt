@@ -9,7 +9,9 @@ import content.bot.allocation.BotSpawns
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotGameWorld
+import content.bot.behaviour.action.BotClearBarricade
 import content.bot.behaviour.action.BotFightPlayer
+import content.bot.behaviour.action.BotGoTo
 import content.bot.behaviour.action.BotSpecAttack
 import content.bot.behaviour.activity.BotActivity
 import content.bot.behaviour.condition.BotEnemiesNearby
@@ -19,12 +21,13 @@ import content.entity.combat.attacker
 import content.entity.combat.attackers
 import content.entity.combat.hit.directHit
 import content.entity.combat.target
+import content.entity.effect.frozen
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
-import content.entity.effect.frozen
 import content.entity.player.effect.energy.runEnergy
 import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
+import content.skill.melee.weapon.multiTargets
 import content.skill.prayer.praying
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -312,6 +315,34 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Saradomin runners take the enemy flag through the tunnels`() = runnerTakesFlag("saradomin", "zamorak", "runner")
+
+    @Test
+    fun `Zamorak runners take the enemy flag through the tunnels`() = runnerTakesFlag("zamorak", "saradomin", "runner")
+
+    @Test
+    fun `Saradomin trapdoor runners take the enemy flag through the tunnels`() = runnerTakesFlag("saradomin", "zamorak", "runner_trapdoor")
+
+    @Test
+    fun `Zamorak trapdoor runners take the enemy flag through the tunnels`() = runnerTakesFlag("zamorak", "saradomin", "runner_trapdoor")
+
+    private fun runnerTakesFlag(team: String, enemy: String, role: String) {
+        val bots = startGame(listOf("castle_wars_${team}_$role", "castle_wars_${team}_defender", "castle_wars_${enemy}_defender", "castle_wars_${enemy}_defender"))
+        val runner = bots.first()
+        for (frozen in bots.drop(1)) {
+            manager.remove(frozen.bot)
+            frozen["auto_retaliate"] = false
+            frozen.tele(Areas["castle_wars_${frozen["castle_wars_team", ""]}_start_room"].random())
+        }
+        var underground = false
+        until(3000, bots) {
+            underground = underground || runner.tile in Areas["castle_wars_basement"]
+            lanthus["castle_wars_${enemy}_flag", "safe"] == "safe"
+        }
+        assertTrue(underground, "$role never went underground")
+    }
+
+    @Test
     fun `Defenders pick up their dropped flag to return it`() {
         val bots = startGame(ROLES)
         val (_, defender, carrier) = bots
@@ -475,6 +506,59 @@ class CastleWarsBotsTest : WorldTest() {
         until(3, bots) { !defender.praying("protect_from_melee") }
         defender.stop("under_attack")
         until(3, bots) { defender.praying("protect_from_melee") }
+    }
+
+    @Test
+    fun `Bots use protection prayers in multi combat where only the attackers list is set`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        val attacker = bots[2]
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        manager.remove(attacker.bot)
+        // Single combat is the only time Combat sets Character.attacker
+        defender.attackers.add(attacker)
+        attacker.target = defender
+        defender.start("under_attack", 8)
+        assertNull(defender.attacker)
+        until(5, bots) { !defender.praying("protect_from_melee") }
+    }
+
+    @Test
+    fun `Bots blow up or attack barricades when they stop moving beside one`() {
+        val bots = startGame(ROLES)
+        val bot = bots[0]
+        val others = bots.drop(1)
+        for (other in others) {
+            manager.remove(other.bot)
+        }
+        until(400, bots) { bot.bot.destination() != null && bot.tile in Areas["castle_wars_saradomin_supplies"] }
+        manager.remove(bot.bot)
+        bot.bot.reset()
+        val barricade = NPCs.add("castle_wars_barricade_zamorak", bot.tile.copy(x = bot.tile.x + 1))
+        bot.steps.last = 0
+        bot.inventory.add("explosive_potion")
+        val action = BotClearBarricade()
+        bot.bot.queue(BehaviourFrame(BotActivity("test", actions = listOf(BotGoTo("castle_wars_lobby")))))
+        action.update(bot.bot, BotGameWorld(), bot.bot.frame())
+        until(10, bots) { NPCs.indexed(barricade.index) == barricade }
+        assertEquals(0, bot.inventory.count("explosive_potion"))
+    }
+
+    @Test
+    fun `Multi target spells don't hit teammates`() {
+        val bots = startGame(ROLES)
+        val (attacker, teammate, enemy, otherEnemy) = bots
+        for (bot in bots) {
+            manager.remove(bot.bot)
+        }
+        val tile = Tile(2400, 3100)
+        attacker.tele(tile)
+        enemy.tele(tile.copy(x = tile.x + 2))
+        teammate.tele(tile.copy(x = tile.x + 2, y = tile.y + 1))
+        otherEnemy.tele(tile.copy(x = tile.x + 3))
+        val targets = multiTargets(attacker, enemy, 9)
+        assertFalse(targets.contains(teammate))
+        assertTrue(targets.contains(otherEnemy))
     }
 
     @Test
@@ -648,7 +732,7 @@ class CastleWarsBotsTest : WorldTest() {
         until(600, bots) { hunter.tile !in Areas["castle_wars_zamorak_gate"] }
         assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         decoy.tele(hunter.tile.add(1, 0))
-        carrier.tele(hunter.tile.add(-4, 0))
+        carrier.tele(hunter.tile.add(if (hunter.tile.x - 4 >= 2369) -4 else 4, 0))
         assertTrue(hunter.tile.distanceTo(decoy.tile) < hunter.tile.distanceTo(carrier.tile))
         until(20, bots) { hunter.target != carrier }
         assertEquals(carrier, hunter.target)
@@ -666,7 +750,7 @@ class CastleWarsBotsTest : WorldTest() {
         decoy.tele(hunter.tile.add(1, 0))
         until(20, bots) { hunter.target != decoy }
         assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
-        carrier.tele(hunter.tile.add(-4, 0))
+        carrier.tele(hunter.tile.add(if (hunter.tile.x - 4 >= 2369) -4 else 4, 0))
         until(20, bots) { hunter.target != carrier }
         assertEquals(carrier, hunter.target)
     }

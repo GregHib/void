@@ -17,9 +17,16 @@ actions = [
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
     { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    # The tinderbox in the start room burns barricades when there's no explosive potion left
+    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_battlefield_${lane}", spread = true, if = { area = { id = "castle_wars_${team}_supplies" } } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { wait = { ticks = 20, max_ticks = 100, if = { area = { id = "castle_wars_battlefield_${lane}" } } } },
+    { go_to = { area = "castle_wars_${enemy}_side", spread = true, if = { area = { id = "castle_wars_battlefield_${lane}" } } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { wait = { ticks = 20, max_ticks = 100, if = { area = { id = "castle_wars_${enemy}_side" } } } },
     # Returning their own flag comes before everything else when it is dropped nearby
     { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
     { go_to = { area = "castle_wars_${enemy}_gate", spread = true, if = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
@@ -39,6 +46,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -91,6 +100,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -140,6 +151,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -170,6 +183,8 @@ actions = [
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
     { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    # The tinderbox in the start room burns barricades when there's no explosive potion left
+    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_battlefield_${lane}", spread = true, if = { area = { id = "castle_wars_${team}_supplies" } } } },
@@ -189,6 +204,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -235,6 +252,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -275,6 +294,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -319,6 +340,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -359,6 +382,8 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
@@ -406,10 +431,60 @@ reactive = [
     { eat = { heal_percent = 50 } },
     # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
     { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", if = { all = [{ all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "deflect_missiles", if = { all = [{ all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "deflect_magic", if = { all = [{ all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { attacker_style = { equals = "magic" } }] } } },
+    { pray = { id = "turmoil", if = { all = [{ all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { skill = { id = "prayer", min = 95 } }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "protect_from_missiles", if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "protect_from_magic", if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { attacker_style = { equals = "magic" } }] } } },
+]
+
+# Runners sneak to the enemy flag underground, unseen by the gates. They take a pickaxe from the supplies to mine through the cave-ins, go down
+# their own cellar ladder (or the neutral trapdoors in the middle with $via), come up the enemy's ladder inside their castle and go straight
+# to the flag room, capturing the flag back through the same tunnels or over ground. They never fight on purpose, only to defend themselves.
+[castle_wars_runner]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-1", id = "castle_wars_counter_pickaxes_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "bronze_pickaxe" }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { go_to = { area = "$via", if = { all = [{ area = { id = "castle_wars_${team}_supplies" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { go_to = { area = "castle_wars_basement", if = { all = [{ area = { ids = "castle_wars_${team}_supplies,castle_wars_battlefield_centre" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { go_to = { area = "castle_wars_${enemy}_cellar_exit", if = { all = [{ area = { id = "castle_wars_basement" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12 } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12, max = 0 } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${enemy}_flag_room", if = { all = [{ not = { equipment = { weapon = { id = "${enemy}_flag" } } } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }, { area = { ids = "castle_wars_${enemy}_cellar_exit,castle_wars_${enemy}_supplies,castle_wars_${enemy}_flag_room" } }] } } },
+    { object = { option = "Capture", id = "castle_wars_${enemy}_banner_stand", radius = 8, if = { area = { id = "castle_wars_${enemy}_flag_room" } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
     # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer

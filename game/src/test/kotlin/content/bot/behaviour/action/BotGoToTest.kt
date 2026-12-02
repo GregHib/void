@@ -18,8 +18,8 @@ import world.gregs.voidps.engine.entity.character.mode.PauseMode
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.type.Tile
-import world.gregs.voidps.type.setRandom
 import world.gregs.voidps.type.area.Rectangle
+import world.gregs.voidps.type.setRandom
 
 class BotGoToTest {
 

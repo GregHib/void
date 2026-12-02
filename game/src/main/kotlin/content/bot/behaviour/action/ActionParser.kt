@@ -77,6 +77,21 @@ sealed class ActionParser {
         }
     }
 
+    object ClearBarricadeParser : ActionParser() {
+        override val optional = setOf("id", "radius", "stuck_ticks", "if")
+
+        override fun parse(map: Map<String, Any>): BotAction {
+            val radius = map["radius"] as? Int ?: 2
+            radiusCheck(radius)
+            return BotClearBarricade(
+                id = map["id"] as? String ?: "castle_wars_barricade_*",
+                radius = radius,
+                stuckTicks = map["stuck_ticks"] as? Int ?: 6,
+                condition = requirement(map, "if").singleOrNull(),
+            )
+        }
+    }
+
     object PrayParser : ActionParser() {
         override val required = setOf("id")
         override val optional = setOf("if")
@@ -439,6 +454,7 @@ sealed class ActionParser {
             "interface" to InterfaceParser,
             "jewellery_teleport" to JewelleryTeleportParser,
             "pray" to PrayParser,
+            "clear_barricade" to ClearBarricadeParser,
             "intercept" to InterceptParser,
             "spec_attack" to SpecAttackParser,
             "drink_potion" to DrinkPotionParser,

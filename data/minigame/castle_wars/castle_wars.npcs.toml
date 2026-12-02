@@ -65,6 +65,16 @@ id = 1531
 
 [castle_wars_ballista_saradomin]
 id = 11450
+retaliates = false
+hitpoints = 500
+immune_poison = true
+solid = true
+blocks_players = true
 
 [castle_wars_ballista_zamorak]
 id = 11451
+retaliates = false
+hitpoints = 500
+immune_poison = true
+solid = true
+blocks_players = true

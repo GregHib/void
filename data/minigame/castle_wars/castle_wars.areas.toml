@@ -172,8 +172,8 @@ y = [3120, 3132]
 level = 0
 
 [castle_wars_battlefield_north_east]
-x = [2431, 2414, 2409, 2410, 2419, 2427]
-y = [3116, 3113, 3121, 3135, 3131, 3123]
+x = [2431, 2412, 2409, 2410, 2419, 2427]
+y = [3116, 3112, 3121, 3135, 3131, 3123]
 level = 0
 
 [castle_wars_battlefield_south_west]
@@ -184,4 +184,15 @@ level = 0
 [castle_wars_battlefield_centre]
 x = [2391, 2408]
 y = [3099, 3108]
+level = 0
+
+# Where each team's cellar ladder comes out inside their castle, the end of the underground route for enemy flag runners
+[castle_wars_saradomin_cellar_exit]
+x = [2428, 2431]
+y = [3079, 3082]
+level = 0
+
+[castle_wars_zamorak_cellar_exit]
+x = [2368, 2371]
+y = [3125, 3128]
 level = 0

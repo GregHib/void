@@ -4,6 +4,8 @@ import content.bot.Bot
 import content.bot.BotMetrics
 import content.entity.combat.Target
 import content.entity.combat.attacker
+import content.entity.combat.attackers
+import content.entity.combat.target
 import content.entity.combat.underAttack
 import content.skill.melee.weapon.Weapon
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -39,11 +41,27 @@ class BotCombatContext(
          */
         operator fun invoke(bot: Bot, radius: Int = DEFAULT_RADIUS): BotCombatContext {
             val player = bot.player
-            val attacker = (player.attacker as? Player)?.takeIf { player.underAttack }
+            val attacker = if (player.underAttack) incomingAttacker(player) else null
             return BotCombatContext(
                 incomingAttackStyle = attacker?.let { categorize(it) },
                 spiralScanner = { scan(player, radius) },
             )
+        }
+
+        /**
+         * [Character.attacker] is only set in single combat, so in multi-combat areas (Castle Wars) the most recent
+         * player in [Character.attackers] who is still targeting [player] is used instead.
+         */
+        private fun incomingAttacker(player: Player): Player? {
+            (player.attacker as? Player)?.let { return it }
+            val attackers = player.attackers
+            for (i in attackers.indices.reversed()) {
+                val other = attackers[i] as? Player ?: continue
+                if (!other.dead && other.target == player) {
+                    return other
+                }
+            }
+            return null
         }
 
         private fun scan(player: Player, radius: Int): Map<Int, List<Player>> {
