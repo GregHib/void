@@ -72,8 +72,7 @@ class PlayerDeath : Script {
                 }
                 val tile = tile.copy()
                 set("death_tile", tile)
-                retribution(this)
-                wrath(this)
+                deathPrayers(this)
                 message("Oh dear, you are dead!")
                 anim("human_death")
                 queue.clear()
@@ -183,6 +182,22 @@ class PlayerDeath : Script {
 
     // TODO get correct graphic heights, delays and curves
 
+    /**
+     * The player is already flagged as dead by the time these go off, which stops them from attacking or damaging anyone
+     */
+    fun deathPrayers(source: Player) {
+        if (!source.praying("retribution") && !source.praying("wrath")) {
+            return
+        }
+        source.dead = false
+        try {
+            retribution(source)
+            wrath(source)
+        } finally {
+            source.dead = true
+        }
+    }
+
     fun retribution(source: Player) {
         if (!source.praying("retribution")) {
             return
@@ -195,7 +210,7 @@ class PlayerDeath : Script {
             if (source.inMultiCombat) {
                 hitCharacters(tile, source, maxHit)
             } else if (target?.tile == tile) {
-                source.directHit(target, random.nextInt(maxHit))
+                target.directHit(source, random.nextInt(maxHit))
             }
             source.shoot("retribution_splash", tile, height = 30, endHeight = 30)
         }
@@ -223,7 +238,7 @@ class PlayerDeath : Script {
         } else {
             val target = source.target ?: return
             if (source.tile.distanceTo(target.tile) <= 2) {
-                source.directHit(target, random.nextInt(maxHit))
+                target.directHit(source, random.nextInt(maxHit))
             }
         }
     }
@@ -231,12 +246,12 @@ class PlayerDeath : Script {
     fun hitCharacters(tile: Tile, source: Player, maxHit: Int) {
         for (player in Players.at(tile)) {
             if (Target.attackable(source, player)) {
-                source.directHit(player, random.nextInt(maxHit))
+                player.directHit(source, random.nextInt(maxHit))
             }
         }
         for (npc in NPCs.at(tile)) {
             if (Target.attackable(source, npc)) {
-                source.directHit(npc, random.nextInt(maxHit))
+                npc.directHit(source, random.nextInt(maxHit))
             }
         }
     }
