@@ -17,6 +17,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -130,17 +131,17 @@ class CastleWars : Script {
 
     private fun NPC.countDownTick() {
         val minutes = inc("castle_wars_timer")
-        if (minutes >= LOBBY_MINUTES) {
+        if (minutes >= lobbyMinutes) {
             startGame()
             return
         }
-        val remaining = LOBBY_MINUTES - minutes
+        val remaining = lobbyMinutes - minutes
         say("The next game will start in $remaining ${"minute".plural(remaining)}")
         updateTimers()
     }
 
     private fun NPC.gameTick() {
-        if (inc("castle_wars_timer") >= GAME_MINUTES) {
+        if (inc("castle_wars_timer") >= gameMinutes) {
             endGame()
             return
         }
@@ -190,7 +191,9 @@ class CastleWars : Script {
     private fun Player.reward(team: String, winner: String?, playTime: Int) {
         // 2 for a win and 1 for a draw: https://oldschool.runescape.wiki/w/Castle_Wars
         // None for a loss is a guess
-        val eligible = playTime >= TimeUnit.MINUTES.toTicks(MINIMUM_PLAY_MINUTES)
+        val total = Settings["castleWars.gameMinutes", 20]
+        val minimumPlay = Settings["castleWars.minPlayMinutes", 15].coerceAtMost(total)
+        val eligible = playTime >= TimeUnit.MINUTES.toTicks(minimumPlay)
         val tickets = when {
             !eligible || (winner != null && winner != team) -> 0
             winner == team -> 2
@@ -207,7 +210,7 @@ class CastleWars : Script {
             else -> "Your team lost the game."
         }
         val summary = when {
-            !eligible -> "You must spend at least $MINIMUM_PLAY_MINUTES minutes in a game to earn tickets."
+            !eligible -> "You must spend at least $minimumPlay minutes in a game to earn tickets."
             tickets == 0 -> "$result You haven't been awarded any tickets."
             else -> "$result You've been awarded $tickets Castle Wars ${"ticket".plural(tickets)}."
         }
@@ -264,7 +267,10 @@ class CastleWars : Script {
 
     private fun gameActive() = lanthus()["castle_wars_game_active", false]
 
-    private fun enoughWaiting() = waitingList("saradomin").size >= MINIMUM_PLAYERS && waitingList("zamorak").size >= MINIMUM_PLAYERS
+    private fun enoughWaiting(): Boolean {
+        val minimum = Settings["castleWars.minPlayers", 1].coerceAtLeast(1)
+        return waitingList("saradomin").size >= minimum && waitingList("zamorak").size >= minimum
+    }
 
     private fun updateTimers() {
         val waiting = waitingMinutes()
@@ -274,7 +280,7 @@ class CastleWars : Script {
         if (!gameActive()) {
             return
         }
-        val remaining = GAME_MINUTES - lanthus()["castle_wars_timer", 0]
+        val remaining = gameMinutes - lanthus()["castle_wars_timer", 0]
         for (player in playingList("saradomin") + playingList("zamorak")) {
             player["castle_wars_count_down_minutes"] = remaining
         }
@@ -287,9 +293,8 @@ class CastleWars : Script {
         val lanthus = lanthus()
         val minutes = lanthus["castle_wars_timer", 0]
         return when {
-            // The client shows a value of 25 as 0
-            gameActive() -> (GAME_MINUTES + LOBBY_MINUTES - minutes).coerceAtMost(GAME_MINUTES + LOBBY_MINUTES - 1)
-            lanthus.softTimers.contains("castle_wars_rotation") -> LOBBY_MINUTES - minutes
+            gameActive() -> (gameMinutes + lobbyMinutes - minutes).coerceAtMost(24)// The client shows a value of 25 as 0
+            lanthus.softTimers.contains("castle_wars_rotation") -> lobbyMinutes - minutes
             else -> -1
         }
     }
@@ -537,11 +542,8 @@ class CastleWars : Script {
     }
 
     companion object {
-        private const val MINIMUM_PLAYERS = 2
-        private const val MINIMUM_PLAY_MINUTES = 15
-
-        private const val LOBBY_MINUTES = 5
-        private const val GAME_MINUTES = 20
+        private val lobbyMinutes by Settings.int("castleWars.lobbyMinutes", 5)
+        private val gameMinutes by Settings.int("castleWars.gameMinutes", 20)
 
         private val transforms = setOf("castle_wars_sheep", "castle_wars_rabbit", "castle_wars_imp")
         private val transformTabs = arrayOf(Tab.FriendsList, Tab.IgnoreList, Tab.ClanChat)
