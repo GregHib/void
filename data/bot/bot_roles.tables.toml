@@ -72,87 +72,76 @@ combat_style = "slash"
 # Castle Wars roles. Roles are filled in order of fewest bots per weight, so every role gets one bot before any gets a second;
 # the second attacker row exists so a team of five is two attackers, a hunter, a defender and a guard, the two roles holding the first floor.
 # Escorts, archers, mages and the single, rare catapult operator only appear once a team is bigger than that.
+# Only the singleton roles (mages, catapult) are capped, the rest keep growing in proportion to their weight so there is no population limit.
 [.castle_wars_saradomin_attacker]
 activity = "castle_wars_saradomin_attacker"
 weight = 5
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_attacker]
 activity = "castle_wars_zamorak_attacker"
 weight = 5
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_attacker_2]
 activity = "castle_wars_saradomin_attacker"
 weight = 4
-max = 2
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_attacker_2]
 activity = "castle_wars_zamorak_attacker"
 weight = 4
-max = 2
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_hunter]
 activity = "castle_wars_saradomin_hunter"
 weight = 3
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_hunter]
 activity = "castle_wars_zamorak_hunter"
 weight = 3
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_defender]
 activity = "castle_wars_saradomin_defender"
 weight = 3
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_defender]
 activity = "castle_wars_zamorak_defender"
 weight = 3
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_escort]
 activity = "castle_wars_saradomin_escort"
 weight = 2
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_archer]
 activity = "castle_wars_zamorak_archer"
 weight = 2
-max = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
 [.castle_wars_zamorak_escort]
 activity = "castle_wars_zamorak_escort"
 weight = 2
-max = 3
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_saradomin_archer]
 activity = "castle_wars_saradomin_archer"
 weight = 2
-max = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
@@ -187,14 +176,12 @@ combat_style = "slash"
 [.castle_wars_saradomin_guard]
 activity = "castle_wars_saradomin_guard"
 weight = 4
-max = 5
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [.castle_wars_zamorak_guard]
 activity = "castle_wars_zamorak_guard"
 weight = 4
-max = 5
 builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 

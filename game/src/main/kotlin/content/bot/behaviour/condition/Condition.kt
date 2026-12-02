@@ -114,6 +114,7 @@ sealed class Condition(val priority: Int) {
             "target_hp_percent" -> parseTargetHpPercent(list)
             "target_frozen" -> parseTargetFrozen(list)
             "pvp_retreat_needed" -> BotPvpRetreatNeeded()
+            "boldness" -> BotBoldness(list.single()["percent"] as? Int ?: 50)
             "praying" -> parsePraying(list)
             "target" -> BotTarget(parseChildren(list, "target").single())
             "target_fighting_back" -> BotTargetFightingBack

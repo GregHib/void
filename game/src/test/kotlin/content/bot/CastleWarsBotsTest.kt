@@ -130,17 +130,18 @@ class CastleWarsBotsTest : WorldTest() {
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, twenty["castle_wars_${team}_catapult"], team)
         }
-        val members = allocated(50)
+        // There is no population cap, only the single catapult operator and mages are limited
+        val members = allocated(120)
         val large = members.groupingBy { it.role!! }.eachCount()
-        assertEquals(50, large.values.sum())
+        assertEquals(120, large.values.sum())
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, large["castle_wars_${team}_catapult"])
             assertEquals(1, large["castle_wars_${team}_mage"])
             assertEquals(1, large["castle_wars_${team}_wall_mage"])
-            assertEquals(5, large["castle_wars_${team}_guard"])
-            assertEquals(25, large.filterKeys { it.startsWith("castle_wars_$team") }.values.sum(), team)
+            assertTrue(large.getValue("castle_wars_${team}_guard") > 5)
+            assertEquals(60, large.filterKeys { it.startsWith("castle_wars_$team") }.values.sum(), team)
         }
-        assertEquals(null, allocation().allocate(members))
+        assertTrue(allocation().allocate(members) != null)
     }
 
     @Test
@@ -173,7 +174,7 @@ class CastleWarsBotsTest : WorldTest() {
             val row = Rows.get("bot_builds.$buildId")
             for (top in listOf(false, true)) {
                 for (loadoutId in loadouts) {
-                    val loadout = LoadoutDefinitions.get(loadoutId)
+                    val loadout = LoadoutDefinitions.get(loadoutId).copy(variance = 0)
                     val player = createPlayer(name = "cw_tier_${number++}")
                     for (skill in Skill.all) {
                         val range = row.intRangeOrNull(skill.name.lowercase()) ?: continue
@@ -471,6 +472,35 @@ class CastleWarsBotsTest : WorldTest() {
         until(3, bots) { !defender.praying("protect_from_melee") }
         defender.stop("under_attack")
         until(3, bots) { defender.praying("protect_from_melee") }
+    }
+
+    @Test
+    fun `Bots in elite gear use curses instead of protection prayers`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        val attacker = bots[2]
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        manager.remove(attacker.bot)
+        defender.experience.set(Skill.Prayer, Level.experience(Skill.Prayer, 90))
+        defender.levels.set(Skill.Prayer, 90)
+        defender.equipment.set(EquipSlot.Chest.index, "torva_platebody")
+        defender.attackers.add(attacker)
+        defender.attacker = attacker
+        defender.start("under_attack", 8)
+        until(5, bots) { !defender.praying("deflect_melee") }
+        assertFalse(defender.praying("protect_from_melee"))
+    }
+
+    @Test
+    fun `Bots drink a prayer restore when their prayer runs low`() {
+        val bots = startGame(ROLES)
+        val defender = bots[1]
+        until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        assertTrue(defender.inventory.items.any { it.id.startsWith("super_restore") })
+        val max = defender.levels.getMax(Skill.Prayer)
+        defender.levels.set(Skill.Prayer, 2)
+        until(10, bots) { defender.levels.get(Skill.Prayer) <= 2 }
+        assertTrue(defender.levels.get(Skill.Prayer) > max / 4)
     }
 
     @Test

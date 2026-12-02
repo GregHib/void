@@ -1,5 +1,6 @@
 package content.bot.behaviour.action
 
+import FakeRandom
 import content.bot.Bot
 import content.bot.FakeBehaviour
 import content.bot.FakeWorld
@@ -33,6 +34,7 @@ import world.gregs.voidps.engine.inv.stack.ItemDependentStack
 import world.gregs.voidps.network.client.instruction.InteractFloorItem
 import world.gregs.voidps.network.client.instruction.InteractPlayer
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 
 class BotFightPlayerTest {
 
@@ -41,6 +43,7 @@ class BotFightPlayerTest {
 
     @BeforeEach
     fun setup() {
+        setRandom(FakeRandom())
         FloorItems.clear()
         player = Player()
         bot = Bot(player)

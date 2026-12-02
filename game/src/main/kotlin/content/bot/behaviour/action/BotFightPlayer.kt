@@ -1,6 +1,7 @@
 package content.bot.behaviour.action
 
 import content.bot.Bot
+import content.bot.weightedRandom
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
@@ -206,13 +207,21 @@ data class BotFightPlayer(
          * The nearest attackable player within [radius] of [bot] which matches [filter]
          */
         fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null): Player? {
+            // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
+            val candidates = ArrayList<Player>(CANDIDATES)
             for (tile in Spiral.spiral(bot.player.tile, radius)) {
-                val enemies = enemiesAt(bot, tile)
-                val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
-                if (first != null) return first
+                for (enemy in enemiesAt(bot, tile)) {
+                    if (filter == null || filter.check(enemy)) {
+                        candidates.add(enemy)
+                    }
+                }
+                if (candidates.size >= CANDIDATES) break
             }
-            return null
+            if (candidates.size <= 1) return candidates.firstOrNull()
+            return candidates.mapIndexed { index, player -> player to (CANDIDATES - index) * (CANDIDATES - index) }.weightedRandom()
         }
+
+        private const val CANDIDATES = 4
 
         private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
             val context = bot.combatContext

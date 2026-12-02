@@ -12,8 +12,9 @@ import world.gregs.voidps.type.random
 
 data class BotWalkTo(val x: Int, val y: Int, val radius: Int = 4) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
-        val offsetX = if (radius == 0) 0 else random.nextInt(-1, 1)
-        val offsetY = if (radius == 0) 0 else random.nextInt(-1, 1)
+        // Spread bots heading to the same node so they don't arrive in a single clump
+        val offsetX = if (radius == 0) 0 else random.nextInt(-1, 2)
+        val offsetY = if (radius == 0) 0 else random.nextInt(-1, 2)
         world.execute(bot.player, Walk(x + offsetX, y + offsetY))
         return BehaviourState.Running
     }
