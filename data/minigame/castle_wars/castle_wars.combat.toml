@@ -1,0 +1,5 @@
+[castle_wars_ballista_saradomin]
+death_anim = "castle_wars_ballista_death"
+
+[castle_wars_ballista_zamorak]
+death_anim = "castle_wars_ballista_death"
