@@ -189,23 +189,7 @@ data class BotFightPlayer(
         return BehaviourState.Running
     }
 
-    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? {
-        for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            val enemies = enemiesAt(bot, tile)
-            val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
-            if (first != null) return first
-        }
-        return null
-    }
-
-    private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
-        val context = bot.combatContext
-        if (context != null) {
-            return context.enemiesByTile[tile.id] ?: emptyList()
-        }
-        val player = bot.player
-        return Players.at(tile).filter { it !== player && !it.dead && Target.attackable(player, it, message = false) }
-    }
+    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? = nearestEnemy(bot, radius, filter)
 
     private fun handleNoTarget(): BehaviourState {
         if (success == null) {
@@ -215,5 +199,28 @@ data class BotFightPlayer(
             return BehaviourState.Wait(delay, BehaviourState.Running)
         }
         return BehaviourState.Running
+    }
+
+    companion object {
+        /**
+         * The nearest attackable player within [radius] of [bot] which matches [filter]
+         */
+        fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null): Player? {
+            for (tile in Spiral.spiral(bot.player.tile, radius)) {
+                val enemies = enemiesAt(bot, tile)
+                val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
+                if (first != null) return first
+            }
+            return null
+        }
+
+        private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
+            val context = bot.combatContext
+            if (context != null) {
+                return context.enemiesByTile[tile.id] ?: emptyList()
+            }
+            val player = bot.player
+            return Players.at(tile).filter { it !== player && !it.dead && Target.attackable(player, it, message = false) }
+        }
     }
 }

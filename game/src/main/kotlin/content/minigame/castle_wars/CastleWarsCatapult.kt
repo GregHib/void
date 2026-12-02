@@ -15,6 +15,7 @@ import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -247,7 +248,7 @@ class CastleWarsCatapult : Script {
         }
         val targets = area.flatMap { Players.at(it) }.filter {
             val side = CastleWars.playingTeam(it)
-            side != null && !it.dead && !(side == team && it.completedCatapultConstruction())
+            side != null && !it.dead && !(side == team && (!friendlyFire || it.completedCatapultConstruction()))
         }
         val source = takeUnless { dead }
         val (protected, unprotected) = targets.partition { it.protectedByDecorativeArmour() }
@@ -333,6 +334,8 @@ class CastleWarsCatapult : Script {
     }
 
     private companion object {
+        private val friendlyFire by Settings.bool("castleWars.catapultFriendlyFire", true)
+
         private const val ARENA_X = 2368
         private const val ARENA_Y = 3072
         private const val GRID_SIZE = 8

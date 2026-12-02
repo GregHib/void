@@ -118,10 +118,82 @@ items = [
 items = [
     "runite_bolts",
     "adamant_bolts",
+    "broad_tipped_bolts",
 ]
 
 [ranged_high_capes]
 items = [
     "avas_accumulator",
     "avas_attractor",
+]
+
+# Elite: dark bow with dragon arrows or the zaryte bow, pernix and armadyl armour, Ranged 80+.
+[ranged_elite_weapons]
+items = [
+    "dark_bow",
+]
+
+[ranged_elite_weapons_crossbow]
+items = [
+    "chaotic_crossbow",
+    "rune_crossbow",
+]
+
+[ranged_elite_zaryte_weapons]
+items = [
+    "zaryte_bow",
+]
+
+[ranged_elite_bodies]
+items = [
+    "pernix_body",
+    "armadyl_chestplate",
+    "karils_top",
+]
+
+[ranged_elite_legs]
+items = [
+    "pernix_chaps",
+    "armadyl_chainskirt",
+    "karils_skirt",
+]
+
+[ranged_elite_hands]
+items = [
+    "black_dragonhide_vambraces",
+    "red_dragonhide_vambraces",
+]
+
+[ranged_elite_feet]
+items = [
+    "ranger_boots",
+    "dragon_boots",
+]
+
+[ranged_elite_arrows]
+items = [
+    "dragon_arrow",
+]
+
+[ranged_elite_bolts]
+items = [
+    "dragon_bolts",
+    "diamond_bolts_e",
+    "ruby_bolts_e",
+]
+
+[ranged_elite_amulets]
+items = [
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+]
+
+[ranged_elite_shields]
+items = [
+    "elysian_spirit_shield",
+    "divine_spirit_shield",
+    "spectral_spirit_shield",
+    "arcane_spirit_shield",
+    "dragonfire_shield_charged",
+    "eagle_eye_kiteshield",
 ]

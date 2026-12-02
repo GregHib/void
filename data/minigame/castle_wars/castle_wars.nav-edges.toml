@@ -6,6 +6,8 @@ edges = [
     { from = { x = 2427, y = 3076, level = 1 }, to = { x = 2419, y = 3077 }, cost = 12, requires = [{ area = { id = "castle_wars_saradomin_start_room" } }], actions = [{ object = { option = "Pass", id = "castle_wars_saradomin_spawn_door", x = 2423, y = 3076, radius = 1, success = { tile = { x = 2422 } } } }, { object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2419, y = 3080, radius = 1, success = { tile = { level = 0 } } } }, { tile = { x = 2419, y = 3077, radius = 1 } }] },
     # Saradomin corridor (outside the start room) -> stairs down
     { from = { x = 2421, y = 3077, level = 1 }, to = { x = 2419, y = 3077 }, cost = 5, requires = [{ area = { id = "castle_wars_saradomin_start_room", present = false } }], actions = [{ object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2419, y = 3080, radius = 1, success = { tile = { level = 0 } } } }, { tile = { x = 2419, y = 3077, radius = 1 } }] },
+    # Saradomin start room -> corridor, to hold the first floor without going down the stairs
+    { from = { x = 2427, y = 3076, level = 1 }, to = { x = 2421, y = 3077, level = 1 }, cost = 4, requires = [{ area = { id = "castle_wars_saradomin_start_room" } }], actions = [{ object = { option = "Pass", id = "castle_wars_saradomin_spawn_door", x = 2423, y = 3076, radius = 1, success = { tile = { x = 2422 } } } }, { tile = { x = 2421, y = 3077, radius = 1 } }] },
     # Saradomin ground floor -> inside main door
     { from = { x = 2419, y = 3077 }, to = { x = 2426, y = 3085 } },
     # Saradomin main door: anyone can open it from the inside, only team members from the outside, anyone can walk through once it is open or broken
@@ -17,6 +19,8 @@ edges = [
     { from = { x = 2372, y = 3130, level = 1 }, to = { x = 2380, y = 3130 }, cost = 12, requires = [{ area = { id = "castle_wars_zamorak_start_room" } }], actions = [{ object = { option = "Pass", id = "castle_wars_zamorak_spawn_door", x = 2373, y = 3127, radius = 1, success = { tile = { y = 3126 } } } }, { object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2380, y = 3127, radius = 1, success = { tile = { level = 0 } } } }, { tile = { x = 2380, y = 3130, radius = 1 } }] },
     # Zamorak corridor (outside the start room) -> stairs down
     { from = { x = 2378, y = 3126, level = 1 }, to = { x = 2380, y = 3130 }, cost = 5, requires = [{ area = { id = "castle_wars_zamorak_start_room", present = false } }], actions = [{ object = { option = "Climb-down", id = "castle_wars_top_stair", x = 2380, y = 3127, radius = 1, success = { tile = { level = 0 } } } }, { tile = { x = 2380, y = 3130, radius = 1 } }] },
+    # Zamorak start room -> corridor, to hold the first floor without going down the stairs
+    { from = { x = 2372, y = 3130, level = 1 }, to = { x = 2378, y = 3126, level = 1 }, cost = 4, requires = [{ area = { id = "castle_wars_zamorak_start_room" } }], actions = [{ object = { option = "Pass", id = "castle_wars_zamorak_spawn_door", x = 2373, y = 3127, radius = 1, success = { tile = { y = 3126 } } } }, { tile = { x = 2378, y = 3126, radius = 1 } }] },
     # Zamorak ground floor -> inside main door
     { from = { x = 2380, y = 3130 }, to = { x = 2373, y = 3121 } },
     # Zamorak main door: anyone can open it from the inside, only team members from the outside, anyone can walk through once it is open or broken

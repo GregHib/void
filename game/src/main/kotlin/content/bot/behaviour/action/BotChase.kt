@@ -4,6 +4,7 @@ import content.bot.Bot
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.entity.combat.Target
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
@@ -24,6 +25,16 @@ class BotChase(val target: Player) {
     private val lastSeen = mutableMapOf<Int, Tile>()
 
     /**
+     * Several actions can follow the same target, so only the first update each tick does anything
+     */
+    private var updated = -1
+    private var result: BehaviourState? = null
+
+    init {
+        lastSeen[floor(target.tile)] = target.tile
+    }
+
+    /**
      * Ticks spent on a different floor to the [target]
      */
     private var ticks = 0
@@ -32,6 +43,15 @@ class BotChase(val target: Player) {
      * @return the new state while following, or null when there's nothing to follow e.g. both are on the same floor
      */
     fun update(bot: Bot, world: BotWorld, radius: Int): BehaviourState? {
+        if (updated == GameLoop.tick) {
+            return result
+        }
+        updated = GameLoop.tick
+        result = follow(bot, world, radius)
+        return result
+    }
+
+    private fun follow(bot: Bot, world: BotWorld, radius: Int): BehaviourState? {
         val player = bot.player
         if (player.dead || target.dead || Players.indexed(target.index) !== target) {
             return stop(bot)

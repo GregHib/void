@@ -78,18 +78,23 @@ items = [
     "adamant_scimitar",
     "adamant_longsword",
     "adamant_sword",
+    "adamant_2h_sword",
     "mithril_scimitar",
     "mithril_longsword",
     "mithril_sword",
+    "mithril_2h_sword",
     "black_scimitar",
     "black_longsword",
     "black_sword",
+    "black_2h_sword",
     "steel_scimitar",
     "steel_longsword",
     "steel_sword",
+    "steel_2h_sword",
     "iron_scimitar",
     "iron_longsword",
     "iron_sword",
+    "iron_2h_sword",
 ]
 
 [melee_low_helms]
@@ -163,6 +168,8 @@ items = [
     "dragon_sq_shield",
     "rune_defender",
     "rune_kiteshield",
+    "granite_shield",
+    "anti_dragon_shield",
 ]
 
 [melee_mid_feet]
@@ -175,13 +182,20 @@ items = [
 items = [
     "amulet_of_power",
     "amulet_of_strength",
+    "amulet_of_glory",
 ]
 
 # High: whip, dragon and barrows, attack and defence 60+.
 [melee_high_weapons]
 items = [
     "abyssal_whip",
+    "saradomin_sword",
+    "bandos_godsword",
+    "dharoks_greataxe",
     "veracs_flail",
+    "guthans_warspear",
+    "torags_hammers",
+    "granite_maul",
     "dragon_longsword",
     "dragon_scimitar",
 ]
@@ -201,6 +215,7 @@ items = [
     "guthans_platebody",
     "veracs_brassard",
     "dragon_chainbody",
+    "fighter_torso",
 ]
 
 [melee_high_legs]
@@ -209,12 +224,23 @@ items = [
     "guthans_chainskirt",
     "veracs_plateskirt",
     "dragon_platelegs",
+    "dragon_plateskirt",
 ]
 
 [melee_high_shields]
 items = [
     "dragon_defender",
     "dragon_sq_shield",
+    "damaged_book_zamorak",
+    "damaged_book_saradomin",
+    "blessed_spirit_shield",
+]
+
+[melee_high_feet]
+items = [
+    "dragon_boots",
+    "bandos_boots",
+    "rune_boots",
 ]
 
 [melee_high_amulets]
@@ -227,4 +253,57 @@ items = [
 [melee_high_capes]
 items = [
     "fire_cape",
+]
+
+# Elite: godswords and dragon claws, torva and bandos, attack and defence 75+.
+[melee_elite_weapons_2h]
+items = [
+    "armadyl_godsword",
+    "bandos_godsword",
+    "saradomin_godsword",
+    "zamorak_godsword",
+    "dragon_claws",
+    "chaotic_maul",
+]
+
+[melee_elite_weapons]
+items = [
+    "chaotic_rapier",
+    "chaotic_longsword",
+    "abyssal_whip",
+]
+
+[melee_elite_bodies]
+items = [
+    "torva_platebody",
+    "bandos_chestplate",
+    "fighter_torso",
+]
+
+[melee_elite_legs]
+items = [
+    "torva_platelegs",
+    "bandos_tassets",
+]
+
+[melee_elite_shields]
+items = [
+    "elysian_spirit_shield",
+    "divine_spirit_shield",
+    "spectral_spirit_shield",
+    "arcane_spirit_shield",
+    "dragonfire_shield_charged",
+    "chaotic_kiteshield",
+]
+
+[melee_elite_feet]
+items = [
+    "bandos_boots",
+    "dragon_boots",
+]
+
+[melee_elite_amulets]
+items = [
+    "amulet_of_fury",
+    "amulet_of_glory_4",
 ]

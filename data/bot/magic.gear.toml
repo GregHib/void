@@ -41,24 +41,28 @@ items = [
 [magic_mid_bodies]
 items = [
     "mystic_robe_top_blue",
+    "ghostly_robe_top",
     "splitbark_body",
 ]
 
 [magic_mid_legs]
 items = [
     "mystic_robe_bottom_blue",
+    "ghostly_robe_bottom",
     "splitbark_legs",
 ]
 
 [magic_mid_hands]
 items = [
     "mystic_gloves_blue",
+    "ghostly_gloves",
     "splitbark_gauntlets",
 ]
 
 [magic_mid_feet]
 items = [
     "mystic_boots_blue",
+    "ghostly_boots",
     "splitbark_boots",
 ]
 
@@ -114,4 +118,55 @@ items = [
 [magic_high_capes]
 items = [
     "saradomin_cape",
+]
+
+# Elite: zuriel's staff, virtus, zuriel's and ahrim's robes for ancient magicks ice spells, Magic 90+.
+[magic_elite_weapons]
+items = [
+    "zuriels_staff",
+    "chaotic_staff",
+    "staff_of_light",
+    "ahrims_staff",
+    "ancient_staff",
+]
+
+[magic_elite_bodies]
+items = [
+    "virtus_robe_top",
+    "zuriels_robe_top",
+    "ahrims_robe_top",
+]
+
+[magic_elite_legs]
+items = [
+    "virtus_robe_legs",
+    "zuriels_robe_bottom",
+    "ahrims_robe_skirt",
+]
+
+[magic_elite_hands]
+items = [
+    "infinity_gloves",
+    "mystic_gloves_blue",
+]
+
+[magic_elite_feet]
+items = [
+    "infinity_boots",
+    "mystic_boots_blue",
+]
+
+[magic_elite_amulets]
+items = [
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+]
+
+[magic_elite_shields]
+items = [
+    "elysian_spirit_shield",
+    "arcane_spirit_shield",
+    "spectral_spirit_shield",
+    "dragonfire_shield_charged",
+    "farseer_kiteshield",
 ]

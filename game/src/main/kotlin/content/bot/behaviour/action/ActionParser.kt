@@ -65,6 +65,18 @@ sealed class ActionParser {
         }
     }
 
+    object InterceptParser : ActionParser() {
+        override val required = setOf("priority")
+        override val optional = setOf("radius", "if", "chase")
+
+        override fun parse(map: Map<String, Any>): BotAction {
+            val priority = requirement(map, "priority").single()
+            val radius = map["radius"] as? Int ?: 10
+            radiusCheck(radius)
+            return BotIntercept(priority, radius, requirement(map, "if").singleOrNull(), requirement(map, "chase").singleOrNull())
+        }
+    }
+
     object PrayParser : ActionParser() {
         override val required = setOf("id")
         override val optional = setOf("if")
@@ -427,6 +439,7 @@ sealed class ActionParser {
             "interface" to InterfaceParser,
             "jewellery_teleport" to JewelleryTeleportParser,
             "pray" to PrayParser,
+            "intercept" to InterceptParser,
             "spec_attack" to SpecAttackParser,
             "drink_potion" to DrinkPotionParser,
             "eat" to EatFoodParser,

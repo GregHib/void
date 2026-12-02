@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 import set
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -146,6 +147,30 @@ internal class CastleWarsCatapultTest : WorldTest() {
 
         assertEquals(health, teammate.levels.get(Skill.Constitution))
         assertTrue(engineer.levels.get(Skill.Constitution) < enemyHealth)
+    }
+
+    @Test
+    fun `Teammates are only hit when friendly fire is enabled`() {
+        val operator = operate("saradomin")
+        val teammate = players.getValue("saradomin")[1]
+        val enemy = players.getValue("zamorak").first()
+        teammate.tele(square.add(2, 2))
+        enemy.tele(square.add(3, 3))
+        tick()
+        val health = teammate.levels.get(Skill.Constitution)
+        val enemyHealth = enemy.levels.get(Skill.Constitution)
+
+        Settings.load(mapOf("castleWars.catapultFriendlyFire" to "false"))
+        try {
+            operator.aim(4, 5)
+            operator.fire()
+            tick(15)
+        } finally {
+            Settings.load(mapOf("castleWars.catapultFriendlyFire" to "true"))
+        }
+
+        assertEquals(health, teammate.levels.get(Skill.Constitution))
+        assertTrue(enemy.levels.get(Skill.Constitution) < enemyHealth)
     }
 
     @Test

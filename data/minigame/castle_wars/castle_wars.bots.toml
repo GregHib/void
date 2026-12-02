@@ -68,3 +68,23 @@ fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamo
 template = "castle_wars_mage"
 timeout = 3000
 fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+
+[castle_wars_saradomin_guard]
+template = "castle_wars_guard"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak", enemy_door = "castle_wars_zamorak_main_door_r_opened", enemy_door_x = 2372, enemy_door_y = 3118 }
+
+[castle_wars_zamorak_guard]
+template = "castle_wars_guard"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin", enemy_door = "castle_wars_saradomin_main_door_l_opened", enemy_door_x = 2426, enemy_door_y = 3089 }
+
+[castle_wars_saradomin_wall_mage]
+template = "castle_wars_wall_mage"
+timeout = 3000
+fields = { team = "saradomin", enemy = "zamorak" }
+
+[castle_wars_zamorak_wall_mage]
+template = "castle_wars_wall_mage"
+timeout = 3000
+fields = { team = "zamorak", enemy = "saradomin" }

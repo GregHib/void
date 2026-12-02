@@ -22,8 +22,8 @@ import world.gregs.voidps.engine.value
 import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.login.protocol.encode.updatePlayers
 import world.gregs.voidps.network.login.protocol.visual.update.Face
-import world.gregs.voidps.type.Delta
 import world.gregs.voidps.network.login.protocol.visual.update.Watch
+import world.gregs.voidps.type.Delta
 import world.gregs.voidps.type.Tile
 
 internal class PlayerUpdateTaskTest : KoinMock() {

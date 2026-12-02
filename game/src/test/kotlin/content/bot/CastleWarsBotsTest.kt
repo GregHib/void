@@ -2,7 +2,9 @@ package content.bot
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import content.bot.allocation.BotProvisioner
+import content.bot.allocation.BotRole
 import content.bot.allocation.BotSpawns
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
@@ -21,7 +23,6 @@ import content.entity.player.effect.energy.runEnergy
 import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
 import content.skill.prayer.praying
-import containsMessage
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -87,14 +88,16 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Allocation gives a team of five two attackers, a hunter, a defender and an escort or archer`() {
+    fun `Allocation gives a team of five two attackers, a hunter, a defender and a guard`() {
         val counts = allocate(10)
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, counts["castle_wars_${team}_attacker"], team)
             assertEquals(1, counts["castle_wars_${team}_attacker_2"], team)
             assertEquals(1, counts["castle_wars_${team}_hunter"], team)
             assertEquals(1, counts["castle_wars_${team}_defender"], team)
-            assertEquals(1, (counts["castle_wars_${team}_escort"] ?: 0) + (counts["castle_wars_${team}_archer"] ?: 0), team)
+            assertEquals(1, counts["castle_wars_${team}_guard"], team)
+            assertEquals(null, counts["castle_wars_${team}_escort"], team)
+            assertEquals(null, counts["castle_wars_${team}_archer"], team)
             assertEquals(null, counts["castle_wars_${team}_mage"], team)
             assertEquals(null, counts["castle_wars_${team}_catapult"], team)
         }
@@ -102,31 +105,40 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Allocation adds an escort and an archer, then a mage, then a single catapult operator to each team as it grows`() {
+    fun `Allocation adds an escort and an archer, then mages, then a single catapult operator to each team as it grows`() {
         val twelve = allocate(12)
         for (team in listOf("saradomin", "zamorak")) {
-            assertEquals(1, twelve["castle_wars_${team}_escort"], team)
-            assertEquals(1, twelve["castle_wars_${team}_archer"], team)
-            assertEquals(null, twelve["castle_wars_${team}_mage"], team)
-            assertEquals(null, twelve["castle_wars_${team}_catapult"], team)
+            assertEquals(1, (twelve["castle_wars_${team}_escort"] ?: 0) + (twelve["castle_wars_${team}_archer"] ?: 0), team)
         }
         val fourteen = allocate(14)
         for (team in listOf("saradomin", "zamorak")) {
-            assertEquals(1, fourteen["castle_wars_${team}_mage"], team)
-            assertEquals(null, fourteen["castle_wars_${team}_catapult"], team)
+            assertEquals(1, fourteen["castle_wars_${team}_escort"], team)
+            assertEquals(1, fourteen["castle_wars_${team}_archer"], team)
+            assertEquals(null, fourteen["castle_wars_${team}_mage"], team)
         }
         val sixteen = allocate(16)
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, sixteen["castle_wars_${team}_mage"], team)
-            assertEquals(1, sixteen["castle_wars_${team}_catapult"], team)
+            assertEquals(null, sixteen["castle_wars_${team}_wall_mage"], team)
         }
-        val members = allocated(40)
+        val eighteen = allocate(18)
+        for (team in listOf("saradomin", "zamorak")) {
+            assertEquals(1, eighteen["castle_wars_${team}_wall_mage"], team)
+            assertEquals(null, eighteen["castle_wars_${team}_catapult"], team)
+        }
+        val twenty = allocate(20)
+        for (team in listOf("saradomin", "zamorak")) {
+            assertEquals(1, twenty["castle_wars_${team}_catapult"], team)
+        }
+        val members = allocated(50)
         val large = members.groupingBy { it.role!! }.eachCount()
-        assertEquals(40, large.values.sum())
+        assertEquals(50, large.values.sum())
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, large["castle_wars_${team}_catapult"])
-            assertEquals(2, large["castle_wars_${team}_mage"])
-            assertEquals(20, large.filterKeys { it.startsWith("castle_wars_$team") }.values.sum(), team)
+            assertEquals(1, large["castle_wars_${team}_mage"])
+            assertEquals(1, large["castle_wars_${team}_wall_mage"])
+            assertEquals(5, large["castle_wars_${team}_guard"])
+            assertEquals(25, large.filterKeys { it.startsWith("castle_wars_$team") }.values.sum(), team)
         }
         assertEquals(null, allocation().allocate(members))
     }
@@ -152,6 +164,9 @@ class CastleWarsBotsTest : WorldTest() {
             Triple("magic_low", listOf("castle_wars_magic_low"), listOf("staff_of_")),
             Triple("magic_mid", listOf("castle_wars_magic_mid"), listOf("staff")),
             Triple("magic_high", listOf("castle_wars_magic_high"), listOf("ahrims_staff", "ancient_staff")),
+            Triple("melee_elite", listOf("castle_wars_melee_elite"), listOf("godsword", "claws")),
+            Triple("ranged_elite", listOf("castle_wars_ranged_elite", "castle_wars_ranged_elite_zaryte"), listOf("dark_bow", "zaryte_bow")),
+            Triple("magic_elite", listOf("castle_wars_magic_elite"), listOf("zuriels_staff", "ahrims_staff", "ancient_staff")),
         )
         var number = 0
         for ((buildId, loadouts, weapons) in tiers) {
@@ -177,13 +192,13 @@ class CastleWarsBotsTest : WorldTest() {
                     val weapon = player.equipped(EquipSlot.Weapon).id
                     assertTrue(weapons.any { weapon.contains(it) }, "$description wields $weapon")
                     assertTrue(player.equipped(EquipSlot.Chest).isNotEmpty(), "$description has no body")
-                    if (buildId.startsWith("ranged")) {
+                    if (buildId.startsWith("ranged") && loadoutId != "castle_wars_ranged_elite_zaryte") {
                         assertTrue(player.equipped(EquipSlot.Ammo).isNotEmpty(), "$description has no ammo")
                     }
                     if (buildId.startsWith("magic")) {
                         assertTrue(player.inventory.contains("death_rune") || player.inventory.contains("chaos_rune"), "$description has no runes")
                     }
-                    if (buildId.endsWith("mid") || buildId.endsWith("high")) {
+                    if (!buildId.endsWith("low")) {
                         assertTrue(player.levels.getMax(Skill.Prayer) >= 52, "$description can't use Smite")
                     }
                 }
@@ -195,15 +210,32 @@ class CastleWarsBotsTest : WorldTest() {
     fun `Castle wars roles mix the tiers of their combat type`() {
         val allocation = BotSpawns.get("castle_wars")
         for (team in listOf("saradomin", "zamorak")) {
-            for (role in listOf("attacker", "hunter", "defender", "escort", "catapult")) {
-                val builds = allocation.role("castle_wars_${team}_$role")!!.builds.map { it.first.id }
-                assertEquals(listOf("melee_low", "melee_mid", "melee_high"), builds.map { it.substringAfter('.') }, "${team}_$role")
+            for (role in listOf("attacker", "hunter", "defender", "guard", "escort", "catapult")) {
+                assertTiers(allocation.role("castle_wars_${team}_$role")!!, "melee", "${team}_$role")
             }
-            val archer = allocation.role("castle_wars_${team}_archer")!!.builds.map { it.first.id }
-            assertEquals(listOf("ranged_low", "ranged_mid", "ranged_high"), archer.map { it.substringAfter('.') }, "${team}_archer")
-            val mage = allocation.role("castle_wars_${team}_mage")!!.builds.map { it.first.id }
-            assertEquals(listOf("magic_low", "magic_mid", "magic_high"), mage.map { it.substringAfter('.') }, "${team}_mage")
+            assertTiers(allocation.role("castle_wars_${team}_archer")!!, "ranged", "${team}_archer")
+            assertTiers(allocation.role("castle_wars_${team}_mage")!!, "magic", "${team}_mage")
+            assertTiers(allocation.role("castle_wars_${team}_wall_mage")!!, "magic", "${team}_wall_mage")
         }
+    }
+
+    @Test
+    fun `Castle wars bots are mostly mid tier or better and a fifth are elite`() {
+        val allocation = BotSpawns.get("castle_wars")
+        for (team in listOf("saradomin", "zamorak")) {
+            for (role in listOf("attacker", "hunter", "defender", "guard", "escort", "catapult", "archer", "mage", "wall_mage")) {
+                val builds = allocation.role("castle_wars_${team}_$role")!!.builds.associate { it.first.id.substringAfterLast('_') to it.second }
+                val total = builds.values.sum()
+                assertTrue(builds.getValue("low") * 10 <= total, "${team}_$role has too many low levels")
+                assertTrue(builds.getValue("high") + builds.getValue("elite") > total / 2, "${team}_$role is mostly low or mid levels")
+                assertEquals(total / 5, builds.getValue("elite"), "${team}_$role elite share")
+            }
+        }
+    }
+
+    private fun assertTiers(role: BotRole, type: String, description: String) {
+        val builds = role.builds.map { it.first.id.substringAfter('.') }
+        assertEquals(listOf("${type}_low", "${type}_mid", "${type}_high", "${type}_elite"), builds, description)
     }
 
     @Test
@@ -604,15 +636,15 @@ class CastleWarsBotsTest : WorldTest() {
             manager.remove(frozen.bot)
             frozen["auto_retaliate"] = false
         }
-        until(800, bots) { archer.tile !in Areas["castle_wars_saradomin_battlements"] }
+        until(800, bots) { archer.tile !in Areas["castle_wars_saradomin_battlement"] }
         assertTrue(archer.equipped(EquipSlot.Weapon).id.endsWith("shortbow"), archer.equipped(EquipSlot.Weapon).id)
         assertTrue(archer.equipped(EquipSlot.Ammo).amount > 100)
         assertEquals("saradomin_team_cape", archer.equipped(EquipSlot.Cape).id)
 
-        enemy.tele(Tile(2428, 3078, 2))
+        enemy.tele(archer.tile.add(0, 5))
         until(30, bots) { archer.target != enemy }
         assertEquals(enemy, archer.target)
-        assertTrue(archer.tile in Areas["castle_wars_saradomin_battlements"])
+        assertTrue(archer.tile in Areas["castle_wars_saradomin_battlement"])
     }
 
     @Test
@@ -623,10 +655,10 @@ class CastleWarsBotsTest : WorldTest() {
             manager.remove(frozen.bot)
             frozen["auto_retaliate"] = false
         }
-        until(800, bots) { archer.tile !in Areas["castle_wars_zamorak_battlements"] }
+        until(800, bots) { archer.tile !in Areas["castle_wars_zamorak_battlement"] }
         assertTrue(CastleWarsFlag.takeFlag(carrier, "zamorak"))
         decoy.tele(archer.tile.add(1, 0))
-        carrier.tele(archer.tile.add(0, 4))
+        carrier.tele(archer.tile.add(0, -4))
         until(30, bots) { archer.target != carrier }
         assertEquals(carrier, archer.target)
     }
@@ -663,6 +695,112 @@ class CastleWarsBotsTest : WorldTest() {
         until(60, bots) { operator.inventory.count("rock_castle_wars") == 4 }
         assertTrue(GameLoop.tick - fired >= 20, "Fired again after ${GameLoop.tick - fired} ticks")
         assertEquals(3, operator.inventory.count("rock_castle_wars"))
+    }
+
+    @Test
+    fun `Saradomin guards hold the first floor of their castle without barricades`() = guardsHoldFirstFloor("saradomin", "zamorak")
+
+    @Test
+    fun `Zamorak guards hold the first floor of their castle without barricades`() = guardsHoldFirstFloor("zamorak", "saradomin")
+
+    private fun guardsHoldFirstFloor(team: String, enemy: String) {
+        val bots = startGame(listOf("castle_wars_${team}_guard", "castle_wars_${team}_defender", "castle_wars_${enemy}_attacker", "castle_wars_${enemy}_defender"))
+        val guard = bots.first()
+        for (other in bots.drop(1)) {
+            manager.remove(other.bot)
+            other["auto_retaliate"] = false
+        }
+        until(800, bots) { guard.tile !in Areas["castle_wars_${team}_first_floor"] }
+        assertEquals(1, guard.tile.level, team)
+        assertFalse(guard.inventory.contains("barricade_castle_wars"), team)
+        assertEquals("${team}_team_cape", guard.equipped(EquipSlot.Cape).id)
+        tick(30)
+        assertTrue(guard.tile in Areas["castle_wars_${team}_first_floor"], "Guard left the first floor at ${guard.tile}")
+    }
+
+    @Test
+    fun `Guards attack the carrier of their flag before a nearer enemy`() {
+        val bots = startGame(listOf("castle_wars_saradomin_guard", "castle_wars_saradomin_defender", "castle_wars_zamorak_attacker", "castle_wars_zamorak_defender"))
+        val (guard, defender, carrier, decoy) = bots
+        for (other in listOf(defender, carrier, decoy)) {
+            manager.remove(other.bot)
+            other["auto_retaliate"] = false
+        }
+        until(800, bots) { guard.tile !in Areas["castle_wars_saradomin_first_floor"] }
+        guard.tele(Tile(2421, 3078, 1))
+        tick()
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
+        decoy.tele(Tile(2421, 3079, 1))
+        carrier.tele(Tile(2421, 3075, 1))
+        until(30, bots) { guard.target != carrier }
+        assertEquals(carrier, guard.target)
+    }
+
+    @Test
+    fun `Guards follow the carrier of their flag down the stairs`() {
+        val bots = startGame(listOf("castle_wars_saradomin_guard", "castle_wars_saradomin_defender", "castle_wars_zamorak_attacker", "castle_wars_zamorak_defender"))
+        val (guard, defender, carrier, decoy) = bots
+        for (other in listOf(defender, carrier, decoy)) {
+            manager.remove(other.bot)
+            other["auto_retaliate"] = false
+        }
+        decoy.tele(Tile(2372, 3130, 1))
+        until(800, bots) { guard.tile !in Areas["castle_wars_saradomin_first_floor"] }
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
+        carrier.tele(Tile(2420, 3079, 1))
+        until(30, bots) { guard.target != carrier }
+
+        val stairs = GameObjects.at(Tile(2419, 3080, 1)).first { it.def(carrier).options?.contains("Climb-down") == true }
+        carrier.objectOption(stairs, "Climb-down")
+        until(30, bots) { carrier.tile.level != 0 }
+        until(120, bots) { guard.tile.level != 0 }
+        assertEquals(0, guard.tile.level)
+    }
+
+    @Test
+    fun `Defenders stop walking to set up barricades to attack the carrier of their flag`() {
+        val bots = startGame(listOf("castle_wars_saradomin_defender", "castle_wars_saradomin_attacker", "castle_wars_zamorak_attacker", "castle_wars_zamorak_defender"))
+        val (defender, other, carrier, decoy) = bots
+        for (frozen in listOf(other, carrier, decoy)) {
+            manager.remove(frozen.bot)
+            frozen["auto_retaliate"] = false
+        }
+        decoy.tele(Tile(2372, 3130, 1))
+        until(800, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
+        // Leaves the gate for the barricade line
+        until(200, bots) { defender.tile in Areas["castle_wars_saradomin_gate"] }
+        assertTrue(defender.inventory.contains("barricade_castle_wars"))
+        assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
+        carrier.tele(defender.tile.add(0, 3))
+        until(30, bots) { defender.target != carrier }
+        assertEquals(carrier, defender.target)
+    }
+
+    @Test
+    fun `Saradomin wall mages cast spells at nearby enemies from their battlement`() = wallMageCasts("saradomin", "zamorak")
+
+    @Test
+    fun `Zamorak wall mages cast spells at nearby enemies from their battlement`() = wallMageCasts("zamorak", "saradomin")
+
+    private fun wallMageCasts(team: String, enemyTeam: String) {
+        val bots = startGame(listOf("castle_wars_${team}_wall_mage", "castle_wars_${team}_defender", "castle_wars_${enemyTeam}_attacker", "castle_wars_${enemyTeam}_defender"))
+        val (mage, defender, enemy, other) = bots
+        for (frozen in listOf(defender, enemy, other)) {
+            manager.remove(frozen.bot)
+            frozen["auto_retaliate"] = false
+        }
+        until(800, bots) { mage.tile !in Areas["castle_wars_${team}_battlement"] }
+        assertTrue(mage.equipped(EquipSlot.Weapon).id.contains("staff"), mage.equipped(EquipSlot.Weapon).id)
+        enemy.levels.restore(Skill.Constitution, 1000)
+        val before = enemy.levels.get(Skill.Constitution)
+        // Low magic levels rarely land a spell on well armoured enemies
+        setRandom(object : FakeRandom() {
+            override fun nextInt(from: Int, until: Int) = until - 1
+        })
+        enemy.tele(mage.tile.add(0, if (team == "saradomin") 5 else -5))
+        until(80, bots) { enemy.levels.get(Skill.Constitution) >= before }
+        assertTrue(enemy.levels.get(Skill.Constitution) < before, team)
+        assertTrue(mage.tile in Areas["castle_wars_${team}_battlement"], "Wall mage left its battlement at ${mage.tile}")
     }
 
     @Test

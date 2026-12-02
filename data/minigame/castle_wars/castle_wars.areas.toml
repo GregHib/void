@@ -57,11 +57,13 @@ level = 0
 x = [2423, 2430]
 y = [3073, 3080]
 level = 1
+tags = ["chase_stop"]
 
 [castle_wars_zamorak_start_room]
 x = [2369, 2376]
 y = [3127, 3134]
 level = 1
+tags = ["chase_stop"]
 
 [castle_wars_saradomin_supplies]
 x = [2414, 2431]
@@ -73,15 +75,27 @@ x = [2368, 2385]
 y = [3119, 3135]
 level = 0
 
+# Level 1 of the castle just outside the start room door, the best place to stop attackers getting in and out
 [castle_wars_saradomin_barricade_line]
-x = [2416, 2430]
-y = [3096, 3100]
-level = 0
+x = [2420, 2421]
+y = [3075, 3077]
+level = 1
 
 [castle_wars_zamorak_barricade_line]
-x = [2369, 2382]
-y = [3104, 3108]
-level = 0
+x = [2372, 2374]
+y = [3125, 3126]
+level = 1
+
+# The first floor of each castle outside the start room, the corridor and stairs landing every enemy flag taker has to come down
+[castle_wars_saradomin_first_floor]
+x = [2420, 2422]
+y = [3073, 3082]
+level = 1
+
+[castle_wars_zamorak_first_floor]
+x = [2372, 2379, 2379, 2378, 2378, 2372]
+y = [3125, 3125, 3133, 3133, 3126, 3126]
+level = 1
 
 [castle_wars_saradomin_flag_room]
 x = [2424, 2431]
@@ -114,3 +128,15 @@ level = 0
 x = [2382, 2385]
 y = [3116, 3118]
 level = 0
+
+[castle_wars_saradomin_battlement]
+x = [2414, 2414, 2417, 2424, 2424, 2417, 2416, 2416]
+y = [3075, 3087, 3089, 3089, 3087, 3087, 3086, 3075]
+level = 0
+tags = ["chase_elevated"]
+
+[castle_wars_zamorak_battlement]
+x = [2383, 2385, 2385, 2382, 2375, 2375, 2382, 2383]
+y = [3132, 3132, 3120, 3118, 3118, 3120, 3120, 3121]
+level = 0
+tags = ["chase_elevated"]

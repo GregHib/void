@@ -1,4 +1,4 @@
-# Castle Wars versions of the generic melee, ranged and magic loadouts, one per tier.
+# Castle Wars versions of the generic melee, ranged and magic loadouts, one per tier (low, mid, high and elite).
 # No hat or cape slots, players can't enter Castle Wars wearing either. Everything else reuses the generic gear lists.
 # Players qualify for every tier up to their levels, so templates weight the higher tiers to mostly match builds.
 
@@ -7,9 +7,6 @@ weapon = { gear = "melee_low_weapons" }
 chest = { gear = "melee_low_bodies" }
 legs = { gear = "melee_low_legs" }
 shield = { gear = "melee_low_shields" }
-inventory = [
-    { id = "lobster", min = 12 },
-]
 
 [castle_wars_melee_mid]
 weapon = { gear = "melee_mid_weapons" }
@@ -18,20 +15,14 @@ legs = { gear = "melee_mid_legs" }
 shield = { gear = "melee_mid_shields" }
 feet = { gear = "melee_mid_feet", optional = true }
 amulet = { gear = "melee_mid_amulets", optional = true }
-inventory = [
-    { id = "lobster", min = 12 },
-]
 
 [castle_wars_melee_high]
 weapon = { gear = "melee_high_weapons" }
 chest = { gear = "melee_high_bodies" }
 legs = { gear = "melee_high_legs" }
-shield = { gear = "melee_high_shields" }
-feet = { gear = "melee_mid_feet", optional = true }
+shield = { gear = "melee_high_shields", optional = true }
+feet = { gear = "melee_high_feet", optional = true }
 amulet = { gear = "melee_high_amulets", optional = true }
-inventory = [
-    { id = "lobster", min = 12 },
-]
 
 # Archers on the battlements, a bow with arrows for the ammo slot.
 [castle_wars_ranged_low]
@@ -39,9 +30,6 @@ weapon = { gear = "ranged_low_weapons" }
 chest = { gear = "ranged_low_bodies" }
 legs = { gear = "ranged_low_legs" }
 ammo = { gear = "ranged_low_arrows", min = 1000 }
-inventory = [
-    { id = "lobster", min = 12 },
-]
 
 [castle_wars_ranged_mid]
 weapon = { gear = "ranged_mid_weapons" }
@@ -49,9 +37,6 @@ chest = { gear = "ranged_mid_bodies" }
 legs = { gear = "ranged_mid_legs" }
 hands = { gear = "ranged_mid_hands", optional = true }
 ammo = { gear = "ranged_mid_arrows", min = 1000 }
-inventory = [
-    { id = "lobster", min = 12 },
-]
 
 [castle_wars_ranged_high]
 weapon = { gear = "ranged_high_weapons" }
@@ -59,9 +44,6 @@ chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
 ammo = { gear = "ranged_high_arrows", min = 1000 }
-inventory = [
-    { id = "lobster", min = 12 },
-]
 
 [castle_wars_ranged_high_crossbow]
 weapon = { gear = "ranged_high_crossbows" }
@@ -69,9 +51,51 @@ chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
 ammo = { gear = "ranged_high_bolts", min = 1000 }
-inventory = [
-    { id = "lobster", min = 12 },
-]
+
+[castle_wars_melee_elite]
+weapon = { gear = "melee_elite_weapons_2h" }
+chest = { gear = "melee_elite_bodies" }
+legs = { gear = "melee_elite_legs" }
+feet = { gear = "melee_elite_feet", optional = true }
+amulet = { gear = "melee_elite_amulets", optional = true }
+
+[castle_wars_melee_elite_shield]
+weapon = { gear = "melee_elite_weapons" }
+chest = { gear = "melee_elite_bodies" }
+legs = { gear = "melee_elite_legs" }
+shield = { gear = "melee_elite_shields" }
+feet = { gear = "melee_elite_feet", optional = true }
+amulet = { gear = "melee_elite_amulets", optional = true }
+
+# Dark bow with dragon arrows
+[castle_wars_ranged_elite]
+weapon = { gear = "ranged_elite_weapons" }
+chest = { gear = "ranged_elite_bodies" }
+legs = { gear = "ranged_elite_legs" }
+hands = { gear = "ranged_elite_hands", optional = true }
+feet = { gear = "ranged_elite_feet", optional = true }
+amulet = { gear = "ranged_elite_amulets", optional = true }
+ammo = { gear = "ranged_elite_arrows", min = 1000 }
+
+# Dark bow with dragon arrows
+[castle_wars_ranged_elite_crossbow]
+weapon = { gear = "ranged_elite_weapons_crossbow" }
+shield = { gear = "ranged_elite_shields" }
+chest = { gear = "ranged_elite_bodies" }
+legs = { gear = "ranged_elite_legs" }
+hands = { gear = "ranged_elite_hands", optional = true }
+feet = { gear = "ranged_elite_feet", optional = true }
+amulet = { gear = "ranged_elite_amulets", optional = true }
+ammo = { gear = "ranged_elite_bolts", min = 1000 }
+
+# The zaryte bow needs no ammo
+[castle_wars_ranged_elite_zaryte]
+weapon = { gear = "ranged_elite_zaryte_weapons" }
+chest = { gear = "ranged_elite_bodies" }
+legs = { gear = "ranged_elite_legs" }
+hands = { gear = "ranged_elite_hands", optional = true }
+feet = { gear = "ranged_elite_feet", optional = true }
+amulet = { gear = "ranged_elite_amulets", optional = true }
 
 # Mages, runes are carried in the inventory.
 [castle_wars_magic_low]
@@ -79,7 +103,6 @@ weapon = { gear = "magic_low_weapons" }
 chest = { gear = "magic_low_bodies" }
 legs = { gear = "magic_low_legs" }
 inventory = [
-    { id = "lobster", min = 12 },
     { id = "air_rune", min = 1000 },
     { id = "mind_rune", min = 1000 },
     { id = "water_rune", min = 1000 },
@@ -97,7 +120,6 @@ hands = { gear = "magic_mid_hands", optional = true }
 feet = { gear = "magic_mid_feet", optional = true }
 amulet = { gear = "magic_mid_amulets", optional = true }
 inventory = [
-    { id = "lobster", min = 12 },
     { id = "air_rune", min = 1000 },
     { id = "water_rune", min = 1000 },
     { id = "earth_rune", min = 1000 },
@@ -115,10 +137,25 @@ hands = { gear = "magic_high_hands", optional = true }
 feet = { gear = "magic_high_feet", optional = true }
 amulet = { gear = "magic_high_amulets", optional = true }
 inventory = [
-    { id = "lobster", min = 12 },
     { id = "blood_rune", min = 2000 },
     { id = "death_rune", min = 2000 },
     { id = "water_rune", min = 5000 },
     { id = "chaos_rune", min = 2000 },
     { id = "air_rune", min = 2000 },
+]
+
+[castle_wars_magic_elite]
+weapon = { gear = "magic_elite_weapons" }
+chest = { gear = "magic_elite_bodies" }
+legs = { gear = "magic_elite_legs" }
+shield = { gear = "magic_elite_shields", optional = true }
+hands = { gear = "magic_elite_hands", optional = true }
+feet = { gear = "magic_elite_feet", optional = true }
+amulet = { gear = "magic_elite_amulets", optional = true }
+inventory = [
+    { id = "blood_rune", min = 3000 },
+    { id = "death_rune", min = 3000 },
+    { id = "water_rune", min = 6000 },
+    { id = "chaos_rune", min = 3000 },
+    { id = "air_rune", min = 3000 },
 ]
