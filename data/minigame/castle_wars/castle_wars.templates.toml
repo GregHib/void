@@ -9,7 +9,7 @@
 # until they can capture it. They also pick up either flag when it's dropped nearby.
 [castle_wars_attacker]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -51,6 +51,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
@@ -69,7 +70,7 @@ reactive = [
 # When their flag is taken they go after the carrier in the enemy flag room and pick their flag back up when it's dropped.
 [castle_wars_defender]
 setup = [
-    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }, { id = "castle_wars_${style}_high_familiar", weight = 3 }, { id = "castle_wars_${style}_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -105,6 +106,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -127,7 +129,7 @@ reactive = [
 # When their flag is taken they go after the carrier in the enemy flag room and pick their flag back up when it's dropped.
 [castle_wars_guard]
 setup = [
-    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }, { id = "castle_wars_${style}_high_familiar", weight = 3 }, { id = "castle_wars_${style}_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -156,6 +158,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -176,7 +179,7 @@ reactive = [
 # at their stand, and fight there with priority on whoever is wielding their flag. They pick their flag up to return it when it's dropped nearby.
 [castle_wars_hunter]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -210,6 +213,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -233,7 +237,7 @@ reactive = [
 # They never take the enemy flag, but pick their own up to return it when it's dropped nearby.
 [castle_wars_mage]
 setup = [
-    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 16 }, { id = "castle_wars_magic_elite", weight = 5 }] },
+    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 16 }, { id = "castle_wars_magic_elite", weight = 5 }, { id = "castle_wars_magic_high_familiar", weight = 3 }, { id = "castle_wars_magic_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -258,6 +262,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -276,7 +281,7 @@ reactive = [
 # attacking the nearest enemy in range otherwise. They never leave the wall. They pick their flag up to return it when it's dropped nearby.
 [castle_wars_wall_mage]
 setup = [
-    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 16 }, { id = "castle_wars_magic_elite", weight = 5 }] },
+    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 16 }, { id = "castle_wars_magic_elite", weight = 5 }, { id = "castle_wars_magic_high_familiar", weight = 3 }, { id = "castle_wars_magic_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -301,6 +306,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -320,7 +326,7 @@ reactive = [
 # dropped within reach, and never chase out of their area, so the whole map has fights all over it rather than a line of bots between the castles.
 [castle_wars_skirmisher]
 setup = [
-    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }, { id = "castle_wars_${style}_high_familiar", weight = 3 }, { id = "castle_wars_${style}_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -349,6 +355,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
@@ -366,7 +373,7 @@ reactive = [
 # capture it, fighting enemies in the room first. Otherwise they guard their gate like a defender.
 [castle_wars_escort]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -395,6 +402,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -413,7 +421,7 @@ reactive = [
 # and whoever is wielding their flag first. They pick their flag up to return it when it's dropped nearby.
 [castle_wars_archer]
 setup = [
-    { loadout = [{ id = "castle_wars_ranged_low", weight = 1 }, { id = "castle_wars_ranged_mid", weight = 3 }, { id = "castle_wars_ranged_high", weight = 10 }, { id = "castle_wars_ranged_high_crossbow", weight = 10 }, { id = "castle_wars_ranged_elite", weight = 2 }, { id = "castle_wars_ranged_elite_zaryte", weight = 2 }, { id = "castle_wars_ranged_elite_crossbow", weight = 2 }] },
+    { loadout = [{ id = "castle_wars_ranged_low", weight = 1 }, { id = "castle_wars_ranged_mid", weight = 3 }, { id = "castle_wars_ranged_high", weight = 10 }, { id = "castle_wars_ranged_high_crossbow", weight = 10 }, { id = "castle_wars_ranged_elite", weight = 2 }, { id = "castle_wars_ranged_elite_zaryte", weight = 2 }, { id = "castle_wars_ranged_elite_crossbow", weight = 2 }, { id = "castle_wars_ranged_high_familiar", weight = 3 }, { id = "castle_wars_ranged_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -438,6 +446,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -456,7 +465,7 @@ reactive = [
 # rocks hit teammates (see castleWars.catapultFriendlyFire). Once they're out of rocks they guard their gate like a defender, until they die and take more from the supplies room.
 [castle_wars_catapult]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -488,6 +497,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -507,7 +517,7 @@ reactive = [
 # to the flag room, capturing the flag back through the same tunnels or over ground. They never fight on purpose, only to defend themselves.
 [castle_wars_runner]
 setup = [
-    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }] },
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
 ]
 actions = [
     { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
@@ -538,6 +548,7 @@ reactive = [
     { clear_barricade = { radius = 2 } },
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },

@@ -199,3 +199,84 @@ inventory = [
     { id = "chaos_rune", min = 3000 },
     { id = "air_rune", min = 3000 },
 ]
+
+# Summoning familiars for a few higher level bots: obsidian golems and titans for fighters, wolpertingers for mages.
+# The pouch is the best of a gear list the bot has the Summoning level for, summoned once in the arena (see the templates).
+
+[castle_wars_melee_high_familiar]
+variance = 2
+weapon = { gear = "melee_high_weapons" }
+chest = { gear = "melee_high_bodies" }
+legs = { gear = "melee_high_legs" }
+shield = { gear = "melee_high_shields", optional = true }
+feet = { gear = "melee_high_feet", optional = true }
+amulet = { gear = "melee_high_amulets", optional = true }
+
+inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_melee_high_familiars", usable = true, optional = true }]
+
+[castle_wars_ranged_high_familiar]
+variance = 2
+weapon = { gear = "ranged_high_weapons" }
+chest = { gear = "ranged_high_bodies" }
+legs = { gear = "ranged_high_legs" }
+hands = { gear = "ranged_high_hands", optional = true }
+ammo = { gear = "ranged_high_arrows", min = 1000 }
+inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_ranged_high_familiars", usable = true, optional = true }]
+
+[castle_wars_magic_high_familiar]
+variance = 2
+weapon = { gear = "magic_high_weapons" }
+chest = { gear = "magic_high_bodies" }
+legs = { gear = "magic_high_legs" }
+hands = { gear = "magic_high_hands", optional = true }
+feet = { gear = "magic_high_feet", optional = true }
+amulet = { gear = "magic_high_amulets", optional = true }
+inventory = [
+    { id = "super_restore_4", min = 1 },
+    { gear = "castle_wars_magic_high_familiars", usable = true, optional = true },
+    { id = "blood_rune", min = 2000 },
+    { id = "death_rune", min = 2000 },
+    { id = "water_rune", min = 5000 },
+    { id = "chaos_rune", min = 2000 },
+    { id = "air_rune", min = 2000 },
+]
+
+[castle_wars_melee_elite_familiar]
+variance = 2
+weapon = { gear = "melee_elite_weapons_2h" }
+chest = { gear = "melee_elite_bodies" }
+legs = { gear = "melee_elite_legs" }
+feet = { gear = "melee_elite_feet", optional = true }
+amulet = { gear = "melee_elite_amulets", optional = true }
+inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_melee_elite_familiars", usable = true, optional = true }]
+
+[castle_wars_ranged_elite_familiar]
+variance = 2
+weapon = { gear = "ranged_elite_weapons" }
+chest = { gear = "ranged_elite_bodies" }
+legs = { gear = "ranged_elite_legs" }
+hands = { gear = "ranged_elite_hands", optional = true }
+feet = { gear = "ranged_elite_feet", optional = true }
+amulet = { gear = "ranged_elite_amulets", optional = true }
+ammo = { gear = "ranged_elite_arrows", min = 1000 }
+
+inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_ranged_elite_familiars", usable = true, optional = true }]
+
+[castle_wars_magic_elite_familiar]
+variance = 2
+weapon = { gear = "magic_elite_weapons" }
+chest = { gear = "magic_elite_bodies" }
+legs = { gear = "magic_elite_legs" }
+shield = { gear = "magic_elite_shields", optional = true }
+hands = { gear = "magic_elite_hands", optional = true }
+feet = { gear = "magic_elite_feet", optional = true }
+amulet = { gear = "magic_elite_amulets", optional = true }
+inventory = [
+    { id = "super_restore_4", min = 1 },
+    { gear = "castle_wars_magic_elite_familiars", usable = true, optional = true },
+    { id = "blood_rune", min = 3000 },
+    { id = "death_rune", min = 3000 },
+    { id = "water_rune", min = 6000 },
+    { id = "chaos_rune", min = 3000 },
+    { id = "air_rune", min = 3000 },
+]

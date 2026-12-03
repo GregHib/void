@@ -29,6 +29,7 @@ import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
 import content.skill.melee.weapon.multiTargets
 import content.skill.prayer.praying
+import content.skill.summoning.follower
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -43,6 +44,7 @@ import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.MapDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.move.running
@@ -169,13 +171,13 @@ class CastleWarsBotsTest : WorldTest() {
             Triple("melee_high", listOf("castle_wars_melee_high"), listOf("whip", "flail", "longsword", "scimitar")),
             Triple("ranged_low", listOf("castle_wars_ranged_low"), listOf("shortbow")),
             Triple("ranged_mid", listOf("castle_wars_ranged_mid"), listOf("shortbow")),
-            Triple("ranged_high", listOf("castle_wars_ranged_high", "castle_wars_ranged_high_crossbow"), listOf("magic_shortbow", "rune_crossbow")),
+            Triple("ranged_high", listOf("castle_wars_ranged_high", "castle_wars_ranged_high_crossbow", "castle_wars_ranged_high_familiar"), listOf("magic_shortbow", "rune_crossbow")),
             Triple("magic_low", listOf("castle_wars_magic_low"), listOf("staff_of_")),
             Triple("magic_mid", listOf("castle_wars_magic_mid"), listOf("staff")),
-            Triple("magic_high", listOf("castle_wars_magic_high"), listOf("ahrims_staff", "ancient_staff")),
-            Triple("melee_elite", listOf("castle_wars_melee_elite"), listOf("godsword", "claws")),
-            Triple("ranged_elite", listOf("castle_wars_ranged_elite", "castle_wars_ranged_elite_zaryte"), listOf("dark_bow", "zaryte_bow")),
-            Triple("magic_elite", listOf("castle_wars_magic_elite"), listOf("zuriels_staff", "ahrims_staff", "ancient_staff")),
+            Triple("magic_high", listOf("castle_wars_magic_high", "castle_wars_magic_high_familiar"), listOf("ahrims_staff", "ancient_staff")),
+            Triple("melee_elite", listOf("castle_wars_melee_elite", "castle_wars_melee_elite_familiar"), listOf("godsword", "claws")),
+            Triple("ranged_elite", listOf("castle_wars_ranged_elite", "castle_wars_ranged_elite_zaryte", "castle_wars_ranged_elite_familiar"), listOf("dark_bow", "zaryte_bow")),
+            Triple("magic_elite", listOf("castle_wars_magic_elite", "castle_wars_magic_elite_familiar"), listOf("zuriels_staff", "ahrims_staff", "ancient_staff")),
         )
         var number = 0
         for ((buildId, loadouts, weapons) in tiers) {
@@ -206,6 +208,10 @@ class CastleWarsBotsTest : WorldTest() {
                     }
                     if (buildId.startsWith("magic")) {
                         assertTrue(player.inventory.contains("death_rune") || player.inventory.contains("chaos_rune"), "$description has no runes")
+                    }
+                    if (loadoutId.endsWith("_familiar")) {
+                        val pouch = player.inventory.items.first { it.id.endsWith("_pouch") }
+                        assertTrue(player.levels.getMax(Skill.Summoning) >= EnumDefinitions.get("summoning_pouch_levels").int(pouch.def.id), "$description can't summon ${pouch.id}")
                     }
                     if (!buildId.endsWith("low")) {
                         assertTrue(player.levels.getMax(Skill.Prayer) >= 52, "$description can't use Smite")
@@ -778,6 +784,19 @@ class CastleWarsBotsTest : WorldTest() {
         until(800, bots) { escort.tile !in Areas["castle_wars_saradomin_flag_room"] }
         CastleWarsFlag.captureFlag(carrier, "saradomin", "zamorak")
         until(800, bots) { escort.tile !in Areas["castle_wars_saradomin_gate"] }
+    }
+
+    @Test
+    fun `Bots summon the familiar they carry once in the arena`() {
+        val bots = startGame(ROLES)
+        val bot = bots.first()
+        bot.experience.set(Skill.Summoning, Level.experience(Skill.Summoning, 99))
+        bot.levels.set(Skill.Summoning, 99)
+        bot.inventory.add("iron_titan_pouch")
+
+        until(30, bots) { bot.follower == null }
+
+        assertFalse(bot.inventory.contains("iron_titan_pouch"))
     }
 
     @Test

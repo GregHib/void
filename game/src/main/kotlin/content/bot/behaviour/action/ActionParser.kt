@@ -130,6 +130,12 @@ sealed class ActionParser {
         }
     }
 
+    object SummonFamiliarParser : ActionParser() {
+        override val optional = setOf("if")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotSummonFamiliar(requirement(map, "if").singleOrNull())
+    }
+
     object EatFoodParser : ActionParser() {
         override val required = setOf("heal_percent")
 
@@ -459,6 +465,7 @@ sealed class ActionParser {
             "spec_attack" to SpecAttackParser,
             "drink_potion" to DrinkPotionParser,
             "eat" to EatFoodParser,
+            "summon_familiar" to SummonFamiliarParser,
             "cast_vengeance" to CastVengeanceParser,
             "cast_spell" to CastSpellParser,
             "switch_setup" to SwitchSetupParser,

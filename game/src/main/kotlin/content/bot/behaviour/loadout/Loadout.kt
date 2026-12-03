@@ -240,13 +240,14 @@ data class Loadout(
         obtain: (String, Int) -> Boolean,
     ): List<BotItem> {
         val selected = ArrayList<BotItem>(inventory.size)
+        val skip = rankDrop(player)
         for (spec in inventory) {
             val gear = spec.gear
             if (gear == null) {
                 selected.add(spec.item(spec.ids))
                 continue
             }
-            val chosen = choose(spec, gear, fillOptional, owned, obtain) { item ->
+            val chosen = choose(spec, gear, fillOptional, owned, obtain, skip) { item ->
                 item.canUse(player) && (!spec.equippable || item.canEquip(player))
             }
             if (chosen != null) {
