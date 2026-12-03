@@ -48,8 +48,12 @@ data class NPC(
             }
         }
 
+    /**
+     * NPCs that block players use the [CollisionFlag.OBJECT] flag, which stops steps but isn't a route blocker,
+     * so like a bank booth the path-finder ignores them and players get stuck behind instead of walking around.
+     */
     override val collisionFlag: Int
-        get() = if (transformDef.blocksPlayers) CollisionFlag.BLOCK_NPCS or CollisionFlag.FLOOR else CollisionFlag.BLOCK_NPCS
+        get() = if (transformDef.blocksPlayers) CollisionFlag.BLOCK_NPCS or CollisionFlag.OBJECT else CollisionFlag.BLOCK_NPCS
 
     val owner: Player?
         get() {
