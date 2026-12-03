@@ -3,6 +3,10 @@ package content.minigame.castle_wars
 import WorldTest
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
+import content.entity.combat.hit.damage
+import containsMessage
+import dialogueOption
+import world.gregs.voidps.engine.entity.character.player.name
 import content.entity.effect.transform
 import itemOnObject
 import itemOption
@@ -96,6 +100,70 @@ internal class CastleWarsTest : WorldTest() {
             assertEquals(tile, player.tile)
             assertRemoved(player)
         }
+    }
+
+    @Test
+    fun `Exit portals in the arena return the player to their team's side of the lobby`() {
+        val players = startGame()
+        for ((team, tile) in listOf("saradomin" to Tile(2440, 3096), "zamorak" to Tile(2440, 3083))) {
+            val player = players.getValue(team).first()
+            val portal = createObject("castle_wars_${team}_quit", player.tile.addX(1))
+
+            player.objectOption(portal, "Exit")
+            tick(3)
+
+            assertEquals(tile, player.tile)
+            assertRemoved(player)
+        }
+    }
+
+    @Test
+    fun `Leading a game unlocks capes`() {
+        val players = startGame()
+        val leader = players.getValue("saradomin").first()
+        leader["castle_wars_kills"] = 3
+        leader["castle_wars_flags_captured"] = 1
+        leader["castle_wars_games_played"] = 499
+        val other = players.getValue("zamorak").first()
+
+        endGame()
+
+        for (type in listOf("flag", "kills", "hobbyist")) {
+            assertTrue(leader["castle_wars_${type}_cape_unlocked", false], type)
+            assertFalse(other["castle_wars_${type}_cape_unlocked", false], type)
+        }
+        assertFalse(leader["castle_wars_enthusiast_cape_unlocked", false])
+        assertTrue(leader.containsMessage("You can now buy the Castle Wars kills cape"))
+    }
+
+    @Test
+    fun `Viewing orb can't be used in a game`() {
+        val player = join("saradomin")
+        val orb = createObject("viewing_orb_castle_wars", player.tile.addX(1))
+
+        player.objectOption(orb, "Use")
+        tick(3)
+
+        assertTrue(player.containsMessage("You can't use the orb while you're in a game."))
+    }
+
+    @Test
+    fun `Viewing orb shows a choice of views to anyone outside a game`() {
+        val player = createPlayer(lobby)
+        val orb = createObject("viewing_orb_castle_wars", lobby.addX(1))
+
+        player.objectOption(orb, "Use")
+        tick(3)
+
+        assertTrue(player.interfaces.contains("dialogue_multi4"))
+        player.dialogueOption("line1")
+        tick(2)
+        assertTrue(player["castle_wars_orb", false])
+        assertTrue(player.interfaces.contains("dialogue_multi4"))
+        player.dialogueOption("line4")
+        tick(2)
+        assertFalse(player["castle_wars_orb", false])
+        assertFalse(player.interfaces.contains("dialogue_multi4"))
     }
 
     @Test
@@ -418,6 +486,63 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Castle wars potions can be taken in`() {
+        val player = join("saradomin") { it.inventory.add("cw_super_attack_potion_4") }
+
+        assertEquals("saradomin", player.get<String>("castle_wars_team"))
+    }
+
+    @Test
+    fun `Bracelet is used up when the game starts`() {
+        val players = listOf(
+            join("saradomin") { it.equipment.set(EquipSlot.Hands.index, "castle_wars_brace_3") },
+            join("zamorak"),
+            join("saradomin"),
+            join("zamorak"),
+        )
+        val wearer = players.first()
+        assertFalse(wearer["castle_wars_brace", false])
+
+        tick(501)
+
+        assertTrue(wearer["castle_wars_brace", false])
+        assertEquals("castle_wars_brace_2", wearer.equipped(EquipSlot.Hands).id)
+        assertFalse(players[1]["castle_wars_brace", false])
+    }
+
+    @Test
+    fun `Bracelet bandages heal fifteen percent`() {
+        val player = startGame().getValue("saradomin").first()
+        player["castle_wars_brace"] = true
+        player.experience.set(Skill.Constitution, 13_034_431.0)
+        player.levels.clear()
+        player.levels.drain(Skill.Constitution, 500)
+        val before = player.levels.get(Skill.Constitution)
+        player.inventory.add("bandages_castle_wars")
+
+        player.itemOption("Heal", "bandages_castle_wars")
+        tick()
+
+        assertEquals(before + player.levels.getMax(Skill.Constitution) * 15 / 100, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Killstreak is announced to everyone in the game`() {
+        val players = startGame()
+        val killer = players.getValue("saradomin").first()
+        val victim = players.getValue("zamorak").first()
+        killer["castle_wars_kills"] = 9
+
+        victim.damage(10_000, source = killer)
+        tick(10)
+
+        assertEquals(10, killer["castle_wars_kills", 0])
+        for (player in players.values.flatten()) {
+            assertTrue(player.containsMessage("${killer.name} is the might of Saradomin!"))
+        }
+    }
+
+    @Test
     fun `Climbing ropes can be tied to battlements and climbed`() {
         val player = startGame().getValue("zamorak").first()
         val battlements = createObject("castle_wars_battlements_saradomin_climbable", Tile(2413, 3080), ObjectShape.WALL_STRAIGHT, 2)
@@ -434,7 +559,7 @@ internal class CastleWarsTest : WorldTest() {
         player.objectOption(rope!!, "Climb")
         tick(5)
 
-        assertEquals(Tile(2414, 3080, 1), player.tile)
+        assertEquals(Tile(2414, 3080), player.tile)
     }
 
     @Test

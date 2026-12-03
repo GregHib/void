@@ -10,7 +10,7 @@ import world.gregs.voidps.engine.inv.remove
 class CastleWarsBandages : Script {
     init {
         consumed("bandages_castle_wars") { _, _ ->
-            bandage()
+            bandage(this)
         }
 
         itemOnPlayerOperate("bandages_castle_wars") { (target, _, item, slot) ->
@@ -24,11 +24,15 @@ class CastleWarsBandages : Script {
             if (!inventory.remove(slot, item.id)) {
                 return@itemOnPlayerOperate
             }
-            target.bandage()
+            bandage(target)
         }
     }
 
-    private fun Player.bandage() {
-        levels.restore(Skill.Constitution, multiplier = 0.1)
+    /**
+     * Heals [target] for 10%, or 15% when the [healer] entered the game wearing a Castle Wars bracelet
+     */
+    private fun Player.bandage(target: Player) {
+        val multiplier = if (get("castle_wars_brace", false)) 0.15 else 0.1
+        target.levels.restore(Skill.Constitution, multiplier = multiplier)
     }
 }
