@@ -37,11 +37,12 @@ class CastleWarsBallista : Script {
                 return@objectOperate
             }
             if (NPCs.at(target.tile).any { it.id.startsWith("castle_wars_ballista_") }) {
-                message("There is already a ballista set up here.")
+                message("There is already a ballista set up here.") // TODO proper message
                 return@objectOperate
             }
             if (parts.any { !inventory.contains(it) }) {
-                message("You need a ballista base, bolt stack, bow and chamber to set up a ballista.")
+                // https://youtu.be/sbSTrMo0EPA?t=147
+                message("You need all four parts to the ballista to assemble it (base, bolt stack, bow, chamber), plus some ballista ammo.")
                 return@objectOperate
             }
             for (part in parts) {
@@ -136,6 +137,7 @@ class CastleWarsBallista : Script {
     /**
      * Used by the generic attack option, a player attacking their own team's ballista fires it instead
      * @return true if [ballista] belongs to [player]'s team and the attack has been handled
+     * https://youtu.be/azq3rwvrSGs?t=1069
      */
     fun fire(player: Player, ballista: NPC): Boolean {
         if (!ballista.id.startsWith("castle_wars_ballista_") || !player.sameTeam(ballista)) {

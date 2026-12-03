@@ -64,7 +64,8 @@ class Lanthus : Script {
             return
         }
         if (cost > 0 && inventory.count("castle_wars_ticket_gold") < cost) {
-            message("You don't have enough Castle Wars tickets to buy that.")
+            // https://youtu.be/y5CsLeDx4MU?t=2844
+            message("You don't have enough tickets to buy this item.")
             return
         }
         inventory.transaction {
@@ -77,6 +78,8 @@ class Lanthus : Script {
         }
         when (inventory.transaction.error) {
             TransactionError.None -> {
+                // TODO https://youtu.be/y5CsLeDx4MU?t=2870 item("cape", "You bought a Castle Wars kills cape.")
+                // TODO https://youtu.be/BpU1PHc7fDU?t=15 item("cape", "You bought Castle Wars professional cape.")
                 message(EnumDefinitions.string("castle_wars_purchase_messages", items.first()))
                 AuditLog.event(this, "castle_wars_reward", reward.rowId, cost)
             }

@@ -228,6 +228,7 @@ class CastleWarsFlag : Script {
             returnFlag(enemy)
             updateStatus("castle_wars_${team}_score", CastleWars.status("castle_wars_${team}_score") as Int + 1)
             player.inc("castle_wars_flags_captured")
+            player.inc("castle_wars_total_captures")
         }
 
         /**
