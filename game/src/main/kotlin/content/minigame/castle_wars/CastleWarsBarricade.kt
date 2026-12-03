@@ -75,7 +75,7 @@ class CastleWarsBarricade : Script {
             }
             if (NPCs.remove(target)) {
                 inventory.remove("explosive_potion")
-                areaGfx("fire_wave_impact", target.tile, height = 60)
+                areaGfx("fire_wave_impact", target.tile, height = 90)
             }
         }
 
@@ -93,6 +93,6 @@ class CastleWarsBarricade : Script {
     private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {
-        private const val BURN_TICKS = 50
+        private const val BURN_TICKS = 5
     }
 }

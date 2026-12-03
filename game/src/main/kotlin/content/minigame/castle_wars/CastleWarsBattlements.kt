@@ -18,6 +18,7 @@ import world.gregs.voidps.type.Direction
 class CastleWarsBattlements : Script {
     init {
         itemOnObjectOperate("climbing_rope", "castle_wars_battlements_*_climbable") { (target) ->
+            // TODO can you use on own teams wall?
             if (CastleWars.playingTeam(this) == null) {
                 message("You can't use that here.")
                 return@itemOnObjectOperate
@@ -37,11 +38,9 @@ class CastleWarsBattlements : Script {
             val direction = direction(target)
             val outside = target.tile
             val inside = outside.add(direction)
-            // Wall tops are a level above the ground, with the castle on the far side of the wall
-            val up = tile.level == 0
-            anim(if (up) "climb_up" else "climb_down")
+            anim("climb_up") // TODO proper anim
             delay(2)
-            tele(if (up) inside.addLevel(1) else outside.copy(level = 0))
+            tele(inside)
         }
     }
 
