@@ -62,6 +62,7 @@ class CastleWarsBarricade : Script {
             target.transform("${target.id}_burning")
             target.queue("barricade_burn_down", BURN_TICKS) {
                 if (target.transformId.endsWith("burning")) {
+                    target.animDelay("castle_wars_barricade_collapse")
                     NPCs.remove(target)
                 }
             }
