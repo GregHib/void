@@ -1,0 +1,15 @@
+[castle_wars_total_tickets]
+format = "int"
+persist = true
+
+[castle_wars_total_kills]
+format = "int"
+persist = true
+
+[castle_wars_total_captures]
+format = "int"
+persist = true
+
+[castle_wars_games_played]
+format = "int"
+persist = true

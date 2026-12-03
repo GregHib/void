@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
@@ -27,6 +26,7 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
@@ -199,7 +199,7 @@ internal class CastleWarsTest : WorldTest() {
             for (player in members) {
                 assertTrue(player.tile in Areas["castle_wars_teleport"])
                 assertEquals(if (team == "saradomin") 2 else 0, player.inventory.count("castle_wars_ticket_gold"))
-                assertNotNull(player.dialogue)
+                assertTrue(player.interfaces.contains("castle_wars_game_end"))
                 assertRemoved(player)
             }
         }
@@ -396,8 +396,45 @@ internal class CastleWarsTest : WorldTest() {
 
         for (player in players.values.flatten()) {
             assertEquals(0, player.inventory.count("castle_wars_ticket_gold"))
-            assertNotNull(player.dialogue)
+            assertTrue(player.interfaces.contains("castle_wars_game_end"))
         }
+    }
+
+    @Test
+    fun `Only tickets, potions, runes and combat gear can be taken in`() {
+        val allowed = join("saradomin") {
+            it.inventory.add("castle_wars_ticket_gold")
+            it.inventory.add("attack_potion_4")
+            it.inventory.add("air_rune")
+            it.equipment.set(EquipSlot.Weapon.index, "bronze_sword")
+        }
+        assertEquals("saradomin", allowed.get<String>("castle_wars_team"))
+
+        val coins = join("zamorak") { it.inventory.add("coins", 10) }
+        assertNull(coins.get<String>("castle_wars_team"))
+
+        val food = join("zamorak") { it.inventory.add("lobster") }
+        assertNull(food.get<String>("castle_wars_team"))
+    }
+
+    @Test
+    fun `Climbing ropes can be tied to battlements and climbed`() {
+        val player = startGame().getValue("zamorak").first()
+        val battlements = createObject("castle_wars_battlements_saradomin_climbable", Tile(2413, 3080), ObjectShape.WALL_STRAIGHT, 2)
+        player.tele(Tile(2413, 3080))
+        player.inventory.add("climbing_rope")
+
+        player.itemOnObject(battlements, 0)
+        tick(5)
+
+        assertEquals(0, player.inventory.count("climbing_rope"))
+        val rope = GameObjects.findLayerOrNull(Tile(2413, 3080), ObjectLayer.WALL_DECORATION, "castle_wars_battlements_rope")
+        assertNotNull(rope)
+
+        player.objectOption(rope!!, "Climb")
+        tick(5)
+
+        assertEquals(Tile(2414, 3080, 1), player.tile)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package content.minigame.castle_wars
 
+import content.entity.combat.killer
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.bank.bank
@@ -26,6 +27,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -69,6 +71,7 @@ class CastleWars : Script {
 
         playerDeath { onDeath ->
             val team: String = get("castle_wars_team") ?: return@playerDeath
+            recordKill(team)
             val respawn = when (this) {
                 in playingList(team) -> "start_room"
                 in waitingList(team) -> "waiting_room"
@@ -169,9 +172,20 @@ class CastleWars : Script {
             zamorak > saradomin -> "zamorak"
             else -> null
         }
+        val players = playingList("saradomin") + playingList("zamorak")
+        val summary = Summary(
+            saradomin = saradomin,
+            zamorak = zamorak,
+            saradominKills = lanthus["castle_wars_saradomin_kills", 0],
+            zamorakKills = lanthus["castle_wars_zamorak_kills", 0],
+            mostKills = players.maxByOrNull { it["castle_wars_kills", 0] }?.takeIf { it["castle_wars_kills", 0] > 0 }?.name ?: "-",
+            mostCaptures = players.maxByOrNull { it["castle_wars_flags_captured", 0] }?.takeIf { it["castle_wars_flags_captured", 0] > 0 }?.name ?: "-",
+        )
         // Deactivate first so players leaving don't create free space offers
         lanthus.clear("castle_wars_game_active")
         lanthus.clear("castle_wars_timer")
+        lanthus.clear("castle_wars_saradomin_kills")
+        lanthus.clear("castle_wars_zamorak_kills")
         lanthus.softTimers.stop("castle_wars_rotation")
         CastleWarsBallista.returnAll()
         for (team in listOf("saradomin", "zamorak")) {
@@ -179,7 +193,7 @@ class CastleWars : Script {
                 val playTime = GameLoop.tick - player["castle_wars_start_tick", GameLoop.tick]
                 player.removeFromGame()
                 player.tele(Areas["castle_wars_teleport"])
-                player.reward(team, winner, playTime)
+                player.reward(team, winner, playTime, summary)
             }
         }
         resetArena()
@@ -188,7 +202,7 @@ class CastleWars : Script {
         updateTimers()
     }
 
-    private fun Player.reward(team: String, winner: String?, playTime: Int) {
+    private fun Player.reward(team: String, winner: String?, playTime: Int, summary: Summary) {
         // 2 for a win and 1 for a draw: https://oldschool.runescape.wiki/w/Castle_Wars
         // None for a loss is a guess
         val total = Settings["castleWars.gameMinutes", 20]
@@ -203,17 +217,22 @@ class CastleWars : Script {
             bank.add("castle_wars_ticket_gold", tickets)
             message("Your Castle Wars tickets have been sent to your bank.") // TODO proper message
         }
-        // TODO proper messages
+        // TODO https://youtu.be/BpU1PHc7fDU?t=3 message("You can now buy the Castle Wars professional cape!")
+        // TODO https://youtu.be/y5CsLeDx4MU?t=2773 message("Congratulations! You can now buy the Castle Wars kills cape from the shop.")
+        inc("castle_wars_games_played")
+        inc("castle_wars_total_tickets", tickets)
         val result = when (winner) {
             null -> "The game was a draw!"
             team -> "Your team won the game!"
             else -> "Your team lost the game."
         }
-        val summary = when {
-            !eligible -> "You must spend at least $minimumPlay minutes in a game to earn tickets."
-            tickets == 0 -> "$result You haven't been awarded any tickets."
-            else -> "$result You've been awarded $tickets Castle Wars ${"ticket".plural(tickets)}."
-        }
+        message(
+            when {
+                !eligible -> "You must spend at least $minimumPlay minutes in a game to earn tickets."
+                tickets == 0 -> "$result You haven't been awarded any tickets."
+                else -> "$result You've been awarded $tickets Castle Wars ${"ticket".plural(tickets)} for your contributions."
+            },
+        )
         jingle(
             when (winner) {
                 null -> "castle_wars_draw"
@@ -221,10 +240,51 @@ class CastleWars : Script {
                 else -> "castle_wars_loss"
             },
         )
-        queue("castle_wars_result") {
-            statement(summary)
-        }
+        showSummary(result, tickets, summary)
     }
+
+    /**
+     * The scoreboard shown at the end of a game
+     */
+    private fun Player.showSummary(result: String, tickets: Int, summary: Summary) {
+        val id = "castle_wars_game_end"
+        open(id)
+        interfaces.sendText(id, "title", result)
+        interfaces.sendText(id, "zamorak_score", summary.zamorak.toString())
+        interfaces.sendText(id, "saradomin_score", summary.saradomin.toString())
+        interfaces.sendText(id, "zamorak_kills", summary.zamorakKills.toString())
+        interfaces.sendText(id, "saradomin_kills", summary.saradominKills.toString())
+        interfaces.sendText(id, "most_kills", summary.mostKills)
+        interfaces.sendText(id, "most_captures", summary.mostCaptures)
+        interfaces.sendText(id, "tickets_won", tickets.toString())
+        interfaces.sendText(id, "total_tickets", get("castle_wars_total_tickets", 0).toString())
+        interfaces.sendText(id, "total_kills", get("castle_wars_total_kills", 0).toString())
+        interfaces.sendText(id, "total_captures", get("castle_wars_total_captures", 0).toString())
+        interfaces.sendText(id, "games_played", get("castle_wars_games_played", 0).toString())
+    }
+
+    /**
+     * Credits the killer of a dying player if they're on the opposing team
+     */
+    private fun Player.recordKill(team: String) {
+        val attacker = killer as? Player ?: return
+        val attackerTeam = playingTeam(attacker) ?: return
+        if (playingTeam(this) == null || attackerTeam == team) {
+            return
+        }
+        attacker.inc("castle_wars_kills")
+        attacker.inc("castle_wars_total_kills")
+        lanthus().inc("castle_wars_${attackerTeam}_kills")
+    }
+
+    private class Summary(
+        val saradomin: Int,
+        val zamorak: Int,
+        val saradominKills: Int,
+        val zamorakKills: Int,
+        val mostKills: String,
+        val mostCaptures: String,
+    )
 
     private fun resetArena() {
         for (npc in NPCs.filter { it.id.startsWith("castle_wars_barricade_") }) {
@@ -466,6 +526,7 @@ class CastleWars : Script {
         close("castle_wars_status_overlay")
         removeDisguise()
         tele(Areas["castle_wars_${team}_start_room_teleport"])
+        // TODO Heal + Take-from https://youtu.be/sbSTrMo0EPA?t=169
         options.set(1, "Attack")
         for (key in statusDefaults.keys) {
             set(key, status(key))
@@ -489,7 +550,11 @@ class CastleWars : Script {
             message("No hats!") // TODO proper message
             return
         }
-        // TODO equipment checks
+        val illegal = (inventory.items.asSequence() + equipment.items.asSequence()).firstOrNull { it.isNotEmpty() && !allowedInside(it) }
+        if (illegal != null) {
+            message("You can't take your ${illegal.def.name.lowercase()} into the Castle Wars arena.") // TODO proper message
+            return
+        }
         val team = if (portal == "guthix") smallestTeam() else portal
         val opposite = if (team == "saradomin") "zamorak" else "saradomin"
         if (teamSize(team) >= teamSize(opposite) + 2) {
@@ -548,6 +613,24 @@ class CastleWars : Script {
     companion object {
         private val lobbyMinutes by Settings.int("castleWars.lobbyMinutes", 5)
         private val gameMinutes by Settings.int("castleWars.gameMinutes", 20)
+
+        /**
+         * Only Castle Wars tickets, potions, runes and combat equipment (excluding capes and scarves) can be taken in
+         */
+        private fun allowedInside(item: Item): Boolean {
+            val id = item.id
+            if (id.startsWith("castle_wars_ticket") || id.endsWith("_rune")) {
+                return true
+            }
+            if (item.def.noted) {
+                return false
+            }
+            if (item.def.options.contains("Drink") && item.def.getOrNull<String>("empty") != null) {
+                return true
+            }
+            val slot = item.def["slot", EquipSlot.None]
+            return slot != EquipSlot.None && slot != EquipSlot.Cape && !id.endsWith("_scarf")
+        }
 
         private val transforms = setOf("castle_wars_sheep", "castle_wars_rabbit", "castle_wars_imp")
         private val transformTabs = arrayOf(Tab.FriendsList, Tab.IgnoreList, Tab.ClanChat)

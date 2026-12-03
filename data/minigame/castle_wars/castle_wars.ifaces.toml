@@ -544,3 +544,43 @@ type = "game_screen_overlay"
 [castle_wars_status_overlay_zamorak]
 id = 59
 type = "game_screen_overlay"
+
+[castle_wars_game_end]
+id = 985
+type = "main_screen"
+
+[.title]
+id = 78
+
+[.zamorak_score]
+id = 13
+
+[.saradomin_score]
+id = 14
+
+[.zamorak_kills]
+id = 15
+
+[.saradomin_kills]
+id = 16
+
+[.most_kills]
+id = 17
+
+[.most_captures]
+id = 18
+
+[.tickets_won]
+id = 19
+
+[.total_tickets]
+id = 20
+
+[.total_kills]
+id = 21
+
+[.total_captures]
+id = 22
+
+[.games_played]
+id = 23
