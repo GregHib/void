@@ -14,18 +14,34 @@ class CastleWarsBandages : Script {
         }
 
         itemOnPlayerOperate("bandages_castle_wars") { (target, _, item, slot) ->
-            val team = CastleWars.playingTeam(this) ?: return@itemOnPlayerOperate
-            if (CastleWars.playingTeam(target) != team) {
-                message("You don't want to be healing your enemies!")
-                return@itemOnPlayerOperate
-            }
-            // TODO give anim
-            delay(3)
-            if (!inventory.remove(slot, item.id)) {
-                return@itemOnPlayerOperate
-            }
-            bandage(target)
+            heal(target, slot, item.id)
         }
+
+        playerOperate("Heal") { (target) ->
+            val slot = inventory.indexOf("bandages_castle_wars")
+            if (slot == -1) {
+                message("You don't have any bandages to heal them with.") // TODO proper message
+                return@playerOperate
+            }
+            heal(target, slot, "bandages_castle_wars")
+        }
+    }
+
+    /**
+     * Uses a bandage from the [slot] on a [target] teammate
+     */
+    private suspend fun Player.heal(target: Player, slot: Int, id: String) {
+        val team = CastleWars.playingTeam(this) ?: return
+        if (CastleWars.playingTeam(target) != team) {
+            message("You don't want to be healing your enemies!")
+            return
+        }
+        // TODO give anim
+        delay(3)
+        if (!inventory.remove(slot, id)) {
+            return
+        }
+        bandage(target)
     }
 
     /**

@@ -584,3 +584,48 @@ id = 22
 
 [.games_played]
 id = 23
+
+[.flag_cape_unlocked]
+id = 26
+
+[.flag_cape_locked]
+id = 42
+
+[.flag_cape]
+id = 29
+
+[.kills_cape_unlocked]
+id = 30
+
+[.kills_cape_locked]
+id = 46
+
+[.kills_cape]
+id = 65
+
+[.hobbyist_cape_unlocked]
+id = 33
+
+[.hobbyist_cape_locked]
+id = 50
+
+[.hobbyist_cape]
+id = 64
+
+[.enthusiast_cape_unlocked]
+id = 36
+
+[.enthusiast_cape_locked]
+id = 54
+
+[.enthusiast_cape]
+id = 63
+
+[.professional_cape_unlocked]
+id = 39
+
+[.professional_cape_locked]
+id = 58
+
+[.professional_cape]
+id = 62

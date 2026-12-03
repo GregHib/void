@@ -5,12 +5,14 @@ import content.minigame.castle_wars.CastleWars.Companion.playingList
 import content.minigame.castle_wars.CastleWars.Companion.playingTeam
 import content.minigame.castle_wars.CastleWars.Companion.updateStatus
 import net.pearx.kasechange.toTitleCase
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
@@ -21,10 +23,12 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.move
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.encode.HintArrow
 import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import java.util.concurrent.TimeUnit
 
 class CastleWarsFlag : Script {
     init {
@@ -50,6 +54,10 @@ class CastleWarsFlag : Script {
 
         objectOperate("Take", "castle_wars_zamorak_banner") { (target) ->
             takeDroppedFlag(this, "zamorak", target)
+        }
+
+        playerOperate("Take-from") { (target) ->
+            takeFromTeammate(target)
         }
 
         itemOption("Remove", "saradomin_flag", "worn_equipment") {
@@ -102,6 +110,32 @@ class CastleWarsFlag : Script {
         message("You capture the ${enemy.toTitleCase()} flag!") // TODO proper message
     }
 
+    /**
+     * Teammates can take a flag from a carrier who has held it for more than [TAKE_FROM_MINUTES] minutes
+     */
+    private fun Player.takeFromTeammate(target: Player) {
+        val team = playingTeam(this) ?: return
+        if (playingTeam(target) != team) {
+            return
+        }
+        val enemy = if (team == "saradomin") "zamorak" else "saradomin"
+        val flag = "${enemy}_flag"
+        if (target.equipped(EquipSlot.Weapon).id != flag) {
+            message("${target.name} isn't carrying a flag.") // TODO proper message
+            return
+        }
+        if (GameLoop.tick - target["castle_wars_flag_tick", GameLoop.tick] <= TimeUnit.MINUTES.toTicks(TAKE_FROM_MINUTES)) {
+            message("${target.name} hasn't been holding the flag long enough for you to take it.") // TODO proper message
+            return
+        }
+        if (!holdFlag(flag) || !target.equipment.remove(EquipSlot.Weapon.index, flag)) {
+            return
+        }
+        carry(this, enemy)
+        message("You take the ${enemy.toTitleCase()} flag from ${target.name}!") // TODO proper message
+        target.message("${name} takes the ${enemy.toTitleCase()} flag from you!") // TODO proper message
+    }
+
     private fun Player.emptyStand(owner: String) {
         val team = CastleWars.playingTeam(this) ?: return
         if (team == owner) {
@@ -132,6 +166,7 @@ class CastleWarsFlag : Script {
     }
 
     companion object {
+        private const val TAKE_FROM_MINUTES = 3
 
         private fun standTile(team: String) = if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3)
 
@@ -169,6 +204,7 @@ class CastleWarsFlag : Script {
 
         private fun carry(player: Player, team: String) {
             lanthus()["castle_wars_${team}_flag_carrier"] = player
+            player["castle_wars_flag_tick"] = GameLoop.tick
             updateStatus("castle_wars_${team}_flag", "taken")
             refreshFlagHints(team)
         }

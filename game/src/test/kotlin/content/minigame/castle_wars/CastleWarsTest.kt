@@ -11,11 +11,13 @@ import content.entity.effect.transform
 import itemOnObject
 import itemOption
 import objectOption
+import playerOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -470,6 +472,56 @@ internal class CastleWarsTest : WorldTest() {
 
         assertEquals(before + player.levels.getMax(Skill.Constitution) / 10, player.levels.get(Skill.Constitution))
         assertFalse(player.inventory.contains("bandages_castle_wars"))
+    }
+
+    @Test
+    fun `Only the player named with the most captures unlocks the flag cape`() {
+        val players = startGame().getValue("saradomin")
+        players[0]["castle_wars_flags_captured"] = 2
+        players[1]["castle_wars_flags_captured"] = 2
+
+        endGame()
+
+        assertTrue(players[0]["castle_wars_flag_cape_unlocked", false])
+        assertFalse(players[1]["castle_wars_flag_cape_unlocked", false])
+    }
+
+    @Test
+    fun `Take-from takes a flag held for over three minutes from a teammate`() {
+        val players = startGame().getValue("saradomin")
+        val carrier = players[0]
+        val taker = players[1]
+        takeEnemyFlag(carrier)
+
+        taker.playerOption(carrier, "Take-from")
+        tick(2)
+        assertEquals("zamorak_flag", carrier.equipped(EquipSlot.Weapon).id)
+
+        tick(301)
+        taker.playerOption(carrier, "Take-from")
+        tick(2)
+
+        assertTrue(carrier.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals("zamorak_flag", taker.equipped(EquipSlot.Weapon).id)
+        assertSame(taker, lanthus.get<Player>("castle_wars_zamorak_flag_carrier"))
+    }
+
+    @Test
+    fun `Heal uses a bandage on a teammate`() {
+        val players = startGame().getValue("saradomin")
+        val target = players[0]
+        val healer = players[1]
+        target.experience.set(Skill.Constitution, 13_034_431.0)
+        target.levels.clear()
+        target.levels.drain(Skill.Constitution, 500)
+        val before = target.levels.get(Skill.Constitution)
+        healer.inventory.add("bandages_castle_wars")
+
+        healer.playerOption(target, "Heal")
+        tick(4)
+
+        assertEquals(before + target.levels.getMax(Skill.Constitution) / 10, target.levels.get(Skill.Constitution))
+        assertFalse(healer.inventory.contains("bandages_castle_wars"))
     }
 
     @Test

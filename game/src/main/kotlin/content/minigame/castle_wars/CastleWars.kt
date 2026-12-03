@@ -187,16 +187,18 @@ class CastleWars : Script {
             else -> null
         }
         val players = playingList("saradomin") + playingList("zamorak")
+        val topKiller = players.maxByOrNull { it["castle_wars_kills", 0] }?.takeIf { it["castle_wars_kills", 0] > 0 }
+        val topCapturer = players.maxByOrNull { it["castle_wars_flags_captured", 0] }?.takeIf { it["castle_wars_flags_captured", 0] > 0 }
         val summary = CastleWarsSummary(
             saradomin = saradomin,
             zamorak = zamorak,
             saradominKills = lanthus["castle_wars_saradomin_kills", 0],
             zamorakKills = lanthus["castle_wars_zamorak_kills", 0],
             // https://youtu.be/ZSx_uoeSDl8?t=1194
-            topKills = players.maxOfOrNull { it["castle_wars_kills", 0] } ?: 0,
-            topCaptures = players.maxOfOrNull { it["castle_wars_flags_captured", 0] } ?: 0,
-            mostKills = players.maxByOrNull { it["castle_wars_kills", 0] }?.takeIf { it["castle_wars_kills", 0] > 0 }?.let { "${it.name} (${it["castle_wars_kills", 0]})" } ?: "-----",
-            mostCaptures = players.maxByOrNull { it["castle_wars_flags_captured", 0] }?.takeIf { it["castle_wars_flags_captured", 0] > 0 }?.let { "${it.name} (${it["castle_wars_flags_captured", 0]})" } ?: "-----",
+            topKiller = topKiller,
+            topCapturer = topCapturer,
+            mostKills = topKiller?.let { "${it.name} (${it["castle_wars_kills", 0]})" } ?: "-----",
+            mostCaptures = topCapturer?.let { "${it.name} (${it["castle_wars_flags_captured", 0]})" } ?: "-----",
         )
         // Deactivate first so players leaving don't create free space offers
         lanthus.clear("castle_wars_game_active")
@@ -208,11 +210,9 @@ class CastleWars : Script {
         for (team in listOf("saradomin", "zamorak")) {
             for (player in playingList(team).toList()) {
                 val playTime = GameLoop.tick - player["castle_wars_start_tick", GameLoop.tick]
-                val kills = player["castle_wars_kills", 0]
-                val captures = player["castle_wars_flags_captured", 0]
                 player.removeFromGame()
                 player.tele(Areas["castle_wars_teleport"])
-                player.reward(team, winner, playTime, summary, kills, captures)
+                player.reward(team, winner, playTime, summary)
             }
         }
         resetArena()
@@ -221,7 +221,7 @@ class CastleWars : Script {
         updateTimers()
     }
 
-    private fun Player.reward(team: String, winner: String?, playTime: Int, summary: CastleWarsSummary, kills: Int, captures: Int) {
+    private fun Player.reward(team: String, winner: String?, playTime: Int, summary: CastleWarsSummary) {
         // 2 for a win, 1 for a draw, 0 for a loss: https://oldschool.runescape.wiki/w/Castle_Wars
         val total = Settings["castleWars.gameMinutes", 20]
         val minimumPlay = Settings["castleWars.minPlayMinutes", 15].coerceAtMost(total)
@@ -237,7 +237,7 @@ class CastleWars : Script {
         }
         val games = inc("castle_wars_games_played")
         inc("castle_wars_total_tickets", tickets)
-        unlockCapes(games, summary, kills, captures)
+        unlockCapes(games, summary)
         val result = when (winner) {
             null -> "It was a draw!" // https://youtu.be/ZSx_uoeSDl8?t=1194
             team -> "You won!" // https://youtu.be/y5CsLeDx4MU?t=4274
@@ -257,13 +257,13 @@ class CastleWars : Script {
     }
 
     /**
-     * Capes are unlocked for purchase by leading a game in captures or kills, or by the number of games played
+     * Capes are unlocked for purchase by being the player named with the most captures or kills, or by the number of games played
      */
-    private fun Player.unlockCapes(games: Int, summary: CastleWarsSummary, kills: Int, captures: Int) {
-        if (summary.topCaptures > 0 && captures == summary.topCaptures) {
+    private fun Player.unlockCapes(games: Int, summary: CastleWarsSummary) {
+        if (summary.topCapturer === this) {
             unlockCape("flag")
         }
-        if (summary.topKills > 0 && kills == summary.topKills) {
+        if (summary.topKiller === this) {
             unlockCape("kills")
         }
         if (games >= 500) {
@@ -304,6 +304,14 @@ class CastleWars : Script {
         interfaces.sendText(id, "total_kills", get("castle_wars_total_kills", 0).toString())
         interfaces.sendText(id, "total_captures", get("castle_wars_total_captures", 0).toString())
         interfaces.sendText(id, "games_played", get("castle_wars_games_played", 0).toString())
+        for (type in CAPES) {
+            val unlocked = get("castle_wars_${type}_cape_unlocked", false)
+            interfaces.sendVisibility(id, "${type}_cape_unlocked", unlocked)
+            interfaces.sendVisibility(id, "${type}_cape_locked", !unlocked)
+            if (unlocked) {
+                interfaces.sendItem(id, "${type}_cape", Item("castle_wars_${type}_cape"))
+            }
+        }
     }
 
     /**
@@ -334,8 +342,8 @@ class CastleWars : Script {
         val zamorakKills: Int,
         val mostKills: String,
         val mostCaptures: String,
-        val topKills: Int,
-        val topCaptures: Int,
+        val topKiller: Player?,
+        val topCapturer: Player?,
     )
 
     private fun resetArena() {
@@ -495,6 +503,8 @@ class CastleWars : Script {
         clearGameVariables()
         clearFlagHint()
         options.remove("Attack")
+        options.remove("Heal")
+        options.remove("Take-from")
         close("castle_wars_status_overlay")
         close("castle_wars_status_overlay_$team")
         removeGear()
@@ -519,6 +529,7 @@ class CastleWars : Script {
         clear("castle_wars_flags_captured")
         clear("castle_wars_kills")
         clear("castle_wars_brace")
+        clear("castle_wars_flag_tick")
         clear("castle_wars_count_down_minutes")
         for (key in statusDefaults.keys) {
             clear(key)
@@ -598,8 +609,10 @@ class CastleWars : Script {
             set("castle_wars_brace", true)
         }
         tele(Areas["castle_wars_${team}_start_room_teleport"])
-        // TODO Heal + Take-from https://youtu.be/sbSTrMo0EPA?t=169
+        // https://youtu.be/sbSTrMo0EPA?t=169
         options.set(1, "Attack")
+        options.set(HEAL_SLOT, "Heal")
+        options.set(TAKE_FROM_SLOT, "Take-from")
         for (key in statusDefaults.keys) {
             set(key, status(key))
         }
@@ -684,6 +697,9 @@ class CastleWars : Script {
 
     companion object {
         private const val KILL_STREAK = 10
+        private const val HEAL_SLOT = 5
+        private const val TAKE_FROM_SLOT = 6
+        private val CAPES = listOf("flag", "kills", "hobbyist", "enthusiast", "professional")
         private val lobbyMinutes by Settings.int("castleWars.lobbyMinutes", 5)
         private val gameMinutes by Settings.int("castleWars.gameMinutes", 20)
 
