@@ -2,7 +2,9 @@ package content.minigame.castle_wars
 
 import WorldTest
 import itemOption
+import walk
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -65,5 +67,19 @@ internal class CastleWarsBarricadeTest : WorldTest() {
 
         assertEquals(10, NPCs.filter { it.id == "castle_wars_barricade_saradomin" }.count())
         assertEquals(1, player.inventory.count("barricade_castle_wars"))
+    }
+
+    @Test
+    fun `Players can't walk through or path around barricades`() {
+        val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3200, 3260))
+        val player = createPlayer(Tile(3200, 3262))
+        tick()
+
+        player.walk(Tile(3200, 3258))
+        tick(8)
+
+        // The route ignores the barricade so the player walks straight up to it and stops
+        assertEquals(Tile(3200, 3261), player.tile)
+        assertTrue(barricade.tile.y == 3260)
     }
 }
