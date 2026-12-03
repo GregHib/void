@@ -25,6 +25,9 @@ class StatusChat :
             }
             val destination = destination
             if (destination == null) {
+                if (activity?.id?.startsWith("castle_wars_") == true) {
+                    return@botChat
+                }
                 say("Nowhere, I'm staying here.", style = ChatStyle.Formal)
                 say("nowhere", style = ChatStyle.Slang)
                 sayQuick("Not right now.")

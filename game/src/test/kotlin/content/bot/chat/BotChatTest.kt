@@ -191,6 +191,19 @@ class BotChatTest : WorldTest() {
     }
 
     @Test
+    fun `Castle wars bots describe their role`() {
+        bot["bot", Bot(bot)]
+        (bot.get<Bot>("bot")!!).frames.add(BehaviourFrame(FakeBehaviour(id = "castle_wars_saradomin_attacker")))
+        val phrases = mutableSetOf<String>()
+        repeat(40) { attempt ->
+            BotChat.clear()
+            reply("what are you doing", attempt * 1_000L)?.let { phrases.add(it.phrase) }
+        }
+        assertTrue("I am playing: <MultipleChoice>." in phrases || "Capture their flag!" in phrases, "Castle wars replies: $phrases")
+        assertTrue(phrases.none { it == "Meh." || it == "Not right now." }, "Castle wars replies: $phrases")
+    }
+
+    @Test
     fun `Yes answers the bot's question`() {
         repeat(20) { attempt ->
             BotChat.clear()

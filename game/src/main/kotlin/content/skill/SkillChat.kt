@@ -32,6 +32,9 @@ class SkillChat :
         botChat("ask_activity") {
             val skill = activity?.skill
             if (skill == null) {
+                if (activity?.id?.startsWith("castle_wars_") == true) {
+                    return@botChat
+                }
                 sayQuick("Meh.", style = ChatStyle.Blunt)
                 sayQuick(":-|")
                 sayQuick("Not right now.")
