@@ -113,7 +113,7 @@ class BotPrayTest : WorldTest() {
     fun `Prayer stays on until the condition has been false for the cooldown`() {
         player.experience.set(Skill.Prayer, Level.experience(Skill.Prayer, 70))
         player.levels.set(Skill.Prayer, 70)
-        val action = BotPray("protect_from_melee", BotSkillLevel(Skill.Prayer, max = 40), cooldown = 5)
+        val action = BotPray("protect_from_melee", BotSkillLevel(Skill.Prayer, max = 40, current = true), cooldown = 5)
         player.levels.drain(Skill.Prayer, 40)
         action.update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
         assertTrue(player.containsVarbit(PrayerConfigs.ACTIVE_PRAYERS, "protect_from_melee"))

@@ -56,6 +56,8 @@ import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
@@ -816,6 +818,26 @@ class CastleWarsBotsTest : WorldTest() {
         until(30, bots) { archer.target != enemy }
         assertEquals(enemy, archer.target)
         assertTrue(archer.tile in Areas["castle_wars_saradomin_battlement_front"])
+    }
+
+    @Test
+    fun `Archers pick up the ammo they shot when nobody is near`() {
+        val bots = startGame(listOf("castle_wars_saradomin_archer", "castle_wars_saradomin_defender", "castle_wars_zamorak_attacker", "castle_wars_zamorak_defender"))
+        val (archer, defender, enemy, other) = bots
+        for (frozen in listOf(defender, enemy, other)) {
+            manager.remove(frozen.bot)
+            frozen.tele(Areas["castle_wars_zamorak_start_room_teleport"].random())
+        }
+        until(800, bots) { archer.tile !in Areas["castle_wars_saradomin_battlement_front"] }
+        val ammo = archer.equipped(EquipSlot.Ammo).id
+        val before = archer.equipped(EquipSlot.Ammo).amount
+        FloorItems.add(archer.tile, ammo, 5, owner = archer.name)
+        FloorItems.run()
+
+        until(40, bots) { archer.equipped(EquipSlot.Ammo).amount < before + 5 }
+
+        assertEquals(before + 5, archer.equipped(EquipSlot.Ammo).amount)
+        assertTrue(FloorItems.at(archer.tile).none { it.id == ammo })
     }
 
     @Test

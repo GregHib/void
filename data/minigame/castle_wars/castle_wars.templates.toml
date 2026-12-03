@@ -52,6 +52,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
@@ -107,6 +109,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -159,6 +163,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -214,6 +220,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -263,6 +271,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -307,6 +317,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -356,6 +368,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
@@ -403,6 +417,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -447,6 +463,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -498,6 +516,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     # Taking a flag moves the weapon and shield into the inventory
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
@@ -549,6 +569,8 @@ reactive = [
     # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
     { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
     { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
