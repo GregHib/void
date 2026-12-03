@@ -13,3 +13,23 @@ persist = true
 [castle_wars_games_played]
 format = "int"
 persist = true
+
+[castle_wars_flag_cape_unlocked]
+format = "boolean"
+persist = true
+
+[castle_wars_kills_cape_unlocked]
+format = "boolean"
+persist = true
+
+[castle_wars_hobbyist_cape_unlocked]
+format = "boolean"
+persist = true
+
+[castle_wars_enthusiast_cape_unlocked]
+format = "boolean"
+persist = true
+
+[castle_wars_professional_cape_unlocked]
+format = "boolean"
+persist = true

@@ -110,7 +110,6 @@ class CastleWarsRocks : Script {
     }
 
     private fun updateDebris(tunnel: Tile, cleared: Boolean) {
-        // Each team has the two tunnels on their side, which of them is 1 or 2 is a guess
         val key = when {
             tunnel.y < 9497 -> "saradomin_debris_cleared_1"
             tunnel.x > 2406 -> "saradomin_debris_cleared_2"

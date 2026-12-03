@@ -55,6 +55,11 @@ class Lanthus : Script {
 
     private fun Player.buy(reward: RowDefinition) {
         val items = reward.itemList("items")
+        val cape = items.first().removePrefix("castle_wars_").removeSuffix("_cape")
+        if (items.first().startsWith("castle_wars_") && items.first().endsWith("_cape") && !get("castle_wars_${cape}_cape_unlocked", false)) {
+            message("You haven't unlocked this cape yet.")
+            return
+        }
         val cost = EnumDefinitions.int("castle_wars_ticket_prices", items.first())
         // Ammo is sold as a refill up to a maximum amount rather than a fixed quantity
         val topUp = reward.int("top_up")

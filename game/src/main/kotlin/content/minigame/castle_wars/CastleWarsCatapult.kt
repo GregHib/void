@@ -3,7 +3,9 @@ package content.minigame.castle_wars
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
 import content.entity.proj.shoot
+import content.minigame.castle_wars.CastleWars
 import content.quest.quest
+import content.quest.questCompleted
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
@@ -246,13 +248,13 @@ class CastleWarsCatapult : Script {
         }
         val targets = area.flatMap { Players.at(it) }.filter {
             val side = CastleWars.playingTeam(it)
-            side != null && !it.dead && !(side == team && (!friendlyFire || it.completedCatapultConstruction()))
+            side != null && !it.dead && !(side == team && (!friendlyFire || it.questCompleted("catapult_construction")))
         }
         val source = takeUnless { dead }
-        val (protected, unprotected) = targets.partition { it.protectedByDecorativeArmour() }
+        val (protected, unprotected) = targets.partition { CastleWars.catapultImmune(it) }
         val hits = unprotected.map { target ->
             val maximum = target.levels.getMax(Skill.Constitution)
-            val permille = if (completedCatapultConstruction()) BONUS_DAMAGE_PERMILLE else DAMAGE_PERMILLE
+            val permille = if (questCompleted("catapult_construction")) BONUS_DAMAGE_PERMILLE else DAMAGE_PERMILLE
             val damage = (maximum * permille / 1000).coerceAtMost(target.levels.get(Skill.Constitution))
             val name = target.name
             target.directHit(damage, source = source ?: target)
@@ -277,14 +279,6 @@ class CastleWarsCatapult : Script {
             message("It hit ${others.size} ${"other".plural(others.size)}, totalling ${others.sumOf { it.second }} damage!")
         }
     }
-
-    /**
-     * Intricate and profound decorative armour sets give immunity to catapult damage
-     */
-    private fun Player.protectedByDecorativeArmour() = CastleWars.catapultImmune(this)
-
-    // Checked directly as skipped quests shouldn't give out the reward
-    private fun Player.completedCatapultConstruction() = quest("catapult_construction") == "completed"
 
     private fun Player.capeTeam(): String? = when (equipped(EquipSlot.Cape).id) {
         "saradomin_team_cape" -> "saradomin"
@@ -357,8 +351,8 @@ class CastleWarsCatapult : Script {
         private fun castle(square: Square) = (square.x <= 2 && square.y <= 2) || (square.x >= 7 && square.y >= 7)
 
         /**
-         * A catapult can reach the 33 squares on its side of the river, which runs from the south west to the
-         * north east, plus the middle island
+         * A catapult can reach the 33 squares on its side of the river, which runs from the south-west to the
+         * north-east, plus the middle island
          * https://runescape.wiki/w/Catapult_(Castle_Wars)
          */
         private fun reachable(team: String, square: Square): Boolean {

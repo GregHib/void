@@ -93,6 +93,18 @@ internal class CastleWarsShopTest : WorldTest() {
         assertEquals(1, player.inventory.count("castle_wars_manual"))
     }
 
+    @Test
+    fun `Capes can only be bought once unlocked`() {
+        val player = shopper(tickets = 1000)
+
+        player.buy("castle_wars_kills_cape")
+        assertEquals(0, player.inventory.count("castle_wars_kills_cape"))
+
+        player["castle_wars_kills_cape_unlocked"] = true
+        player.buy("castle_wars_kills_cape")
+        assertEquals(1, player.inventory.count("castle_wars_kills_cape"))
+    }
+
     private fun shopper(tickets: Int): Player {
         val player = createPlayer()
         if (tickets > 0) {
