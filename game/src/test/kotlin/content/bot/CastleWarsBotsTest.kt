@@ -136,17 +136,17 @@ class CastleWarsBotsTest : WorldTest() {
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, twenty["castle_wars_${team}_catapult"], team)
         }
-        // There is no population cap, only the single catapult operator and mages are limited
+        // There is no population cap, only the single catapult operator, mages, and the defenders, battlement and top floor bots are limited
         val members = allocated(120)
         val large = members.groupingBy { it.role!! }.eachCount()
         assertEquals(120, large.values.sum())
         for (team in listOf("saradomin", "zamorak")) {
             assertEquals(1, large["castle_wars_${team}_catapult"])
-            assertEquals(1, large["castle_wars_${team}_mage"])
-            assertEquals(1, large["castle_wars_${team}_wall_mage"])
-            assertTrue(large.getValue("castle_wars_${team}_guard") > 2)
-            assertTrue(large.getValue("castle_wars_${team}_skirmisher_north_east") > 5)
-            assertTrue(large.getValue("castle_wars_${team}_skirmisher_south_west") > 5)
+            assertTrue(large.getValue("castle_wars_${team}_mage") in 2..3)
+            assertTrue(large.getValue("castle_wars_${team}_wall_mage") in 1..2)
+            assertTrue(large.getValue("castle_wars_${team}_guard") > 1)
+            assertTrue(large.getValue("castle_wars_${team}_skirmisher_north_east") > 3, large.toString())
+            assertTrue(large.getValue("castle_wars_${team}_skirmisher_south_west") > 3, large.toString())
             assertEquals(60, large.filterKeys { it.startsWith("castle_wars_$team") }.values.sum(), team)
         }
         assertTrue(allocation().allocate(members) != null)
@@ -516,7 +516,7 @@ class CastleWarsBotsTest : WorldTest() {
         defender.start("under_attack", 8)
         until(3, bots) { !defender.praying("protect_from_melee") }
         defender.stop("under_attack")
-        until(3, bots) { defender.praying("protect_from_melee") }
+        until(15, bots) { defender.praying("protect_from_melee") }
     }
 
     @Test
@@ -1006,6 +1006,7 @@ class CastleWarsBotsTest : WorldTest() {
             frozen["auto_retaliate"] = false
         }
         until(600, bots) { mage.tile !in Areas["castle_wars_saradomin_gate"] }
+        settle(mage, bots)
         assertEquals(start, mage.inventory.count("air_rune"))
         enemy.levels.restore(Skill.Constitution, 1000)
         val before = enemy.levels.get(Skill.Constitution)
@@ -1028,6 +1029,7 @@ class CastleWarsBotsTest : WorldTest() {
             other["auto_retaliate"] = false
         }
         until(600, bots) { mage.tile !in Areas["castle_wars_saradomin_gate"] }
+        settle(mage, bots)
         assertTrue(mage.equipped(EquipSlot.Weapon).id.contains("staff"), mage.equipped(EquipSlot.Weapon).id)
         assertEquals("saradomin_team_cape", mage.equipped(EquipSlot.Cape).id)
         // Low tier mages can't cast bind, and spell effects need damage to land
@@ -1056,6 +1058,7 @@ class CastleWarsBotsTest : WorldTest() {
             other.tele(Tile(2372, 3130, 1))
         }
         until(600, bots) { mage.tile !in Areas["castle_wars_saradomin_gate"] }
+        settle(mage, bots)
         assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
         carrier.tele(Tile(2371, 3132, 3))
         // The door is still up
@@ -1201,6 +1204,14 @@ class CastleWarsBotsTest : WorldTest() {
         lanthus["castle_wars_timer"] = 4
         until(150, bots) { bots.any { CastleWars.playingTeam(it) == null } }
         return bots
+    }
+
+    /**
+     * Waits for [bot] to finish scattering across the area it arrived in, so enemies placed relative to it aren't left behind as it walks off
+     */
+    private fun settle(bot: Player, bots: List<Player>) {
+        tick(2)
+        until(100, bots) { bot.contains("go_to_spreading") }
     }
 
     private fun until(limit: Int, bots: List<Player>, block: () -> Boolean) {

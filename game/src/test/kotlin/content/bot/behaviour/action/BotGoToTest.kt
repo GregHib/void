@@ -160,6 +160,26 @@ class BotGoToTest {
     }
 
     @Test
+    fun `Scattering bots sometimes stay where they are`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val walks = mutableListOf<Walk>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? Walk)?.let { walks.add(it) } != null })
+
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 29
+        })
+        val stayed = BotGoTo("home", scatter = true).update(bot, world, BehaviourFrame(FakeBehaviour()))
+        assertEquals(BehaviourState.Success, stayed)
+        assertTrue(walks.isEmpty())
+
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 30
+        })
+        val moved = BotGoTo("home", scatter = true).update(bot, world, BehaviourFrame(FakeBehaviour()))
+        assertEquals(BehaviourState.Running, moved)
+    }
+
+    @Test
     fun `Without spread arriving in the area is enough`() {
         Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
         val walks = mutableListOf<Walk>()

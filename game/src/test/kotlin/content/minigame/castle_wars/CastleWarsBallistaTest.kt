@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -23,8 +25,10 @@ internal class CastleWarsBallistaTest : WorldTest() {
     private val platform = Tile(2409, 3087)
 
     private fun operator(team: String = "saradomin"): Player {
-        val player = createPlayer(platform.add(-1, 0))
+        // Spawning inside the arena without a team sends players back to the lobby, so walk in once equipped
+        val player = createPlayer(Areas["castle_wars_teleport"].random())
         player.equipment.set(EquipSlot.Cape.index, "${team}_team_cape")
+        player.tele(platform.add(-1, 0))
         return player
     }
 

@@ -617,7 +617,7 @@ class CastleWars : Script {
             }
             return tier.takeIf {
                 player.equipped(EquipSlot.Legs).id == "${tier}_decorative_platelegs" &&
-                        player.equipped(EquipSlot.Shield).id == "${tier}_decorative_shield"
+                    player.equipped(EquipSlot.Shield).id == "${tier}_decorative_shield"
             }
         }
 

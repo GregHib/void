@@ -53,6 +53,17 @@ x = [2369, 2380]
 y = [3102, 3117]
 level = 0
 
+# The ground in front of each main door, close enough for attackers to reach the door from anywhere in it
+[castle_wars_saradomin_door_front]
+x = [2418, 2430]
+y = [3091, 3100]
+level = 0
+
+[castle_wars_zamorak_door_front]
+x = [2369, 2380]
+y = [3109, 3117]
+level = 0
+
 [castle_wars_saradomin_start_room]
 x = [2423, 2430]
 y = [3073, 3080]

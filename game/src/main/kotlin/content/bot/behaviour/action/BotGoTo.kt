@@ -13,12 +13,14 @@ import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.type.Area
+import world.gregs.voidps.type.random
 import java.util.concurrent.TimeUnit
 
 /**
  * Walks to the area [target], then when [spread] is set on to a random tile inside it so groups of bots
  * heading to the same place fan out instead of stopping in a clump at its edge.
- * With [scatter] bots already inside the area do the same, for areas where bots are placed in a clump by teleport.
+ * With [scatter] bots already inside the area do the same, for areas where bots are placed in a clump by teleport,
+ * although 30% of them stay where they are.
  */
 data class BotGoTo(val target: String, val condition: Condition? = null, val spread: Boolean = false, val scatter: Boolean = false) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
@@ -55,6 +57,10 @@ data class BotGoTo(val target: String, val condition: Condition? = null, val spr
             player.clear(SPREAD)
             return BehaviourState.Success
         }
+        // Some bots stay where they are
+        if (scatter && random.nextInt(100) < STAY_CHANCE) {
+            return BehaviourState.Success
+        }
         val tile = area.random()
         if (tile.level != bot.tile.level || tile == bot.tile) {
             return BehaviourState.Success
@@ -66,6 +72,7 @@ data class BotGoTo(val target: String, val condition: Condition? = null, val spr
 
     companion object {
         private const val SPREAD = "go_to_spreading"
+        private const val STAY_CHANCE = 30
 
         internal fun queueRoute(success: Boolean, list: MutableList<Int>, world: BotWorld, bot: Bot, target: String): BehaviourState {
             if (!success) {

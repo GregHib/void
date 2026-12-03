@@ -4,6 +4,7 @@ import WorldTest
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -18,8 +19,10 @@ internal class CastleWarsBarricadeTest : WorldTest() {
     private val tile = Tile(2400, 3100)
 
     private fun player(): Player {
-        val player = createPlayer(tile)
+        // Spawning inside the arena without a team sends players back to the lobby, so walk in once equipped
+        val player = createPlayer(Areas["castle_wars_teleport"].random())
         player.equipment.set(EquipSlot.Cape.index, "saradomin_team_cape")
+        player.tele(tile)
         player.inventory.add("barricade_castle_wars")
         return player
     }

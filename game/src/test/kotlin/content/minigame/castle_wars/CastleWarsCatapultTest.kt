@@ -1,6 +1,5 @@
 package content.minigame.castle_wars
 
-import FakeRandom
 import WorldTest
 import containsMessage
 import interfaceOption
@@ -27,7 +26,6 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
-import world.gregs.voidps.type.setRandom
 
 internal class CastleWarsCatapultTest : WorldTest() {
 
