@@ -137,6 +137,22 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Moving into the arena or basement without a team after a game ended returns to the lobby`() {
+        val players = startGame().getValue("saradomin")
+        endGame()
+
+        for ((player, tile) in players.zip(listOf(Tile(2400, 3100), Tile(2400, 9507)))) {
+            assertRemoved(player)
+            // Such as finishing a climb that started before the game ended
+            player.tele(tile)
+            tick()
+
+            assertTrue(player.tile in Areas["castle_wars_teleport"], "${player.tile}")
+            assertRemoved(player)
+        }
+    }
+
+    @Test
     fun `Viewing orb can't be used in a game`() {
         val player = join("saradomin")
         val orb = createObject("viewing_orb_castle_wars", player.tile.addX(1))

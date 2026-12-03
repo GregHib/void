@@ -85,7 +85,11 @@ class CastleWars : Script {
         }
 
         entered("castle_wars") {
-            correctRespawn()
+            removeIfTeamless()
+        }
+
+        entered("castle_wars_basement") {
+            removeIfTeamless()
         }
 
         entered("castle_wars_saradomin_waiting_room") {
@@ -431,6 +435,19 @@ class CastleWars : Script {
     private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
 
     private fun Player.inGameArea() = tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]
+
+    /**
+     * Anyone entering without a team is removed, such as a bot finishing a climb or jump it started before its game ended
+     */
+    private fun Player.removeIfTeamless() {
+        // A team cape marks someone as in a game, the same as when recovering after a login
+        val cape = equipped(EquipSlot.Cape).id
+        if (!contains("castle_wars_team") && !dead && cape != "saradomin_team_cape" && cape != "zamorak_team_cape") {
+            recover()
+        } else {
+            correctRespawn()
+        }
+    }
 
     private fun Player.removeIfOutside() {
         if (inGameArea()) {
