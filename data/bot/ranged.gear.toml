@@ -85,6 +85,8 @@ items = [
 items = [
     "karils_coif",
     "archer_helm",
+    "zamorak_coif",
+    "saradomin_coif",
     "coif",
 ]
 
@@ -92,6 +94,8 @@ items = [
 items = [
     "karils_top",
     "black_dragonhide_body",
+    "zamorak_body",
+    "saradomin_body",
     "red_dragonhide_body",
 ]
 
@@ -99,12 +103,17 @@ items = [
 items = [
     "karils_skirt",
     "black_dragonhide_chaps",
+    "zamorak_chaps",
+    "saradomin_chaps",
     "red_dragonhide_chaps",
 ]
 
 [ranged_high_hands]
 items = [
+    "culinaromancers_gloves_10",
     "black_dragonhide_vambraces",
+    "zamorak_vambraces",
+    "saradomin_vambraces",
     "red_dragonhide_vambraces",
 ]
 
@@ -131,6 +140,11 @@ items = [
 [ranged_elite_weapons]
 items = [
     "dark_bow",
+]
+
+[ranged_elite_weapons_cannon]
+items = [
+    "hand_cannon",
 ]
 
 [ranged_elite_weapons_crossbow]
@@ -160,6 +174,7 @@ items = [
 
 [ranged_elite_hands]
 items = [
+    "culinaromancers_gloves_10",
     "black_dragonhide_vambraces",
     "red_dragonhide_vambraces",
 ]
@@ -175,6 +190,11 @@ items = [
     "dragon_arrow",
 ]
 
+[ranged_elite_shot]
+items = [
+    "hand_cannon_shot",
+]
+
 [ranged_elite_bolts]
 items = [
     "dragon_bolts",
@@ -184,6 +204,7 @@ items = [
 
 [ranged_elite_amulets]
 items = [
+    "amulet_of_ranging",
     "amulet_of_fury",
     "amulet_of_glory_4",
 ]

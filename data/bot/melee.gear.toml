@@ -155,12 +155,16 @@ items = [
     "fighter_torso",
     "rune_platebody",
     "rune_chainbody",
+    "granite_body",
 ]
 
 [melee_mid_legs]
 items = [
     "dragon_platelegs",
+    "dragon_plateskirt",
     "rune_platelegs",
+    "rune_plateskirt",
+    "granite_legs",
 ]
 
 [melee_mid_shields]
@@ -176,6 +180,9 @@ items = [
 items = [
     "dragon_boots",
     "rune_boots",
+    "fancy_boots",
+    "fighting_boots",
+    "spiked_boots",
 ]
 
 [melee_mid_amulets]
@@ -185,12 +192,20 @@ items = [
     "amulet_of_glory",
 ]
 
+[melee_mid_hands]
+items = [
+    "culinaromancers_gloves_9",
+    "dragon_gauntlets",
+    "rune_gauntlets",
+]
+
 # High: whip, dragon and barrows, attack and defence 60+.
 [melee_high_weapons]
 items = [
     "abyssal_whip",
     "saradomin_sword",
     "bandos_godsword",
+    "zamorak_godsword",
     "dharoks_greataxe",
     "veracs_flail",
     "guthans_warspear",
@@ -198,6 +213,7 @@ items = [
     "granite_maul",
     "dragon_longsword",
     "dragon_scimitar",
+    "dragon_dagger_p++",
 ]
 
 [melee_high_helms]
@@ -243,10 +259,18 @@ items = [
     "rune_boots",
 ]
 
+[melee_high_hands]
+items = [
+    "culinaromancers_gloves_10",
+    "culinaromancers_gloves_9",
+    "dragon_gauntlets",
+]
+
 [melee_high_amulets]
 items = [
     "amulet_of_fury",
     "amulet_of_glory_4",
+    "amulet_of_glory_t_4",
     "amulet_of_power",
 ]
 
@@ -259,11 +283,11 @@ items = [
 [melee_elite_weapons_2h]
 items = [
     "armadyl_godsword",
-    "bandos_godsword",
     "saradomin_godsword",
     "zamorak_godsword",
     "dragon_claws",
     "chaotic_maul",
+    "zamorakian_spear",
 ]
 
 [melee_elite_weapons]
@@ -271,6 +295,7 @@ items = [
     "chaotic_rapier",
     "chaotic_longsword",
     "abyssal_whip",
+    "korasis_sword",
 ]
 
 [melee_elite_bodies]
@@ -300,6 +325,11 @@ items = [
 items = [
     "bandos_boots",
     "dragon_boots",
+]
+
+[melee_elite_hands]
+items = [
+    "culinaromancers_gloves_10",
 ]
 
 [melee_elite_amulets]
