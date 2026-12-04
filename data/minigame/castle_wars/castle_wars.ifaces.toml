@@ -541,9 +541,15 @@ type = "game_screen_overlay"
 id = 58
 type = "game_screen_overlay"
 
+[.start_room_warning]
+id = 7
+
 [castle_wars_status_overlay_zamorak]
 id = 59
 type = "game_screen_overlay"
+
+[.start_room_warning]
+id = 7
 
 [castle_wars_game_end]
 id = 985

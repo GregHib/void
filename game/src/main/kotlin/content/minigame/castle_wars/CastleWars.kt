@@ -31,6 +31,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.*
@@ -92,6 +93,38 @@ class CastleWars : Script {
             removeIfTeamless()
         }
 
+        entered("castle_wars_saradomin_start_room") {
+            enterStartRoom()
+        }
+
+        entered("castle_wars_zamorak_start_room") {
+            enterStartRoom()
+        }
+
+        exited("castle_wars_saradomin_start_room") {
+            softTimers.stop("castle_wars_start_room")
+        }
+
+        exited("castle_wars_zamorak_start_room") {
+            softTimers.stop("castle_wars_start_room")
+        }
+
+        timerStart("castle_wars_start_room") {
+            showStartRoomWarning(START_ROOM_WARNING)
+            TimeUnit.MINUTES.toTicks(START_ROOM_MINUTES)
+        }
+
+        timerTick("castle_wars_start_room") {
+            val team: String = get("castle_wars_team") ?: return@timerTick Timer.CANCEL
+            message("You took too long to leave the respawn room.") // TODO proper message
+            exit(team)
+            Timer.CANCEL
+        }
+
+        timerStop("castle_wars_start_room") {
+            showStartRoomWarning("")
+        }
+
         entered("castle_wars_saradomin_waiting_room") {
             enterWaitingRoom()
         }
@@ -124,13 +157,11 @@ class CastleWars : Script {
         // https://youtu.be/c6Wn-zKCEEI?t=214
         // message("Your familiar has been killed.")
         /*
-            You've been awarded 4 tickets for your contributions.
-            You now have 7 tickets.
-            <red>You've won 2 games of Castle Wars!
 
-            https://youtu.be/5g30mPtSkx8?t=132
-            "<b><red><name> is the might of Saradomin!"
-            "<b><red><name> is the wrath of Zamorak!"
+            "You have two minutes to leave the respawn room."
+            "WARNING! YOU HAVE ... ... ..... TO LEAVE THE STARTING
+            https://youtu.be/jpxVDaLInOQ?t=39
+            "Your hard work around Ardougne pays off. You feel Zamorak smiling upon you."
          */
 
         npcTimerStart("castle_wars_rotation") { TimeUnit.SECONDS.toTicks(60) }
@@ -366,6 +397,19 @@ class CastleWars : Script {
             GameObjects.timers.cancel(zone)
             GameObjects.reset(zone)
         }
+        clearFloorItems()
+    }
+
+    /**
+     * Removes anything left on the ground, such as ammo and dropped supplies
+     */
+    private fun clearFloorItems() {
+        val zones = (0..3).flatMap { Areas["castle_wars"].toZones(it) } + Areas["castle_wars_basement"].toZones(0)
+        for (zone in zones) {
+            for (item in FloorItems.at(zone).flatten().toList()) {
+                FloorItems.remove(item)
+            }
+        }
     }
 
     private fun startCountDown() {
@@ -448,6 +492,10 @@ class CastleWars : Script {
      * Anyone entering without a team is removed, such as a bot finishing a climb or jump it started before its game ended
      */
     private fun Player.removeIfTeamless() {
+        // Spectators watching through the viewing orb are teleported in unseen
+        if (contains("castle_wars_orb")) {
+            return
+        }
         // A team cape marks someone as in a game, the same as when recovering after a login
         val cape = equipped(EquipSlot.Cape).id
         if (!contains("castle_wars_team") && !dead && cape != "saradomin_team_cape" && cape != "zamorak_team_cape") {
@@ -491,7 +539,27 @@ class CastleWars : Script {
         }
     }
 
+    /**
+     * Players have to leave the room they spawn in within [START_ROOM_MINUTES] minutes or they're removed from the game
+     */
+    private fun Player.enterStartRoom() {
+        if (!contains("castle_wars_playing") || softTimers.contains("castle_wars_start_room")) {
+            return
+        }
+        softTimers.start("castle_wars_start_room")
+    }
+
+    private fun Player.showStartRoomWarning(text: String) {
+        for (team in listOf("saradomin", "zamorak")) {
+            val id = "castle_wars_status_overlay_$team"
+            if (interfaces.contains(id)) {
+                interfaces.sendText(id, "start_room_warning", text)
+            }
+        }
+    }
+
     private fun Player.removeFromGame(): String? {
+        softTimers.stop("castle_wars_start_room")
         val team: String = remove("castle_wars_team") ?: return null
         clear("castle_wars_playing")
         waitingList(team).remove(this)
@@ -611,14 +679,19 @@ class CastleWars : Script {
         tele(Areas["castle_wars_${team}_start_room_teleport"])
         // https://youtu.be/sbSTrMo0EPA?t=169
         options.set(1, "Attack")
-        options.set(HEAL_SLOT, "Heal")
-        options.set(TAKE_FROM_SLOT, "Take-from")
+        options.set(3, "Heal")
+        options.set(5, "Take-from")
         for (key in statusDefaults.keys) {
             set(key, status(key))
         }
         updateTimers()
         open("castle_wars_status_overlay_$team")
         showFlagHint(team)
+        if (softTimers.contains("castle_wars_start_room")) {
+            showStartRoomWarning(START_ROOM_WARNING)
+        } else {
+            enterStartRoom()
+        }
     }
 
     private fun removeDroppedFlag(team: String) {
@@ -697,8 +770,8 @@ class CastleWars : Script {
 
     companion object {
         private const val KILL_STREAK = 10
-        private const val HEAL_SLOT = 5
-        private const val TAKE_FROM_SLOT = 6
+        private const val START_ROOM_MINUTES = 2
+        private const val START_ROOM_WARNING = "You have two minutes to leave the respawn room." // https://youtu.be/6BFobY9-Y1o?t=44
         private val CAPES = listOf("flag", "kills", "hobbyist", "enthusiast", "professional")
         private val lobbyMinutes by Settings.int("castleWars.lobbyMinutes", 5)
         private val gameMinutes by Settings.int("castleWars.gameMinutes", 20)
