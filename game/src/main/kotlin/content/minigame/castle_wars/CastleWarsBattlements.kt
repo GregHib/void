@@ -38,8 +38,6 @@ class CastleWarsBattlements : Script {
             val direction = direction(target)
             val outside = target.tile
             val inside = outside.add(direction)
-            anim("climb_up") // TODO proper anim
-            delay(2)
             tele(inside)
         }
     }

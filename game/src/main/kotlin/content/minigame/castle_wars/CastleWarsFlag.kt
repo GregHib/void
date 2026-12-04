@@ -128,16 +128,17 @@ class CastleWarsFlag : Script {
         val enemy = if (team == "saradomin") "zamorak" else "saradomin"
         val flag = "${enemy}_flag"
         if (target.equipped(EquipSlot.Weapon).id != flag) {
-            message("${target.name} isn't carrying a flag.") // TODO proper message
+            message("They don't have the enemy flag.")
             return
         }
         if (GameLoop.tick - target["castle_wars_flag_tick", GameLoop.tick] <= TimeUnit.MINUTES.toTicks(TAKE_FROM_MINUTES)) {
-            message("${target.name} hasn't been holding the flag long enough for you to take it.") // TODO proper message
+            message("You can't take from them yet.")
             return
         }
         if (!holdFlag(flag) || !target.equipment.remove(EquipSlot.Weapon.index, flag)) {
             return
         }
+        // TODO "Your enemies won't let you take from them."
         carry(this, enemy)
         message("You take the ${enemy.toTitleCase()} flag from ${target.name}!") // TODO proper message
         target.message("$name takes the ${enemy.toTitleCase()} flag from you!") // TODO proper message
@@ -256,7 +257,7 @@ class CastleWarsFlag : Script {
 
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
 
-        private fun removeDroppedFlag(team: String) {
+        internal fun removeDroppedFlag(team: String) {
             val flag: GameObject = lanthus().remove("castle_wars_${team}_dropped_flag") ?: return
             GameObjects.remove(flag, collision = false)
         }

@@ -29,6 +29,11 @@ class Lanthus : Script {
             open("castle_wars_shopside")
         }
 
+        interfaceRefresh("castle_wars_shopside") {
+            interfaceOptions.send("castle_wars_shopside", "inventory")
+            interfaceOptions.unlockAll("castle_wars_shopside", "inventory", 0 until 28)
+        }
+
         interfaceClosed("castle_wars_shop") {
             close("castle_wars_shopside")
         }

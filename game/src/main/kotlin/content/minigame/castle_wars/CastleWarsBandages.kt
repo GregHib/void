@@ -36,7 +36,7 @@ class CastleWarsBandages : Script {
             message("You don't want to be healing your enemies!")
             return
         }
-        // TODO give anim
+        anim("human_lockedchest")
         delay(3)
         if (!inventory.remove(slot, id)) {
             return

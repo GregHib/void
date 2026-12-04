@@ -6,12 +6,14 @@ import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.shakeCamera
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.stepAway
@@ -81,16 +83,18 @@ class CastleWarsBarricade : Script {
             }
         }
 
-        // Dropping a potion sets it off, destroying it
         itemOption("Drop", "explosive_potion") { (_, slot) ->
             if (!inventory.remove(slot, "explosive_potion")) {
                 return@itemOption
             }
-            message("The potion explodes as it hits the ground!") // TODO proper message
-            shakeCamera(15, 0, 0, 0, 0)
+            shakeCamera(5, 0, 0, 0, 0)
+            delay(3)
+            say("Ow!")
             directHit(150)
-            delay(SHAKE_TICKS)
-            shakeCamera(0, 0, 0, 0, 0)
+            sound("human_hit")
+            // https://youtu.be/jpxVDaLInOQ?t=724
+            message("You were injured by the exploding potion.")
+            clearCamera()
         }
 
         itemOnNPCOperate("bucket_of_water", "castle_wars_barricade_*_burning") { (target) ->
@@ -99,8 +103,6 @@ class CastleWarsBarricade : Script {
                 message("You put out the fire!")
             }
         }
-        // https://youtu.be/jpxVDaLInOQ?t=724
-        // "You were injured by the exploding potion." directHit(150)
     }
 
     /**
@@ -109,7 +111,6 @@ class CastleWarsBarricade : Script {
     private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {
-        private const val BURN_TICKS = 5
-        private const val SHAKE_TICKS = 3
+        private const val BURN_TICKS = 15
     }
 }

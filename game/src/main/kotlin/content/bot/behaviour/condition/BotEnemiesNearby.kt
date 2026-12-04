@@ -18,6 +18,6 @@ data class BotEnemiesNearby(val radius: Int, val min: Int? = null, val max: Int?
                 count++
             }
         }
-        return Condition.inRange(count, min, max)
+        return inRange(count, min, max)
     }
 }

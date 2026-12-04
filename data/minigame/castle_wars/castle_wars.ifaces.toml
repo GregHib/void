@@ -6,6 +6,11 @@ type = "dialogue_box"
 id = 56
 type = "overlay_tab"
 
+[.inventory]
+id = 0
+inventory = "inventory"
+options = { Examine = 9 }
+
 [castle_wars_catapult_controls]
 id = 54
 type = "overlay_tab"
