@@ -131,6 +131,34 @@ object FloorItems : ZoneBatchUpdates.Sender, Runnable {
     fun at(zone: Zone): Collection<List<FloorItem>> = data.get(zone.id)?.values ?: emptyList()
 
     /**
+     * Whether an item with [id] is within chebyshev [radius] of [center], only visits the overlapping zones
+     * so is much cheaper than checking [at] for every tile.
+     */
+    fun any(center: Tile, radius: Int, id: String): Boolean {
+        val minZx = (center.x - radius) shr 3
+        val maxZx = (center.x + radius) shr 3
+        val minZy = (center.y - radius) shr 3
+        val maxZy = (center.y + radius) shr 3
+        for (zx in minZx..maxZx) {
+            for (zy in minZy..maxZy) {
+                val zone = data.get(Zone.id(zx, zy, center.level)) ?: continue
+                for (list in zone.values) {
+                    val tile = list.firstOrNull()?.tile ?: continue
+                    if (tile.x !in center.x - radius..center.x + radius || tile.y !in center.y - radius..center.y + radius) {
+                        continue
+                    }
+                    for (item in list) {
+                        if (item.id == id) {
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        return false
+    }
+
+    /**
      * Removes [floorItem] from the world, spawned items are hidden until they respawn
      */
     fun remove(floorItem: FloorItem): Boolean {

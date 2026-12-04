@@ -433,10 +433,11 @@ class CastleWars : Script {
          * Called for every combat check so it reads flags on the player instead of searching the team's list
          */
         fun playingTeam(player: Player): String? {
+            val team: String = player["castle_wars_team"] ?: return null
             if (!player["castle_wars_playing", false]) {
                 return null
             }
-            return player["castle_wars_team"]
+            return team
         }
 
         private val transforms = setOf("castle_wars_sheep", "castle_wars_rabbit", "castle_wars_imp")
