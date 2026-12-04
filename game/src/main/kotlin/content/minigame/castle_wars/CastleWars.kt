@@ -5,7 +5,6 @@ import content.entity.combat.damageDealers
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.choice
-import content.entity.player.modal.Tab
 import content.minigame.castle_wars.CastleWars.Companion.START_ROOM_MINUTES
 import content.minigame.castle_wars.CastleWarsFlag.Companion.clearFlagHint
 import content.minigame.castle_wars.CastleWarsFlag.Companion.showFlagHint
@@ -26,7 +25,6 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -461,7 +459,6 @@ class CastleWars : Script {
         }
 
         private val transforms = setOf("castle_wars_sheep", "castle_wars_rabbit", "castle_wars_imp")
-        internal val transformTabs = arrayOf(Tab.FriendsList, Tab.IgnoreList, Tab.ClanChat)
 
         private val items = listOf(
             "rock_castle_wars",
@@ -544,7 +541,6 @@ class CastleWars : Script {
         }
 
         private fun Player.showStartRoomWarning(text: String) {
-            // TODO  "<red>WARNING! YOU HAVE ... ... ..... TO LEAVE THE STARTING ROOM"
             for (team in listOf("saradomin", "zamorak")) {
                 val id = "castle_wars_status_overlay_$team"
                 if (interfaces.contains(id)) {
@@ -586,7 +582,7 @@ class CastleWars : Script {
                 return
             }
             clearTransform()
-            openTabs(*transformTabs)
+            openTabs()
         }
 
         private fun Player.start(team: String) {

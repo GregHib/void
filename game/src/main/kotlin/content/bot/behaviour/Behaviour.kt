@@ -345,21 +345,20 @@ private data class Fragment(
 
     @Suppress("UNCHECKED_CAST")
     private fun resolve(map: Map<String, Any>, type: String): Map<String, Any> = map.mapValues { (key, value) ->
-        if (value is String && value.contains('$')) {
-            var result: Any = value
-            while (result is String && result.contains('$')) {
-                val ref = result.reference()
-                val name = ref.trim('$', '{', '}')
-                val replacement = fields[name] ?: error("No field found for behaviour=$id type=$type key=$key ref=$ref")
-                result = if (replacement is String) result.replace(ref, replacement) else replacement
+        when (value) {
+            is String if value.contains('$') -> {
+                var result: Any = value
+                while (result is String && result.contains('$')) {
+                    val ref = result.reference()
+                    val name = ref.trim('$', '{', '}')
+                    val replacement = fields[name] ?: error("No field found for behaviour=$id type=$type key=$key ref=$ref")
+                    result = if (replacement is String) result.replace(ref, replacement) else replacement
+                }
+                result
             }
-            result
-        } else if (value is Map<*, *>) {
-            resolve(value as Map<String, Any>, type)
-        } else if (value is List<*>) {
-            resolve(value as List<Any>, type)
-        } else {
-            value
+            is Map<*, *> -> resolve(value as Map<String, Any>, type)
+            is List<*> -> resolve(value as List<Any>, type)
+            else -> value
         }
     }.toMap()
 

@@ -20,6 +20,6 @@ data class BotFloorItemNearby(val id: String, val radius: Int, val min: Int? = n
                 }
             }
         }
-        return Condition.inRange(count, min, max)
+        return inRange(count, min, max)
     }
 }

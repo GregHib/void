@@ -20,6 +20,6 @@ data class BotObjectNearby(val id: String, val radius: Int, val min: Int? = null
                 }
             }
         }
-        return Condition.inRange(count, min, max)
+        return inRange(count, min, max)
     }
 }

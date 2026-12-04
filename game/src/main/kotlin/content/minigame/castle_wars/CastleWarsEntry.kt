@@ -114,7 +114,7 @@ class CastleWarsEntry : Script {
 
     private fun Player.disguise(npc: String) {
         transform(npc, collision = false)
-        closeTabs(*CastleWars.transformTabs)
+        closeTabs()
     }
 
     /**

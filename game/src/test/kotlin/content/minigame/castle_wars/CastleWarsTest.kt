@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
@@ -983,7 +984,7 @@ internal class CastleWarsTest : WorldTest() {
         val before = player.levels.get(Skill.Constitution)
 
         player.itemOption("Drop", "explosive_potion")
-        tick(2)
+        tick(5)
 
         assertEquals(potions - 1, player.inventory.count("explosive_potion"))
         assertTrue(FloorItems.at(player.tile).isEmpty())
@@ -1034,17 +1035,21 @@ internal class CastleWarsTest : WorldTest() {
             val player = join(portal) { it.equipment.set(EquipSlot.Chest.index, "guthix_robe_top") }
 
             assertEquals(npc, player.transform, portal)
-            for (tab in listOf("inventory", "worn_equipment", "stats", "friends_list", "clan_chat", "modern_spellbook")) {
+            if (portal == "guthix") {
+                assertNotNull(player.dialogue, "statement")
+            }
+            for (tab in listOf("inventory", "worn_equipment", "stats", "modern_spellbook")) {
                 assertFalse(player.interfaces.contains(tab), tab)
             }
-            assertTrue(player.interfaces.contains("options"))
-            assertTrue(player.interfaces.contains("music_player"))
+            for (tab in listOf("friends_list", "ignore_list", "clan_chat", "options", "music_player")) {
+                assertTrue(player.interfaces.contains(tab), tab)
+            }
 
             player.tele(lobby)
             tick()
 
             assertEquals("", player.transform)
-            for (tab in listOf("inventory", "worn_equipment", "stats", "friends_list", "clan_chat", "modern_spellbook")) {
+            for (tab in listOf("inventory", "worn_equipment", "stats", "modern_spellbook")) {
                 assertTrue(player.interfaces.contains(tab), tab)
             }
         }

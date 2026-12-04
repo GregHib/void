@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.timer.epochSeconds
 
 internal class AncientSpellEffectsTest : CombatFormulaTest() {
 
@@ -67,6 +68,6 @@ internal class AncientSpellEffectsTest : CombatFormulaTest() {
         tick(3)
 
         assertEquals(890, target.levels.get(Skill.Constitution))
-        assertTrue(target.hasClock("miasmic"))
+        assertTrue(target.hasClock("miasmic", epochSeconds()))
     }
 }
