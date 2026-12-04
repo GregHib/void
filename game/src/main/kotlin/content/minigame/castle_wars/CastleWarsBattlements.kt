@@ -18,7 +18,6 @@ import world.gregs.voidps.type.Direction
 class CastleWarsBattlements : Script {
     init {
         itemOnObjectOperate("climbing_rope", "castle_wars_battlements_*_climbable") { (target) ->
-            // TODO can you use on own teams wall?
             if (CastleWars.playingTeam(this) == null) {
                 message("You can't use that here.")
                 return@itemOnObjectOperate

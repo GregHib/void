@@ -3,6 +3,7 @@ package content.minigame.castle_wars
 import WorldTest
 import containsMessage
 import interfaceOption
+import itemOnObject
 import itemOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -15,12 +16,15 @@ import set
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.ObjectDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -257,6 +261,109 @@ internal class CastleWarsCatapultTest : WorldTest() {
         player.objectOption(portal, "Enter")
         tick(3)
         return player
+    }
+
+    @Test
+    fun `Burning the enemy catapult destroys it`() {
+        val player = players.getValue("saradomin").first()
+        val tile = Tile(2384, 3117)
+        val catapult = createObject("castle_wars_catapult_zamorak", tile)
+        player.tele(tile.addX(-1))
+        player.inventory.add("tinderbox")
+        tick()
+
+        player.itemOnObject(catapult, player.inventory.indexOf("tinderbox"))
+        tick(3)
+
+        assertTrue(GameObjects.contains(GameObject(ObjectDefinitions.get("castle_wars_catapult_zamorak_burning").id, tile, catapult.shape, catapult.rotation)))
+        tick(20)
+        assertTrue(GameObjects.contains(GameObject(ObjectDefinitions.get("castle_wars_catapult_zamorak_broken").id, tile, catapult.shape, catapult.rotation)))
+        assertEquals(true, CastleWars.status("castle_wars_zamorak_catapult_destroyed"))
+    }
+
+    @Test
+    fun `Water puts out a burning catapult`() {
+        val player = players.getValue("saradomin").first()
+        val tile = Tile(2413, 3088)
+        val catapult = createObject("castle_wars_catapult_saradomin_burning", tile)
+        player.tele(tile.addX(-1))
+        player.inventory.add("bucket_of_water")
+        tick()
+
+        player.itemOnObject(catapult, player.inventory.indexOf("bucket_of_water"))
+        tick(3)
+        tick(20)
+
+        assertTrue(GameObjects.contains(GameObject(ObjectDefinitions.get("castle_wars_catapult_saradomin").id, tile, catapult.shape, catapult.rotation)))
+        assertEquals(1, player.inventory.count("bucket"))
+        assertTrue(player.containsMessage("You put out the fire!"))
+        assertFalse(CastleWars.status("castle_wars_saradomin_catapult_destroyed") as Boolean)
+    }
+
+    @Test
+    fun `Toolkit repairs your team's broken catapult`() {
+        val player = players.getValue("saradomin").first()
+        val tile = Tile(2413, 3088)
+        val catapult = createObject("castle_wars_catapult_saradomin_broken", tile)
+        CastleWars.updateStatus("castle_wars_saradomin_catapult_destroyed", true)
+        player.tele(tile.addX(-1))
+        player.inventory.add("toolkit_castle_wars")
+        tick()
+
+        player.objectOption(catapult, "Repair")
+        tick(3)
+
+        assertTrue(GameObjects.contains(GameObject(ObjectDefinitions.get("castle_wars_catapult_saradomin").id, tile, catapult.shape, catapult.rotation)))
+        assertFalse(CastleWars.status("castle_wars_saradomin_catapult_destroyed") as Boolean)
+    }
+
+    @Test
+    fun `Can't repair the enemy catapult`() {
+        val player = players.getValue("saradomin").first()
+        val tile = Tile(2384, 3117)
+        val catapult = createObject("castle_wars_catapult_zamorak_broken", tile)
+        player.tele(tile.addX(-1))
+        player.inventory.add("toolkit_castle_wars")
+        tick()
+
+        player.objectOption(catapult, "Repair")
+        tick(3)
+
+        assertTrue(player.containsMessage("You don't want to repair your opponents' catapult."))
+        assertTrue(GameObjects.contains(catapult))
+    }
+
+    @Test
+    fun `Explosive potion destroys the enemy catapult`() {
+        val player = players.getValue("saradomin").first()
+        val tile = Tile(2384, 3117)
+        val catapult = createObject("castle_wars_catapult_zamorak", tile)
+        player.tele(tile.addX(-1))
+        player.inventory.add("explosive_potion")
+        tick()
+
+        player.itemOnObject(catapult, player.inventory.indexOf("explosive_potion"))
+        tick(3)
+
+        assertTrue(GameObjects.contains(GameObject(ObjectDefinitions.get("castle_wars_catapult_zamorak_broken").id, tile, catapult.shape, catapult.rotation)))
+        assertEquals(0, player.inventory.count("explosive_potion"))
+        assertEquals(true, CastleWars.status("castle_wars_zamorak_catapult_destroyed"))
+    }
+
+    @Test
+    fun `Can't burn your own catapult`() {
+        val player = players.getValue("saradomin").first()
+        val tile = Tile(2413, 3088)
+        val catapult = createObject("castle_wars_catapult_saradomin", tile)
+        player.tele(tile.addX(-1))
+        player.inventory.add("tinderbox")
+        tick()
+
+        player.itemOnObject(catapult, player.inventory.indexOf("tinderbox"))
+        tick(3)
+
+        assertTrue(player.containsMessage("You don't want to damage your own catapult!"))
+        assertTrue(GameObjects.contains(catapult))
     }
 
     private fun operate(team: String): Player {

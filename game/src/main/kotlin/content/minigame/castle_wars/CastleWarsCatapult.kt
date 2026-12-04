@@ -24,8 +24,11 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
@@ -68,17 +71,17 @@ class CastleWarsCatapult : Script {
             }
         }
 
-        objectOperate("Repair", "castle_wars_catapult_zamorak_broken") {
-            if (equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
-                message("You don't want to repair your opponents' catapult.")
-                return@objectOperate
+        for (team in listOf("saradomin", "zamorak")) {
+            objectOperate("Repair", "castle_wars_catapult_${team}_broken") { (target) ->
+                if (!inventory.contains("toolkit_castle_wars")) {
+                    message("You need a toolkit to repair the catapult.")
+                    return@objectOperate
+                }
+                repair(target, team)
             }
-        }
 
-        objectOperate("Repair", "castle_wars_catapult_saradomin_broken") {
-            if (equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
-                message("You don't want to repair your opponents' catapult.")
-                return@objectOperate
+            itemOnObjectOperate("toolkit_castle_wars", "castle_wars_catapult_${team}_broken") { (target) ->
+                repair(target, team)
             }
         }
 
@@ -126,13 +129,64 @@ class CastleWarsCatapult : Script {
             }
         }
 
-        itemOnObjectOperate("tinderbox", "castle_wars_catapult_zamorak") {
-            if (equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
-                message("You don't want to damage your own catapult!")
-                return@itemOnObjectOperate
+        for (team in listOf("saradomin", "zamorak")) {
+            itemOnObjectOperate("tinderbox", "castle_wars_catapult_$team") { (target) ->
+                val playerTeam = capeTeam()
+                if (playerTeam == null) {
+                    message("You can only burn a catapult during a game of Castle Wars.")
+                    return@itemOnObjectOperate
+                }
+                if (playerTeam == team) {
+                    message("You don't want to damage your own catapult!") // TODO proper message
+                    return@itemOnObjectOperate
+                }
+                val burning = target.replace("castle_wars_catapult_${team}_burning")
+                World.queue("castle_wars_catapult_burn_${target.tile.id}", BURN_TICKS) {
+                    // Skipped if the game ended and the catapult was reset in the meantime
+                    if (GameObjects.contains(burning)) {
+                        burning.replace("castle_wars_catapult_${team}_broken")
+                        CastleWars.updateStatus("castle_wars_${team}_catapult_destroyed", true)
+                    }
+                }
             }
-            // TODO
+
+            for (id in listOf("castle_wars_catapult_$team", "castle_wars_catapult_${team}_burning")) {
+                itemOnObjectOperate("explosive_potion", id) { (target) ->
+                    val playerTeam = capeTeam()
+                    if (playerTeam == null) {
+                        message("You can only destroy a catapult during a game of Castle Wars.")
+                        return@itemOnObjectOperate
+                    }
+                    if (playerTeam == team) {
+                        message("You don't want to damage your own catapult!")
+                        return@itemOnObjectOperate
+                    }
+                    if (inventory.remove("explosive_potion")) {
+                        areaGfx("fire_wave_impact", target.tile, height = 90)
+                        target.replace("castle_wars_catapult_${team}_broken")
+                        CastleWars.updateStatus("castle_wars_${team}_catapult_destroyed", true)
+                    }
+                }
+            }
+
+            itemOnObjectOperate("bucket_of_water", "castle_wars_catapult_${team}_burning") { (target) ->
+                if (inventory.replace("bucket_of_water", "bucket")) {
+                    target.replace("castle_wars_catapult_$team")
+                    message("You put out the fire!")
+                }
+            }
         }
+    }
+
+    private fun Player.repair(target: GameObject, team: String) {
+        if (capeTeam() != team) {
+            message("You don't want to repair your opponents' catapult.")
+            return
+        }
+        // TODO anim
+        target.replace("castle_wars_catapult_$team")
+        CastleWars.updateStatus("castle_wars_${team}_catapult_destroyed", false)
+        message("You repair the catapult.") // TODO proper message
     }
 
     private fun Player.setupControls() {
@@ -334,6 +388,7 @@ class CastleWarsCatapult : Script {
         private const val TILES_PER_TICK = 3
         private const val MINIMUM_FLIGHT_TICKS = 4
         private const val FLARE_TICKS = 15
+        private const val BURN_TICKS = 15
 
         private const val DAMAGE_PERMILLE = 125
         private const val BONUS_DAMAGE_PERMILLE = 225
