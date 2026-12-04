@@ -488,6 +488,7 @@ class Summoning : Script {
                 // Familiar slain in combat: drop its stored items and dismiss it.
                 // The death flow despawns the NPC, so don't remove it again here.
                 owner.dismissFamiliar(removeNpc = false)
+                owner.message("Your familiar has been killed.") // https://youtu.be/c6Wn-zKCEEI?t=214
             }
         }
     }
