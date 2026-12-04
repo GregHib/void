@@ -21,6 +21,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
+import kotlin.math.abs
 
 /**
  * Ballistas are set up on the "Ballista platform" objects dotted around the arena using the parts bought from Lanthus.
@@ -176,22 +177,50 @@ class CastleWarsBallista : Script {
     }
 
     /**
-     * The first enemy player, barricade or ballista along [direction] from [ballista]
+     * The closest enemy player, barricade or ballista in the cone in front of [ballista], which widens with distance.
      */
     private fun findTarget(ballista: NPC, team: String, direction: Direction): Character? {
-        val origin = ballista.tile.add(if (direction.delta.x > 0) 1 else 0, if (direction.delta.y > 0) 1 else 0)
+        val dx = direction.delta.x
+        val dy = direction.delta.y
+        val origin = ballista.tile.add(if (dx > 0) 1 else 0, if (dy > 0) 1 else 0)
+        return if (dx == 0 || dy == 0) {
+            findInCone(origin, team, dx, dy)
+        } else {
+            findInDiagonalCone(origin, team, dx, dy)
+        }
+    }
+
+    private fun findInCone(origin: Tile, team: String, dx: Int, dy: Int): Character? {
         for (step in 1..RANGE) {
-            val tile = origin.add(direction.delta.x * step, direction.delta.y * step)
-            val player = Players.at(tile).firstOrNull { !it.dead && CastleWars.playingTeam(it).let { side -> side != null && side != team } }
-            if (player != null) {
-                return player
-            }
-            val npc = enemyNpc(tile, team)
-            if (npc != null) {
-                return npc
+            val spread = step / 2 + 1
+            // Sideways offsets sorted from the centre of the ballista outwards
+            val offsets = (-spread..spread + 1).sortedBy { abs(it * 2 - 1) }
+            for (offset in offsets) {
+                val target = targetAt(origin.add(dx * step - dy * offset, dy * step + dx * offset), team)
+                if (target != null) {
+                    return target
+                }
             }
         }
         return null
+    }
+
+    private fun findInDiagonalCone(origin: Tile, team: String, dx: Int, dy: Int): Character? {
+        val offsets = (1..RANGE).flatMap { x -> (1..RANGE).map { y -> x to y } }
+            .filter { (x, y) -> abs(x - y) <= maxOf(x, y) / 2 + 1 }
+            .sortedWith(compareBy({ maxOf(it.first, it.second) }, { abs(it.first - it.second) }))
+        for ((x, y) in offsets) {
+            val target = targetAt(origin.add(dx * x, dy * y), team)
+            if (target != null) {
+                return target
+            }
+        }
+        return null
+    }
+
+    private fun targetAt(tile: Tile, team: String): Character? {
+        val player = Players.at(tile).firstOrNull { !it.dead && CastleWars.playingTeam(it).let { side -> side != null && side != team } }
+        return player ?: enemyNpc(tile, team)
     }
 
     private fun enemyNpc(tile: Tile, team: String) = NPCs.at(tile).firstOrNull {
