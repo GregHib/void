@@ -7,7 +7,6 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.Condition
-import content.entity.combat.Target
 import content.entity.combat.target
 import content.entity.effect.frozen
 import content.entity.effect.frozenImmune
@@ -22,7 +21,6 @@ import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.inventory
@@ -183,20 +181,11 @@ data class BotCastSpell(
             return null
         }
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            val enemies = enemiesAt(bot, tile)
+            val enemies = BotFightPlayer.enemiesAt(bot, tile)
             val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
             if (first != null) return first
         }
         return null
-    }
-
-    private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
-        val context = bot.combatContext
-        if (context != null) {
-            return context.enemiesByTile[tile.id] ?: emptyList()
-        }
-        val player = bot.player
-        return Players.at(tile).filter { it !== player && !it.dead && Target.attackable(player, it, message = false) }
     }
 
     private fun handleNoTarget(): BehaviourState {
@@ -224,8 +213,8 @@ data class BotCastSpell(
         // Re-evaluate only when target identity, frozen state, or HP bucket changes; otherwise reuse last spell.
         val hpBucket = (hpFraction * 4).toInt().coerceIn(0, 4)
         val targetKey = (target.index shl 3) or (hpBucket shl 1) or (if (target.frozen) 1 else 0)
-        if (player.get("autocast_choice_key", Int.MIN_VALUE) == targetKey) {
-            return player.get<String>("autocast_choice_spell")
+        if (player["autocast_choice_key", Int.MIN_VALUE] == targetKey) {
+            return player["autocast_choice_spell"]
         }
         val magic = bot.levels.get(Skill.Magic)
         // Multi-target spells only matter in multi-combat zones; skip the spiral scan otherwise.

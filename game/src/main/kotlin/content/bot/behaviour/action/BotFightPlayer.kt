@@ -226,7 +226,7 @@ data class BotFightPlayer(
 
         private const val CANDIDATES = 4
 
-        private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
+        internal fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
             val context = bot.combatContext
             if (context != null) {
                 return context.enemiesByTile[tile.id] ?: emptyList()

@@ -3,7 +3,6 @@ package content.minigame.castle_wars
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
 import content.entity.proj.shoot
-import content.minigame.castle_wars.CastleWars
 import content.quest.questCompleted
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script

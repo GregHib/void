@@ -106,6 +106,7 @@ internal class CastleWarsBallistaTest : WorldTest() {
     fun `Firing destroys the first enemy barricade in line and uses ammo`() {
         val player = operator()
         val ballista = createNPC("castle_wars_ballista_saradomin", platform)
+        ballista["ballista_owner"] = player.accountName
         ballista["ballista_ammo"] = 5
         // Facing north from the platform's north edge
         val barricade = createNPC("castle_wars_barricade_zamorak", platform.add(0, 5))
@@ -120,9 +121,26 @@ internal class CastleWarsBallistaTest : WorldTest() {
     }
 
     @Test
+    fun `Can't fire a ballista you don't own`() {
+        val player = operator()
+        val ballista = createNPC("castle_wars_ballista_saradomin", platform)
+        ballista["ballista_owner"] = "someone_else"
+        ballista["ballista_ammo"] = 5
+        val barricade = createNPC("castle_wars_barricade_zamorak", platform.add(0, 5))
+
+        player.npcOption(ballista, "Attack")
+        tick(5)
+
+        assertTrue(NPCs.indexed(barricade.index) != null)
+        assertEquals(5, ballista["ballista_ammo", 0])
+        assertTrue(player.containsMessage("Only the player who set up"))
+    }
+
+    @Test
     fun `Can't fire without ammo`() {
         val player = operator()
         val ballista = createNPC("castle_wars_ballista_saradomin", platform)
+        ballista["ballista_owner"] = player.accountName
         val barricade = createNPC("castle_wars_barricade_zamorak", platform.add(0, 5))
 
         player.npcOption(ballista, "Attack")

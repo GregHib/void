@@ -152,6 +152,10 @@ class CastleWarsBallista : Script {
         if (!ballista.id.startsWith("castle_wars_ballista_") || !player.sameTeam(ballista)) {
             return false
         }
+        if (ballista.get<String>("ballista_owner") != player.accountName) {
+            player.message("Only the owner of the ballista can fire it.") // TODO proper message
+            return true
+        }
         val ammo: Int = ballista["ballista_ammo", 0]
         if (ammo <= 0) {
             player.message("The ballista has no ammo loaded.")

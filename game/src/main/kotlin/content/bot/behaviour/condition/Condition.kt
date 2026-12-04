@@ -134,8 +134,7 @@ sealed class Condition(val priority: Int) {
             val children = mutableListOf<Condition>()
             for (map in list) {
                 val key = map.keys.singleOrNull() ?: error("$type child must be single-key map: $map")
-                val value = map[key]
-                val subList: List<Map<String, Any>> = when (value) {
+                val subList: List<Map<String, Any>> = when (val value = map[key]) {
                     is Map<*, *> -> listOf(value as Map<String, Any>)
                     is List<*> -> value as List<Map<String, Any>>
                     else -> error("$type child value must be map or list: $map")
