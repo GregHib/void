@@ -279,23 +279,19 @@ items = [
     "fire_cape",
 ]
 
-# Elite: godswords and dragon claws, torva and bandos, attack and defence 75+.
-[melee_elite_weapons_2h]
-items = [
-    "armadyl_godsword",
-    "saradomin_godsword",
-    "zamorak_godsword",
-    "dragon_claws",
-    "chaotic_maul",
-    "zamorakian_spear",
-]
-
+# Elite: godswords, claws, whip, torva and bandos, attack and defence 75+.
 [melee_elite_weapons]
 items = [
+    "armadyl_godsword",
     "chaotic_rapier",
+    "saradomin_godsword",
     "chaotic_longsword",
+    "zamorak_godsword",
+    "dragon_claws",
     "abyssal_whip",
+    "chaotic_maul",
     "korasis_sword",
+    "zamorakian_spear",
 ]
 
 [melee_elite_bodies]

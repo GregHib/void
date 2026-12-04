@@ -31,10 +31,9 @@ legs = { gear = "melee_high_legs" }
 shield = { gear = "melee_high_shields", optional = true }
 feet = { gear = "melee_high_feet", optional = true }
 amulet = { gear = "melee_high_amulets", optional = true }
-
-# Archers on the battlements, a bow with arrows for the ammo slot.
 inventory = [{ id = "super_restore_4", min = 1 }]
 
+# Archers on the battlements, a bow with arrows for the ammo slot.
 [castle_wars_ranged_low]
 variance = 2
 weapon = { gear = "ranged_low_weapons" }
@@ -78,25 +77,15 @@ inventory = [{ id = "super_restore_4", min = 1 }]
 
 [castle_wars_melee_elite]
 variance = 2
-weapon = { gear = "melee_elite_weapons_2h" }
-chest = { gear = "melee_elite_bodies" }
-legs = { gear = "melee_elite_legs" }
-feet = { gear = "melee_elite_feet", optional = true }
-amulet = { gear = "melee_elite_amulets", optional = true }
-inventory = [{ id = "super_restore_4", min = 1 }]
-
-[castle_wars_melee_elite_shield]
-variance = 2
 weapon = { gear = "melee_elite_weapons" }
 chest = { gear = "melee_elite_bodies" }
 legs = { gear = "melee_elite_legs" }
-shield = { gear = "melee_elite_shields" }
+shield = { gear = "melee_elite_shields", optional = true }
 feet = { gear = "melee_elite_feet", optional = true }
 amulet = { gear = "melee_elite_amulets", optional = true }
-
-# Dark bow with dragon arrows
 inventory = [{ id = "super_restore_4", min = 1 }]
 
+# Dark bow with dragon arrows
 [castle_wars_ranged_elite]
 variance = 2
 weapon = { gear = "ranged_elite_weapons" }
@@ -106,8 +95,6 @@ hands = { gear = "ranged_elite_hands", optional = true }
 feet = { gear = "ranged_elite_feet", optional = true }
 amulet = { gear = "ranged_elite_amulets", optional = true }
 ammo = { gear = "ranged_elite_arrows", min = 1000 }
-
-# Dark bow with dragon arrows
 inventory = [{ id = "super_restore_4", min = 1 }]
 
 [castle_wars_ranged_elite_crossbow]
@@ -120,10 +107,9 @@ hands = { gear = "ranged_elite_hands", optional = true }
 feet = { gear = "ranged_elite_feet", optional = true }
 amulet = { gear = "ranged_elite_amulets", optional = true }
 ammo = { gear = "ranged_elite_bolts", min = 1000 }
-
-# The zaryte bow needs no ammo
 inventory = [{ id = "super_restore_4", min = 1 }]
 
+# The zaryte bow needs no ammo
 [castle_wars_ranged_elite_zaryte]
 variance = 2
 weapon = { gear = "ranged_elite_zaryte_weapons" }
@@ -132,10 +118,9 @@ legs = { gear = "ranged_elite_legs" }
 hands = { gear = "ranged_elite_hands", optional = true }
 feet = { gear = "ranged_elite_feet", optional = true }
 amulet = { gear = "ranged_elite_amulets", optional = true }
-
-# Mages, runes are carried in the inventory.
 inventory = [{ id = "super_restore_4", min = 1 }]
 
+# Mages, runes are carried in the inventory.
 [castle_wars_magic_low]
 variance = 2
 weapon = { gear = "magic_low_weapons" }
@@ -217,7 +202,6 @@ legs = { gear = "melee_high_legs" }
 shield = { gear = "melee_high_shields", optional = true }
 feet = { gear = "melee_high_feet", optional = true }
 amulet = { gear = "melee_high_amulets", optional = true }
-
 inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_melee_high_familiars", usable = true, optional = true }]
 
 [castle_wars_ranged_high_familiar]
@@ -251,9 +235,10 @@ inventory = [
 
 [castle_wars_melee_elite_familiar]
 variance = 2
-weapon = { gear = "melee_elite_weapons_2h" }
+weapon = { gear = "melee_elite_weapons" }
 chest = { gear = "melee_elite_bodies" }
 legs = { gear = "melee_elite_legs" }
+shield = { gear = "melee_elite_shields", optional = true }
 feet = { gear = "melee_elite_feet", optional = true }
 amulet = { gear = "melee_elite_amulets", optional = true }
 inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_melee_elite_familiars", usable = true, optional = true }]
@@ -267,7 +252,6 @@ hands = { gear = "ranged_elite_hands", optional = true }
 feet = { gear = "ranged_elite_feet", optional = true }
 amulet = { gear = "ranged_elite_amulets", optional = true }
 ammo = { gear = "ranged_elite_arrows", min = 1000 }
-
 inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_ranged_elite_familiars", usable = true, optional = true }]
 
 [castle_wars_magic_elite_familiar]
