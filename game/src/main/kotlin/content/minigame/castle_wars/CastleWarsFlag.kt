@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -56,6 +57,12 @@ class CastleWarsFlag : Script {
             takeDroppedFlag(this, "zamorak", target)
         }
 
+        moved {
+            if (equipped(EquipSlot.Weapon).id.endsWith("_flag")) {
+                refreshFlagHints()
+            }
+        }
+
         playerOperate("Take-from") { (target) ->
             takeFromTeammate(target)
         }
@@ -94,10 +101,10 @@ class CastleWarsFlag : Script {
     }
 
     private fun Player.capture(owner: String) {
-        val team = CastleWars.playingTeam(this) ?: return
+        val team = playingTeam(this) ?: return
         val enemy = if (team == "saradomin") "zamorak" else "saradomin"
         if (team != owner) {
-            if (CastleWarsFlag.takeFlag(this, owner)) {
+            if (takeFlag(this, owner)) {
                 message("You take the ${owner.toTitleCase()} flag!") // TODO proper message
             }
             return
@@ -106,7 +113,7 @@ class CastleWarsFlag : Script {
             message("${team.toTitleCase()} wants the other team's standard!")
             return
         }
-        CastleWarsFlag.captureFlag(this, team, enemy)
+        captureFlag(this, team, enemy)
         message("You capture the ${enemy.toTitleCase()} flag!") // TODO proper message
     }
 
@@ -133,15 +140,16 @@ class CastleWarsFlag : Script {
         }
         carry(this, enemy)
         message("You take the ${enemy.toTitleCase()} flag from ${target.name}!") // TODO proper message
-        target.message("${name} takes the ${enemy.toTitleCase()} flag from you!") // TODO proper message
+        target.message("$name takes the ${enemy.toTitleCase()} flag from you!") // TODO proper message
     }
 
     private fun Player.emptyStand(owner: String) {
-        val team = CastleWars.playingTeam(this) ?: return
+        val team = playingTeam(this) ?: return
         if (team == owner) {
             message("You can't capture a flag until your own has been returned.") // TODO proper message
         } else {
-            message("Their standard has already been taken!")
+            // https://youtu.be/jpxVDaLInOQ?t=469
+            message("Their flag has already been taken.")
         }
     }
 
@@ -167,6 +175,7 @@ class CastleWarsFlag : Script {
 
     companion object {
         private const val TAKE_FROM_MINUTES = 3
+        private val TEAMS = listOf("saradomin", "zamorak")
 
         private fun standTile(team: String) = if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3)
 
@@ -206,31 +215,43 @@ class CastleWarsFlag : Script {
             lanthus()["castle_wars_${team}_flag_carrier"] = player
             player["castle_wars_flag_tick"] = GameLoop.tick
             updateStatus("castle_wars_${team}_flag", "taken")
-            refreshFlagHints(team)
+            refreshFlagHints()
         }
 
         /**
-         * Points everyone on [team] to wherever their flag has been taken
+         * Points everyone in the game to wherever each flag has been taken or dropped
          */
-        private fun refreshFlagHints(team: String) {
-            for (player in playingList(team)) {
-                player.showFlagHint(team)
+        private fun refreshFlagHints() {
+            for (team in TEAMS) {
+                for (player in playingList(team)) {
+                    player.showFlagHint(team)
+                }
             }
         }
 
         internal fun Player.clearFlagHint() {
             clearHint(HintType.PLAYER)
             clearHint(HintType.TILE)
+            clearHint(HintType.NORTH)
         }
 
+        /**
+         * Hints for both flags from the point of view of a member of [team].
+         * The team's own flag has a hint on whoever took it, or where it was dropped.
+         * The enemy flag has a hint on the tile of whoever is carrying it, or where it was dropped, which includes the player themselves.
+         */
         internal fun Player.showFlagHint(team: String) {
             clearFlagHint()
             val carrier: Player? = lanthus()["castle_wars_${team}_flag_carrier"]
             if (carrier != null) {
                 markHint(carrier, arrow = HintArrow.OUTLINE)
-                return
+            } else {
+                droppedFlag(team)?.let { markHint(it.tile, arrow = HintArrow.OUTLINE) }
             }
-            markHint(droppedFlag(team)?.tile ?: return, arrow = HintArrow.OUTLINE)
+            val enemy = if (team == "saradomin") "zamorak" else "saradomin"
+            val enemyCarrier: Player? = lanthus()["castle_wars_${enemy}_flag_carrier"]
+            val tile = enemyCarrier?.tile ?: droppedFlag(enemy)?.tile ?: return
+            markHint(tile, arrow = HintArrow.OUTLINE, direction = Direction.NORTH)
         }
 
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
@@ -251,7 +272,7 @@ class CastleWarsFlag : Script {
                 GameObjects.replace(empty, "castle_wars_${team}_banner_stand")
             }
             updateStatus("castle_wars_${team}_flag", "safe")
-            refreshFlagHints(team)
+            refreshFlagHints()
         }
 
         /**
@@ -278,7 +299,7 @@ class CastleWarsFlag : Script {
                 lanthus().clear("castle_wars_${team}_flag_carrier")
                 lanthus()["castle_wars_${team}_dropped_flag"] = GameObjects.add("castle_wars_${team}_banner", dropTile(player.tile), collision = false)
                 updateStatus("castle_wars_${team}_flag", "dropped")
-                refreshFlagHints(team)
+                refreshFlagHints()
             }
         }
 
