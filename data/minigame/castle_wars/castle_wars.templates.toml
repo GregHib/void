@@ -18,8 +18,8 @@ actions = [
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
     { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
-    # The tinderbox in the start room burns barricades when there's no explosive potion left
-    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
+    # The tinderbox in the start room burns barricades when there's no explosive potion left, there's only one so few bots go for it
+    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ boldness = { percent = 10 } }, { area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_battlefield_${lane}", spread = true, if = { area = { id = "castle_wars_${team}_supplies" } } } },
@@ -194,8 +194,8 @@ actions = [
     { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
     { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
-    # The tinderbox in the start room burns barricades when there's no explosive potion left
-    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
+    # The tinderbox in the start room burns barricades when there's no explosive potion left, there's only one so few bots go for it
+    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ boldness = { percent = 10 } }, { area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
     { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
     { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
     { go_to = { area = "castle_wars_battlefield_${lane}", spread = true, if = { area = { id = "castle_wars_${team}_supplies" } } } },
