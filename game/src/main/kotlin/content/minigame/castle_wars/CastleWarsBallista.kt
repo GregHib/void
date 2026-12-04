@@ -4,6 +4,7 @@ import content.entity.combat.Combat
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
 import content.entity.player.bank.bank
+import content.entity.proj.shoot
 import content.skill.melee.weapon.attackRange
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
@@ -87,24 +88,11 @@ class CastleWarsBallista : Script {
         }
 
         npcOperate("Load", "castle_wars_ballista_*") { (target) ->
-            if (!sameTeam(target)) {
-                message("You can't operate the other team's ballista.")
-                return@npcOperate
-            }
-            val loaded: Int = target["ballista_ammo", 0]
-            val amount = minOf(inventory.count("ballista_ammo"), MAX_AMMO - loaded)
-            if (inventory.count("ballista_ammo") == 0) {
-                message("You don't have any ballista ammo to load.")
-                return@npcOperate
-            }
-            if (amount <= 0) {
-                message("The ballista is already full.")
-                return@npcOperate
-            }
-            if (inventory.remove("ballista_ammo", amount)) {
-                target["ballista_ammo"] = loaded + amount
-                message("You load $amount ammo into the ballista.")
-            }
+            load(target)
+        }
+
+        itemOnNPCOperate("ballista_ammo", "castle_wars_ballista_*") { (target) ->
+            load(target)
         }
 
         npcOperate("Check-ammo", "castle_wars_ballista_*") { (target) ->
@@ -128,6 +116,27 @@ class CastleWarsBallista : Script {
                 inventory.add("ballista_ammo", ammo)
             }
             NPCs.remove(target)
+        }
+    }
+
+    private fun Player.load(target: NPC) {
+        if (!sameTeam(target)) {
+            message("You can't operate the other team's ballista.")
+            return
+        }
+        val loaded: Int = target["ballista_ammo", 0]
+        val amount = minOf(inventory.count("ballista_ammo"), MAX_AMMO - loaded)
+        if (inventory.count("ballista_ammo") == 0) {
+            message("You don't have any ballista ammo to load.")
+            return
+        }
+        if (amount <= 0) {
+            message("The ballista is already full.")
+            return
+        }
+        if (inventory.remove("ballista_ammo", amount)) {
+            target["ballista_ammo"] = loaded + amount
+            message("You load $amount ammo into the ballista.")
         }
     }
 
@@ -163,7 +172,7 @@ class CastleWarsBallista : Script {
             player.message("The ballista fires and misses everything.")
             return true
         }
-        areaGfx("castle_wars_catapult_impact", hit.tile)
+        areaGfx("castle_wars_catapult_impact", hit.tile) // TODO projectile + hit gfx
         when (hit) {
             is Player -> hit.directHit(random.nextInt(MAX_DAMAGE + 1), source = player)
             is NPC -> if (hit.id.startsWith("castle_wars_ballista_")) {
