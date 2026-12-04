@@ -1,6 +1,7 @@
 package content.bot.behaviour.condition
 
 import content.entity.combat.Target
+import content.minigame.castle_wars.CastleWars
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 
@@ -21,9 +22,16 @@ data class BotEnemiesNearby(val radius: Int, val min: Int? = null, val max: Int?
         if (limit <= 0 || !Target.canAttackPlayers(player)) {
             return inRange(0, min, max)
         }
+        val team = Target.alliedTeam(player)
         var count = 0
         Players.forEachInRadius(player.tile, radius) { other ->
-            if (count < limit && other !== player && !other.dead && Target.attackable(player, other, message = false)) {
+            if (count >= limit || other === player || other.dead) {
+                return@forEachInRadius
+            }
+            if (team != null && CastleWars.playingTeam(other) == team) {
+                return@forEachInRadius
+            }
+            if (Target.attackable(player, other, message = false)) {
                 count++
             }
         }

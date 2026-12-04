@@ -179,6 +179,9 @@ data class BotCastSpell(
     }
 
     private fun pickTarget(bot: Bot, filter: Condition? = null): Player? {
+        if (bot.combatContext?.hasEnemy(filter) == false) {
+            return null
+        }
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
             val enemies = enemiesAt(bot, tile)
             val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }

@@ -172,6 +172,12 @@ object Target {
     }
 
     /**
+     * The castle wars team [source] is playing for when not in a duel, [attackable] is always false for players on it.
+     * Lets scans skip team-mates without the full check.
+     */
+    fun alliedTeam(source: Player): String? = if (source.duel == null) CastleWars.playingTeam(source) else null
+
+    /**
      * Players in a Castle Wars game can only fight the opposing team
      */
     private fun castleWarsAttackable(source: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {

@@ -207,6 +207,9 @@ data class BotFightPlayer(
          * The nearest attackable player within [radius] of [bot] which matches [filter]
          */
         fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null): Player? {
+            if (bot.combatContext?.hasEnemy(filter) == false) {
+                return null
+            }
             // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
             val candidates = ArrayList<Player>(CANDIDATES)
             for (tile in Spiral.spiral(bot.player.tile, radius)) {

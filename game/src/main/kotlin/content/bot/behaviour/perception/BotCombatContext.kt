@@ -2,11 +2,13 @@ package content.bot.behaviour.perception
 
 import content.bot.Bot
 import content.bot.BotMetrics
+import content.bot.behaviour.condition.Condition
 import content.entity.combat.Target
 import content.entity.combat.attacker
 import content.entity.combat.attackers
 import content.entity.combat.target
 import content.entity.combat.underAttack
+import content.minigame.castle_wars.CastleWars
 import content.skill.melee.weapon.Weapon
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -30,6 +32,20 @@ class BotCombatContext(
             scan = fresh
             return fresh
         }
+
+    /**
+     * Whether any enemy in the scan matches [filter], lets target searches skip spiralling over every tile when there's nothing to find
+     */
+    fun hasEnemy(filter: Condition? = null): Boolean {
+        for (enemies in enemiesByTile.values) {
+            for (enemy in enemies) {
+                if (filter == null || filter.check(enemy)) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
 
     companion object {
         private const val DEFAULT_RADIUS = 15
@@ -70,8 +86,12 @@ class BotCombatContext(
             if (!Target.canAttackPlayers(player)) {
                 return byTile
             }
+            val team = Target.alliedTeam(player)
             Players.forEachInRadius(player.tile, radius) { other ->
                 if (other === player || other.dead) {
+                    return@forEachInRadius
+                }
+                if (team != null && CastleWars.playingTeam(other) == team) {
                     return@forEachInRadius
                 }
                 if (Target.attackable(player, other, message = false)) {

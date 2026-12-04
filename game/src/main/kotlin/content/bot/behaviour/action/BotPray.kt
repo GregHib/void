@@ -21,10 +21,11 @@ import world.gregs.voidps.engine.get
  * so a bot doesn't drop its protection the moment its attacker stops, which would be easy to exploit.
  */
 data class BotPray(val id: String, val condition: Condition? = null, val cooldown: Int = 0) : BotAction {
+    private val heldKey = "pray_held_$id"
+
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         val player = bot.player
         val shouldBeOn = condition?.check(player) ?: true
-        val heldKey = "pray_held_$id"
         if (shouldBeOn) {
             player[heldKey] = GameLoop.tick
         } else {
