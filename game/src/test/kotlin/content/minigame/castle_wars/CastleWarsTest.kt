@@ -6,12 +6,17 @@ import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import containsMessage
 import dialogueOption
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.name
 import content.entity.effect.transform
 import itemOnObject
 import itemOption
 import objectOption
 import playerOption
+import kotlinx.coroutines.runBlocking
+import world.gregs.voidps.engine.timer.toTicks
+import java.util.concurrent.TimeUnit
+import world.gregs.voidps.network.client.instruction.Walk
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -173,15 +178,52 @@ internal class CastleWarsTest : WorldTest() {
         player.objectOption(orb, "Use")
         tick(3)
 
-        assertTrue(player.interfaces.contains("dialogue_multi4"))
+        assertTrue(player.interfaces.contains("dialogue_multi5"))
         player.dialogueOption("line1")
         tick(2)
         assertTrue(player["castle_wars_orb", false])
-        assertTrue(player.interfaces.contains("dialogue_multi4"))
-        player.dialogueOption("line4")
+        assertTrue(player.appearance.hidden)
+        assertEquals(Tile(2416, 3089), player.tile)
+        assertTrue(player.interfaces.contains("dialogue_multi5"))
+        player.dialogueOption("line5")
         tick(2)
         assertFalse(player["castle_wars_orb", false])
-        assertFalse(player.interfaces.contains("dialogue_multi4"))
+        assertFalse(player.appearance.hidden)
+        assertEquals(lobby, player.tile)
+        assertFalse(player.interfaces.contains("dialogue_multi5"))
+    }
+
+    @Test
+    fun `Viewing orb can look at the second page of locations`() {
+        val player = createPlayer(lobby)
+        val orb = createObject("viewing_orb_castle_wars", lobby.addX(1))
+
+        player.objectOption(orb, "Use")
+        tick(3)
+        player.dialogueOption("line4")
+        tick(2)
+        player.dialogueOption("line3")
+        tick(2)
+
+        assertEquals(Tile(2423, 3123), player.tile)
+        assertTrue(player.tile in Areas["castle_wars"])
+    }
+
+    @Test
+    fun `Walking stops looking through the viewing orb`() {
+        val player = createPlayer(lobby)
+        val orb = createObject("viewing_orb_castle_wars", lobby.addX(1))
+
+        player.objectOption(orb, "Use")
+        tick(3)
+        player.dialogueOption("line1")
+        tick(2)
+        runBlocking { player.instructions.send(Walk(player.tile.x + 2, player.tile.y, minimap = true)) }
+        tick(2)
+
+        assertFalse(player["castle_wars_orb", false])
+        assertFalse(player.appearance.hidden)
+        assertEquals(lobby, player.tile)
     }
 
     @Test
@@ -292,6 +334,24 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Ending a game clears ground items and hints`() {
+        val players = startGame()
+        val tile = Tile(2400, 3100)
+        FloorItems.add(tile, "bronze_arrow", 5)
+        val carrier = players.getValue("saradomin").first()
+        takeEnemyFlag(carrier)
+
+        endGame()
+        tick()
+
+        assertTrue(FloorItems.at(tile).isEmpty())
+        for (player in players.values.flatten()) {
+            assertEquals(0, player.viewport!!.hints[PLAYER_HINT])
+            assertEquals(0, player.viewport!!.hints[CARRIED_HINT])
+        }
+    }
+
+    @Test
     fun `A drawn game rewards everyone one ticket`() {
         val players = startGame()
 
@@ -317,6 +377,10 @@ internal class CastleWarsTest : WorldTest() {
     @Test
     fun `Players waiting during a game start the next one after it ends`() {
         val first = startGame().values.flatten()
+        // Staying in the start room would remove them from the game
+        for (player in first) {
+            player.tele(Tile(2400, 3100))
+        }
         val waiting = listOf(join("saradomin"), join("saradomin"), join("zamorak"), join("zamorak"))
         for (player in waiting) {
             assertEquals(24, player["castle_wars_count_down_minutes", 0])
@@ -497,6 +561,9 @@ internal class CastleWarsTest : WorldTest() {
         tick(2)
         assertEquals("zamorak_flag", carrier.equipped(EquipSlot.Weapon).id)
 
+        // Staying in the start room would remove them from the game
+        carrier.tele(Tile(2400, 3100))
+        taker.tele(Tile(2400, 3101))
         tick(301)
         taker.playerOption(carrier, "Take-from")
         tick(2)
@@ -715,6 +782,11 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     private fun playFullGame() {
+        // Staying in the start room for two minutes would remove them from the game
+        for (player in list("saradomin_playing") + list("zamorak_playing")) {
+            player.tele(Tile(2400, 3100))
+        }
+        tick()
         tickIf(2100) { lanthus["castle_wars_game_active", false] }
         tick()
     }
@@ -883,6 +955,9 @@ internal class CastleWarsTest : WorldTest() {
             assertEquals(carrier.index, opponent.viewport!!.hints[PLAYER_HINT])
         }
         assertEquals(0, teammate.viewport!!.hints[PLAYER_HINT])
+        // Teammates and the carrier are shown where the flag they took is
+        assertEquals(HintType.NORTH, teammate.viewport!!.hints[CARRIED_HINT])
+        assertEquals(HintType.NORTH, carrier.viewport!!.hints[CARRIED_HINT])
 
         carrier.tele(Tile(2400, 3100))
         tick()
@@ -898,6 +973,46 @@ internal class CastleWarsTest : WorldTest() {
         for (opponent in opponents) {
             assertEquals(0, opponent.viewport!!.hints[TILE_HINT])
         }
+    }
+
+    @Test
+    fun `Dropping an explosive potion destroys it and hurts the player`() {
+        val player = startGame().getValue("saradomin").first()
+        player.inventory.add("explosive_potion")
+        val potions = player.inventory.count("explosive_potion")
+        val before = player.levels.get(Skill.Constitution)
+
+        player.itemOption("Drop", "explosive_potion")
+        tick(2)
+
+        assertEquals(potions - 1, player.inventory.count("explosive_potion"))
+        assertTrue(FloorItems.at(player.tile).isEmpty())
+        assertTrue(player.levels.get(Skill.Constitution) < before)
+    }
+
+    @Test
+    fun `Staying in the start room for two minutes removes the player from the game`() {
+        val player = startGame().getValue("saradomin").first()
+
+        assertTrue(player.softTimers.contains("castle_wars_start_room"))
+        tick(TimeUnit.MINUTES.toTicks(2) - 5)
+        assertTrue(player.contains("castle_wars_team"))
+        tick(10)
+
+        assertFalse(player.contains("castle_wars_team"))
+        assertFalse(player.softTimers.contains("castle_wars_start_room"))
+    }
+
+    @Test
+    fun `Leaving the start room stops the timer`() {
+        val player = startGame().getValue("saradomin").first()
+
+        player.tele(Tile(2400, 3100))
+        tick()
+
+        assertFalse(player.softTimers.contains("castle_wars_start_room"))
+        tick(TimeUnit.MINUTES.toTicks(2) + 5)
+        assertTrue(player.contains("castle_wars_team"))
     }
 
     @Test
@@ -1006,6 +1121,7 @@ internal class CastleWarsTest : WorldTest() {
     private companion object {
         private const val PLAYER_HINT = 7
         private const val TILE_HINT = 1
+        private const val CARRIED_HINT = 5
     }
 
     private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
