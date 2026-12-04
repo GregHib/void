@@ -2,10 +2,12 @@ package content.minigame.castle_wars
 
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
+import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.shakeCamera
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
@@ -79,12 +81,26 @@ class CastleWarsBarricade : Script {
             }
         }
 
+        // Dropping a potion sets it off, destroying it
+        itemOption("Drop", "explosive_potion") { (_, slot) ->
+            if (!inventory.remove(slot, "explosive_potion")) {
+                return@itemOption
+            }
+            message("The potion explodes as it hits the ground!") // TODO proper message
+            shakeCamera(15, 0, 0, 0, 0)
+            directHit(150)
+            delay(SHAKE_TICKS)
+            shakeCamera(0, 0, 0, 0, 0)
+        }
+
         itemOnNPCOperate("bucket_of_water", "castle_wars_barricade_*_burning") { (target) ->
             if (inventory.replace("bucket_of_water", "bucket")) {
                 target.clearTransform()
                 message("You put out the fire!")
             }
         }
+        // https://youtu.be/jpxVDaLInOQ?t=724
+        // "You were injured by the exploding potion." directHit(150)
     }
 
     /**
@@ -94,5 +110,6 @@ class CastleWarsBarricade : Script {
 
     companion object {
         private const val BURN_TICKS = 5
+        private const val SHAKE_TICKS = 3
     }
 }

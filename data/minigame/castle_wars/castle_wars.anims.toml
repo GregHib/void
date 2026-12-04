@@ -40,6 +40,6 @@ id = 4968
 [castle_wars_attack_door]
 id = 9649
 
-# TODO verify id: barricade idle is 9654
 [castle_wars_barricade_collapse]
-id = 9659
+id = 9658
+ticks = 2
