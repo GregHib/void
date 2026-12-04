@@ -8,6 +8,7 @@ import content.area.wilderness.inWilderness
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
+import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
@@ -15,8 +16,10 @@ import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
 import content.skill.ranged.ammo
 import content.skill.slayer.categories
+import content.skill.summoning.isFamiliar
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
@@ -56,6 +59,15 @@ object Target {
                     return false
                 }
             }
+            if (source is Player && target.isFamiliar) {
+                val team = CastleWars.playingTeam(source)
+                val owner = target.owner
+                if (team != null && owner != null && CastleWars.playingTeam(owner) == team) {
+                    // https://youtu.be/yWkyD0WOJK8?t=254
+                    if (message) source.message("${team.toTitleCase()} wants you to kill your enemies' familiars instead!")
+                    return false
+                }
+            }
             if ((source.spell == "bind" || source.spell == "snare" || source.spell == "entangle") && target.id.endsWith("_impling")) {
                 return true
             }
@@ -89,6 +101,11 @@ object Target {
             return duelAttackable(duel, source, target, message)
         }
         if (source is Player && target is Player) {
+            val sourceTeam = CastleWars.playingTeam(source)
+            val targetTeam = CastleWars.playingTeam(target)
+            if (sourceTeam != null || targetTeam != null) {
+                return castleWarsAttackable(source, sourceTeam, targetTeam, message)
+            }
             if (!Settings["combat.pvp", true]) {
                 if (message) source.message("Player-vs-player has been disabled in this world.")
                 return false
@@ -132,6 +149,51 @@ object Target {
             return false
         }
         // PVP area, slayer requirements, in combat etc..
+        return true
+    }
+
+    /**
+     * Cheap pre-check for scanning many players: false when [attackable] would reject [source] attacking
+     * every other player, so callers can skip the per-candidate checks entirely (e.g. idle bots in a lobby).
+     * Must stay in step with the player-vs-player rules in [attackable].
+     */
+    fun canAttackPlayers(source: Player): Boolean {
+        if (source.dead || source["logged_out", false]) {
+            return false
+        }
+        // Duels and castle wars games have their own rules per target
+        if (source.duel != null || CastleWars.playingTeam(source) != null) {
+            return true
+        }
+        if (!Settings["combat.pvp", true]) {
+            return false
+        }
+        return source.inPvp || source.inWilderness
+    }
+
+    /**
+     * The castle wars team [source] is playing for when not in a duel, [attackable] is always false for players on it.
+     * Lets scans skip team-mates without the full check.
+     */
+    fun alliedTeam(source: Player): String? = if (source.duel == null) CastleWars.playingTeam(source) else null
+
+    /**
+     * Players in a Castle Wars game can only fight the opposing team
+     */
+    private fun castleWarsAttackable(source: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {
+        if (sourceTeam == null || targetTeam == null) {
+            if (message) {
+                source.message("You can only attack players taking part in the game.") // TODO proper message
+            }
+            return false
+        }
+        if (sourceTeam == targetTeam) {
+            if (message) {
+                // https://youtu.be/UUiSohxhRuw?t=94
+                source.message("${sourceTeam.toTitleCase()} wants you to kill your enemies!")
+            }
+            return false
+        }
         return true
     }
 

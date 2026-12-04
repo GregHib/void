@@ -464,7 +464,11 @@ class BotManager(
         }
         AuditLog.event(bot, "failed", behaviour.id, state.reason, frame.index, action::class.simpleName)
         if (state.reason is HardReason) {
+            val root = bot.frames.first().behaviour
             stop(bot)
+            if (root !== behaviour && root.id == bot.pinned && state.reason !is Reason.Cancelled) {
+                bot.blocked.remove(root.id)
+            }
         } else {
             bot.frames.pop()
         }

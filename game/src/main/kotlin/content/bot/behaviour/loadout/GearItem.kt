@@ -1,6 +1,7 @@
 package content.bot.behaviour.loadout
 
 import world.gregs.voidps.cache.definition.data.ItemDefinition
+import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.EquipType
@@ -29,7 +30,16 @@ data class GearItem(
     companion object {
         fun of(id: String): GearItem? {
             val def = ItemDefinitions.getOrNull(id) ?: return null
-            return GearItem(id, def.slot, def.type == EquipType.TwoHanded, requirements(def, "equip"), requirements(def, "use"))
+            val use = requirements(def, "use").ifEmpty { pouchRequirements(def) }
+            return GearItem(id, def.slot, def.type == EquipType.TwoHanded, requirements(def, "equip"), use)
+        }
+
+        /**
+         * Summoning pouches have no use requirement param, their level comes from the pouch enum
+         */
+        private fun pouchRequirements(def: ItemDefinition): List<Pair<Skill, Int>> {
+            val level = EnumDefinitions.intOrNull("summoning_pouch_levels", def.id) ?: return emptyList()
+            return listOf(Skill.Summoning to level)
         }
 
         private fun requirements(def: ItemDefinition, type: String): List<Pair<Skill, Int>> {

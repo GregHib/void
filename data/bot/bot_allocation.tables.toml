@@ -15,6 +15,8 @@ saved = "boolean" # May reuse saved bot accounts, see bots.spawnSavedChance.
 saved_default = false
 starter_items = "list<pair<string, int>>" # Items given to brand-new accounts, and to role bots each time they're provisioned.
 restock_areas = "list<string>" # Areas which re-provision a role bot on entry, e.g. after teleporting out.
+restock_on_death = "boolean" # Re-provision a role bot after it dies, false for minigames which keep gear on death (the role still restarts).
+restock_on_death_default = true
 roles = "list<row>" # bot_roles rows, weighted mode only.
 
 [.world]
@@ -56,4 +58,73 @@ roles = [
     "bot_roles.clan_wars_dangerous_ranged",
     "bot_roles.clan_wars_dangerous_magic",
     "bot_roles.clan_wars_dangerous_hybrid",
+]
+
+[.castle_wars]
+mode = "weighted"
+count_setting = "bots.minigame.castle_wars.count"
+spawn_seconds = 5
+spawn_seconds_setting = "bots.minigame.castle_wars.spawnSeconds"
+spawn_areas = ["castle_wars_teleport"]
+refill = true
+restock_areas = ["castle_wars_lobby"]
+restock_on_death = false
+# Role order breaks ties between equally full roles, alternating teams keeps both the same size
+roles = [
+    "bot_roles.castle_wars_saradomin_attacker",
+    "bot_roles.castle_wars_zamorak_attacker",
+    "bot_roles.castle_wars_saradomin_attacker_2",
+    "bot_roles.castle_wars_zamorak_attacker_2",
+    "bot_roles.castle_wars_saradomin_hunter",
+    "bot_roles.castle_wars_zamorak_hunter",
+    "bot_roles.castle_wars_saradomin_defender",
+    "bot_roles.castle_wars_zamorak_defender",
+    "bot_roles.castle_wars_saradomin_guard",
+    "bot_roles.castle_wars_zamorak_guard",
+    "bot_roles.castle_wars_saradomin_escort",
+    "bot_roles.castle_wars_zamorak_archer",
+    "bot_roles.castle_wars_zamorak_escort",
+    "bot_roles.castle_wars_saradomin_archer",
+    "bot_roles.castle_wars_saradomin_mage",
+    "bot_roles.castle_wars_zamorak_mage",
+    "bot_roles.castle_wars_saradomin_wall_mage",
+    "bot_roles.castle_wars_zamorak_wall_mage",
+    "bot_roles.castle_wars_saradomin_catapult",
+    "bot_roles.castle_wars_zamorak_catapult",
+    "bot_roles.castle_wars_saradomin_archer_side",
+    "bot_roles.castle_wars_zamorak_archer_side",
+    "bot_roles.castle_wars_saradomin_archer_tower",
+    "bot_roles.castle_wars_zamorak_archer_tower",
+    "bot_roles.castle_wars_saradomin_wall_mage_side",
+    "bot_roles.castle_wars_zamorak_wall_mage_side",
+    "bot_roles.castle_wars_saradomin_wall_mage_tower",
+    "bot_roles.castle_wars_zamorak_wall_mage_tower",
+    "bot_roles.castle_wars_saradomin_guard_side",
+    "bot_roles.castle_wars_zamorak_guard_side",
+    "bot_roles.castle_wars_saradomin_attacker_centre",
+    "bot_roles.castle_wars_zamorak_attacker_centre",
+    "bot_roles.castle_wars_saradomin_runner",
+    "bot_roles.castle_wars_zamorak_runner",
+    "bot_roles.castle_wars_saradomin_runner_trapdoor",
+    "bot_roles.castle_wars_zamorak_runner_trapdoor",
+    "bot_roles.castle_wars_saradomin_skirmisher_north_east",
+    "bot_roles.castle_wars_zamorak_skirmisher_north_east",
+    "bot_roles.castle_wars_saradomin_skirmisher_south_west",
+    "bot_roles.castle_wars_zamorak_skirmisher_south_west",
+    "bot_roles.castle_wars_saradomin_skirmisher_centre",
+    "bot_roles.castle_wars_zamorak_skirmisher_centre",
+    "bot_roles.castle_wars_saradomin_defender_ranged",
+    "bot_roles.castle_wars_zamorak_defender_ranged",
+    "bot_roles.castle_wars_saradomin_guard_ranged",
+    "bot_roles.castle_wars_zamorak_guard_ranged",
+    "bot_roles.castle_wars_saradomin_guard_top",
+    "bot_roles.castle_wars_zamorak_guard_top",
+    "bot_roles.castle_wars_saradomin_guard_top_ranged",
+    "bot_roles.castle_wars_zamorak_guard_top_ranged",
+    "bot_roles.castle_wars_saradomin_skirmisher_north_east_ranged",
+    "bot_roles.castle_wars_zamorak_skirmisher_north_east_ranged",
+    "bot_roles.castle_wars_saradomin_skirmisher_south_west_ranged",
+    "bot_roles.castle_wars_zamorak_skirmisher_south_west_ranged",
+    "bot_roles.castle_wars_saradomin_skirmisher_centre_ranged",
+    "bot_roles.castle_wars_zamorak_skirmisher_centre_ranged",
 ]

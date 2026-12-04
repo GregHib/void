@@ -4,6 +4,7 @@ import content.entity.combat.hit.Hit
 import content.entity.effect.transform
 import content.entity.player.effect.antifire
 import content.entity.player.effect.superAntifire
+import content.minigame.castle_wars.CastleWars
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.Weapon
 import content.skill.melee.weapon.combatStyle
@@ -69,6 +70,10 @@ object Equipment {
             return baseDamage
         }
         var damage = baseDamage
+        val decorativeBonus = CastleWars.decorativeDamageBonus(source, target)
+        if (decorativeBonus > 0) {
+            damage = damage * (100 + decorativeBonus) / 100
+        }
         if (source["castle_wars_brace", false] && Weapon.isFlagHolder(target)) {
             damage = (damage * 1.2).toInt()
         } else if (source.equipped(EquipSlot.Ring).id.startsWith("ferocious_ring")) {

@@ -1,10 +1,230 @@
-[castle_wars_multi_area]
-x = [2368, 2431]
-y = [3072, 3135]
-level = 0
-tags = ["multi_combat", "no_cannon"]
-
 [castle_wars_teleport]
 x = [2440, 2444]
 y = [3087, 3091]
 tags = ["teleport"]
+
+[castle_wars]
+x = [2431, 2384, 2368, 2368, 2415, 2431]
+y = [3072, 3072, 3088, 3135, 3135, 3119]
+tags = ["multi_combat", "no_cannon"]
+
+[castle_wars_basement]
+x = [2368, 2431]
+y = [9472, 9535]
+tags = ["multi_combat", "no_cannon"]
+
+[castle_wars_zamorak_waiting_room]
+x = [2410, 2430]
+y = [9513, 9534]
+
+[castle_wars_saradomin_waiting_room]
+x = [2369, 2393]
+y = [9481, 9498]
+
+[castle_wars_zamorak_waiting_room_teleport]
+x = [2420, 2427]
+y = [9520, 9525]
+
+[castle_wars_saradomin_waiting_room_teleport]
+x = [2378, 2383]
+y = [9486, 9490]
+
+[castle_wars_saradomin_start_room_teleport]
+x = [2424, 2424, 2430, 2430, 2428, 2428]
+y = [3073, 3079, 3079, 3075, 3075, 3073]
+level = 1
+
+[castle_wars_zamorak_start_room_teleport]
+x = [2369, 2369, 2371, 2371, 2375, 2375]
+y = [3128, 3132, 3132, 3134, 3134, 3128]
+level = 1
+
+[castle_wars_lobby]
+x = [2435, 2447]
+y = [3078, 3100]
+
+[castle_wars_saradomin_gate]
+x = [2418, 2430]
+y = [3091, 3108]
+level = 0
+
+[castle_wars_zamorak_gate]
+x = [2369, 2380]
+y = [3102, 3117]
+level = 0
+
+# The ground in front of each main door, close enough for attackers to reach the door from anywhere in it
+[castle_wars_saradomin_door_front]
+x = [2418, 2430]
+y = [3091, 3100]
+level = 0
+
+[castle_wars_zamorak_door_front]
+x = [2369, 2380]
+y = [3109, 3117]
+level = 0
+
+[castle_wars_saradomin_start_room]
+x = [2423, 2430]
+y = [3073, 3080]
+level = 1
+tags = ["chase_stop"]
+
+[castle_wars_zamorak_start_room]
+x = [2369, 2376]
+y = [3127, 3134]
+level = 1
+tags = ["chase_stop"]
+
+[castle_wars_saradomin_supplies]
+x = [2414, 2431]
+y = [3072, 3088]
+level = 0
+
+[castle_wars_zamorak_supplies]
+x = [2368, 2385]
+y = [3119, 3135]
+level = 0
+
+# Level 1 of the castle just outside the start room door, the best place to stop attackers getting in and out
+[castle_wars_saradomin_barricade_line]
+x = [2420, 2421]
+y = [3075, 3077]
+level = 1
+
+[castle_wars_zamorak_barricade_line]
+x = [2372, 2374]
+y = [3125, 3126]
+level = 1
+
+# The first floor of each castle outside the start room, the corridor and stairs landing every enemy flag taker has to come down
+[castle_wars_saradomin_first_floor]
+x = [2420, 2422, 2422, 2426, 2426, 2420]
+y = [3073, 3073, 3081, 3081, 3083, 3083]
+level = 1
+
+[castle_wars_zamorak_first_floor]
+x = [2372, 2379, 2379, 2377, 2377, 2372]
+y = [3124, 3124, 3133, 3133, 3126, 3126]
+level = 1
+
+[castle_wars_saradomin_flag_room]
+x = [2424, 2431]
+y = [3072, 3077]
+level = 3
+
+[castle_wars_zamorak_flag_room]
+x = [2368, 2375]
+y = [3130, 3135]
+level = 3
+
+# The landing at the top of the stairs below each flag room, every flag taker has to cross it
+[castle_wars_saradomin_battlements]
+x = [2423, 2431]
+y = [3072, 3080]
+level = 2
+
+[castle_wars_zamorak_battlements]
+x = [2368, 2376]
+y = [3127, 3135]
+level = 2
+
+# Beside each team's catapult, in the pen beside their castle wall which is reached by the stairs next to the side door
+[castle_wars_saradomin_catapult]
+x = [2412, 2416]
+y = [3087, 3089]
+level = 0
+
+[castle_wars_zamorak_catapult]
+x = [2382, 2385]
+y = [3116, 3118]
+level = 0
+
+[castle_wars_saradomin_battlement_front]
+x = [2417, 2424, 2424, 2417]
+y = [3089, 3089, 3087, 3087]
+level = 0
+tags = ["chase_elevated"]
+
+[castle_wars_zamorak_battlement_front]
+x = [2382, 2375, 2375, 2382]
+y = [3118, 3118, 3120, 3120]
+level = 0
+tags = ["chase_elevated"]
+
+[castle_wars_saradomin_battlement_side]
+x = [2414, 2414, 2416, 2416]
+y = [3075, 3087, 3087, 3075]
+level = 0
+
+[castle_wars_saradomin_side]
+x = [2392, 2413]
+y = [3072, 3084]
+level = 0
+
+[castle_wars_saradomin_tower]
+x = [2402, 2404]
+y = [3099, 3101]
+level = 0
+
+[castle_wars_zamorak_tower]
+x = [2396, 2398]
+y = [3107, 3109]
+level = 0
+
+[castle_wars_zamorak_side]
+x = [2386, 2402]
+y = [3122, 3135]
+level = 0
+
+[castle_wars_zamorak_battlement_side]
+x = [2383, 2385]
+y = [3120, 3132]
+level = 0
+
+[castle_wars_battlefield_north_east]
+x = [2431, 2412, 2402, 2402, 2415, 2419, 2427]
+y = [3108, 3108, 3122, 3135, 3135, 3131, 3123]
+level = 0
+
+[castle_wars_battlefield_south_west]
+x = [2369, 2369, 2384, 2392, 2392, 2380]
+y = [3102, 3088, 3072, 3072, 3084, 3102]
+level = 0
+
+[castle_wars_battlefield_centre]
+x = [2391, 2408]
+y = [3098, 3109]
+level = 0
+
+# Where each team's cellar ladder comes out inside their castle, the end of the underground route for enemy flag runners
+[castle_wars_saradomin_cellar_exit]
+x = [2428, 2431]
+y = [3079, 3082]
+level = 0
+
+[castle_wars_zamorak_cellar_exit]
+x = [2368, 2371]
+y = [3125, 3128]
+level = 0
+
+# The banks either side of each set of stepping stones, skirmishers alternate between them so they keep using the stones
+[castle_wars_stones_west_south]
+x = [2377, 2387, 2389, 2382, 2376]
+y = [3079, 3072, 3086, 3086, 3085]
+level = 0
+
+[castle_wars_stones_west_north]
+x = [2371, 2378, 2383, 2380, 2370]
+y = [3089, 3088, 3094, 3101, 3100]
+level = 0
+
+[castle_wars_stones_east_south]
+x = [2414, 2422, 2431, 2431, 2427, 2422, 2418]
+y = [3115, 3111, 3111, 3118, 3123, 3123, 3121]
+level = 0
+
+[castle_wars_stones_east_north]
+x = [2419, 2419, 2415, 2406, 2408]
+y = [3126, 3130, 3135, 3134, 3118]
+level = 0

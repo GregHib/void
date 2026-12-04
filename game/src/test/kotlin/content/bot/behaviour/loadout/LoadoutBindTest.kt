@@ -283,4 +283,21 @@ class LoadoutBindTest {
         assertEquals(setOf("rune_scimitar", "steel_scimitar", "bronze_sword"), loadout.equipment.items.getValue(EquipSlot.Weapon).ids)
         assertEquals(listOf(LoadoutSlot(setOf("shark"), min = 3)), loadout.inventory)
     }
+
+    @Test
+    fun `Variance steps some bots down a few ranks, the same each time, but never below what they can use`() {
+        val loadout = Loadout("test", linkedMapOf(EquipSlot.Weapon to LoadoutSlot(gear = weapons)), variance = 2)
+        val weapon = mutableSetOf<String>()
+        for (index in 1..40) {
+            val bot = LoadoutFixtures.player()
+            bot.index = index
+            level(bot, Skill.Attack, 99)
+            val bound = loadout.bind(bot, never)
+            weapon.addAll(bound.ids(EquipSlot.Weapon))
+            assertEquals(bound, loadout.bind(bot, never))
+        }
+        assertEquals(weapons.ids.toSet(), weapon)
+        level(player, Skill.Attack, 1)
+        assertEquals(setOf("bronze_sword"), loadout.bind(player, never).ids(EquipSlot.Weapon))
+    }
 }

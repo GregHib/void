@@ -4,3 +4,39 @@ hat = { gear = "low_level_melee_helms", optional = true }
 chest = { gear = "low_level_melee_bodies", optional = true }
 legs = { gear = "low_level_melee_legs", optional = true }
 shield = { gear = "low_level_melee_shields", optional = true }
+
+# Tiered melee loadouts matching the melee_low, melee_mid and melee_high builds.
+[melee_low]
+weapon = { gear = "melee_low_weapons" }
+hat = { gear = "melee_low_helms", optional = true }
+chest = { gear = "melee_low_bodies" }
+legs = { gear = "melee_low_legs" }
+shield = { gear = "melee_low_shields" }
+inventory = [
+    { id = "lobster", min = 12 },
+]
+
+[melee_mid]
+weapon = { gear = "melee_mid_weapons" }
+hat = { gear = "melee_mid_helms", optional = true }
+chest = { gear = "melee_mid_bodies" }
+legs = { gear = "melee_mid_legs" }
+shield = { gear = "melee_mid_shields" }
+feet = { gear = "melee_mid_feet", optional = true }
+amulet = { gear = "melee_mid_amulets", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+]
+
+[melee_high]
+weapon = { gear = "melee_high_weapons" }
+hat = { gear = "melee_high_helms", optional = true }
+chest = { gear = "melee_high_bodies" }
+legs = { gear = "melee_high_legs" }
+shield = { gear = "melee_high_shields" }
+feet = { gear = "melee_mid_feet", optional = true }
+amulet = { gear = "melee_high_amulets", optional = true }
+cape = { gear = "melee_high_capes", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+]

@@ -15,6 +15,21 @@ import world.gregs.voidps.engine.inv.inventory
 internal class OverloadTest : WorldTest() {
 
     @Test
+    fun `Can eat while overload is hitting`() {
+        val player = createPlayer(emptyTile)
+        player.inventory.add("overload_4")
+        player.inventory.add("lobster")
+        player.experience.set(Skill.Constitution, Level.experience(99))
+        player.levels.set(Skill.Constitution, 990)
+
+        player.itemOption("Drink", "overload_4")
+        tick(1)
+        player.itemOption("Eat", "lobster")
+
+        assertEquals(0, player.inventory.count("lobster"))
+    }
+
+    @Test
     fun `Overload plays the shock animation for every hit`() {
         val player = createPlayer(emptyTile)
         player.inventory.add("overload_4")

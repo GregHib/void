@@ -7,23 +7,38 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.Condition
-import content.entity.combat.Target
 import content.entity.combat.target
 import content.entity.effect.frozen
+import content.entity.effect.frozenImmune
+import content.skill.magic.spell.SpellRunes
+import content.skill.magic.spell.spellBook
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.client.instruction.InteractPlayer
 import world.gregs.voidps.network.client.instruction.Walk
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
+/**
+ * Fights players with magic. Bots with the runes for ice rush autocast ancient spells, otherwise the best
+ * modern strike, bolt or blast they have the level and runes for.
+ *
+ * [priority] is checked against each enemy in [radius], the nearest match is attacked before any other,
+ * switching to it mid-fight, and is frozen first: with ice spells on the ancient spellbook, or by casting
+ * entangle, snare or bind on the modern spellbook (which can't be autocast).
+ */
 data class BotCastSpell(
     val delay: Int = 0,
     val success: Condition? = null,
@@ -31,6 +46,7 @@ data class BotCastSpell(
     val family: String = "ice",
     val kite: Boolean = true,
     val area: String? = null,
+    val priority: Condition? = null,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
@@ -58,9 +74,17 @@ data class BotCastSpell(
             bot.player.mode = EmptyMode
             return if (success == null) BehaviourState.Success else BehaviourState.Running
         }
+        if (priority != null) {
+            val preferred = if (priority.check(currentTarget)) currentTarget else pickTarget(bot, priority)
+            if (preferred != null && (preferred !== currentTarget || needsFreezing(bot, preferred))) {
+                if (engage(bot, world, preferred)) {
+                    return BehaviourState.Running
+                }
+            }
+        }
 
         anchorIfNeeded(bot, currentTarget)
-        ensureAutocast(bot.player, chooseSpell(bot, currentTarget))
+        ensureAutocast(bot.player, chooseSpell(bot, currentTarget), spellbook(bot))
         if (!BotArenaCenter.maybeRecenter(bot, world, area)) {
             maybeKite(bot, world, currentTarget)
         }
@@ -100,37 +124,68 @@ data class BotCastSpell(
 
     private fun search(bot: Bot, world: BotWorld): BehaviourState {
         val player = bot.player
-        val attackOption = player.options.indexOf("Attack")
-        if (attackOption == -1) return handleNoTarget()
-        val target = pickTarget(bot) ?: run {
+        if (player.options.indexOf("Attack") == -1) return handleNoTarget()
+        val target = (if (priority != null) pickTarget(bot, priority) else null) ?: pickTarget(bot) ?: run {
             if (BotArenaCenter.maybeRecenter(bot, world, area)) return BehaviourState.Running
             return handleNoTarget()
         }
-        ensureAutocast(player, chooseSpell(bot, target))
-        anchorIfNeeded(bot, target)
-        val valid = world.execute(player, InteractPlayer(target.index, attackOption))
-        if (!valid) return BehaviourState.Failed(Reason.Invalid("Invalid player interaction: ${target.index} $attackOption"))
+        if (!engage(bot, world, target)) {
+            return BehaviourState.Failed(Reason.Invalid("Invalid player interaction: ${target.index}"))
+        }
         // Open a brief window for fight-start reactives (e.g. boost potions) to fire once
         // per new engagement; gated on this clock so they don't re-drink on every decay tick.
         player.start("fight_starting", 5)
         return BehaviourState.Running
     }
 
-    private fun pickTarget(bot: Bot): Player? {
+    /**
+     * Casts a modern freezing spell on [target] when it needs one, otherwise attacks with autocast
+     */
+    private fun engage(bot: Bot, world: BotWorld, target: Player): Boolean {
+        val player = bot.player
+        anchorIfNeeded(bot, target)
+        if (needsFreezing(bot, target)) {
+            val spell = freezingSpell(bot)
+            if (spell != null && castOn(player, world, target, spell)) {
+                return true
+            }
+        }
+        ensureAutocast(player, chooseSpell(bot, target), spellbook(bot))
+        val attackOption = player.options.indexOf("Attack")
+        if (attackOption == -1) return false
+        return world.execute(player, InteractPlayer(target.index, attackOption))
+    }
+
+    /**
+     * Modern freezing spells have to be cast by hand, ancient ice spells are autocast by [chooseSpell]
+     */
+    private fun needsFreezing(bot: Bot, target: Player): Boolean = priority != null &&
+        spellbook(bot) == MODERN_SPELLBOOK &&
+        !target.frozen &&
+        !target.frozenImmune &&
+        priority.check(target)
+
+    private fun freezingSpell(bot: Bot): String? = MODERN_FREEZES.firstOrNull { castable(bot.player, MODERN_SPELLBOOK, it) }
+
+    private fun castOn(player: Player, world: BotWorld, target: Player, spell: String): Boolean {
+        if (player.spellBook != MODERN_SPELLBOOK) {
+            player.open(MODERN_SPELLBOOK)
+        }
+        val book = InterfaceDefinitions.getOrNull(MODERN_SPELLBOOK) ?: return false
+        val component = InterfaceDefinitions.getComponentId(MODERN_SPELLBOOK, spell) ?: return false
+        return world.execute(player, InteractInterfacePlayer(target.index, book.id, component, -1, -1))
+    }
+
+    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? {
+        if (bot.combatContext?.hasEnemy(filter) == false) {
+            return null
+        }
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            val first = enemiesAt(bot, tile).firstOrNull()
+            val enemies = BotFightPlayer.enemiesAt(bot, tile)
+            val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
             if (first != null) return first
         }
         return null
-    }
-
-    private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
-        val context = bot.combatContext
-        if (context != null) {
-            return context.enemiesByTile[tile.id] ?: emptyList()
-        }
-        val player = bot.player
-        return Players.at(tile).filter { it !== player && !it.dead && Target.attackable(player, it, message = false) }
     }
 
     private fun handleNoTarget(): BehaviourState {
@@ -139,20 +194,34 @@ data class BotCastSpell(
         return BehaviourState.Running
     }
 
+    /**
+     * Ancient magicks once the bot can cast ice rush, modern spells before then
+     */
+    private fun spellbook(bot: Bot): String {
+        val player = bot.player
+        if (bot.levels.get(Skill.Magic) < ICE_RUSH_LEVEL) return MODERN_SPELLBOOK
+        return if (castable(player, ANCIENT_SPELLBOOK, "ice_rush")) ANCIENT_SPELLBOOK else MODERN_SPELLBOOK
+    }
+
     private fun chooseSpell(bot: Bot, target: Player): String? {
+        if (spellbook(bot) == MODERN_SPELLBOOK) {
+            return MODERN_ATTACKS.firstOrNull { castable(bot.player, MODERN_SPELLBOOK, it) }
+        }
         val player = bot.player
         val maxHp = bot.levels.getMax(Skill.Constitution)
         val hpFraction = if (maxHp > 0) bot.levels.get(Skill.Constitution).toDouble() / maxHp else 1.0
         // Re-evaluate only when target identity, frozen state, or HP bucket changes; otherwise reuse last spell.
         val hpBucket = (hpFraction * 4).toInt().coerceIn(0, 4)
         val targetKey = (target.index shl 3) or (hpBucket shl 1) or (if (target.frozen) 1 else 0)
-        if (player.get("autocast_choice_key", Int.MIN_VALUE) == targetKey) {
-            return player.get<String>("autocast_choice_spell")
+        if (player["autocast_choice_key", Int.MIN_VALUE] == targetKey) {
+            return player["autocast_choice_spell"]
         }
         val magic = bot.levels.get(Skill.Magic)
         // Multi-target spells only matter in multi-combat zones; skip the spiral scan otherwise.
         val multi = bot.player.inMultiCombat
+        val freeze = priority != null && !target.frozen && priority.check(target)
         val fam = when {
+            freeze -> "ice"
             hpFraction < 0.50 && magic >= 68 -> "blood"
             !target.frozen && magic >= 58 -> "ice"
             else -> family
@@ -168,5 +237,38 @@ data class BotCastSpell(
         player["autocast_choice_key"] = targetKey
         player["autocast_choice_spell"] = spell
         return spell
+    }
+
+    private companion object {
+        private const val ICE_RUSH_LEVEL = 58
+
+        /**
+         * Autocast attacks, best first
+         */
+        private val MODERN_ATTACKS = listOf(
+            "fire_blast", "earth_blast", "water_blast", "wind_blast",
+            "fire_bolt", "earth_bolt", "water_bolt", "wind_bolt",
+            "fire_strike", "earth_strike", "water_strike", "wind_strike",
+        )
+
+        /**
+         * Freezing spells, longest first
+         */
+        private val MODERN_FREEZES = listOf("entangle", "snare", "bind")
+
+        private val ELEMENTS = listOf("air", "water", "earth", "fire")
+
+        /**
+         * Has the magic level and the runes for [spell], counting elemental staves as an unlimited supply of their rune
+         */
+        fun castable(player: Player, book: String, spell: String): Boolean {
+            val level = SpellRunes.magicLevel(book, spell) ?: return false
+            if (player.levels.get(Skill.Magic) < level) return false
+            val required = SpellRunes.requiredItems(book, spell) ?: return false
+            val weapon = player.equipped(EquipSlot.Weapon).id
+            return required.all { (item, amount) ->
+                player.inventory.count(item) >= amount || ELEMENTS.any { item == "${it}_rune" && weapon.contains(it) && weapon.contains("staff") }
+            }
+        }
     }
 }

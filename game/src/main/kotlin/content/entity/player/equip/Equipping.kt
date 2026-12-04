@@ -1,6 +1,7 @@
 package content.entity.player.equip
 
 import com.github.michaelbull.logging.InlineLogger
+import content.minigame.castle_wars.CastleWarsFlag
 import content.quest.miniquest.barbarian_training.BarbarianTraining
 import content.quest.miniquest.barbarian_training.barbarianTraining
 import world.gregs.voidps.cache.definition.data.ItemDefinition
@@ -43,6 +44,22 @@ class Equipping : Script {
                 message("You should return the falcon to Matthias instead of just dropping it.")
                 return@itemOption
             }
+            if (item.id.startsWith("saradomin_team")) {
+                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
+                    message("You can't remove your team's colours.")
+                } else {
+                    equipment.clear(slot)
+                }
+                return@itemOption
+            }
+            if (item.id.startsWith("zamorak_team")) {
+                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
+                    message("You can't remove your team's colours.")
+                } else {
+                    equipment.clear(slot)
+                }
+                return@itemOption
+            }
             if (item.id == "rubber_chicken" || item.id == "easter_carrot") {
                 options.remove("Whack")
             }
@@ -73,6 +90,10 @@ class Equipping : Script {
         val blocked: Set<EquipSlot>? = player["blocked_equip_slots"]
         if (blocked != null && (blocked.contains(item.slot) || (blocked.contains(EquipSlot.Shield) && item.type == EquipType.TwoHanded))) {
             player.message(player["blocked_equip_message", "You can't equip that here."])
+            return
+        }
+        if ((item.slot == EquipSlot.Hat || item.slot == EquipSlot.Cape) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
+            player.message("You can't remove your team's colours.")
             return
         }
         if (item.id.contains("greegree") && player.tile !in Areas["ape_atoll"] && player.tile !in Areas["ape_atoll_agility_dungeon"]) {
@@ -182,6 +203,9 @@ class Equipping : Script {
 
         fun equip(player: Player, item: Item, slot: Int): Boolean {
             val def = item.def
+            if (item.slot == EquipSlot.Weapon || item.slot == EquipSlot.Shield) {
+                CastleWarsFlag.dropFlag(player)
+            }
             if (replaceWeaponShieldWith2h(player, def) && !player.equipment.move(EquipSlot.Shield.index, player.inventory)) {
                 return false
             }

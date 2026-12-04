@@ -1,0 +1,54 @@
+# Tiered ranged loadouts matching the ranged_low, ranged_mid and ranged_high builds.
+[ranged_low]
+weapon = { gear = "ranged_low_weapons" }
+hat = { gear = "ranged_low_hats", optional = true }
+chest = { gear = "ranged_low_bodies" }
+legs = { gear = "ranged_low_legs" }
+ammo = { gear = "ranged_low_arrows", min = 1000 }
+inventory = [
+    { id = "lobster", min = 12 },
+]
+
+[ranged_mid]
+weapon = { gear = "ranged_mid_weapons" }
+hat = { gear = "ranged_low_hats", optional = true }
+chest = { gear = "ranged_mid_bodies" }
+legs = { gear = "ranged_mid_legs" }
+hands = { gear = "ranged_mid_hands", optional = true }
+feet = { gear = "ranged_mid_feet", optional = true }
+amulet = { gear = "ranged_mid_amulets", optional = true }
+ammo = { gear = "ranged_mid_arrows", min = 1000 }
+cape = { gear = "ranged_mid_capes", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+]
+
+# Magic shortbow with arrows
+[ranged_high]
+weapon = { gear = "ranged_high_weapons" }
+hat = { gear = "ranged_high_hats", optional = true }
+chest = { gear = "ranged_high_bodies" }
+legs = { gear = "ranged_high_legs" }
+hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
+ammo = { gear = "ranged_high_arrows", min = 1000 }
+cape = { gear = "ranged_high_capes", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+]
+
+# Rune crossbow with bolts
+[ranged_high_crossbow]
+weapon = { gear = "ranged_high_crossbows" }
+hat = { gear = "ranged_high_hats", optional = true }
+chest = { gear = "ranged_high_bodies" }
+legs = { gear = "ranged_high_legs" }
+hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
+ammo = { gear = "ranged_high_bolts", min = 1000 }
+cape = { gear = "ranged_high_capes", optional = true }
+inventory = [
+    { id = "shark", min = 12 },
+]

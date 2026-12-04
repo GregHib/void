@@ -273,6 +273,18 @@ examples = [
     "what are you smithing", "what are you busy with lol", "are you training slayer right now",
     "what are you making there", "rn what are you doing", "what's your task right now",
     "just curious what you are doing here",
+    "are you playing castle wars", "what are you doing in castle wars", "u playing cw", "what u doing at cw",
+    "are you attacking or defending", "u attacking or defending", "are you attacking", "are you defending",
+    "what team are you on", "what team r u on", "which team are you on", "u on saradomin or zamorak",
+    "what are you doing in the castle", "are you getting the flag", "u going for the flag", "what is your role",
+    "whats your job in castle wars", "are you a defender or attacker", "u attacking zamorak", "u attacking saradomin",
+    "who are you attacking", "who are u fighting", "who u fighting", "what are you attacking", "what u attacking",
+    "are you capturing the flag", "u capturing flag", "u defending our flag", "are you defending the flag",
+    "are you on the catapult", "u firing the catapult", "who is on the catapult", "are you guarding the flag",
+    "what are you doing in the zamorak castle", "what are you doing in the saradomin castle",
+    "wyd in cw", "are you playing cw", "r u attacking or defending", "what side are you on", "whats ur task",
+    "what's your task in castle wars", "are you escorting the flag", "u escorting the flag carrier",
+    "what are you doing in this game", "what are you doing this game", "are you hunting", "u hunting players",
 ]
 
 [ask_where_train]

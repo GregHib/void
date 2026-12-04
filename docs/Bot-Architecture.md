@@ -92,6 +92,7 @@ Allocations decide how many bots spawn and which role each one gets. Rows come f
 - `BotProvisioner` gives a role bot its build levels, loadout and kit. It runs on spawn, and `restore` reapplies the same levels and kit after death or a refresh. It also resets `brew_doses_since_restore` and stops the `just_ate_food` clock.
 - Death rules (item drops, respawn tile) come from the minigame's own content scripts, the same as for players, e.g. `ClanWarsFreeForAll`.
 - `restock_areas` lists areas which re-provision a role bot on entry. `clan_wars_ffa_safe` and `clan_wars_ffa_dangerous` use `clan_wars_teleport` so bots which retreat with a games necklace are restocked before walking back in.
+- `restock_on_death = false` stops a role bot being re-provisioned after it dies, for minigames which keep gear on death; its role still restarts. `castle_wars` uses it so bots keep their team hood and cape when they respawn, and restocks in `castle_wars_lobby` after each game instead.
 - `BotCommands` handles spawning, death and area entry. It refreshes role bots after death and on entering a restock area.
 - Spawning is driven by a single `bot_allocations` world timer. It checks every second and spawns into each allocation that is due and below its target. It stops once no allocation needs spawning.
 

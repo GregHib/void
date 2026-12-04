@@ -292,6 +292,24 @@ class NavigationGraphTest {
     }
 
     @Test
+    fun `Unreachable nearby nodes are excluded from starting points`() {
+        val builder = NavigationGraph.Builder()
+        val a = Tile(1, 1)
+        val b = Tile(20, 20)
+        builder.add(a)
+        builder.add(b)
+
+        val graph = builder.build()
+        val player = Player()
+        player.tile = Tile(10, 10)
+
+        val starts = graph.startingPoints(player) { it != a }
+
+        Assertions.assertFalse(starts.contains(NavigationGraph.Node(1, 9)))
+        assertTrue(starts.contains(NavigationGraph.Node(2, 10)))
+    }
+
+    @Test
     fun `Shortcut adds starting point when requirements met`() {
         Areas.set(mapOf("town" to AreaDefinition("town", Rectangle(75, 75, 75, 75), setOf())), mapOf(), mapOf())
 

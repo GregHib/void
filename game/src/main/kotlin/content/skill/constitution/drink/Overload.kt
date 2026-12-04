@@ -7,7 +7,6 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.*
 import java.util.concurrent.TimeUnit
 
@@ -35,6 +34,10 @@ class Overload : Script {
         timerStart("overload", ::start)
         timerTick("overload", ::tick)
         timerStop("overload", ::stop)
+
+        timerStart("overload_hits") { 2 }
+        timerTick("overload_hits", ::hitTick)
+        timerStop("overload_hits") { clear("overload_hits_remaining") }
 
         consumable("overload*") {
             if (inWilderness) {
@@ -71,15 +74,21 @@ class Overload : Script {
             return TimeUnit.SECONDS.toTicks(15)
         }
         applyBoost(player)
-        player.queue(name = "overload_hits") {
-            repeat(5) {
-                player.directHit(100)
-                player.anim("overload")
-                player.gfx("overload")
-                pause(2)
-            }
-        }
+        hit(player)
+        player["overload_hits_remaining"] = 4
+        player.softTimers.start("overload_hits")
         return TimeUnit.SECONDS.toTicks(15)
+    }
+
+    fun hit(player: Player) {
+        player.directHit(100)
+        player.anim("overload")
+        player.gfx("overload")
+    }
+
+    fun hitTick(player: Player): Int {
+        hit(player)
+        return if (player.dec("overload_hits_remaining") <= 0) Timer.CANCEL else Timer.CONTINUE
     }
 
     fun tick(player: Player): Int {

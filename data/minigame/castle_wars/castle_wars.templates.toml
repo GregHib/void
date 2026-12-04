@@ -1,0 +1,585 @@
+# Castle Wars bots: join the $team portal, wait for a game, take bandages and supplies, leave the castle and head to their post.
+# Every action is skipped or succeeds straight away when already done, so restarting from the top after a
+# death (respawning in the start room) or the end of a game (back in the lobby) resumes the right step.
+# "Door down" means the enemy main door ($enemy_door) is open or broken.
+
+# Everyone but archers, wall mages and the catapult operator drops what they are doing to return their own flag when it is dropped within 15 tiles.
+# Attackers fight at the enemy gate, blow up barricades with explosive potions then break down the door when no enemies are around.
+# Once the door is down they stop fighting at the gate, take the enemy flag from the top of their castle and wait at their own stand
+# until they can capture it. They also pick up either flag when it's dropped nearby.
+[castle_wars_attacker]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    # The tinderbox in the start room burns barricades when there's no explosive potion left, there's only one so few bots go for it
+    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ boldness = { percent = 10 } }, { area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
+    { go_to = { area = "castle_wars_battlefield_${lane}", spread = true, if = { area = { id = "castle_wars_${team}_supplies" } } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { wait = { ticks = 20, max_ticks = 100, if = { area = { id = "castle_wars_battlefield_${lane}" } } } },
+    { go_to = { area = "castle_wars_${enemy}_side", spread = true, if = { area = { id = "castle_wars_battlefield_${lane}" } } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { wait = { ticks = 20, max_ticks = 100, if = { area = { id = "castle_wars_${enemy}_side" } } } },
+    # Returning their own flag comes before everything else when it is dropped nearby
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${enemy}_door_front", spread = true, if = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 12, max = 0 } }, { all = [{ any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }] }, { equipment = { weapon = { id = "${enemy}_flag" } } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12 } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12, max = 0 } }] } } },
+    { item_on_npc = { id = "explosive_potion", npc = "castle_wars_barricade_${enemy}*", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion" }] }, { npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion", max = 0 }] }, { enemies_nearby = { radius = 12 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 15, delay = 2, if = { area = { id = "castle_wars_${enemy}_supplies", present = false } }, success = { any = [{ enemies_nearby = { radius = 4 } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { equipment = { weapon = { id = "${enemy}_flag" } } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${enemy}_flag_room", scatter = true, if = { all = [{ any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }] } } },
+    { object = { option = "Capture", id = "castle_wars_${enemy}_banner_stand", radius = 8, if = { area = { id = "castle_wars_${enemy}_flag_room" } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", spread = true, if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    # Waits at the stand while their own flag is missing, the empty stand doesn't match
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Defenders take barricades and a toolkit, guard their gate, repair their door when it's broken and set up barricades on the first floor
+# outside the start room when no enemies are around. Anyone wielding their flag is attacked as soon as they're in range, even mid-walk.
+# When their flag is taken they go after the carrier in the enemy flag room and pick their flag back up when it's dropped.
+[castle_wars_defender]
+setup = [
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }, { id = "castle_wars_${style}_high_familiar", weight = 3 }, { id = "castle_wars_${style}_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_barricades_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "barricade_castle_wars" }] } } },
+    { object = { option = "Take-1", id = "castle_wars_counter_toolbox_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "toolkit_castle_wars" }] } } },
+    # Returning their own flag comes before everything else when it is dropped nearby
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 15, if = { all = [{ boldness = { percent = 50 } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15, max = 0 } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", spread = true, if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 10, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 10, max = 0 } }, { all = [{ area = { id = "castle_wars_${enemy}_flag_room", present = false } }, { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_gate", scatter = true } },
+    { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { object = { option = "Repair", id = "castle_wars_${team}_broken_door_*", radius = 8, if = { all = [{ variable = { id = "castle_wars_${team}_door_health_percent", equals = 0, default = 0 } }, { inventory = [{ id = "toolkit_castle_wars" }] }] }, success = { any = [{ variable = { id = "castle_wars_${team}_door_health_percent", equals = 100, default = 0 } }, { enemies_nearby = { radius = 8 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${team}_barricade_line", spread = true, if = { all = [{ inventory = [{ id = "barricade_castle_wars" }] }, { enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } }] } } },
+    { interface = { option = "Set-up", id = "inventory:inventory:barricade_castle_wars", if = { all = [{ inventory = [{ id = "barricade_castle_wars" }] }, { area = { id = "castle_wars_${team}_barricade_line" } }] }, success = { any = [{ inventory = [{ id = "barricade_castle_wars", max = 0 }] }, { enemies_nearby = { radius = 12 } }] } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    # Energy is out of 10,000, so this turns run back on above 30%
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Stops walking or setting up barricades to attack whoever is carrying their flag
+    { intercept = { priority = { equipment = { weapon = { id = "${team}_flag" } } }, radius = 12, chase = { area = { ids = "castle_wars,castle_wars_basement" } }, if = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Guards hold the first floor of their castle, the stairs every enemy carrying their flag has to come down, without putting up barricades.
+# They attack whoever is wielding their flag first and follow them wherever they go, up and down stairs and out of the castle.
+# When their flag is taken they go after the carrier in the enemy flag room and pick their flag back up when it's dropped.
+[castle_wars_guard]
+setup = [
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }, { id = "castle_wars_${style}_high_familiar", weight = 3 }, { id = "castle_wars_${style}_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 15, if = { all = [{ boldness = { percent = 50 } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15, max = 0 } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", spread = true, if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 10, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 10, max = 0 } }, { all = [{ area = { id = "castle_wars_${enemy}_flag_room", present = false } }, { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_${post}", scatter = true } },
+    { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { intercept = { priority = { equipment = { weapon = { id = "${team}_flag" } } }, radius = 12, chase = { area = { ids = "castle_wars,castle_wars_basement" } }, if = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Hunters go after the enemy carrying their team's flag. They fight at the enemy gate, blow up barricades and break down the door like
+# attackers, but never take the enemy flag. Once their flag is taken and the door is down they go to the enemy flag room, where carriers wait
+# at their stand, and fight there with priority on whoever is wielding their flag. They pick their flag up to return it when it's dropped nearby.
+[castle_wars_hunter]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    # The tinderbox in the start room burns barricades when there's no explosive potion left, there's only one so few bots go for it
+    { floor_item = { option = "Take", id = "tinderbox", radius = 10, if = { all = [{ boldness = { percent = 10 } }, { area = { id = "castle_wars_${team}_start_room" } }, { floor_item_nearby = { id = "tinderbox", radius = 10 } }, { not = { inventory = [{ id = "tinderbox" }] } }] }, success = { inventory = [{ id = "tinderbox" }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_potions_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "explosive_potion" }] } } },
+    { go_to = { area = "castle_wars_battlefield_${lane}", spread = true, if = { area = { id = "castle_wars_${team}_supplies" } } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${enemy}_flag_room", scatter = true, if = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }] } } },
+    { go_to = { area = "castle_wars_${enemy}_door_front", spread = true, if = { not = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }] } } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 15, if = { all = [{ boldness = { percent = 60 } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15, max = 0 } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", spread = true, if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 12, max = 0 } }, { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { area = { id = "castle_wars_${enemy}_flag_room", present = false } }] }, { all = [{ not = { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } } }, { area = { id = "castle_wars_${enemy}_flag_room" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { item_on_npc = { id = "explosive_potion", npc = "castle_wars_barricade_${enemy}*", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion" }] }, { npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10 } }] }, success = { any = [{ npc_nearby = { id = "castle_wars_barricade_${enemy}*", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion", max = 0 }] }, { enemies_nearby = { radius = 12 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Attack", id = "castle_wars_${enemy}_main_door_*_closed", radius = 15, delay = 2, if = { area = { id = "castle_wars_${enemy}_supplies", present = false } }, success = { any = [{ enemies_nearby = { radius = 4 } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Smite drains the prayer of targets hiding behind a protection prayer, when they aren't fighting back or are far weaker.
+    # Smite and protection prayers are both overheads so only one of them is on at a time.
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "smite", if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { all = [{ skill = { id = "prayer", min = 52 } }, { target = { praying = { id = "protect_from_melee,protect_from_missiles,protect_from_magic" } } }, { any = [{ not = { target_fighting_back = {} } }, { target_combat_difference = { max = -15 } }] }] }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { all = [{ attacker_style = { equals = "melee" } }, { not = { praying = { id = "smite" } } }] }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { all = [{ attacker_style = { equals = "ranged" } }, { not = { praying = { id = "smite" } } }] }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }, { all = [{ attacker_style = { equals = "magic" } }, { not = { praying = { id = "smite" } } }] }] } } },
+]
+
+# Mages freeze the enemy carrying their team's flag so it can't escape, then everyone else catches up. With the modern spellbook they cast bind, snare
+# or entangle by hand, with the ancient one they use ice spells, and they don't chase. They guard their own gate, the way every
+# carrier of their flag has to leave, until their flag is taken and the enemy door is down, then go to the enemy flag room like hunters do.
+# They never take the enemy flag, but pick their own up to return it when it's dropped nearby.
+[castle_wars_mage]
+setup = [
+    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 16 }, { id = "castle_wars_magic_elite", weight = 5 }, { id = "castle_wars_magic_high_familiar", weight = 3 }, { id = "castle_wars_magic_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_gate", scatter = true, if = { not = { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }] } } } },
+    { cast_spell = { priority = { equipment = { weapon = { id = "${team}_flag" } } }, kite = false, radius = 10, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 10, max = 0 } }, { all = [{ variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { any = [{ variable = { id = "castle_wars_${enemy}_door_health_percent", equals = 0, default = 0 } }, { object = { id = "$enemy_door", x = "$enemy_door_x", y = "$enemy_door_y", level = 0 } }] }, { area = { id = "castle_wars_${enemy}_flag_room", present = false } }] }, { all = [{ not = { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } } }, { area = { id = "castle_wars_${enemy}_flag_room" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Wall mages stand on the battlements, the castle wall beside their gate, and freeze whoever is wielding their flag the way gate mages do,
+# attacking the nearest enemy in range otherwise. They never leave the wall. They pick their flag up to return it when it's dropped nearby.
+[castle_wars_wall_mage]
+setup = [
+    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 16 }, { id = "castle_wars_magic_elite", weight = 5 }, { id = "castle_wars_magic_high_familiar", weight = 3 }, { id = "castle_wars_magic_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_${post}", scatter = true } },
+    { cast_spell = { priority = { equipment = { weapon = { id = "${team}_flag" } } }, kite = false, radius = 10, delay = 1, success = { any = [{ enemies_nearby = { radius = 10, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Skirmishers hold a battlefield area ($lane) for the whole game, fighting any enemy that comes near and wandering the area between fights.
+# They cross the stepping stones to reach the north east and south west areas, never go near the flags, except to return their own when it's
+# dropped within reach, and never chase out of their area, so the whole map has fights all over it rather than a line of bots between the castles.
+[castle_wars_skirmisher]
+setup = [
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 24 }, { id = "castle_wars_${style}_elite", weight = 9 }, { id = "castle_wars_${style}_high_familiar", weight = 3 }, { id = "castle_wars_${style}_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "$bank_a", spread = true } },
+    { player = { option = "Attack", chase = { all = [{ area = { id = "castle_wars_battlefield_${lane}" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 15, delay = 1, success = { any = [{ enemies_nearby = { radius = 15, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 10, max_ticks = 40, if = { all = [{ area = { id = "castle_wars_battlefield_${lane}" } }, { enemies_nearby = { radius = 15, max = 0 } }] } } },
+    { go_to = { area = "$bank_b", spread = true } },
+    { player = { option = "Attack", chase = { all = [{ area = { id = "castle_wars_battlefield_${lane}" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 15, delay = 1, success = { any = [{ enemies_nearby = { radius = 15, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 10, max_ticks = 40, if = { all = [{ area = { id = "castle_wars_battlefield_${lane}" } }, { enemies_nearby = { radius = 15, max = 0 } }] } } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Escorts protect teammates carrying the enemy flag. While the enemy flag is taken they guard their own flag room, where the carrier goes to
+# capture it, fighting enemies in the room first. Otherwise they guard their gate like a defender.
+[castle_wars_escort]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", scatter = true, if = { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_gate", scatter = true, if = { not = { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } } } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 15, if = { all = [{ boldness = { percent = 70 } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15 } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 15, max = 0 } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", spread = true, if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { player = { option = "Attack", priority = { any = [{ equipment = { weapon = { id = "${team}_flag" } } }, { area = { id = "castle_wars_${team}_flag_room" } }] }, chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 10, delay = 1, success = { any = [{ all = [{ variable = { id = "castle_wars_${team}_flag", equals = "dropped", default = "safe" } }, { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }] }, { enemies_nearby = { radius = 10, max = 0 } }, { all = [{ variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_flag_room", present = false } }] }, { all = [{ not = { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } } }, { area = { id = "castle_wars_${team}_flag_room" } }] }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Archers shoot from the battlements, the castle wall beside their gate, and never leave it, attacking the nearest enemy in range
+# and whoever is wielding their flag first. They pick their flag up to return it when it's dropped nearby.
+[castle_wars_archer]
+setup = [
+    { loadout = [{ id = "castle_wars_ranged_low", weight = 1 }, { id = "castle_wars_ranged_mid", weight = 3 }, { id = "castle_wars_ranged_high", weight = 10 }, { id = "castle_wars_ranged_high_crossbow", weight = 10 }, { id = "castle_wars_ranged_elite", weight = 2 }, { id = "castle_wars_ranged_elite_zaryte", weight = 2 }, { id = "castle_wars_ranged_elite_crossbow", weight = 2 }, { id = "castle_wars_ranged_high_familiar", weight = 3 }, { id = "castle_wars_ranged_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_${post}", scatter = true } },
+    { player = { option = "Attack", priority = { equipment = { weapon = { id = "${team}_flag" } } }, radius = 8, delay = 1, success = { any = [{ enemies_nearby = { radius = 8, max = 0 } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Catapult operators take a few rocks and fire one every 25 ticks at the same square on the enemy's approach, away from their own gate in case
+# rocks hit teammates (see castleWars.catapultFriendlyFire). Once they're out of rocks they guard their gate like a defender, until they die and take more from the supplies room.
+[castle_wars_catapult]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_rocks_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "rock_castle_wars" }] } } },
+    { go_to = { area = "castle_wars_${team}_catapult", spread = true, if = { all = [{ inventory = [{ id = "rock_castle_wars" }] }, { not = { object_nearby = { id = "castle_wars_catapult_${team}", radius = 4 } } }] } } },
+    { object = { option = "Operate", id = "castle_wars_catapult_${team}", radius = 12, if = { all = [{ inventory = [{ id = "rock_castle_wars" }] }, { interface_closed = { id = "castle_wars_catapult_controls" } }] }, success = { interface_open = { id = "castle_wars_catapult_controls" } } } },
+    { interface = { option = "Select", id = "castle_wars_catapult_controls:target_${target}", if = { interface_open = { id = "castle_wars_catapult_controls" } } } },
+    { interface = { option = "Fire", id = "castle_wars_catapult_controls:fire", if = { interface_open = { id = "castle_wars_catapult_controls" } } } },
+    { interface = { option = "Close", id = "castle_wars_catapult_controls:close", if = { interface_open = { id = "castle_wars_catapult_controls" } } } },
+    { wait = { ticks = 25, if = { inventory = [{ id = "rock_castle_wars" }] } } },
+    { restart = { success = { inventory = [{ id = "rock_castle_wars", max = 0 }] } } },
+    { go_to = { area = "castle_wars_${team}_gate", scatter = true } },
+    { player = { option = "Attack", chase = { all = [{ area = { ids = "castle_wars,castle_wars_basement" } }, { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } }] }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { variable = { id = "castle_wars_${team}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }, { area = { id = "castle_wars", present = false } }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { wait = { ticks = 2 } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    # Taking a flag moves the weapon and shield into the inventory
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]
+
+# Runners sneak to the enemy flag underground, unseen by the gates. They take a pickaxe from the supplies to mine through the cave-ins, go down
+# their own cellar ladder (or the neutral trapdoors in the middle with $via), come up the enemy's ladder inside their castle and go straight
+# to the flag room, capturing the flag back through the same tunnels or over ground. They never fight on purpose, only to defend themselves.
+[castle_wars_runner]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 24 }, { id = "castle_wars_melee_elite", weight = 9 }, { id = "castle_wars_melee_high_familiar", weight = 3 }, { id = "castle_wars_melee_elite_familiar", weight = 2 } ] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 60, if = { area = { id = "castle_wars_lobby" } } } },
+    { object = { option = "Enter", id = "${team}_portal_castle_wars", radius = 15, if = { area = { id = "castle_wars_lobby" } }, success = { area = { ids = "castle_wars_${team}_waiting_room,castle_wars" } } } },
+    { go_to = { area = "castle_wars_${team}_waiting_room", scatter = true, if = { area = { id = "castle_wars_${team}_waiting_room_teleport" } } } },
+    { restart = { wait_if = { area = { id = "castle_wars_${team}_waiting_room" } }, success = { area = { id = "castle_wars" } } } },
+    { wait = { ticks = 1, max_ticks = 20, if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-5", id = "castle_wars_counter_bandages_*", radius = 10, if = { area = { id = "castle_wars_${team}_start_room" } }, success = { inventory = [{ id = "bandages_castle_wars", min = 20 }] } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { area = { id = "castle_wars_${team}_start_room" } } } },
+    { object = { option = "Take-1", id = "castle_wars_counter_pickaxes_*", radius = 12, if = { area = { id = "castle_wars_${team}_supplies" } }, success = { inventory = [{ id = "bronze_pickaxe" }] } } },
+    { object = { option = "Take", id = "castle_wars_${team}_banner", radius = 15, if = { object_nearby = { id = "castle_wars_${team}_banner", radius = 15 } }, success = { variable = { id = "castle_wars_${team}_flag", equals = "safe", default = "safe" } } } },
+    { go_to = { area = "castle_wars_${team}_supplies", if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { go_to = { area = "$via", if = { all = [{ area = { id = "castle_wars_${team}_supplies" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { go_to = { area = "castle_wars_basement", if = { all = [{ area = { ids = "castle_wars_${team}_supplies,castle_wars_battlefield_centre" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { go_to = { area = "castle_wars_${enemy}_cellar_exit", if = { all = [{ area = { id = "castle_wars_basement" } }, { not = { equipment = { weapon = { id = "${enemy}_flag" } } } }] } } },
+    { object = { option = "Take", id = "castle_wars_${enemy}_banner", radius = 12, if = { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12 } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { object_nearby = { id = "castle_wars_${enemy}_banner", radius = 12, max = 0 } }, { area = { id = "castle_wars", present = false } }] } } },
+    { go_to = { area = "castle_wars_${enemy}_flag_room", if = { all = [{ not = { equipment = { weapon = { id = "${enemy}_flag" } } } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "safe", default = "safe" } }, { area = { ids = "castle_wars_${enemy}_cellar_exit,castle_wars_${enemy}_supplies,castle_wars_${enemy}_flag_room" } }] } } },
+    { object = { option = "Capture", id = "castle_wars_${enemy}_banner_stand", radius = 8, if = { area = { id = "castle_wars_${enemy}_flag_room" } }, success = { any = [{ equipment = { weapon = { id = "${enemy}_flag" } } }, { variable = { id = "castle_wars_${enemy}_flag", equals = "taken", default = "safe" } }, { area = { id = "castle_wars_${team}_start_room" } }] } } },
+    { go_to = { area = "castle_wars_${team}_flag_room", if = { equipment = { weapon = { id = "${enemy}_flag" } } } } },
+    { object = { option = "Capture", id = "castle_wars_${team}_banner_stand", radius = 8, delay = 5, if = { all = [{ area = { id = "castle_wars_${team}_flag_room" } }, { equipment = { weapon = { id = "${enemy}_flag" } } }] }, success = { not = { equipment = { weapon = { id = "${enemy}_flag" } } } } } },
+    { restart = { success = { area = { id = "castle_wars", present = false } } } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Fires the wielded weapon's special attack in a fight once there is energy for it, a few ticks after it's first possible
+    { spec_attack = { chance = 25 } },
+    # Gets unstuck from barricades in the way: explosive potion, then tinderbox, then attacking it
+    { clear_barricade = { radius = 2 } },
+    # Nothing restores prayer in the castle, so bots carry restores and sip one once a quarter is left
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { summon_familiar = { if = { area = { id = "castle_wars" } } } },
+    # Rangers collect the ammo they shot once nobody is near
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_castle_wars", if = { all = [{ inventory = [{ id = "bandages_castle_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { equip_loadout = { if = { not = { equipment = { weapon = { id = "saradomin_flag,zamorak_flag" } } } } } },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    # Elite gear comes with the curses book: deflections instead of protection prayers, and turmoil at 95 Prayer
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }] } } },
+    { pray = { id = "turmoil", if = { all = [{ skill = { id = "prayer", min = 95 } }, { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] }, { area = { ids = "castle_wars,castle_wars_basement" } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ attacker_style = { equals = "melee" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ attacker_style = { equals = "ranged" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ attacker_style = { equals = "magic" } }, { not = { all = [{ equipment = { chest = { id = "torva_platebody,bandos_chestplate,pernix_body,armadyl_chestplate,virtus_robe_top,zuriels_robe_top" } } }, { skill = { id = "prayer", min = 71 } }] } }] } } },
+]

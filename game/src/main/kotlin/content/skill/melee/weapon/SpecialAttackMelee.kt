@@ -1,6 +1,7 @@
 package content.skill.melee.weapon
 
 import content.area.wilderness.inMultiCombat
+import content.entity.combat.Target
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -19,6 +20,9 @@ fun multiTargets(source: Character, target: Character, hits: Int): List<Characte
                 continue
             }
             if (character is NPC && character.contains("owner") && character.owner != source) {
+                continue
+            }
+            if (!Target.attackable(source, character, message = false)) {
                 continue
             }
             targets.add(character)

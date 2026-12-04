@@ -85,6 +85,18 @@ class BotWeightedSpawnTest {
     }
 
     @Test
+    fun `Roles in a group share the group max`() {
+        val allocator = allocator(
+            BotRole("a", "activity_a", group = "g", groupMax = 3),
+            BotRole("b", "activity_b", group = "g", groupMax = 3),
+            role("c"),
+        )
+        val sequence = allocator.sequence(12)
+        assertEquals(3, sequence.count { it == "a" || it == "b" })
+        assertEquals(9, sequence.count { it == "c" })
+    }
+
+    @Test
     fun `Zero weight roles only get their min`() {
         val allocator = allocator(role("a", weight = 0, min = 2), role("b"))
         assertEquals("a a b b b".split(" "), allocator.sequence(5))

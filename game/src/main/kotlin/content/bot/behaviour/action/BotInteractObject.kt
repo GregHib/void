@@ -40,6 +40,8 @@ data class BotInteractObject(
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame) = when {
         condition != null && !condition.check(bot.player) -> BehaviourState.Success
         success?.check(bot.player) == true -> BehaviourState.Success
+        // E.g. being walked through a barrier, clicking again now would be rejected as an invalid interaction
+        bot.player.delayed -> BehaviourState.Running
         bot.mode is PlayerOnObjectInteract -> if (success == null) BehaviourState.Success else BehaviourState.Running
         bot.mode is EmptyMode -> search(bot, world)
         else -> null

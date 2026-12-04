@@ -86,6 +86,78 @@ class BotInteractFloorItemTest {
     }
 
     @Test
+    fun `Interaction option index is zero based`() {
+        ItemDefinitions.set(
+            arrayOf(ItemDefinition(floorOptions = arrayOf(null, null, "Take", null, null))),
+            mapOf("coins" to 0),
+        )
+        FloorItems.add(player.tile, "coins", 1, owner = player.accountName)
+        FloorItems.run()
+
+        var instruction: InteractFloorItem? = null
+        val world = FakeWorld(
+            execute = { _, ins ->
+                instruction = ins as InteractFloorItem
+                true
+            },
+        )
+
+        BotInteractFloorItem("Take", "coins").update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(ItemDefinitions.get("coins").floorOptions.indexOf("Take"), instruction?.option)
+        assertEquals(2, instruction?.option)
+    }
+
+    @Test
+    fun `Failed condition skips on start and update`() {
+        ItemDefinitions.set(
+            arrayOf(ItemDefinition(floorOptions = arrayOf("Take"))),
+            mapOf("coins" to 0),
+        )
+        FloorItems.add(player.tile, "coins", 1, owner = player.accountName)
+        FloorItems.run()
+
+        var called = false
+        val world = FakeWorld(
+            execute = { _, _ ->
+                called = true
+                true
+            },
+        )
+        val action = BotInteractFloorItem("Take", "coins", condition = BotHasClock("missing"))
+
+        assertEquals(BehaviourState.Success, action.start(bot, world, BehaviourFrame(FakeBehaviour())))
+        assertEquals(BehaviourState.Success, action.update(bot, world, BehaviourFrame(FakeBehaviour())))
+        assertFalse(called)
+    }
+
+    @Test
+    fun `Passing condition runs normally`() {
+        player.start("ok", 10)
+        val action = BotInteractFloorItem("Take", "coins", condition = BotHasClock("ok"))
+
+        assertEquals(BehaviourState.Running, action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour())))
+        assertEquals(BehaviourState.Failed(Reason.NoTarget), action.update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour())))
+    }
+
+    @Test
+    fun `Parse if condition`() {
+        val action = ActionParser.parse(
+            listOf(
+                "floor_item" to mapOf(
+                    "option" to "Take",
+                    "id" to "coins",
+                    "success" to mapOf("clock" to mapOf("id" to "done")),
+                    "if" to mapOf("clock" to mapOf("id" to "a")),
+                ),
+            ),
+            "test",
+        ).single()
+
+        assertEquals(BotInteractFloorItem("Take", "coins", success = BotHasClock("done"), condition = BotHasClock("a")), action)
+    }
+
+    @Test
     fun `No target without success returns failed`() {
         val action = BotInteractFloorItem("Take", "coins")
 

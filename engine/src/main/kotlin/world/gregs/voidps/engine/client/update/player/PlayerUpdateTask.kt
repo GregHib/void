@@ -42,7 +42,7 @@ class PlayerUpdateTask {
     private val appearanceEncoder = AppearanceEncoder()
     private val temporaryMoveTypeEncoder = TemporaryMoveTypeEncoder()
 
-    private val initialFlag = VisualMask.PLAYER_FACE_MASK + VisualMask.MOVEMENT_TYPE_MASK + VisualMask.PLAYER_ANIMATION_MASK + VisualMask.APPEARANCE_MASK + VisualMask.TEMPORARY_MOVEMENT_TYPE_MASK
+    private val initialFlag = VisualMask.PLAYER_WATCH_MASK + VisualMask.PLAYER_FACE_MASK + VisualMask.MOVEMENT_TYPE_MASK + VisualMask.PLAYER_ANIMATION_MASK + VisualMask.APPEARANCE_MASK + VisualMask.TEMPORARY_MOVEMENT_TYPE_MASK
 
     private val tiles = IntArray(MAX_PLAYERS) { ABSENT }
 
@@ -305,7 +305,7 @@ class PlayerUpdateTask {
                 skip = -1
             }
 
-            val appearance = set.needsAppearanceUpdate(player)
+            val appearance = set.needsAppearanceUpdate(player) || player.visuals.watch.index != -1
             set.add(index)
             sync.writeBits(1, true)
             sync.writeBits(2, 0)

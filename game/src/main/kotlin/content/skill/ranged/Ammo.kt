@@ -1,5 +1,6 @@
 package content.skill.ranged
 
+import content.bot.isBot
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.effect.freeze
@@ -13,6 +14,7 @@ import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.cache.definition.Params
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -31,6 +33,12 @@ import java.util.concurrent.TimeUnit
 
 object Ammo {
     private const val AMMO_GROUP_NONE = 106
+    private val botsDropAmmo by Settings.bool("castleWars.bots.dropAmmo", true)
+
+    /**
+     * Castle Wars bots can be set to not leave any on the floor to pick up
+     */
+    private fun Player.castleWarsBot() = isBot && contains("castle_wars_playing")
 
     fun required(item: Item) = item.def[Params.AMMO_GROUP, AMMO_GROUP_NONE] != AMMO_GROUP_NONE && !item.id.endsWith("chinchompa")
 
@@ -69,7 +77,7 @@ object Ammo {
             player.message("That was your last one!")
         }
 
-        if (random > 1.0 - dropChance && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
+        if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
             FloorItems.add(target.tile, ammo, required, revealTicks = 100, disappearTicks = 200, owner = player)
         }
     }

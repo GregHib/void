@@ -1,0 +1,250 @@
+# Tiered ranged gear for the ranged_low, ranged_mid and ranged_high loadouts, ordered best -> worst.
+# Arrows and bolts are listed by tier so a bot uses the best ammo its Ranged level allows.
+
+# Low: shortbows to willow, leather and studded, iron and steel arrows, Ranged 1-30.
+[ranged_low_weapons]
+items = [
+    "willow_shortbow",
+    "oak_shortbow",
+    "shortbow",
+]
+
+[ranged_low_hats]
+items = [
+    "coif",
+]
+
+[ranged_low_bodies]
+items = [
+    "studded_body",
+    "hardleather_body",
+    "leather_body",
+]
+
+[ranged_low_legs]
+items = [
+    "studded_chaps",
+    "leather_chaps",
+]
+
+[ranged_low_arrows]
+items = [
+    "steel_arrow",
+    "iron_arrow",
+    "bronze_arrow",
+]
+
+# Mid: maple and yew shortbows, blue and green dragonhide, mithril and adamant arrows, Ranged 40+.
+[ranged_mid_weapons]
+items = [
+    "yew_shortbow",
+    "maple_shortbow",
+]
+
+[ranged_mid_bodies]
+items = [
+    "blue_dragonhide_body",
+    "green_dragonhide_body",
+]
+
+[ranged_mid_legs]
+items = [
+    "blue_dragonhide_chaps",
+    "green_dragonhide_chaps",
+]
+
+[ranged_mid_hands]
+items = [
+    "blue_dragonhide_vambraces",
+    "green_dragonhide_vambraces",
+]
+
+[ranged_mid_arrows]
+items = [
+    "adamant_arrow",
+    "mithril_arrow",
+]
+
+[ranged_mid_capes]
+items = [
+    "avas_attractor",
+]
+
+# High: magic shortbow or rune crossbow, karil's and red and black dragonhide, rune arrows and bolts, Ranged 60+.
+[ranged_high_weapons]
+items = [
+    "magic_shortbow",
+]
+
+[ranged_high_crossbows]
+items = [
+    "rune_crossbow",
+]
+
+[ranged_high_hats]
+items = [
+    "karils_coif",
+    "archer_helm",
+    "zamorak_coif",
+    "saradomin_coif",
+    "coif",
+]
+
+[ranged_high_bodies]
+items = [
+    "karils_top",
+    "black_dragonhide_body",
+    "zamorak_body",
+    "saradomin_body",
+    "red_dragonhide_body",
+]
+
+[ranged_high_legs]
+items = [
+    "karils_skirt",
+    "black_dragonhide_chaps",
+    "zamorak_chaps",
+    "saradomin_chaps",
+    "red_dragonhide_chaps",
+]
+
+[ranged_high_hands]
+items = [
+    "culinaromancers_gloves_10",
+    "black_dragonhide_vambraces",
+    "zamorak_vambraces",
+    "saradomin_vambraces",
+    "red_dragonhide_vambraces",
+]
+
+[ranged_high_arrows]
+items = [
+    "rune_arrow",
+    "adamant_arrow",
+]
+
+[ranged_high_bolts]
+items = [
+    "runite_bolts",
+    "adamant_bolts",
+    "broad_tipped_bolts",
+]
+
+[ranged_high_capes]
+items = [
+    "avas_accumulator",
+    "avas_attractor",
+]
+
+# Elite: dark bow with dragon arrows or the zaryte bow, pernix and armadyl armour, Ranged 80+.
+[ranged_elite_weapons]
+items = [
+    "dark_bow",
+]
+
+[ranged_elite_weapons_cannon]
+items = [
+    "hand_cannon",
+]
+
+[ranged_elite_weapons_crossbow]
+items = [
+    "chaotic_crossbow",
+    "rune_crossbow",
+]
+
+[ranged_elite_zaryte_weapons]
+items = [
+    "zaryte_bow",
+]
+
+[ranged_elite_bodies]
+items = [
+    "pernix_body",
+    "armadyl_chestplate",
+    "karils_top",
+]
+
+[ranged_elite_legs]
+items = [
+    "pernix_chaps",
+    "armadyl_chainskirt",
+    "karils_skirt",
+]
+
+[ranged_elite_hands]
+items = [
+    "culinaromancers_gloves_10",
+    "black_dragonhide_vambraces",
+    "red_dragonhide_vambraces",
+]
+
+[ranged_elite_feet]
+items = [
+    "ranger_boots",
+    "dragon_boots",
+]
+
+[ranged_elite_arrows]
+items = [
+    "dragon_arrow",
+]
+
+[ranged_elite_shot]
+items = [
+    "hand_cannon_shot",
+]
+
+[ranged_elite_bolts]
+items = [
+    "dragon_bolts",
+    "diamond_bolts_e",
+    "ruby_bolts_e",
+]
+
+[ranged_elite_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+]
+
+[ranged_elite_shields]
+items = [
+    "elysian_spirit_shield",
+    "divine_spirit_shield",
+    "spectral_spirit_shield",
+    "arcane_spirit_shield",
+    "dragonfire_shield_charged",
+    "eagle_eye_kiteshield",
+]
+
+[ranged_mid_feet]
+items = [
+    "rune_boots",
+    "snakeskin_boots",
+    "fighting_boots",
+    "fancy_boots",
+]
+
+[ranged_mid_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_glory",
+    "amulet_of_accuracy",
+]
+
+[ranged_high_feet]
+items = [
+    "ranger_boots",
+    "dragon_boots",
+    "rune_boots",
+    "snakeskin_boots",
+]
+
+[ranged_high_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+]

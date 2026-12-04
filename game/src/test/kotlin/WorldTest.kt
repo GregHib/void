@@ -317,6 +317,9 @@ abstract class WorldTest : KoinTest {
             properties["storage.disabled"] = true
             properties["events.randomEvents.active"] = false
             properties["bots.count"] = 0
+            properties["bots.combat.clan_wars_ffa_safe.count"] = 0
+            properties["bots.combat.clan_wars_ffa_dangerous.count"] = 0
+            properties["bots.minigame.castle_wars.count"] = 0
             properties.remove("world.id")
             properties.remove("world.name")
             properties

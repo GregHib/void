@@ -53,8 +53,8 @@ class NavigationGraph(
     /**
      * Find a path to the nearest area with a [tag].
      */
-    fun findNearest(player: Player, output: MutableList<Int>, tag: String): Boolean {
-        val start = startingPoints(player)
+    fun findNearest(player: Player, output: MutableList<Int>, tag: String, reachable: (Tile) -> Boolean = { true }): Boolean {
+        val start = startingPoints(player, reachable)
         return find(player, output, start, target = {
             tags[it]?.contains(tag) ?: false
         })
@@ -63,12 +63,15 @@ class NavigationGraph(
     /**
      * Find a path to [area].
      */
-    fun find(player: Player, output: MutableList<Int>, area: String): Boolean {
-        val start = startingPoints(player)
+    fun find(player: Player, output: MutableList<Int>, area: String, reachable: (Tile) -> Boolean = { true }): Boolean {
+        val start = startingPoints(player, reachable)
         return find(player, output, start, target = { Tile(tiles[it]) in Areas[area] })
     }
 
-    internal fun startingPoints(player: Player): Set<Node> = buildSet {
+    /**
+     * Nodes within 10 tiles of [player] which are [reachable] (e.g. not on the other side of a wall), plus any usable shortcuts
+     */
+    internal fun startingPoints(player: Player, reachable: (Tile) -> Boolean = { true }): Set<Node> = buildSet {
         // Append all nodes within 10 tiles
         for (index in 1 until tiles.size) {
             val tile = Tile(tiles[index])
@@ -77,6 +80,9 @@ class NavigationGraph(
             }
             val distance = player.tile.distanceTo(tile)
             if (distance > 10) {
+                continue
+            }
+            if (!reachable(tile)) {
                 continue
             }
             add(Node(index, distance.coerceAtLeast(0)))

@@ -5,6 +5,7 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.Reason
 import content.bot.behaviour.action.BotAction
+import content.bot.behaviour.action.BotChase
 import content.bot.behaviour.action.BotGoTo
 import content.bot.behaviour.action.BotGoToNearest
 import content.bot.behaviour.activity.BotActivity
@@ -28,6 +29,7 @@ data class Bot(val player: Player) : Character by player {
     val available = mutableSetOf<String>()
     var evaluate = mutableSetOf<String>()
     var combatContext: BotCombatContext? = null
+    var chase: BotChase? = null
 
     /**
      * Forces the manager to always (re)assign this activity id instead of picking from [available] or [previous].
@@ -95,6 +97,7 @@ data class Bot(val player: Player) : Character by player {
 
     internal fun reset() {
         frames.clear()
+        chase = null
     }
 
     internal fun queue(frame: BehaviourFrame) {

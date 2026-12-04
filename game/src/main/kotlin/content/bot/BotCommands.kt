@@ -98,9 +98,9 @@ class BotCommands(
             val role = allocation.role(bot.role ?: return@playerDeath) ?: return@playerDeath
             val account = accountName
             World.queue("respawn_role_$account", initialDelay = 10) {
-                val target = Players.find(account) ?: return@queue
+                val target = Players.findByAccount(account) ?: return@queue
                 if (!target.isBot) return@queue
-                refresh(target.bot, allocation, role)
+                refresh(target.bot, allocation, role, restock = allocation.config.restockOnDeath)
             }
         }
 
@@ -129,7 +129,7 @@ class BotCommands(
             loadSettings()
         }
 
-        adminCommand("bots", intArg("count", optional = true), stringArg("allocation", optional = true, autofill = { BotSpawns.ids }), desc = "Spawn (count) number of bots into an allocation (default world)", handler = ::spawn)
+        adminCommand("bots", intArg("count", optional = true), stringArg("spawn", optional = true, autofill = { BotSpawns.ids }), desc = "Spawn (count) number of bots into an spawn (default world)", handler = ::spawn)
         adminCommand("clear_bots", intArg("count", optional = true), desc = "Clear all or some amount of bots", handler = ::clear)
         adminCommand("bot", stringArg("task", optional = true, autofill = manager.activityNames), desc = "Toggle yourself on/off as a bot player", handler = ::toggle)
         adminCommand("bot_info", stringArg("name", optional = true, desc = "Filter by bot name", autofill = accountDefinitions.displayNames.keys), desc = "Print bot info", handler = ::info)
@@ -360,8 +360,10 @@ class BotCommands(
     /**
      * Restock a role [bot] after death or on entering one of its allocation's restock areas and restart its role.
      */
-    private fun refresh(bot: Bot, allocation: BotSpawnStrategy, role: BotRole) {
-        provisioner.restore(bot, role, allocation.config.starterItems)
+    private fun refresh(bot: Bot, allocation: BotSpawnStrategy, role: BotRole, restock: Boolean = true) {
+        if (restock) {
+            provisioner.restore(bot, role, allocation.config.starterItems)
+        }
         manager.stop(bot)
         bot.blocked.remove(role.activity)
         bot.evaluate.clear()

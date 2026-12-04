@@ -60,6 +60,7 @@ object BotSpawns {
             saved = row.boolOrNull("saved") ?: false,
             starterItems = Tables.strIntListOrNull("${row.stringId}.starter_items") ?: emptyList(),
             restockAreas = restock,
+            restockOnDeath = row.boolOrNull("restock_on_death") ?: true,
         )
         return when (val mode = row.stringOrNull("mode") ?: "capacity") {
             "capacity" -> BotCapacitySpawn(config)
@@ -86,6 +87,8 @@ object BotSpawns {
             weight = row.intOrNull("weight") ?: 1,
             min = row.intOrNull("min") ?: 0,
             max = row.intOrNull("max"),
+            group = row.stringOrNull("group"),
+            groupMax = row.intOrNull("group_max"),
             builds = builds,
             combatStyle = row.stringOrNull("combat_style"),
         )

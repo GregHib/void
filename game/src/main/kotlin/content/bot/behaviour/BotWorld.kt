@@ -58,9 +58,14 @@ class BotGameWorld : BotWorld {
 
     override fun canTravel(x: Int, y: Int, level: Int, deltaX: Int, deltaY: Int) = steps.canTravel(level, x, y, deltaX, deltaY)
 
-    override fun find(player: Player, output: MutableList<Int>, area: String) = graph.find(player, output, area)
+    override fun find(player: Player, output: MutableList<Int>, area: String) = graph.find(player, output, area) { reachable(player, it) }
 
-    override fun findNearest(player: Player, output: MutableList<Int>, tag: String) = graph.findNearest(player, output, tag)
+    override fun findNearest(player: Player, output: MutableList<Int>, tag: String) = graph.findNearest(player, output, tag) { reachable(player, it) }
+
+    private fun reachable(player: Player, tile: Tile): Boolean {
+        val route = pathFinder.findPath(tile.level, player.tile.x, player.tile.y, tile.x, tile.y)
+        return route.success && !route.alternative
+    }
 
     override fun canReach(player: Player, target: Character): Boolean {
         val route = pathFinder.findPath(player, TargetStrategy(player, target), null)

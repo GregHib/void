@@ -19,6 +19,8 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
  * A set of equipment (and the inventory items it depends on) a bot uses for an activity.
  * Slots either list explicit item [LoadoutSlot.ids] or reference a [Gear] list to pick the best usable item from.
  * [inventory] entries work the same way, except [Gear] entries (e.g. pickaxes) are picked by the levels needed to use them rather than equip them.
+ * A [variance] above zero lets each bot wear up to that many ranks below the best item it could use, the same drop for every slot so
+ * armour stays matching, and fixed per bot so it keeps the same setup every time it's bound.
  * Hybrid loadouts list the other loadouts they [swaps] to mid-fight by [style], whose kits are carried in the inventory.
  * Defined in `*.loadouts.toml`.
  */
@@ -30,6 +32,7 @@ data class Loadout(
     val weight: Int = 1,
     val style: String? = null,
     val swaps: List<String> = emptyList(),
+    val variance: Int = 0,
 ) {
 
     /**
@@ -195,6 +198,7 @@ data class Loadout(
         obtain: (String, Int) -> Boolean,
     ): Map<EquipSlot, BotItem> {
         val selected = LinkedHashMap<EquipSlot, BotItem>(slots.size)
+        val skip = rankDrop(player)
         val shield = slots[EquipSlot.Shield]
         val excludeTwoHanded = shield != null && !shield.optional
         var twoHanded = false
@@ -208,7 +212,7 @@ data class Loadout(
             if (slot == EquipSlot.Shield && twoHanded) {
                 continue
             }
-            val chosen = choose(spec, gear, fillOptional, owned, obtain) { item ->
+            val chosen = choose(spec, gear, fillOptional, owned, obtain, skip) { item ->
                 (!excludeTwoHanded || !item.twoHanded) && item.canEquip(player) && (!spec.usable || item.canUse(player))
             }
             if (chosen == null) {
@@ -236,13 +240,14 @@ data class Loadout(
         obtain: (String, Int) -> Boolean,
     ): List<BotItem> {
         val selected = ArrayList<BotItem>(inventory.size)
+        val skip = rankDrop(player)
         for (spec in inventory) {
             val gear = spec.gear
             if (gear == null) {
                 selected.add(spec.item(spec.ids))
                 continue
             }
-            val chosen = choose(spec, gear, fillOptional, owned, obtain) { item ->
+            val chosen = choose(spec, gear, fillOptional, owned, obtain, skip) { item ->
                 item.canUse(player) && (!spec.equippable || item.canEquip(player))
             }
             if (chosen != null) {
@@ -265,13 +270,34 @@ data class Loadout(
         fillOptional: Boolean,
         owned: (String, Int) -> Boolean,
         obtain: (String, Int) -> Boolean,
+        skip: Int = 0,
+        eligible: (GearItem) -> Boolean,
+    ): GearItem? {
+        val chosen = scan(spec, gear, fillOptional, owned, obtain, skip, eligible)
+        // Nothing owned or obtainable that far down, such as an optional slot, so go back to the best
+        return if (chosen == null && skip > 0) scan(spec, gear, fillOptional, owned, obtain, 0, eligible) else chosen
+    }
+
+    private inline fun scan(
+        spec: LoadoutSlot,
+        gear: Gear,
+        fillOptional: Boolean,
+        owned: (String, Int) -> Boolean,
+        obtain: (String, Int) -> Boolean,
+        skip: Int,
         eligible: (GearItem) -> Boolean,
     ): GearItem? {
         val amount = spec.min ?: 1
         var best: GearItem? = null
         var obtainable: GearItem? = null
+        val last = if (skip > 0) gear.items.count(eligible) - 1 else 0
+        var rank = 0
         for (item in gear.items) {
             if (!eligible(item)) {
+                continue
+            }
+            // Always leave at least the last eligible item to pick from
+            if (rank++ < skip && rank <= last) {
                 continue
             }
             if (best == null) {
@@ -285,6 +311,24 @@ data class Loadout(
             }
         }
         return obtainable ?: if (spec.optional && !fillOptional) null else best
+    }
+
+    /**
+     * How many ranks below the best item [player] steps down, favouring none, fixed for the same player and loadout
+     */
+    private fun rankDrop(player: Player): Int {
+        if (variance <= 0) {
+            return 0
+        }
+        val weights = IntArray(variance + 1) { (variance + 1 - it) * (variance + 1 - it) }
+        var roll = Math.floorMod((player.index * -1640531535) xor id.hashCode(), weights.sum())
+        for ((drop, weight) in weights.withIndex()) {
+            roll -= weight
+            if (roll < 0) {
+                return drop
+            }
+        }
+        return 0
     }
 
     /**
@@ -317,6 +361,7 @@ data class Loadout(
             var weight = 1
             var style: String? = null
             var swaps: List<String> = emptyList()
+            var variance = 0
             fun slot(key: String, value: Any?) {
                 val slot = EquipSlot.by(key)
                 require(slot != EquipSlot.None) { "Invalid equipment slot '$key' in loadout '$id'." }
@@ -337,13 +382,14 @@ data class Loadout(
                     "weight" -> weight = value as Int
                     "style" -> style = value as String
                     "swaps" -> swaps = (value as List<*>).map { it as String }
+                    "variance" -> variance = value as Int
                     "equipment" -> for ((slotKey, slotValue) in value as Map<String, Any>) {
                         slot(slotKey, slotValue)
                     }
                     else -> slot(key, value)
                 }
             }
-            return Loadout(id, slots, inventory, autocast, weight, style, swaps)
+            return Loadout(id, slots, inventory, autocast, weight, style, swaps, variance)
         }
     }
 }

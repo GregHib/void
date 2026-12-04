@@ -6,6 +6,8 @@ weight_default = 1
 min = "int" # Minimum number of bots assigned to this role.
 min_default = 0
 max = "int" # Optional maximum number of bots assigned to this role.
+group = "string" # Optional group name, roles sharing a group share group_max.
+group_max = "int" # Optional maximum number of bots assigned across every role in the group.
 builds = "list<pair<string, int>>" # Weighted bot_builds rows, e.g. [["bot_builds.example", 1]].
 combat_style = "string"
 
@@ -68,6 +70,409 @@ combat_style = "accurate"
 activity = "clan_wars_ffa_dangerous_hybrid"
 builds = [["bot_builds.clan_wars_dangerous_hybrid", 1]]
 combat_style = "slash"
+
+# Castle Wars roles. Roles are filled in order of fewest bots per weight, so every role gets one bot before any gets a second;
+# the second attacker row exists so a team of five is two attackers, a hunter, a defender and a guard, the two roles holding the first floor.
+# Escorts, archers, mages and the single, rare catapult operator only appear once a team is bigger than that.
+# Each team's first ten bots fill the core roles (min = 1, in allocation order); after that the heavily weighted skirmishers spread out over the battlefield.
+# Only the singleton roles (wall mages, catapult) are capped, the rest keep growing in proportion to their weight so there is no population limit.
+[.castle_wars_saradomin_attacker]
+activity = "castle_wars_saradomin_attacker"
+weight = 5
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_attacker]
+activity = "castle_wars_zamorak_attacker"
+weight = 5
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_attacker_2]
+activity = "castle_wars_saradomin_attacker"
+weight = 4
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_attacker_2]
+activity = "castle_wars_zamorak_attacker"
+weight = 4
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_hunter]
+activity = "castle_wars_saradomin_hunter"
+weight = 3
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_hunter]
+activity = "castle_wars_zamorak_hunter"
+weight = 3
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_defender]
+activity = "castle_wars_saradomin_defender"
+group = "castle_wars_saradomin_defenders"
+group_max = 15
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_defender]
+activity = "castle_wars_zamorak_defender"
+group = "castle_wars_zamorak_defenders"
+group_max = 15
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_escort]
+activity = "castle_wars_saradomin_escort"
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_archer]
+activity = "castle_wars_zamorak_archer"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
+weight = 2
+min = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_escort]
+activity = "castle_wars_zamorak_escort"
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_archer]
+activity = "castle_wars_saradomin_archer"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
+weight = 2
+min = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_mage]
+activity = "castle_wars_saradomin_mage"
+weight = 2
+min = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_saradomin_catapult]
+activity = "castle_wars_saradomin_catapult"
+weight = 1
+min = 1
+max = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_mage]
+activity = "castle_wars_zamorak_mage"
+weight = 2
+min = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_zamorak_catapult]
+activity = "castle_wars_zamorak_catapult"
+weight = 1
+min = 1
+max = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_guard]
+activity = "castle_wars_saradomin_guard"
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_guard]
+activity = "castle_wars_zamorak_guard"
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_wall_mage]
+activity = "castle_wars_saradomin_wall_mage"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
+weight = 2
+min = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_zamorak_wall_mage]
+activity = "castle_wars_zamorak_wall_mage"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
+weight = 2
+min = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_saradomin_archer_side]
+activity = "castle_wars_saradomin_archer_side"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_archer_tower]
+activity = "castle_wars_saradomin_archer_tower"
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_wall_mage_side]
+activity = "castle_wars_saradomin_wall_mage_side"
+group = "castle_wars_saradomin_battlements"
+group_max = 15
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_saradomin_wall_mage_tower]
+activity = "castle_wars_saradomin_wall_mage_tower"
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_saradomin_guard_side]
+activity = "castle_wars_saradomin_guard_side"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_attacker_centre]
+activity = "castle_wars_saradomin_attacker_centre"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_archer_side]
+activity = "castle_wars_zamorak_archer_side"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_archer_tower]
+activity = "castle_wars_zamorak_archer_tower"
+weight = 1
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_wall_mage_side]
+activity = "castle_wars_zamorak_wall_mage_side"
+group = "castle_wars_zamorak_battlements"
+group_max = 15
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_zamorak_wall_mage_tower]
+activity = "castle_wars_zamorak_wall_mage_tower"
+weight = 1
+max = 1
+builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
+combat_style = "accurate"
+
+[.castle_wars_zamorak_guard_side]
+activity = "castle_wars_zamorak_guard_side"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_attacker_centre]
+activity = "castle_wars_zamorak_attacker_centre"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_runner]
+activity = "castle_wars_saradomin_runner"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_runner_trapdoor]
+activity = "castle_wars_saradomin_runner_trapdoor"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_runner]
+activity = "castle_wars_zamorak_runner"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_runner_trapdoor]
+activity = "castle_wars_zamorak_runner_trapdoor"
+weight = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+# Skirmishers hold a battlefield area all game and are the bulk of a big population, so fights are spread over the whole map
+[.castle_wars_saradomin_skirmisher_north_east]
+activity = "castle_wars_saradomin_skirmisher_north_east"
+weight = 6
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_skirmisher_north_east]
+activity = "castle_wars_zamorak_skirmisher_north_east"
+weight = 6
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_skirmisher_south_west]
+activity = "castle_wars_saradomin_skirmisher_south_west"
+weight = 6
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_skirmisher_south_west]
+activity = "castle_wars_zamorak_skirmisher_south_west"
+weight = 6
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_skirmisher_centre]
+activity = "castle_wars_saradomin_skirmisher_centre"
+weight = 3
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_skirmisher_centre]
+activity = "castle_wars_zamorak_skirmisher_centre"
+weight = 3
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+# Ranged variants of the melee roles, so outside defenders and the battlefield are a mix of styles rather than all melee
+[.castle_wars_saradomin_defender_ranged]
+activity = "castle_wars_saradomin_defender_ranged"
+weight = 2
+group = "castle_wars_saradomin_defenders"
+group_max = 15
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_guard_ranged]
+activity = "castle_wars_saradomin_guard_ranged"
+weight = 2
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_guard_top]
+activity = "castle_wars_saradomin_guard_top"
+weight = 2
+group = "castle_wars_saradomin_top_floor"
+group_max = 8
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_saradomin_guard_top_ranged]
+activity = "castle_wars_saradomin_guard_top_ranged"
+weight = 2
+group = "castle_wars_saradomin_top_floor"
+group_max = 8
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_skirmisher_north_east_ranged]
+activity = "castle_wars_saradomin_skirmisher_north_east_ranged"
+weight = 6
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_skirmisher_south_west_ranged]
+activity = "castle_wars_saradomin_skirmisher_south_west_ranged"
+weight = 6
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_saradomin_skirmisher_centre_ranged]
+activity = "castle_wars_saradomin_skirmisher_centre_ranged"
+weight = 3
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_defender_ranged]
+activity = "castle_wars_zamorak_defender_ranged"
+weight = 2
+group = "castle_wars_zamorak_defenders"
+group_max = 15
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_guard_ranged]
+activity = "castle_wars_zamorak_guard_ranged"
+weight = 2
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_guard_top]
+activity = "castle_wars_zamorak_guard_top"
+weight = 2
+group = "castle_wars_zamorak_top_floor"
+group_max = 8
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.castle_wars_zamorak_guard_top_ranged]
+activity = "castle_wars_zamorak_guard_top_ranged"
+weight = 2
+group = "castle_wars_zamorak_top_floor"
+group_max = 8
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_skirmisher_north_east_ranged]
+activity = "castle_wars_zamorak_skirmisher_north_east_ranged"
+weight = 6
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_skirmisher_south_west_ranged]
+activity = "castle_wars_zamorak_skirmisher_south_west_ranged"
+weight = 6
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
+
+[.castle_wars_zamorak_skirmisher_centre_ranged]
+activity = "castle_wars_zamorak_skirmisher_centre_ranged"
+weight = 3
+builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
+combat_style = "rapid"
 
 [bot_builds]
 # Unique id of the build row.
@@ -185,3 +590,91 @@ magic = [94, 94]
 defence = [60, 60]
 constitution = [80, 80]
 prayer = [95, 95]
+
+# Combat builds by tier (low, mid, high and elite), used by the Castle Wars roles. Prayer is at least 43 so bots can use the protection prayers
+# and at least 52 from mid so they can use Smite. Each tier's levels meet its loadouts' requirements (see melee/ranged/magic loadouts).
+[.melee_low]
+attack = [10, 30]
+strength = [10, 35]
+defence = [10, 30]
+constitution = [30, 50]
+prayer = [43, 50]
+
+[.melee_mid]
+attack = [40, 60]
+strength = [45, 65]
+defence = [40, 60]
+constitution = [55, 70]
+prayer = [52, 70]
+
+[.melee_high]
+attack = [70, 85]
+strength = [75, 90]
+defence = [60, 80]
+constitution = [75, 95]
+prayer = [60, 85]
+summoning = [66, 85]
+
+[.melee_elite]
+attack = [75, 99]
+strength = [80, 99]
+defence = [75, 99]
+constitution = [85, 99]
+prayer = [70, 99]
+summoning = [83, 99]
+
+[.ranged_low]
+ranged = [10, 30]
+defence = [10, 30]
+constitution = [30, 50]
+prayer = [43, 50]
+
+[.ranged_mid]
+ranged = [40, 60]
+defence = [40, 55]
+constitution = [55, 70]
+prayer = [52, 70]
+
+[.ranged_high]
+ranged = [70, 90]
+defence = [60, 75]
+constitution = [75, 90]
+prayer = [60, 85]
+summoning = [68, 85]
+
+[.ranged_elite]
+ranged = [80, 99]
+defence = [75, 99]
+constitution = [85, 99]
+prayer = [70, 99]
+summoning = [89, 99]
+
+[.magic_low]
+# 20 so low level mages can cast bind
+magic = [20, 35]
+defence = [1, 20]
+constitution = [30, 50]
+prayer = [43, 50]
+
+[.magic_mid]
+magic = [45, 69]
+attack = [40, 50]
+defence = [30, 50]
+constitution = [55, 70]
+prayer = [52, 70]
+
+[.magic_high]
+magic = [82, 94]
+attack = [60, 70]
+defence = [50, 70]
+constitution = [75, 90]
+prayer = [60, 85]
+summoning = [79, 90]
+
+[.magic_elite]
+magic = [94, 99]
+attack = [78, 85]
+defence = [70, 99]
+constitution = [85, 99]
+prayer = [70, 99]
+summoning = [92, 99]

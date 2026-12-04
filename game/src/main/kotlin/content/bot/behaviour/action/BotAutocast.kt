@@ -6,19 +6,22 @@ import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 
 /**
- * Set [player]'s autocast to [spell] (an ancient_spellbook component id, e.g. "ice_barrage").
+ * Set [player]'s autocast to [spell] (a [book] component id, e.g. "ice_barrage" or "fire_bolt").
  * No-op when [spell] is null. Idempotent — re-call with the same spell short-circuits.
  *
  * Shared between [BotCastSpell] (per-attack autocast selection) and [BotSwitchLoadout] (autocast
  * binding when entering a magic loadout).
  */
-internal fun ensureAutocast(player: Player, spell: String?) {
+internal fun ensureAutocast(player: Player, spell: String?, book: String = ANCIENT_SPELLBOOK) {
     if (spell == null) return
-    if (player.spellBook != "ancient_spellbook") {
-        player.open("ancient_spellbook")
+    if (player.spellBook != book) {
+        player.open(book)
     }
-    val castId: Int = InterfaceDefinitions.getComponent("ancient_spellbook", spell)?.getOrNull("cast_id") ?: return
+    val castId: Int = InterfaceDefinitions.getComponent(book, spell)?.getOrNull("cast_id") ?: return
     if (player["autocast", 0] == castId) return
     player["autocast_spell"] = spell
     player["autocast"] = castId
 }
+
+internal const val ANCIENT_SPELLBOOK = "ancient_spellbook"
+internal const val MODERN_SPELLBOOK = "modern_spellbook"

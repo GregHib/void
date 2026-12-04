@@ -34,10 +34,13 @@ open class Polygon(
 
     override fun random(): Tile {
         var tile = bounds.random()
-        while (!contains(tile)) {
+        repeat(MAX_RANDOM_ATTEMPTS) {
+            if (contains(tile)) {
+                return tile
+            }
             tile = bounds.random()
         }
-        return tile
+        return bounds.firstOrNull { contains(it) } ?: tile
     }
 
     private fun area(): Double {
@@ -77,6 +80,7 @@ open class Polygon(
     }
 
     companion object {
+        private const val MAX_RANDOM_ATTEMPTS = 100
 
         /**
          * Checks if a point [x], [y] is inside (inclusive) or on the edge of the polygon [xPoints], [yPoints]

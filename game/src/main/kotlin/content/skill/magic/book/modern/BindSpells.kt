@@ -14,7 +14,7 @@ class BindSpells : Script {
 
     fun attack(source: Character, attack: world.gregs.voidps.engine.entity.character.mode.combat.CombatAttack) {
         val (target, damage, _, _, spell) = attack
-        if ((damage <= 0 && (target !is NPC || !target.id.endsWith("_impling"))) || (spell != "bind" && spell != "snare" && spell != "entangle")) {
+        if ((damage < 0 && (target !is NPC || !target.id.endsWith("_impling"))) || (spell != "bind" && spell != "snare" && spell != "entangle")) {
             return
         }
         source.freeze(target, Tables.int("spells.$spell.freeze_ticks"))
