@@ -1,5 +1,12 @@
 package content.minigame.castle_wars
 
+import content.entity.player.dialogue.Happy
+import content.entity.player.dialogue.Quiz
+import content.entity.player.dialogue.type.ChoiceOption
+import content.entity.player.dialogue.type.choice
+import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
+import content.entity.player.inv.item.addOrDrop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -21,6 +28,15 @@ class Lanthus : Script {
     private val tabs = listOf("armour", "consumables", "misc")
 
     init {
+        npcOperate("Talk-to", "lanthus") {
+            npc<Quiz>("Good day, how may I help you?")
+            choice {
+                place()
+                trade()
+                manual()
+            }
+        }
+
         npcOperate("Trade-with", "lanthus") {
             open("castle_wars_shop")
         }
@@ -55,6 +71,70 @@ class Lanthus : Script {
             for (item in reward.itemList("items")) {
                 message(ItemDefinitions.get(item).getOrNull("examine") ?: continue, ChatType.ItemExamine)
             }
+        }
+    }
+
+    private fun ChoiceOption.place() {
+        option<Quiz>("What is this place?") {
+            npc<Happy>("This is the great Castle Wars arena! Here you can fight for the glory of Saradomin or Zamorak.")
+            choice {
+                howDoIPlay()
+                whatCanIWin()
+                trade()
+                manual()
+            }
+        }
+    }
+
+    private fun ChoiceOption.howDoIPlay() {
+        option<Quiz>("Really, how do I do that?") {
+            npc<Happy>("Easy, you just step through one of the three portals. To join Zamorak, pass through the red portal. To join Saradomin, pass through the blue portal. If you don't mind then pass through the green portal.")
+            choice {
+                rules()
+                whatCanIWin()
+                trade()
+                manual()
+            }
+        }
+    }
+
+    private fun ChoiceOption.rules() {
+        option<Quiz>("Are there any rules?") {
+            npc<Happy>("Of course, there are always rules. Firstly you can't wear a cape as you enter the portal, you'll be given your team colours to wear while in the arena. You're also prohibited from taking non-combat related items in")
+            npc<Happy>("with you. So you should only have equipment, potions, and runes on you. Secondly, attacking your own team or your team's defences isn't allowed. You don't want to be angering")
+            npc<Happy>("your patron god, do you? Other than that, just have fun and enjoy it!")
+            player<Quiz>("Great! Oh, how do I win the game?")
+            npc<Happy>("The aim is to get into your opponents' castle and take their team standard. Then bring that back and capture it on your team's standard.")
+            choice {
+                howDoIPlay()
+                whatCanIWin()
+                trade()
+                manual()
+            }
+        }
+    }
+
+    private fun ChoiceOption.whatCanIWin() {
+        option<Quiz>("What can I win?") {
+            npc<Happy>("Players on the winning team will receive 2 Castle Wars Tickets which you can trade back to me for other items. In the event of a draw every player will get 1 ticket.")
+            choice {
+                rules()
+                trade()
+                manual()
+            }
+        }
+    }
+
+    private fun ChoiceOption.manual() {
+        option<Quiz>("Do you have a manual? I'd like to learn how to play!") {
+            addOrDrop("castle_wars_manual")
+            npc<Happy>("Sure, here you go.")
+        }
+    }
+
+    private fun ChoiceOption.trade() {
+        option("What do you have for trade?") {
+            open("castle_wars_shop")
         }
     }
 
