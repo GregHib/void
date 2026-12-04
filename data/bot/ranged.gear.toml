@@ -218,3 +218,33 @@ items = [
     "dragonfire_shield_charged",
     "eagle_eye_kiteshield",
 ]
+
+[ranged_mid_feet]
+items = [
+    "rune_boots",
+    "snakeskin_boots",
+    "fighting_boots",
+    "fancy_boots",
+]
+
+[ranged_mid_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_glory",
+    "amulet_of_accuracy",
+]
+
+[ranged_high_feet]
+items = [
+    "ranger_boots",
+    "dragon_boots",
+    "rune_boots",
+    "snakeskin_boots",
+]
+
+[ranged_high_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+]

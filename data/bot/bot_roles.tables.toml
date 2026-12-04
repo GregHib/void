@@ -75,7 +75,7 @@ combat_style = "slash"
 # the second attacker row exists so a team of five is two attackers, a hunter, a defender and a guard, the two roles holding the first floor.
 # Escorts, archers, mages and the single, rare catapult operator only appear once a team is bigger than that.
 # Each team's first ten bots fill the core roles (min = 1, in allocation order); after that the heavily weighted skirmishers spread out over the battlefield.
-# Only the singleton roles (mages, catapult) are capped, the rest keep growing in proportion to their weight so there is no population limit.
+# Only the singleton roles (wall mages, catapult) are capped, the rest keep growing in proportion to their weight so there is no population limit.
 [.castle_wars_saradomin_attacker]
 activity = "castle_wars_saradomin_attacker"
 weight = 5
@@ -172,7 +172,6 @@ combat_style = "rapid"
 activity = "castle_wars_saradomin_mage"
 weight = 2
 min = 1
-max = 3
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
 
@@ -188,7 +187,6 @@ combat_style = "slash"
 activity = "castle_wars_zamorak_mage"
 weight = 2
 min = 1
-max = 3
 builds = [["bot_builds.magic_low", 1], ["bot_builds.magic_mid", 3], ["bot_builds.magic_high", 4], ["bot_builds.magic_elite", 2]]
 combat_style = "accurate"
 

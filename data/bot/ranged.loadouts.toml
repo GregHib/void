@@ -15,6 +15,8 @@ hat = { gear = "ranged_low_hats", optional = true }
 chest = { gear = "ranged_mid_bodies" }
 legs = { gear = "ranged_mid_legs" }
 hands = { gear = "ranged_mid_hands", optional = true }
+feet = { gear = "ranged_mid_feet", optional = true }
+amulet = { gear = "ranged_mid_amulets", optional = true }
 ammo = { gear = "ranged_mid_arrows", min = 1000 }
 cape = { gear = "ranged_mid_capes", optional = true }
 inventory = [
@@ -28,6 +30,8 @@ hat = { gear = "ranged_high_hats", optional = true }
 chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
 ammo = { gear = "ranged_high_arrows", min = 1000 }
 cape = { gear = "ranged_high_capes", optional = true }
 inventory = [
@@ -41,6 +45,8 @@ hat = { gear = "ranged_high_hats", optional = true }
 chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
 ammo = { gear = "ranged_high_bolts", min = 1000 }
 cape = { gear = "ranged_high_capes", optional = true }
 inventory = [

@@ -49,6 +49,8 @@ weapon = { gear = "ranged_mid_weapons" }
 chest = { gear = "ranged_mid_bodies" }
 legs = { gear = "ranged_mid_legs" }
 hands = { gear = "ranged_mid_hands", optional = true }
+feet = { gear = "ranged_mid_feet", optional = true }
+amulet = { gear = "ranged_mid_amulets", optional = true }
 ammo = { gear = "ranged_mid_arrows", min = 1000 }
 inventory = [{ id = "super_restore_4", min = 1 }]
 
@@ -58,6 +60,8 @@ weapon = { gear = "ranged_high_weapons" }
 chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
 ammo = { gear = "ranged_high_arrows", min = 1000 }
 inventory = [{ id = "super_restore_4", min = 1 }]
 
@@ -67,6 +71,8 @@ weapon = { gear = "ranged_high_crossbows" }
 chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
 ammo = { gear = "ranged_high_bolts", min = 1000 }
 inventory = [{ id = "super_restore_4", min = 1 }]
 
@@ -220,6 +226,8 @@ weapon = { gear = "ranged_high_weapons" }
 chest = { gear = "ranged_high_bodies" }
 legs = { gear = "ranged_high_legs" }
 hands = { gear = "ranged_high_hands", optional = true }
+feet = { gear = "ranged_high_feet", optional = true }
+amulet = { gear = "ranged_high_amulets", optional = true }
 ammo = { gear = "ranged_high_arrows", min = 1000 }
 inventory = [{ id = "super_restore_4", min = 1 }, { gear = "castle_wars_ranged_high_familiars", usable = true, optional = true }]
 
