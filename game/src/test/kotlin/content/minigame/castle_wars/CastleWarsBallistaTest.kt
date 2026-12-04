@@ -133,7 +133,7 @@ internal class CastleWarsBallistaTest : WorldTest() {
 
         assertTrue(NPCs.indexed(barricade.index) != null)
         assertEquals(5, ballista["ballista_ammo", 0])
-        assertTrue(player.containsMessage("Only the player who set up"))
+        assertTrue(player.containsMessage("Only the owner"))
     }
 
     @Test
