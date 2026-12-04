@@ -153,6 +153,25 @@ object Target {
     }
 
     /**
+     * Cheap pre-check for scanning many players: false when [attackable] would reject [source] attacking
+     * every other player, so callers can skip the per-candidate checks entirely (e.g. idle bots in a lobby).
+     * Must stay in step with the player-vs-player rules in [attackable].
+     */
+    fun canAttackPlayers(source: Player): Boolean {
+        if (source.dead || source["logged_out", false]) {
+            return false
+        }
+        // Duels and castle wars games have their own rules per target
+        if (source.duel != null || CastleWars.playingTeam(source) != null) {
+            return true
+        }
+        if (!Settings["combat.pvp", true]) {
+            return false
+        }
+        return source.inPvp || source.inWilderness
+    }
+
+    /**
      * Players in a Castle Wars game can only fight the opposing team
      */
     private fun castleWarsAttackable(source: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {

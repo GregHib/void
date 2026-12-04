@@ -4,10 +4,10 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.choice
 import content.entity.player.modal.Tab
-import content.quest.openTabs
 import content.minigame.castle_wars.CastleWars.Companion.START_ROOM_MINUTES
 import content.minigame.castle_wars.CastleWarsFlag.Companion.clearFlagHint
 import content.minigame.castle_wars.CastleWarsFlag.Companion.showFlagHint
+import content.quest.openTabs
 import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.GameLoop

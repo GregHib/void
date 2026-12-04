@@ -67,6 +67,9 @@ class BotCombatContext(
         private fun scan(player: Player, radius: Int): Map<Int, List<Player>> {
             BotMetrics.incScans()
             val byTile = mutableMapOf<Int, MutableList<Player>>()
+            if (!Target.canAttackPlayers(player)) {
+                return byTile
+            }
             Players.forEachInRadius(player.tile, radius) { other ->
                 if (other === player || other.dead) {
                     return@forEachInRadius

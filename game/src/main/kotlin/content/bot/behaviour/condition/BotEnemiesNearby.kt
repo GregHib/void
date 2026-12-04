@@ -12,9 +12,18 @@ data class BotEnemiesNearby(val radius: Int, val min: Int? = null, val max: Int?
     override fun keys() = emptySet<String>()
     override fun events() = emptySet<String>()
     override fun check(player: Player): Boolean {
+        // Stop counting once the result can't change
+        val limit = when {
+            max != null -> max + 1
+            min != null -> min
+            else -> return true
+        }
+        if (limit <= 0 || !Target.canAttackPlayers(player)) {
+            return inRange(0, min, max)
+        }
         var count = 0
         Players.forEachInRadius(player.tile, radius) { other ->
-            if (other !== player && !other.dead && Target.attackable(player, other, message = false)) {
+            if (count < limit && other !== player && !other.dead && Target.attackable(player, other, message = false)) {
                 count++
             }
         }

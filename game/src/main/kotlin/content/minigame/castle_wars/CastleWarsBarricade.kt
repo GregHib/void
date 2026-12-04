@@ -1,8 +1,8 @@
 package content.minigame.castle_wars
 
+import content.entity.combat.hit.directHit
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
-import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
