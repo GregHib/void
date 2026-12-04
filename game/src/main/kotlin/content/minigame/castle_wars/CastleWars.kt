@@ -1,5 +1,7 @@
 package content.minigame.castle_wars
 
+import content.entity.combat.attackers
+import content.entity.combat.damageDealers
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.choice
@@ -12,6 +14,7 @@ import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearHinted
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
@@ -23,6 +26,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -208,6 +212,7 @@ class CastleWars : Script {
             for (player in playingList(team).toList()) {
                 val playTime = GameLoop.tick - player["castle_wars_start_tick", GameLoop.tick]
                 player.removeFromGame()
+                player.resetCombat()
                 player.tele(Areas["castle_wars_teleport"])
                 CastleWarsRewards.reward(player, team, playTime, summary)
             }
@@ -216,6 +221,21 @@ class CastleWars : Script {
         resetStatus()
         startCountDown()
         updateTimers()
+    }
+
+    /**
+     * Restores stats and drops pending hits and actions so nothing from the game can kill the player once they're outside
+     */
+    private fun Player.resetCombat() {
+        attackers.clear()
+        damageDealers.clear()
+        visuals.hits.clear()
+        if (dead) {
+            return
+        }
+        levels.clear()
+        queue.clear()
+        clearHinted()
     }
 
     private fun resetArena() {
