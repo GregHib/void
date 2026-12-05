@@ -136,8 +136,8 @@ class FreakyForesterTest : WorldTest() {
     @Test
     fun `Killing a pheasant grants no combat experience`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = startInClearing("ff_no_xp", task = 2)
         val pheasant = createNPC("pheasant_2_tails", Tile(2602, 4777))
