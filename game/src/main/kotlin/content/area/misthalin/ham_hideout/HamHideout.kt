@@ -14,15 +14,12 @@ import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
-import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.weakQueue
-import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
-import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 class HamHideout : Script {
@@ -142,7 +139,7 @@ class HamHideout : Script {
             openDoor(this, door, door.def(this), ticks = 3, collision = false)
             walkTo(PRISON_DOOR_TILE, noCollision = true, forceWalk = true)
             delay(1)
-            walkTo(Tile(3182, 9611),noCollision = true, forceWalk = true)
+            walkTo(Tile(3182, 9611), noCollision = true, forceWalk = true)
         }
     }
 
