@@ -4,22 +4,22 @@ Ongoing list of game content added to keep people aware of what exists and what 
 
 <img width="240" height="333" alt="skill-progress" src="https://github.com/user-attachments/assets/308446da-cb9f-4aa0-ae9e-8a40c8979fa8" />
 
-- Agility 95% - A few [uncommon courses not added](https://github.com/GregHib/void/issues/484), [shortcuts only up to level 40](https://github.com/GregHib/void/pull/639)
+- Agility 85% - A few [uncommon courses not added](https://github.com/GregHib/void/issues/484), [shortcuts only up to level 40](https://github.com/GregHib/void/pull/639)
 - Farming 95% - [missing calquat/mushroom patches and some disease chances](https://github.com/GregHib/void/issues/749)
 - Slayer 95% - A few [unusual monsters not added](https://github.com/GregHib/void/issues/503)
 - Thieving 90% - [Missing black-jacking a few other small bits](https://github.com/GregHib/void/issues/485#issuecomment-3323593516)
 - Hunter 75% - [Missing rabbit snaring, penguin hunting and charm sprites](https://github.com/GregHib/void/issues/750)
 - Dungeoneering 5% - [Only basic frozen floors playable](https://github.com/GregHib/void/pull/1206)
-- Construction 0% - not started
+- Construction 75% - No dungeons
 - Cooking 98% - No ale brewing
-- Fishing 95% - No barbarian fishing
+- Fishing 99%
 - Summoning 95% - [No loneliness](https://github.com/GregHib/void/issues/894)
 
 ## Quests
 
 <img width="240" height="482" alt="quests-progress" src="https://github.com/user-attachments/assets/c9b25c6a-ea06-4893-9645-1d64f32fffda" />
 
-(24 total + 3 mini-quests)
+(26 total + 3 mini-quests)
 
 ### Free-to-play
 
@@ -33,6 +33,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 - Prince Ali Rescue
 - Imp Catcher
 - Blood Pact
+- Ernest the Chicken
 
 ### Members
 
@@ -50,6 +51,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 - Rum Deal
 - In Search of the Myreque
 - Biohazard
+- Gertrude's Cat
 
 ### Mini-quests
 
@@ -87,6 +89,9 @@ Ongoing list of game content added to keep people aware of what exists and what 
 - TzHaar Fight Caves
 - Clan Wars (with bots)
 - Vinesweeper
+- Mage Training Arena
+- Duel Arena
+- Castle Wars
 
 ## Distractions & Diversions
 
@@ -95,6 +100,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 - Tears of Guthix
 - Ancient Effigies
 - Evil Tree
+- Barbarian training
 
 ## Dungeons
 
@@ -113,6 +119,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 ## Bots
 
 - Up to ~150 skill based activities for them to do around Lumbridge, Draynor and Varrock
+- Play with or against them in minigames such as clan wars or castle wars
 
 ## Achievement Diary's
 
