@@ -227,3 +227,4 @@ The pouch's `charges` field counts how many more times it can be filled before d
 3. **If the item degrades automatically** (worn equipment), set `deplete` to the appropriate mode. No script changes are needed - `Degradation.kt` handles it.
 4. **If the item depletes through script actions** (teleports, special attacks, etc.), call `inventory.discharge(player, slot)` at the appropriate point in your script.
 5. **Define degrade targets** as separate item entries. Use `clone = "base_item_id"` to inherit fields and only override what changes between stages.
+
