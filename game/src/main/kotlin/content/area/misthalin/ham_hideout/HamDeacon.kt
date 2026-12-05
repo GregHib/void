@@ -1,7 +1,6 @@
 package content.area.misthalin.ham_hideout
 
 import world.gregs.voidps.engine.Script
-import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
 import world.gregs.voidps.engine.entity.character.mode.Wander
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -17,29 +16,24 @@ class HamDeacon : Script {
     init {
         npcSpawn("ham_deacon_ham_cave") {
             mode = Wander(this)
-            schedulePreach(this)
+            softTimers.start("ham_deacon_preach")
         }
-        npcDespawn("ham_deacon_ham_cave") {
-            World.clearQueue(preachQueueName(index))
+
+        npcTimerStart("ham_deacon_preach") { preachDelay() }
+
+        npcTimerTick("ham_deacon_preach") {
+            startPreach(this)
+            preachDelay()
         }
     }
 
-    private fun schedulePreach(npc: NPC) {
-        val queue = preachQueueName(npc.index)
-        World.clearQueue(queue)
-        val delay = TimeUnit.SECONDS.toTicks(random.nextInt(PREACH_DELAY_MIN, PREACH_DELAY_MAX + 1)) - 1
-        World.queue(queue, delay.coerceAtLeast(0)) {
-            if (npc.index != -1) {
-                startPreach(npc)
-            }
-        }
-    }
+    private fun preachDelay() = TimeUnit.SECONDS.toTicks(random.nextInt(6, 11))
 
     private fun startPreach(npc: NPC) {
         val line = PREACHING_LINES.random(random)
         npc.mode = PauseMode
         npc.steps.clear()
-        npc.queue(PREACH_QUEUE) {
+        npc.queue("ham_deacon_preach_sequence") {
             face(Direction.NORTH)
             for ((index, part) in line.withIndex()) {
                 val emoteTicks = anim(PREACH_EMOTES.random(random), override = true).coerceAtLeast(1)
@@ -49,14 +43,13 @@ class HamDeacon : Script {
                     clearAnim()
                     delay(1)
                 } else {
-                    delay(maxOf(POST_SERMON_DELAY, emoteTicks))
+                    delay(emoteTicks.coerceAtLeast(2))
                 }
             }
             respond(npc)
             clearAnim()
-            delay(POST_SERMON_STAGE_DELAY)
+            delay(2)
             mode = Wander(this)
-            schedulePreach(this)
         }
     }
 
@@ -70,15 +63,8 @@ class HamDeacon : Script {
         member.say(CONGREGATION_RESPONSES.random(random))
     }
 
-    private fun preachQueueName(index: Int) = "ham_deacon_preach_$index"
-
     companion object {
-        private const val PREACH_QUEUE = "ham_deacon_preach_sequence"
-        private const val PREACH_DELAY_MIN = 6
-        private const val PREACH_DELAY_MAX = 10
         private const val HAM_HIDEOUT_REGION_ID = 12694
-        private const val POST_SERMON_DELAY = 2
-        private const val POST_SERMON_STAGE_DELAY = 2
         private val PREACH_EMOTES = listOf("emote_preach_2", "emote_cheer", "emote_preach")
         private val PREACHING_LINES = listOf(
             listOf("We are the", "righteous ones in", "his eyes alone."),
