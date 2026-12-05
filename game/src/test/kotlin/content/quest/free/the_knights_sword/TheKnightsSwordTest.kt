@@ -131,7 +131,7 @@ class TheKnightsSwordTest : WorldTest() {
 
         // disable thing, so mining works properly and we can mine the blurite ore
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
+            override fun nextInt(until: Int) = until - 1
         })
 
         // tele to rock and mine rock
