@@ -4,6 +4,7 @@ import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -39,7 +40,8 @@ internal suspend fun Player.repairPouches() {
         for (index in inventory.indices) {
             val item = inventory[index]
             if (item.id.endsWith("_pouch_damaged")) {
-                replace(index, item.id, item.id.removeSuffix("_damaged"))
+                val full = item.id.removeSuffix("_damaged")
+                replace(index, item.id, full, ItemDefinitions.get(full)["charges", 1])
                 repaired = true
             }
         }

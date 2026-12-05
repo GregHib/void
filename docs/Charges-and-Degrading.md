@@ -212,13 +212,13 @@ The `camulet_charges` variable persists across logins. The script sets it direct
 ### Essence Pouch - inline charges used as a durability counter
 
 ```kotlin
-// On empty, discharge once to track degradation uses
+// On fill, discharge once to track degradation uses
 if (Settings["runecrafting.pouch.degrade", true]) {
     inventory.discharge(this, slot)
 }
 ```
 
-The pouch's `charges` field counts how many more times it can be emptied before degrading to a damaged variant. The damaged variant has its own `charges` value and degrades to `"destroy"`.
+The pouch's `charges` field counts how many more times it can be filled before degrading to a damaged variant. The damaged variant has its own `charges` value and degrades to `"destroy"`.
 
 ## Adding a New Chargeable Item
 
