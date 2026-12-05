@@ -147,7 +147,7 @@ internal class EssencePouchTest : WorldTest() {
     @Test
     fun `New medium pouch does not degrade on first fill`() {
         val player = createPlayer()
-        player.inventory.add("medium_pouch")
+        player.inventory.set(0, "medium_pouch", 45)
         player.inventory.add("rune_essence", 6)
 
         player.itemOption("Fill", "medium_pouch")
@@ -161,7 +161,7 @@ internal class EssencePouchTest : WorldTest() {
     @Test
     fun `Medium pouch degrades on its forty fifth fill`() {
         val player = createPlayer()
-        player.inventory.add("medium_pouch")
+        player.inventory.set(0, "medium_pouch", 45)
         player.inventory.add("rune_essence")
 
         repeat(44) {
