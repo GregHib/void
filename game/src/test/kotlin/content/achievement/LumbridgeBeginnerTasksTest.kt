@@ -255,8 +255,8 @@ internal class LumbridgeBeginnerTasksTest : WorldTest() {
     @Test
     fun `Bovine Intervention`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = createPlayer(Tile(3257, 3260))
         val npc = NPCs.first(Tile(3258, 3260)) { it.id.startsWith("cow_") }
@@ -836,8 +836,8 @@ internal class LumbridgeBeginnerTasksTest : WorldTest() {
     @Test
     fun `Come and Have a Go`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = createPlayer(Tile(3989, 5545))
         val npc = NPCs.first(Tile(3988, 5545)) { it.id == "warped_fly" }
@@ -858,8 +858,8 @@ internal class LumbridgeBeginnerTasksTest : WorldTest() {
     @Test
     fun `Come and Have a Go with non-strength style`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = createPlayer(Tile(3989, 5545))
         val npc = NPCs.first(Tile(3988, 5545)) { it.id == "warped_fly" }
@@ -1147,8 +1147,8 @@ internal class LumbridgeBeginnerTasksTest : WorldTest() {
     @Test
     fun `Can't Touch This`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = createPlayer(Tile(3989, 5545))
         player["god_mode"] = true
@@ -1167,8 +1167,8 @@ internal class LumbridgeBeginnerTasksTest : WorldTest() {
     @Test
     fun `Can't Touch This after taking damage`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = createPlayer(Tile(4021, 5530))
         player["god_mode"] = true
@@ -1189,8 +1189,8 @@ internal class LumbridgeBeginnerTasksTest : WorldTest() {
     @Test
     fun `Can't Touch This only counts skeletons`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
-            override fun nextInt(from: Int, until: Int) = until
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
         })
         val player = createPlayer(Tile(3989, 5545))
         player["god_mode"] = true
