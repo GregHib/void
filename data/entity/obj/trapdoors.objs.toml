@@ -22,14 +22,6 @@ examine = "I wonder what's down there?"
 id = 5131
 examine = "I wonder what's under it?"
 
-[trapdoor_24_opened]
-id = 5491
-examine = "I wonder what's down there?"
-
-[trapdoor_24_closed]
-id = 5490
-examine = "I wonder what's under it?"
-
 [trapdoor_draynor_opened]
 id = 6435
 examine = "I wonder what that's there for"

@@ -921,11 +921,6 @@ examine = "Looks wooden. Feels wooden. I wonder is it wooden?"
 id = 5186
 examine = "Looks wooden. Feels wooden. I wonder is it wooden?"
 
-[door_148_closed]
-id = 5501
-opened = "gate_63_opened"
-examine = "Stops people getting out."
-
 [door_489_opened]
 id = 5502
 

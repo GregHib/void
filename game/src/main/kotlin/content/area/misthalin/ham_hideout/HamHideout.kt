@@ -28,11 +28,11 @@ import kotlin.math.roundToInt
 class HamHideout : Script {
 
     init {
-        objectOperate("Pick-lock", "trapdoor_24_closed") { (target) ->
+        objectOperate("Pick-lock", "ham_hideout_trapdoor_closed") { (target) ->
             pickLockTrapdoor(target)
         }
 
-        objectOperate("Open", "trapdoor_24_closed") { (target) ->
+        objectOperate("Open", "ham_hideout_trapdoor_closed") { (target) ->
             if (target.tile != Tile(3165, 3252)) {
                 return@objectOperate
             }
@@ -41,15 +41,20 @@ class HamHideout : Script {
             message("This trapdoor seems totally locked.")
         }
 
-        objectOperate("Open", "door_148_closed") {
+        objectOperate("Open", "door_ham_hideout_closed") {
             message("This door seems very secure.")
         }
 
-        objectOperate("Pick-lock", "door_148_closed") { (target) ->
+        objectOperate("Close", "ham_hideout_trapdoor_opened") {
+            anim("close_chest")
+            clear("ham_hideout_trapdoor_opened")
+        }
+
+        objectOperate("Pick-lock", "door_ham_hideout_closed") { (target) ->
             pickLockPrisonDoor(target)
         }
 
-        objTeleportLand("Climb-down", "trapdoor_24_opened") { _, _ ->
+        objTeleportLand("Climb-down", "ham_hideout_trapdoor_opened") { _, _ ->
             message("You climb down through the trapdoor...")
             delay(1)
             message("...and enter a dimly lit cavern area.")
@@ -69,7 +74,7 @@ class HamHideout : Script {
         message("You attempt to pick the lock on the trapdoor.", ChatType.Filter)
         anim("open_chest")
         sound("locked")
-        weakQueue(PICKLOCK_QUEUE, PICKLOCK_DELAY) {
+        weakQueue("ham_hideout_picklock_trapdoor", PICKLOCK_DELAY) {
             val chances = if (inventory.contains("lockpick")) 60..254 else 10..250
             if (!Level.success(levels.get(Skill.Thieving), chances)) {
                 if (random.nextInt(FAILED_ATTEMPT_XP_CHANCE) == 0) {
@@ -88,7 +93,7 @@ class HamHideout : Script {
             message("You pick the lock on the trapdoor.", ChatType.Filter)
             sound("chest_open")
             exp(Skill.Thieving, 4.0)
-            trapdoor.replace("trapdoor_24_opened", ticks = TimeUnit.MINUTES.toTicks(5))
+            set("ham_hideout_trapdoor_opened", true)
             clearAnim()
         }
     }
@@ -109,8 +114,8 @@ class HamHideout : Script {
         anim("human_lockedchest")
         face(Direction.WEST)
         sound("locked")
-        weakQueue(PICKLOCK_QUEUE, PICKLOCK_DELAY) {
-            val attempt = this[PRISON_DOOR_ATTEMPTS, 0].coerceIn(0, 3)
+        weakQueue("ham_hideout_picklock_door", PICKLOCK_DELAY) {
+            val attempt = this["ham_hideout_prison_door_attempts", 0].coerceIn(0, 3)
             val chances = if (inventory.contains("lockpick")) {
                 arrayOf(60..300, 80..320, 100..340, 120..360)
             } else {
@@ -118,18 +123,18 @@ class HamHideout : Script {
             }
             if (!Level.success(levels.get(Skill.Thieving), chances[attempt])) {
                 exp(Skill.Thieving, 0.5)
-                this[PRISON_DOOR_ATTEMPTS] = (attempt + 1).coerceAtMost(3)
+                this["ham_hideout_prison_door_attempts"] = (attempt + 1).coerceAtMost(3)
                 message("You fail to pick the lock.", ChatType.Filter)
                 clearAnim()
                 face(Direction.WEST)
                 if (tile != startTile) {
-                    clear(PRISON_DOOR_ATTEMPTS)
+                    clear("ham_hideout_prison_door_attempts")
                     return@weakQueue
                 }
                 pickLockPrisonDoor(door)
                 return@weakQueue
             }
-            clear(PRISON_DOOR_ATTEMPTS)
+            clear("ham_hideout_prison_door_attempts")
             message("You pick the lock on the prison door.", ChatType.Filter)
             sound("chest_open")
             exp(Skill.Thieving, 3.8)
@@ -142,11 +147,9 @@ class HamHideout : Script {
     }
 
     companion object {
-        private const val PICKLOCK_QUEUE = "ham_hideout_picklock"
         private const val PICKLOCK_DELAY = 6
         private const val FAILED_ATTEMPT_XP_CHANCE = 5
         private val PRISON_DOOR_TILE = Tile(3183, 9611)
-        private const val PRISON_DOOR_ATTEMPTS = "ham_hideout_prison_door_attempts"
 
         fun isHamMember(target: NPC): Boolean = target.id in setOf("ham_member_male_ham_cave", "ham_member_female_ham_cave", "ham_member_ham_cave_3")
 
