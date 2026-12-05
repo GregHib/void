@@ -1,7 +1,8 @@
 package content.area.karamja.brimhaven.agility_arena
 
 import content.entity.combat.hit.damage
-import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.Angry
+import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
@@ -71,8 +72,8 @@ class BrimhavenAgilityArena : Script {
             // Free after Rocking Out or with Karamja gloves 3
             if (!questCompleted("rocking_out") && karamjaGloves() < 3) {
                 if (!get("brimhaven_arena_paid", false)) {
-                    npc<Neutral>("parrot_brimhaven", "Clap him in irons!")
-                    npc<Neutral>("capn_izzy_no_beard_brimhaven", "Ahoy there! Pay up first!")
+                    npc<Quiz>("parrot_brimhaven", "Clap him in irons!")
+                    npc<Angry>("capn_izzy_no_beard_brimhaven", "Ahoy there! Pay up first!")
                     return@objectOperate
                 }
                 set("brimhaven_arena_paid", false)
@@ -153,7 +154,7 @@ class BrimhavenAgilityArena : Script {
         swapPlanks()
         for (zone in arenaZones) {
             for (player in Players.at(zone)) {
-                if (!player.get("brimhaven_arena_tagged", false)) {
+                if (!player["brimhaven_arena_tagged", false]) {
                     player["brimhaven_arena_active"] = false
                 }
                 player.clear("brimhaven_arena_tagged")
@@ -220,9 +221,7 @@ class BrimhavenAgilityArena : Script {
 
     companion object {
         private const val BLADE_TICKS = 3
-
-        // A minute between pillars
-        private const val PILLAR_CYCLES = 33
+        private const val PILLAR_CYCLES = 100 // One minute
 
         /**
          * Whether an arena obstacle or trap with an Agility [level] requirement is failed,
@@ -269,17 +268,6 @@ class BrimhavenAgilityArena : Script {
                 exactMoveDelay(tile, 30, direction)
                 damage(arenaDamage())
                 message("You were hit by the saw blade!")
-            }
-        }
-
-        /**
-         * Drop from the arena platforms into the pit below [tile]
-         */
-        fun Player.arenaFall(tile: Tile, message: String?) {
-            tele(tile.x, tile.y, 0)
-            damage(arenaDamage())
-            if (message != null) {
-                message(message)
             }
         }
     }

@@ -113,45 +113,6 @@ fun Player.familiarSpecialHit(
 }
 
 /**
- * An area special with no picked target: the follower hits up to [maxTargets] attackable npcs within
- * [radius] tiles of itself (Fireball Assault, Sandstorm). Each takes a single `random(0..maxHit)` hit
- * of [type], timed to the projectile flight when a [projectile] is given, and the familiar engages the
- * first of them. Returns false (charging nothing) when there is nothing valid nearby.
- */
-fun Player.familiarAoeSpecial(
-    maxTargets: Int,
-    maxHit: Int,
-    radius: Int = 1,
-    type: String = "magic",
-    anim: String? = null,
-    sourceGfx: String? = null,
-    projectile: String? = null,
-    targetGfx: String? = null,
-): Boolean {
-    val familiar = follower ?: return false
-    val targets = nearbyAttackableNpcs(familiar.tile, radius).take(maxTargets)
-    if (targets.isEmpty()) {
-        message("There is nothing nearby for your familiar to attack.")
-        return false
-    }
-    anim?.let { familiar.anim(it) }
-    sourceGfx?.let { familiar.gfx(it) }
-    for (target in targets) {
-        val flight = projectile?.let { familiar.shoot(it, target) }
-        val damage = random.nextInt(maxHit + 1)
-        if (flight != null) {
-            familiar.hit(target, offensiveType = type, damage = damage, delay = flight)
-            targetGfx?.let { gfx -> target.queue("familiar_special_gfx", CLIENT_TICKS.toTicks(flight)) { target.gfx(gfx) } }
-        } else {
-            familiar.hit(target, offensiveType = type, damage = damage)
-            targetGfx?.let { target.gfx(it) }
-        }
-    }
-    commandFamiliarAttack(targets.first(), silent = true)
-    return true
-}
-
-/**
  * All npcs the follower may attack whose bounds are within [radius] tiles of [center], nearest
  * first. Scanned per zone (not per tile) so multi-tile npcs are found by their bodies, not just
  * their anchor tile - a large monster standing beside the familiar still counts.

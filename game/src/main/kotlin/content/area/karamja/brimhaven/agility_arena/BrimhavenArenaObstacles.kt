@@ -3,10 +3,10 @@ package content.area.karamja.brimhaven.agility_arena
 import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaDamage
 import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaExp
 import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaFailed
-import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaFall
 import content.entity.combat.hit.damage
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.clearRenderEmote
 import world.gregs.voidps.engine.entity.character.player.renderEmote
@@ -146,7 +146,7 @@ class BrimhavenArenaObstacles : Script {
             val (direction, end) = approach(target, planks) ?: return@objectOperate
             if (GameObjects.findOrNull(target.tile.add(direction), "brimhaven_arena_plank_broken") != null) {
                 walkOverDelay(target.tile.add(direction))
-                anim("plank_fall")
+//                anim("plank_fall") TODO proper anim
                 delay()
                 arenaFall(tile, "You stepped on a broken piece of plank!")
                 return@objectOperate
@@ -285,6 +285,17 @@ class BrimhavenArenaObstacles : Script {
         1 -> Direction.EAST
         2 -> Direction.SOUTH
         else -> Direction.WEST
+    }
+
+    /**
+     * Drop from the arena platforms into the pit below [tile]
+     */
+    fun Player.arenaFall(tile: Tile, message: String?) {
+        tele(tile.x, tile.y, 0)
+        damage(arenaDamage())
+        if (message != null) {
+            message(message)
+        }
     }
 
     companion object {
