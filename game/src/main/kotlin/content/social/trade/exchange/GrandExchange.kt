@@ -143,10 +143,14 @@ class GrandExchange(
             if (offer.state.cancelled) {
                 continue
             }
+            val state = offer.state
             offer.cancel()
             val remaining = offer.amount - offer.completed
             if (claim(player, offer, offer.item, offer.price, offer.price, remaining, !offer.sell)) {
                 refresh(player, index)
+            } else {
+                // Nowhere to put the refund, restore the offer so it can be aborted again later
+                offer.state = state
             }
         }
         cancellations.clear()
@@ -276,8 +280,10 @@ class GrandExchange(
                 return false
             }
         }
-        // Update existing offer
-        claim(offer.id, account, offer.item, traded, traderPrice, offer.price, offer.sell)
+        // Update existing offer, if it can't be collected leave it open untouched rather than trading
+        if (!claim(offer.id, account, offer.item, traded, traderPrice, offer.price, offer.sell, queueOnFailure = false)) {
+            return false
+        }
         // Update open offer and remove if complete
         open.remaining -= traded
         if (open.remaining == 0) {
@@ -310,10 +316,10 @@ class GrandExchange(
     /**
      * Update offer and collect items if [account] is online, otherwise queue in [claims] for their next login
      */
-    private fun claim(id: Int, account: String, item: String, traded: Int, price: Int, otherPrice: Int, sell: Boolean) {
+    private fun claim(id: Int, account: String, item: String, traded: Int, price: Int, otherPrice: Int, sell: Boolean, queueOnFailure: Boolean = true): Boolean {
         if (account.isEmpty()) {
             // Synthetic instant-offer counterparty has nothing to claim
-            return
+            return true
         }
         val definition = accounts.getByAccount(account)
         val player = Players.find(definition?.displayName ?: "")
@@ -322,17 +328,23 @@ class GrandExchange(
         if (offer == null) {
             // Queue offer to be claimed next time they log in
             addClaim(id, traded, price)
-            return
+            return true
+        }
+        // Claim offer if player is online. Progress is only recorded once the claim succeeds so that a queued claim
+        // isn't counted twice when it's applied on login.
+        if (!claim(player, offer, item, price, otherPrice, traded, sell)) {
+            if (queueOnFailure) {
+                addClaim(id, traded, price)
+            }
+            return false
         }
         offer.completed += traded
         if (offer.completed == offer.amount) {
             offer.cancel()
         }
-        // Claim offer if player is online
-        if (claim(player, offer, item, price, otherPrice, traded, sell)) {
-            offer.coins += price * traded
-            refresh(player, slot)
-        }
+        offer.coins += price * traded
+        refresh(player, slot)
+        return true
     }
 
     /**
@@ -362,7 +374,6 @@ class GrandExchange(
         }
         if (inv.transaction.failed) {
             logger.warn { "Failed to claim GE exchange: ${player.name} $slot $offer $traded $price $coins $sell" }
-            addClaim(offer.id, traded, price)
             return false
         }
         if (player.menu != "grand_exchange" && !player.hasClock("grand_exchange_message_cooldown")) {

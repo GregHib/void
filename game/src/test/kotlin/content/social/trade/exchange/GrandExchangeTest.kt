@@ -20,6 +20,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.suspend.Suspension
 import world.gregs.voidps.engine.timer.setCurrentTime
@@ -217,6 +218,55 @@ class GrandExchangeTest : WorldTest() {
 
         assertEquals(first, seller.offers[1])
         assertEquals(50, seller.inventory.count("air_rune"))
+    }
+
+    @Test
+    fun `A claim that doesn't fit in the collection box isn't counted twice`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val box = seller.inventories.inventory("collection_box_1")
+        box.add("coins", Int.MAX_VALUE)
+
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_10", "Add 10")
+        confirm(buyer)
+        tick()
+
+        // Sale couldn't be collected so is queued without progressing the offer
+        assertEquals(0, seller.offers[1].completed)
+        box.clear()
+        exchange.login(seller)
+
+        assertEquals(10, seller.offers[1].completed)
+        assertEquals(OfferState.CompletedSell, seller.offers[1].state)
+        assertTrue(box.contains("coins", 50))
+    }
+
+    @Test
+    fun `Offer that can't be collected is left open instead of trading`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_10", "Add 10")
+        confirm(buyer)
+        buyer.inventories.inventory("collection_box_0").add("air_rune", Int.MAX_VALUE)
+        tick()
+
+        assertEquals(OfferState.OpenBuy, buyer.offers[0].state)
+        assertEquals(0, buyer.offers[0].completed)
+        assertEquals(OfferState.OpenSell, seller.offers[1].state)
+        assertEquals(0, seller.offers[1].completed)
     }
 
     @Test
