@@ -38,7 +38,7 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         second.itemOption("Set-up", "barricade_castle_wars")
         tick(5)
 
-        assertEquals(1, NPCs.filter { it.id.startsWith("castle_wars_barricade_") }.count())
+        assertEquals(1, NPCs.count { it.id.startsWith("castle_wars_barricade_") })
         assertEquals(1, second.inventory.count("barricade_castle_wars"))
     }
 
@@ -54,7 +54,7 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         second.itemOption("Set-up", "barricade_castle_wars")
         tick(5)
 
-        assertEquals(1, NPCs.filter { it.id.startsWith("castle_wars_barricade_") }.count())
+        assertEquals(1, NPCs.count { it.id.startsWith("castle_wars_barricade_") })
     }
 
     @Test
@@ -65,7 +65,7 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         player.itemOption("Set-up", "barricade_castle_wars")
         tick(5)
 
-        assertEquals(10, NPCs.filter { it.id == "castle_wars_barricade_saradomin" }.count())
+        assertEquals(20, NPCs.count { it.id == "castle_wars_barricade_saradomin" })
         assertEquals(1, player.inventory.count("barricade_castle_wars"))
     }
 

@@ -11,8 +11,12 @@ class BotWeightedSpawn(config: BotSpawnConfig, val roles: List<BotRole>) : BotSp
 
     override fun role(id: String): BotRole? = roles.firstOrNull { it.id == id }
 
-    override fun allocate(members: List<Bot>): BotRole? {
-        val current = roles.associate { role -> role.id to members.count { it.role == role.id } }
+    override fun allocate(members: List<Bot>): BotRole? = allocate(roles.associate { role -> role.id to members.count { it.role == role.id } })
+
+    /**
+     * The role for the next bot given how many bots [current] already have of each role
+     */
+    fun allocate(current: Map<String, Int>): BotRole? {
         val below = roles.firstOrNull { current.getValue(it.id) < minOf(it.min, it.max ?: Int.MAX_VALUE) }
         if (below != null) {
             return below

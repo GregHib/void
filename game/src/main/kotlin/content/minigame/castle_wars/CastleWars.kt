@@ -14,10 +14,12 @@ import content.skill.summoning.follower
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHinted
+import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
@@ -151,6 +153,12 @@ class CastleWars : Script {
             tele(lobbyTile(team))
         }
 
+        adminCommand("castle_wars_end", desc = "End the current castle wars game early") {
+            if (!end()) {
+                message("There isn't a castle wars game in progress.", ChatType.Console)
+            }
+        }
+
         npcTimerStart("castle_wars_rotation") { TimeUnit.SECONDS.toTicks(60) }
 
         npcTimerTick("castle_wars_rotation") {
@@ -183,6 +191,9 @@ class CastleWars : Script {
     }
 
     private fun NPC.startGame() {
+        if (!softTimers.contains("castle_wars_rotation")) {
+            softTimers.start("castle_wars_rotation")
+        }
         set("castle_wars_game_active", true)
         clear("castle_wars_timer")
         resetStatus()
@@ -193,82 +204,6 @@ class CastleWars : Script {
         }
         // Anyone left waiting is shown the time until the game after
         updateTimers()
-    }
-
-    private fun endGame() {
-        val lanthus = lanthus()
-        val players = playingList("saradomin") + playingList("zamorak")
-        val summary = CastleWarsRewards.summarise(players)
-        // Deactivate first so players leaving don't create free space offers
-        lanthus.clear("castle_wars_game_active")
-        lanthus.clear("castle_wars_timer")
-        lanthus.clear("castle_wars_saradomin_kills")
-        lanthus.clear("castle_wars_zamorak_kills")
-        lanthus.softTimers.stop("castle_wars_rotation")
-        CastleWarsBallista.returnAll()
-        for (team in listOf("saradomin", "zamorak")) {
-            for (player in playingList(team).toList()) {
-                val playTime = GameLoop.tick - player["castle_wars_start_tick", GameLoop.tick]
-                player.removeFromGame()
-                player.resetCombat()
-                player.tele(Areas["castle_wars_teleport"])
-                CastleWarsRewards.reward(player, team, playTime, summary)
-            }
-        }
-        resetArena()
-        resetStatus()
-        startCountDown()
-        updateTimers()
-    }
-
-    /**
-     * Restores stats and drops pending hits and actions so nothing from the game can kill the player once they're outside
-     */
-    private fun Player.resetCombat() {
-        attackers.clear()
-        damageDealers.clear()
-        visuals.hits.clear()
-        if (dead) {
-            return
-        }
-        levels.clear()
-        queue.clear()
-        clearHinted()
-    }
-
-    private fun resetArena() {
-        for (npc in NPCs.filter { it.id.startsWith("castle_wars_barricade_") }) {
-            NPCs.remove(npc)
-        }
-        for (team in listOf("saradomin", "zamorak")) {
-            CastleWarsFlag.removeDroppedFlag(team)
-            lanthus().clear("castle_wars_${team}_flag_carrier")
-        }
-        // Restores doors, tunnels and catapults
-        // Doors opened by players revert on a timer, which would otherwise fire in a later game and re-add the closed door over the reset one
-        for (level in 0..3) {
-            for (zone in Areas["castle_wars"].toZones(level)) {
-                GameObjects.timers.cancel(zone)
-                GameObjects.reset(zone)
-            }
-        }
-        for (zone in Areas["castle_wars_basement"].toZones(0)) {
-            GameObjects.timers.cancel(zone)
-            GameObjects.reset(zone)
-        }
-        clearFloorItems()
-    }
-
-    /**
-     * Removes anything left on the ground, such as ammo and dropped supplies
-     */
-    private fun clearFloorItems() {
-        val zones = (0..3).flatMap { Areas["castle_wars"].toZones(it) } + Areas["castle_wars_basement"].toZones(0)
-        for (zone in zones) {
-            for (item in FloorItems.at(zone).flatten().toList()) {
-                FloorItems.remove(item)
-            }
-        }
     }
 
     private fun Player.exit(portal: String) {
@@ -288,8 +223,6 @@ class CastleWars : Script {
             else -> tele(Areas["castle_wars_teleport"])
         }
     }
-
-    private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
 
     private fun Player.inGameArea() = tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]
 
@@ -342,70 +275,8 @@ class CastleWars : Script {
         } else {
             correctRespawn()
         }
-    }
-
-    private fun Player.removeFromGame(): String? {
-        softTimers.stop("castle_wars_start_room")
-        val team: String = remove("castle_wars_team") ?: return null
-        clear("castle_wars_playing")
-        waitingList(team).remove(this)
-        playingList(team).remove(this)
-        returnFlags()
-        if (follower != null) {
-            dismissFamiliar()
-        }
-        clearGameVariables()
-        clearFlagHint()
-        options.remove("Attack")
-        options.remove("Heal")
-        options.remove("Take-from")
-        close("castle_wars_status_overlay")
-        close("castle_wars_status_overlay_$team")
-        removeGear()
-        when {
-            !gameActive() -> cancelCountDown()
-            playingList("saradomin").isEmpty() && playingList("zamorak").isEmpty() -> endGame()
-            else -> offer()
-        }
-        return team
-    }
-
-    private fun Player.returnFlags() {
-        for (team in listOf("saradomin", "zamorak")) {
-            if (equipped(EquipSlot.Weapon).id == "${team}_flag" || inventory.contains("${team}_flag")) {
-                CastleWarsFlag.returnFlag(team)
-            }
-        }
-    }
-
-    private fun Player.clearGameVariables() {
-        clear("castle_wars_start_tick")
-        clear("castle_wars_flags_captured")
-        clear("castle_wars_kills")
-        clear("castle_wars_brace")
-        clear("castle_wars_flag_tick")
-        clear("castle_wars_count_down_minutes")
-        for (key in statusDefaults.keys) {
-            clear(key)
-        }
-    }
-
-    private fun Player.removeGear() {
-        for (team in listOf("saradomin", "zamorak")) {
-            equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
-            equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
-            equipment.remove(EquipSlot.Weapon.index, "${team}_flag")
-        }
-        equipment.remove(EquipSlot.Weapon.index, "bronze_pickaxe")
-        for (item in items) {
-            inventory.removeToLimit(item, 28)
-        }
-        removeDisguise()
-    }
-
-    private fun resetStatus() {
-        for ((key, value) in statusDefaults) {
-            updateStatus(key, value)
+        if (matchReady()) {
+            lanthus().startGame()
         }
     }
 
@@ -422,6 +293,32 @@ class CastleWars : Script {
         private val gameMinutes by Settings.int("castleWars.gameMinutes", 20)
 
         /**
+         * Ends the running game early, giving rewards as if the time had run out
+         * @return false if there is no game in progress
+         */
+        fun end(): Boolean {
+            if (!gameActive()) {
+                return false
+            }
+            endGame()
+            return true
+        }
+
+        /**
+         * Makes the next game start as soon as [size] players are waiting on each team
+         */
+        fun startMatch(size: Int) {
+            lanthus()["castle_wars_match_size"] = size
+        }
+
+        private fun matchReady(): Boolean {
+            val size: Int = lanthus()["castle_wars_match_size"] ?: return false
+            return !gameActive() && waitingList("saradomin").size >= size && waitingList("zamorak").size >= size
+        }
+
+        fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
+
+        /**
          * The state of the game shown on the team overlays, with its values at the start of a game
          */
         private val statusDefaults: Map<String, Any> = listOf("saradomin", "zamorak").flatMap { team ->
@@ -435,6 +332,148 @@ class CastleWars : Script {
                 "castle_wars_${team}_flag" to "safe",
             )
         }.toMap()
+
+        private fun endGame() {
+            val lanthus = lanthus()
+            val players = playingList("saradomin") + playingList("zamorak")
+            val summary = CastleWarsRewards.summarise(players)
+            // Deactivate first so players leaving don't create free space offers
+            lanthus.clear("castle_wars_game_active")
+            lanthus.clear("castle_wars_timer")
+            lanthus.clear("castle_wars_match_size")
+            lanthus.clear("castle_wars_saradomin_kills")
+            lanthus.clear("castle_wars_zamorak_kills")
+            lanthus.softTimers.stop("castle_wars_rotation")
+            CastleWarsBallista.returnAll()
+            for (team in listOf("saradomin", "zamorak")) {
+                for (player in playingList(team).toList()) {
+                    val playTime = GameLoop.tick - player["castle_wars_start_tick", GameLoop.tick]
+                    player.removeFromGame()
+                    player.resetCombat()
+                    player.tele(Areas["castle_wars_teleport"])
+                    CastleWarsRewards.reward(player, team, playTime, summary)
+                }
+            }
+            resetArena()
+            resetStatus()
+            startCountDown()
+            updateTimers()
+        }
+
+        /**
+         * Restores stats and drops pending hits and actions so nothing from the game can kill the player once they're outside
+         */
+        private fun Player.resetCombat() {
+            attackers.clear()
+            damageDealers.clear()
+            visuals.hits.clear()
+            if (dead) {
+                return
+            }
+            levels.clear()
+            queue.clear()
+            clearHinted()
+        }
+
+        private fun resetArena() {
+            for (npc in NPCs.filter { it.id.startsWith("castle_wars_barricade_") }) {
+                NPCs.remove(npc)
+            }
+            for (team in listOf("saradomin", "zamorak")) {
+                CastleWarsFlag.removeDroppedFlag(team)
+                lanthus().clear("castle_wars_${team}_flag_carrier")
+            }
+            // Restores doors, tunnels and catapults
+            // Doors opened by players revert on a timer, which would otherwise fire in a later game and re-add the closed door over the reset one
+            for (level in 0..3) {
+                for (zone in Areas["castle_wars"].toZones(level)) {
+                    GameObjects.timers.cancel(zone)
+                    GameObjects.reset(zone)
+                }
+            }
+            for (zone in Areas["castle_wars_basement"].toZones(0)) {
+                GameObjects.timers.cancel(zone)
+                GameObjects.reset(zone)
+            }
+            clearFloorItems()
+        }
+
+        /**
+         * Removes anything left on the ground, such as ammo and dropped supplies
+         */
+        private fun clearFloorItems() {
+            val zones = (0..3).flatMap { Areas["castle_wars"].toZones(it) } + Areas["castle_wars_basement"].toZones(0)
+            for (zone in zones) {
+                for (item in FloorItems.at(zone).flatten().toList()) {
+                    FloorItems.remove(item)
+                }
+            }
+        }
+
+        private fun Player.removeFromGame(): String? {
+            softTimers.stop("castle_wars_start_room")
+            val team: String = remove("castle_wars_team") ?: return null
+            clear("castle_wars_playing")
+            waitingList(team).remove(this)
+            playingList(team).remove(this)
+            returnFlags()
+            if (follower != null) {
+                dismissFamiliar()
+            }
+            clearGameVariables()
+            clearFlagHint()
+            options.remove("Attack")
+            options.remove("Heal")
+            options.remove("Take-from")
+            close("castle_wars_status_overlay")
+            close("castle_wars_status_overlay_$team")
+            removeGear()
+            when {
+                !gameActive() -> cancelCountDown()
+                playingList("saradomin").isEmpty() && playingList("zamorak").isEmpty() -> endGame()
+                else -> offer()
+            }
+            return team
+        }
+
+        private fun Player.returnFlags() {
+            for (team in listOf("saradomin", "zamorak")) {
+                if (equipped(EquipSlot.Weapon).id == "${team}_flag" || inventory.contains("${team}_flag")) {
+                    CastleWarsFlag.returnFlag(team)
+                }
+            }
+        }
+
+        private fun Player.clearGameVariables() {
+            clear("castle_wars_start_tick")
+            clear("castle_wars_flags_captured")
+            clear("castle_wars_kills")
+            clear("castle_wars_brace")
+            clear("castle_wars_flag_tick")
+            clear("castle_wars_count_down_minutes")
+            for (key in statusDefaults.keys) {
+                clear(key)
+            }
+        }
+
+        private fun Player.removeGear() {
+            for (team in listOf("saradomin", "zamorak")) {
+                equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
+                equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
+                equipment.remove(EquipSlot.Weapon.index, "${team}_flag")
+            }
+            equipment.remove(EquipSlot.Weapon.index, "bronze_pickaxe")
+            for (item in items) {
+                inventory.removeToLimit(item, 28)
+            }
+            removeDisguise()
+        }
+
+        private fun resetStatus() {
+            for ((key, value) in statusDefaults) {
+                updateStatus(key, value)
+            }
+        }
 
         /**
          * Changes part of the game's state and shows it to everyone playing
@@ -501,7 +540,7 @@ class CastleWars : Script {
         internal fun gameActive() = lanthus()["castle_wars_game_active", false]
 
         private fun enoughWaiting(): Boolean {
-            val minimum = Settings["castleWars.minPlayers", 1].coerceAtLeast(1)
+            val minimum = lanthus()["castle_wars_match_size", Settings["castleWars.minPlayers", 1].coerceAtLeast(1)]
             return waitingList("saradomin").size >= minimum && waitingList("zamorak").size >= minimum
         }
 

@@ -228,3 +228,13 @@ level = 0
 x = [2419, 2419, 2415, 2406, 2408]
 y = [3126, 3130, 3135, 3134, 3118]
 level = 0
+
+[castle_wars_stones_south_west]
+x = [2377, 2378]
+y = [3084, 3088]
+level = 0
+
+[castle_wars_stones_north_east]
+x = [2418, 2420]
+y = [3123, 3125]
+level = 0

@@ -6,6 +6,8 @@ import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotRole
 import content.bot.allocation.BotSpawnStrategy
 import content.bot.allocation.BotSpawns
+import content.bot.allocation.BotWeightedSpawn
+import content.minigame.castle_wars.CastleWars
 import content.entity.combat.killer
 import content.quest.questJournal
 import kotlinx.coroutines.*
@@ -28,6 +30,7 @@ import world.gregs.voidps.engine.data.definition.StructDefinitions
 import world.gregs.voidps.engine.entity.MAX_PLAYERS
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.running
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.appearance
@@ -77,6 +80,11 @@ class BotCommands(
      * Bots which have been allocated but are still logging in
      */
     private val pending = mutableListOf<Bot>()
+
+    /**
+     * Allocations which aren't refilled because bots are being spawned for them by command
+     */
+    private val paused = mutableSetOf<String>()
 
     init {
         worldTimerStart("bot_allocations") { TimeUnit.SECONDS.toTicks(1) }
@@ -130,6 +138,14 @@ class BotCommands(
         }
 
         adminCommand("bots", intArg("count", optional = true), stringArg("spawn", optional = true, autofill = { BotSpawns.ids }), desc = "Spawn (count) number of bots into an spawn (default world)", handler = ::spawn)
+        adminCommand(
+            "castle_wars_match",
+            stringArg("size", desc = "1v1, 2v2, 3v3 or 5v5, or off to go back to the normal bots", autofill = MATCH_SIZES.keys + "off"),
+            stringArg("team", desc = "Team to play on, or the bots' difficulty (easy, mid, hard or elite, default a mix)", optional = true, autofill = setOf("saradomin", "zamorak") + DIFFICULTIES.keys),
+            stringArg("difficulty", desc = "Bot difficulty: easy, mid, hard or elite (default a mix)", optional = true, autofill = DIFFICULTIES.keys),
+            desc = "End the current castle wars game and set up a game against bots with you on a team",
+            handler = ::castleWarsMatch,
+        )
         adminCommand("clear_bots", intArg("count", optional = true), desc = "Clear all or some amount of bots", handler = ::clear)
         adminCommand("bot", stringArg("task", optional = true, autofill = manager.activityNames), desc = "Toggle yourself on/off as a bot player", handler = ::toggle)
         adminCommand("bot_info", stringArg("name", optional = true, desc = "Filter by bot name", autofill = accountDefinitions.displayNames.keys), desc = "Print bot info", handler = ::info)
@@ -212,14 +228,85 @@ class BotCommands(
         }
     }
 
+    /**
+     * Ends any castle wars game, removes its bots and spawns bots to fill both teams to the requested size, leaving a place for [player].
+     */
+    fun castleWarsMatch(player: Player, args: List<String>) {
+        val allocation = BotSpawns.getOrNull(CASTLE_WARS) as? BotWeightedSpawn
+        if (allocation == null) {
+            player.message("No '$CASTLE_WARS' bot allocation found.", ChatType.Console)
+            return
+        }
+        val option = args[0].lowercase()
+        if (option == "off") {
+            paused.remove(CASTLE_WARS)
+            player.message("Castle wars bots are back to normal.", ChatType.Console)
+            return
+        }
+        val size = MATCH_SIZES[option]
+        if (size == null) {
+            player.message("Unknown size '$option', options: ${MATCH_SIZES.keys.joinToString()}.", ChatType.Console)
+            return
+        }
+        // Team and difficulty can be given in either order
+        var team = "saradomin"
+        var difficulty: String? = null
+        for (arg in args.drop(1).map { it.lowercase() }.filter { it.isNotBlank() }) {
+            when (arg) {
+                "saradomin", "zamorak" -> team = arg
+                in DIFFICULTIES -> difficulty = DIFFICULTIES.getValue(arg)
+                else -> {
+                    player.message("Unknown option '$arg', options: saradomin, zamorak, ${DIFFICULTIES.keys.joinToString()}.", ChatType.Console)
+                    return
+                }
+            }
+        }
+        CastleWars.end()
+        paused.add(CASTLE_WARS)
+        removeBots { it.allocation == CASTLE_WARS }
+        val accountName = player.accountName
+        // Wait for the old bots to leave so they don't count towards the teams
+        World.queue("castle_wars_match", initialDelay = 5) {
+            val target = Players.findByAccount(accountName) ?: return@queue
+            CastleWars.startMatch(size)
+            target.tele(CastleWars.lobbyTile(team))
+            target.message("Enter the ${team.replaceFirstChar { it.uppercase() }} portal to start the $option game.")
+            GlobalScope.launch {
+                var spawned = 0
+                for (side in listOf("saradomin", "zamorak")) {
+                    val roles = allocation.roles.filter { "_${side}_" in it.id }
+                    val teamAllocation = BotWeightedSpawn(allocation.config, roles)
+                    val counts = roles.associate { it.id to 0 }.toMutableMap()
+                    repeat(if (side == team) size - 1 else size) {
+                        val role = teamAllocation.allocate(counts) ?: return@repeat
+                        counts[role.id] = counts.getValue(role.id) + 1
+                        val tiered = if (difficulty == null) role else role.copy(builds = role.builds.filter { (build, _) -> build.id.endsWith("_$difficulty") }.ifEmpty { role.builds })
+                        if (spawned++ % Settings["network.maxLoginsPerTick", 25] == 0) {
+                            suspendCancellableCoroutine { cont ->
+                                World.queue("bot_$counter") {
+                                    cont.resume(Unit)
+                                }
+                            }
+                        }
+                        spawnBot(allocation, tiered)
+                    }
+                }
+            }
+        }
+    }
+
     @Suppress("UNUSED_PARAMETER")
     fun clear(player: Player, args: List<String>) {
         val count = args.getOrNull(0)?.toIntOrNull() ?: MAX_PLAYERS
+        removeBots(count) { true }
+    }
+
+    private fun removeBots(count: Int = MAX_PLAYERS, filter: (Bot) -> Boolean) {
         World.queue("bot_clear") {
             runBlocking {
                 var removed = 0
                 for (bot in manager.bots.toList()) {
-                    if (bot.player.client != null && bot.player.client !is DummyClient) {
+                    if (bot.player.client != null && bot.player.client !is DummyClient || !filter(bot)) {
                         continue
                     }
                     manager.remove(bot)
@@ -285,6 +372,10 @@ class BotCommands(
             if (count <= 0) {
                 continue
             }
+            if (allocation.id in paused) {
+                active = true
+                continue
+            }
             if (allocation.config.refill) {
                 active = true
                 if (members(allocation.id).size >= count) {
@@ -309,7 +400,7 @@ class BotCommands(
     /**
      * Spawn a bot into [allocation], giving it a role and the levels and items it needs if the allocation assigns one.
      */
-    fun spawnBot(allocation: BotSpawnStrategy) {
+    fun spawnBot(allocation: BotSpawnStrategy, forced: BotRole? = null) {
         spawned[allocation.id] = (spawned[allocation.id] ?: 0) + 1
         GlobalScope.launch(Contexts.Game) {
             counter++
@@ -320,7 +411,7 @@ class BotCommands(
             val bot = player.initBot()
             bot.allocation = allocation.id
             // Allocate before suspending so bots spawned together are counted
-            val role = allocation.allocate(members(allocation.id))
+            val role = forced ?: allocation.allocate(members(allocation.id))
             bot.role = role?.id
             if (role != null) {
                 player.tile = tile
@@ -444,6 +535,9 @@ class BotCommands(
 
     companion object {
         private const val LOOT_PENDING_TICKS = 60
+        private const val CASTLE_WARS = "castle_wars"
+        private val DIFFICULTIES = mapOf("easy" to "low", "mid" to "mid", "hard" to "high", "elite" to "elite")
+        private val MATCH_SIZES = mapOf("1v1" to 1, "2v2" to 2, "3v3" to 3, "5v5" to 5)
 
         private val NUMBERED_NAME = Regex("Bot \\d+")
     }
