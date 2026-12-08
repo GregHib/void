@@ -17,6 +17,7 @@ import world.gregs.voidps.engine.data.exchange.ExchangeOffer
 import world.gregs.voidps.engine.data.exchange.OfferState
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -135,6 +136,32 @@ class GrandExchangeTest : WorldTest() {
             definition.params = originalParams
             Settings.load(mapOf("grandExchange.instantOffer" to "false"))
         }
+    }
+
+    @Test
+    fun `Multiple fills of an offline offer are all claimed on login`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        Players.remove(seller)
+
+        for ((name, amount) in listOf("buyerone" to 4, "buyertwo" to 6)) {
+            val buyer = createPlayer(Tile(3164, 3487), name)
+            buyer.inventory.add("coins", 1_000)
+            buy(buyer, "air_rune")
+            repeat(amount) { buyer.interfaceOption("grand_exchange", "add_1", "Add 1") }
+            confirm(buyer)
+            tick()
+            assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+        }
+
+        Players.add(seller)
+        exchange.login(seller)
+
+        assertEquals(10, seller.offers[1].completed)
+        assertTrue(seller.inventories.inventory("collection_box_1").contains("coins", 50))
     }
 
     @Test

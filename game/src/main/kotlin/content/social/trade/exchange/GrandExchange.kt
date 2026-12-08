@@ -289,6 +289,21 @@ class GrandExchange(
     }
 
     /**
+     * Queue a pending claim, merging with any existing claim for the same offer so multiple fills aren't lost.
+     * Fills at different prices are combined using the (rounded) weighted average price.
+     */
+    private fun addClaim(id: Int, traded: Int, price: Int) {
+        val existing = claims[id]
+        if (existing == null) {
+            claims[id] = Claim(traded, price)
+            return
+        }
+        val amount = existing.amount.toLong() + traded
+        val total = existing.price.toLong() * existing.amount + price.toLong() * traded
+        claims[id] = Claim(amount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), ((total + amount / 2) / amount).toInt())
+    }
+
+    /**
      * Update offer and collect items if [account] is online, otherwise queue in [claims] for their next login
      */
     private fun claim(id: Int, account: String, item: String, traded: Int, price: Int, otherPrice: Int, sell: Boolean) {
@@ -302,7 +317,7 @@ class GrandExchange(
         val offer = player?.offers?.getOrNull(slot)
         if (offer == null) {
             // Queue offer to be claimed next time they log in
-            claims[id] = Claim(traded, price)
+            addClaim(id, traded, price)
             return
         }
         offer.completed += traded
@@ -343,7 +358,7 @@ class GrandExchange(
         }
         if (inv.transaction.failed) {
             logger.warn { "Failed to claim GE exchange: ${player.name} $slot $offer $traded $price $coins $sell" }
-            claims[offer.id] = Claim(traded, price)
+            addClaim(offer.id, traded, price)
             return false
         }
         if (player.menu != "grand_exchange" && !player.hasClock("grand_exchange_message_cooldown")) {
