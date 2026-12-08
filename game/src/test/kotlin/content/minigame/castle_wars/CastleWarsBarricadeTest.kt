@@ -93,11 +93,12 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         val player = player()
 
         player.itemOption("Set-up", "barricade_castle_wars")
+        // Item options run immediately and visuals are reset at the end of each tick
+        assertEquals(AnimationDefinitions.get("castle_wars_player_place_ballista").id, player.visuals.animation.force)
         tickIf(limit = 10) { NPCs.at(tile).none { it.id == "castle_wars_barricade_saradomin" } }
 
         assertEquals(tile, player.tile)
         assertEquals(0, player.delay)
-        assertEquals(AnimationDefinitions.get("castle_wars_player_place_ballista").id, player.visuals.animation.force)
         assertEquals(1, NPCs.at(tile).count { it.id == "castle_wars_barricade_saradomin" })
     }
 
