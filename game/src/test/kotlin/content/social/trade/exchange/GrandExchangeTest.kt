@@ -165,6 +165,28 @@ class GrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Logging in keeps offers from becoming inactive`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 100)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val offer = seller.offers[1]
+        val day = 24 * 60 * 60 * 1000L
+
+        startTime += 6 * day
+        setCurrentTime { startTime }
+        exchange.login(seller)
+
+        // 12 days since placed but only 6 since last login
+        startTime += 6 * day
+        setCurrentTime { startTime }
+        exchange.offers.removeInactive(7)
+
+        assertTrue(exchange.offers.active(offer))
+    }
+
+    @Test
     fun `Sell item mid price using coins in bank`() {
         val seller = createPlayer(Tile(3164, 3487), "seller")
         seller.inventory.add("rune_longsword")
