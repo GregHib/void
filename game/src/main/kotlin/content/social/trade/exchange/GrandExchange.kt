@@ -180,6 +180,10 @@ class GrandExchange(
 
     private fun process(pending: PendingOffer) {
         val offer = pending.offer
+        if (offer.state.cancelled) {
+            // Aborted before it was ever opened, it has already been refunded
+            return
+        }
         if (offer.sell) {
             while (offer.completed < offer.amount) {
                 // Find the highest buyer

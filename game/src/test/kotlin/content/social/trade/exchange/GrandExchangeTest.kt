@@ -187,6 +187,22 @@ class GrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Aborting a pending offer in the same tick does not open it`() {
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_100", "Add 100")
+        confirm(buyer)
+
+        // Abort requested before the pending offer is processed
+        abort(buyer, 0)
+
+        assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+        assertTrue(exchange.offers.buying("air_rune").isEmpty())
+        assertFalse(exchange.offers.active(buyer.offers[0]))
+    }
+
+    @Test
     fun `Sell item mid price using coins in bank`() {
         val seller = createPlayer(Tile(3164, 3487), "seller")
         seller.inventory.add("rune_longsword")
