@@ -656,12 +656,12 @@ internal class CastleWarsTest : WorldTest() {
 
     @Test
     fun `Bracelet degrade message is shown for a three charge bracelet`() {
-        assertBraceMessage("castle_wars_brace_3")
+        assertBraceMessage("castle_wars_brace_3", "two charges")
     }
 
     @Test
     fun `Bracelet degrade message is shown for a two charge bracelet`() {
-        assertBraceMessage("castle_wars_brace_2")
+        assertBraceMessage("castle_wars_brace_2", "one charge")
     }
 
     @Test
@@ -1039,8 +1039,8 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Dying within four tiles of a catapult entrance returns the flag`() {
-        for (tile in listOf(Tile(2387, 3119), Tile(2384, 3112), Tile(2415, 3091), Tile(2412, 3085))) {
+    fun `Dying on a catapult entrance tile returns the flag`() {
+        for (tile in listOf(Tile(2387, 3118), Tile(2387, 3119), Tile(2385, 3116), Tile(2384, 3116), Tile(2414, 3091), Tile(2415, 3091), Tile(2412, 3089), Tile(2412, 3088))) {
             val player = startGame().getValue("saradomin").first()
             takeEnemyFlag(player)
             player.tele(tile)
@@ -1056,16 +1056,19 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Dying further than four tiles from the catapult entrances drops the flag`() {
-        val player = startGame().getValue("saradomin").first()
-        takeEnemyFlag(player)
-        player.tele(Tile(2387, 3110))
-        tick()
+    fun `Dying next to the catapult entrance tiles drops the flag`() {
+        for (tile in listOf(Tile(2386, 3118), Tile(2387, 3117), Tile(2413, 3091), Tile(2412, 3087))) {
+            val player = startGame().getValue("saradomin").first()
+            takeEnemyFlag(player)
+            player.tele(tile)
+            tick()
 
-        player.levels.drain(Skill.Constitution, 1000)
-        tick(10)
+            player.levels.drain(Skill.Constitution, 1000)
+            tick(10)
 
-        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+            assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"], "$tile")
+            endGame()
+        }
     }
 
     @Test
@@ -1218,8 +1221,8 @@ internal class CastleWarsTest : WorldTest() {
             assertEquals(carrier.index, opponent.viewport!!.hints[PLAYER_HINT])
         }
         // Teammates and the carrier are shown the carrier themselves, not their tile
-        assertEquals(carrier.index, teammate.viewport!!.hints[PLAYER_HINT])
-        assertEquals(carrier.index, carrier.viewport!!.hints[PLAYER_HINT])
+        assertEquals(carrier.index, teammate.viewport!!.hints[SECONDARY_HINT])
+        assertEquals(carrier.index, carrier.viewport!!.hints[SECONDARY_HINT])
         assertEquals(0, teammate.viewport!!.hints[CARRIED_HINT])
 
         carrier.tele(Tile(2400, 3100))
@@ -1236,6 +1239,25 @@ internal class CastleWarsTest : WorldTest() {
         for (opponent in opponents) {
             assertEquals(0, opponent.viewport!!.hints[TILE_HINT])
         }
+    }
+
+    @Test
+    fun `Both flag carriers are hinted at the same time`() {
+        val players = startGame()
+        val (saradominCarrier, saradomin) = players.getValue("saradomin")
+        val (zamorakCarrier, zamorak) = players.getValue("zamorak")
+
+        takeEnemyFlag(saradominCarrier)
+        createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
+        assertTrue(CastleWarsFlag.takeFlag(zamorakCarrier, "saradomin"))
+
+        // Own flag carrier in the player slot, enemy flag carrier in the secondary slot
+        assertEquals(zamorakCarrier.index, saradomin.viewport!!.hints[PLAYER_HINT])
+        assertEquals(saradominCarrier.index, saradomin.viewport!!.hints[SECONDARY_HINT])
+        assertEquals(saradominCarrier.index, zamorak.viewport!!.hints[PLAYER_HINT])
+        assertEquals(zamorakCarrier.index, zamorak.viewport!!.hints[SECONDARY_HINT])
+        assertEquals(0, saradomin.viewport!!.hints[CARRIED_HINT])
+        assertEquals(0, saradomin.viewport!!.hints[TILE_HINT])
     }
 
     @Test
@@ -1434,6 +1456,7 @@ internal class CastleWarsTest : WorldTest() {
         private const val PLAYER_HINT = 7
         private const val TILE_HINT = 1
         private const val CARRIED_HINT = 5
+        private const val SECONDARY_HINT = 6
     }
 
     private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
@@ -1476,7 +1499,7 @@ internal class CastleWarsTest : WorldTest() {
         return player
     }
 
-    private fun assertBraceMessage(brace: String) {
+    private fun assertBraceMessage(brace: String, charges: String) {
         val wearer = join("saradomin") { it.equipment.set(EquipSlot.Hands.index, brace) }
         join("zamorak")
         join("saradomin")
@@ -1485,7 +1508,7 @@ internal class CastleWarsTest : WorldTest() {
         tick(501)
 
         assertTrue(wearer["castle_wars_brace", false])
-        assertTrue(wearer["messages", emptyList<String>()].any { it.startsWith("Your Castle Wars bracelet has one charge left") })
+        assertTrue(wearer["messages", emptyList<String>()].any { it.startsWith("Your Castle Wars bracelet has $charges left") })
     }
 
     private fun startGame(): Map<String, List<Player>> {

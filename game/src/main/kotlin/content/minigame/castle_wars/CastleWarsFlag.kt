@@ -273,14 +273,14 @@ class CastleWarsFlag : Script {
 
         internal fun Player.clearFlagHint() {
             clearHint(HintType.PLAYER)
+            clearHint(HintType.PLAYER, secondary = true)
             clearHint(HintType.TILE)
             clearHint(HintType.NORTH)
         }
 
         /**
          * Hints for both flags from the point of view of a member of [team].
-         * The team's own flag has a hint on whoever took it, or where it was dropped.
-         * The enemy flag has a hint on whoever is carrying it (the player themselves included), or on the tile where it was dropped.
+         * Each flag has a hint on whoever is carrying it (the player themselves included), or on the tile where it was dropped.
          */
         internal fun Player.showFlagHint(team: String) {
             clearFlagHint()
@@ -292,13 +292,11 @@ class CastleWarsFlag : Script {
             }
             val enemy = if (team == "saradomin") "zamorak" else "saradomin"
             val enemyCarrier: Player? = lanthus()["castle_wars_${enemy}_flag_carrier"]
-            if (enemyCarrier != null && carrier == null) {
-                // Only one player can be hinted at a time so the carrier falls back to a tile hint when the team's own flag is also taken
-                markHint(enemyCarrier, arrow = HintArrow.OUTLINE)
-                return
+            if (enemyCarrier != null) {
+                markHint(enemyCarrier, arrow = HintArrow.OUTLINE, secondary = true)
+            } else {
+                droppedFlag(enemy)?.let { markHint(it.tile, arrow = HintArrow.OUTLINE, direction = Direction.NORTH) }
             }
-            val tile = enemyCarrier?.tile ?: droppedFlag(enemy)?.tile ?: return
-            markHint(tile, arrow = HintArrow.OUTLINE, direction = Direction.NORTH)
         }
 
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]
@@ -366,7 +364,7 @@ class CastleWarsFlag : Script {
             }
         }
 
-        private fun returnsOnDeath(tile: Tile) = STONES.any { tile in Areas[it] } || CATAPULT_ENTRANCES.any { it.level == tile.level && it.distanceTo(tile) <= CATAPULT_RADIUS }
+        private fun returnsOnDeath(tile: Tile) = STONES.any { tile in Areas[it] } || tile in CATAPULT_ENTRANCES
 
         private fun rocks(tile: Tile) = ROCKS.any { tile in Areas[it] }
 
@@ -397,13 +395,12 @@ class CastleWarsFlag : Script {
          */
         private fun dropTile(tile: Tile): Tile = Spiral.spiral(tile, 2).asSequence().firstOrNull { GameObjects.getLayer(it, ObjectLayer.GROUND) == null } ?: tile
 
-        private const val CATAPULT_RADIUS = 4
         private const val FLAG_COLLISION = CollisionFlag.OBJECT or CollisionFlag.OBJECT_ROUTE_BLOCKER
         private val STONES = listOf("castle_wars_stones_south_west", "castle_wars_stones_north_east")
         private val ROCKS = listOf("castle_wars_rocks_north", "castle_wars_rocks_west", "castle_wars_rocks_east", "castle_wars_rocks_south")
 
         // The entrances to each base nearest the enemy catapults
-        private val CATAPULT_ENTRANCES = listOf(
+        private val CATAPULT_ENTRANCES = setOf(
             Tile(2387, 3118),
             Tile(2387, 3119),
             Tile(2385, 3116),
