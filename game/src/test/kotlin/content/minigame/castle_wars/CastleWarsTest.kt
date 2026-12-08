@@ -24,6 +24,8 @@ import playerOption
 import walk
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
@@ -649,6 +651,57 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Bracelet degrade message is shown for a three charge bracelet`() {
+        assertBraceMessage("castle_wars_brace_3")
+    }
+
+    @Test
+    fun `Bracelet degrade message is shown for a two charge bracelet`() {
+        assertBraceMessage("castle_wars_brace_2")
+    }
+
+    @Test
+    fun `Bandages heal without applying or being blocked by the food delay`() {
+        val player = startGame().getValue("saradomin").first()
+        player.experience.set(Skill.Constitution, 13_034_431.0)
+        player.levels.clear()
+        player.levels.drain(Skill.Constitution, 500)
+        player.inventory.add("bandages_castle_wars", 3)
+        val before = player.levels.get(Skill.Constitution)
+
+        player.itemOption("Heal", "bandages_castle_wars")
+        tick()
+
+        assertTrue(player.levels.get(Skill.Constitution) > before)
+        assertFalse(player.hasClock("food_delay"))
+        assertFalse(player.hasClock("action_delay"))
+        val healed = player.levels.get(Skill.Constitution)
+
+        player.itemOption("Heal", "bandages_castle_wars")
+        tick()
+
+        assertTrue(player.levels.get(Skill.Constitution) > healed)
+        assertEquals(1, player.inventory.count("bandages_castle_wars"))
+    }
+
+    @Test
+    fun `Bandages are not blocked by an existing food delay`() {
+        val player = startGame().getValue("saradomin").first()
+        player.experience.set(Skill.Constitution, 13_034_431.0)
+        player.levels.clear()
+        player.levels.drain(Skill.Constitution, 500)
+        player.inventory.add("bandages_castle_wars")
+        player.start("food_delay", 10)
+        val before = player.levels.get(Skill.Constitution)
+
+        player.itemOption("Heal", "bandages_castle_wars")
+        tick()
+
+        assertTrue(player.levels.get(Skill.Constitution) > before)
+        assertEquals(0, player.inventory.count("bandages_castle_wars"))
+    }
+
+    @Test
     fun `Bracelet bandages heal fifteen percent`() {
         val player = startGame().getValue("saradomin").first()
         player["castle_wars_brace"] = true
@@ -1190,6 +1243,18 @@ internal class CastleWarsTest : WorldTest() {
         player.objectOption(portal, "Enter")
         tick(3)
         return player
+    }
+
+    private fun assertBraceMessage(brace: String) {
+        val wearer = join("saradomin") { it.equipment.set(EquipSlot.Hands.index, brace) }
+        join("zamorak")
+        join("saradomin")
+        join("zamorak")
+
+        tick(501)
+
+        assertTrue(wearer["castle_wars_brace", false])
+        assertTrue(wearer["messages", emptyList<String>()].any { it.startsWith("Your Castle Wars bracelet has one charge left") })
     }
 
     private fun startGame(): Map<String, List<Player>> {

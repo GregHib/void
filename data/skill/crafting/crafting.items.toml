@@ -1253,6 +1253,8 @@ charges = 1
 degrade = "castle_wars_brace_2"
 slot = "Hands"
 examine = "Must be worn as you enter the game to receive the bonus for that game."
+# https://youtu.be/jpxVDaLInOQ?t=39
+degrade_message = "Your Castle Wars bracelet has one charge left; you will receive the bonus from it for the rest of this game."
 
 [castle_wars_brace_3_noted]
 id = 11080
@@ -1261,8 +1263,6 @@ id = 11080
 clone = "castle_wars_brace_3"
 id = 11081
 degrade = "castle_wars_brace_1"
-# https://youtu.be/jpxVDaLInOQ?t=39
-degrade_message = "Your Castle Wars bracelet has one charge left; you will receive the bonus from it for the rest of this game."
 
 [castle_wars_brace_2_noted]
 id = 11082

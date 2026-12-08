@@ -55,11 +55,11 @@ class Degradation : Script {
         }
 
         slotChanged {
+            degradeMessage(it)
             val deplete: String = it.item.def.getOrNull("deplete") ?: return@slotChanged
             if (deplete == "combat" || deplete == "equip") {
                 softTimers.start("degrading")
             }
-            degradeMessage(it)
         }
 
         combatDamage {
@@ -104,7 +104,9 @@ class Degradation : Script {
         if (changed.item.id != degrade) {
             return
         }
-        if (inventory.charges(this, changed.fromIndex) != 0) {
+        // Items moved between slots keep their charges, only an in-place degrade (or an emptied source slot) counts
+        val inPlace = changed.from == changed.inventory && changed.fromIndex == changed.index
+        if (!inPlace && inventory.charges(this, changed.fromIndex) != 0) {
             return
         }
         val message: String = changed.fromItem.def.getOrNull("degrade_message") ?: return
