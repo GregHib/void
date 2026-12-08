@@ -1,6 +1,7 @@
 package content.entity.player.equip
 
 import com.github.michaelbull.logging.InlineLogger
+import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
 import content.quest.miniquest.barbarian_training.BarbarianTraining
 import content.quest.miniquest.barbarian_training.barbarianTraining
@@ -92,7 +93,7 @@ class Equipping : Script {
             player.message(player["blocked_equip_message", "You can't equip that here."])
             return
         }
-        if ((item.slot == EquipSlot.Hat || item.slot == EquipSlot.Cape) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
+        if ((item.slot == EquipSlot.Cape || (item.slot == EquipSlot.Hat && !CastleWars.allowHelmets)) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
             player.message("You can't remove your team's colours.")
             return
         }

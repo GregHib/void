@@ -49,7 +49,7 @@ class CastleWarsEntry : Script {
             message("You can't wear capes in the arena.")
             return
         }
-        if (equipped(EquipSlot.Hat).isNotEmpty()) {
+        if (!CastleWars.allowHelmets && equipped(EquipSlot.Hat).isNotEmpty()) {
             message("You can't wear hats in the arena.")
             return
         }
@@ -66,7 +66,9 @@ class CastleWarsEntry : Script {
             return
         }
         equipment.transaction {
-            set(EquipSlot.Hat.index, Item("${team}_team_hood"))
+            if (!CastleWars.allowHelmets) {
+                set(EquipSlot.Hat.index, Item("${team}_team_hood"))
+            }
             set(EquipSlot.Cape.index, Item("${team}_team_cape"))
         }
         if (equipment.transaction.error != TransactionError.None) {

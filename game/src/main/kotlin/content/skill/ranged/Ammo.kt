@@ -9,6 +9,7 @@ import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisonImmune
 import content.entity.effect.toxin.poisoned
 import content.entity.player.equip.Equipment
+import content.minigame.castle_wars.CastleWars
 import content.skill.slayer.undead
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.cache.definition.Params
@@ -70,6 +71,7 @@ object Ammo {
     private fun exceptions(ammo: String) = ammo == "silver_bolts" || ammo == "bone_bolts"
 
     private fun remove(player: Player, target: Character, ammo: String, required: Int, recoverChance: Double, dropChance: Double) {
+        if (CastleWars.freeRunesAndAmmo && player.contains("castle_wars_playing")) return
         val random = random.nextDouble()
         if (random <= recoverChance) return
         player.equipment.remove(ammo, required)

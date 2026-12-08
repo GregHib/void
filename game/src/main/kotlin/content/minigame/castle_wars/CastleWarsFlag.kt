@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -147,7 +148,11 @@ class CastleWarsFlag : Script {
     private fun Player.emptyStand(owner: String) {
         val team = playingTeam(this) ?: return
         if (team == owner) {
-            message("You can't capture a flag until your own has been returned.") // TODO proper message
+            if (returnFlagToCapture) {
+                message("You can't capture a flag until your own has been returned.") // TODO proper message
+            } else {
+                capture(owner)
+            }
         } else {
             // https://youtu.be/jpxVDaLInOQ?t=469
             message("Their flag has already been taken.")
@@ -176,6 +181,7 @@ class CastleWarsFlag : Script {
 
     companion object {
         private const val TAKE_FROM_MINUTES = 3
+        private val returnFlagToCapture by Settings.bool("castleWars.returnFlagToCapture", false)
         private val TEAMS = listOf("saradomin", "zamorak")
 
         private fun standTile(team: String) = if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3)

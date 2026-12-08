@@ -417,6 +417,8 @@ class CastleWars : Script {
         private const val START_ROOM_WARNING = "You have two minutes to leave the respawn room." // https://youtu.be/6BFobY9-Y1o?t=44
         private const val START_ROOM_FINAL_WARNING = "<red>WARNING: YOU HAVE LESS THAN A MINUTE TO LEAVE THE RESPAWN ROOM!"
         private val lobbyMinutes by Settings.int("castleWars.lobbyMinutes", 5)
+        val freeRunesAndAmmo by Settings.bool("castleWars.freeRunesAndAmmo", false)
+        val allowHelmets by Settings.bool("castleWars.allowHelmets", false)
         private val gameMinutes by Settings.int("castleWars.gameMinutes", 20)
 
         /**
