@@ -27,7 +27,6 @@ import world.gregs.voidps.engine.timer.epochMilliseconds
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.encode.grandExchange
 import world.gregs.voidps.type.random
-import java.util.*
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -389,24 +388,22 @@ class GrandExchange(
      */
     private fun weightedSample(offers: List<OpenOffer>): OpenOffer {
         if (offers.isEmpty()) {
-            throw IllegalArgumentException("TreeMap must not be empty")
+            throw IllegalArgumentException("Offers must not be empty")
         }
-        val cumulativeMap = TreeMap<Long, OpenOffer>()
+        if (offers.size == 1) {
+            return offers.first()
+        }
+        val cumulative = LongArray(offers.size)
         var totalWeight = 0L
         val now = epochMilliseconds()
-        for (offer in offers) {
-            val age = now - offer.lastActive
-            totalWeight += age
-            cumulativeMap[totalWeight] = offer
-        }
-
-        if (totalWeight <= 0) {
-            throw IllegalStateException("Sampling failed due to invalid cumulative map")
+        for ((index, offer) in offers.withIndex()) {
+            // Minimum weight of one so offers placed this millisecond (or with a clock skew) can still be picked
+            totalWeight += (now - offer.lastActive).coerceAtLeast(1)
+            cumulative[index] = totalWeight
         }
         val randomValue = random.nextLong(totalWeight)
-        val entry = cumulativeMap.ceilingEntry(randomValue)
-            ?: throw IllegalStateException("Sampling failed due to invalid cumulative map")
-        return entry.value
+        val index = cumulative.indexOfFirst { it > randomValue }
+        return offers[if (index == -1) offers.lastIndex else index]
     }
 
     companion object {

@@ -270,6 +270,25 @@ class GrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Offers placed in the same millisecond can still be matched`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_10", "Add 10")
+        // No time passes between the offers so the open offer has an age of zero
+        buyer.interfaceOption("grand_exchange", "confirm", "Confirm Offer")
+        tick()
+
+        assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+        assertEquals(OfferState.CompletedSell, seller.offers[1].state)
+    }
+
+    @Test
     fun `Sell item mid price using coins in bank`() {
         val seller = createPlayer(Tile(3164, 3487), "seller")
         seller.inventory.add("rune_longsword")
