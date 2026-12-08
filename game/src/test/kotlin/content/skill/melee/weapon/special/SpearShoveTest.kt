@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -52,5 +53,6 @@ internal class SpearShoveTest : WorldTest() {
         assertEquals(Tile(3200, 3201), npc.tile)
         assertEquals(0, player.delay)
         assertFalse(npc.hasClock("movement_delay"))
+        assertEquals(EmptyMode, player.mode)
     }
 }
