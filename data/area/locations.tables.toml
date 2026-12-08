@@ -170,3 +170,7 @@ tile = { x = 3450, y = 3710 }
 
 [.naradh]
 tile = { x = 3432, y = 2916 }
+
+[.castle_wars]
+tile = { x = 2442, y = 3090 }
+aka = ["cw", "cws"]

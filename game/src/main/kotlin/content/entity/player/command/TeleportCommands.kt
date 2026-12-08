@@ -29,7 +29,13 @@ class TeleportCommands(
 
     init {
         val coords = command(intArg("x"), intArg("y"), intArg("level", optional = true), desc = "Teleport to given coordinates", handler = ::coords)
-        val place = command(stringArg("name", autofill = { Tables.get("locations").rows().mapTo(mutableSetOf()) { it.rowId } + Areas.names + "home" }, desc = "Area Name"), desc = "Teleport to given area", handler = ::area)
+        val place = command(stringArg("name", autofill = {
+            buildSet {
+                addAll(Tables.get("locations").rows().mapTo(mutableSetOf()) { it.rowId })
+                addAll(Areas.names)
+                add("home")
+            }
+        }, desc = "Area Name"), desc = "Teleport to given area", handler = ::area)
         val region = command(intArg("region", desc = "Region ID"), desc = "Teleport to given region id") { args ->
             tele(Region(args[0].toInt()).tile.add(32, 32))
             set("world_map_centre", tile.id)
