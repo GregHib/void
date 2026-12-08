@@ -245,7 +245,7 @@ class CastleWarsFlag : Script {
         /**
          * Hints for both flags from the point of view of a member of [team].
          * The team's own flag has a hint on whoever took it, or where it was dropped.
-         * The enemy flag has a hint on the tile of whoever is carrying it, or where it was dropped, which includes the player themselves.
+         * The enemy flag has a hint on whoever is carrying it (the player themselves included), or on the tile where it was dropped.
          */
         internal fun Player.showFlagHint(team: String) {
             clearFlagHint()
@@ -257,6 +257,11 @@ class CastleWarsFlag : Script {
             }
             val enemy = if (team == "saradomin") "zamorak" else "saradomin"
             val enemyCarrier: Player? = lanthus()["castle_wars_${enemy}_flag_carrier"]
+            if (enemyCarrier != null && carrier == null) {
+                // Only one player can be hinted at a time so the carrier falls back to a tile hint when the team's own flag is also taken
+                markHint(enemyCarrier, arrow = HintArrow.OUTLINE)
+                return
+            }
             val tile = enemyCarrier?.tile ?: droppedFlag(enemy)?.tile ?: return
             markHint(tile, arrow = HintArrow.OUTLINE, direction = Direction.NORTH)
         }
