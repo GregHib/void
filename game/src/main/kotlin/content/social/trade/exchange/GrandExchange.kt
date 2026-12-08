@@ -190,7 +190,10 @@ class GrandExchange(
                     val marketPrice = history.marketPrice(offer.item)
                     val instantPrice = marketPrice - (marketPrice * percent).toInt()
                     if (offer.price <= instantPrice) {
-                        exchange(offer, pending.account, offer.price, mutableListOf(OpenOffer(remaining = offer.amount, lastActive = 0)))
+                        if (exchange(offer, pending.account, offer.price, mutableListOf(OpenOffer(remaining = offer.amount - offer.completed, lastActive = 0)))) {
+                            continue
+                        }
+                        offers.sell(pending.account, offer)
                         break
                     }
                 }
@@ -209,7 +212,10 @@ class GrandExchange(
                     val marketPrice = history.marketPrice(offer.item)
                     val instantPrice = marketPrice + (marketPrice * percent).toInt()
                     if (offer.price >= instantPrice) {
-                        exchange(offer, pending.account, offer.price, mutableListOf(OpenOffer(remaining = offer.amount, lastActive = 0)))
+                        if (exchange(offer, pending.account, offer.price, mutableListOf(OpenOffer(remaining = offer.amount - offer.completed, lastActive = 0)))) {
+                            continue
+                        }
+                        offers.buy(pending.account, offer)
                         break
                     }
                 }
@@ -286,6 +292,10 @@ class GrandExchange(
      * Update offer and collect items if [account] is online, otherwise queue in [claims] for their next login
      */
     private fun claim(id: Int, account: String, item: String, traded: Int, price: Int, otherPrice: Int, sell: Boolean) {
+        if (account.isEmpty()) {
+            // Synthetic instant-offer counterparty has nothing to claim
+            return
+        }
         val definition = accounts.getByAccount(account)
         val player = Players.find(definition?.displayName ?: "")
         val slot = player?.offers?.indexOfFirst { it.id == id } ?: -1

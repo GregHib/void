@@ -104,6 +104,40 @@ class GrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Instant buy over the buy limit is not silently dropped`() {
+        Settings.load(mapOf("grandExchange.instantOffer" to "true", "grandExchange.instantBuyOverMarketPrice" to "0.0"))
+        val definition = ItemDefinitions.get("rune_longsword")
+        val originalParams = definition.params
+        definition.params = (originalParams ?: emptyMap()) + (Params.LIMIT to 1)
+        try {
+            val buyer = createPlayer(Tile(3164, 3487), "buyer")
+            buyer.inventory.add("coins", 100_000)
+
+            buy(buyer, "rune_longsword")
+            buyer.interfaceOption("grand_exchange", "add_1", "Add 1")
+            confirm(buyer)
+            tick()
+            assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+            collect(buyer, 0)
+            val coinsAfterFirst = buyer.inventory.count("coins")
+
+            // Limit of 1 now reached, second instant buy cannot be filled
+            buy(buyer, "rune_longsword")
+            buyer.interfaceOption("grand_exchange", "add_1", "Add 1")
+            confirm(buyer)
+            tick()
+
+            val offer = buyer.offers[0]
+            assertEquals(OfferState.OpenBuy, offer.state)
+            assertTrue(exchange.offers.active(offer), "Offer should be left open until the limit resets")
+            assertTrue(buyer.inventory.count("coins") < coinsAfterFirst, "Coins were taken for the offer")
+        } finally {
+            definition.params = originalParams
+            Settings.load(mapOf("grandExchange.instantOffer" to "false"))
+        }
+    }
+
+    @Test
     fun `Sell item mid price using coins in bank`() {
         val seller = createPlayer(Tile(3164, 3487), "seller")
         seller.inventory.add("rune_longsword")
