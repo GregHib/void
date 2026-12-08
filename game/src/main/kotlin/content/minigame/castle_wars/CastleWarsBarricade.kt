@@ -120,6 +120,8 @@ class CastleWarsBarricade : Script {
     companion object {
         private const val BURN_TICKS = 15
         private val BLOCKED_AREAS = listOf(
+            "castle_wars_saradomin_start_room",
+            "castle_wars_zamorak_start_room",
             "castle_wars_stones_south_west",
             "castle_wars_stones_north_east",
             "castle_wars_rocks_north",
