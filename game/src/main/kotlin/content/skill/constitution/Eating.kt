@@ -48,10 +48,12 @@ class Eating : Script {
             else -> 3
         }
         val eatTicks = item.def["eat_delay", defaultEatTicks]
-        if (player.hasClock(delay)) {
-            return
+        if (eatTicks > 0) {
+            if (player.hasClock(delay)) {
+                return
+            }
+            player.start(delay, eatTicks)
         }
-        player.start(delay, eatTicks)
         val attackTicks = item.def["attack_delay", if (drink) 0 else 3]
         val actionRemaining = player.remaining("action_delay")
         if (actionRemaining > 0 && attackTicks > 0) {

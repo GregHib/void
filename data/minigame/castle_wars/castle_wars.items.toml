@@ -67,6 +67,8 @@ id = 4048
 [bandages_castle_wars]
 id = 4049
 heals = 0
+eat_delay = 0
+attack_delay = 0
 weight = 0.001
 eat_message = ""
 examine = "I can use these to heal myself and others."
