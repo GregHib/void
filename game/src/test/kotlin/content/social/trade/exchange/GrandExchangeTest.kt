@@ -289,6 +289,51 @@ class GrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Sell skips buyers who have reached their buy limit`() {
+        val definition = ItemDefinitions.get("rune_longsword")
+        val originalParams = definition.params
+        definition.params = (originalParams ?: emptyMap()) + (Params.LIMIT to 1)
+        try {
+            val capped = createPlayer(Tile(3164, 3487), "capped")
+            capped.inventory.add("coins", 100_000)
+            val other = createPlayer(Tile(3164, 3487), "other")
+            other.inventory.add("coins", 100_000)
+
+            // Use up the capped buyer's limit
+            val first = createPlayer(Tile(3164, 3487), "first")
+            first.inventory.add("rune_longsword")
+            sell(first, "rune_longsword")
+            confirm(first)
+            tick()
+            buy(capped, "rune_longsword")
+            capped.interfaceOption("grand_exchange", "add_1", "Add 1")
+            confirm(capped)
+            tick()
+            collect(capped, 0)
+
+            // Both place buy offers at the same price, the capped buyer first so it would be sampled first
+            for (buyer in listOf(capped, other)) {
+                buy(buyer, "rune_longsword")
+                buyer.interfaceOption("grand_exchange", "add_1", "Add 1")
+                confirm(buyer)
+                tick()
+            }
+
+            val seller = createPlayer(Tile(3164, 3487), "seller")
+            seller.inventory.add("rune_longsword")
+            sell(seller, "rune_longsword")
+            confirm(seller)
+            tick()
+
+            assertEquals(OfferState.CompletedSell, seller.offers[1].state)
+            assertEquals(OfferState.CompletedBuy, other.offers[0].state)
+            assertEquals(OfferState.OpenBuy, capped.offers[0].state)
+        } finally {
+            definition.params = originalParams
+        }
+    }
+
+    @Test
     fun `Sell item mid price using coins in bank`() {
         val seller = createPlayer(Tile(3164, 3487), "seller")
         seller.inventory.add("rune_longsword")

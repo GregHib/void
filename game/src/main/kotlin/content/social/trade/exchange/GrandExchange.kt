@@ -266,7 +266,12 @@ class GrandExchange(
      * Exchange item(s) between a new [offer] and an existing [openOffers]
      */
     private fun exchange(offer: ExchangeOffer, account: String, traderPrice: Int, openOffers: MutableList<OpenOffer>): Boolean {
-        val open = weightedSample(openOffers)
+        // Buyers who've reached their buy limit can't trade, so don't let them block other offers at the same price
+        val candidates = if (offer.sell) openOffers.filter { open -> open.account.isEmpty() || limits.limit(open.account, offer.item).let { it == -1 || it > 0 } } else openOffers
+        if (candidates.isEmpty()) {
+            return false
+        }
+        val open = weightedSample(candidates)
         // if offer has more or same as other
         val required = offer.amount - offer.completed
         val available = open.remaining
