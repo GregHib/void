@@ -238,3 +238,39 @@ level = 0
 x = [2418, 2420]
 y = [3123, 3125]
 level = 0
+
+# The 2x2 tunnel rocks, whether or not they've been mined
+[castle_wars_rocks_north]
+x = [2400, 2401]
+y = [9512, 9513]
+level = 0
+
+[castle_wars_rocks_west]
+x = [2391, 2392]
+y = [9501, 9502]
+level = 0
+
+[castle_wars_rocks_east]
+x = [2409, 2410]
+y = [9503, 9504]
+level = 0
+
+[castle_wars_rocks_south]
+x = [2401, 2402]
+y = [9494, 9495]
+level = 0
+
+[castle_wars_rocks_west]
+x = [2391, 2392]
+y = [9501, 9502]
+level = 0
+
+[castle_wars_rocks_north]
+x = [2400, 2401]
+y = [9512, 9513]
+level = 0
+
+[castle_wars_rocks_east]
+x = [2409, 2410]
+y = [9503, 9504]
+level = 0

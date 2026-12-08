@@ -38,7 +38,7 @@ class CastleWarsBarricade : Script {
                 message("You can't set up a barricade here.")
                 return@itemOption
             }
-            if (tile in Areas["castle_wars_stones_south_west"] || tile in Areas["castle_wars_stones_north_east"]) {
+            if (blocked(tile)) {
                 message("You can't set up a barricade here.")
                 return@itemOption
             }
@@ -113,9 +113,19 @@ class CastleWarsBarricade : Script {
     /**
      * Barricades placed this tick by tile, which aren't spawned yet, with their team
      */
+    private fun blocked(tile: Tile) = BLOCKED_AREAS.any { tile in Areas[it] }
+
     private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {
         private const val BURN_TICKS = 15
+        private val BLOCKED_AREAS = listOf(
+            "castle_wars_stones_south_west",
+            "castle_wars_stones_north_east",
+            "castle_wars_rocks_north",
+            "castle_wars_rocks_west",
+            "castle_wars_rocks_east",
+            "castle_wars_rocks_south",
+        )
     }
 }

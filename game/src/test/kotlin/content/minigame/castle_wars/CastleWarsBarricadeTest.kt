@@ -10,6 +10,9 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -27,6 +30,33 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         player.tele(tile)
         player.inventory.add("barricade_castle_wars")
         return player
+    }
+
+    @Test
+    fun `Barricades can't be set up on stepping stones or rocks`() {
+        for (blocked in listOf(Tile(2378, 3085), Tile(2391, 9501), Tile(2391, 9502), Tile(2392, 9501), Tile(2392, 9502))) {
+            assertNoBarricade(blocked)
+        }
+    }
+
+    @Test
+    fun `Barricades can't be set up on mined rocks`() {
+        GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.replace("castle_wars_blocked_tunnel_3")
+        for (blocked in listOf(Tile(2391, 9501), Tile(2391, 9502), Tile(2392, 9501), Tile(2392, 9502))) {
+            assertNoBarricade(blocked)
+        }
+    }
+
+    private fun assertNoBarricade(blocked: Tile) {
+        val player = player()
+        player.tele(blocked)
+        tick()
+
+        player.itemOption("Set-up", "barricade_castle_wars")
+        tick(5)
+
+        assertEquals(0, NPCs.count { it.id.startsWith("castle_wars_barricade_") }, "$blocked")
+        assertEquals(1, player.inventory.count("barricade_castle_wars"))
     }
 
     @Test
@@ -58,8 +88,8 @@ internal class CastleWarsBarricadeTest : WorldTest() {
     }
 
     @Test
-    fun `Teams can only set up 10 barricades`() {
-        repeat(10) { createNPC("castle_wars_barricade_saradomin", tile.add(it + 2, 0)) }
+    fun `Teams can only set up 20 barricades`() {
+        repeat(20) { createNPC("castle_wars_barricade_saradomin", tile.add(it + 2, 0)) }
         val player = player()
 
         player.itemOption("Set-up", "barricade_castle_wars")
