@@ -1,9 +1,13 @@
 package content.entity.effect
 
 import WorldTest
+import content.entity.combat.hit.hit
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Tile
 
@@ -24,5 +28,73 @@ class FreezeTest : WorldTest() {
         player.interactObject(ladder, "Climb-up")
         tick(4)
         assertEquals(Tile(3229, 3215), player.tile)
+    }
+
+    @Test
+    fun `Ice spells freeze durations`() {
+        val expected = mapOf("ice_rush" to 8, "ice_burst" to 17, "ice_blitz" to 25, "ice_barrage" to 33)
+        for ((spell, ticks) in expected) {
+            assertEquals(ticks, Tables.int("spells.$spell.freeze_ticks"), spell)
+        }
+    }
+
+    @Test
+    fun `Ice barrage freezes an unfrozen target`() {
+        val player = createPlayer(Tile(3229, 3215))
+        val target = createPlayer(Tile(3229, 3216)) { it.levels.set(Skill.Constitution, 990) }
+
+        player.hit(target, offensiveType = "magic", spell = "ice_barrage", damage = 100)
+        tick(1)
+
+        assertTrue(target.frozen)
+        assertFalse(held(player))
+    }
+
+    @Test
+    fun `Recast while frozen does not refresh and after immunity freezes again`() {
+        val player = createPlayer(Tile(3229, 3215))
+        val target = createPlayer(Tile(3229, 3216)) { it.levels.set(Skill.Constitution, 990) }
+        val barrage = { player.hit(target, offensiveType = "magic", spell = "ice_barrage", damage = 100) }
+
+        barrage()
+        tick(1)
+        assertTrue(target.frozen)
+        assertFalse(held(player))
+
+        tick(10)
+        barrage()
+        tick(1)
+        assertTrue(held(player))
+        assertTrue(target.movementDelay in 20..25)
+        tick(24)
+        assertFalse(target.frozen)
+        assertTrue(target.frozenImmune)
+        barrage()
+        tick(1)
+        assertFalse(target.frozen)
+
+        tick(10)
+        assertFalse(target.frozenImmune)
+        barrage()
+        tick(1)
+        assertTrue(target.frozen)
+    }
+
+    private fun held(player: Player) = player["messages", emptyList<String>()].any { it.contains("already held") }
+
+    @Test
+    fun `Stopping the freeze timer clears the freeze`() {
+        val player = createPlayer(Tile(3229, 3215))
+
+        player.freeze(30)
+        tick(1)
+        assertTrue(player.frozen)
+
+        player.softTimers.stopAll()
+
+        assertFalse(player.frozen)
+        assertFalse(player.frozenImmune)
+        val attacker = createPlayer(Tile(3229, 3216))
+        assertTrue(attacker.freeze(player, 10))
     }
 }
