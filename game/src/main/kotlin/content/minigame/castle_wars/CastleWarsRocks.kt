@@ -2,7 +2,7 @@ package content.minigame.castle_wars
 
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
-import content.entity.player.dialogue.type.statement
+import content.skill.mining.Pickaxe
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -21,15 +21,15 @@ import world.gregs.voidps.type.random
 class CastleWarsRocks : Script {
     init {
         objectOperate("Mine", "castle_wars_blocked_tunnel_*") { (target) ->
-            if (!inventory.contains("bronze_pickaxe")) {
-                statement("You need a pickaxe to mine this rock. You do not have a pickaxe which you have the Mining level to use.")
+            if (Pickaxe.bestRequirements(this, message = true) == null) {
                 return@objectOperate
             }
             // https://youtu.be/izRAfNAXS9s?t=286
             message("You swing your pick at the rock.", ChatType.Filter)
             for (i in 0 until 10) {
-                anim("bronze_pickaxe_swing_low")
-                delay(8)
+                val pickaxe = Pickaxe.bestRequirements(this, message = true) ?: break
+                anim("${pickaxe.id}_swing_low")
+                pause(8)
                 if (random.nextInt(1) == 0) { // TODO success rate
                     val target = GameObjects.getShape(target.tile, target.shape) ?: break
                     if (decrease(target)) {
@@ -47,8 +47,7 @@ class CastleWarsRocks : Script {
         }
 
         objectOperate("Collapse", "castle_wars_cave_wall_rockslide") { (target) ->
-            if (!inventory.contains("bronze_pickaxe")) {
-                statement("You need a pickaxe to mine this rock. You do not have a pickaxe which you have the Mining level to use.")
+            if (Pickaxe.bestRequirements(this, message = true) == null) {
                 return@objectOperate
             }
             // https://youtu.be/izRAfNAXS9s?t=286
