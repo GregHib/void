@@ -6,10 +6,12 @@ import containsMessage
 import content.entity.player.bank.bank
 import interfaceOption
 import npcOption
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.koin.test.get
 import world.gregs.voidps.cache.definition.Params
+import world.gregs.voidps.engine.client.command.Commands
 import world.gregs.voidps.engine.client.ui.dialogue.Dialogues
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -17,6 +19,8 @@ import world.gregs.voidps.engine.data.exchange.ExchangeOffer
 import world.gregs.voidps.engine.data.exchange.OfferState
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.PlayerRights
+import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
@@ -331,6 +335,22 @@ class GrandExchangeTest : WorldTest() {
         } finally {
             definition.params = originalParams
         }
+    }
+
+    @Test
+    fun `Offers command lists sell offers`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val admin = createPlayer(Tile(3164, 3487), "admin")
+        admin.rights = PlayerRights.Admin
+
+        runTest { Commands.call(admin, "offers air_rune") }
+
+        assertTrue(admin.containsMessage("1 sell offers found."))
+        assertTrue(admin.containsMessage("amount: 10 player: seller"))
     }
 
     @Test
