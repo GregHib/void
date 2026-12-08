@@ -17,7 +17,6 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
-import world.gregs.voidps.engine.entity.obj.stepAway
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
@@ -59,8 +58,8 @@ class CastleWarsBarricade : Script {
                 return@itemOption
             }
             placed[tile] = GameLoop.tick to team
-            val npc = NPCs.add("castle_wars_barricade_$team", tile)
-            stepAway(npc, tile)
+            anim("castle_wars_player_place_ballista")
+            NPCs.add("castle_wars_barricade_$team", tile)
         }
 
         itemOnNPCOperate("tinderbox", "castle_wars_barricade_*") { (target) ->

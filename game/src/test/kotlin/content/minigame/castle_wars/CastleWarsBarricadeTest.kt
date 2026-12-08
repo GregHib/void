@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import walk
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -85,6 +86,19 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         tick(5)
 
         assertEquals(1, NPCs.count { it.id.startsWith("castle_wars_barricade_") })
+    }
+
+    @Test
+    fun `Setting up a barricade doesn't move the player and plays an animation`() {
+        val player = player()
+
+        player.itemOption("Set-up", "barricade_castle_wars")
+        tickIf(limit = 10) { NPCs.at(tile).none { it.id == "castle_wars_barricade_saradomin" } }
+
+        assertEquals(tile, player.tile)
+        assertEquals(0, player.delay)
+        assertEquals(AnimationDefinitions.get("castle_wars_player_place_ballista").id, player.visuals.animation.force)
+        assertEquals(1, NPCs.at(tile).count { it.id == "castle_wars_barricade_saradomin" })
     }
 
     @Test
