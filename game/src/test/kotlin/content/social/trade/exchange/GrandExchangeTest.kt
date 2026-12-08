@@ -203,6 +203,23 @@ class GrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Can't confirm an offer over an occupied slot`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 100)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val first = seller.offers[1].copy()
+        seller.inventory.add("air_rune", 50)
+
+        sell(seller, "air_rune")
+        confirm(seller)
+
+        assertEquals(first, seller.offers[1])
+        assertEquals(50, seller.inventory.count("air_rune"))
+    }
+
+    @Test
     fun `Sell item mid price using coins in bank`() {
         val seller = createPlayer(Tile(3164, 3487), "seller")
         seller.inventory.add("rune_longsword")

@@ -7,6 +7,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.exchange.ExchangeOffer
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.chat.notEnough
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.Item
@@ -33,6 +34,17 @@ class GrandExchangeConfirm(val exchange: GrandExchange) : Script {
             if (slot == null || itemId == null || amount == null || price == null) {
                 logger.warn { "Incomplete GE offer $name slot=$slot item=$itemId amount=$amount price=$price" }
                 message("Your offer is incomplete, please try again.")
+                return@interfaceOption
+            }
+            val existing = offers.getOrNull(slot)
+            if (existing == null || (slot > 1 && !World.members)) {
+                logger.warn { "Invalid GE offer slot $name slot=$slot" }
+                return@interfaceOption
+            }
+            if (!existing.isEmpty()) {
+                // Confirming over an occupied slot would overwrite the offer and clear its collection box
+                logger.warn { "GE offer slot already in use $name slot=$slot existing=$existing" }
+                message("That Grand Exchange slot is already in use.")
                 return@interfaceOption
             }
             if (amount < 1 || price < 0) {
