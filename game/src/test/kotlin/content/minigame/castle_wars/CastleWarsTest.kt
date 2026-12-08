@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
+import walk
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
@@ -38,6 +39,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.Spiral
@@ -955,10 +957,10 @@ internal class CastleWarsTest : WorldTest() {
         for (opponent in opponents) {
             assertEquals(carrier.index, opponent.viewport!!.hints[PLAYER_HINT])
         }
-        assertEquals(0, teammate.viewport!!.hints[PLAYER_HINT])
-        // Teammates and the carrier are shown where the flag they took is
-        assertEquals(HintType.NORTH, teammate.viewport!!.hints[CARRIED_HINT])
-        assertEquals(HintType.NORTH, carrier.viewport!!.hints[CARRIED_HINT])
+        // Teammates and the carrier are shown the carrier themselves, not their tile
+        assertEquals(carrier.index, teammate.viewport!!.hints[PLAYER_HINT])
+        assertEquals(carrier.index, carrier.viewport!!.hints[PLAYER_HINT])
+        assertEquals(0, teammate.viewport!!.hints[CARRIED_HINT])
 
         carrier.tele(Tile(2400, 3100))
         tick()
@@ -974,6 +976,51 @@ internal class CastleWarsTest : WorldTest() {
         for (opponent in opponents) {
             assertEquals(0, opponent.viewport!!.hints[TILE_HINT])
         }
+    }
+
+    @Test
+    fun `Mining collapsed rocks works with an equipped pickaxe`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2401, 9496))
+        val tunnel = createObject("castle_wars_blocked_tunnel_1", Tile(2401, 9494))
+        player.inventory.clear()
+        player.equipment.set(EquipSlot.Weapon.index, "bronze_pickaxe")
+        tick()
+
+        player.objectOption(tunnel, "Mine")
+        tick(30)
+
+        assertNotNull(GameObjects.findOrNull(Tile(2401, 9494), "castle_wars_blocked_tunnel_3"))
+    }
+
+    @Test
+    fun `Opposing team members can't be traded with`() {
+        val players = startGame()
+        val player = players.getValue("saradomin").first()
+        val enemy = players.getValue("zamorak").first()
+        player.tele(Tile(2400, 3100))
+        enemy.tele(Tile(2401, 3100))
+        tick()
+
+        player.playerOption(enemy, "Trade with")
+        tick(3)
+
+        assertTrue(player.containsMessage("You can't trade members of the opposing team."))
+    }
+
+    @Test
+    fun `Walking away stops attacking the enemy door`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2372, 3120))
+        val door = createObject("castle_wars_zamorak_main_door_1_closed", Tile(2372, 3121))
+        tick()
+
+        player.objectOption(door, "Attack")
+        tick(3)
+        player.walk(Tile(2380, 3112))
+        tick(3)
+
+        assertNull(player.suspension)
     }
 
     @Test
