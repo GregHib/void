@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.shakeCamera
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -34,6 +35,10 @@ class CastleWarsBarricade : Script {
             }
             if (NPCs.at(tile).any { it.id.startsWith("castle_wars_barricade_") }) {
                 // https://youtu.be/UUiSohxhRuw?t=178
+                message("You can't set up a barricade here.")
+                return@itemOption
+            }
+            if (tile in Areas["castle_wars_stones_south_west"] || tile in Areas["castle_wars_stones_north_east"]) {
                 message("You can't set up a barricade here.")
                 return@itemOption
             }
