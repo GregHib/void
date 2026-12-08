@@ -5,16 +5,19 @@ import content.minigame.castle_wars.CastleWars.Companion.playingList
 import content.minigame.castle_wars.CastleWars.Companion.playingTeam
 import content.minigame.castle_wars.CastleWars.Companion.updateStatus
 import net.pearx.kasechange.toTitleCase
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -24,6 +27,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.move
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.encode.HintArrow
 import world.gregs.voidps.network.login.protocol.encode.HintType
@@ -61,6 +65,21 @@ class CastleWarsFlag : Script {
         moved {
             if (equipped(EquipSlot.Weapon).id.endsWith("_flag")) {
                 refreshFlagHints()
+            }
+        }
+
+        entered("castle_wars_saradomin_castle") {
+            returnOwnFlag("saradomin")
+        }
+
+        entered("castle_wars_zamorak_castle") {
+            returnOwnFlag("zamorak")
+        }
+
+        levelChanged(Skill.Constitution) { _, from, to ->
+            // Levels are only restored once the death sequence has finished
+            if (dead && from <= 0 && to > 0) {
+                dropFlag(this, died = true)
             }
         }
 
@@ -160,14 +179,30 @@ class CastleWarsFlag : Script {
     }
 
     /**
-     * [player] picks [owner]s flag up off of the floor, returning it if it's their own team's
+     * Entering their own castle with their own team's flag returns it to its stand
+     */
+    private fun Player.returnOwnFlag(owner: String) {
+        if (playingTeam(this) != owner) {
+            return
+        }
+        val flag = "${owner}_flag"
+        if (!equipment.remove(EquipSlot.Weapon.index, flag) && !inventory.remove(flag)) {
+            return
+        }
+        returnFlag(owner)
+        message("You return your team's flag to its stand.") // TODO proper message
+    }
+
+    /**
+     * [player] picks [owner]s flag up off of the floor.
+     * Their own team's flag is carried until they bring it inside their castle, where it's returned.
      */
     fun takeDroppedFlag(player: Player, owner: String, flag: GameObject) {
         val team = playingTeam(player) ?: return
         if (droppedFlag(owner) != flag) {
             return
         }
-        if (team == owner) {
+        if (team == owner && player.tile in Areas["castle_wars_${team}_castle"]) {
             returnFlag(owner)
             player.message("You return your team's flag to its stand.") // TODO proper message
             return
@@ -271,6 +306,7 @@ class CastleWarsFlag : Script {
         internal fun removeDroppedFlag(team: String) {
             val flag: GameObject = lanthus().remove("castle_wars_${team}_dropped_flag") ?: return
             GameObjects.remove(flag, collision = false)
+            Collisions.remove(flag.x, flag.y, flag.level, FLAG_COLLISION)
         }
 
         /**
@@ -301,23 +337,81 @@ class CastleWarsFlag : Script {
         }
 
         /**
-         * Puts the flag [player] is holding, if any, on the floor
+         * Puts the flag [player] is holding, if any, on the floor.
+         * If they [died] holding it the flag is instead returned when on the stepping stones, rocks or near the catapults.
+         * Flags can't be left on the rocks so are moved to the closest side, and if another flag is already on the same tile it is returned.
          */
-        fun dropFlag(player: Player) {
-            for (team in listOf("saradomin", "zamorak")) {
+        fun dropFlag(player: Player, died: Boolean = false) {
+            for (team in TEAMS) {
                 if (!player.equipment.remove(EquipSlot.Weapon.index, "${team}_flag") || playingTeam(player) == null) {
                     continue
                 }
                 lanthus().clear("castle_wars_${team}_flag_carrier")
-                lanthus()["castle_wars_${team}_dropped_flag"] = GameObjects.add("castle_wars_${team}_banner", dropTile(player.tile), collision = false)
+                val tile = player.tile
+                if (died && (returnsOnDeath(tile) || collapsedRocks(tile))) {
+                    returnFlag(team)
+                    continue
+                }
+                val dropTile = if (rocks(tile)) closestSide(tile) else tile
+                val other = TEAMS.first { it != team }
+                if (droppedFlag(other)?.tile == dropTile) {
+                    returnFlag(other)
+                }
+                val flag = GameObjects.add("castle_wars_${team}_banner", dropTile(dropTile), collision = false)
+                // The flag object itself has no collision so it's added separately to stop players walking through it
+                Collisions.add(flag.x, flag.y, flag.level, FLAG_COLLISION)
+                lanthus()["castle_wars_${team}_dropped_flag"] = flag
                 updateStatus("castle_wars_${team}_flag", "dropped")
                 refreshFlagHints()
             }
+        }
+
+        private fun returnsOnDeath(tile: Tile) = STONES.any { tile in Areas[it] } || CATAPULT_ENTRANCES.any { it.level == tile.level && it.distanceTo(tile) <= CATAPULT_RADIUS }
+
+        private fun rocks(tile: Tile) = ROCKS.any { tile in Areas[it] }
+
+        /**
+         * Whether [tile] is under rocks which are still in the way, as opposed to ones which have been mined away
+         */
+        private fun collapsedRocks(tile: Tile): Boolean {
+            val area = ROCKS.map { Areas[it] }.firstOrNull { tile in it } ?: return false
+            val rocks = area.asSequence().mapNotNull { GameObjects.getLayer(it, ObjectLayer.GROUND) }.firstOrNull { it.id.startsWith("castle_wars_blocked_tunnel_") } ?: return false
+            return !rocks.id.endsWith("_3")
+        }
+
+        /**
+         * The closest tile next to the rocks that isn't blocked
+         */
+        private fun closestSide(tile: Tile): Tile {
+            for (radius in 1..5) {
+                val side = Spiral.spiral(tile, radius).asSequence().firstOrNull { !rocks(it) && Collisions[it.x, it.y, it.level] and (CollisionFlag.OBJECT or CollisionFlag.FLOOR) == 0 }
+                if (side != null) {
+                    return side
+                }
+            }
+            return tile
         }
 
         /**
          * [tile], or the closest tile to it where a flag won't replace another object
          */
         private fun dropTile(tile: Tile): Tile = Spiral.spiral(tile, 2).asSequence().firstOrNull { GameObjects.getLayer(it, ObjectLayer.GROUND) == null } ?: tile
+
+        private const val CATAPULT_RADIUS = 4
+        private const val FLAG_COLLISION = CollisionFlag.OBJECT or CollisionFlag.OBJECT_ROUTE_BLOCKER
+        private val STONES = listOf("castle_wars_stones_south_west", "castle_wars_stones_north_east")
+        private val ROCKS = listOf("castle_wars_rocks_north", "castle_wars_rocks_west", "castle_wars_rocks_east", "castle_wars_rocks_south")
+
+        // The entrances to each base nearest the enemy catapults
+        private val CATAPULT_ENTRANCES = listOf(
+            Tile(2387, 3118),
+            Tile(2387, 3119),
+            Tile(2385, 3116),
+            Tile(2384, 3116),
+            Tile(2414, 3091),
+            Tile(2415, 3091),
+            Tile(2412, 3089),
+            Tile(2412, 3088),
+        )
     }
 }

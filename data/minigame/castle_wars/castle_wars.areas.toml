@@ -274,3 +274,12 @@ level = 0
 x = [2409, 2410]
 y = [9503, 9504]
 level = 0
+
+# Everything within each team's castle walls on every level, where their flag is safe to be returned
+[castle_wars_saradomin_castle]
+x = [2414, 2431]
+y = [3072, 3088]
+
+[castle_wars_zamorak_castle]
+x = [2368, 2385]
+y = [3119, 3135]

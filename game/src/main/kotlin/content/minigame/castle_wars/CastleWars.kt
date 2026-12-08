@@ -73,7 +73,6 @@ class CastleWars : Script {
                 in waitingList(team) -> "waiting_room"
                 else -> return@playerDeath
             }
-            CastleWarsFlag.dropFlag(this)
             onDeath.dropItems = false
             onDeath.teleport = Areas["castle_wars_${team}_${respawn}_teleport"].random()
         }

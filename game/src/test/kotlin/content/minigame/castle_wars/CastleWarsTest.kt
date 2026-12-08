@@ -6,6 +6,7 @@ import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import content.entity.effect.transform
+import content.skill.prayer.PrayerConfigs
 import dialogueOption
 import itemOnObject
 import itemOption
@@ -14,12 +15,14 @@ import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import playerOption
 import walk
 import world.gregs.voidps.engine.client.ui.dialogue
@@ -40,11 +43,12 @@ import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.map.Spiral
+import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.encode.HintType
@@ -904,30 +908,64 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Picking up your own dropped flag returns it to its stand`() {
-        val players = startGame()
-        val carrier = players.getValue("zamorak").first()
-        val saradomin = players.getValue("saradomin").first()
-        val stand = createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
-        carrier.tele(Tile(2428, 3074, 3))
-        tick()
-        carrier.objectOption(stand, "Capture")
-        tick(2)
-        carrier.tele(Tile(2400, 3100))
-        tick()
-        carrier.levels.drain(Skill.Constitution, 1000)
-        tick(10)
-        assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"])
+    fun `Picking up your own dropped flag outside your castle carries it`() {
+        val (carrier, saradomin) = dropOwnFlag()
 
         saradomin.tele(Tile(2400, 3101))
         tick()
         saradomin.objectOption(GameObjects.find(Tile(2400, 3100), "castle_wars_saradomin_banner"), "Take")
         tick(2)
 
-        assertTrue(saradomin.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals("saradomin_flag", saradomin.equipped(EquipSlot.Weapon).id)
         assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_saradomin_banner"))
+        assertEquals("taken", lanthus["castle_wars_saradomin_flag", "safe"])
+        assertSame(saradomin, lanthus.get<Player>("castle_wars_saradomin_flag_carrier"))
+        assertTrue(carrier.equipped(EquipSlot.Weapon).isEmpty())
+    }
+
+    @Test
+    fun `Picking up your own dropped flag inside your castle returns it to its stand`() {
+        val (_, saradomin) = dropOwnFlag(Tile(2425, 3080))
+
+        saradomin.tele(Tile(2425, 3080))
+        tick()
+        saradomin.objectOption(GameObjects.find(Tile(2425, 3080), "castle_wars_saradomin_banner"), "Take")
+        tick(2)
+
+        assertTrue(saradomin.equipped(EquipSlot.Weapon).isEmpty())
+        assertNull(GameObjects.findOrNull(Tile(2425, 3080), "castle_wars_saradomin_banner"))
         assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
         assertTrue(GameObjects.at(Tile(2429, 3074, 3)).any { it.id == "castle_wars_saradomin_banner_stand" })
+    }
+
+    @Test
+    fun `Entering your castle while carrying your own flag returns it`() {
+        val (_, saradomin) = dropOwnFlag()
+        saradomin.tele(Tile(2400, 3101))
+        tick()
+        saradomin.objectOption(GameObjects.find(Tile(2400, 3100), "castle_wars_saradomin_banner"), "Take")
+        tick(2)
+        assertEquals("saradomin_flag", saradomin.equipped(EquipSlot.Weapon).id)
+
+        saradomin.tele(Tile(2425, 3081))
+        tick()
+
+        assertTrue(saradomin.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
+        assertNull(lanthus.get<Player>("castle_wars_saradomin_flag_carrier"))
+        assertTrue(GameObjects.at(Tile(2429, 3074, 3)).any { it.id == "castle_wars_saradomin_banner_stand" })
+    }
+
+    @Test
+    fun `Entering your castle while carrying the enemy flag keeps it`() {
+        val saradomin = startGame().getValue("saradomin").first()
+        takeEnemyFlag(saradomin)
+
+        saradomin.tele(Tile(2425, 3081))
+        tick()
+
+        assertEquals("zamorak_flag", saradomin.equipped(EquipSlot.Weapon).id)
+        assertEquals("taken", lanthus["castle_wars_zamorak_flag", "safe"])
     }
 
     @Test
@@ -983,20 +1021,189 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Flags dropped on the same tile don't replace each other`() {
+    fun `Dropping a flag on top of another returns the first flag`() {
         val players = startGame()
         val saradomin = players.getValue("saradomin").first()
         val zamorak = players.getValue("zamorak").first()
         for ((player, enemy) in listOf(saradomin to "zamorak", zamorak to "saradomin")) {
             player.tele(Tile(2400, 3100))
             player.equipment.set(EquipSlot.Weapon.index, "${enemy}_flag")
+            takeFlagCarrier(enemy, player)
             CastleWarsFlag.dropFlag(player)
         }
 
-        val banners = Spiral.spiral(Tile(2400, 3100), 2).asSequence().flatMap { GameObjects.at(it) }.map { it.id }.toList()
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"])
+        assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"])
+        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_saradomin_banner"))
+    }
 
-        assertTrue("castle_wars_zamorak_banner" in banners)
-        assertTrue("castle_wars_saradomin_banner" in banners)
+    @Test
+    fun `Dying within four tiles of a catapult entrance returns the flag`() {
+        for (tile in listOf(Tile(2387, 3119), Tile(2384, 3112), Tile(2415, 3091), Tile(2412, 3085))) {
+            val player = startGame().getValue("saradomin").first()
+            takeEnemyFlag(player)
+            player.tele(tile)
+            tick()
+
+            player.levels.drain(Skill.Constitution, 1000)
+            tick(10)
+
+            assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"], "$tile")
+            assertNull(GameObjects.findOrNull(tile, "castle_wars_zamorak_banner"), "$tile")
+            endGame()
+        }
+    }
+
+    @Test
+    fun `Dying further than four tiles from the catapult entrances drops the flag`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2387, 3110))
+        tick()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+    }
+
+    @Test
+    fun `Dying on the stepping stones returns the flag`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2377, 3085))
+        tick()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"])
+        assertTrue(GameObjects.at(Tile(2370, 3133, 3)).any { it.id == "castle_wars_zamorak_banner_stand" })
+    }
+
+    @Test
+    fun `Flags are dropped on the ground after the player has fully died`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2400, 3100))
+        tick()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(2)
+
+        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        assertEquals("taken", lanthus["castle_wars_zamorak_flag", "safe"])
+
+        tick(10)
+
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+    }
+
+    @Test
+    fun `Dropped flags can't be walked through`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2400, 3100))
+        tick()
+
+        CastleWarsFlag.dropFlag(player)
+
+        assertNotEquals(0, Collisions[2400, 3100, 0] and CollisionFlag.OBJECT_ROUTE_BLOCKER)
+
+        CastleWarsFlag.returnFlag("zamorak")
+
+        assertEquals(0, Collisions[2400, 3100, 0] and CollisionFlag.OBJECT_ROUTE_BLOCKER)
+    }
+
+    @Test
+    fun `Picking up a dropped flag removes its collision`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2400, 3100))
+        tick()
+        CastleWarsFlag.dropFlag(player)
+        player.tele(Tile(2400, 3101))
+        tick()
+
+        player.objectOption(GameObjects.find(Tile(2400, 3100), "castle_wars_zamorak_banner"), "Take")
+        tick(2)
+
+        assertEquals("zamorak_flag", player.equipped(EquipSlot.Weapon).id)
+        assertEquals(0, Collisions[2400, 3100, 0] and CollisionFlag.OBJECT_ROUTE_BLOCKER)
+    }
+
+    @Test
+    fun `Flags dropped on the rocks are moved to the closest side`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2391, 9501))
+        tick()
+
+        CastleWarsFlag.dropFlag(player)
+
+        val flag = (GameObjects.at(Tile(2390, 9501)).firstOrNull { it.id == "castle_wars_zamorak_banner" })
+        assertNotNull(flag)
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+    }
+
+    @Test
+    fun `Dying while the rocks collapse returns the flag`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2391, 9501))
+        GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.replace("castle_wars_blocked_tunnel_1")
+        tick()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
+
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"])
+        assertNull(GameObjects.findOrNull(Tile(2390, 9501), "castle_wars_zamorak_banner"))
+    }
+
+    @Test
+    fun `Mining the rocks before the player dies drops the flag at the side`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        player.tele(Tile(2391, 9501))
+        val rocks = GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!
+        rocks.replace("castle_wars_blocked_tunnel_1")
+        tick()
+
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(2)
+        GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.replace("castle_wars_blocked_tunnel_3")
+        tick(10)
+
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+        assertNotNull(GameObjects.findOrNull(Tile(2390, 9501), "castle_wars_zamorak_banner"))
+    }
+
+    @Test
+    fun `Collapsing the rocks kills everyone under them whichever team they're on`() {
+        val players = startGame()
+        val saradomin = players.getValue("saradomin").first()
+        val zamorak = players.getValue("zamorak").first()
+        val collapser = players.getValue("saradomin")[1]
+        GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.replace("castle_wars_blocked_tunnel_3")
+        val wall = createObject("castle_wars_cave_wall_rockslide", Tile(2390, 9503))
+        saradomin.tele(Tile(2391, 9501))
+        zamorak.tele(Tile(2392, 9502))
+        zamorak.addVarbit(PrayerConfigs.ACTIVE_PRAYERS, "protect_from_melee")
+        collapser.tele(Tile(2390, 9502))
+        collapser.inventory.add("bronze_pickaxe")
+        takeEnemyFlag(saradomin)
+        tick()
+
+        collapser.objectOption(wall, "Collapse")
+        tick(12)
+
+        assertEquals("castle_wars_blocked_tunnel_1", GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.id)
+        assertTrue(saradomin.tile in Areas["castle_wars_saradomin_start_room"])
+        assertTrue(zamorak.tile in Areas["castle_wars_zamorak_start_room"])
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"])
     }
 
     @Test
@@ -1230,6 +1437,30 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
+
+    /**
+     * Zamorak takes the saradomin flag from its stand and drops it at [tile], returns the carrier and a saradomin player
+     */
+    private fun dropOwnFlag(tile: Tile = Tile(2400, 3100)): Pair<Player, Player> {
+        val players = startGame()
+        val carrier = players.getValue("zamorak").first()
+        val saradomin = players.getValue("saradomin").first()
+        val stand = createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
+        carrier.tele(Tile(2428, 3074, 3))
+        tick()
+        carrier.objectOption(stand, "Capture")
+        tick(2)
+        carrier.tele(tile)
+        tick()
+        CastleWarsFlag.dropFlag(carrier)
+        assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"])
+        return carrier to saradomin
+    }
+
+    private fun takeFlagCarrier(enemy: String, player: Player) {
+        lanthus["castle_wars_${enemy}_flag_carrier"] = player
+        lanthus["castle_wars_${enemy}_flag"] = "taken"
+    }
 
     private fun takeEnemyFlag(player: Player) {
         createObject("castle_wars_zamorak_banner_stand", Tile(2370, 3133, 3))
