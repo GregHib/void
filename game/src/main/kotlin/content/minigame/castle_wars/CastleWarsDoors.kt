@@ -155,7 +155,7 @@ class CastleWarsDoors : Script {
                 CastleWars.updateStatus("castle_wars_${team}_door_health_percent", 0)
                 break
             }
-            delay(3)
+            pause(3)
         }
     }
 }
