@@ -75,6 +75,7 @@ class OpenOffers(
         val open = byItem[offer.item]?.get(offer.price)?.firstOrNull { it.id == offer.id }
         if (open != null) {
             open.lastActive = now
+            touch(offer.id, now)
             return
         }
         if (!offer.state.pending) {
@@ -86,6 +87,16 @@ class OpenOffers(
         } else {
             buy(account, offer)
         }
+    }
+
+    /**
+     * Refresh [Activity.lastActive] so active players' offers aren't removed by [removeInactive].
+     * The set is ordered by lastActive so the entry has to be re-inserted.
+     */
+    private fun touch(id: Int, now: Long) {
+        val existing = activity.firstOrNull { it.id == id } ?: return
+        activity.remove(existing)
+        activity.add(existing.copy(lastActive = now))
     }
 
     fun selling(item: String): TreeMap<Int, MutableList<OpenOffer>> = sellByItem[item] ?: TreeMap()

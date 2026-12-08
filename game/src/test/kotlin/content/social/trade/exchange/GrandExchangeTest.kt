@@ -5,11 +5,13 @@ import WorldTest
 import containsMessage
 import content.entity.player.bank.bank
 import interfaceOption
+import kotlinx.coroutines.test.runTest
 import npcOption
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.koin.test.get
 import world.gregs.voidps.cache.definition.Params
+import world.gregs.voidps.engine.client.command.Commands
 import world.gregs.voidps.engine.client.ui.dialogue.Dialogues
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -17,8 +19,12 @@ import world.gregs.voidps.engine.data.exchange.ExchangeOffer
 import world.gregs.voidps.engine.data.exchange.OfferState
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.PlayerRights
+import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.suspend.Suspension
 import world.gregs.voidps.engine.timer.setCurrentTime
@@ -101,6 +107,250 @@ class GrandExchangeTest : WorldTest() {
         } finally {
             definition.params = originalParams
         }
+    }
+
+    @Test
+    fun `Instant buy over the buy limit is not silently dropped`() {
+        Settings.load(mapOf("grandExchange.instantOffer" to "true", "grandExchange.instantBuyOverMarketPrice" to "0.0"))
+        val definition = ItemDefinitions.get("rune_longsword")
+        val originalParams = definition.params
+        definition.params = (originalParams ?: emptyMap()) + (Params.LIMIT to 1)
+        try {
+            val buyer = createPlayer(Tile(3164, 3487), "buyer")
+            buyer.inventory.add("coins", 100_000)
+
+            buy(buyer, "rune_longsword")
+            buyer.interfaceOption("grand_exchange", "add_1", "Add 1")
+            confirm(buyer)
+            tick()
+            assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+            collect(buyer, 0)
+            val coinsAfterFirst = buyer.inventory.count("coins")
+
+            // Limit of 1 now reached, second instant buy cannot be filled
+            buy(buyer, "rune_longsword")
+            buyer.interfaceOption("grand_exchange", "add_1", "Add 1")
+            confirm(buyer)
+            tick()
+
+            val offer = buyer.offers[0]
+            assertEquals(OfferState.OpenBuy, offer.state)
+            assertTrue(exchange.offers.active(offer), "Offer should be left open until the limit resets")
+            assertTrue(buyer.inventory.count("coins") < coinsAfterFirst, "Coins were taken for the offer")
+        } finally {
+            definition.params = originalParams
+            Settings.load(mapOf("grandExchange.instantOffer" to "false"))
+        }
+    }
+
+    @Test
+    fun `Multiple fills of an offline offer are all claimed on login`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        Players.remove(seller)
+
+        for ((name, amount) in listOf("buyerone" to 4, "buyertwo" to 6)) {
+            val buyer = createPlayer(Tile(3164, 3487), name)
+            buyer.inventory.add("coins", 1_000)
+            buy(buyer, "air_rune")
+            repeat(amount) { buyer.interfaceOption("grand_exchange", "add_1", "Add 1") }
+            confirm(buyer)
+            tick()
+            assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+        }
+
+        Players.add(seller)
+        exchange.login(seller)
+
+        assertEquals(10, seller.offers[1].completed)
+        assertTrue(seller.inventories.inventory("collection_box_1").contains("coins", 50))
+    }
+
+    @Test
+    fun `Logging in keeps offers from becoming inactive`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 100)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val offer = seller.offers[1]
+        val day = 24 * 60 * 60 * 1000L
+
+        startTime += 6 * day
+        setCurrentTime { startTime }
+        exchange.login(seller)
+
+        // 12 days since placed but only 6 since last login
+        startTime += 6 * day
+        setCurrentTime { startTime }
+        exchange.offers.removeInactive(7)
+
+        assertTrue(exchange.offers.active(offer))
+    }
+
+    @Test
+    fun `Aborting a pending offer in the same tick does not open it`() {
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_100", "Add 100")
+        confirm(buyer)
+
+        // Abort requested before the pending offer is processed
+        abort(buyer, 0)
+
+        assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+        assertTrue(exchange.offers.buying("air_rune").isEmpty())
+        assertFalse(exchange.offers.active(buyer.offers[0]))
+    }
+
+    @Test
+    fun `Can't confirm an offer over an occupied slot`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 100)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val first = seller.offers[1].copy()
+        seller.inventory.add("air_rune", 50)
+
+        sell(seller, "air_rune")
+        confirm(seller)
+
+        assertEquals(first, seller.offers[1])
+        assertEquals(50, seller.inventory.count("air_rune"))
+    }
+
+    @Test
+    fun `A claim that doesn't fit in the collection box isn't counted twice`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val box = seller.inventories.inventory("collection_box_1")
+        box.add("coins", Int.MAX_VALUE)
+
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_10", "Add 10")
+        confirm(buyer)
+        tick()
+
+        // Sale couldn't be collected so is queued without progressing the offer
+        assertEquals(0, seller.offers[1].completed)
+        box.clear()
+        exchange.login(seller)
+
+        assertEquals(10, seller.offers[1].completed)
+        assertEquals(OfferState.CompletedSell, seller.offers[1].state)
+        assertTrue(box.contains("coins", 50))
+    }
+
+    @Test
+    fun `Offer that can't be collected is left open instead of trading`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_10", "Add 10")
+        confirm(buyer)
+        buyer.inventories.inventory("collection_box_0").add("air_rune", Int.MAX_VALUE)
+        tick()
+
+        assertEquals(OfferState.OpenBuy, buyer.offers[0].state)
+        assertEquals(0, buyer.offers[0].completed)
+        assertEquals(OfferState.OpenSell, seller.offers[1].state)
+        assertEquals(0, seller.offers[1].completed)
+    }
+
+    @Test
+    fun `Offers placed in the same millisecond can still be matched`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val buyer = createPlayer(Tile(3164, 3487), "buyer")
+        buyer.inventory.add("coins", 1_000)
+        buy(buyer, "air_rune")
+        buyer.interfaceOption("grand_exchange", "add_10", "Add 10")
+        // No time passes between the offers so the open offer has an age of zero
+        buyer.interfaceOption("grand_exchange", "confirm", "Confirm Offer")
+        tick()
+
+        assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
+        assertEquals(OfferState.CompletedSell, seller.offers[1].state)
+    }
+
+    @Test
+    fun `Sell skips buyers who have reached their buy limit`() {
+        val definition = ItemDefinitions.get("rune_longsword")
+        val originalParams = definition.params
+        definition.params = (originalParams ?: emptyMap()) + (Params.LIMIT to 1)
+        try {
+            val capped = createPlayer(Tile(3164, 3487), "capped")
+            capped.inventory.add("coins", 100_000)
+            val other = createPlayer(Tile(3164, 3487), "other")
+            other.inventory.add("coins", 100_000)
+
+            // Use up the capped buyer's limit
+            val first = createPlayer(Tile(3164, 3487), "first")
+            first.inventory.add("rune_longsword")
+            sell(first, "rune_longsword")
+            confirm(first)
+            tick()
+            buy(capped, "rune_longsword")
+            capped.interfaceOption("grand_exchange", "add_1", "Add 1")
+            confirm(capped)
+            tick()
+            collect(capped, 0)
+
+            // Both place buy offers at the same price, the capped buyer first so it would be sampled first
+            for (buyer in listOf(capped, other)) {
+                buy(buyer, "rune_longsword")
+                buyer.interfaceOption("grand_exchange", "add_1", "Add 1")
+                confirm(buyer)
+                tick()
+            }
+
+            val seller = createPlayer(Tile(3164, 3487), "seller")
+            seller.inventory.add("rune_longsword")
+            sell(seller, "rune_longsword")
+            confirm(seller)
+            tick()
+
+            assertEquals(OfferState.CompletedSell, seller.offers[1].state)
+            assertEquals(OfferState.CompletedBuy, other.offers[0].state)
+            assertEquals(OfferState.OpenBuy, capped.offers[0].state)
+        } finally {
+            definition.params = originalParams
+        }
+    }
+
+    @Test
+    fun `Offers command lists sell offers`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 10)
+        sell(seller, "air_rune")
+        confirm(seller)
+        tick()
+        val admin = createPlayer(Tile(3164, 3487), "admin")
+        admin.rights = PlayerRights.Admin
+
+        runTest { Commands.call(admin, "offers air_rune") }
+
+        assertTrue(admin.containsMessage("1 sell offers found."))
+        assertTrue(admin.containsMessage("amount: 10 player: seller"))
     }
 
     @Test

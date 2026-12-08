@@ -154,7 +154,7 @@ class GrandExchangeOffers(
         player.message("[$id] market price: ${exchange.history.marketPrice(id).toDigitGroupString()}", ChatType.Console)
         if (buying.isNotEmpty()) {
             player.message("$foundBuy buy offers found.", ChatType.Console)
-            val price = buying.higherKey(0)
+            val price = buying.lastKey()
             val highest = buying[price]!!
             for (offer in highest) {
                 val user = accountDefinitions.getByAccount(offer.account)?.displayName
@@ -162,12 +162,12 @@ class GrandExchangeOffers(
             }
         }
         val selling = exchange.offers.selling(id)
-        val foundSell = buying.values.sumOf { it.size }
+        val foundSell = selling.values.sumOf { it.size }
         if (selling.isNotEmpty()) {
             player.message("$foundSell sell offers found.", ChatType.Console)
-            val price = buying.lowerKey(Int.MAX_VALUE)
-            val highest = buying[price]!!
-            for (offer in highest) {
+            val price = selling.firstKey()
+            val lowest = selling[price]!!
+            for (offer in lowest) {
                 val user = accountDefinitions.getByAccount(offer.account)?.displayName
                 player.message("[$id] - price: $price amount: ${offer.remaining} player: $user", ChatType.Console)
             }
