@@ -1,6 +1,7 @@
 package content.area.kharidian_desert.al_kharid
 
-import content.entity.obj.door.enterDoor
+import content.entity.obj.door.DoubleDoor
+import content.entity.obj.door.doorTarget
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -27,22 +28,23 @@ import world.gregs.voidps.type.area.Rectangle
 
 class Tollgate : Script {
 
-    val gates = Rectangle(Tile(3268, 3227), 1, 2)
+    private val gates = Rectangle(Tile(3268, 3227), 1, 2)
 
     init {
         objectOperate("Pay-toll(10gp)", "toll_gate_al_kharid*") { (target) ->
+            val double = getDoubleGate(target) ?: return@objectOperate
             if (!inventory.remove("coins", 10)) {
                 notEnough("coins")
                 dialogue()
                 return@objectOperate
             }
             message("You pay the guard.")
-            enterDoor(target, delay = 2)
+            cross(target, double)
         }
 
         objectOperate("Open", "toll_gate_al_kharid*") { (target) ->
             if (questCompleted("prince_ali_rescue")) {
-                enterDoor(target, delay = 2)
+                cross(target)
                 return@objectOperate
             }
             dialogue()
@@ -84,14 +86,23 @@ class Tollgate : Script {
         }
     }
 
-    fun getGate(player: Player): GameObject {
-        val tile = gates.nearestTo(player.tile)
-        return GameObjects.find(tile) { it.id.startsWith("toll_gate_al_kharid") }
-    }
+    fun getGate(player: Player) = GameObjects.find(gates.nearestTo(player.tile)) { it.id.startsWith("toll_gate_al_kharid") }
 
     fun pass(player: Player) {
         val gate = getGate(player)
         player.interactObject(gate, "Pay-toll(10gp)")
         player["passing_out_task"] = true
     }
+
+    private suspend fun Player.cross(gate: GameObject, double: GameObject? = getDoubleGate(gate)) {
+        if (double == null) {
+            return
+        }
+        val destination = doorTarget(this, gate) ?: return
+        DoubleDoor.open(this, gate, gate.def, double, ticks = 3, collision = false)
+        walkTo(destination, noCollision = true, forceWalk = true)
+        delay(2)
+    }
+
+    private fun Player.getDoubleGate(gate: GameObject) = DoubleDoor.get(this, gate, gate.def, 0)
 }
