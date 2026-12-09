@@ -14,10 +14,12 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.dialogue.talkWith
+import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.notEnough
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
@@ -99,7 +101,10 @@ class Tollgate : Script {
             return
         }
         val destination = doorTarget(this, gate) ?: return
-        DoubleDoor.open(this, gate, gate.def, double, ticks = 3, collision = false)
+        DoubleDoor.open(this, gate, gate.def, double, ticks = 3, collision = false, onRevert = {
+            areaSound("door_close", gate.tile)
+        })
+        sound("door_open")
         walkTo(destination, noCollision = true, forceWalk = true)
         delay(2)
     }
