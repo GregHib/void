@@ -109,7 +109,7 @@ class ConquestTutorial : Script {
         private val lobby = Tile(2630, 9051)
 
         suspend fun Player.startConquestTutorial() {
-            smallInstance(arena, levels = 1)
+            smallInstance(arena, levels = 2)
             setInstanceLogout(lobby)
             delay(1)
             tele(boardTile(2668, 9051))
@@ -119,13 +119,19 @@ class ConquestTutorial : Script {
             playTrack("conflict_avoidant")
             set("conquest_in_tutorial", true)
             set("conquest_camera_limits", 0)
+            // The commands panel only reads its slots when opened (cs2 427)
+            setupCommands()
             openConquestInterfaces("dark")
             interfaces.sendText("conquest_diplomacy", "resign", "Exit Tutorial")
             interfaces.sendText("conquest_diplomacy", "resign_info", "You can exit the tutorial at any time.")
             interfaces.sendVisibility("conquest_diplomacy", "truce_layer", false)
             interfaces.sendVisibility("conquest_diplomacy", "truce_info", false)
             interfaces.sendVisibility("conquest_diplomacy", "ignore_truce", false)
-            setupCommands()
+            for (index in 1..4) {
+                val component = InterfaceDefinitions.getComponent("conquest_commands", "command_$index") ?: continue
+                // Allow targeting npcs, guessed
+                sendInterfaceSettings(component.id, -1, -1, 0x1000)
+            }
             spawnTroops()
             startTurn("dark")
             step("welcome")
@@ -183,11 +189,6 @@ class ConquestTutorial : Script {
             set("conquest_command_3", "regenerate")
             set("conquest_command_4", "charge")
             set("conquest_command_points", 100)
-            for (index in 1..4) {
-                val component = InterfaceDefinitions.getComponent("conquest_commands", "command_$index") ?: continue
-                // Allow targeting npcs, guessed
-                sendInterfaceSettings(component.id, -1, -1, 0x1000)
-            }
         }
 
         private fun Player.troop(id: String): NPC? = troops().firstOrNull { it.id == id }
@@ -330,9 +331,9 @@ class ConquestTutorial : Script {
                 return
             }
             val archer = troop("conq_archer_dark") ?: return
-            when {
-                stage == "attack_scout" && target.id == "conq_scout_light" -> fire(archer, target, "officer")
-                stage == "skip_attack" && target.id == "conq_knight_light" -> fire(archer, target, "broken_advance")
+            when (stage) {
+                "attack_scout" if target.id == "conq_scout_light" -> fire(archer, target, "officer")
+                "skip_attack" if target.id == "conq_knight_light" -> fire(archer, target, "broken_advance")
                 // TODO proper message
                 else -> wrong("You do not need to attack at the moment.")
             }
@@ -499,6 +500,11 @@ class ConquestTutorial : Script {
             clear("conquest_current_team")
             clear("conquest_team")
             clear("conquest_cooldown_battle_cry")
+            clear("conquest_command_1")
+            clear("conquest_command_2")
+            clear("conquest_command_3")
+            clear("conquest_command_4")
+            clear("conquest_command_points")
             closeConquestInterfaces()
             appearance.hidden = false
             flagAppearance()

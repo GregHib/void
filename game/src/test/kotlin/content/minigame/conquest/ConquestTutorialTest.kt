@@ -23,6 +23,7 @@ import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 
 class ConquestTutorialTest : WorldTest() {
@@ -163,6 +164,19 @@ class ConquestTutorialTest : WorldTest() {
         assertEquals(Tile(2630, 9051), player.tile)
         assertFalse(player.hasOpen("conquest_tutorial_chatbox"))
         assertFalse(player.appearance.hidden)
+        assertNull(player["conquest_command_1"])
+    }
+
+    @Test
+    fun `Troops face the opposing side`() {
+        val player = startTutorial()
+
+        for (troop in player.troops()) {
+            val expected = if (troop["conquest_side", ""] == "dark") Direction.NORTH else Direction.SOUTH
+            assertEquals(expected, troop.direction, troop.id)
+            // Instance coordinates are low, the face target must not go negative
+            assertTrue(troop.visuals.face.targetY >= 0, troop.id)
+        }
     }
 
     @Test

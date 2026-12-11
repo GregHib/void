@@ -219,7 +219,17 @@ interface Character :
     /**
      * Turn to face a [direction]
      */
-    fun face(direction: Direction, update: Boolean = true): Boolean = face(Delta(direction.delta.x * 100, direction.delta.y * 100), update)
+    fun face(direction: Direction, update: Boolean = true): Boolean {
+        // Far enough to point past large npcs, but never below coordinate 0 which the client reads as unsigned
+        var distance = 100
+        if (direction.delta.x < 0) {
+            distance = distance.coerceAtMost(tile.x)
+        }
+        if (direction.delta.y < 0) {
+            distance = distance.coerceAtMost(tile.y)
+        }
+        return face(Delta(direction.delta.x * distance, direction.delta.y * distance), update)
+    }
 
     /**
      * Turn to face a [tile]
