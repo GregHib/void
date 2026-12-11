@@ -35,7 +35,7 @@ class Squire : Script {
             npc<Neutral>("Hi, how can I help you?")
             choice {
                 option<Quiz>("Who are you?") {
-                    when(target.id) {
+                    when (target.id) {
                         "jessika_pest_control" -> npc<Happy>("I'm Jessika. I'm a mage from the Wizards' Tower, doing research on pests.")
                         "terry_gord_pest_control" -> {
                             npc<Bored>("I'm Terry.")

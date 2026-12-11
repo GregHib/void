@@ -1,6 +1,8 @@
 package content.area.asgarnia.void_knights_outpost.conquest
 
+import content.entity.player.dialogue.Bored
 import content.entity.player.dialogue.Confused
+import content.entity.player.dialogue.Disheartened
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.Sad
@@ -10,6 +12,7 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.combatLevel
 
 class CaptainEthar : Script {
     init {
@@ -27,11 +30,25 @@ class CaptainEthar : Script {
                 npc<Happy>("A Conquest is the name we give to the training battles that are run here. During a Conquest, you will command various troops in an effort to eliminate your opponent's troops.")
             }
             option<Quiz>("Could you give me a tutorial?") {
-                // TODO
-                npc<Confused>("I'm sorry, recruit, but you'll need more experience of battle before you can take part in our Conquest training exercise.")
-                player<Sad>("Oh, alright then.")
-                npc<Quiz>("Was there anything else I can help you with?")
-                menu()
+                if (combatLevel < 40) {
+                    npc<Confused>("I'm sorry, recruit, but you'll need more experience of battle before you can take part in our Conquest training exercise.")
+                    player<Sad>("Oh, alright then.")
+                    npc<Quiz>("Was there anything else I can help you with?")
+                    menu()
+                } else {
+                    npc<Happy>("Certainly. I can give you a quick tutorial now, if you wish?")
+                    choice("Select an Option") {
+                        option("Yes please.") {
+                            player<Happy>("Yes please.")
+                            npc<Happy>("Very well, let us begin.")
+                            // TODO
+                        }
+                        option("No thanks.") {
+                            player<Bored>("No thanks.")
+                            npc<Disheartened>("Very well. Is there something else I can help you with?")
+                        }
+                    }
+                }
             }
             option<Quiz>("How do I start a Conquest?") {
                 npc<Happy>("Head down the stairs to my right. You'll find two waiting chambers there.")
