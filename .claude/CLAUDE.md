@@ -2,6 +2,10 @@
 
 **Void** is a 2011 RuneScape private server emulator (revision 634) written in Kotlin. JVM 21+, Gradle 9. Main artefact: `void-server.jar`.
 
+## Key Rules
+
+- **Minimise companion and top-level functions** — helpers are `private` class members unless another class already calls them. See [Code Style](code-style.md#content--scripts).
+
 ## Further Reading
 
 - [Build](build.md) — build and tests
