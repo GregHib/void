@@ -1,0 +1,60 @@
+[conquest_challenge_barrier]
+id = 52245
+
+[conquest_auto_matching_barrier]
+id = 52221
+
+# Board squares alternate light and dark, each with three styles that have blue (move) and red (attack) highlighted versions
+[conquest_floor_light_1]
+id = 52257
+
+[conquest_floor_light_1_blue]
+id = 52258
+
+[conquest_floor_light_1_red]
+id = 52259
+
+[conquest_floor_light_2]
+id = 54486
+
+[conquest_floor_light_2_blue]
+id = 54487
+
+[conquest_floor_light_2_red]
+id = 54488
+
+[conquest_floor_light_3]
+id = 55094
+
+[conquest_floor_light_3_blue]
+id = 55097
+
+[conquest_floor_light_3_red]
+id = 55098
+
+[conquest_floor_dark_1]
+id = 55183
+
+[conquest_floor_dark_1_blue]
+id = 55184
+
+[conquest_floor_dark_1_red]
+id = 55185
+
+[conquest_floor_dark_2]
+id = 55188
+
+[conquest_floor_dark_2_blue]
+id = 55189
+
+[conquest_floor_dark_2_red]
+id = 55190
+
+[conquest_floor_dark_3]
+id = 55193
+
+[conquest_floor_dark_3_blue]
+id = 55194
+
+[conquest_floor_dark_3_red]
+id = 55195

@@ -1,0 +1,59 @@
+[conquest_camera_tile]
+id = 1353
+format = "int"
+
+[conquest_action_camera_tile]
+id = 1354
+format = "int"
+
+[conquest_phase]
+id = 1361
+format = "list"
+values = [ "selection", "movement", "combat", "rally" ]
+
+[conquest_turn_time_remaining]
+id = 1362
+format = "int"
+default = -1
+
+[conquest_current_team]
+id = 1363
+format = "list"
+values = [ "dark", "light" ]
+
+[conquest_troop_details_type]
+id = 1367
+format = "int"
+default = -1
+
+[conquest_troop_details_movement]
+id = 1368
+format = "int"
+
+[conquest_troop_details_damage]
+id = 1369
+format = "int"
+
+[conquest_troop_details_health]
+id = 1370
+format = "int"
+
+[conquest_troop_details_range]
+id = 1371
+format = "int"
+
+[conquest_troop_battle_cry_active]
+id = 1372
+format = "boolean"
+
+[conquest_cooldown_battle_cry]
+id = 1378
+format = "int"
+
+[conquest_in_tutorial]
+id = 1388
+format = "boolean"
+
+[conquest_camera_limits]
+id = 1390
+format = "int"

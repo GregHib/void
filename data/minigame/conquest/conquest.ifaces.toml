@@ -1,17 +1,167 @@
-[conquest]
+[conquest_ranking_overlay]
+id = 1009
+type = "overlay"
+
+[.ranking]
+id = 0
+
+# Component ids differ from rs3 (where these sit inside a container interface)
+[conquest_turn_options]
 id = 1010
+type = "stats_tab"
+
+[.time_left]
+id = 21
+
+[.confirm_layer]
+id = 24
+
+[.confirm_yes]
+id = 27
+
+[.confirm_no]
+id = 30
+
+[.confirm_text]
+id = 31
+
+[.opponent_layer]
+id = 32
+
+[.buttons_layer]
+id = 33
+
+[.end_phase]
+id = 36
+
+[.end_turn]
+id = 39
 
 [conquest_rewards]
 id = 1011
 
-[conquest_commands]
-id = 1024
+[conquest_troop_details]
+id = 1012
+type = "quest_journals_tab"
+
+[.stats_layer]
+id = 4
+
+[.type]
+id = 5
+
+[.portrait]
+id = 6
+
+[.movement]
+id = 8
+
+[.damage]
+id = 9
+
+[.health]
+id = 10
+
+[.range]
+id = 11
+
+[.cost]
+id = 12
+
+[.commands]
+id = 29
+
+[.no_troop_layer]
+id = 30
+
+[conquest_scroll_overlay]
+id = 1013
+type = "overlay"
+
+[.time_left_layer]
+id = 22
+
+[.time_left]
+id = 24
 
 [conquest_tutorial_chatbox]
 id = 1018
-type = "dialogue_box"
+type = "tutorial_box"
+
+[.head]
+id = 1
+
+[.title]
+id = 3
+
+[.text]
+id = 4
+
+[.continue]
+id = 5
+
+[conquest_diplomacy]
+id = 1019
+type = "worn_equipment_tab"
+
+[.resign_info]
+id = 0
+
+[.resign_layer]
+id = 1
+
+[.truce_info]
+id = 8
+
+[.ignore_truce]
+id = 9
+
+[.truce_layer]
+id = 12
+
+[.confirm_layer]
+id = 14
+
+[.resign]
+id = 16
+
+[.confirm_yes]
+id = 21
+
+[.confirm_no]
+id = 24
+
+[.confirm_text]
+id = 25
 
 [conquest_tutorial_instructions]
 id = 1020
-type = "dialogue_box"
+type = "tutorial_box"
 
+[.title]
+id = 0
+
+[.text]
+id = 1
+
+[.continue]
+id = 2
+
+[conquest_commands]
+id = 1024
+type = "inventory_tab"
+
+[.points]
+id = 5
+
+[.command_1]
+id = 8
+
+[.command_2]
+id = 9
+
+[.command_3]
+id = 10
+
+[.command_4]
+id = 11

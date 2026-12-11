@@ -1,0 +1,48 @@
+[conquest_scout_attack]
+id = 14589
+
+[conquest_scout_death]
+id = 14590
+
+[conquest_footman_attack]
+id = 14594
+
+[conquest_halberdier_attack]
+id = 14578
+
+[conquest_archer_attack]
+id = 14608
+
+[conquest_mage_attack]
+id = 14582
+
+[conquest_knight_attack]
+id = 14600
+
+[conquest_knight_death]
+id = 14602
+
+[conquest_champion_attack]
+id = 14572
+
+# Power up anims from npc param 1142
+[conquest_knight_power_up]
+id = 14611
+
+[conquest_archer_power_up]
+id = 14612
+
+[conquest_footman_power_up]
+id = 14613
+
+[conquest_scout_power_up]
+id = 14614
+
+[conquest_mage_power_up]
+id = 14615
+
+[conquest_halberdier_power_up]
+id = 14616
+
+[conquest_champion_power_up]
+id = 14617

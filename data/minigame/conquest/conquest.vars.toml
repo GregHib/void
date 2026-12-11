@@ -1,0 +1,3 @@
+[conquest_tutorial_complete]
+format = "boolean"
+persist = true

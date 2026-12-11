@@ -8895,15 +8895,6 @@ id = 12123
 [rand_isap_statue_pushable_4_occult]
 id = 12124
 
-[conq_scout_dark_enemy]
-id = 12162
-
-[conq_footman_dark_enemy]
-id = 12163
-
-[conq_halberdier_dark_enemy]
-id = 12164
-
 [rand_pressure_pen_critter_red]
 id = 12165
 

@@ -1,0 +1,30 @@
+# Which side the player commands, morphs troops into their friendly or enemy forms
+[conquest_team]
+id = 7510
+format = "list"
+values = [ "dark", "light" ]
+
+[conquest_command_points]
+id = 7514
+format = "int"
+
+# Struct per command 293, 299, 300, 301, 305, 1044, 1045, 1046, 1047 (clientscript 429)
+[conquest_command_1]
+id = 7539
+format = "list"
+values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
+
+[conquest_command_2]
+id = 7540
+format = "list"
+values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
+
+[conquest_command_3]
+id = 7541
+format = "list"
+values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
+
+[conquest_command_4]
+id = 7542
+format = "list"
+values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]

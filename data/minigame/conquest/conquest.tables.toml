@@ -1,0 +1,176 @@
+# Troop attributes from npc params 1134 (movement), 1135 (damage / 100), 1136 (health / 100), 1137 (range), 1138 (cost), 1148 (sprite)
+# Only the scout and knight death anims are known (rs3 recording)
+[conquest_troops]
+name = "string"
+movement = "int"
+damage = "int"
+health = "int"
+range = "int"
+cost = "int"
+sprite = "int"
+attack = "string"
+death = "string"
+power_up = "string"
+projectile = "string"
+
+[.conq_scout_light]
+name = "Scout"
+movement = 6
+damage = 100
+health = 100
+range = 1
+cost = 25
+sprite = 3291
+attack = "conquest_scout_attack"
+death = "conquest_scout_death"
+power_up = "conquest_scout_power_up"
+
+[.conq_scout_dark]
+name = "Scout"
+movement = 6
+damage = 100
+health = 100
+range = 1
+cost = 25
+sprite = 3290
+attack = "conquest_scout_attack"
+death = "conquest_scout_death"
+power_up = "conquest_scout_power_up"
+
+[.conq_footman_light]
+name = "Foot Soldier"
+movement = 4
+damage = 100
+health = 300
+range = 1
+cost = 50
+sprite = 3289
+attack = "conquest_footman_attack"
+power_up = "conquest_footman_power_up"
+
+[.conq_footman_dark]
+name = "Foot Soldier"
+movement = 4
+damage = 100
+health = 300
+range = 1
+cost = 50
+sprite = 3288
+attack = "conquest_footman_attack"
+power_up = "conquest_footman_power_up"
+
+[.conq_halberdier_light]
+name = "Halberdier"
+movement = 4
+damage = 200
+health = 200
+range = 2
+cost = 75
+sprite = 3287
+attack = "conquest_halberdier_attack"
+power_up = "conquest_halberdier_power_up"
+
+[.conq_halberdier_dark]
+name = "Halberdier"
+movement = 4
+damage = 200
+health = 200
+range = 2
+cost = 75
+sprite = 3286
+attack = "conquest_halberdier_attack"
+power_up = "conquest_halberdier_power_up"
+
+[.conq_archer_light]
+name = "Archer"
+movement = 3
+damage = 100
+health = 100
+range = 6
+cost = 100
+sprite = 3292
+attack = "conquest_archer_attack"
+power_up = "conquest_archer_power_up"
+projectile = "conquest_archer_arrow"
+
+[.conq_archer_dark]
+name = "Archer"
+movement = 3
+damage = 100
+health = 100
+range = 6
+cost = 100
+sprite = 3285
+attack = "conquest_archer_attack"
+power_up = "conquest_archer_power_up"
+projectile = "conquest_archer_arrow"
+
+[.conq_mage_light]
+name = "Mage"
+movement = 4
+damage = 200
+health = 100
+range = 4
+cost = 100
+sprite = 3283
+attack = "conquest_mage_attack"
+power_up = "conquest_mage_power_up"
+projectile = "conquest_mage_spell"
+
+[.conq_mage_dark]
+name = "Mage"
+movement = 4
+damage = 200
+health = 100
+range = 4
+cost = 100
+sprite = 3284
+attack = "conquest_mage_attack"
+power_up = "conquest_mage_power_up"
+projectile = "conquest_mage_spell"
+
+[.conq_knight_light]
+name = "Knight"
+movement = 4
+damage = 300
+health = 300
+range = 1
+cost = 100
+sprite = 3282
+attack = "conquest_knight_attack"
+death = "conquest_knight_death"
+power_up = "conquest_knight_power_up"
+
+[.conq_knight_dark]
+name = "Knight"
+movement = 4
+damage = 300
+health = 300
+range = 1
+cost = 100
+sprite = 3281
+attack = "conquest_knight_attack"
+death = "conquest_knight_death"
+power_up = "conquest_knight_power_up"
+
+[.conq_champion_light]
+name = "Champion"
+movement = 4
+damage = 400
+health = 500
+range = 1
+cost = 200
+sprite = 3280
+attack = "conquest_champion_attack"
+power_up = "conquest_champion_power_up"
+
+[.conq_champion_dark]
+name = "Champion"
+movement = 4
+damage = 400
+health = 500
+range = 1
+cost = 200
+sprite = 3279
+attack = "conquest_champion_attack"
+power_up = "conquest_champion_power_up"
