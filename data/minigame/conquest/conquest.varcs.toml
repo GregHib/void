@@ -66,3 +66,8 @@ format = "boolean"
 [conquest_camera_limits]
 id = 1390
 format = "int"
+
+# Set by the formation board's drag script (cs2 1378) until the server replies
+[conquest_loading]
+id = 1387
+format = "int"

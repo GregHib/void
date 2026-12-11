@@ -1,0 +1,117 @@
+# Commendation rewards (interface 1011, clientscripts 459-474)
+# Experience is rate * (level^2 / 600) per Commendation; Void equipment needs 42 combat stats and 22 Prayer
+[conquest_rewards]
+item = "item"
+cost = "int"
+skill = "skill"
+rate = "int"
+ranking = "int"
+void_equipment = "boolean"
+
+[.attack]
+cost = 1
+skill = "attack"
+rate = 35
+
+[.strength]
+cost = 1
+skill = "strength"
+rate = 35
+
+[.defence]
+cost = 1
+skill = "defence"
+rate = 35
+
+[.constitution]
+cost = 1
+skill = "constitution"
+rate = 35
+
+[.ranged]
+cost = 1
+skill = "ranged"
+rate = 32
+
+[.magic]
+cost = 1
+skill = "magic"
+rate = 32
+
+[.prayer]
+cost = 1
+skill = "prayer"
+rate = 18
+
+[.melee_helm]
+void_equipment = true
+item = "void_melee_helm"
+cost = 200
+
+[.ranger_helm]
+void_equipment = true
+item = "void_ranger_helm"
+cost = 200
+
+[.mage_helm]
+void_equipment = true
+item = "void_mage_helm"
+cost = 200
+
+[.top]
+void_equipment = true
+item = "void_knight_top"
+cost = 250
+
+[.robe]
+void_equipment = true
+item = "void_knight_robe"
+cost = 250
+
+[.gloves]
+void_equipment = true
+item = "void_knight_gloves"
+cost = 150
+
+[.mace]
+void_equipment = true
+item = "void_knight_mace"
+cost = 250
+
+[.deflector]
+void_equipment = true
+item = "void_knight_deflector"
+cost = 150
+ranking = 1250
+
+[.seal]
+item = "void_seal_8_8"
+cost = 10
+
+[.herb_pack]
+cost = 30
+skill = "herblore"
+
+[.mineral_pack]
+cost = 15
+skill = "mining"
+
+[.seed_pack]
+cost = 15
+skill = "farming"
+
+[.spinner]
+item = "spinner_charm"
+cost = 2
+
+[.torcher]
+item = "torcher_charm"
+cost = 2
+
+[.ravager]
+item = "ravager_charm"
+cost = 2
+
+[.shifter]
+item = "shifter_charm"
+cost = 2

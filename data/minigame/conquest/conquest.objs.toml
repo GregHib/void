@@ -58,3 +58,9 @@ id = 55194
 
 [conquest_floor_dark_3_red]
 id = 55195
+
+[conquest_recruitment_blackboard]
+id = 55223
+
+[conquest_formation_blackboard]
+id = 55224

@@ -1,0 +1,5 @@
+# Void Knight Commendations, shared by Pest Control and Conquest (interface 1011, clientscripts 459-474)
+[commendations]
+id = 2086
+format = "int"
+persist = true

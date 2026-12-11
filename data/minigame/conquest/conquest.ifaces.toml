@@ -37,8 +37,187 @@ id = 36
 [.end_turn]
 id = 39
 
+# Commendation rewards, the 2010 layout rather than rs3's
 [conquest_rewards]
 id = 1011
+type = "main_screen"
+
+[.close]
+id = 51
+
+[.experience_page]
+id = 63
+
+[.equipment_page]
+id = 69
+
+[.consumables_page]
+id = 70
+
+[.tab_equipment_1]
+id = 29
+
+[.tab_consumables_1]
+id = 31
+
+[.tab_experience_2]
+id = 20
+
+[.tab_consumables_2]
+id = 24
+
+[.tab_experience_3]
+id = 73
+
+[.tab_equipment_3]
+id = 75
+
+[.confirm_layer]
+id = 71
+
+[.confirm_text]
+id = 380
+
+[.confirm_yes]
+id = 383
+
+[.confirm_no]
+id = 385
+
+[.attack_1]
+id = 68
+
+[.attack_10]
+id = 86
+
+[.attack_100]
+id = 88
+
+[.strength_1]
+id = 100
+
+[.strength_10]
+id = 102
+
+[.strength_100]
+id = 104
+
+[.defence_1]
+id = 116
+
+[.defence_10]
+id = 118
+
+[.defence_100]
+id = 120
+
+[.constitution_1]
+id = 132
+
+[.constitution_10]
+id = 134
+
+[.constitution_100]
+id = 136
+
+[.ranged_1]
+id = 148
+
+[.ranged_10]
+id = 150
+
+[.ranged_100]
+id = 152
+
+[.magic_1]
+id = 164
+
+[.magic_10]
+id = 166
+
+[.magic_100]
+id = 168
+
+[.prayer_1]
+id = 180
+
+[.prayer_10]
+id = 182
+
+[.prayer_100]
+id = 184
+
+[.melee_helm]
+id = 15
+
+[.ranger_helm]
+id = 196
+
+[.mage_helm]
+id = 208
+
+[.top]
+id = 220
+
+[.robe]
+id = 232
+
+[.gloves]
+id = 244
+
+[.mace]
+id = 256
+
+[.deflector]
+id = 268
+
+[.seal]
+id = 280
+
+[.herb_pack]
+id = 291
+
+[.mineral_pack]
+id = 302
+
+[.seed_pack]
+id = 313
+
+[.spinner_1]
+id = 324
+
+[.spinner_10]
+id = 326
+
+[.spinner_all]
+id = 328
+
+[.torcher_1]
+id = 339
+
+[.torcher_10]
+id = 341
+
+[.torcher_all]
+id = 343
+
+[.ravager_1]
+id = 354
+
+[.ravager_10]
+id = 356
+
+[.ravager_all]
+id = 358
+
+[.shifter_1]
+id = 369
+
+[.shifter_10]
+id = 371
+
+[.shifter_all]
+id = 373
 
 [conquest_troop_details]
 id = 1012
@@ -165,3 +344,403 @@ id = 10
 
 [.command_4]
 id = 11
+
+# Knight Dorian's recruitment blackboard, the 634 layout drives its panels server side
+[conquest_recruitment]
+id = 1015
+type = "main_screen"
+
+[.troop_name]
+id = 0
+
+[.reset_commands]
+id = 3
+
+[.reset_troops]
+id = 4
+
+[.resources]
+id = 12
+
+[.close]
+id = 26
+
+[.troops_page]
+id = 32
+
+[.commands_page]
+id = 33
+
+[.no_command_layer]
+id = 45
+
+[.command_details]
+id = 48
+
+[.command_name]
+id = 51
+
+[.command_description]
+id = 52
+
+[.command_cooldown]
+id = 53
+
+[.command_cost]
+id = 54
+
+[.command_list]
+id = 55
+
+[.battle_cry]
+id = 58
+
+[.stoicism]
+id = 60
+
+[.regenerate]
+id = 62
+
+[.bombard]
+id = 64
+
+[.winds_of_fate]
+id = 66
+
+[.charge]
+id = 68
+
+[.chastise]
+id = 70
+
+[.vigilance]
+id = 72
+
+[.shield_wall]
+id = 74
+
+[.no_command]
+id = 76
+
+[.command_slot_4]
+id = 77
+
+[.command_slot_3]
+id = 83
+
+[.command_slot_2]
+id = 89
+
+[.command_slot_1]
+id = 95
+
+[.select_troops]
+id = 102
+
+[.select_commands]
+id = 109
+
+[.troop_details]
+id = 115
+
+[.troop_list]
+id = 116
+
+[.scout]
+id = 119
+
+[.footman]
+id = 121
+
+[.halberdier]
+id = 123
+
+[.archer]
+id = 125
+
+[.mage]
+id = 127
+
+[.knight]
+id = 129
+
+[.champion]
+id = 131
+
+[.no_troop]
+id = 133
+
+[.no_troop_layer]
+id = 134
+
+[.movement]
+id = 138
+
+[.damage]
+id = 139
+
+[.health]
+id = 140
+
+[.range]
+id = 141
+
+[.cost]
+id = 142
+
+[.slot_1]
+id = 144
+
+[.slot_2]
+id = 146
+
+[.slot_3]
+id = 148
+
+[.slot_4]
+id = 150
+
+[.slot_5]
+id = 152
+
+[.slot_6]
+id = 154
+
+[.slot_7]
+id = 156
+
+[.slot_8]
+id = 158
+
+[.slot_9]
+id = 160
+
+[.slot_10]
+id = 162
+
+# Knight Dorian's formation blackboard, troops are dragged onto squares
+[conquest_formation]
+id = 1017
+type = "main_screen"
+
+[.reset]
+id = 3
+
+[.close]
+id = 22
+
+[.default]
+id = 234
+
+[.accept]
+id = 243
+
+[.troop_1]
+id = 156
+
+[.troop_2]
+id = 157
+
+[.troop_3]
+id = 158
+
+[.troop_4]
+id = 159
+
+[.troop_5]
+id = 160
+
+[.troop_6]
+id = 161
+
+[.troop_7]
+id = 162
+
+[.troop_8]
+id = 163
+
+[.troop_9]
+id = 164
+
+[.troop_10]
+id = 165
+
+[.square_1]
+id = 166
+
+[.square_2]
+id = 167
+
+[.square_3]
+id = 168
+
+[.square_4]
+id = 169
+
+[.square_5]
+id = 170
+
+[.square_6]
+id = 171
+
+[.square_7]
+id = 172
+
+[.square_8]
+id = 173
+
+[.square_9]
+id = 174
+
+[.square_10]
+id = 175
+
+[.square_11]
+id = 176
+
+[.square_12]
+id = 177
+
+[.square_13]
+id = 178
+
+[.square_14]
+id = 179
+
+[.square_15]
+id = 180
+
+[.square_16]
+id = 181
+
+[.square_17]
+id = 182
+
+[.square_18]
+id = 183
+
+[.square_19]
+id = 184
+
+[.square_20]
+id = 185
+
+[.square_21]
+id = 186
+
+[.square_22]
+id = 187
+
+[.square_23]
+id = 188
+
+[.square_24]
+id = 189
+
+[.square_25]
+id = 190
+
+[.square_26]
+id = 191
+
+[.square_27]
+id = 192
+
+[.square_28]
+id = 193
+
+[.square_29]
+id = 194
+
+[.square_30]
+id = 195
+
+[.square_31]
+id = 196
+
+[.square_32]
+id = 197
+
+[.square_33]
+id = 198
+
+[.square_34]
+id = 199
+
+[.square_35]
+id = 200
+
+[.square_36]
+id = 201
+
+[.square_37]
+id = 202
+
+[.square_38]
+id = 203
+
+[.square_39]
+id = 204
+
+[.square_40]
+id = 205
+
+[.square_41]
+id = 206
+
+[.square_42]
+id = 207
+
+[.square_43]
+id = 208
+
+[.square_44]
+id = 209
+
+[.square_45]
+id = 210
+
+[.square_46]
+id = 211
+
+[.square_47]
+id = 212
+
+[.square_48]
+id = 213
+
+[.square_49]
+id = 214
+
+[.square_50]
+id = 215
+
+[.square_51]
+id = 216
+
+[.square_52]
+id = 217
+
+[.square_53]
+id = 218
+
+[.square_54]
+id = 219
+
+[.square_55]
+id = 220
+
+[.square_56]
+id = 221
+
+[.square_57]
+id = 222
+
+[.square_58]
+id = 223
+
+[.square_59]
+id = 224
+
+[.square_60]
+id = 225

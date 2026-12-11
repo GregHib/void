@@ -1,0 +1,219 @@
+package content.minigame.conquest
+
+import WorldTest
+import containsMessage
+import content.minigame.conquest.ConquestRecruitment.Companion.defaultSquad
+import interfaceOption
+import npcOption
+import objectOption
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
+import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.instruction.MoveInventoryItem
+import world.gregs.voidps.type.Tile
+
+class ConquestLobbyTest : WorldTest() {
+
+    @Test
+    fun `Recruit troops within the squad's resources`() {
+        val player = createPlayer(Tile(2626, 9049))
+        player.objectOption(GameObjects.find(Tile(2625, 9049), "conquest_recruitment_blackboard"), "Recruit")
+        tick(2)
+        assertTrue(player.hasOpen("conquest_recruitment"))
+
+        player.interfaceOption("conquest_recruitment", "slot_3", "Select Slot")
+        player.interfaceOption("conquest_recruitment", "champion", "Champion")
+
+        assertEquals(3, player["conquest_recruit_slot", 0])
+        assertEquals("champion", player["conquest_troop_3", "none"])
+        assertEquals(800, player["conquest_squad_resources", 1000])
+
+        for (slot in listOf(4, 5, 6, 7)) {
+            player.interfaceOption("conquest_recruitment", "slot_$slot", "Select Slot")
+            player.interfaceOption("conquest_recruitment", "champion", "Champion")
+        }
+        assertEquals(0, player["conquest_squad_resources", 1000])
+
+        player.interfaceOption("conquest_recruitment", "slot_8", "Select Slot")
+        player.interfaceOption("conquest_recruitment", "scout", "Scout")
+        assertEquals("none", player["conquest_troop_8", "none"])
+
+        player.interfaceOption("conquest_recruitment", "reset_troops", "Reset Troops")
+        assertEquals("none", player["conquest_troop_3", "none"])
+        assertEquals(1000, player["conquest_squad_resources", 1000])
+    }
+
+    @Test
+    fun `Commands can't be taken twice`() {
+        val player = createPlayer(Tile(2626, 9049))
+        player.objectOption(GameObjects.find(Tile(2625, 9049), "conquest_recruitment_blackboard"), "Recruit")
+        tick(2)
+
+        player.interfaceOption("conquest_recruitment", "command_slot_1", "Select Slot")
+        player.interfaceOption("conquest_recruitment", "bombard", "Bombard")
+        player.interfaceOption("conquest_recruitment", "command_slot_2", "Select Slot")
+        player.interfaceOption("conquest_recruitment", "bombard", "Bombard")
+
+        assertEquals("bombard", player["conquest_command_1", "none"])
+        assertEquals("none", player["conquest_command_2", "none"])
+        assertEquals(800, player["conquest_squad_resources", 1000])
+    }
+
+    @Test
+    fun `Default squad spends all resources`() {
+        val player = createPlayer(Tile(2626, 9049))
+        player.defaultSquad()
+
+        assertEquals("scout", player["conquest_troop_1", "none"])
+        assertEquals("champion", player["conquest_troop_10", "none"])
+        assertEquals(35, player["conquest_position_10", 0])
+        assertEquals("chastise", player["conquest_command_4", "none"])
+        assertEquals(0, player["conquest_squad_resources", 1000])
+    }
+
+    @Test
+    fun `Drag troops onto formation squares`() {
+        val player = createPlayer(Tile(2626, 9051))
+        player.defaultSquad()
+        player.objectOption(GameObjects.find(Tile(2625, 9051), "conquest_formation_blackboard"), "Formation")
+        tick(2)
+        assertTrue(player.hasOpen("conquest_formation"))
+
+        player.interfaceOption("conquest_formation", "reset", "Reset")
+        assertEquals(0, player["conquest_position_1", 0])
+
+        player.drag("troop_1", "square_20")
+        assertEquals(20, player["conquest_position_1", 0])
+
+        // Dropping onto an occupied square swaps the two troops
+        player.drag("troop_2", "square_30")
+        player.drag("square_30", "square_20")
+        assertEquals(20, player["conquest_position_2", 0])
+        assertEquals(30, player["conquest_position_1", 0])
+
+        player.drag("square_20", "troop_5")
+        assertEquals(0, player["conquest_position_2", 0])
+
+        player.interfaceOption("conquest_formation", "default", "Default")
+        assertEquals(5, player["conquest_position_1", 0])
+    }
+
+    @Test
+    fun `Exchange commendations for experience and equipment`() {
+        val player = createPlayer(Tile(2637, 2679))
+        player["commendations"] = 300
+        for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Constitution, Skill.Ranged, Skill.Magic, Skill.Prayer)) {
+            player.experience.set(skill, Level.experience(skill, 99))
+        }
+        val dorian = createNPC("knight_dorian_pest_control", Tile(2637, 2680))
+        player.npcOption(dorian, "Exchange")
+        tick(2)
+        assertTrue(player.hasOpen("conquest_rewards"))
+
+        val before = player.experience.get(Skill.Attack)
+        player.interfaceOption("conquest_rewards", "attack_10", "Exchange-10")
+        assertEquals(before + 5600.0, player.experience.get(Skill.Attack), 0.1)
+        assertEquals(290, player["commendations", 0])
+
+        player.interfaceOption("conquest_rewards", "top", "Exchange")
+        assertEquals(290, player["commendations", 0])
+        player.interfaceOption("conquest_rewards", "confirm_yes", "Yes")
+        assertEquals(40, player["commendations", 0])
+        assertEquals(1, player.inventory.count("void_knight_top"))
+
+        player.interfaceOption("conquest_rewards", "spinner_all", "Exchange-All")
+        assertEquals(0, player["commendations", 0])
+        assertEquals(20, player.inventory.count("spinner_charm"))
+    }
+
+    @Test
+    fun `Void equipment needs combat levels`() {
+        val player = createPlayer(Tile(2637, 2679))
+        player["commendations"] = 300
+        val dorian = createNPC("knight_dorian_pest_control", Tile(2637, 2680))
+        player.npcOption(dorian, "Exchange")
+        tick(2)
+
+        player.interfaceOption("conquest_rewards", "gloves", "Exchange")
+
+        assertFalse(player.contains("conquest_reward"))
+        assertEquals(300, player["commendations", 0])
+        assertTrue(player.containsMessage("You must have level 42 Attack"))
+    }
+
+    @Test
+    fun `Pass through the challenge barrier`() {
+        val player = createPlayer(Tile(2647, 9049))
+        assertEquals("Trade with", player.options.get(4))
+
+        player.objectOption(GameObjects.find(Tile(2647, 9047), "conquest_challenge_barrier"), "Pass")
+        tick(4)
+        assertEquals(Tile(2647, 9047), player.tile)
+        assertEquals("Challenge", player.options.get(1))
+        assertEquals(-1, player.options.indexOf("Trade with"))
+
+        player.objectOption(GameObjects.find(Tile(2647, 9047), "conquest_challenge_barrier"), "Pass")
+        tick(3)
+        assertEquals(Tile(2647, 9048), player.tile)
+        assertEquals(-1, player.options.indexOf("Challenge"))
+        assertEquals("Trade with", player.options.get(4))
+    }
+
+    @Test
+    fun `Pass through the auto-matching barrier`() {
+        val player = createPlayer(Tile(2647, 9052))
+
+        player.objectOption(GameObjects.find(Tile(2647, 9054), "conquest_auto_matching_barrier"), "Pass")
+        tick(4)
+        assertEquals(Tile(2647, 9054), player.tile)
+
+        player.objectOption(GameObjects.find(Tile(2647, 9054), "conquest_auto_matching_barrier"), "Pass")
+        tick(3)
+        assertEquals(Tile(2647, 9053), player.tile)
+    }
+
+    @Test
+    fun `Lobby shows the conquest ranking`() {
+        val player = createPlayer(Tile(2646, 2673))
+
+        player.tele(Tile(2634, 9049))
+        tick(2)
+        assertTrue(player.hasOpen("conquest_ranking_overlay"))
+        assertEquals("Ranking", player.options.get(5))
+
+        player.tele(Tile(2646, 2673))
+        tick(2)
+        assertFalse(player.hasOpen("conquest_ranking_overlay"))
+        assertEquals(-1, player.options.indexOf("Ranking"))
+    }
+
+    private fun Player.drag(from: String, to: String) {
+        val source = InterfaceDefinitions.getComponent("conquest_formation", from)!!.id
+        val target = InterfaceDefinitions.getComponent("conquest_formation", to)!!.id
+        get<InstructionHandlers>().handle(
+            this,
+            MoveInventoryItem(
+                InterfaceDefinition.id(source),
+                InterfaceDefinition.componentId(source),
+                -1,
+                -1,
+                InterfaceDefinition.id(target),
+                InterfaceDefinition.componentId(target),
+                -1,
+                -1,
+            ),
+        )
+    }
+}

@@ -154,7 +154,10 @@ class ConquestTutorialTest : WorldTest() {
 
     @Test
     fun `Exit the tutorial at any time`() {
-        val player = startTutorial()
+        val player = startTutorial {
+            set("conquest_command_1", "bombard")
+        }
+        assertEquals("battle_cry", player["conquest_command_1", "none"])
         assertTrue(player.appearance.hidden)
 
         player.interfaceOption("conquest_diplomacy", "resign", "Resign")
@@ -164,7 +167,8 @@ class ConquestTutorialTest : WorldTest() {
         assertEquals(Tile(2630, 9051), player.tile)
         assertFalse(player.hasOpen("conquest_tutorial_chatbox"))
         assertFalse(player.appearance.hidden)
-        assertNull(player["conquest_command_1"])
+        // The squad's own Commands are given back
+        assertEquals("bombard", player["conquest_command_1", "none"])
     }
 
     @Test
@@ -215,8 +219,9 @@ class ConquestTutorialTest : WorldTest() {
         assertEquals(Tile(2630, 9051), player.tile)
     }
 
-    private fun startTutorial(): Player {
+    private fun startTutorial(setup: Player.() -> Unit = {}): Player {
         val player = createPlayer(Tile(2637, 2675))
+        player.setup()
         player.combatLevel = 100
         val ethar = createNPC("captain_ethar_pest_control", Tile(2637, 2676))
         player.npcOption(ethar, "Talk-to")

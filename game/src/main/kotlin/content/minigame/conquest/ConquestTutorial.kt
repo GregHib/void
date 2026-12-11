@@ -57,6 +57,11 @@ import world.gregs.voidps.type.Tile
 class ConquestTutorial : Script {
 
     init {
+        playerSpawn {
+            // Tutorial progress isn't kept between logins
+            restoreCommands()
+        }
+
         interfaceOption("Continue", "conquest_tutorial_*:continue") {
             val stage: String = get("conquest_tutorial") ?: return@interfaceOption
             val next = Rows.get("conquest_tutorial.$stage").stringOrNull("next")
@@ -183,12 +188,23 @@ class ConquestTutorial : Script {
         }
 
         private fun Player.setupCommands() {
+            // The command slots are the squad's, keep them for after the tutorial
+            if (!contains("conquest_saved_commands")) {
+                set("conquest_saved_commands", (1..4).joinToString(",") { get("conquest_command_$it", "none") })
+            }
             // TODO guessed, only Battle Cry (first slot) is known
             set("conquest_command_1", "battle_cry")
             set("conquest_command_2", "stoicism")
             set("conquest_command_3", "regenerate")
             set("conquest_command_4", "charge")
             set("conquest_command_points", 100)
+        }
+
+        private fun Player.restoreCommands() {
+            val saved: String = remove("conquest_saved_commands") ?: return
+            for ((index, command) in saved.split(",").withIndex()) {
+                set("conquest_command_${index + 1}", command)
+            }
         }
 
         private fun Player.troop(id: String): NPC? = troops().firstOrNull { it.id == id }
@@ -500,10 +516,7 @@ class ConquestTutorial : Script {
             clear("conquest_current_team")
             clear("conquest_team")
             clear("conquest_cooldown_battle_cry")
-            clear("conquest_command_1")
-            clear("conquest_command_2")
-            clear("conquest_command_3")
-            clear("conquest_command_4")
+            restoreCommands()
             clear("conquest_command_points")
             closeConquestInterfaces()
             appearance.hidden = false

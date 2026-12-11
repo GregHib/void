@@ -174,3 +174,124 @@ cost = 200
 sprite = 3279
 attack = "conquest_champion_attack"
 power_up = "conquest_champion_power_up"
+
+# Commands from structs 293, 299, 300, 301, 305, 1044-1047 (params 1150 name, 1151 description, 1155 cooldown, 1154 cost)
+[conquest_commands]
+name = "string"
+description = "string"
+cooldown = "int"
+cost = "int"
+
+[.battle_cry]
+name = "Battle Cry"
+description = "A target troop you control gains +200 damage and +200 health until the start of your next turn"
+cooldown = 5
+cost = 75
+
+[.stoicism]
+name = "Stoicism"
+description = "A target troop you control gains +400 health until the start of your next turn"
+cooldown = 5
+cost = 75
+
+[.regenerate]
+name = "Regenerate"
+description = "A target troop you control has its health completely restored"
+cooldown = 4
+cost = 150
+
+[.bombard]
+name = "Bombard"
+description = "A target enemy troop's health is reduced by 100 (any troop defeated will not grant Command points)"
+cooldown = 2
+cost = 200
+
+[.charge]
+name = "Charge"
+description = "A target troop you control has its movement attribute doubled for this turn"
+cooldown = 5
+cost = 75
+
+[.chastise]
+name = "Chastise"
+description = "A target enemy troop cannot move or attack during your opponent's next turn"
+cooldown = 3
+cost = 50
+
+[.vigilance]
+name = "Vigilance"
+description = "A target troop you control strikes first when defending until the start of your next turn"
+cooldown = 3
+cost = 50
+
+[.shield_wall]
+name = "Shield Wall"
+description = "All damage dealt to target troop you control is reduced to 100 until the start of your next turn"
+cooldown = 5
+cost = 50
+
+[.winds_of_fate]
+name = "Winds of Fate"
+description = "A Command, at random, reaches the end of its cooldown period and is ready to use"
+cooldown = 2
+cost = 150
+
+# Knight Dorian's default squad and formation, from the rs3 recording
+[conquest_default_squad]
+troop = "string"
+position = "int"
+
+[.slot_1]
+troop = "scout"
+position = 5
+
+[.slot_2]
+troop = "scout"
+position = 7
+
+[.slot_3]
+troop = "scout"
+position = 9
+
+[.slot_4]
+troop = "scout"
+position = 12
+
+[.slot_5]
+troop = "archer"
+position = 14
+
+[.slot_6]
+troop = "archer"
+position = 16
+
+[.slot_7]
+troop = "scout"
+position = 26
+
+[.slot_8]
+troop = "scout"
+position = 28
+
+[.slot_9]
+troop = "champion"
+position = 33
+
+[.slot_10]
+troop = "champion"
+position = 35
+
+[conquest_default_commands]
+command = "string"
+
+[.command_1]
+command = "battle_cry"
+
+[.command_2]
+command = "charge"
+
+[.command_3]
+command = "vigilance"
+
+[.command_4]
+command = "chastise"

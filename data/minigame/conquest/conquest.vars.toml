@@ -1,3 +1,8 @@
 [conquest_tutorial_complete]
 format = "boolean"
 persist = true
+
+# The squad's Commands whilst the tutorial borrows the command slots
+[conquest_saved_commands]
+format = "string"
+persist = true

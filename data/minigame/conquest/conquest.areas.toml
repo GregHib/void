@@ -1,0 +1,12 @@
+# The conquest lobby, Knight Dorian's blackboards, the waiting chambers and the display board
+[conquest_lobby]
+x = [2624, 2687]
+y = [9024, 9087]
+
+[conquest_challenge_chamber]
+x = [2641, 2651]
+y = [9035, 9047]
+
+[conquest_auto_matching_chamber]
+x = [2641, 2651]
+y = [9054, 9066]

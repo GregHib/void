@@ -12,19 +12,151 @@ format = "int"
 [conquest_command_1]
 id = 7539
 format = "list"
+persist = true
 values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
 
 [conquest_command_2]
 id = 7540
 format = "list"
+persist = true
 values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
 
 [conquest_command_3]
 id = 7541
 format = "list"
+persist = true
 values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
 
 [conquest_command_4]
 id = 7542
 format = "list"
+persist = true
 values = [ "none", "battle_cry", "stoicism", "regenerate", "bombard", "charge", "chastise", "vigilance", "shield_wall", "winds_of_fate" ]
+
+# Recruitment board (1015) selections
+[conquest_recruit_slot]
+id = 7512
+format = "int"
+
+[conquest_recruit_command_slot]
+id = 7515
+format = "int"
+
+# Resources left after the squad's troops and Commands are paid for
+[conquest_squad_resources]
+id = 7513
+format = "int"
+default = 1000
+persist = true
+
+# Squad troop type per slot (clientscript 486)
+[conquest_troop_1]
+id = 7520
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_2]
+id = 7521
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_3]
+id = 7526
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_4]
+id = 7527
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_5]
+id = 7530
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_6]
+id = 7531
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_7]
+id = 7532
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_8]
+id = 7533
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_9]
+id = 7534
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+[conquest_troop_10]
+id = 7535
+format = "list"
+values = [ "none", "scout", "footman", "halberdier", "archer", "mage", "knight", "champion" ]
+persist = true
+
+# Formation square per slot, 1-60 (interface 1017 components 166-225), 0 = not placed
+[conquest_position_1]
+id = 7516
+format = "int"
+persist = true
+
+[conquest_position_2]
+id = 7517
+format = "int"
+persist = true
+
+[conquest_position_3]
+id = 7518
+format = "int"
+persist = true
+
+[conquest_position_4]
+id = 7519
+format = "int"
+persist = true
+
+[conquest_position_5]
+id = 7522
+format = "int"
+persist = true
+
+[conquest_position_6]
+id = 7523
+format = "int"
+persist = true
+
+[conquest_position_7]
+id = 7524
+format = "int"
+persist = true
+
+[conquest_position_8]
+id = 7525
+format = "int"
+persist = true
+
+[conquest_position_9]
+id = 7528
+format = "int"
+persist = true
+
+[conquest_position_10]
+id = 7529
+format = "int"
+persist = true
