@@ -14,6 +14,10 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class ConquestRecruitment : Script {
 
     init {
+        playerSpawn {
+            ensureSquad()
+        }
+
         objectOperate("Recruit", "conquest_recruitment_blackboard") {
             openRecruitment()
         }
@@ -176,6 +180,16 @@ class ConquestRecruitment : Script {
             val troops = (1..10).sumOf { troopCost(get("conquest_troop_$it", "none")) }
             val commands = (1..4).sumOf { commandCost(get("conquest_command_$it", "none")) }
             set("conquest_squad_resources", RESOURCES - troops - commands)
+        }
+
+        /**
+         * Gives players who have never recruited anything the default squad so there is always a setup.
+         */
+        fun Player.ensureSquad() {
+            val empty = (1..10).all { get("conquest_troop_$it", "none") == "none" } && (1..4).all { get("conquest_command_$it", "none") == "none" }
+            if (empty) {
+                defaultSquad()
+            }
         }
 
         /**

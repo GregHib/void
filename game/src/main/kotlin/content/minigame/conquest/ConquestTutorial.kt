@@ -20,6 +20,7 @@ import content.minigame.conquest.ConquestBoard.Companion.showTroopDetails
 import content.minigame.conquest.ConquestBoard.Companion.spawnTroop
 import content.minigame.conquest.ConquestBoard.Companion.startTurn
 import content.minigame.conquest.ConquestBoard.Companion.troops
+import content.minigame.conquest.ConquestRecruitment.Companion.ensureSquad
 import content.quest.clearInstance
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
@@ -29,6 +30,7 @@ import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendInterfaceSettings
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.FontDefinitions
@@ -143,6 +145,13 @@ class ConquestTutorial : Script {
             // The camera centres on the player's position as the client knows it, so wait for the teleport to arrive
             delay(1)
             openConquestCamera(boardTile(2668, 9045))
+            // The panel can open before the client has settled after the teleport, reopen it so it reads the slots again
+            close("conquest_commands")
+            open("conquest_commands")
+            for (index in 1..4) {
+                val component = InterfaceDefinitions.getComponent("conquest_commands", "command_$index") ?: continue
+                sendInterfaceSettings(component.id, -1, -1, 0x1000)
+            }
         }
 
         /**
@@ -189,6 +198,7 @@ class ConquestTutorial : Script {
 
         private fun Player.setupCommands() {
             // The command slots are the squad's, keep them for after the tutorial
+            ensureSquad()
             if (!contains("conquest_saved_commands")) {
                 set("conquest_saved_commands", (1..4).joinToString(",") { get("conquest_command_$it", "none") })
             }
