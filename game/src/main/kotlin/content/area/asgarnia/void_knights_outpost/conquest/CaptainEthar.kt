@@ -10,6 +10,7 @@ import content.entity.player.dialogue.Shifty
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.minigame.conquest.ConquestTutorial.Companion.startConquestTutorial
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.combatLevel
@@ -41,7 +42,7 @@ class CaptainEthar : Script {
                         option("Yes please.") {
                             player<Happy>("Yes please.")
                             npc<Happy>("Very well, let us begin.")
-                            // TODO
+                            startConquestTutorial()
                         }
                         option("No thanks.") {
                             player<Bored>("No thanks.")

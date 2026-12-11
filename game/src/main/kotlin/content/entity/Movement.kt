@@ -1,6 +1,7 @@
 package content.entity
 
 import content.area.misthalin.Border
+import content.minigame.conquest.ConquestTutorial.Companion.conquestTutorialClick
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
@@ -52,6 +53,12 @@ class Movement : Script {
 
         instruction<Walk> { player ->
             if (player.delayed) {
+                return@instruction
+            }
+            if (player.contains("conquest_tutorial")) {
+                if (!minimap) {
+                    player.conquestTutorialClick(player.tile.copy(x, y))
+                }
                 return@instruction
             }
             val blocked: String? = player["no_movement_message"]
