@@ -12,6 +12,7 @@ import content.entity.player.starterKit
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHints
 import world.gregs.voidps.engine.client.clearMinimap
+import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
@@ -75,6 +76,10 @@ class RunescapeGuide : Script {
 
     fun Player.finishTutorial() {
         completeTutorial()
+        // Skipping also skips Explorer Jack's introduction to the task system, which finishes Unstable Foundations.
+        set("introducing_explorer_jack_task", "completed")
+        set("unstable_foundations", "completed")
+        sendScript("task_list_button_hide", 0)
         Teleport.teleport(this, exitTile(), "modern")
         // Teleporting is a strong queue, so this has to wait its turn rather than run inline - an
         // open message would otherwise block the teleport until the player dismissed it.

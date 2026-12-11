@@ -78,6 +78,8 @@ class TutorialDepartureTest : WorldTest() {
             assertFalse(player.inTutorial)
             assertEquals(exit, player.tile)
             assertTrue(player.inventory.contains("bronze_hatchet"))
+            assertEquals("completed", player["unstable_foundations", ""])
+            assertEquals("completed", player["introducing_explorer_jack_task", ""])
         } finally {
             settings.setProperty("world.start.tutorial.skippable", "false")
         }
