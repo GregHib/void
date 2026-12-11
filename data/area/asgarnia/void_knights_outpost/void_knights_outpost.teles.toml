@@ -1,0 +1,9 @@
+[conq_stairs_down]
+option = "Climb-down"
+tile = { x = 2644, y = 2673 }
+to = { x = 2634, y = 9049 }
+
+[conq_stairs_up]
+option = "Climb-up"
+tile = { x = 2635, y = 9049 }
+to = { x = 2646, y = 2673 }
