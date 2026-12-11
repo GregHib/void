@@ -12,6 +12,7 @@ import content.minigame.conquest.ConquestBoard.Companion.highlight
 import content.minigame.conquest.ConquestBoard.Companion.highlightMoves
 import content.minigame.conquest.ConquestBoard.Companion.inRange
 import content.minigame.conquest.ConquestBoard.Companion.movementTiles
+import content.minigame.conquest.ConquestBoard.Companion.openConquestCamera
 import content.minigame.conquest.ConquestBoard.Companion.openConquestInterfaces
 import content.minigame.conquest.ConquestBoard.Companion.selectTroop
 import content.minigame.conquest.ConquestBoard.Companion.selectedTroop
@@ -23,6 +24,7 @@ import content.quest.clearInstance
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
@@ -113,8 +115,6 @@ class ConquestTutorial : Script {
             playTrack("conflict_avoidant")
             set("conquest_in_tutorial", true)
             set("conquest_camera_limits", 0)
-            // TODO verify the camera position the client expects
-            set("conquest_camera_tile", boardTile(2668, 9045).id)
             openConquestInterfaces("dark")
             interfaces.sendText("conquest_diplomacy", "resign", "Exit Tutorial")
             interfaces.sendText("conquest_diplomacy", "resign_info", "You can exit the tutorial at any time.")
@@ -125,6 +125,9 @@ class ConquestTutorial : Script {
             spawnTroops()
             startTurn("dark")
             step("welcome")
+            // The camera centres on the player's position as the client knows it, so wait for the teleport to arrive
+            delay(1)
+            openConquestCamera(boardTile(2668, 9045))
         }
 
         /**
@@ -262,7 +265,6 @@ class ConquestTutorial : Script {
          */
         private fun Player.showcase(id: String) {
             val troop = troop(id) ?: return
-            // TODO verify the client camera follows this varc
             set("conquest_action_camera_tile", troop.tile.id)
             troop.anim(Rows.get("conquest_troops.$id").string("attack"))
             // TODO sounds e.g. rs3 conq_scout_slash_01_tut
@@ -486,12 +488,15 @@ class ConquestTutorial : Script {
             clear("conquest_in_tutorial")
             clear("conquest_camera_tile")
             clear("conquest_action_camera_tile")
+            clear("conquest_action_camera_pitch")
+            clear("conquest_action_camera_yaw")
             clear("conquest_camera_limits")
             clear("conquest_phase")
             clear("conquest_current_team")
             clear("conquest_team")
             clear("conquest_cooldown_battle_cry")
             closeConquestInterfaces()
+            clearCamera()
             clearInstance()
             tele(lobby)
         }

@@ -6,6 +6,15 @@ format = "int"
 id = 1354
 format = "int"
 
+# Target camera angles for the action camera, from rs3
+[conquest_action_camera_pitch]
+id = 1357
+format = "int"
+
+[conquest_action_camera_yaw]
+id = 1358
+format = "int"
+
 [conquest_phase]
 id = 1361
 format = "list"

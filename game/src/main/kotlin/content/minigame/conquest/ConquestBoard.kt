@@ -34,8 +34,7 @@ class ConquestBoard : Script {
     init {
         interfaceOption("View-unit", "conquest_troop_details:portrait") {
             val troop = NPCs.indexed(get("conquest_details", -1)) ?: return@interfaceOption
-            // TODO verify the client camera follows this varc
-            set("conquest_camera_tile", troop.tile.id)
+            set("conquest_action_camera_tile", troop.tile.id)
         }
     }
 
@@ -84,12 +83,22 @@ class ConquestBoard : Script {
             open("conquest_troop_details")
             open("conquest_commands")
             open("conquest_diplomacy")
-            open("conquest_scroll_overlay")
-            interfaces.sendText("conquest_scroll_overlay", "time_left", "N/A")
-            interfaces.sendVisibility("conquest_scroll_overlay", "time_left_layer", true)
             interfaces.sendText("conquest_turn_options", "time_left", "Turn Time Left<br>N/A")
             interfaces.sendVisibility("conquest_troop_details", "stats_layer", false)
             interfaces.sendVisibility("conquest_troop_details", "no_troop_layer", true)
+        }
+
+        /**
+         * Detach the camera from the player, the overlay centres it on the player when loaded (cs2 413) and
+         * then pans to [focus] looking down over the board (cs2 418), edge scrolling is limited to the board (cs2 412)
+         */
+        fun Player.openConquestCamera(focus: Tile) {
+            open("conquest_scroll_overlay")
+            interfaces.sendText("conquest_scroll_overlay", "time_left", "N/A")
+            interfaces.sendVisibility("conquest_scroll_overlay", "time_left_layer", true)
+            set("conquest_action_camera_pitch", 383)
+            set("conquest_action_camera_yaw", 0)
+            set("conquest_action_camera_tile", focus.id)
         }
 
         fun Player.closeConquestInterfaces() {
