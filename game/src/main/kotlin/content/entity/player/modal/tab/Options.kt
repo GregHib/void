@@ -3,8 +3,11 @@ package content.entity.player.modal.tab
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasMenuOpen
+import world.gregs.voidps.engine.client.ui.hasTypeOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.entity.character.player.Player
 
 class Options : Script {
 
@@ -14,7 +17,7 @@ class Options : Script {
         }
 
         interfaceOption("Graphics Settings", "options:graphics") {
-            if (hasMenuOpen()) {
+            if (busy()) {
                 message("Please close the interface you have open before setting your graphics options.")
                 return@interfaceOption
             }
@@ -23,7 +26,7 @@ class Options : Script {
         }
 
         interfaceOption("Audio Settings", "options:audio") {
-            if (hasMenuOpen()) {
+            if (busy()) {
                 message("Please close the interface you have open before setting your audio options.")
                 return@interfaceOption
             }
@@ -34,4 +37,7 @@ class Options : Script {
             toggle("accept_aid", default = true)
         }
     }
+
+    // Changing display mode reloads the chat box, which would drop any dialogue or tutorial box mid-conversation
+    private fun Player.busy() = hasMenuOpen() || dialogue != null || hasTypeOpen("tutorial_box")
 }

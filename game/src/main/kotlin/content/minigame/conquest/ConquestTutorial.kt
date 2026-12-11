@@ -1,5 +1,7 @@
 package content.minigame.conquest
 
+import content.entity.effect.clearTransform
+import content.entity.effect.transform
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.entity.world.music.playTrack
@@ -40,6 +42,7 @@ import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.encode.HintType
@@ -111,7 +114,9 @@ class ConquestTutorial : Script {
             setInstanceLogout(lobby)
             delay(1)
             tele(boardTile(2668, 9051))
-            // TODO rs3 hides the player whilst commanding
+            // Hidden from others, and an invisible transform hides the player from themselves
+            appearance.hidden = true
+            transform("shadow_mournings_end_part_2", collision = false)
             playTrack("conflict_avoidant")
             set("conquest_in_tutorial", true)
             set("conquest_camera_limits", 0)
@@ -496,6 +501,8 @@ class ConquestTutorial : Script {
             clear("conquest_team")
             clear("conquest_cooldown_battle_cry")
             closeConquestInterfaces()
+            appearance.hidden = false
+            clearTransform()
             clearCamera()
             clearInstance()
             tele(lobby)

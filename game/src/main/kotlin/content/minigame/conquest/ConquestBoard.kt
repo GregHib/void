@@ -7,6 +7,8 @@ import content.quest.instanceOffset
 import content.quest.openTabs
 import content.skill.magic.spell.spellBook
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
+import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Rows
@@ -93,6 +95,9 @@ class ConquestBoard : Script {
          * then pans to [focus] looking down over the board (cs2 418), edge scrolling is limited to the board (cs2 412)
          */
         fun Player.openConquestCamera(focus: Tile) {
+            clearCamera()
+            // Face north looking down over the board, cs2 418 only eases towards this angle
+            turnCamera(pitch = 383, yaw = 0)
             open("conquest_scroll_overlay")
             interfaces.sendText("conquest_scroll_overlay", "time_left", "N/A")
             interfaces.sendVisibility("conquest_scroll_overlay", "time_left_layer", true)

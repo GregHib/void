@@ -2,6 +2,7 @@ package content.minigame.conquest
 
 import WorldTest
 import containsMessage
+import content.entity.effect.transform
 import content.minigame.conquest.ConquestBoard.Companion.boardTile
 import content.minigame.conquest.ConquestBoard.Companion.troops
 import dialogueOption
@@ -19,6 +20,7 @@ import world.gregs.voidps.engine.client.instruction.handle.interactOn
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
@@ -153,6 +155,8 @@ class ConquestTutorialTest : WorldTest() {
     @Test
     fun `Exit the tutorial at any time`() {
         val player = startTutorial()
+        assertTrue(player.appearance.hidden)
+        assertEquals("shadow_mournings_end_part_2", player.transform)
 
         player.interfaceOption("conquest_diplomacy", "resign", "Resign")
         tick()
@@ -160,6 +164,19 @@ class ConquestTutorialTest : WorldTest() {
         assertNull(player["conquest_tutorial"])
         assertEquals(Tile(2630, 9051), player.tile)
         assertFalse(player.hasOpen("conquest_tutorial_chatbox"))
+        assertFalse(player.appearance.hidden)
+        assertEquals("", player.transform)
+    }
+
+    @Test
+    fun `Can't change graphics settings mid tutorial`() {
+        val player = startTutorial()
+
+        player.interfaceOption("options", "graphics", "Graphics Settings")
+        tick()
+
+        assertFalse(player.hasOpen("graphics_options"))
+        assertTrue(player.hasOpen("conquest_tutorial_chatbox"))
     }
 
     @Test

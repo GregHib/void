@@ -1,6 +1,7 @@
 package world.gregs.voidps.network.login.protocol.encode
 
 import world.gregs.voidps.network.client.Client
+import world.gregs.voidps.network.login.Protocol.CAMERA_ANGLE
 import world.gregs.voidps.network.login.Protocol.CAMERA_MOVE
 import world.gregs.voidps.network.login.Protocol.CAMERA_RESET
 import world.gregs.voidps.network.login.Protocol.CAMERA_SHAKE
@@ -73,6 +74,18 @@ fun Client.shakeCamera(
         writeShortAdd(cycle)
         writeByteSubtract(movement)
         writeByteInverse(speed)
+    }
+}
+
+/**
+ * Snap the camera to an angle
+ * @param pitch vertical angle 128-383
+ * @param yaw horizontal angle 0-2047, 0 = north
+ */
+fun Client.turnCamera(pitch: Int, yaw: Int) {
+    send(CAMERA_ANGLE) {
+        writeShortAddLittle(pitch)
+        writeShortAdd(yaw)
     }
 }
 

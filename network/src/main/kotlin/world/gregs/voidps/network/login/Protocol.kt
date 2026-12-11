@@ -82,6 +82,7 @@ object Protocol {
     const val CAMERA_TURN = 25
     const val CAMERA_SHAKE = 76
     const val CAMERA_RESET = 80
+    const val CAMERA_ANGLE = 43
     const val MINIMAP_STATE = 104
     const val GRAND_EXCHANGE_SLOT = 101
     const val SYSTEM_UPDATE = 56
@@ -122,7 +123,6 @@ object Protocol {
     const val UNKNOWN_22 = 115 // size 11
     const val UNKNOWN_23 = 26 // size 11
     const val UNKNOWN_24 = 89 // size 0
-    const val UNKNOWN_25 = 43 // size 4
     const val UNKNOWN_26 = 6 // size 2
     const val UNKNOWN_28 = 63 // size 5
     const val UNKNOWN_29 = 93 // size -2

@@ -198,6 +198,11 @@ fun Player.shakeCamera(
     speed: Int = 0,
 ) = client?.shakeCamera(intensity, type, cycle, movement, speed) ?: Unit
 
+/**
+ * Snap the camera to [pitch] 128-383 and [yaw] 0-2047 (0 = north)
+ */
+fun Player.turnCamera(pitch: Int, yaw: Int) = client?.turnCamera(pitch, yaw) ?: Unit
+
 fun Player.clearCamera() = client?.clearCamera() ?: Unit
 
 enum class Minimap(val index: Int) {
