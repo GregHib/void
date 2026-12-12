@@ -3,6 +3,12 @@ package content.minigame.conquest
 import WorldTest
 import containsMessage
 import content.minigame.conquest.ConquestRecruitment.Companion.defaultSquad
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
+import world.gregs.voidps.network.client.Client
+import world.gregs.voidps.network.login.protocol.encode.interfaceSprite
 import interfaceOption
 import npcOption
 import objectOption
@@ -32,6 +38,9 @@ class ConquestLobbyTest : WorldTest() {
         player.objectOption(GameObjects.find(Tile(2625, 9049), "conquest_recruitment_blackboard"), "Recruit")
         tick(2)
         assertTrue(player.hasOpen("conquest_recruitment"))
+        // New players are given the default squad
+        player.interfaceOption("conquest_recruitment", "reset_troops", "Reset Troops")
+        player.interfaceOption("conquest_recruitment", "reset_commands", "Reset Commands")
 
         player.interfaceOption("conquest_recruitment", "slot_3", "Select Slot")
         player.interfaceOption("conquest_recruitment", "champion", "Champion")
@@ -56,10 +65,46 @@ class ConquestLobbyTest : WorldTest() {
     }
 
     @Test
+    fun `Recruitment ticks the slot's troop or command`() {
+        val player = createPlayer(Tile(2626, 9049))
+        val client: Client = mockk(relaxed = true)
+        player.client = client
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        try {
+            player.objectOption(GameObjects.find(Tile(2625, 9049), "conquest_recruitment_blackboard"), "Recruit")
+            tick(2)
+
+            // The default squad's first slot is a scout
+            player.interfaceOption("conquest_recruitment", "slot_1", "Select Slot")
+            verify { client.interfaceSprite(component("scout_tick"), 3302) }
+            verify { client.interfaceSprite(component("no_troop_tick"), 3303) }
+
+            player.interfaceOption("conquest_recruitment", "no_troop", "No Troop")
+            verify { client.interfaceSprite(component("no_troop_tick"), 3302) }
+            verify { client.interfaceSprite(component("scout_tick"), 3303) }
+
+            player.interfaceOption("conquest_recruitment", "command_slot_1", "Select Slot")
+            verify { client.interfaceSprite(component("battle_cry_tick"), 3302) }
+
+            player.interfaceOption("conquest_recruitment", "no_command", "No Command")
+            verify { client.interfaceSprite(component("no_command_tick"), 3302) }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        }
+    }
+
+    private fun component(name: String): Int {
+        val component = InterfaceDefinitions.getComponent("conquest_recruitment", name)!!
+        return InterfaceDefinition.pack(1015, component.id and 0xffff)
+    }
+
+    @Test
     fun `Commands can't be taken twice`() {
         val player = createPlayer(Tile(2626, 9049))
         player.objectOption(GameObjects.find(Tile(2625, 9049), "conquest_recruitment_blackboard"), "Recruit")
         tick(2)
+        player.interfaceOption("conquest_recruitment", "reset_troops", "Reset Troops")
+        player.interfaceOption("conquest_recruitment", "reset_commands", "Reset Commands")
 
         player.interfaceOption("conquest_recruitment", "command_slot_1", "Select Slot")
         player.interfaceOption("conquest_recruitment", "bombard", "Bombard")

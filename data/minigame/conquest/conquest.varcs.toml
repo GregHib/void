@@ -20,6 +20,7 @@ id = 1361
 format = "list"
 values = [ "selection", "movement", "combat", "rally" ]
 
+# Ticks left in the current turn, the client doesn't count down itself (cs2 407)
 [conquest_turn_time_remaining]
 id = 1362
 format = "int"
@@ -51,12 +52,66 @@ format = "int"
 id = 1371
 format = "int"
 
+# Commands active on the troop shown in the details menu (cs2 498)
 [conquest_troop_battle_cry_active]
 id = 1372
 format = "boolean"
 
+[conquest_troop_stoicism_active]
+id = 1373
+format = "boolean"
+
+[conquest_troop_charge_active]
+id = 1374
+format = "boolean"
+
+[conquest_troop_chastise_active]
+id = 1375
+format = "boolean"
+
+[conquest_troop_vigilance_active]
+id = 1376
+format = "boolean"
+
+[conquest_troop_shield_wall_active]
+id = 1377
+format = "boolean"
+
+# Turns until each Command can be used again (cs2 429), only 1378-1382 re-run the script when changed
 [conquest_cooldown_battle_cry]
 id = 1378
+format = "int"
+
+[conquest_cooldown_stoicism]
+id = 1379
+format = "int"
+
+[conquest_cooldown_regenerate]
+id = 1380
+format = "int"
+
+[conquest_cooldown_charge]
+id = 1381
+format = "int"
+
+[conquest_cooldown_winds_of_fate]
+id = 1382
+format = "int"
+
+[conquest_cooldown_chastise]
+id = 1383
+format = "int"
+
+[conquest_cooldown_vigilance]
+id = 1384
+format = "int"
+
+[conquest_cooldown_shield_wall]
+id = 1385
+format = "int"
+
+[conquest_cooldown_bombard]
+id = 1386
 format = "int"
 
 [conquest_in_tutorial]

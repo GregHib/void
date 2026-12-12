@@ -103,6 +103,7 @@ class ConquestRecruitment : Script {
         interfaces.sendVisibility("conquest_recruitment", "no_troop_layer", false)
         interfaces.sendVisibility("conquest_recruitment", "troop_list", true)
         val troop: String = get("conquest_troop_$slot", "none")
+        tick(listOf("scout", "footman", "halberdier", "archer", "mage", "knight", "champion", "no_troop"), if (troop == "none") "no_troop" else troop)
         interfaces.sendVisibility("conquest_recruitment", "troop_details", troop != "none")
         if (troop == "none") {
             return
@@ -145,6 +146,7 @@ class ConquestRecruitment : Script {
         interfaces.sendVisibility("conquest_recruitment", "no_command_layer", false)
         interfaces.sendVisibility("conquest_recruitment", "command_list", true)
         val command: String = get("conquest_command_$slot", "none")
+        tick(Tables.get("conquest_commands").rows().map { it.stringId.substringAfterLast(".") } + "no_command", if (command == "none") "no_command" else command)
         interfaces.sendVisibility("conquest_recruitment", "command_details", command != "none")
         if (command == "none") {
             return
@@ -178,8 +180,19 @@ class ConquestRecruitment : Script {
         selectCommandSlot(slot)
     }
 
+    /**
+     * Tick the box of the [selected] option, the client doesn't draw them itself
+     */
+    private fun Player.tick(options: List<String>, selected: String) {
+        for (option in options) {
+            interfaces.sendSprite("conquest_recruitment", "${option}_tick", if (option == selected) TICKED else UNTICKED)
+        }
+    }
+
     companion object {
         private const val RESOURCES = 1000
+        private const val TICKED = 3302
+        private const val UNTICKED = 3303
 
         private fun troopCost(troop: String) = if (troop == "none") 0 else Tables.int("conquest_troops.conq_${troop}_dark.cost")
 

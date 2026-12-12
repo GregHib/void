@@ -11,9 +11,11 @@ import content.minigame.conquest.ConquestBoard.Companion.damageTroop
 import content.minigame.conquest.ConquestBoard.Companion.highlight
 import content.minigame.conquest.ConquestBoard.Companion.highlightMoves
 import content.minigame.conquest.ConquestBoard.Companion.inRange
+import content.minigame.conquest.ConquestBoard.Companion.moveTroop
 import content.minigame.conquest.ConquestBoard.Companion.movementTiles
 import content.minigame.conquest.ConquestBoard.Companion.openConquestCamera
 import content.minigame.conquest.ConquestBoard.Companion.openConquestInterfaces
+import content.minigame.conquest.ConquestBoard.Companion.reopenCommands
 import content.minigame.conquest.ConquestBoard.Companion.selectTroop
 import content.minigame.conquest.ConquestBoard.Companion.selectedTroop
 import content.minigame.conquest.ConquestBoard.Companion.showTroopDetails
@@ -28,8 +30,6 @@ import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.client.sendInterfaceSettings
-import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.FontDefinitions
@@ -161,11 +161,11 @@ class ConquestTutorial : Script {
         if (!contains("conquest_saved_commands")) {
             set("conquest_saved_commands", (1..4).joinToString(",") { get("conquest_command_$it", "none") })
         }
-        // TODO guessed, only Battle Cry (first slot) is known
+        // The client ignores the slots in tutorial mode and shows these instead (cs2 429)
         set("conquest_command_1", "battle_cry")
-        set("conquest_command_2", "stoicism")
-        set("conquest_command_3", "regenerate")
-        set("conquest_command_4", "charge")
+        set("conquest_command_2", "regenerate")
+        set("conquest_command_3", "charge")
+        set("conquest_command_4", "chastise")
         set("conquest_command_points", 100)
     }
 
@@ -308,7 +308,7 @@ class ConquestTutorial : Script {
         set("conquest_phase", "rally")
         val ticks = troop.attackTroop(target)
         target.queue("conquest_tutorial_hit", ticks) {
-            damageTroop(troop)
+            damageTroop(troop["conquest_damage", 0])
         }
         set("conquest_tutorial", next)
     }
@@ -334,6 +334,7 @@ class ConquestTutorial : Script {
         set("conquest_cooldown_battle_cry", 5)
         troop["conquest_damage"] = troop["conquest_damage", 0] + 200
         troop["conquest_health"] = troop["conquest_health", 0] + 200
+        troop["conquest_max_health"] = troop["conquest_max_health", 0] + 200
         troop["conquest_battle_cry"] = true
         message("You use Battle Cry on your Archer.")
         troop.anim("conquest_archer_power_up")
@@ -442,6 +443,7 @@ class ConquestTutorial : Script {
         clear("conquest_camera_limits")
         clear("conquest_phase")
         clear("conquest_current_team")
+        clear("conquest_turn")
         clear("conquest_team")
         clear("conquest_cooldown_battle_cry")
         restoreCommands()
@@ -472,19 +474,9 @@ class ConquestTutorial : Script {
             // The camera centres on the player's position as the client knows it, so wait for the teleport to arrive
             delay(1)
             openConquestCamera(boardTile(2668, 9045))
-            // The panel can open before the client has settled after the teleport, reopen it so it reads the slots again
-            close("conquest_commands")
-            open("conquest_commands")
-            for (index in 1..4) {
-                val component = InterfaceDefinitions.getComponent("conquest_commands", "command_$index") ?: continue
-                // Allow targeting npcs, guessed
-                sendInterfaceSettings(component.id, -1, -1, 0x1000)
-            }
+            reopenCommands()
         }
 
-        /**
-         * A floor click whilst commanding moves the selected troop rather than the player.
-         */
         fun Player.conquestTutorialClick(tile: Tile) {
             val stage: String = get("conquest_tutorial") ?: return
             if (get("conquest_busy", false)) {
@@ -517,12 +509,7 @@ class ConquestTutorial : Script {
             set("conquest_busy", true)
             clearHighlights()
             set("conquest_phase", "combat")
-            val distance = troop.tile.distanceTo(tile)
-            troop["conquest_movement"] = 0
-            // TODO guessed, rs3 scouts run whilst archers walk
-            troop.running = Rows.get("conquest_troops.${troop.id}").int("movement") > 4
-            troop.walkTo(tile, noCollision = true, forceWalk = !troop.running)
-            val ticks = if (troop.running) (distance + 1) / 2 else distance
+            val ticks = moveTroop(troop, tile)
             queue("conquest_tutorial_move", ticks + 1) {
                 if (!contains("conquest_tutorial")) {
                     return@queue

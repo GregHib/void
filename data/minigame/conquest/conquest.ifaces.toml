@@ -304,6 +304,9 @@ id = 14
 [.resign]
 id = 16
 
+[.offer_truce]
+id = 18
+
 [.confirm_yes]
 id = 21
 
@@ -326,6 +329,7 @@ id = 1
 [.continue]
 id = 2
 
+# Winds of Fate is cast with option 1, the other Commands are used on a troop (cs2 427)
 [conquest_commands]
 id = 1024
 type = "inventory_tab"
@@ -335,15 +339,19 @@ id = 5
 
 [.command_1]
 id = 8
+options = { Cast = 0 }
 
 [.command_2]
 id = 9
+options = { Cast = 0 }
 
 [.command_3]
 id = 10
+options = { Cast = 0 }
 
 [.command_4]
 id = 11
+options = { Cast = 0 }
 
 # Knight Dorian's recruitment blackboard, the 634 layout drives its panels server side
 [conquest_recruitment]
@@ -392,32 +400,64 @@ id = 54
 [.command_list]
 id = 55
 
+# Each option has a tick-box before it, sprite 3303 unticked and 3302 ticked
+
+[.battle_cry_tick]
+id = 57
+
 [.battle_cry]
 id = 58
+
+[.stoicism_tick]
+id = 59
 
 [.stoicism]
 id = 60
 
+[.regenerate_tick]
+id = 61
+
 [.regenerate]
 id = 62
+
+[.bombard_tick]
+id = 63
 
 [.bombard]
 id = 64
 
+[.winds_of_fate_tick]
+id = 65
+
 [.winds_of_fate]
 id = 66
+
+[.charge_tick]
+id = 67
 
 [.charge]
 id = 68
 
+[.chastise_tick]
+id = 69
+
 [.chastise]
 id = 70
+
+[.vigilance_tick]
+id = 71
 
 [.vigilance]
 id = 72
 
+[.shield_wall_tick]
+id = 73
+
 [.shield_wall]
 id = 74
+
+[.no_command_tick]
+id = 75
 
 [.no_command]
 id = 76
@@ -446,26 +486,50 @@ id = 115
 [.troop_list]
 id = 116
 
+[.scout_tick]
+id = 118
+
 [.scout]
 id = 119
+
+[.footman_tick]
+id = 120
 
 [.footman]
 id = 121
 
+[.halberdier_tick]
+id = 122
+
 [.halberdier]
 id = 123
+
+[.archer_tick]
+id = 124
 
 [.archer]
 id = 125
 
+[.mage_tick]
+id = 126
+
 [.mage]
 id = 127
+
+[.knight_tick]
+id = 128
 
 [.knight]
 id = 129
 
+[.champion_tick]
+id = 130
+
 [.champion]
 id = 131
+
+[.no_troop_tick]
+id = 132
 
 [.no_troop]
 id = 133
