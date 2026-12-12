@@ -29,6 +29,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.area.Rectangle
+import kotlin.math.roundToInt
 
 /**
  * Board, troop and side panel mechanics of a Conquest.
@@ -227,8 +228,8 @@ class ConquestBoard : Script {
         private fun clearLine(from: Tile, to: Tile, occupied: Set<Tile>): Boolean {
             val steps = from.distanceTo(to)
             for (step in 1 until steps) {
-                val x = from.x + Math.round((to.x - from.x) * step / steps.toDouble()).toInt()
-                val y = from.y + Math.round((to.y - from.y) * step / steps.toDouble()).toInt()
+                val x = from.x + ((to.x - from.x) * step / steps.toDouble()).roundToInt()
+                val y = from.y + ((to.y - from.y) * step / steps.toDouble()).roundToInt()
                 if (Tile(x, y, from.level) in occupied) {
                     return false
                 }
