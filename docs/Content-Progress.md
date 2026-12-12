@@ -4,7 +4,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 
 <img width="240" height="333" alt="skill-progress" src="https://github.com/user-attachments/assets/308446da-cb9f-4aa0-ae9e-8a40c8979fa8" />
 
-- Agility 85% - A few [uncommon courses not added](https://github.com/GregHib/void/issues/484), [shortcuts only up to level 40](https://github.com/GregHib/void/pull/639)
+- Agility 90% - A few [uncommon courses not added](https://github.com/GregHib/void/issues/484), a few missing shortcuts like Dorgesh-Kaan.
 - Farming 95% - [missing calquat/mushroom patches and some disease chances](https://github.com/GregHib/void/issues/749)
 - Slayer 95% - A few [unusual monsters not added](https://github.com/GregHib/void/issues/503)
 - Thieving 90% - [Missing black-jacking a few other small bits](https://github.com/GregHib/void/issues/485#issuecomment-3323593516)
