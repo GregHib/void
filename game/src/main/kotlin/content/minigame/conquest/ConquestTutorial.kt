@@ -147,11 +147,11 @@ class ConquestTutorial : Script {
 
     private fun Player.spawnTroops() {
         val dark = listOf("conq_champion_dark", "conq_knight_dark", "conq_mage_dark", "conq_archer_dark", "conq_halberdier_dark", "conq_footman_dark", "conq_scout_dark")
-        for ([index, id] in dark.withIndex()) {
+        for ((index, id) in dark.withIndex()) {
             spawnTroop(id, 2662 + index * 2, 9043, "dark")
         }
         val light = listOf("conq_champion_light", "conq_knight_light", "conq_mage_light", "conq_archer_light", "conq_halberdier_light", "conq_footman_light", "conq_scout_light")
-        for ([index, id] in light.withIndex()) {
+        for ((index, id) in light.withIndex()) {
             spawnTroop(id, 2663 + index * 2, 9058, "light")
         }
     }
@@ -171,7 +171,7 @@ class ConquestTutorial : Script {
 
     private fun Player.restoreCommands() {
         val saved: String = remove("conquest_saved_commands") ?: return
-        for ([index, command] in saved.split(",").withIndex()) {
+        for ((index, command) in saved.split(",").withIndex()) {
             set("conquest_command_${index + 1}", command)
         }
     }

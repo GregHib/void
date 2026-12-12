@@ -49,7 +49,7 @@ class ConquestBot : Script {
             plan = plan(side)
         }
         if (plan != null) {
-            val [troop, tile, target] = plan
+            val (troop, tile, target) = plan
             set("conquest_phase", "movement")
             troop.gfx("conquest_selected")
             delay(ACTION_TICKS)
