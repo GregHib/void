@@ -8,6 +8,8 @@ import content.entity.combat.*
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
+import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
+import content.entity.player.combat.special.specialAttackEnergy
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import content.entity.player.equip.DragonfireShield
@@ -94,6 +96,7 @@ class PlayerDeath : Script {
                 }
                 levels.clear()
                 runEnergy = MAX_RUN_ENERGY
+                specialAttackEnergy = MAX_SPECIAL_ATTACK
                 if (onDeath.teleport != null) {
                     tele(onDeath.teleport!!)
                 } else {
