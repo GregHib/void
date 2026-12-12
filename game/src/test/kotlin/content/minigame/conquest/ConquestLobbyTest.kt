@@ -3,13 +3,11 @@ package content.minigame.conquest
 import WorldTest
 import containsMessage
 import content.minigame.conquest.ConquestRecruitment.Companion.defaultSquad
+import interfaceOption
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import world.gregs.voidps.network.client.Client
-import world.gregs.voidps.network.login.protocol.encode.interfaceSprite
-import interfaceOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,7 +25,9 @@ import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.client.instruction.MoveInventoryItem
+import world.gregs.voidps.network.login.protocol.encode.interfaceSprite
 import world.gregs.voidps.type.Tile
 
 class ConquestLobbyTest : WorldTest() {
