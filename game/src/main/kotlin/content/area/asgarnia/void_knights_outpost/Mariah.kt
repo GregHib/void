@@ -1,4 +1,4 @@
-package content.minigame.pest_control
+package content.area.asgarnia.void_knights_outpost
 
 import content.entity.player.dialogue.Cry
 import content.entity.player.dialogue.Neutral

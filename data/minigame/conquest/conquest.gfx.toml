@@ -1,0 +1,29 @@
+[conquest_selected]
+id = 2786
+
+[conquest_power_up]
+id = 2791
+
+[conquest_battle_cry]
+id = 2789
+
+[conquest_bombard]
+id = 2787
+
+[conquest_winds_of_fate]
+id = 2788
+
+# Heights and delay from npc params 1143 and 1145, curve guessed
+[conquest_archer_arrow]
+id = 2785
+height = 38
+end_height = 38
+delay = 35
+curve = 16
+
+[conquest_mage_spell]
+id = 2784
+height = 38
+end_height = 38
+delay = 45
+curve = 16
