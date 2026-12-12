@@ -19,11 +19,23 @@ class ConquestRecruitment : Script {
         }
 
         objectOperate("Recruit", "conquest_recruitment_blackboard") {
-            openRecruitment()
+            open("conquest_recruitment")
         }
 
         npcOperate("Recruit", "knight_dorian_pest_control") {
-            openRecruitment()
+            open("conquest_recruitment")
+        }
+
+        interfaceOpened("conquest_recruitment") {
+            set("conquest_recruit_slot", 0)
+            set("conquest_recruit_command_slot", 0)
+            showPage(commands = false)
+            interfaces.sendVisibility("conquest_recruitment", "no_troop_layer", true)
+            interfaces.sendVisibility("conquest_recruitment", "troop_list", false)
+            interfaces.sendVisibility("conquest_recruitment", "troop_details", false)
+            interfaces.sendVisibility("conquest_recruitment", "no_command_layer", true)
+            interfaces.sendVisibility("conquest_recruitment", "command_list", false)
+            interfaces.sendVisibility("conquest_recruitment", "command_details", false)
         }
 
         interfaceOption("Select Slot", "conquest_recruitment:slot_*") {
@@ -66,6 +78,21 @@ class ConquestRecruitment : Script {
             updateResources()
             selectCommandSlot(get("conquest_recruit_command_slot", 0))
         }
+    }
+
+    /**
+     * Gives players who have never recruited anything the default squad so there is always a setup.
+     */
+    private fun Player.ensureSquad() {
+        val empty = (1..10).all { get("conquest_troop_$it", "none") == "none" } && (1..4).all { get("conquest_command_$it", "none") == "none" }
+        if (empty) {
+            defaultSquad()
+        }
+    }
+
+    private fun Player.showPage(commands: Boolean) {
+        interfaces.sendVisibility("conquest_recruitment", "troops_page", !commands)
+        interfaces.sendVisibility("conquest_recruitment", "commands_page", commands)
     }
 
     private fun Player.selectSlot(slot: Int) {
@@ -152,44 +179,16 @@ class ConquestRecruitment : Script {
     }
 
     companion object {
-        fun Player.openRecruitment() {
-            open("conquest_recruitment")
-            set("conquest_recruit_slot", 0)
-            set("conquest_recruit_command_slot", 0)
-            showPage(commands = false)
-            interfaces.sendVisibility("conquest_recruitment", "no_troop_layer", true)
-            interfaces.sendVisibility("conquest_recruitment", "troop_list", false)
-            interfaces.sendVisibility("conquest_recruitment", "troop_details", false)
-            interfaces.sendVisibility("conquest_recruitment", "no_command_layer", true)
-            interfaces.sendVisibility("conquest_recruitment", "command_list", false)
-            interfaces.sendVisibility("conquest_recruitment", "command_details", false)
-        }
-
-        private fun Player.showPage(commands: Boolean) {
-            interfaces.sendVisibility("conquest_recruitment", "troops_page", !commands)
-            interfaces.sendVisibility("conquest_recruitment", "commands_page", commands)
-        }
-
         private const val RESOURCES = 1000
 
         private fun troopCost(troop: String) = if (troop == "none") 0 else Tables.int("conquest_troops.conq_${troop}_dark.cost")
 
         private fun commandCost(command: String) = if (command == "none") 0 else Tables.int("conquest_commands.$command.cost")
 
-        fun Player.updateResources() {
+        private fun Player.updateResources() {
             val troops = (1..10).sumOf { troopCost(get("conquest_troop_$it", "none")) }
             val commands = (1..4).sumOf { commandCost(get("conquest_command_$it", "none")) }
             set("conquest_squad_resources", RESOURCES - troops - commands)
-        }
-
-        /**
-         * Gives players who have never recruited anything the default squad so there is always a setup.
-         */
-        fun Player.ensureSquad() {
-            val empty = (1..10).all { get("conquest_troop_$it", "none") == "none" } && (1..4).all { get("conquest_command_$it", "none") == "none" }
-            if (empty) {
-                defaultSquad()
-            }
         }
 
         /**

@@ -19,7 +19,13 @@ class ConquestRewards : Script {
 
     init {
         npcOperate("Exchange", "knight_dorian_pest_control,captain_ethar_pest_control") {
-            openRewards()
+            open("conquest_rewards")
+        }
+
+        interfaceOpened("conquest_rewards") {
+            clear("conquest_reward")
+            showPage("experience")
+            interfaces.sendVisibility("conquest_rewards", "confirm_layer", false)
         }
 
         interfaceOption("Experience", "conquest_rewards:tab_experience_*") {
@@ -121,6 +127,7 @@ class ConquestRewards : Script {
             return false
         }
         val row = Rows.get("conquest_rewards.$reward")
+        val combat = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Constitution, Skill.Ranged, Skill.Magic)
         if (row.boolOrNull("void_equipment") == true && (combat.any { levels.getMax(it) < 42 } || levels.getMax(Skill.Prayer) < 22)) {
             message("You must have level 42 Attack, Strength, Defence, Constitution, Ranged and Magic, as well as level 22 Prayer, before you can exchange Commendations for Void Knight equipment.")
             return false
@@ -133,20 +140,9 @@ class ConquestRewards : Script {
         return true
     }
 
-    companion object {
-        fun Player.openRewards() {
-            open("conquest_rewards")
-            clear("conquest_reward")
-            showPage("experience")
-            interfaces.sendVisibility("conquest_rewards", "confirm_layer", false)
-        }
-
-        private fun Player.showPage(page: String) {
-            interfaces.sendVisibility("conquest_rewards", "experience_page", page == "experience")
-            interfaces.sendVisibility("conquest_rewards", "equipment_page", page == "equipment")
-            interfaces.sendVisibility("conquest_rewards", "consumables_page", page == "consumables")
-        }
-
-        private val combat = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Constitution, Skill.Ranged, Skill.Magic)
+    private fun Player.showPage(page: String) {
+        interfaces.sendVisibility("conquest_rewards", "experience_page", page == "experience")
+        interfaces.sendVisibility("conquest_rewards", "equipment_page", page == "equipment")
+        interfaces.sendVisibility("conquest_rewards", "consumables_page", page == "consumables")
     }
 }

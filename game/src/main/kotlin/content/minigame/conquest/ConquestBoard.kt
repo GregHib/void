@@ -24,8 +24,6 @@ import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.area.Rectangle
-import kotlin.math.abs
-import kotlin.math.max
 
 /**
  * Board, troop and side panel mechanics of a Conquest.
@@ -42,15 +40,11 @@ class ConquestBoard : Script {
 
     companion object {
         /**
-         * Squares of the (non-instanced) conquest arena
+         * Squares of the conquest arena in the player's instance
          */
-        private val board = Rectangle(2659, 9041, 2678, 9060)
-
-        private val closedTabs = listOf("combat_styles", "task_system", "stats", "quest_journals", "inventory", "worn_equipment", "prayer_list", "emotes")
-
-        fun Player.board(): Rectangle {
+        private fun Player.board(): Rectangle {
             val offset = instanceOffset()
-            return Rectangle(board.minX + offset.x, board.minY + offset.y, board.maxX + offset.x, board.maxY + offset.y)
+            return Rectangle(2659 + offset.x, 9041 + offset.y, 2678 + offset.x, 9060 + offset.y)
         }
 
         fun Player.boardTile(x: Int, y: Int): Tile = Tile(x, y).add(instanceOffset())
@@ -71,7 +65,7 @@ class ConquestBoard : Script {
          * Swap the side panel tabs for the conquest menus; friends, ignore, clan chat, options, music and notes remain usable.
          */
         fun Player.openConquestInterfaces(side: String) {
-            for (tab in closedTabs) {
+            for (tab in listOf("combat_styles", "task_system", "stats", "quest_journals", "inventory", "worn_equipment", "prayer_list", "emotes")) {
                 close(tab)
             }
             set("spell_book", spellBook)
@@ -186,7 +180,7 @@ class ConquestBoard : Script {
         }
 
         private fun clearLine(from: Tile, to: Tile, occupied: Set<Tile>): Boolean {
-            val steps = distance(from, to)
+            val steps = from.distanceTo(to)
             for (step in 1 until steps) {
                 val x = from.x + Math.round((to.x - from.x) * step / steps.toDouble()).toInt()
                 val y = from.y + Math.round((to.y - from.y) * step / steps.toDouble()).toInt()
@@ -197,11 +191,9 @@ class ConquestBoard : Script {
             return true
         }
 
-        private fun distance(from: Tile, to: Tile): Int = max(abs(from.x - to.x), abs(from.y - to.y))
+        fun inRange(troop: NPC, target: NPC, from: Tile = troop.tile): Boolean = from.distanceTo(target.tile) <= Rows.get("conquest_troops.${troop.id}").int("range")
 
-        fun inRange(troop: NPC, target: NPC, from: Tile = troop.tile): Boolean = distance(from, target.tile) <= Rows.get("conquest_troops.${troop.id}").int("range")
-
-        fun Player.enemiesInRange(troop: NPC, from: Tile = troop.tile): List<NPC> = troops().filter { it["conquest_side", ""] != troop["conquest_side", ""] && inRange(troop, it, from) }
+        private fun Player.enemiesInRange(troop: NPC, from: Tile = troop.tile): List<NPC> = troops().filter { it["conquest_side", ""] != troop["conquest_side", ""] && inRange(troop, it, from) }
 
         /**
          * Shade [tiles] blue (movement) or red (attack) by replacing the board squares with their highlighted versions
@@ -217,9 +209,9 @@ class ConquestBoard : Script {
         }
 
         fun Player.clearHighlights() {
-            val area = board()
-            for (x in area.minX..area.maxX) {
-                for (y in area.minY..area.maxY) {
+            val (minX, minY, maxX, maxY) = board()
+            for (x in minX..maxX) {
+                for (y in minY..maxY) {
                     val floor = GameObjects.getLayer(Tile(x, y, tile.level), ObjectLayer.GROUND_DECORATION) ?: continue
                     val base = floor.id.removeSuffix("_blue").removeSuffix("_red")
                     if (!floor.id.startsWith("conquest_floor_") || base == floor.id) {
@@ -244,10 +236,7 @@ class ConquestBoard : Script {
             target.face(this)
             anim(row.string("attack"))
             // TODO sounds e.g. rs3 conq_archer_attack_01 and conq_archer_proj_impact_01
-            val projectile = row.stringOrNull("projectile")
-            if (projectile == null) {
-                return 1
-            }
+            val projectile = row.stringOrNull("projectile") ?: return 1
             val cycles = shoot(projectile, target)
             return (cycles / 30).coerceAtLeast(1)
         }

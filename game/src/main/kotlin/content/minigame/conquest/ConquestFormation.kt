@@ -16,11 +16,20 @@ class ConquestFormation : Script {
 
     init {
         objectOperate("Formation", "conquest_formation_blackboard") {
-            openFormation()
+            open("conquest_formation")
         }
 
         npcOperate("Formation", "knight_dorian_pest_control") {
-            openFormation()
+            open("conquest_formation")
+        }
+
+        interfaceOpened("conquest_formation") {
+            // Troops and squares can be both dragged (depth 1) and dropped onto
+            val names = (1..10).map { "troop_$it" } + (1..SQUARES).map { "square_$it" }
+            for (name in names) {
+                val component = InterfaceDefinitions.getComponent("conquest_formation", name) ?: continue
+                sendInterfaceSettings(component.id, -1, -1, DRAG_SETTINGS)
+            }
         }
 
         interfaceSwap("conquest_formation:*", "conquest_formation:*") { fromId, toId, _, _ ->
@@ -74,16 +83,6 @@ class ConquestFormation : Script {
     private fun Player.troopAt(square: Int): Int? = (1..10).firstOrNull { get("conquest_position_$it", 0) == square }
 
     companion object {
-        fun Player.openFormation() {
-            open("conquest_formation")
-            // Troops and squares can be both dragged (depth 1) and dropped onto
-            val names = (1..10).map { "troop_$it" } + (1..SQUARES).map { "square_$it" }
-            for (name in names) {
-                val component = InterfaceDefinitions.getComponent("conquest_formation", name) ?: continue
-                sendInterfaceSettings(component.id, -1, -1, DRAG_SETTINGS)
-            }
-        }
-
         private const val SQUARES = 60
         private const val DRAG_SETTINGS = (1 shl 18) or (1 shl 21)
     }

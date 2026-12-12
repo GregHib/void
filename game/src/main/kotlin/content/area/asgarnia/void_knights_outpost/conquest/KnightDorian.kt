@@ -14,11 +14,9 @@ import content.entity.player.dialogue.type.ChoiceOption
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
-import content.minigame.conquest.ConquestFormation.Companion.openFormation
 import content.minigame.conquest.ConquestRecruitment.Companion.defaultSquad
-import content.minigame.conquest.ConquestRecruitment.Companion.openRecruitment
-import content.minigame.conquest.ConquestRewards.Companion.openRewards
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
 
 class KnightDorian : Script {
@@ -65,7 +63,7 @@ class KnightDorian : Script {
                 npc<Happy>("Great! Did you want to take a look at the recruitment options now?")
                 choice("Select an Option") {
                     option("Yes please.") {
-                        openRecruitment()
+                        open("conquest_recruitment")
                     }
                     noThanks()
                 }
@@ -77,7 +75,7 @@ class KnightDorian : Script {
                 npc<Quiz>("Would you like to try it now?")
                 choice {
                     option("Yes please.") {
-                        openFormation()
+                        open("conquest_formation")
                     }
                     noThanks()
                 }
@@ -92,7 +90,7 @@ class KnightDorian : Script {
             }
             option<Happy>("I'd like to spend some of my Commendations.") {
                 npc<Happy>("Certainly.")
-                openRewards()
+                open("conquest_rewards")
             }
         }
     }
