@@ -40,6 +40,23 @@ class LogBalance : Script {
             message("... and make it safely to the other side.", ChatType.Filter)
         }
 
+        objectOperate("Walk-across", "camelot_log_balance_south,camelot_log_balance_north") { (target) ->
+            if (!has(Skill.Agility, 48)) {
+                message("You need an Agility level of 48 to negotiate this obstacle.") // TODO proper message
+                return@objectOperate
+            }
+            val south = Tile(2722, 3592)
+            val north = Tile(2722, 3596)
+            val fromSouth = target.id == "camelot_log_balance_south"
+            walkOverDelay(if (fromSouth) south else north)
+            message("You walk carefully across the slippery log...", ChatType.Filter)
+            renderEmote("rope_balance")
+            walkOverDelay(if (fromSouth) north else south)
+            clearRenderEmote()
+            exp(Skill.Agility, 4.0)
+            message("... and make it safely to the other side.", ChatType.Filter)
+        }
+
         objectOperate("Cross", "isafdar_log_balance,isafdar_log_balance_2,arandar_log_balance") { (target) ->
             crossLog(target)
         }

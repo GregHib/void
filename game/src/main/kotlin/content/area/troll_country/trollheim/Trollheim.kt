@@ -1,12 +1,16 @@
 package content.area.troll_country.trollheim
 
+import content.entity.player.dialogue.type.warning
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.clearRenderEmote
 import world.gregs.voidps.engine.entity.character.player.renderEmote
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.equals
@@ -141,6 +145,10 @@ class Trollheim : Script {
             exp(Skill.Agility, 8.0)
         }
 
+        objectOperate("Climb", "trollheim_rocks_wilderness") { (target) ->
+            climbWildernessRocks(target)
+        }
+
         objectOperate("Climb", "trollheim_rocks_easy") { (target) ->
             if (!has(Skill.Agility, 41)) {
                 return@objectOperate
@@ -161,4 +169,51 @@ class Trollheim : Script {
     }
 
     // TODO levels and failing
+
+    /**
+     * One way route from Trollheim down into the wilderness, made of four sets of rocks.
+     */
+    private suspend fun Player.climbWildernessRocks(target: GameObject) {
+        if (!has(Skill.Agility, 64)) {
+            message("You need an Agility level of 64 to negotiate this obstacle.")
+            return
+        }
+        when {
+            target.tile.x < 2920 -> if (tile.x < 2917) {
+                climbUp(listOf(Tile(2915, 3672), Tile(2918, 3672)))
+            } else {
+                climbDown(Tile(2918, 3672), Tile(2915, 3672), Direction.EAST)
+            }
+            target.tile.x < 2930 -> if (tile.x < 2923) {
+                climbDown(Tile(2921, 3672), Tile(2924, 3673), Direction.WEST)
+            } else {
+                climbUp(listOf(Tile(2924, 3673), Tile(2923, 3673), Tile(2922, 3672), Tile(2921, 3672)))
+            }
+            target.tile.y < 3680 -> if (tile.x < 2948) {
+                if (!warning("trollheim_wilderness_entrance")) {
+                    message("You decide not to climb down into the wilderness.", ChatType.Filter)
+                    return
+                }
+                climbDown(Tile(2946, 3678), Tile(2947, 3678), Direction.WEST, animDelay = 0)
+                climbDown(Tile(2947, 3678), Tile(2950, 3681), Direction.WEST, animDelay = 0)
+            }
+            else -> message("This looks just too dangerous to climb.")
+        }
+    }
+
+    private suspend fun Player.climbUp(path: List<Tile>) {
+        walkOverDelay(path.first())
+        renderEmote("climbing")
+        for (step in path.drop(1)) {
+            walkOverDelay(step)
+        }
+        clearRenderEmote()
+    }
+
+    private suspend fun Player.climbDown(from: Tile, to: Tile, direction: Direction, animDelay: Int = 10) {
+        walkOverDelay(from)
+        anim("human_climbing_down", delay = animDelay)
+        exactMoveDelay(to, delay = 120, direction = direction)
+        clearAnim()
+    }
 }

@@ -87,4 +87,30 @@ class LogBalanceTest : WorldTest() {
 
         assertTrue(player.containsMessage("You need an Agility level of 33"))
     }
+
+    @Test
+    fun `Walk north across camelot log`() {
+        val player = createPlayer(Tile(2722, 3592))
+        player.levels.set(Skill.Agility, 48)
+        val log = GameObjects.find(Tile(2722, 3593), "camelot_log_balance_south")
+
+        player.objectOption(log, "Walk-across")
+        tick(7)
+
+        assertEquals(Tile(2722, 3596), player.tile)
+        assertEquals(4.0, player.experience.get(Skill.Agility))
+    }
+
+    @Test
+    fun `Walk south across camelot log`() {
+        val player = createPlayer(Tile(2722, 3596))
+        player.levels.set(Skill.Agility, 48)
+        val log = GameObjects.find(Tile(2722, 3595), "camelot_log_balance_north")
+
+        player.objectOption(log, "Walk-across")
+        tick(7)
+
+        assertEquals(Tile(2722, 3592), player.tile)
+        assertEquals(4.0, player.experience.get(Skill.Agility))
+    }
 }

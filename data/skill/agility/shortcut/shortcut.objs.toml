@@ -127,3 +127,21 @@ examine = "Looks like a way to cross."
 [catherby_rocks_rope]
 id = 17065
 examine = "That looks like it could hold my weight."
+
+[camelot_log_balance_north]
+id = 9322
+
+[camelot_log_balance_south]
+id = 9324
+
+[paterdomus_railing_west]
+id = 9334
+
+[paterdomus_rocks_west]
+id = 9335
+
+[paterdomus_rocks_east]
+id = 9336
+
+[paterdomus_railing_north]
+id = 9337
