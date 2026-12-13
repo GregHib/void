@@ -105,6 +105,15 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Team capes are the cloaks which the client knows the team of`() {
+        for ((team, id) in listOf("saradomin" to 4041, "zamorak" to 4042)) {
+            val player = join(team)
+
+            assertEquals(id, player.equipped(EquipSlot.Cape).def.id, team)
+        }
+    }
+
+    @Test
     fun `Exit portal returns the player to their team's side of the lobby`() {
         for ((team, tile) in listOf("saradomin" to Tile(2440, 3096), "zamorak" to Tile(2440, 3083))) {
             val player = join(team)
@@ -521,7 +530,7 @@ internal class CastleWarsTest : WorldTest() {
     @Test
     fun `Logging in inside without a team returns to the lobby`() {
         val player = createPlayer(Tile(2400, 3100)) {
-            it.equipment.set(EquipSlot.Cape.index, "zamorak_team_cape")
+            it.equipment.set(EquipSlot.Cape.index, "zamorak_cloak_castle_wars")
             it.inventory.add("bandages_castle_wars")
         }
 
@@ -1627,7 +1636,7 @@ internal class CastleWarsTest : WorldTest() {
 
     private fun assertTeam(player: Player, team: String) {
         assertEquals(team, player.get<String>("castle_wars_team"))
-        assertEquals("${team}_team_cape", player.equipped(EquipSlot.Cape).id)
+        assertEquals("${team}_cloak_castle_wars", player.equipped(EquipSlot.Cape).id)
         assertEquals("${team}_team_hood", player.equipped(EquipSlot.Hat).id)
     }
 

@@ -333,8 +333,8 @@ class CastleWarsCatapult : Script {
     }
 
     private fun Player.capeTeam(): String? = when (equipped(EquipSlot.Cape).id) {
-        "saradomin_team_cape" -> "saradomin"
-        "zamorak_team_cape" -> "zamorak"
+        "saradomin_cloak_castle_wars" -> "saradomin"
+        "zamorak_cloak_castle_wars" -> "zamorak"
         else -> null
     }
 

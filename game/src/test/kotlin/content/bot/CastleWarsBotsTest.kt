@@ -296,7 +296,7 @@ class CastleWarsBotsTest : WorldTest() {
         until(400, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
         defender.levels.drain(Skill.Constitution, 1000)
         until(20, bots) { defender.tile !in Areas["castle_wars_saradomin_start_room"] }
-        assertEquals("saradomin_team_cape", defender.equipped(EquipSlot.Cape).id)
+        assertEquals("saradomin_cloak_castle_wars", defender.equipped(EquipSlot.Cape).id)
         until(200, bots) { defender.tile !in Areas["castle_wars_saradomin_gate"] }
     }
 
@@ -812,7 +812,7 @@ class CastleWarsBotsTest : WorldTest() {
         until(800, bots) { archer.tile !in Areas["castle_wars_saradomin_battlement_front"] }
         assertTrue(archer.equipped(EquipSlot.Weapon).id.endsWith("shortbow"), archer.equipped(EquipSlot.Weapon).id)
         assertTrue(archer.equipped(EquipSlot.Ammo).amount > 100)
-        assertEquals("saradomin_team_cape", archer.equipped(EquipSlot.Cape).id)
+        assertEquals("saradomin_cloak_castle_wars", archer.equipped(EquipSlot.Cape).id)
 
         enemy.tele(archer.tile.add(0, 5))
         until(30, bots) { archer.target != enemy }
@@ -906,7 +906,7 @@ class CastleWarsBotsTest : WorldTest() {
         until(800, bots) { guard.tile !in Areas["castle_wars_${team}_first_floor"] }
         assertEquals(1, guard.tile.level, team)
         assertFalse(guard.inventory.contains("barricade_castle_wars"), team)
-        assertEquals("${team}_team_cape", guard.equipped(EquipSlot.Cape).id)
+        assertEquals("${team}_cloak_castle_wars", guard.equipped(EquipSlot.Cape).id)
         tick(30)
         assertTrue(guard.tile in Areas["castle_wars_${team}_first_floor"], "Guard left the first floor at ${guard.tile}")
     }
@@ -1072,7 +1072,7 @@ class CastleWarsBotsTest : WorldTest() {
         until(600, bots) { mage.tile !in Areas["castle_wars_saradomin_gate"] }
         settle(mage, bots)
         assertTrue(mage.equipped(EquipSlot.Weapon).id.contains("staff"), mage.equipped(EquipSlot.Weapon).id)
-        assertEquals("saradomin_team_cape", mage.equipped(EquipSlot.Cape).id)
+        assertEquals("saradomin_cloak_castle_wars", mage.equipped(EquipSlot.Cape).id)
         // Low tier mages can't cast bind, and spell effects need damage to land
         if (mage.levels.getMax(Skill.Magic) < 50) {
             mage.experience.set(Skill.Magic, Level.experience(Skill.Magic, 50))

@@ -97,7 +97,7 @@ class CastleWarsFlag : Script {
         }
 
         objTeleportTakeOff("Climb-down", "castle_wars_zamorak_spawn_trapdoor") { _, _ ->
-            if (equipped(EquipSlot.Cape).id != "zamorak_team_cape") {
+            if (equipped(EquipSlot.Cape).id != "zamorak_cloak_castle_wars") {
                 message("You're not allowed into the other team's starting room.")
                 Teleport.CANCEL
             } else if (equipped(EquipSlot.Weapon).id == "saradomin_flag") {
@@ -109,7 +109,7 @@ class CastleWarsFlag : Script {
         }
 
         objTeleportTakeOff("Climb-down", "castle_wars_saradomin_spawn_trapdoor") { _, _ ->
-            if (equipped(EquipSlot.Cape).id != "saradomin_team_cape") {
+            if (equipped(EquipSlot.Cape).id != "saradomin_cloak_castle_wars") {
                 message("You're not allowed into the other team's starting room.")
                 Teleport.CANCEL
             } else if (equipped(EquipSlot.Weapon).id == "zamorak_flag") {
@@ -121,7 +121,7 @@ class CastleWarsFlag : Script {
         }
 
         objTeleportTakeOff("Climb-up", "castle_wars_stairs_04_bottom_red_mirror") { _, _ ->
-            if (equipped(EquipSlot.Cape).id == "saradomin_team_cape" && equipped(EquipSlot.Weapon).id == "saradomin_flag") {
+            if (equipped(EquipSlot.Cape).id == "saradomin_cloak_castle_wars" && equipped(EquipSlot.Weapon).id == "saradomin_flag") {
                 //youtu.be/WI5Sfkid7sQ?t=203
                 message("Saradomin won't let you take his standard towards the enemy.")
                 Teleport.CANCEL
@@ -131,7 +131,7 @@ class CastleWarsFlag : Script {
         }
 
         objTeleportTakeOff("Climb-up", "castle_wars_stairs_04_bottom_blue_mirror") { _, _ ->
-            if (equipped(EquipSlot.Cape).id == "zamorak_team_cape" && equipped(EquipSlot.Weapon).id == "zamorak_flag") {
+            if (equipped(EquipSlot.Cape).id == "zamorak_cloak_castle_wars" && equipped(EquipSlot.Weapon).id == "zamorak_flag") {
                 //youtu.be/WI5Sfkid7sQ?t=203
                 message("Zamorak won't let you take his standard towards the enemy.")
                 Teleport.CANCEL

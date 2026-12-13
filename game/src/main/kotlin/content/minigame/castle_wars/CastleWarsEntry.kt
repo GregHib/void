@@ -69,7 +69,7 @@ class CastleWarsEntry : Script {
             if (!CastleWars.allowHelmets) {
                 set(EquipSlot.Hat.index, Item("${team}_team_hood"))
             }
-            set(EquipSlot.Cape.index, Item("${team}_team_cape"))
+            set(EquipSlot.Cape.index, Item("${team}_cloak_castle_wars"))
         }
         if (equipment.transaction.error != TransactionError.None) {
             return

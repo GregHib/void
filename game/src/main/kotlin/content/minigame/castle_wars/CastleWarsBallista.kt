@@ -139,7 +139,7 @@ class CastleWarsBallista : Script {
         }
     }
 
-    private fun Player.capeTeam(): String? = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape").takeIf { it == "saradomin" || it == "zamorak" }
+    private fun Player.capeTeam(): String? = equipped(EquipSlot.Cape).id.removeSuffix("_cloak_castle_wars").takeIf { it == "saradomin" || it == "zamorak" }
 
     private fun Player.sameTeam(ballista: NPC) = capeTeam() == ballista.id.removePrefix("castle_wars_ballista_")
 

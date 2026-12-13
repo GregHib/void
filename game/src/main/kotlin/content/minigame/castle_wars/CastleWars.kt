@@ -217,8 +217,8 @@ class CastleWars : Script {
         val cape = equipped(EquipSlot.Cape).id
         removeGear()
         when (cape) {
-            "saradomin_team_cape" -> tele(lobbyTile("saradomin"))
-            "zamorak_team_cape" -> tele(lobbyTile("zamorak"))
+            "saradomin_cloak_castle_wars" -> tele(lobbyTile("saradomin"))
+            "zamorak_cloak_castle_wars" -> tele(lobbyTile("zamorak"))
             else -> tele(Areas["castle_wars_teleport"])
         }
     }
@@ -235,7 +235,7 @@ class CastleWars : Script {
         }
         // A team cape marks someone as in a game, the same as when recovering after a login
         val cape = equipped(EquipSlot.Cape).id
-        if (!contains("castle_wars_team") && !dead && cape != "saradomin_team_cape" && cape != "zamorak_team_cape") {
+        if (!contains("castle_wars_team") && !dead && cape != "saradomin_cloak_castle_wars" && cape != "zamorak_cloak_castle_wars") {
             recover()
         } else {
             correctRespawn()
@@ -458,7 +458,7 @@ class CastleWars : Script {
         private fun Player.removeGear() {
             for (team in listOf("saradomin", "zamorak")) {
                 equipment.remove(EquipSlot.Hat.index, "${team}_team_hood")
-                equipment.remove(EquipSlot.Cape.index, "${team}_team_cape")
+                equipment.remove(EquipSlot.Cape.index, "${team}_cloak_castle_wars")
                 equipment.remove(EquipSlot.Weapon.index, "${team}_flag")
             }
             equipment.remove(EquipSlot.Weapon.index, "bronze_pickaxe")

@@ -45,7 +45,7 @@ class CastleWarsBarricade : Script {
                 message("You can't set up a barricade here.")
                 return@itemOption
             }
-            val team = equipped(EquipSlot.Cape).id.removeSuffix("_team_cape")
+            val team = equipped(EquipSlot.Cape).id.removeSuffix("_cloak_castle_wars")
             placed.values.removeIf { it.first != GameLoop.tick }
             val existing = NPCs.count { it.id == "castle_wars_barricade_$team" && !it.dead }
             val pending = placed.values.count { it.second == team }

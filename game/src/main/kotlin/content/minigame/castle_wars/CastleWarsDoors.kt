@@ -34,7 +34,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Open", "castle_wars_zamorak_main_door_*_closed") { (target) ->
-            if (tile.y <= 3118 && equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
+            if (tile.y <= 3118 && equipped(EquipSlot.Cape).id == "saradomin_cloak_castle_wars") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
                 message("It's shut. You'll have to break it down.")
                 return@objectOperate
@@ -43,7 +43,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Open", "castle_wars_saradomin_main_door_*_closed") { (target) ->
-            if (tile.y >= 3089 && equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
+            if (tile.y >= 3089 && equipped(EquipSlot.Cape).id == "zamorak_cloak_castle_wars") {
                 // https://youtu.be/yWkyD0WOJK8?t=346
                 message("It's shut. You'll have to break it down.")
                 return@objectOperate
@@ -56,7 +56,7 @@ class CastleWarsDoors : Script {
                 message("You can't break down the door from the inside.")
                 return@objectOperate
             }
-            if (equipped(EquipSlot.Cape).id != "saradomin_team_cape") {
+            if (equipped(EquipSlot.Cape).id != "saradomin_cloak_castle_wars") {
                 message("You don't want to damage your own doors.")
                 return@objectOperate
             }
@@ -68,7 +68,7 @@ class CastleWarsDoors : Script {
                 message("You can't break down the door from the inside.")
                 return@objectOperate
             }
-            if (equipped(EquipSlot.Cape).id != "zamorak_team_cape") {
+            if (equipped(EquipSlot.Cape).id != "zamorak_cloak_castle_wars") {
                 message("You don't want to damage your own doors.")
                 return@objectOperate
             }
@@ -76,7 +76,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Unlock", "castle_wars_zamorak_side_door_closed") { (target) ->
-            if (target.tile.x <= 2384 || equipped(EquipSlot.Cape).id == "zamorak_team_cape") {
+            if (target.tile.x <= 2384 || equipped(EquipSlot.Cape).id == "zamorak_cloak_castle_wars") {
                 openDoor(target)
             } else {
                 // TODO chances
@@ -86,7 +86,7 @@ class CastleWarsDoors : Script {
         }
 
         objectOperate("Unlock", "castle_wars_saradomin_side_door_closed") { (target) ->
-            if (target.tile.x >= 2415 || equipped(EquipSlot.Cape).id == "saradomin_team_cape") {
+            if (target.tile.x >= 2415 || equipped(EquipSlot.Cape).id == "saradomin_cloak_castle_wars") {
                 openDoor(target)
             } else {
                 // TODO chances
@@ -129,7 +129,7 @@ class CastleWarsDoors : Script {
     }
 
     private fun Player.repair(target: GameObject, team: String) {
-        if (equipped(EquipSlot.Cape).id == "${team}_team_cape") {
+        if (equipped(EquipSlot.Cape).id == "${team}_cloak_castle_wars") {
             // TODO anim
             val double = DoubleDoor.get(this, target, target.def, 1) ?: return
             DoubleDoor.close(this, target, target.def, double, -1) { "${it.stringId.replace("_broken", "_main")}_closed" }

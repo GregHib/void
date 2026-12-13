@@ -27,7 +27,7 @@ internal class CastleWarsBarricadeTest : WorldTest() {
     private fun player(): Player {
         // Spawning inside the arena without a team sends players back to the lobby, so walk in once equipped
         val player = createPlayer(Areas["castle_wars_teleport"].random())
-        player.equipment.set(EquipSlot.Cape.index, "saradomin_team_cape")
+        player.equipment.set(EquipSlot.Cape.index, "saradomin_cloak_castle_wars")
         player.tele(tile)
         player.inventory.add("barricade_castle_wars")
         return player
