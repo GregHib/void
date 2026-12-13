@@ -1100,7 +1100,7 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Dropping a flag on top of another returns the first flag`() {
+    fun `Dropping a flag on top of another returns the flag being dropped`() {
         val players = startGame()
         val saradomin = players.getValue("saradomin").first()
         val zamorak = players.getValue("zamorak").first()
@@ -1111,10 +1111,10 @@ internal class CastleWarsTest : WorldTest() {
             CastleWarsFlag.dropFlag(player)
         }
 
-        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"])
-        assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"])
-        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
-        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_saradomin_banner"))
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+        assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        assertNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_saradomin_banner"))
     }
 
     @Test
