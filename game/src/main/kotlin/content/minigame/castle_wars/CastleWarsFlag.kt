@@ -217,13 +217,14 @@ class CastleWarsFlag : Script {
     /**
      * [player] picks [owner]s flag up off of the floor.
      * Their own team's flag is carried until they bring it inside their castle, where it's returned.
+     * It's returned straight away if they're already inside, or if it's lying beside their own catapult.
      */
     fun takeDroppedFlag(player: Player, owner: String, flag: GameObject) {
         val team = playingTeam(player) ?: return
         if (droppedFlag(owner) != flag) {
             return
         }
-        if (team == owner && player.tile in Areas["castle_wars_${team}_castle"]) {
+        if (team == owner && (player.tile in Areas["castle_wars_${team}_castle"] || flag.tile in CATAPULT_TILES.getValue(team))) {
             returnFlag(owner)
             player.message("You return your team's flag to its stand.") // TODO proper message
             return
@@ -351,22 +352,25 @@ class CastleWarsFlag : Script {
 
         /**
          * Puts the flag [player] is holding, if any, on the floor.
-         * If they [died] holding it the flag is instead returned when on the stepping stones, rocks or near the catapults.
+         * If they [died] holding it the flag is instead returned when on the stepping stones or rocks,
+         * or when it's their own team's flag and they're beside the enemy catapult.
          * Flags can't be left on the rocks so are moved to the closest side, and if another flag is already on the same tile it is returned.
          */
         fun dropFlag(player: Player, died: Boolean = false) {
             for (team in TEAMS) {
-                if (!player.equipment.remove(EquipSlot.Weapon.index, "${team}_flag") || playingTeam(player) == null) {
+                if (!player.equipment.remove(EquipSlot.Weapon.index, "${team}_flag")) {
                     continue
                 }
+                val playing = playingTeam(player) ?: continue
                 lanthus().clear("castle_wars_${team}_flag_carrier")
                 val tile = player.tile
-                if (died && (returnsOnDeath(tile) || collapsedRocks(tile))) {
+                val other = TEAMS.first { it != team }
+                val besideEnemyCatapult = playing == team && tile in CATAPULT_TILES.getValue(other)
+                if (died && (steppingStones(tile) || collapsedRocks(tile) || besideEnemyCatapult)) {
                     returnFlag(team)
                     continue
                 }
                 val dropTile = if (rocks(tile)) closestSide(tile) else tile
-                val other = TEAMS.first { it != team }
                 if (droppedFlag(other)?.tile == dropTile) {
                     returnFlag(other)
                 }
@@ -379,7 +383,7 @@ class CastleWarsFlag : Script {
             }
         }
 
-        private fun returnsOnDeath(tile: Tile) = STONES.any { tile in Areas[it] } || tile in CATAPULT_ENTRANCES
+        private fun steppingStones(tile: Tile) = STONES.any { tile in Areas[it] }
 
         private fun rocks(tile: Tile) = ROCKS.any { tile in Areas[it] }
 
@@ -414,16 +418,10 @@ class CastleWarsFlag : Script {
         private val STONES = listOf("castle_wars_stones_south_west", "castle_wars_stones_north_east")
         private val ROCKS = listOf("castle_wars_rocks_north", "castle_wars_rocks_west", "castle_wars_rocks_east", "castle_wars_rocks_south")
 
-        // The entrances to each base nearest the enemy catapults
-        private val CATAPULT_ENTRANCES = setOf(
-            Tile(2387, 3118),
-            Tile(2387, 3119),
-            Tile(2385, 3116),
-            Tile(2384, 3116),
-            Tile(2414, 3091),
-            Tile(2415, 3091),
-            Tile(2412, 3089),
-            Tile(2412, 3088),
+        // The tiles beside each team's catapult
+        private val CATAPULT_TILES = mapOf(
+            "saradomin" to setOf(Tile(2414, 3091), Tile(2415, 3091), Tile(2412, 3089), Tile(2412, 3088)),
+            "zamorak" to setOf(Tile(2387, 3118), Tile(2387, 3119), Tile(2385, 3116), Tile(2384, 3116)),
         )
     }
 }

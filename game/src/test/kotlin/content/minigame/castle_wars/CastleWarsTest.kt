@@ -1059,36 +1059,54 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Dying on a catapult entrance tile returns the flag`() {
-        for (tile in listOf(Tile(2387, 3118), Tile(2387, 3119), Tile(2385, 3116), Tile(2384, 3116), Tile(2414, 3091), Tile(2415, 3091), Tile(2412, 3089), Tile(2412, 3088))) {
+    fun `Dying beside the enemy catapult with your own flag returns it`() {
+        for ((team, tiles) in listOf("saradomin" to zamorakCatapultTiles, "zamorak" to saradominCatapultTiles)) {
+            for (tile in tiles) {
+                val player = startGame().getValue(team).first()
+                dieWithFlag(player, team, tile)
+
+                assertEquals("safe", lanthus["castle_wars_${team}_flag", "dropped"], "$tile")
+                assertNull(GameObjects.findOrNull(tile, "castle_wars_${team}_banner"), "$tile")
+                endGame()
+            }
+        }
+    }
+
+    @Test
+    fun `Dying beside a catapult with the enemy flag drops it`() {
+        for ((team, enemy) in listOf("saradomin" to "zamorak", "zamorak" to "saradomin")) {
+            for (tile in saradominCatapultTiles + zamorakCatapultTiles) {
+                val player = startGame().getValue(team).first()
+                dieWithFlag(player, enemy, tile)
+
+                assertEquals("dropped", lanthus["castle_wars_${enemy}_flag", "safe"], "$team $tile")
+                endGame()
+            }
+        }
+    }
+
+    @Test
+    fun `Dying beside your own catapult or next to the enemy catapult tiles drops your flag`() {
+        for (tile in saradominCatapultTiles + listOf(Tile(2386, 3118), Tile(2387, 3117))) {
             val player = startGame().getValue("saradomin").first()
-            takeEnemyFlag(player)
-            player.tele(tile)
-            tick()
+            dieWithFlag(player, "saradomin", tile)
 
-            player.levels.drain(Skill.Constitution, 1000)
-            tick(10)
-
-            assertEquals("safe", lanthus["castle_wars_zamorak_flag", "dropped"], "$tile")
-            assertNull(GameObjects.findOrNull(tile, "castle_wars_zamorak_banner"), "$tile")
+            assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"], "$tile")
             endGame()
         }
     }
 
     @Test
-    fun `Dying next to the catapult entrance tiles drops the flag`() {
-        for (tile in listOf(Tile(2386, 3118), Tile(2387, 3117), Tile(2413, 3091), Tile(2412, 3087))) {
-            val player = startGame().getValue("saradomin").first()
-            takeEnemyFlag(player)
-            player.tele(tile)
-            tick()
+    fun `Picking up your own flag beside your own catapult returns it`() {
+        val (_, saradomin) = dropOwnFlag(Tile(2414, 3091))
 
-            player.levels.drain(Skill.Constitution, 1000)
-            tick(10)
+        saradomin.tele(Tile(2415, 3091))
+        tick()
+        saradomin.objectOption(GameObjects.find(Tile(2414, 3091), "castle_wars_saradomin_banner"), "Take")
+        tick(2)
 
-            assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"], "$tile")
-            endGame()
-        }
+        assertTrue(saradomin.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
     }
 
     @Test
@@ -1490,6 +1508,8 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     private companion object {
+        private val saradominCatapultTiles = listOf(Tile(2414, 3091), Tile(2415, 3091), Tile(2412, 3089), Tile(2412, 3088))
+        private val zamorakCatapultTiles = listOf(Tile(2387, 3118), Tile(2387, 3119), Tile(2385, 3116), Tile(2384, 3116))
         private const val PLAYER_HINT = 7
         private const val TILE_HINT = 1
     }
@@ -1513,6 +1533,15 @@ internal class CastleWarsTest : WorldTest() {
         CastleWarsFlag.dropFlag(carrier)
         assertEquals("dropped", lanthus["castle_wars_saradomin_flag", "safe"])
         return carrier to saradomin
+    }
+
+    private fun dieWithFlag(player: Player, flag: String, tile: Tile) {
+        player.equipment.set(EquipSlot.Weapon.index, "${flag}_flag")
+        takeFlagCarrier(flag, player)
+        player.tele(tile)
+        tick()
+        player.levels.drain(Skill.Constitution, 1000)
+        tick(10)
     }
 
     private fun takeFlagCarrier(enemy: String, player: Player) {
