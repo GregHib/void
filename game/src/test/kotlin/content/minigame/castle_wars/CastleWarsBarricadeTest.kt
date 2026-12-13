@@ -8,12 +8,16 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.LineValidator
 import walk
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.replace
@@ -21,6 +25,8 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.instruction.InteractInterface
+import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
@@ -147,5 +153,25 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         tick()
 
         assertTrue(validator.hasLineOfSight(player, target))
+    }
+
+    @Test
+    fun `Clicking away can't avoid the damage of a dropped explosive potion`() {
+        val player = createPlayer(Tile(3200, 3200))
+        player.experience.set(Skill.Constitution, 14_000_000.0)
+        player.levels.set(Skill.Constitution, 990)
+        player.inventory.add("explosive_potion")
+        tick()
+        val inventory = InterfaceDefinitions.getComponent("inventory", "inventory")!!
+        val drop = ItemDefinitions.get("explosive_potion").options.indexOf("Drop")
+
+        // Instructions are sent through the game loop so they're processed at the same point of a tick as a client's
+        player.instructions.trySend(InteractInterface(InterfaceDefinition.id(inventory.id), InterfaceDefinition.componentId(inventory.id), ItemDefinitions.get("explosive_potion").id, 0, drop))
+        repeat(6) {
+            tick()
+            player.instructions.trySend(Walk(3204, 3200))
+        }
+
+        assertEquals(840, player.levels.get(Skill.Constitution))
     }
 }
