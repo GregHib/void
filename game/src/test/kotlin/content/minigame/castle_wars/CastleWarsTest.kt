@@ -664,6 +664,22 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Bracelet bonus is confirmed for every charge when the game starts`() {
+        for (charges in 1..3) {
+            val wearer = join("saradomin") { it.equipment.set(EquipSlot.Hands.index, "castle_wars_brace_$charges") }
+            join("zamorak")
+            join("saradomin")
+            join("zamorak")
+
+            tick(501)
+
+            assertTrue(wearer["castle_wars_brace", false], "$charges")
+            assertTrue(wearer.containsMessage("Your Castle Wars bracelet is active"), "$charges")
+            endGame()
+        }
+    }
+
+    @Test
     fun `Bandages heal without applying or being blocked by the food delay`() {
         val player = startGame().getValue("saradomin").first()
         player.experience.set(Skill.Constitution, 13_034_431.0)

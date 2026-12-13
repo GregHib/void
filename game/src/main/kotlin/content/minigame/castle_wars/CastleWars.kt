@@ -645,6 +645,7 @@ class CastleWars : Script {
             removeDisguise()
             if (equipped(EquipSlot.Hands).id.startsWith("castle_wars_brace") && equipment.discharge(this, EquipSlot.Hands.index)) {
                 set("castle_wars_brace", true)
+                message("Your Castle Wars bracelet is active: your bandages heal more and you deal extra damage to flag carriers.") // TODO proper message
             }
             tele(Areas["castle_wars_${team}_start_room_teleport"])
             // https://youtu.be/sbSTrMo0EPA?t=169
