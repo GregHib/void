@@ -58,7 +58,7 @@ class CastleWarsBarricade : Script {
                 return@itemOption
             }
             placed[tile] = GameLoop.tick to team
-            anim("castle_wars_player_place_ballista")
+            anim("human_pickupfloor")
             NPCs.add("castle_wars_barricade_$team", tile)
         }
 
@@ -76,13 +76,13 @@ class CastleWarsBarricade : Script {
             }
         }
 
-        itemOnNPCOperate("explosive_potion", "castle_wars_barricade_*") { (target) ->
+        itemOnNPCOperate("explosive_potion", "castle_wars_barricade_*") { (target, _, slot) ->
             if (target.transformId.endsWith("burning")) {
                 noInterest()
                 return@itemOnNPCOperate
             }
             if (NPCs.remove(target)) {
-                inventory.remove("explosive_potion")
+                inventory.remove(slot, "explosive_potion")
                 areaGfx("fire_wave_impact", target.tile, height = 90)
             }
         }
@@ -117,7 +117,7 @@ class CastleWarsBarricade : Script {
     private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {
-        private const val BURN_TICKS = 15
+        private const val BURN_TICKS = 10
         private val BLOCKED_AREAS = listOf(
             "castle_wars_saradomin_start_room",
             "castle_wars_zamorak_start_room",
