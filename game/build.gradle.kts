@@ -80,7 +80,7 @@ tasks {
             .map { it.trim() }
     val fallbackVersion = project.version.toString()
     val buildVersion =
-        git("describe", "--tags", "--abbrev=0").zip(git("log", "-1", "--format=%cs")) { tag, date ->
+        git("describe", "--tags", "--abbrev=0", "--match", "[0-9]*.[0-9]*").zip(git("log", "-1", "--format=%cs")) { tag, date ->
             val release = tag.ifEmpty { fallbackVersion }
             if (date.isEmpty()) {
                 release
