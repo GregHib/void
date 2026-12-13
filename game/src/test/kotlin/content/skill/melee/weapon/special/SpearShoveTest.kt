@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import walk
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -34,6 +35,13 @@ internal class SpearShoveTest : WorldTest() {
 
         assertTrue(player.specialAttackEnergy < MAX_SPECIAL_ATTACK, "Special attack should have been used")
         assertEquals(Tile(3200, 3202), npc.tile)
+        assertEquals(0, player.delay)
+        assertEquals(EmptyMode, player.mode)
+
+        player.walk(Tile(3203, 3200))
+        tick(4)
+
+        assertEquals(Tile(3203, 3200), player.tile)
     }
 
     @Test

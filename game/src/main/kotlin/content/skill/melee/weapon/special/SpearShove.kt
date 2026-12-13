@@ -43,7 +43,8 @@ class SpearShove : Script {
             val duration = TimeUnit.SECONDS.toTicks(3)
             target.gfx("dragon_spear_stun")
             target.freeze(duration)
-            delay = duration
+            // The attacker stops attacking and is free to do something else straight away
+            mode = EmptyMode
             hit(target, damage = -1) // Hit with no damage so target can auto-retaliate
             val actual = tile
             val direction = target.tile.delta(actual).toDirection()
