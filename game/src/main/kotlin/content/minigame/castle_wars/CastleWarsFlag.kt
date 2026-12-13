@@ -4,6 +4,7 @@ import content.minigame.castle_wars.CastleWars.Companion.lanthus
 import content.minigame.castle_wars.CastleWars.Companion.playingList
 import content.minigame.castle_wars.CastleWars.Companion.playingTeam
 import content.minigame.castle_wars.CastleWars.Companion.updateStatus
+import content.minigame.castle_wars.CastleWarsFlag.Companion.TAKE_FROM_MINUTES
 import net.pearx.kasechange.toTitleCase
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.GameLoop
@@ -113,6 +114,26 @@ class CastleWarsFlag : Script {
                 Teleport.CANCEL
             } else if (equipped(EquipSlot.Weapon).id == "zamorak_flag") {
                 message("You can't take a flag into the starting room.")
+                Teleport.CANCEL
+            } else {
+                Teleport.CONTINUE
+            }
+        }
+
+        objTeleportTakeOff("Climb-up", "castle_wars_stairs_04_bottom_red_mirror") { _, _ ->
+            if (equipped(EquipSlot.Cape).id == "saradomin_team_cape" && equipped(EquipSlot.Weapon).id == "saradomin_flag") {
+                //youtu.be/WI5Sfkid7sQ?t=203
+                message("Saradomin won't let you take his standard towards the enemy.")
+                Teleport.CANCEL
+            } else {
+                Teleport.CONTINUE
+            }
+        }
+
+        objTeleportTakeOff("Climb-up", "castle_wars_stairs_04_bottom_blue_mirror") { _, _ ->
+            if (equipped(EquipSlot.Cape).id == "zamorak_team_cape" && equipped(EquipSlot.Weapon).id == "zamorak_flag") {
+                //youtu.be/WI5Sfkid7sQ?t=203
+                message("Zamorak won't let you take his standard towards the enemy.")
                 Teleport.CANCEL
             } else {
                 Teleport.CONTINUE
