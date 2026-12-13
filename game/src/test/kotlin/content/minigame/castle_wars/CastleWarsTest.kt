@@ -957,6 +957,27 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Own flag isn't returned just outside the side doors`() {
+        for ((team, outside, inside) in listOf(
+            Triple("saradomin", Tile(2414, 3073), Tile(2415, 3073)),
+            Triple("zamorak", Tile(2385, 3134), Tile(2384, 3134)),
+        )) {
+            val player = startGame().getValue(team).first()
+            player.equipment.set(EquipSlot.Weapon.index, "${team}_flag")
+            takeFlagCarrier(team, player)
+
+            player.tele(outside)
+            tick()
+            assertEquals("${team}_flag", player.equipped(EquipSlot.Weapon).id, team)
+
+            player.tele(inside)
+            tick()
+            assertTrue(player.equipped(EquipSlot.Weapon).isEmpty(), team)
+            endGame()
+        }
+    }
+
+    @Test
     fun `Entering your castle while carrying the enemy flag keeps it`() {
         val saradomin = startGame().getValue("saradomin").first()
         takeEnemyFlag(saradomin)
