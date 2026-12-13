@@ -1,5 +1,6 @@
 package content.minigame.castle_wars
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import content.area.wilderness.inMultiCombat
@@ -54,6 +55,7 @@ import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 import java.util.concurrent.TimeUnit
 
 internal class CastleWarsTest : WorldTest() {
@@ -865,6 +867,38 @@ internal class CastleWarsTest : WorldTest() {
 
         GameObjects.remove(door)
         assertFalse(player["castle_wars_zamorak_side_door_open", false])
+    }
+
+    @Test
+    fun `Enemies have to pick the lock of side doors from outside`() {
+        val players = startGame()
+        for ((team, enemy, outside, door) in listOf(
+            listOf("saradomin", "zamorak", Tile(2414, 3073), Tile(2415, 3073)),
+            listOf("zamorak", "saradomin", Tile(2385, 3134), Tile(2385, 3134)),
+        )) {
+            val player = players.getValue(enemy as String).first()
+            player.tele(outside as Tile)
+            tick()
+            val closed = GameObjects.find(door as Tile, "castle_wars_${team}_side_door_closed")
+
+            setRandom(object : FakeRandom() {
+                override fun nextInt(until: Int) = until - 1
+            })
+            player.objectOption(closed, "Unlock")
+            tick(2)
+
+            assertTrue(player.containsMessage("You fail to pick the lock."), "$team")
+            assertFalse(player["castle_wars_${team}_side_door_open", false], "$team")
+
+            setRandom(object : FakeRandom() {
+                override fun nextInt(until: Int) = 0
+            })
+            player.objectOption(closed, "Unlock")
+            tick(2)
+
+            assertTrue(player.containsMessage("You manage to pick the lock!"), "$team")
+            assertTrue(player["castle_wars_${team}_side_door_open", false], "$team")
+        }
     }
 
     @Test

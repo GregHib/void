@@ -8,6 +8,8 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.ObjectDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
@@ -75,24 +77,13 @@ class CastleWarsDoors : Script {
             attack(target)
         }
 
+        // Judged by where the player is standing, both doors can be opened freely from inside their castle
         objectOperate("Unlock", "castle_wars_zamorak_side_door_closed") { (target) ->
-            if (target.tile.x <= 2384 || equipped(EquipSlot.Cape).id == "zamorak_cloak_castle_wars") {
-                openDoor(target)
-            } else {
-                // TODO chances
-                message("You manage to pick the lock!")
-                openDoor(target)
-            }
+            unlock(target, "zamorak", inside = tile.x <= 2384)
         }
 
         objectOperate("Unlock", "castle_wars_saradomin_side_door_closed") { (target) ->
-            if (target.tile.x >= 2415 || equipped(EquipSlot.Cape).id == "saradomin_cloak_castle_wars") {
-                openDoor(target)
-            } else {
-                // TODO chances
-                message("You manage to pick the lock!")
-                openDoor(target)
-            }
+            unlock(target, "saradomin", inside = tile.x >= 2415)
         }
 
         objectOperate("Lock", "castle_wars_zamorak_side_door_opened") { (target) ->
@@ -128,6 +119,19 @@ class CastleWarsDoors : Script {
         }
     }
 
+    private suspend fun Player.unlock(target: GameObject, team: String, inside: Boolean) {
+        if (inside || equipped(EquipSlot.Cape).id == "${team}_cloak_castle_wars") {
+            openDoor(target)
+            return
+        }
+        if (!Level.success(levels.get(Skill.Thieving), PICK_LOCK_CHANCE)) {
+            message("You fail to pick the lock.")
+            return
+        }
+        message("You manage to pick the lock!")
+        openDoor(target)
+    }
+
     private fun Player.repair(target: GameObject, team: String) {
         if (equipped(EquipSlot.Cape).id == "${team}_cloak_castle_wars") {
             // TODO anim
@@ -157,5 +161,10 @@ class CastleWarsDoors : Script {
             }
             pause(3)
         }
+    }
+
+    companion object {
+        // Made up rates, roughly 1 in 10 at level 1 and 9 in 10 at level 99
+        private val PICK_LOCK_CHANCE = 25..230
     }
 }
