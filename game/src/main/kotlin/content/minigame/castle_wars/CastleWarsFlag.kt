@@ -294,30 +294,24 @@ class CastleWarsFlag : Script {
 
         internal fun Player.clearFlagHint() {
             clearHint(HintType.PLAYER)
-            clearHint(HintType.PLAYER, secondary = true)
             clearHint(HintType.TILE)
             clearHint(HintType.NORTH)
         }
 
         /**
          * Hints for both flags from the point of view of a member of [team].
-         * Each flag has a hint on whoever is carrying it (the player themselves included), or on the tile where it was dropped.
+         * There's a hint on a teammate carrying the enemy flag (the player themselves included), and on the tiles where flags were dropped.
+         * Enemies, and anyone carrying their own team's flag, have to be searched for.
          */
         internal fun Player.showFlagHint(team: String) {
             clearFlagHint()
-            val carrier: Player? = lanthus()["castle_wars_${team}_flag_carrier"]
-            if (carrier != null) {
-                markHint(carrier, arrow = HintArrow.OUTLINE)
-            } else {
-                droppedFlag(team)?.let { markHint(it.tile, arrow = HintArrow.OUTLINE) }
-            }
             val enemy = if (team == "saradomin") "zamorak" else "saradomin"
-            val enemyCarrier: Player? = lanthus()["castle_wars_${enemy}_flag_carrier"]
-            if (enemyCarrier != null) {
-                markHint(enemyCarrier, arrow = HintArrow.OUTLINE, secondary = true)
-            } else {
-                droppedFlag(enemy)?.let { markHint(it.tile, arrow = HintArrow.OUTLINE, direction = Direction.NORTH) }
+            val carrier: Player? = lanthus()["castle_wars_${enemy}_flag_carrier"]
+            if (carrier != null && playingTeam(carrier) == team) {
+                markHint(carrier, arrow = HintArrow.OUTLINE)
             }
+            droppedFlag(team)?.let { markHint(it.tile, arrow = HintArrow.OUTLINE) }
+            droppedFlag(enemy)?.let { markHint(it.tile, arrow = HintArrow.OUTLINE, direction = Direction.NORTH) }
         }
 
         private fun droppedFlag(team: String): GameObject? = lanthus()["castle_wars_${team}_dropped_flag"]

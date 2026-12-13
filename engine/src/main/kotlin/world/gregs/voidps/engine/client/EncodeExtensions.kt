@@ -245,14 +245,13 @@ fun Character.clearHinted() {
 
 /**
  * Add an [arrow] hint over [character]
- * @param secondary uses a second slot so two characters can be hinted at once
  */
-fun Player.markHint(character: Character, arrow: Int = HintArrow.FILLED, secondary: Boolean = false) {
+fun Player.markHint(character: Character, arrow: Int = HintArrow.FILLED) {
     val viewport = viewport ?: return
     val type = if (character is NPC) HintType.NPC else HintType.PLAYER
     val hints = character.getOrPut("hinted_players") { mutableSetOf<String>() }
     hints.add(accountName)
-    val index = if (secondary) SECONDARY_HINT else hintIndex(type) ?: return
+    val index = hintIndex(type) ?: return
     viewport.hints[index] = character.index
     client?.arrowHint(type, index, sprite = arrow, entityIndex = character.index)
 }
@@ -263,26 +262,17 @@ fun Player.clearHint(type: Int, entityIndex: Int) {
     if (viewport.hints[index] == entityIndex) {
         clearHint(type)
     }
-    if (viewport.hints[SECONDARY_HINT] == entityIndex) {
-        clearHint(type, secondary = true)
-    }
 }
 
-/**
- * Clear the [type] hint, or the [secondary] character hint
- */
-fun Player.clearHint(type: Int, secondary: Boolean = false) {
+fun Player.clearHint(type: Int) {
     val viewport = viewport ?: return
-    val index = if (secondary) SECONDARY_HINT else hintIndex(type) ?: return
+    val index = hintIndex(type) ?: return
     if (viewport.hints[index] == 0) {
         return
     }
     client?.arrowHint(HintType.CLEAR, index)
     viewport.hints[index] = 0
 }
-
-// The one slot not used by a hint type
-private const val SECONDARY_HINT = 6
 
 private fun hintIndex(type: Int) = when (type) {
     HintType.CLEAR -> null

@@ -356,7 +356,6 @@ internal class CastleWarsTest : WorldTest() {
         assertTrue(FloorItems.at(tile).isEmpty())
         for (player in players.values.flatten()) {
             assertEquals(0, player.viewport!!.hints[PLAYER_HINT])
-            assertEquals(0, player.viewport!!.hints[CARRIED_HINT])
         }
     }
 
@@ -1231,27 +1230,26 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Opponents are shown where the flag carrier and dropped flag are`() {
+    fun `Only teammates are shown who is carrying the enemy flag`() {
         val players = startGame()
         val (carrier, teammate) = players.getValue("saradomin")
         val opponents = players.getValue("zamorak")
 
         takeEnemyFlag(carrier)
 
+        assertEquals(carrier.index, teammate.viewport!!.hints[PLAYER_HINT])
+        assertEquals(carrier.index, carrier.viewport!!.hints[PLAYER_HINT])
         for (opponent in opponents) {
-            assertEquals(carrier.index, opponent.viewport!!.hints[PLAYER_HINT])
+            assertEquals(0, opponent.viewport!!.hints[PLAYER_HINT])
+            assertEquals(0, opponent.viewport!!.hints[TILE_HINT])
         }
-        // Teammates and the carrier are shown the carrier themselves, not their tile
-        assertEquals(carrier.index, teammate.viewport!!.hints[SECONDARY_HINT])
-        assertEquals(carrier.index, carrier.viewport!!.hints[SECONDARY_HINT])
-        assertEquals(0, teammate.viewport!!.hints[CARRIED_HINT])
 
         carrier.tele(Tile(2400, 3100))
         tick()
         CastleWarsFlag.dropFlag(carrier)
 
+        assertEquals(0, teammate.viewport!!.hints[PLAYER_HINT])
         for (opponent in opponents) {
-            assertEquals(0, opponent.viewport!!.hints[PLAYER_HINT])
             assertEquals(HintType.TILE, opponent.viewport!!.hints[TILE_HINT])
         }
 
@@ -1263,7 +1261,7 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Both flag carriers are hinted at the same time`() {
+    fun `Each team is only shown its own carrier of the enemy flag`() {
         val players = startGame()
         val (saradominCarrier, saradomin) = players.getValue("saradomin")
         val (zamorakCarrier, zamorak) = players.getValue("zamorak")
@@ -1272,13 +1270,23 @@ internal class CastleWarsTest : WorldTest() {
         createObject("castle_wars_saradomin_banner_stand", Tile(2429, 3074, 3))
         assertTrue(CastleWarsFlag.takeFlag(zamorakCarrier, "saradomin"))
 
-        // Own flag carrier in the player slot, enemy flag carrier in the secondary slot
-        assertEquals(zamorakCarrier.index, saradomin.viewport!!.hints[PLAYER_HINT])
-        assertEquals(saradominCarrier.index, saradomin.viewport!!.hints[SECONDARY_HINT])
-        assertEquals(saradominCarrier.index, zamorak.viewport!!.hints[PLAYER_HINT])
-        assertEquals(zamorakCarrier.index, zamorak.viewport!!.hints[SECONDARY_HINT])
-        assertEquals(0, saradomin.viewport!!.hints[CARRIED_HINT])
-        assertEquals(0, saradomin.viewport!!.hints[TILE_HINT])
+        assertEquals(saradominCarrier.index, saradomin.viewport!!.hints[PLAYER_HINT])
+        assertEquals(zamorakCarrier.index, zamorak.viewport!!.hints[PLAYER_HINT])
+    }
+
+    @Test
+    fun `Carrying your own team's flag shows no arrow`() {
+        val (_, saradomin) = dropOwnFlag()
+        saradomin.tele(Tile(2400, 3101))
+        tick()
+
+        saradomin.objectOption(GameObjects.find(Tile(2400, 3100), "castle_wars_saradomin_banner"), "Take")
+        tick(2)
+
+        assertEquals("saradomin_flag", saradomin.equipped(EquipSlot.Weapon).id)
+        for (player in list("saradomin_playing") + list("zamorak_playing")) {
+            assertEquals(0, player.viewport!!.hints[PLAYER_HINT])
+        }
     }
 
     @Test
@@ -1484,8 +1492,6 @@ internal class CastleWarsTest : WorldTest() {
     private companion object {
         private const val PLAYER_HINT = 7
         private const val TILE_HINT = 1
-        private const val CARRIED_HINT = 5
-        private const val SECONDARY_HINT = 6
     }
 
     private fun lobbyTile(team: String) = if (team == "saradomin") Tile(2440, 3096) else Tile(2440, 3083)
