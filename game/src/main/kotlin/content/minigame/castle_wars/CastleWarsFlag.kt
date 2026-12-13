@@ -122,7 +122,7 @@ class CastleWarsFlag : Script {
 
         objTeleportTakeOff("Climb-up", "castle_wars_stairs_04_bottom_red_mirror") { _, _ ->
             if (equipped(EquipSlot.Cape).id == "saradomin_cloak_castle_wars" && equipped(EquipSlot.Weapon).id == "saradomin_flag") {
-                //youtu.be/WI5Sfkid7sQ?t=203
+                // youtu.be/WI5Sfkid7sQ?t=203
                 message("Saradomin won't let you take his standard towards the enemy.")
                 Teleport.CANCEL
             } else {
@@ -132,7 +132,7 @@ class CastleWarsFlag : Script {
 
         objTeleportTakeOff("Climb-up", "castle_wars_stairs_04_bottom_blue_mirror") { _, _ ->
             if (equipped(EquipSlot.Cape).id == "zamorak_cloak_castle_wars" && equipped(EquipSlot.Weapon).id == "zamorak_flag") {
-                //youtu.be/WI5Sfkid7sQ?t=203
+                // youtu.be/WI5Sfkid7sQ?t=203
                 message("Zamorak won't let you take his standard towards the enemy.")
                 Teleport.CANCEL
             } else {

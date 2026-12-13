@@ -7,8 +7,8 @@ import content.bot.allocation.BotRole
 import content.bot.allocation.BotSpawnStrategy
 import content.bot.allocation.BotSpawns
 import content.bot.allocation.BotWeightedSpawn
-import content.minigame.castle_wars.CastleWars
 import content.entity.combat.killer
+import content.minigame.castle_wars.CastleWars
 import content.quest.questJournal
 import kotlinx.coroutines.*
 import world.gregs.voidps.engine.Contexts
