@@ -29,7 +29,10 @@ class Introduction : Script {
     private val version = Introduction::class.java.getResource("/version.txt")?.readText()?.trim()
 
     fun welcome(player: Player) {
-        player.message("Welcome to ${Settings["server.name"]}.${if (version != null) " Server version: $version." else ""}", ChatType.Welcome)
+        player.message("Welcome to ${Settings["server.name"]}.", ChatType.Welcome)
+        if (version != null && Settings["server.welcome.version", true]) {
+            player.message("Server version: Void $version", ChatType.Welcome)
+        }
         player["login_time"] = epochMilliseconds()
         if (player.contains("creation")) {
             return
