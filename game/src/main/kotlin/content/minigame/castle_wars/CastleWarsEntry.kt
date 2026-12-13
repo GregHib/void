@@ -84,7 +84,8 @@ class CastleWarsEntry : Script {
         if (gameActive()) {
             offer()
         }
-        val enemyGods = setOf(opposite, "guthix")
+        // Guthix takes offence at followers of the other gods, whichever team they're put on
+        val enemyGods = if (portal == "guthix") setOf("saradomin", "zamorak") else setOf(opposite, "guthix")
         if (equipment.items.none { it.isNotEmpty() && it.def["god", ""] in enemyGods }) {
             return
         }

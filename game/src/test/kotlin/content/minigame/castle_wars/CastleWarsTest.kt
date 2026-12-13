@@ -1360,8 +1360,14 @@ internal class CastleWarsTest : WorldTest() {
 
     @Test
     fun `Entering with enemy equipment disguises players until they leave`() {
-        for ((portal, npc) in listOf("saradomin" to "castle_wars_rabbit", "zamorak" to "castle_wars_imp", "guthix" to "castle_wars_sheep")) {
-            val player = join(portal) { it.equipment.set(EquipSlot.Chest.index, "guthix_robe_top") }
+        val entries = listOf(
+            Triple("saradomin", "guthix_robe_top", "castle_wars_rabbit"),
+            Triple("zamorak", "guthix_robe_top", "castle_wars_imp"),
+            Triple("guthix", "saradomin_robe_top", "castle_wars_sheep"),
+            Triple("guthix", "zamorak_robe_top", "castle_wars_sheep"),
+        )
+        for ((portal, robe, npc) in entries) {
+            val player = join(portal) { it.equipment.set(EquipSlot.Chest.index, robe) }
 
             assertEquals(npc, player.transform, portal)
             if (portal == "guthix") {
@@ -1393,10 +1399,12 @@ internal class CastleWarsTest : WorldTest() {
 
     @Test
     fun `Entering with your own god's equipment doesn't disguise players`() {
-        val player = join("saradomin") { it.equipment.set(EquipSlot.Chest.index, "saradomin_robe_top") }
+        for (god in listOf("saradomin", "guthix")) {
+            val player = join(god) { it.equipment.set(EquipSlot.Chest.index, "${god}_robe_top") }
 
-        assertEquals("", player.transform)
-        assertTrue(player.interfaces.contains("inventory"))
+            assertEquals("", player.transform, god)
+            assertTrue(player.interfaces.contains("inventory"), god)
+        }
     }
 
     @Test
