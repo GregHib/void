@@ -9,6 +9,7 @@ import content.entity.combat.hit.damage
 import content.entity.effect.transform
 import content.skill.prayer.PrayerConfigs
 import dialogueOption
+import interfaceOption
 import itemOnObject
 import itemOption
 import kotlinx.coroutines.runBlocking
@@ -899,6 +900,18 @@ internal class CastleWarsTest : WorldTest() {
             assertTrue(player.containsMessage("You manage to pick the lock!"), "$team")
             assertTrue(player["castle_wars_${team}_side_door_open", false], "$team")
         }
+    }
+
+    @Test
+    fun `Players in a game can't home teleport out`() {
+        val player = startGame().getValue("saradomin").first()
+        val tile = player.tile
+
+        player.interfaceOption("modern_spellbook", "lumbridge_home_teleport", "Cast")
+        tick(30)
+
+        assertEquals(tile, player.tile)
+        assertTrue(player.containsMessage("You can't teleport out of Castle Wars."))
     }
 
     @Test

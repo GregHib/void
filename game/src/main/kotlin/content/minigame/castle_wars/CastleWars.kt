@@ -52,6 +52,9 @@ class CastleWars : Script {
             true
         }
 
+        // Spells, jewellery, tablets and the like can't be used to leave a waiting room or a game
+        blockTeleports("You can't teleport out of Castle Wars.") { contains("castle_wars_team") } // TODO proper message
+
         exited("castle_wars") {
             removeIfOutside()
         }
