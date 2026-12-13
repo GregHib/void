@@ -1,6 +1,7 @@
 package content.entity.player
 
 import WorldTest
+import containsMessage
 import dialogueContinue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
@@ -50,6 +51,21 @@ internal class IntroductionTest : WorldTest() {
         assertEquals("Keeper", player.name)
         assertTrue(player.nameHistory.isEmpty())
         assertFalse(player["choose_name", false])
+    }
+
+    @Test
+    fun `Welcome shows the server version`() {
+        val player = createPlayer()
+
+        assertTrue(player.containsMessage("Server version: Void "))
+    }
+
+    @Test
+    fun `Welcome hides the server version when disabled`() {
+        settings["server.welcome.version"] = "false"
+        val player = createPlayer()
+
+        assertFalse(player.containsMessage("Server version: Void "))
     }
 
     /**
