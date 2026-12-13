@@ -45,7 +45,7 @@ object Ammo {
 
     fun graphic(ammo: String) = ammo.removeSuffix("_p++").removeSuffix("_p+").removeSuffix("_p")
 
-    fun requiredAmount(weapon: Item, special: Boolean) = if (weapon.id.startsWith("dark_bow") || (weapon.id.startsWith("magic_shortbow") && special)) 2 else 1
+    fun requiredAmount(weapon: Item, special: Boolean) = if (weapon.id.startsWith("dark_bow") || (special && (weapon.id.startsWith("magic_shortbow") || weapon.id == "hand_cannon"))) 2 else 1
 
     fun remove(player: Player, target: Character, ammo: String, required: Int) {
         if (ammo == "" || ammo == "zaryte_arrow" || ammo == "sling_rock" || ammo == "special_arrow") {
