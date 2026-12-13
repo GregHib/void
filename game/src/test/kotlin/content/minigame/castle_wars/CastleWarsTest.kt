@@ -6,8 +6,12 @@ import containsMessage
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
+import content.entity.combat.target
 import content.entity.effect.transform
 import content.skill.prayer.PrayerConfigs
+import content.skill.summoning.commandFamiliarAttack
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
 import dialogueOption
 import interfaceOption
 import itemOnObject
@@ -33,6 +37,7 @@ import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -912,6 +917,30 @@ internal class CastleWarsTest : WorldTest() {
 
         assertEquals(tile, player.tile)
         assertTrue(player.containsMessage("You can't teleport out of Castle Wars."))
+    }
+
+    @Test
+    fun `Familiars can be sent at enemy players`() {
+        val players = startGame()
+        val player = players.getValue("saradomin").first()
+        val enemy = players.getValue("zamorak").first()
+        player.tele(Tile(2400, 3100))
+        enemy.tele(Tile(2404, 3100))
+        player.levels.set(Skill.Summoning, 99)
+        player.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
+        player.inventory.add("steel_of_legends_scroll", 2)
+        player["summoning_special_points_remaining"] = 60
+        tick(2)
+
+        player.commandFamiliarAttack(enemy)
+        tick(2)
+        assertEquals(enemy, player.follower!!.target)
+
+        player.interfaceOption("summoning_orb", "cast_steel_of_legends", "Cast")
+        tick(2)
+
+        assertFalse(player.containsMessage("Your familiar has no target to attack."))
+        assertEquals(1, player.inventory.count("steel_of_legends_scroll"))
     }
 
     @Test
