@@ -26,8 +26,10 @@ import java.util.concurrent.TimeUnit
 
 class Introduction : Script {
 
+    private val version = Introduction::class.java.getResource("/version.txt")?.readText()?.trim()
+
     fun welcome(player: Player) {
-        player.message("Welcome to ${Settings["server.name"]}.", ChatType.Welcome)
+        player.message("Welcome to ${Settings["server.name"]}.${if (version != null) " Server version: $version." else ""}", ChatType.Welcome)
         player["login_time"] = epochMilliseconds()
         if (player.contains("creation")) {
             return
