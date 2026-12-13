@@ -3,17 +3,21 @@ package content.minigame.castle_wars
 import WorldTest
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.LineValidator
 import walk
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -126,5 +130,22 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         // The route ignores the barricade so the player walks straight up to it and stops
         assertEquals(Tile(3200, 3261), player.tile)
         assertTrue(barricade.tile.y == 3260)
+    }
+
+    @Test
+    fun `Attacks can't pass over barricades`() {
+        val player = createPlayer(Tile(3200, 3261))
+        val target = createNPC("rat", Tile(3200, 3259))
+        val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3200, 3260))
+        tick()
+        val validator = get<LineValidator>()
+
+        assertFalse(validator.hasLineOfSight(player, target))
+        assertTrue(validator.hasLineOfSight(player, barricade))
+
+        NPCs.remove(barricade)
+        tick()
+
+        assertTrue(validator.hasLineOfSight(player, target))
     }
 }

@@ -4,6 +4,7 @@ import content.entity.combat.hit.directHit
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
@@ -20,12 +21,26 @@ import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
 class CastleWarsBarricade : Script {
     init {
+        // Attacks can't pass over a barricade, line of sight ignores this flag when the barricade itself is the target
+        npcSpawn("castle_wars_barricade_*") {
+            Collisions.add(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
+        }
+
+        npcDeath("castle_wars_barricade_*") {
+            Collisions.remove(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
+        }
+
+        npcDespawn("castle_wars_barricade_*") {
+            Collisions.remove(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
+        }
+
         itemOption("Set-up", "barricade_castle_wars") {
             if (GameObjects.getLayer(tile, ObjectLayer.GROUND) != null) {
                 // https://youtu.be/UUiSohxhRuw?t=178
