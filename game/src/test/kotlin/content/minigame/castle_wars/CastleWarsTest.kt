@@ -1140,6 +1140,27 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Unwielding a flag on either set of stepping stones returns it`() {
+        for (tile in listOf(Tile(2377, 3085), Tile(2419, 3124))) {
+            for (flag in listOf("saradomin", "zamorak")) {
+                val player = startGame().getValue("saradomin").first()
+                player.equipment.set(EquipSlot.Weapon.index, "${flag}_flag")
+                takeFlagCarrier(flag, player)
+                player.tele(tile)
+                tick()
+
+                player.itemOption("Remove", "${flag}_flag", id = "worn_equipment", component = "weapon_slot", inventory = "worn_equipment", slot = EquipSlot.Weapon.index)
+                tick()
+
+                assertTrue(player.equipped(EquipSlot.Weapon).isEmpty(), "$flag $tile")
+                assertEquals("safe", lanthus["castle_wars_${flag}_flag", "dropped"], "$flag $tile")
+                assertNull(GameObjects.findOrNull(tile, "castle_wars_${flag}_banner"), "$flag $tile")
+                endGame()
+            }
+        }
+    }
+
+    @Test
     fun `Flags are dropped on the ground after the player has fully died`() {
         val player = startGame().getValue("saradomin").first()
         takeEnemyFlag(player)

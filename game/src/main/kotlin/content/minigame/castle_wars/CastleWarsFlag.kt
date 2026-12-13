@@ -352,8 +352,8 @@ class CastleWarsFlag : Script {
 
         /**
          * Puts the flag [player] is holding, if any, on the floor.
-         * If they [died] holding it the flag is instead returned when on the stepping stones or rocks,
-         * or when it's their own team's flag and they're beside the enemy catapult.
+         * The flag is instead returned when on the stepping stones, or if they [died] holding it under the rocks,
+         * or died beside the enemy catapult with their own team's flag.
          * Flags can't be left on the rocks so are moved to the closest side, and if another flag is already on the same tile it is returned.
          */
         fun dropFlag(player: Player, died: Boolean = false) {
@@ -366,7 +366,7 @@ class CastleWarsFlag : Script {
                 val tile = player.tile
                 val other = TEAMS.first { it != team }
                 val besideEnemyCatapult = playing == team && tile in CATAPULT_TILES.getValue(other)
-                if (died && (steppingStones(tile) || collapsedRocks(tile) || besideEnemyCatapult)) {
+                if (steppingStones(tile) || died && (collapsedRocks(tile) || besideEnemyCatapult)) {
                     returnFlag(team)
                     continue
                 }
