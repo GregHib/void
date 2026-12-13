@@ -45,20 +45,13 @@ class Equipping : Script {
                 message("You should return the falcon to Matthias instead of just dropping it.")
                 return@itemOption
             }
-            if (item.id.startsWith("saradomin_team")) {
-                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
-                    message("You can't remove your team's colours.")
-                } else {
-                    equipment.clear(slot)
-                }
+            val cloak = item.id.endsWith("_cloak_castle_wars")
+            if ((cloak || item.id.startsWith("saradomin_team") || item.id.startsWith("zamorak_team")) && (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"])) {
+                message("You can't remove your team's colours.")
                 return@itemOption
             }
-            if (item.id.startsWith("zamorak_team")) {
-                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
-                    message("You can't remove your team's colours.")
-                } else {
-                    equipment.clear(slot)
-                }
+            if (cloak) {
+                equipment.clear(slot)
                 return@itemOption
             }
             if (item.id == "rubber_chicken" || item.id == "easter_carrot") {

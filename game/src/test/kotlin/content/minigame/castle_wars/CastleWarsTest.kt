@@ -114,6 +114,40 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Team colours can't be removed while in the minigame`() {
+        val waiting = join("saradomin")
+        val playing = startGame().getValue("zamorak").first()
+
+        for (player in listOf(waiting, playing)) {
+            for (slot in listOf(EquipSlot.Cape, EquipSlot.Hat)) {
+                val item = player.equipped(slot).id
+
+                player.itemOption("Remove", item, id = "worn_equipment", component = "${slot.name.lowercase()}_slot", inventory = "worn_equipment", slot = slot.index)
+                tick()
+
+                assertEquals(item, player.equipped(slot).id)
+                assertFalse(player.inventory.contains(item), item)
+            }
+        }
+    }
+
+    @Test
+    fun `Bought team capes and hoods are kept when removed outside the minigame`() {
+        for (team in listOf("saradomin", "zamorak")) {
+            val player = createPlayer(lobby)
+            for ((slot, item) in listOf(EquipSlot.Cape to "${team}_team_cape", EquipSlot.Hat to "${team}_team_hood")) {
+                player.equipment.set(slot.index, item)
+
+                player.itemOption("Remove", item, id = "worn_equipment", component = "${slot.name.lowercase()}_slot", inventory = "worn_equipment", slot = slot.index)
+                tick()
+
+                assertTrue(player.equipped(slot).isEmpty(), item)
+                assertTrue(player.inventory.contains(item), item)
+            }
+        }
+    }
+
+    @Test
     fun `Exit portal returns the player to their team's side of the lobby`() {
         for ((team, tile) in listOf("saradomin" to Tile(2440, 3096), "zamorak" to Tile(2440, 3083))) {
             val player = join(team)
