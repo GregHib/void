@@ -2,6 +2,8 @@ package content.entity.player.modal.tab
 
 import content.entity.effect.toxin.curePoison
 import content.entity.effect.toxin.poisoned
+import content.entity.gfx.areaGfx
+import content.entity.proj.shoot
 import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -11,12 +13,15 @@ import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.type.Delta
 import world.gregs.voidps.type.random
 
 class ItemEmotes : Script {
@@ -38,6 +43,8 @@ class ItemEmotes : Script {
             gfx("emote_reindeer")
             gfx("emote_reindeer_2")
             animDelay("emote_reindeer")
+            message("You act like a reindeer.")
+            gfx("emote_reindeer_2")
         }
 
         itemOption("Recite-prayer", "prayer_book") {
@@ -144,6 +151,10 @@ class ItemEmotes : Script {
             animDelay("emote_salty_claws_hat_dance")
         }
 
+        itemOption("Snowsplosion", "heimland_games_souvenir") {
+            snowsplosion()
+        }
+
         itemOption("Celebrate", "tenth_anniversary_cake") {
             if (delayed) {
                 message("Please wait till you've finished performing your current emote.")
@@ -230,6 +241,58 @@ class ItemEmotes : Script {
             gfx("play_with_eek")
             animDelay("play_with_eek")
         }
+    }
+
+    private suspend fun Player.snowsplosion() {
+        if (delayed) {
+            message("Please wait till you've finished performing your current emote.")
+            return
+        }
+        val emoteTile = tile
+        val emoteDirection = direction
+        anim("emote_snowsplosion_start", override = true)
+        appearance.hidden = true
+        flagAppearance()
+        try {
+            areaGfx("heimland_games_souvenir", emoteTile, rotation = emoteDirection.rotate(3))
+            delay(SNOWSPLOSION_LAUNCH_DELAY)
+            snowsplosionTargets.forEachIndexed { index, offset ->
+                val target = emoteTile.add(offset)
+                val launchDelay = (index % 4) * 2
+                val impactDelay = shoot(
+                    id = "snowsplosion_snowball",
+                    tile = target,
+                    delay = launchDelay,
+                    flightTime = 20,
+                    height = 50,
+                    endHeight = 0,
+                    curve = 8,
+                )
+                areaGfx("snowsplosion_snowball_impact", target, delay = impactDelay)
+            }
+            delay(SNOWSPLOSION_DURATION - SNOWSPLOSION_LAUNCH_DELAY)
+            appearance.hidden = false
+            flagAppearance()
+            animDelay("emote_snowsplosion_return", override = true)
+        } finally {
+            appearance.hidden = false
+            flagAppearance()
+        }
+    }
+
+    companion object {
+        private val snowsplosionTargets = listOf(
+            Delta(-2, -2),
+            Delta(0, -2),
+            Delta(2, -2),
+            Delta(2, 0),
+            Delta(2, 2),
+            Delta(0, 2),
+            Delta(-2, 2),
+            Delta(-2, 0),
+        )
+        private const val SNOWSPLOSION_LAUNCH_DELAY = 2
+        private const val SNOWSPLOSION_DURATION = 4
     }
 
     suspend fun yoyo(player: Player, option: String) {
