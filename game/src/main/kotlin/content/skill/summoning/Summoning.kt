@@ -62,7 +62,7 @@ var Player.follower: NPC?
  * familiar timer
  */
 fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
-    if (follower != null || pet != null) {
+    if (follower != null || pet != null || hasSquirrelMinions()) {
         message("You already have a follower.")
         return
     }
@@ -355,7 +355,7 @@ class Summoning : Script {
                 message("You are not high enough level to use this pouch.")
                 return@itemOption
             }
-            if (follower != null || pet != null) {
+            if (follower != null || pet != null || hasSquirrelMinions()) {
                 message("You already have a follower.")
                 return@itemOption
             }

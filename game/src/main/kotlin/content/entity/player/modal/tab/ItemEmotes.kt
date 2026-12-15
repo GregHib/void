@@ -213,10 +213,6 @@ class ItemEmotes : Script {
             animDelay("emote_squirrel_ears")
         }
 
-        itemOption("Summon Minion", "squirrel_ears") {
-            // todo summon npc 9682 and 9681 if dismiss have to wait 30mins before able to summon again
-        }
-
         itemOption("Play-with", "toy_horsey_*") { (item) ->
             if (delayed) {
                 message("Please wait till you've finished performing your current emote.")
