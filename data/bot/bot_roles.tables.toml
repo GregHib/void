@@ -474,6 +474,56 @@ weight = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
+# At most two dedicated skillers a team, everyone else gathers, makes their own gear and fights
+[.stealing_creation_skiller]
+activity = "stealing_creation_skiller"
+weight = 3
+max = 4
+builds = [["bot_builds.stealing_creation_skiller_low", 1], ["bot_builds.stealing_creation_skiller_mid", 4], ["bot_builds.stealing_creation_skiller_high", 1]]
+
+[.stealing_creation_pk]
+activity = "stealing_creation_pk"
+weight = 7
+builds = [["bot_builds.stealing_creation_pk_mid", 4], ["bot_builds.stealing_creation_pk_high", 1]]
+combat_style = "slash"
+
+[.stealing_creation_pk_ranged]
+activity = "stealing_creation_pk_ranged"
+weight = 7
+builds = [["bot_builds.stealing_creation_ranger_mid", 4], ["bot_builds.stealing_creation_ranger_high", 1]]
+combat_style = "rapid"
+
+[.stealing_creation_pk_magic]
+activity = "stealing_creation_pk_magic"
+weight = 7
+builds = [["bot_builds.stealing_creation_mage_mid", 4], ["bot_builds.stealing_creation_mage_high", 1]]
+combat_style = "accurate"
+
+# The same roles for hard games, mostly high-level builds
+[.stealing_creation_skiller_hard]
+activity = "stealing_creation_skiller"
+weight = 3
+max = 4
+builds = [["bot_builds.stealing_creation_skiller_mid", 1], ["bot_builds.stealing_creation_skiller_high", 4]]
+
+[.stealing_creation_pk_hard]
+activity = "stealing_creation_pk"
+weight = 7
+builds = [["bot_builds.stealing_creation_pk_mid", 1], ["bot_builds.stealing_creation_pk_high", 4]]
+combat_style = "slash"
+
+[.stealing_creation_pk_ranged_hard]
+activity = "stealing_creation_pk_ranged"
+weight = 7
+builds = [["bot_builds.stealing_creation_ranger_mid", 1], ["bot_builds.stealing_creation_ranger_high", 4]]
+combat_style = "rapid"
+
+[.stealing_creation_pk_magic_hard]
+activity = "stealing_creation_pk_magic"
+weight = 7
+builds = [["bot_builds.stealing_creation_mage_mid", 1], ["bot_builds.stealing_creation_mage_high", 4]]
+combat_style = "accurate"
+
 [bot_builds]
 # Unique id of the build row.
 row_id = "string"
@@ -678,3 +728,156 @@ defence = [70, 99]
 constitution = [85, 99]
 prayer = [70, 99]
 summoning = [92, 99]
+
+[.stealing_creation_skiller_low]
+mining = [20, 45]
+woodcutting = [20, 45]
+fishing = [20, 45]
+hunter = [20, 45]
+crafting = [20, 45]
+cooking = [20, 45]
+construction = [20, 45]
+fletching = [20, 45]
+smithing = [20, 45]
+summoning = [3, 30]
+
+[.stealing_creation_skiller_mid]
+mining = [45, 70]
+woodcutting = [45, 70]
+fishing = [45, 70]
+hunter = [45, 70]
+crafting = [40, 65]
+cooking = [40, 65]
+construction = [40, 65]
+fletching = [40, 65]
+smithing = [40, 65]
+thieving = [30, 60]
+prayer = [37, 45]
+summoning = [30, 60]
+
+[.stealing_creation_skiller_high]
+mining = [80, 99]
+woodcutting = [80, 99]
+fishing = [80, 99]
+hunter = [80, 99]
+crafting = [70, 90]
+cooking = [70, 90]
+construction = [60, 85]
+fletching = [70, 90]
+smithing = [70, 90]
+thieving = [50, 80]
+prayer = [43, 70]
+summoning = [60, 90]
+
+[.stealing_creation_pk_mid]
+attack = [40, 65]
+strength = [45, 70]
+defence = [40, 65]
+constitution = [50, 70]
+thieving = [40, 65]
+prayer = [37, 45]
+herblore = [40, 65]
+summoning = [30, 60]
+mining = [45, 70]
+woodcutting = [45, 70]
+fishing = [45, 70]
+hunter = [45, 70]
+smithing = [40, 65]
+crafting = [40, 65]
+cooking = [40, 65]
+construction = [40, 65]
+fletching = [40, 65]
+
+[.stealing_creation_pk_high]
+attack = [80, 99]
+strength = [80, 99]
+defence = [80, 99]
+constitution = [80, 99]
+thieving = [60, 85]
+prayer = [43, 70]
+herblore = [80, 99]
+summoning = [60, 90]
+mining = [80, 99]
+woodcutting = [80, 99]
+fishing = [80, 99]
+hunter = [80, 99]
+smithing = [70, 90]
+crafting = [70, 90]
+cooking = [70, 90]
+construction = [60, 85]
+fletching = [70, 90]
+
+[.stealing_creation_ranger_mid]
+ranged = [45, 70]
+defence = [40, 65]
+constitution = [50, 70]
+thieving = [40, 65]
+prayer = [37, 45]
+herblore = [40, 65]
+summoning = [30, 60]
+mining = [45, 70]
+woodcutting = [45, 70]
+fishing = [45, 70]
+hunter = [45, 70]
+smithing = [40, 65]
+crafting = [40, 65]
+cooking = [40, 65]
+construction = [40, 65]
+fletching = [40, 65]
+
+[.stealing_creation_ranger_high]
+ranged = [80, 99]
+defence = [80, 99]
+constitution = [80, 99]
+thieving = [60, 85]
+prayer = [43, 70]
+herblore = [80, 99]
+summoning = [60, 90]
+mining = [80, 99]
+woodcutting = [80, 99]
+fishing = [80, 99]
+hunter = [80, 99]
+smithing = [70, 90]
+crafting = [70, 90]
+cooking = [70, 90]
+construction = [60, 85]
+fletching = [70, 90]
+
+[.stealing_creation_mage_mid]
+magic = [45, 70]
+defence = [40, 65]
+constitution = [50, 70]
+runecrafting = [40, 65]
+thieving = [40, 65]
+prayer = [37, 45]
+herblore = [40, 65]
+summoning = [30, 60]
+mining = [45, 70]
+woodcutting = [45, 70]
+fishing = [45, 70]
+hunter = [45, 70]
+smithing = [40, 65]
+crafting = [40, 65]
+cooking = [40, 65]
+construction = [40, 65]
+fletching = [40, 65]
+
+[.stealing_creation_mage_high]
+magic = [80, 99]
+defence = [80, 99]
+constitution = [80, 99]
+runecrafting = [80, 99]
+thieving = [60, 85]
+prayer = [43, 70]
+herblore = [80, 99]
+summoning = [60, 90]
+
+mining = [80, 99]
+woodcutting = [80, 99]
+fishing = [80, 99]
+hunter = [80, 99]
+smithing = [70, 90]
+crafting = [70, 90]
+cooking = [70, 90]
+construction = [60, 85]
+fletching = [70, 90]
