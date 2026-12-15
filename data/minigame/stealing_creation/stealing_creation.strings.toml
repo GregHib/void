@@ -1,0 +1,23 @@
+[stealing_creation_award_processed_name]
+id = 44
+
+[stealing_creation_award_gathered_name]
+id = 45
+
+[stealing_creation_award_kills_name]
+id = 46
+
+[stealing_creation_award_deaths_name]
+id = 47
+
+[stealing_creation_award_damage_name]
+id = 48
+
+[stealing_creation_award_deposited_name]
+id = 49
+
+[stealing_creation_award_best_name]
+id = 50
+
+[stealing_creation_award_worst_name]
+id = 51

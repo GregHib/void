@@ -4,3 +4,19 @@ format = "int"
 [stealing_creation_trained_for_entry_portal]
 format = "boolean"
 persist = true
+
+# Reward points spent at the Rewards mystic
+[stealing_creation_reward_points]
+format = "int"
+persist = true
+
+# Epoch seconds until a player who left a game early can join another
+[stealing_creation_deserter]
+format = "int"
+persist = true
+
+[stealing_creation_kills]
+format = "int"
+
+[stealing_creation_deaths]
+format = "int"
