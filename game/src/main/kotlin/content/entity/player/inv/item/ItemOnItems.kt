@@ -139,7 +139,10 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
                 player.message(def.message, ChatType.Filter)
             }
             if (skill != null) {
+                // Recipes made with a tool earn bonus experience from sacred clay versions of it
+                player["clay_tool_used"] = def.requiresOne.isNotEmpty()
                 player.exp(skill, def.xp)
+                player.clear("clay_tool_used")
             }
             Items.craft(player, def)
         } else {
@@ -184,6 +187,13 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
                 return def.requiresMessage.ifEmpty {
                     "You need a ${item.def.name.lowercase()} to ${def.type} this."
                 }
+            }
+        }
+        if (def.requiresOne.isNotEmpty() && def.requiresOne.none { inventory.contains(it.id, it.amount) }) {
+            val first = def.requiresOne.first()
+            error = TransactionError.Deficient(first.amount)
+            return def.requiresMessage.ifEmpty {
+                "You need a ${first.def.name.lowercase()} to ${def.type} this."
             }
         }
         for (item in def.remove) {
