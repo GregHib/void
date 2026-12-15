@@ -1,0 +1,6 @@
+# Picks which side of the team multilocs (base doors and barriers) a player sees as their own
+[stealing_creation_team]
+id = 5493
+format = "map"
+default = "none"
+values = { none = 0, blue = 1, red = 2 }

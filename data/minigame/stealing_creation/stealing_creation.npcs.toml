@@ -1,0 +1,20 @@
+# Mystics guarding each team's base in the arena
+[stealing_creation_mystic]
+id = 8234
+examine = "He keeps track of the clay left in the area."
+
+[stealing_creation_mystic_2]
+clone = "stealing_creation_mystic"
+id = 8235
+
+[stealing_creation_mystic_3]
+clone = "stealing_creation_mystic"
+id = 8236
+
+[stealing_creation_mystic_4]
+clone = "stealing_creation_mystic"
+id = 8237
+
+[stealing_creation_mystic_5]
+clone = "stealing_creation_mystic"
+id = 8238
