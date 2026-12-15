@@ -72,6 +72,38 @@ class FurnitureCreationTest : WorldTest() {
     }
 
     @Test
+    fun `Build furniture with a sacred clay hammer`() {
+        val player = createBuilder()
+        player.inventory.remove("hammer")
+        player.inventory.set(0, "sacred_clay_hammer", 24450)
+        player.inventory.add("plank", 2)
+        player.inventory.add("bronze_nails", 2)
+        player.enterPortal(2)
+
+        player.build("parlour_chair_space", "crude_wooden_chair")
+
+        assertEquals(1, player.objects("crude_wooden_chair").size)
+        assertEquals(0, player.inventory.count("plank"))
+        // Double experience for building with the hammer
+        assertEquals(116.0, player.experience.get(Skill.Construction))
+    }
+
+    @Test
+    fun `Can't build furniture without any hammer`() {
+        val player = createBuilder()
+        player.inventory.remove("hammer")
+        player.inventory.add("plank", 2)
+        player.inventory.add("bronze_nails", 2)
+        player.enterPortal(2)
+
+        player.objectOption(player.objects("parlour_chair_space").first(), "Build")
+        tick()
+
+        assertFalse(player.hasOpen("furniture_creation"))
+        assertEquals(2, player.inventory.count("plank"))
+    }
+
+    @Test
     fun `Build furniture on a hotspot`() {
         val player = createBuilder()
         player.inventory.add("plank", 2)
