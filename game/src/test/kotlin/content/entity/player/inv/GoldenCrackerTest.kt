@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
+import world.gregs.voidps.engine.entity.character.player.PlayerRights
+import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -134,5 +136,23 @@ class GoldenCrackerTest : WorldTest() {
         assertTrue(user.inventory.contains("golden_cracker"))
         assertFalse(user.inventory.contains("golden_hammer"))
         assertTrue(user.containsMessage("Nothing interesting happens."))
+    }
+
+    @Test
+    fun `Using the cracker on staff does not consume it`() {
+        listOf(PlayerRights.Mod, PlayerRights.Admin).forEach { staffRights ->
+            val user = createPlayer(Tile(3221, 3218), "staff_guard_user_$staffRights")
+            val target = createPlayer(Tile(3221, 3218), "staff_guard_target_$staffRights")
+            target.rights = staffRights
+            user.inventory.add("golden_cracker")
+            val slot = user.inventory.indexOf("golden_cracker")
+
+            user.mode = ItemOnPlayerInteract(target, "golden_cracker", Item("golden_cracker"), slot, user)
+            tick()
+
+            assertTrue(user.inventory.contains("golden_cracker"))
+            assertFalse(user.inventory.contains("golden_hammer"))
+            assertTrue(user.containsMessage("Sorry, but you can't do that to Staff Mods."))
+        }
     }
 }

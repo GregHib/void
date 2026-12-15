@@ -5,6 +5,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.isMod
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
@@ -30,6 +31,10 @@ class GoldenCracker : Script {
     }
 
     private fun useGoldenCracker(player: Player, interact: ItemOnPlayerInteract) {
+        if (interact.target.isMod()) {
+            player.message("Sorry, but you can't do that to Staff Mods.")
+            return
+        }
         if (!player.inventory.transaction {
                 remove(interact.slot, "golden_cracker")
                 add("golden_hammer")
