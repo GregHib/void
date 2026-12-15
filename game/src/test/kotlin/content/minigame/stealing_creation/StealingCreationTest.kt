@@ -1,0 +1,758 @@
+package content.minigame.stealing_creation
+
+import FakeRandom
+import WorldTest
+import containsMessage
+import content.entity.combat.Target
+import content.entity.combat.hit.damage
+import content.entity.effect.transform
+import content.skill.prayer.getActivePrayerVarKey
+import content.skill.summoning.follower
+import content.social.trade.offer
+import dialogueOption
+import intEntry
+import interfaceOption
+import itemOnNpc
+import itemOption
+import objectOption
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import playerOption
+import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.PlayerRights
+import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.rights
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.beastOfBurden
+import world.gregs.voidps.engine.inv.clear
+import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.moveAll
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.blocked
+import world.gregs.voidps.engine.map.collision.clear
+import world.gregs.voidps.engine.map.instance.Instances
+import world.gregs.voidps.engine.timer.toTicks
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+import java.util.concurrent.TimeUnit
+
+internal class StealingCreationTest : WorldTest() {
+
+    private val blueStile = Tile(3131, 3627)
+    private val redStile = Tile(3131, 3620)
+    private val configured = listOf("stealingCreation.lobbyMinutes", "stealingCreation.gameMinutes", "stealingCreation.minTeamSize", "bots.minigame.stealing_creation.max").associateWith { Settings[it, ""] }
+
+    @BeforeEach
+    fun setup() {
+        // No bot top-up: bots spawn on the game dispatcher, racing players created by the test
+        Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.gameMinutes" to "20", "stealingCreation.minTeamSize" to "1", "bots.minigame.stealing_creation.max" to "0"))
+        createNPC("head_mystic", Tile(3134, 3633))
+    }
+
+    @AfterEach
+    fun restore() {
+        Settings.load(configured)
+    }
+
+    @Test
+    fun `Can't join carrying items`() {
+        val player = createPlayer(Tile(3133, 3627))
+        player.inventory.add("coins")
+
+        player.objectOption(GameObjects.find(blueStile, "stealing_creation_stile"), "Climb-over")
+        tick(4)
+
+        assertFalse(player.tile in Areas["stealing_creation_blue_lobby"])
+        assertTrue((1..4).any { player.interfaces.contains("dialogue_npc_chat$it") })
+    }
+
+    @Test
+    fun `Climbing a stile joins the team's waiting list`() {
+        val player = join("blue")
+
+        assertTrue(player.tile in Areas["stealing_creation_blue_lobby"])
+        assertEquals(listOf(player), StealingCreationLobby.waiting("blue"))
+    }
+
+    @Test
+    fun `Can't join the stronger team`() {
+        join("blue")
+        val player = createPlayer(Tile(3133, 3627))
+        player.levels.set(Skill.Mining, 1)
+
+        player.objectOption(GameObjects.find(blueStile, "stealing_creation_stile"), "Climb-over")
+        tick(4)
+
+        assertFalse(player.tile in Areas["stealing_creation_blue_lobby"])
+        assertTrue(player.containsMessage("This team is too strong for you to join"))
+    }
+
+    @Test
+    fun `Can't join the bigger team even when it's weaker`() {
+        join("blue")
+        join("red").levels.set(Skill.Mining, 99)
+        join("blue")
+        val player = createPlayer(Tile(3133, 3627))
+
+        player.objectOption(GameObjects.find(blueStile, "stealing_creation_stile"), "Climb-over")
+        tick(4)
+
+        assertEquals(2, StealingCreationLobby.waiting("blue").size)
+        assertTrue(player.containsMessage("This team is too strong for you to join"))
+    }
+
+    @Test
+    fun `Game starts once both teams are full`() {
+        val (blue, red) = start()
+
+        val npc = StealingCreation.controller(blue)
+        assertNotNull(npc)
+        assertEquals(npc, StealingCreation.controller(red))
+        assertEquals("blue", StealingCreation.team(blue))
+        assertEquals("red", StealingCreation.team(red))
+        assertEquals("cape_stealing_creation_blue", blue.equipment[EquipSlot.Cape.index].id)
+        assertEquals("cape_stealing_creation_red", red.equipment[EquipSlot.Cape.index].id)
+        assertEquals(0, StealingCreation.plot(npc!!, blue.tile))
+        assertEquals(StealingCreation.baseIndex(npc, "red"), StealingCreation.plot(npc, red.tile))
+        assertTrue(StealingCreationLobby.waiting("blue").isEmpty())
+    }
+
+    @Test
+    fun `Arena has both bases and a class five resource`() {
+        // Instances are emptied when freed, which tests skip, so clear what earlier tests left around the next one
+        val next = Instances.small()
+        Instances.reset()
+        for (zone in next.tile.zone.toRectangle(16, 16).toZones()) {
+            Collisions.clear(zone)
+        }
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+
+        val plots = (0 until StealingCreation.PLOTS).map { StealingCreation.plotType(npc, it) }
+        // Two players get the smallest arena, the corner of the full grid
+        assertEquals(5, StealingCreation.size(npc))
+        assertEquals("base", plots.first())
+        assertEquals("base", plots[4 + 4 * StealingCreation.GRID])
+        assertEquals(25, plots.count { it != "outside" })
+        assertEquals(-1, StealingCreation.plot(npc, StealingCreation.origin(npc).add(40, 0)))
+        val origin = StealingCreation.origin(npc)
+        assertTrue((0 until 40).all { blue.blocked(origin.add(39, it), Direction.EAST) && blue.blocked(origin.add(it, 39), Direction.NORTH) })
+        assertEquals(8, plots.count { StealingCreation.resourceClass(it) > 0 })
+        assertTrue(plots.any { StealingCreation.resourceClass(it) == 5 })
+        assertTrue(plots.count { it == "kiln" } >= 2)
+        assertTrue(GameObjects.at(StealingCreation.plotTile(npc, 0).add(3, 3)).any { it.id == "stealing_creation_deposit_table" })
+    }
+
+    @Test
+    fun `Gather clay from a resource`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) == 5 }
+        val type = StealingCreation.plotType(npc, index).substringBeforeLast('_')
+        val skill = mapOf("rock" to Skill.Mining, "tree" to Skill.Woodcutting, "pool" to Skill.Fishing, "swarm" to Skill.Hunter).getValue(type)
+        blue.levels.set(skill, 99)
+        val spot = StealingCreation.plotTile(npc, index).add(3, 3)
+        blue.tele(spot.add(-1, 0))
+
+        blue.objectOption(GameObjects.at(spot).first { it.id.startsWith("stealing_creation_$type") }, "Collect")
+        tickIf(100) { !blue.inventory.contains("sacred_clay_class_5") }
+
+        assertTrue(blue.inventory.contains("sacred_clay_class_5"))
+        assertTrue(blue["stealing_creation_gathered", 0] >= 75)
+    }
+
+    @Test
+    fun `Can't gather with a full inventory or from an empty source`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) == 5 }
+        val type = StealingCreation.plotType(npc, index).substringBeforeLast('_')
+        val skill = mapOf("rock" to Skill.Mining, "tree" to Skill.Woodcutting, "pool" to Skill.Fishing, "swarm" to Skill.Hunter).getValue(type)
+        blue.levels.set(skill, 99)
+        val spot = StealingCreation.plotTile(npc, index).add(3, 3)
+        blue.tele(spot.add(-1, 0))
+        blue.inventory.add("sacred_clay_class_1", 28)
+
+        blue.objectOption(GameObjects.at(spot).first { it.id.startsWith("stealing_creation_$type") }, "Collect")
+        tick(20)
+
+        assertEquals(0, blue["stealing_creation_gathered", 0])
+        assertEquals(0, blue.inventory.count("sacred_clay_class_5"))
+
+        blue.inventory.clear()
+        npc.get<IntArray>("stealing_creation_clay")!![index] = 1
+        blue.objectOption(GameObjects.at(spot).first { it.id.startsWith("stealing_creation_$type") }, "Collect")
+        tickIf(400) { npc.get<IntArray>("stealing_creation_clay")!![index] > 0 }
+        tick(10)
+
+        val source = GameObjects.at(spot).first { it.id.startsWith("stealing_creation_$type") }
+        assertEquals("stealing_creation_${type}_class_5_empty", source.id)
+        assertEquals(-1, source.def(blue).options?.indexOf("Collect") ?: -1)
+        val gathered = blue.inventory.count("sacred_clay_class_5")
+        tick(20)
+        assertEquals(gathered, blue.inventory.count("sacred_clay_class_5"))
+    }
+
+    @Test
+    fun `Clay is gathered at most once every two ticks`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) == 5 }
+        val type = StealingCreation.plotType(npc, index).substringBeforeLast('_')
+        val skill = mapOf("rock" to Skill.Mining, "tree" to Skill.Woodcutting, "pool" to Skill.Fishing, "swarm" to Skill.Hunter).getValue(type)
+        blue.levels.set(skill, 99)
+        val spot = StealingCreation.plotTile(npc, index).add(3, 3)
+        blue.tele(spot.add(-1, 0))
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+
+        blue.objectOption(GameObjects.at(spot).first { it.id.startsWith("stealing_creation_$type") }, "Collect")
+        tickIf(10) { !blue.inventory.contains("sacred_clay_class_5") }
+        val first = blue.inventory.count("sacred_clay_class_5")
+        tick(20)
+
+        assertEquals(first + 10, blue.inventory.count("sacred_clay_class_5"))
+    }
+
+    @Test
+    fun `Depositing items scores their value`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        blue.inventory.add("sacred_clay_class_1", 5)
+        val table = GameObjects.at(StealingCreation.plotTile(npc, 0).add(3, 3)).first { it.id == "stealing_creation_deposit_table" }
+
+        blue.objectOption(table, "Deposit-all")
+        tick(3)
+
+        assertFalse(blue.inventory.contains("sacred_clay_class_1"))
+        assertEquals(5, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_1"])
+        assertTrue(blue["stealing_creation_deposited", 0] > 0)
+    }
+
+    @Test
+    fun `Only the other team can be attacked outside their base`() {
+        val (blue, red) = start()
+        val teammate = createPlayer(Tile(3130, 3627))
+        val npc = StealingCreation.controller(blue)!!
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        teammate["stealing_creation_controller"] = npc
+        teammate["stealing_creation_team"] = "blue"
+        teammate.tele(middle.addY(1))
+        tick()
+
+        assertTrue(Target.attackable(blue, red))
+        assertFalse(Target.attackable(blue, teammate))
+
+        red.tele(StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, "red")).add(3, 2))
+        tick()
+        assertFalse(Target.attackable(blue, red))
+    }
+
+    @Test
+    fun `Killed players drop their items but admins drop nothing`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        red.inventory.add("sacred_clay_class_1", 2)
+        tick()
+        val deathTile = red.tile
+
+        red.damage(10_000, source = blue)
+        tick(10)
+        assertTrue(FloorItems.at(deathTile).any { it.id == "sacred_clay_class_1" })
+        assertTrue(blue.containsMessage("You killed"))
+
+        blue.rights = PlayerRights.Admin
+        blue.inventory.add("sacred_clay_class_1", 2)
+        val adminTile = blue.tile
+        blue.damage(10_000, source = red)
+        tick(10)
+        assertTrue(FloorItems.at(adminTile).none { it.id == "sacred_clay_class_1" })
+        assertEquals(0, blue.inventory.count("sacred_clay_class_1"))
+    }
+
+    @Test
+    fun `Give items to a team-mate`() {
+        val (blue, _) = start()
+        val teammate = createPlayer(blue.tile.addY(1))
+        teammate["stealing_creation_controller"] = StealingCreation.controller(blue)!!
+        teammate["stealing_creation_team"] = "blue"
+        blue.inventory.add("sacred_clay_class_1", 3)
+
+        blue.playerOption(teammate, "Give to")
+        tick()
+        blue.interfaceOption("trade_side", "offer", "Offer-All", item = Item("sacred_clay_class_1"), slot = blue.inventory.indexOf("sacred_clay_class_1"))
+        blue.interfaceOption("stealing_creation_trade", "accept", "Accept")
+
+        assertEquals(0, blue.inventory.count("sacred_clay_class_1"))
+        assertEquals(3, teammate.inventory.count("sacred_clay_class_1"))
+        assertFalse(blue.interfaces.contains("stealing_creation_trade"))
+    }
+
+    @Test
+    fun `Pickpocket an enemy within twenty thieving levels`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val tile = StealingCreation.plotTile(npc, 27).add(4, 4)
+        blue.tele(tile)
+        red.tele(tile.addY(1))
+        blue.levels.set(Skill.Thieving, 30)
+        red.levels.set(Skill.Thieving, 51)
+        red.inventory.add("sacred_clay_class_2", 4)
+
+        blue.playerOption(red, "Pickpocket")
+        tick(4)
+        assertTrue(blue.containsMessage("You need a Thieving level within 20"))
+        assertEquals(4, red.inventory.count("sacred_clay_class_2"))
+
+        red.levels.set(Skill.Thieving, 50)
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+        blue.playerOption(red, "Pickpocket")
+        tick(4)
+        assertTrue(blue.containsMessage("You fail to pick"))
+        assertEquals(4, red.inventory.count("sacred_clay_class_2"))
+
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+        blue.playerOption(red, "Pickpocket")
+        tick(4)
+        assertEquals(3, red.inventory.count("sacred_clay_class_2"))
+        assertEquals(1, blue.inventory.count("sacred_clay_class_2"))
+        assertTrue(red.containsMessage("You have been pickpocketed by"))
+
+        red.rights = PlayerRights.Admin
+        blue.playerOption(red, "Pickpocket")
+        tick(4)
+        assertTrue(blue.containsMessage("You can't pickpocket that player."))
+        assertEquals(3, red.inventory.count("sacred_clay_class_2"))
+
+        blue.playerOption(red, "Give to")
+        tick()
+        assertTrue(blue.containsMessage("You can only give items to players on your team."))
+    }
+
+    @Test
+    fun `Rifts are jumped across their line from whichever end the player arrives`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).firstOrNull { StealingCreation.plotType(npc, it) == "rift" }
+        assumeTrue(index != null)
+        val origin = StealingCreation.plotTile(npc, index!!)
+        val rifts = (0 until StealingCreation.PLOT_SIZE).flatMap { x -> (0 until StealingCreation.PLOT_SIZE).map { y -> origin.add(x, y) } }
+            .filter { tile -> GameObjects.at(tile).any { it.id == "stealing_creation_rift" } }
+        val northSouth = rifts.map { it.x }.distinct().size < rifts.map { it.y }.distinct().size
+        val rift = rifts.first()
+        // Stand past the end of the line, as walking up to it would
+        blue.tele(if (northSouth) rifts.minBy { it.y }.addY(-1) else rifts.minBy { it.x }.addX(-1))
+        blue.levels.set(Skill.Agility, 40)
+
+        blue.objectOption(GameObjects.at(rift).first { it.id == "stealing_creation_rift" }, "Jump")
+        tick(12)
+
+        assertTrue(GameObjects.at(blue.tile).none { it.id == "stealing_creation_rift" })
+        if (northSouth) {
+            assertEquals(rift.y, blue.tile.y)
+            assertTrue(rifts.all { it.x < blue.tile.x } || rifts.all { it.x > blue.tile.x })
+        } else {
+            assertEquals(rift.x, blue.tile.x)
+            assertTrue(rifts.all { it.y < blue.tile.y } || rifts.all { it.y > blue.tile.y })
+        }
+    }
+
+    @Test
+    fun `Game ends after the time limit and rewards points`() {
+        val (blue, red) = start()
+        blue["stealing_creation_gathered"] = 25_000
+
+        tick(TimeUnit.MINUTES.toTicks(20) + 2)
+
+        assertNull(StealingCreation.controller(blue))
+        assertTrue(blue.tile in Areas["stealing_creation_exit"])
+        assertTrue(red.tile in Areas["stealing_creation_exit"])
+        assertEquals(StealingCreation.rewardPoints(27_500), blue["stealing_creation_reward_points", 0])
+        assertEquals("", blue.equipment[EquipSlot.Cape.index].id)
+    }
+
+    @Test
+    fun `Leaving through the mystic locks the player out`() {
+        val (blue, _) = start()
+
+        StealingCreation.leave(blue, deserter = true)
+        tick()
+
+        assertNull(StealingCreation.controller(blue))
+        val player = blue
+        player.tele(Tile(3133, 3627))
+        player.objectOption(GameObjects.find(blueStile, "stealing_creation_stile"), "Climb-over")
+        tick(4)
+        assertTrue(player.containsMessage("You have betrayed the mystics"))
+    }
+
+    @Test
+    fun `Items carried when quitting appear in the team's base`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val teammate = createPlayer(blue.tile.addY(1))
+        teammate["stealing_creation_controller"] = npc
+        teammate["stealing_creation_team"] = "blue"
+        StealingCreation.players(npc, "blue").add(teammate)
+        blue.inventory.add("sacred_clay_class_3", 2)
+
+        StealingCreation.leave(blue, deserter = true)
+
+        assertEquals(2, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_3"])
+        assertFalse(npc["stealing_creation_ended", false])
+    }
+
+    @Test
+    fun `Clay familiar deposits its load at the base`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        blue.levels.set(Skill.Summoning, 99)
+        blue.experience.set(Skill.Summoning, 14_000_000.0)
+        blue.inventory.add("sacred_clay_pouch_class_1")
+        blue.inventory.add("clay_deposit_scroll")
+
+        blue.itemOption("Summon", "sacred_clay_pouch_class_1")
+        tick(2)
+        assertNotNull(blue.follower)
+        // The arena is a PvP area so familiars take the form enemies can attack
+        assertEquals("clay_familiar_class_1_familiar_combat", blue.follower!!.transform)
+        assertTrue(blue.containsMessage("will be placed on the floor"))
+        blue.inventory.add("sacred_clay_class_2")
+        blue.itemOnNpc(blue.follower!!, blue.inventory.indexOf("sacred_clay_class_2"))
+        tick(3)
+        assertEquals(1, blue.beastOfBurden.count("sacred_clay_class_2"))
+        blue.interfaceOption("summoning_orb", "cast_clay_deposit", "Cast")
+        tick(2)
+
+        assertTrue(blue.beastOfBurden.isEmpty())
+        assertEquals(0, blue.inventory.count("clay_deposit_scroll"))
+        assertEquals(1, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_2"])
+    }
+
+    @Test
+    fun `Buy a reward with points`() {
+        val player = createPlayer(Tile(3142, 3635))
+        player["stealing_creation_reward_points"] = 25
+        player.open("stealing_creation_rewards")
+
+        player.interfaceOption("stealing_creation_rewards", "morphic_head", "Select-reward")
+        player.interfaceOption("stealing_creation_rewards", "purchase", "Purchase-reward")
+        player.interfaceOption("stealing_creation_rewards", "purchase", "Purchase-reward")
+
+        assertEquals(1, player.inventory.count("sacred_clay_helm"))
+        assertEquals(1, player["stealing_creation_reward_points", 0])
+    }
+
+    @Test
+    fun `Reward points ladder`() {
+        assertEquals(0, StealingCreation.rewardPoints(999))
+        assertEquals(19, StealingCreation.rewardPoints(19_999))
+        assertEquals(20, StealingCreation.rewardPoints(20_000))
+        assertEquals(23, StealingCreation.rewardPoints(34_000))
+        assertEquals(26, StealingCreation.rewardPoints(146_000))
+    }
+
+    @Test
+    fun `Players are warned when two and one minutes are left`() {
+        Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.gameMinutes" to "3", "stealingCreation.minTeamSize" to "1", "bots.minigame.stealing_creation.max" to "0"))
+        val (blue, red) = start()
+
+        tick(TimeUnit.MINUTES.toTicks(1))
+
+        assertTrue(blue.containsMessage("TWO minutes left"))
+        assertTrue(red.containsMessage("TWO minutes left"))
+        assertFalse(blue.containsMessage("One minute left"))
+
+        tick(TimeUnit.MINUTES.toTicks(1))
+
+        assertTrue(blue.containsMessage("One minute left"))
+        assertTrue(red.containsMessage("One minute left"))
+    }
+
+    @Test
+    fun `Players are only hidden while standing in the fog itself`() {
+        // Every obstacle placed is the third kind, fog
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 2.coerceAtMost(until - 1)
+        })
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "fog" }
+        val origin = StealingCreation.plotTile(npc, index)
+        val tiles = (0 until StealingCreation.PLOT_SIZE).flatMap { x -> (0 until StealingCreation.PLOT_SIZE).map { y -> origin.add(x, y) } }
+        val fog = tiles.firstNotNullOf { tile -> GameObjects.at(tile).firstOrNull { it.id == "stealing_creation_fog" } }
+        val clear = tiles.first { it.x !in fog.tile.x until fog.tile.x + fog.width || it.y !in fog.tile.y until fog.tile.y + fog.height }
+
+        blue.tele(fog.tile.add(1, 1))
+        tick()
+        assertTrue(blue["stealing_creation_fog", false])
+
+        blue.tele(clear)
+        tick()
+        assertFalse(blue["stealing_creation_fog", false])
+    }
+
+    @Test
+    fun `Can't rest while hidden in fog`() {
+        val (blue, _) = start()
+        blue["stealing_creation_fog"] = true
+
+        blue.interfaceOption("energy_orb", "run_background", "Rest")
+
+        assertTrue(blue.containsMessage("You cannot rest in this form"))
+        assertEquals("walk", blue["movement", "walk"])
+    }
+
+    private fun join(team: String): Player {
+        val player = createPlayer(Tile(3133, if (team == "blue") 3627 else 3620), name = "$team${StealingCreationLobby.waiting(team).size}")
+        val stile = if (team == "blue") blueStile else redStile
+        player.objectOption(GameObjects.find(stile, if (team == "blue") "stealing_creation_stile" else "stealing_creation_stile_2"), "Climb-over")
+        tick(4)
+        return player
+    }
+
+    @Test
+    fun `Kiln stays open after making an item`() {
+        val (blue, _) = start()
+        blue.levels.set(Skill.Smithing, 99)
+        blue.inventory.add("sacred_clay_class_5")
+        blue.inventory.add("sacred_clay_class_1")
+        blue.open("stealing_creation_kiln")
+        blue["stealing_creation_kiln_class"] = 5
+
+        blue.interfaceOption("stealing_creation_kiln", "hatchet", "Make 1", optionIndex = 0)
+        tick()
+
+        assertTrue(blue.inventory.contains("hatchet_class_5"))
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+        assertEquals(1, blue["stealing_creation_kiln_class", 0])
+    }
+
+    @Test
+    fun `Items offered on the give screen don't leave the game`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val redMystic: NPC = npc["stealing_creation_red_mystic"]!!
+        blue.inventory.add("sacred_clay_class_5", 3)
+        blue["stealing_creation_give_target"] = red
+        blue.open("stealing_creation_trade")
+        blue.inventory.moveAll(blue.offer)
+
+        StealingCreation.endGame(npc)
+        tick(2)
+
+        assertEquals(0, blue.inventory.count("sacred_clay_class_5"))
+        assertEquals(0, blue.offer.count("sacred_clay_class_5"))
+        assertEquals(-1, redMystic.index)
+    }
+
+    @Test
+    fun `Logging out while climbing in leaves the waiting list`() {
+        val player = createPlayer(Tile(3133, 3627))
+        StealingCreationLobby.waiting("blue").add(player)
+
+        Despawn.player(player)
+
+        assertFalse(player in StealingCreationLobby.waiting("blue"))
+    }
+
+    @Test
+    fun `Teleporting out of a game is leaving it, nothing made comes along`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val teammate = createPlayer(blue.tile.addY(1))
+        teammate["stealing_creation_controller"] = npc
+        teammate["stealing_creation_team"] = "blue"
+        StealingCreation.players(npc, "blue").add(teammate)
+        blue.inventory.add("sacred_clay_class_3", 2)
+
+        Teleport.teleport(blue, Tile(3222, 3218), "modern")
+        tick(6)
+
+        assertNull(StealingCreation.controller(blue))
+        assertTrue(blue.tile in Areas["stealing_creation_exit"])
+        assertTrue(blue.inventory.isEmpty())
+        assertEquals(2, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_3"])
+    }
+
+    @Test
+    fun `Dying as the game ends respawns at the exit`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        tick()
+
+        red.damage(10_000, source = blue)
+        tick(2)
+        StealingCreation.endGame(npc)
+        tick(10)
+
+        assertTrue(red.tile in Areas["stealing_creation_exit"])
+    }
+
+    @Test
+    fun `Taking more from the base than was handed in can't cost reward points`() {
+        assertEquals(0, StealingCreation.rewardPoints(-5_500))
+    }
+
+    @Test
+    fun `A familiar summoned as the game ends doesn't leave with its owner`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        blue.levels.set(Skill.Summoning, 99)
+        blue.experience.set(Skill.Summoning, 14_000_000.0)
+        blue.inventory.add("sacred_clay_pouch_class_1")
+
+        blue.itemOption("Summon", "sacred_clay_pouch_class_1")
+        tick()
+        StealingCreation.endGame(npc)
+        tick(6)
+
+        assertNull(blue.follower)
+    }
+
+    @Test
+    fun `Base tables offer every kind in stock a page at a time`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val origin = StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, "blue"))
+        val table = (0 until StealingCreation.PLOT_SIZE * StealingCreation.PLOT_SIZE)
+            .flatMap { GameObjects.at(origin.add(it % StealingCreation.PLOT_SIZE, it / StealingCreation.PLOT_SIZE)) }
+            .first { it.id == "stealing_creation_tool_table" }
+        for (id in listOf("pickaxe_class_5") + (1..5).map { "butterfly_net_class_$it" }) {
+            BaseTables.store(blue, id, 1)
+        }
+
+        blue.objectOption(table, "Take-tool")
+        tickIf(20) { blue.dialogue == null }
+        blue.dialogueOption(5)
+        tick()
+        blue.dialogueOption(2)
+        tick()
+
+        assertEquals(1, blue.inventory.count("pickaxe_class_5"))
+    }
+
+    @Test
+    fun `The mystic assigns the smaller team and not onto the fence`() {
+        join("blue")
+        join("red").levels.set(Skill.Mining, 99)
+        join("blue")
+        val player = createPlayer(Tile(3133, 3627))
+
+        StealingCreationLobby.assign(player)
+
+        assertTrue(player in StealingCreationLobby.waiting("red"))
+        assertTrue(player.tile.x < 3131)
+    }
+
+    @Test
+    fun `Offering an amount on the give screen asks once`() {
+        val (blue, _) = start()
+        val teammate = createPlayer(blue.tile.addY(1))
+        teammate["stealing_creation_controller"] = StealingCreation.controller(blue)!!
+        teammate["stealing_creation_team"] = "blue"
+        blue.inventory.add("sacred_clay_class_1", 3)
+
+        blue.playerOption(teammate, "Give to")
+        tick()
+        blue.interfaceOption("trade_side", "offer", "Offer-X", item = Item("sacred_clay_class_1"), slot = blue.inventory.indexOf("sacred_clay_class_1"))
+        blue.intEntry(2)
+
+        assertEquals(1, blue.inventory.count("sacred_clay_class_1"))
+        assertNull(blue.suspension)
+    }
+
+    @Test
+    fun `Clay familiars can't hit a protected player`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        red.tele(StealingCreation.origin(npc).add(30, 30))
+        val familiar = createNPC("clay_familiar_class_1_familiar", red.tile.addX(1))
+
+        red.start("stealing_creation_kiln_protection", 20)
+
+        assertFalse(Target.attackable(familiar, red))
+    }
+
+    @Test
+    fun `Protect Item keeps one of the most valuable item`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        red.inventory.add("arrows_class_5", 600)
+        red.addVarbit(red.getActivePrayerVarKey(), "protect_item")
+        tick()
+        val deathTile = red.tile
+
+        red.damage(10_000, source = blue)
+        tick(10)
+
+        assertEquals(1, red.inventory.count("arrows_class_5"))
+        assertEquals(599, FloorItems.at(deathTile).filter { it.id == "arrows_class_5" }.sumOf { it.amount })
+    }
+
+    @Test
+    fun `A pickpocket fails when the target becomes protected before it lands`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val tile = StealingCreation.plotTile(npc, 27).add(4, 4)
+        blue.tele(tile)
+        red.tele(tile.addY(1))
+        red.inventory.add("sacred_clay_class_2", 4)
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+
+        blue.playerOption(red, "Pickpocket")
+        tick()
+        red.start("stealing_creation_kiln_protection", 20)
+        tick(4)
+
+        assertEquals(4, red.inventory.count("sacred_clay_class_2"))
+        assertFalse(red.containsMessage("You have been pickpocketed by"))
+    }
+
+    private fun start(): Pair<Player, Player> {
+        val blue = join("blue")
+        val red = join("red")
+        tick(TimeUnit.MINUTES.toTicks(1) + 2)
+        return blue to red
+    }
+}

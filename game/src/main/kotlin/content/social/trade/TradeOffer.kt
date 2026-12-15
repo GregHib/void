@@ -1,9 +1,11 @@
 package content.social.trade
 
 import content.entity.player.dialogue.type.intEntry
+import content.social.trade.Trade.isTradeInterface
 import content.social.trade.Trade.isTrading
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -27,6 +29,10 @@ class TradeOffer : Script {
         }
 
         interfaceOption(id = "trade_side:offer") { (item, _, option) ->
+            // Other screens borrow the offer side, their own handlers deal with those
+            if (!isTradeInterface(menu)) {
+                return@interfaceOption
+            }
             val amount = when (option) {
                 "Offer" -> 1
                 "Offer-5" -> 5
