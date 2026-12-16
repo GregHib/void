@@ -108,8 +108,7 @@ class SacredClayRewards : Script {
             message("Your ${item.def.name.lowercase()} has no charge left to transform with.") // TODO proper message
             return
         }
-        choice("What should it transform into?") {
-            // TODO proper message
+        choice("Select an armour type") {
             for (index in styles.indices) {
                 if (index != style) {
                     option(styleNames[index]) {

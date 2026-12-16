@@ -28,3 +28,7 @@ format = "int"
 # Tick a player climbed into the clan area, the earlier of two equal ranks leads their clan
 [stealing_creation_clan_arrived]
 format = "int"
+
+# What a player has last been told of their clan's leader in the clan area: none, leading or led
+[stealing_creation_clan_leading]
+format = "string"

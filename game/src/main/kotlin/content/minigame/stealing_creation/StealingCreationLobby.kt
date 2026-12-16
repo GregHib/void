@@ -44,7 +44,7 @@ class StealingCreationLobby : Script {
                 climb(this, target, inside = false)
                 return@objectOperate
             }
-            if (!inventory.isEmpty() || !equipment.isEmpty() || follower != null) {
+            if (!inventory.isEmpty() || !equipment.isEmpty()) {
                 npc<Neutral>("head_mystic", "You must free yourself of all wordly attachments before you can walk the path between worlds.")
                 return@objectOperate
             }
@@ -127,8 +127,12 @@ class StealingCreationLobby : Script {
                 player.message("You have betrayed the mystics and must wait $minutes ${if (minutes == 1) "minute" else "minutes"}.") // TODO proper message
                 return false
             }
-            if (!player.inventory.isEmpty() || !player.equipment.isEmpty() || player.follower != null) {
-                player.message("You may not take any items or followers into Stealing Creation. You can use the deposit box to store them.") // TODO proper message
+            if (player.follower != null) {
+                player.message("You may not take a follower into Stealing Creation.")
+                return false
+            }
+            if (!player.inventory.isEmpty() || !player.equipment.isEmpty()) {
+                player.message("You may not take any items into Stealing Creation. You can use the nearby bank deposit box to empty your inventory and store worn items.")
                 return false
             }
             return true

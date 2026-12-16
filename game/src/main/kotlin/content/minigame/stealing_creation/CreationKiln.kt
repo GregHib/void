@@ -99,8 +99,9 @@ class CreationKiln : Script {
             message("You don't have enough inventory space.") // TODO proper message
             return
         }
-        if (product == "food") {
-            message("The sacred clay has transformed into something bland, but edible.")
+        when (product) {
+            "food" -> message("The sacred clay has transformed into something bland, but edible.")
+            "hatchet" -> message("The sacred clay has become sharp enough to cut through wood.")
         }
         inc("stealing_creation_processed", POINTS_PER_CLASS * clay * amount)
         // Stays open for the next item, moving on to the best clay left when this class runs out

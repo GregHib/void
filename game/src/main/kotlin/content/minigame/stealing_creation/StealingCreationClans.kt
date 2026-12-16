@@ -2,7 +2,6 @@ package content.minigame.stealing_creation
 
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
-import content.skill.summoning.follower
 import content.social.clan.clan
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
@@ -35,7 +34,7 @@ class StealingCreationClans : Script {
                 StealingCreationLobby.climb(this, target, inside = false, CLIMB)
                 return@objectOperate
             }
-            if (!inventory.isEmpty() || !equipment.isEmpty() || follower != null) {
+            if (!inventory.isEmpty() || !equipment.isEmpty()) {
                 npc<Neutral>("head_mystic", "You must free yourself of all wordly attachments before you can walk the path between worlds.")
                 return@objectOperate
             }
@@ -95,6 +94,7 @@ class StealingCreationClans : Script {
         clear("stealing_creation_clan_leader")
         clear("stealing_creation_clan_ally")
         clear("stealing_creation_clan_ally_2")
+        clear("stealing_creation_clan_leading")
         options.remove("Challenge")
         options.remove("Ally")
         // A game sets its own options as it starts
@@ -139,7 +139,7 @@ class StealingCreationClans : Script {
             StealingCreation.start(blue, red)
         }
         if (sent) {
-            message("Sending challenge...") // TODO proper message
+            message("Challenging enemy.")
             opponent.message("wishes to challenge your clan to a game of Stealing Creation.", ChatType.ChallengeClanWar, name = name) // TODO proper message
         }
     }
@@ -194,9 +194,22 @@ class StealingCreationClans : Script {
             val leader = leader(clan)
             val allies = side(clan).filter { it != clan.owner }.mapNotNull { owner -> waiting().firstNotNullOfOrNull { it.clan?.takeIf { other -> other.owner == owner } }?.let { leader(it) } }
             // An empty name would blank the line, the overlay's own wording is sent in its place
-            player["stealing_creation_clan_leader"] = leader?.name ?: "You have no clan leader."
-            player["stealing_creation_clan_ally"] = allies.getOrNull(0)?.name ?: "You have no allied clans."
-            player["stealing_creation_clan_ally_2"] = allies.getOrNull(1)?.name ?: ""
+            player["stealing_creation_clan_leader"] = leader?.let { named(it) } ?: "You have no clan leader."
+            player["stealing_creation_clan_ally"] = allies.getOrNull(0)?.let { named(it) } ?: "You have no allied clans."
+            player["stealing_creation_clan_ally_2"] = allies.getOrNull(1)?.let { named(it) } ?: ""
+            // Told once each time who leads changes: the new leader, and the rest when they gain one
+            val state = when (leader) {
+                null -> "none"
+                player -> "leading"
+                else -> "led"
+            }
+            if (player["stealing_creation_clan_leading", "none"] != state) {
+                player["stealing_creation_clan_leading"] = state
+                when (state) {
+                    "leading" -> player.message("You are now your clan's leader and may ally and challenge other clans.")
+                    "led" -> player.message("You now have a clan leader who can ally and challenge other clans.")
+                }
+            }
             player.options.remove("Challenge")
             player.options.remove("Ally")
             if (clan.hasRank(player, ClanRank.Recruit)) {
@@ -205,6 +218,11 @@ class StealingCreationClans : Script {
             }
         }
     }
+
+    /**
+     * A leader as the overlay names them, with how many of their clan are waiting
+     */
+    private fun named(leader: Player): String = "${leader.name} (${waiting().count { it.clan?.owner == leader.clan?.owner }})"
 
     /**
      * The highest rank of [clan] waiting, whoever arrived first when two are the same

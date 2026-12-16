@@ -325,7 +325,6 @@ class StealingCreation : Script {
             }
             for (player in blue + red) {
                 player.open("stealing_creation_overlay")
-                player.message("The game has begun! Gather clay, process it and deposit it in your base.") // TODO proper message
             }
             npc.softTimers.start("stealing_creation_game")
         }
@@ -673,7 +672,7 @@ class StealingCreation : Script {
                 when (winner) {
                     team -> player.message("Your team, Team ${if (team == "blue") 1 else 2}, is victorious! You gain a 10% bonus to your score!")
                     "none" -> player.message("The game was a draw.") // TODO proper message
-                    else -> player.message("Your team lost the game.") // TODO proper message
+                    else -> player.message("Your team, Team ${if (team == "blue") 1 else 2}, is defeated! Team ${if (team == "blue") 2 else 1} is victorious!")
                 }
                 player.message("YOUR TOTAL SCORE: $total points.")
                 player.message("You earn: $points reward points.")

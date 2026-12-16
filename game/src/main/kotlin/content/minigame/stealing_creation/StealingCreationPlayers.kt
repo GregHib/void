@@ -81,7 +81,7 @@ class StealingCreationPlayers : Script {
                 return@interfaceOption
             }
             if (items.isNotEmpty()) {
-                message("You give the item to ${target.name}.")
+                message("You give the ${if (items.sumOf { it.amount } > 1) "items" else "item"} to ${target.name}.")
                 target.message("$name has given you an item.")
             }
             close("stealing_creation_trade")
@@ -109,7 +109,7 @@ class StealingCreationPlayers : Script {
                 message("They don't have enough inventory space.") // TODO proper message
                 return@itemOnPlayerOperate
             }
-            message("You give the item to ${target.name}.")
+            message("You give the ${if (item.amount > 1) "items" else "item"} to ${target.name}.")
             target.message("$name has given you an item.")
         }
 
@@ -151,7 +151,11 @@ class StealingCreationPlayers : Script {
     private suspend fun Player.pickpocket(target: Player) {
         val team = team(this) ?: return
         val enemy = team(target)
-        if (enemy == null || enemy == team || controller(this) != controller(target)) {
+        if (enemy == team) {
+            message("You can't pickpocket players on your team!")
+            return
+        }
+        if (enemy == null || controller(this) != controller(target)) {
             return
         }
         // Admins can spawn items, so one wandering into a game must never be a source of loot

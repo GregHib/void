@@ -64,7 +64,7 @@ internal class StealingCreationClanTest : WorldTest() {
         tick(10)
         assertTrue(owner.tile in Areas["stealing_creation_clan_lobby"])
         assertTrue(owner.hasOpen("stealing_creation_clan_lobby"))
-        assertEquals("owner", owner["stealing_creation_clan_leader", ""])
+        assertEquals("owner", owner["stealing_creation_clan_leader", ""].substringBefore(" ("))
         assertTrue(owner.options.has(1))
 
         owner.objectOption(stile, "Climb-over")
@@ -98,15 +98,18 @@ internal class StealingCreationClanTest : WorldTest() {
         tick()
         second.tele(inside.addY(1))
         tick()
-        assertEquals("captain", second["stealing_creation_clan_leader", ""])
+        // Named with how many of the clan are waiting
+        assertEquals("captain (2)", second["stealing_creation_clan_leader", ""])
+        assertTrue(captain.containsMessage("You are now your clan's leader and may ally and challenge other clans."))
+        assertFalse(second.containsMessage("You are now your clan's leader"))
 
         general.tele(inside.addY(2))
         tick()
-        assertEquals("general", captain["stealing_creation_clan_leader", ""])
+        assertEquals("general", captain["stealing_creation_clan_leader", ""].substringBefore(" ("))
 
         general.tele(Tile(3135, 3630))
         tick()
-        assertEquals("captain", second["stealing_creation_clan_leader", ""])
+        assertEquals("captain", second["stealing_creation_clan_leader", ""].substringBefore(" ("))
     }
 
     @Test
@@ -163,8 +166,8 @@ internal class StealingCreationClanTest : WorldTest() {
         tick(3)
         secondMember.playerOption(firstMember, "Ally")
         tick(3)
-        assertEquals("second", first["stealing_creation_clan_ally", ""])
-        assertEquals("first", second["stealing_creation_clan_ally", ""])
+        assertEquals("second", first["stealing_creation_clan_ally", ""].substringBefore(" ("))
+        assertEquals("first", second["stealing_creation_clan_ally", ""].substringBefore(" ("))
         assertTrue(first.containsMessage("allied with second_member's"))
         assertTrue(second.containsMessage("allied with first_member's"))
         assertFalse(second.containsMessage("allied with second_member's"))
@@ -173,7 +176,7 @@ internal class StealingCreationClanTest : WorldTest() {
         tick(3)
         first.playerOption(third, "Ally")
         tick(3)
-        assertEquals(setOf("first", "third"), setOf<String>(second["stealing_creation_clan_ally", ""], second["stealing_creation_clan_ally_2", ""]))
+        assertEquals(setOf("first", "third"), setOf(second["stealing_creation_clan_ally", ""].substringBefore(" ("), second["stealing_creation_clan_ally_2", ""].substringBefore(" (")))
 
         fourth.playerOption(first, "Ally")
         tick(3)
@@ -198,14 +201,14 @@ internal class StealingCreationClanTest : WorldTest() {
         tick(3)
         second.playerOption(first, "Ally")
         tick(3)
-        assertEquals("second", first["stealing_creation_clan_ally", ""])
+        assertEquals("second", first["stealing_creation_clan_ally", ""].substringBefore(" ("))
 
         second.tele(Tile(3135, 3630))
         secondMember.tele(Tile(3135, 3629))
         tick(2)
 
         assertEquals("You have no allied clans.", first["stealing_creation_clan_ally", ""])
-        assertEquals("first", firstMember["stealing_creation_clan_leader", ""])
+        assertEquals("first", firstMember["stealing_creation_clan_leader", ""].substringBefore(" ("))
     }
 
     /**

@@ -61,6 +61,7 @@ class StealingCreationRewards : Script {
             return
         }
         spend(cost)
+        message("You purchase the reward item; some points have been deducted from your total.")
     }
 
     /**
