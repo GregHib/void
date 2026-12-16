@@ -3,12 +3,14 @@ package content.skill.mining
 import FakeRandom
 import WorldTest
 import containsMessage
+import itemOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
@@ -34,6 +36,30 @@ internal class MiningTest : WorldTest() {
         assertTrue(player.inventory.contains("tin_ore"))
         assertTrue(player.experience.get(Skill.Mining) > 0)
         assertNotEquals(rocks.id, GameObjects.getLayer(tile, ObjectLayer.GROUND)?.id)
+    }
+
+    @Test
+    fun `Eating or wielding an item breaks off mining`() {
+        for ((item, option) in listOf("shrimps" to "Eat", "bronze_sword" to "Wield")) {
+            val player = createPlayer(emptyTile)
+            val rocks = createObject("tin_rocks_rock_1", emptyTile.addY(1))
+            player.inventory.add("bronze_pickaxe")
+            assertTrue(player.inventory.add(item))
+            player.levels.set(Skill.Constitution, 50)
+
+            player.objectOption(rocks, "Mine")
+            tick(4)
+            assertTrue(player.mode is Interact)
+
+            player.itemOption(option, item)
+            tick()
+
+            assertFalse(player.inventory.contains(item)) { "$option did nothing while mining" }
+            assertFalse(player.mode is Interact) { "$option didn't stop the mining" }
+            val ore = player.inventory.count("tin_ore")
+            tick(10)
+            assertEquals(ore, player.inventory.count("tin_ore"))
+        }
     }
 
     @Test

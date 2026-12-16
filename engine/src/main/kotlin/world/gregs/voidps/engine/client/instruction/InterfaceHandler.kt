@@ -132,7 +132,8 @@ fun <C : Character> C.protectedAccess(block: suspend C.() -> Unit): Boolean {
     }
     // Check suspension type to avoid breaking interfaces with selection options and custom suspension usage
     // like quest start modal using StringEntry or grand exchange using Continue
-    if (suspension != null && suspension is Suspension.Delay) {
+    // Only a delay locks input out, a pause between repeated actions such as swings of a pickaxe gives way to it
+    if (delayed && suspension is Suspension.Delay) {
         return false
     }
     Script.launch {
