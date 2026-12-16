@@ -7,6 +7,7 @@ import content.minigame.stealing_creation.StealingCreation.Companion.players
 import content.minigame.stealing_creation.StealingCreation.Companion.plot
 import content.minigame.stealing_creation.StealingCreation.Companion.plotOwner
 import content.minigame.stealing_creation.StealingCreation.Companion.plotTile
+import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import content.minigame.stealing_creation.StealingCreation.Companion.setPlotOwner
 import content.minigame.stealing_creation.StealingCreation.Companion.team
 import content.skill.melee.attackAnimation
@@ -63,6 +64,9 @@ class StealingCreationBarriers : Script {
         val team = team(this) ?: return
         val index = plot(npc, target.tile)
         if (index == -1 || plotOwner(npc, index) != "none") {
+            return
+        }
+        if (StealingCreationTutorial.refuses(this, "wall:${plotType(npc, index)}")) {
             return
         }
         val tier = (5 downTo 1).firstOrNull { inventory.count("barrier_class_$it") >= BUILD_COST && has(Skill.Construction, level(it)) }

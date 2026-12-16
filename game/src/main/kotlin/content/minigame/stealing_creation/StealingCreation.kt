@@ -151,6 +151,23 @@ class StealingCreation : Script {
         private const val FULL_OBSTACLES = 12
         private const val FIXED_PLOTS = 12
         private const val DESERTER_MINUTES = 5L
+        private const val TUTORIAL_FRAGMENTS = 5
+
+        /**
+         * Where each plot of the training arena is, counted in plots from the base
+         */
+        private val tutorialPlots = listOf(
+            "base" to (0 to 0),
+            "reserved_0" to (0 to 1),
+            "reserved_1" to (1 to 0),
+            "reserved_2" to (1 to 1),
+            "tree_1" to (1 to 2),
+            "tree_2" to (2 to 1),
+            "kiln" to (2 to 2),
+            "rift" to (1 to 3),
+            "altar" to (2 to 3),
+            "fog" to (3 to 2),
+        )
         private const val WIN_BONUS = 1.1
         private val gameTicks: Int
             get() = TimeUnit.MINUTES.toTicks(Settings["stealingCreation.gameMinutes", 20])
@@ -270,12 +287,67 @@ class StealingCreation : Script {
          * Builds a new arena and moves both teams into it
          */
         fun start(blue: List<Player>, red: List<Player>) {
-            val region = Instances.small()
-            val origin = region.tile
             val size = sizeFor(blue.size + red.size)
             val plots = MutableList(PLOTS) { if (it % GRID < size && it / GRID < size) "empty" else "outside" }
             val rotations = IntArray(PLOTS)
             layout(plots, rotations, size)
+            val npc = build(plots, rotations, size, mystics.random(random), 4, 2)
+            val redBase = plotTile(npc, corner(size))
+            val redMystic = NPCs.add(mystics.random(random), redBase.add(3, 5))
+            setPlotOwner(npc, corner(size), "red")
+            npc["stealing_creation_mystic"] = true
+            redMystic["stealing_creation_mystic"] = true
+            redMystic["stealing_creation_game"] = npc
+            npc["stealing_creation_red_mystic"] = redMystic
+            placeDoors(redBase, "red")
+            for (player in blue) {
+                join(npc, player, "blue")
+            }
+            for (player in red) {
+                join(npc, player, "red")
+            }
+            for (player in blue + red) {
+                player.open("stealing_creation_overlay")
+                player.message("The game has begun! Gather clay, process it and deposit it in your base.") // TODO proper message
+            }
+            npc.softTimers.start("stealing_creation_game")
+        }
+
+        /**
+         * Builds the head mystic's training arena for [player] alone: a base with one source of fragments, a class 2 tree,
+         * a kiln, an altar, a rift and fog around it. There's no other team and no time limit.
+         */
+        fun tutorial(player: Player): NPC {
+            val plots = MutableList(PLOTS) { if (it % GRID < SMALLEST_GRID && it / GRID < SMALLEST_GRID) "empty" else "outside" }
+            val rotations = IntArray(PLOTS)
+            for ((type, at) in tutorialPlots) {
+                plots[index(at.first, at.second)] = type
+            }
+            rotations[plots.indexOf("fog")] = 3
+            val npc = build(plots, rotations, SMALLEST_GRID, "head_mystic_tutorial", 2, 2)
+            npc["stealing_creation_tutorial"] = true
+            // Just enough fragments for the lesson, so the source is seen to run out
+            npc.get<IntArray>("stealing_creation_clay")!![plots.indexOf("tree_1")] = TUTORIAL_FRAGMENTS
+            join(npc, player, "blue")
+            player.tele(plotTile(npc, 0).add(2, 3))
+            npc.softTimers.start("stealing_creation_tutorial")
+            return npc
+        }
+
+        /**
+         * Fills the score screen with [player]'s own figures as the only player, for the head mystic's example
+         */
+        fun exampleScores(player: Player) {
+            val total = total(player, true)
+            showScores(player, "blue", "blue", total, score(player), 0)
+            showAwards(player, mapOf(player to "blue"), mapOf(player to total))
+        }
+
+        /**
+         * Copies each plot's template into a new instance and puts the npc [id] in the blue base to hold the game
+         */
+        private fun build(plots: List<String>, rotations: IntArray, size: Int, id: String, x: Int, y: Int): NPC {
+            val origin = Instances.small().tile
             val entries = mutableListOf<Triple<Zone, Zone, Int>>()
             for (index in 0 until PLOTS) {
                 val template = plots[index]
@@ -287,10 +359,7 @@ class StealingCreation : Script {
                 entries.add(Triple(from, to, rotations[index]))
             }
             get<DynamicZones>().copy(entries)
-            val blueBase = origin
-            val redBase = origin.add((size - 1) * PLOT_SIZE, (size - 1) * PLOT_SIZE)
-            val npc = NPCs.add(mystics.random(random), blueBase.add(4, 2))
-            val redMystic = NPCs.add(mystics.random(random), redBase.add(3, 5))
+            val npc = NPCs.add(id, origin.add(x, y))
             npc["stealing_creation_arena_x"] = origin.x
             npc["stealing_creation_arena_y"] = origin.y
             npc["stealing_creation_size"] = size
@@ -298,25 +367,13 @@ class StealingCreation : Script {
             npc["stealing_creation_rotations"] = rotations
             npc["stealing_creation_owners"] = MutableList(PLOTS) { "none" }.also {
                 it[0] = "blue"
-                it[corner(size)] = "red"
             }
             npc["stealing_creation_clay"] = IntArray(PLOTS) { if (resourceClass(plots[it]) > 0) START_CLAY else 0 }
             npc["stealing_creation_barrier_class"] = IntArray(PLOTS)
             npc["stealing_creation_barrier_hp"] = IntArray(PLOTS)
-            npc["stealing_creation_mystic"] = true
-            redMystic["stealing_creation_mystic"] = true
-            redMystic["stealing_creation_game"] = npc
-            npc["stealing_creation_red_mystic"] = redMystic
             npc["stealing_creation_game"] = npc
-            placeDoors(blueBase, "blue")
-            placeDoors(redBase, "red")
-            for (player in blue) {
-                join(npc, player, "blue")
-            }
-            for (player in red) {
-                join(npc, player, "red")
-            }
-            npc.softTimers.start("stealing_creation_game")
+            placeDoors(origin, "blue")
+            return npc
         }
 
         /**
@@ -445,9 +502,7 @@ class StealingCreation : Script {
             player.options.set(4, "Give to")
             player.options.set(5, "Pickpocket")
             player["stealing_creation_ticks_left"] = npc["stealing_creation_end_tick", gameTicks] - npc["stealing_creation_ticks", 0]
-            player.open("stealing_creation_overlay")
             player.playTrack("stealing_creation")
-            player.message("The game has begun! Gather clay, process it and deposit it in your base.") // TODO proper message
         }
 
         private val scoreKeys = listOf(
@@ -495,13 +550,14 @@ class StealingCreation : Script {
         fun leave(player: Player, deserter: Boolean) {
             val npc = controller(player) ?: return
             val team = team(player)
+            val tutorial = npc["stealing_creation_tutorial", false]
             if (team != null) {
                 players(npc, team).remove(player)
             }
             // Items offered on the give screen go back to the inventory first so they are stored with the rest
             player.closeInterfaces()
             // Whatever the player carried appears in their team's base
-            if (team != null && !npc["stealing_creation_ended", false]) {
+            if (team != null && !tutorial && !npc["stealing_creation_ended", false]) {
                 val items = player.inventory.items + player.equipment.items + player.beastOfBurden.items
                 for (item in items) {
                     if (item.isNotEmpty() && !item.id.startsWith("cape_stealing_creation")) {
@@ -512,6 +568,14 @@ class StealingCreation : Script {
             }
             reset(player)
             player.tele(Areas["stealing_creation_portal"].random())
+            if (tutorial) {
+                // Nobody is scored or rewarded for the training game, it's only cleared away
+                npc["stealing_creation_ended"] = true
+                BaseTables.clear(npc)
+                NPCs.remove(npc.get<NPC>("stealing_creation_tutorial_enemy"))
+                NPCs.remove(npc)
+                return
+            }
             if (deserter) {
                 player.start("stealing_creation_deserter", TimeUnit.MINUTES.toSeconds(DESERTER_MINUTES).toInt(), epochSeconds())
             }
@@ -551,7 +615,9 @@ class StealingCreation : Script {
             player.options.remove("Pickpocket")
             player.options.set(4, "Trade with")
             player.close("stealing_creation_overlay")
+            player.close("stealing_creation_tutorial")
             player.close("stealing_creation_kiln")
+            player.clear("stealing_creation_tutorial")
         }
 
         /**

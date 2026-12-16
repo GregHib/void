@@ -25,7 +25,7 @@ class CreationKiln : Script {
 
     init {
         objectOperate("Process", "stealing_creation_kiln") {
-            if (controller(this) == null) {
+            if (controller(this) == null || StealingCreationTutorial.refuses(this, "kiln")) {
                 return@objectOperate
             }
             val highest = (5 downTo 1).firstOrNull { inventory.contains("sacred_clay_class_$it") }
@@ -52,6 +52,9 @@ class CreationKiln : Script {
                 return@interfaceOption
             }
             val row = Rows.getOrNull("stealing_creation_kiln_products.${it.component}") ?: return@interfaceOption
+            if (StealingCreationTutorial.refuses(this, "make:${it.component}")) {
+                return@interfaceOption
+            }
             val clay = get("stealing_creation_kiln_class", 1)
             val available = inventory.count("sacred_clay_class_$clay")
             val amount = when (it.optionIndex) {

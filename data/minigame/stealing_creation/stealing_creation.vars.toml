@@ -20,3 +20,7 @@ format = "int"
 
 [stealing_creation_deaths]
 format = "int"
+
+# Step of the head mystic's training game, not kept between logins
+[stealing_creation_tutorial]
+format = "int"
