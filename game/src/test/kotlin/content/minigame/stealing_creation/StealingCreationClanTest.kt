@@ -129,6 +129,14 @@ internal class StealingCreationClanTest : WorldTest() {
         first.playerOption(secondMember, "Challenge")
         tick(3)
         assertNull(StealingCreation.controller(first))
+        // Someone arriving while the challenge is open is told of it
+        assertFalse(firstMember.containsMessage("making preparations"))
+        val late = member(first, "late", ClanRank.Recruit)
+        late.tele(inside.addY(3))
+        tick()
+        assertTrue(late.containsMessage("You notice that your clan is already making preparations."))
+        late.tele(Tile(3150, 3640))
+        tick()
         second.playerOption(first, "Challenge")
         tick(3)
 

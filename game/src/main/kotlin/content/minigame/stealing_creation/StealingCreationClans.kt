@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.character.player.req.hasRequest
 import world.gregs.voidps.engine.entity.character.player.req.request
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -59,6 +60,11 @@ class StealingCreationClans : Script {
                 message("None of the present clan members have a high enough rank to ally or challenge.  You can still play in the all-comers game, though.")
             }
             refresh()
+            // Assumed to be for a challenge the leader has sent or been sent and which is still open
+            val lead = clan?.let { leader(it) }
+            if (lead != null && lead != this && waiting().any { it != lead && (lead.hasRequest(it, "stealing_creation_challenge") || it.hasRequest(lead, "stealing_creation_challenge")) }) {
+                message("You notice that your clan is already making preparations.")
+            }
         }
 
         exited(AREA) {

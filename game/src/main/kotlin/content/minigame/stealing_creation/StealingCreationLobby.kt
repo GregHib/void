@@ -76,6 +76,12 @@ class StealingCreationLobby : Script {
             }
         }
 
+        interfaceOption(id = "emotes:*") {
+            if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {
+                message("Doing an emote in the waiting area might make you miss the start of the game.")
+            }
+        }
+
         teleportTakeOff("*") {
             // Nothing made in a game can leave it, teleporting out is the same as walking out on the team
             if (StealingCreation.controller(this) != null) {
