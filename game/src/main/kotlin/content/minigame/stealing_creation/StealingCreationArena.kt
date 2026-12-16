@@ -7,12 +7,12 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
+import content.entity.world.music.MusicApi
 import content.minigame.stealing_creation.StealingCreation.Companion.controller
 import content.minigame.stealing_creation.StealingCreation.Companion.plot
 import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
@@ -27,9 +27,16 @@ import world.gregs.voidps.type.Tile
  * and the mystics in each base.
  * https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Arena
  */
-class StealingCreationArena : Script {
+class StealingCreationArena :
+    Script,
+    MusicApi {
 
     init {
+        // The arena is a copy of the region the track belongs to, so it's picked by hand whenever a song ends
+        nextSong {
+            if (controller(this) != null) "stealing_creation" else null
+        }
+
         objectOperate("Jump", "stealing_creation_rift") { (target) ->
             cross(target, Skill.Agility, RIFT_LEVEL, "wild_ditch_jump", delay = 60, startDelay = 33)
         }
@@ -55,6 +62,12 @@ class StealingCreationArena : Script {
             val inFog = index != -1 && plotType(npc, index) == "fog" && fogged(tile)
             if (inFog != get("stealing_creation_fog", false)) {
                 set("stealing_creation_fog", inFog)
+                // Nothing can be summoned from hiding
+                if (inFog) {
+                    set("no_summoning_message", "You can't summon a familiar while you are hidden.") // TODO proper message
+                } else {
+                    clear("no_summoning_message")
+                }
                 softTimers.start("stealing_creation_fog")
             }
         }
@@ -84,7 +97,7 @@ class StealingCreationArena : Script {
             }
             choice {
                 option("Show me the remaining clay.") {
-                    open("stealing_creation_clay_status")
+                    StealingCreation.showClay(this)
                 }
                 option("I want to quit!") {
                     npc<Neutral>("If you leave the game early you will not score any points for that game, and you will be unable to join a new game for five minutes.")
@@ -100,9 +113,7 @@ class StealingCreationArena : Script {
         }
 
         npcOperate("Show-clay", "stealing_creation_mystic*") {
-            if (controller(this) != null) {
-                open("stealing_creation_clay_status")
-            }
+            StealingCreation.showClay(this)
         }
     }
 

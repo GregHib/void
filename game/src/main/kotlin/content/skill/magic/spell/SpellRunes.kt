@@ -36,6 +36,14 @@ object SpellRunes {
     }
 
     fun Transaction.removeItems(player: Player, spell: String, message: Boolean = true) {
+        // Players hiding in Stealing Creation's fog can't use magic
+        if (player["stealing_creation_fog", false]) {
+            if (message) {
+                player.message("You can't use magic while you are hidden.") // TODO proper message
+            }
+            error = TransactionError.Deficient(0)
+            return
+        }
         val component = InterfaceDefinitions.getComponent(player.spellBook, spell)
         if (component == null || !player.has(Skill.Magic, component.magicLevel, message = message)) {
             error = TransactionError.Deficient(0)

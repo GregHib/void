@@ -1,11 +1,17 @@
 package content.minigame.stealing_creation
 
 import WorldTest
+import containsMessage
 import dialogueOption
 import interfaceOption
 import itemOption
+import messages
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.ui.closeInterfaces
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.inv.charges
@@ -121,6 +127,46 @@ class SacredClayRewardsTest : WorldTest() {
 
         assertEquals("sacred_clay_coif", player.inventory[0].id)
         assertEquals("sacred_clay_body", player.equipment[EquipSlot.Chest.index].id)
+    }
+
+    @Test
+    fun `Worn armour transforms and shows its charge from the equipment menu`() {
+        val player = createPlayer(Tile(3142, 3635))
+        player.inventory.set(0, "sacred_clay_helm", 24450)
+        player.equipment.set(EquipSlot.Chest.index, "sacred_clay_platebody", 12225)
+        val body = player.equipment[EquipSlot.Chest.index]
+        fun option(name: String) = (1..5).first { body.def.getOrNull<String>("worn_option_$it") == name }
+
+        player.interfaceOption("worn_equipment", "chest_slot", optionIndex = option("Check"), item = body)
+        tick()
+        assertTrue(player.containsMessage("This item has 50% of its charges remaining."))
+
+        player.interfaceOption("worn_equipment", "chest_slot", optionIndex = option("Transform"), item = body)
+        tick()
+        player.dialogueOption("line1")
+
+        assertEquals("sacred_clay_body", player.equipment[EquipSlot.Chest.index].id)
+        // Something carried in the same slot number isn't mistaken for the worn piece
+        assertEquals("sacred_clay_helm", player.inventory[0].id)
+    }
+
+    @Test
+    fun `Every worn option a reward has is handled`() {
+        val player = createPlayer(Tile(3142, 3635))
+        val ids = ItemDefinitions.definitions.map { it.stringId }.filter { (it.startsWith("sacred_clay_") && !it.contains("class")) || it.startsWith("volatile_clay_") }.filter { !it.endsWith("_noted") }.distinct()
+        for (id in ids) {
+            val def = ItemDefinitions.get(id)
+            for (index in 1..5) {
+                val option: String = def.getOrNull("worn_option_$index") ?: continue
+                player.equipment.set(EquipSlot.Weapon.index, id, 100)
+                val before = player.messages.count { it.contains("charges remaining") }
+                player.interfaceOption("worn_equipment", "weapon_slot", optionIndex = index, item = player.equipment[EquipSlot.Weapon.index])
+                tick()
+                assertTrue(player.dialogue != null || player.messages.count { it.contains("charges remaining") } > before) { "$id $option did nothing" }
+                player.closeInterfaces()
+                tick()
+            }
+        }
     }
 
     @Test

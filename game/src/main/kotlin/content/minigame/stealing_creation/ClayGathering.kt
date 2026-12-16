@@ -56,6 +56,10 @@ class ClayGathering : Script {
         val tool = bestTool(row.string("tool"), skill)
         val anim = if (tool == 0) "stealing_creation_gather" else "${row.string("tool")}_class_${tool}_${row.string("anim")}"
         while (awaitDialogues()) {
+            // The game can end mid-swing
+            if (controller(this) != npc) {
+                break
+            }
             if (remaining(npc, index) <= 0) {
                 message("There is no clay left here.") // TODO proper message
                 break
@@ -67,6 +71,9 @@ class ClayGathering : Script {
             face(target)
             anim(anim)
             pause(GATHER_DELAY)
+            if (controller(this) != npc) {
+                break
+            }
             if (!success(levels.get(skill), chance(clay, tool))) {
                 continue
             }

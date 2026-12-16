@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.koin.test.get
@@ -37,6 +38,7 @@ import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -225,10 +227,12 @@ class StealingCreationBotsTest : WorldTest() {
         for ((bot, weapon) in listOf(ranger to "bow_class_", mage to "staff_class_")) {
             StealingCreation.start(listOf(bot), listOf(spawn("stealing_creation_skiller")))
             val npc = StealingCreation.controller(bot)!!
-            val victim = member(npc, "red", StealingCreation.origin(npc).add(20, 20))
+            val victim = member(npc, "red", open(npc))
             max(victim, Skill.Constitution)
             until(1900, bots) {
                 if (bot.equipped(EquipSlot.Weapon).id.startsWith(weapon) && !victim.tile.within(bot.tile, 6)) {
+                    // Armed, so on to the fighting half of the game
+                    fight(npc)
                     victim.tele(bot.tile.add(2, 0))
                 }
                 victim.levels.set(Skill.Constitution, 990)
@@ -247,11 +251,11 @@ class StealingCreationBotsTest : WorldTest() {
             max(bot, skill)
         }
         val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
-        val middle = StealingCreation.origin(npc).add(20, 20)
+        val middle = open(npc)
         bot.inventory.clear()
         bot.inventory.add("super_attack_potion_stealing_creation_1")
         bot.inventory.add("sacred_clay_pouch_class_1")
-        bot.tele(middle)
+        place(bot, middle)
         val attacker = member(npc, enemy, middle.add(1, 0))
         attacker.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
 
@@ -307,13 +311,13 @@ class StealingCreationBotsTest : WorldTest() {
         fight(npc)
         val team = StealingCreation.team(bot)!!
         val enemy = if (team == "blue") "red" else "blue"
-        val middle = StealingCreation.origin(npc).add(20, 20)
+        val middle = open(npc)
         val mate = member(npc, team, middle.add(0, 2))
         val near = member(npc, enemy, middle.add(1, 0))
         val far = member(npc, enemy, middle.add(4, 4))
         bot.inventory.clear()
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
-        bot.tele(middle)
+        place(bot, middle)
 
         until(20, bots) {
             mate.target = far
@@ -330,7 +334,7 @@ class StealingCreationBotsTest : WorldTest() {
         val bots = List(2) { spawn("stealing_creation_skiller") } + List(2) { spawn("stealing_creation_pk") }
         val (npc, skiller) = startAlone(bots)
         val team = StealingCreation.team(skiller)!!
-        val middle = StealingCreation.origin(npc).add(20, 20)
+        val middle = open(npc)
         val killer = bots.drop(2).first { StealingCreation.team(it) == team }
         skiller.inventory.clear()
         skiller.inventory.add("food_class_1", 3)
@@ -452,22 +456,30 @@ class StealingCreationBotsTest : WorldTest() {
         val bots = List(4) { spawn("stealing_creation_pk") }
         val (npc, bot) = startAlone(bots)
         val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
-        fun source(classes: IntRange) = StealingCreation.plotTile(npc, (0 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in classes })
+
+        // Two tiles on the plot with nothing standing on them, nobody can be fought while inside an object
+        fun source(classes: IntRange): Tile {
+            // Not one another bot has walled off, nobody inside their own team's barrier can be attacked
+            val origin = StealingCreation.plotTile(npc, (0 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in classes && StealingCreation.plotOwner(npc, it) == "none" })
+            return (0 until StealingCreation.PLOT_SIZE - 1).map { origin.add(0, it) }.first { GameObjects.at(it).isEmpty() && GameObjects.at(it.add(0, 1)).isEmpty() }
+        }
         bot.inventory.clear()
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
 
         // An enemy on ordinary clay is left alone
         val ordinary = source(1..3)
         val victim = member(npc, enemy, ordinary.add(0, 1))
-        bot.tele(ordinary.add(0, 0))
+        place(bot, ordinary.add(0, 0))
         tick(15)
         assertNotEquals(victim, bot.target)
 
         // One on class four or five clay isn't
         val best = source(4..5)
         victim.tele(best.add(0, 1))
-        bot.tele(best.add(0, 0))
-        until(30, bots) { bot.target != victim }
+        place(bot, best.add(0, 0))
+        // Wherever it was walking to is forgotten
+        bot.mode = EmptyMode
+        until(60, bots) { bot.target != victim }
     }
 
     @Test
@@ -493,7 +505,7 @@ class StealingCreationBotsTest : WorldTest() {
             fighter.inventory.clear()
             fighter.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
         }
-        bot.tele(origin.add(0, 7))
+        place(bot, origin.add(0, 7))
         mate.tele(origin.add(7, 0))
 
         // Left alone while everyone is building up
@@ -523,14 +535,14 @@ class StealingCreationBotsTest : WorldTest() {
         fight(npc)
         val team = StealingCreation.team(bot)!!
         val enemy = if (team == "blue") "red" else "blue"
-        val middle = StealingCreation.origin(npc).add(20, 20)
+        val middle = open(npc)
         val near = member(npc, enemy, middle.add(1, 0))
         val laden = member(npc, enemy, middle.add(4, 4))
         // Not clay, which would be worth robbing first
         laden.inventory.add("food_class_1", 12)
         bot.inventory.clear()
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
-        bot.tele(middle)
+        place(bot, middle)
 
         until(20, bots) { bot.target == null }
         assertEquals(laden, bot.target) { "near=${near.index} laden=${laden.index} " + describe(listOf(bot)) }
@@ -551,13 +563,13 @@ class StealingCreationBotsTest : WorldTest() {
         fight(npc)
         val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
         // Nobody can be fought while standing in a rift or a rock
-        val centre = StealingCreation.origin(npc).add(20, 20)
+        val centre = open(npc)
         val middle = (0..7).map { centre.add(it, it) }.first { GameObjects.at(it).isEmpty() && GameObjects.at(it.add(1, 0)).isEmpty() }
         val carrier = member(npc, enemy, middle.add(1, 0))
         carrier.inventory.add("sacred_clay_class_1", 20)
         bot.inventory.clear()
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
-        bot.tele(middle)
+        place(bot, middle)
 
         var robbed = false
         until(80, bots) {
@@ -577,7 +589,7 @@ class StealingCreationBotsTest : WorldTest() {
         bot["stealing_creation_bot_difficulty"] = 1
         bot.inventory.clear()
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
-        bot.tele(StealingCreation.origin(npc).add(20, 20))
+        place(bot, open(npc))
         bot.inventory.add("sacred_clay_pouch_class_5")
         bot.itemOption("Summon", "sacred_clay_pouch_class_5")
         tick(2)
@@ -601,10 +613,12 @@ class StealingCreationBotsTest : WorldTest() {
         val (npc, bot) = startAlone(bots)
         fight(npc)
         max(bot, Skill.Magic)
+        // Easy bots only ever use melee
+        bot["stealing_creation_bot_difficulty"] = 1
         bot.experience.set(Skill.Constitution, 14_000_000.0)
         bot.levels.set(Skill.Constitution, 990)
         val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
-        val centre = StealingCreation.origin(npc).add(20, 20)
+        val centre = open(npc)
         val middle = (0..7).map { centre.add(it, it) }.first { GameObjects.at(it).isEmpty() && GameObjects.at(it.add(3, 0)).isEmpty() }
         val victim = member(npc, enemy, middle.add(3, 0))
         victim.experience.set(Skill.Constitution, 14_000_000.0)
@@ -612,7 +626,7 @@ class StealingCreationBotsTest : WorldTest() {
         bot.equipment.set(EquipSlot.Weapon.index, "staff_class_5")
         bot.inventory.add("elemental_rune", 500)
         bot.inventory.add("catalytic_rune", 500)
-        bot.tele(middle)
+        place(bot, middle)
 
         until(40, bots) {
             victim.levels.set(Skill.Constitution, 990)
@@ -620,11 +634,12 @@ class StealingCreationBotsTest : WorldTest() {
         }
         assertEquals("ice_barrage", bot["autocast_spell", ""])
 
-        bot.levels.set(Skill.Constitution, 300)
+        // Hurt enough for a blood spell, not so badly that it goes home to be healed
+        bot.levels.set(Skill.Constitution, 450)
         until(40, bots) {
             victim.levels.set(Skill.Constitution, 990)
             bot.levels.set(Skill.Constitution, bot.levels.get(Skill.Constitution).coerceAtMost(600))
-            bot["autocast_spell", ""] != "blood_barrage" || bot.levels.get(Skill.Constitution) <= 300
+            bot["autocast_spell", ""] != "blood_barrage" || bot.levels.get(Skill.Constitution) <= 450
         }
     }
 
@@ -640,7 +655,7 @@ class StealingCreationBotsTest : WorldTest() {
         bot["stealing_creation_bot_difficulty"] = 1
         bot.inventory.clear()
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
-        bot.tele(StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team)).add(4, 12))
+        place(bot, StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team)).add(4, 12))
         bot.inventory.add("sacred_clay_pouch_class_5")
         bot.itemOption("Summon", "sacred_clay_pouch_class_5")
         tick(2)
@@ -652,6 +667,156 @@ class StealingCreationBotsTest : WorldTest() {
 
         assertEquals(StealingCreation.baseIndex(npc, team), StealingCreation.plot(npc, bot.tile))
         assertTrue(bot.beastOfBurden.isEmpty())
+    }
+
+    @Test
+    fun `Bots fight back whoever attacks them`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk") }
+        val (npc, bot) = startAlone(bots)
+        fight(npc)
+        val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
+        val middle = open(npc)
+        // Somebody closer would otherwise be picked
+        member(npc, enemy, middle.add(1, 0))
+        val attacker = member(npc, enemy, middle.add(3, 3))
+        attacker["target"] = bot
+        bot.inventory.clear()
+        bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
+        place(bot, middle)
+
+        until(20, bots) { bot.target == null }
+        assertEquals(attacker, bot.target) { describe(listOf(bot)) }
+    }
+
+    @Test
+    fun `Bots hand in gear they haven't the level to wear`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk_magic") }
+        val (npc, bot) = startAlone(bots)
+        bot["stealing_creation_bot_difficulty"] = 1
+        bot.experience.set(Skill.Magic, 0.0)
+        bot.levels.set(Skill.Magic, 50)
+        bot.inventory.clear()
+        bot.equipment.set(EquipSlot.Weapon.index, "staff_class_1")
+        bot.inventory.add("elemental_rune", 100)
+        bot.inventory.add("catalytic_rune", 100)
+        // Class four robes need level 60
+        bot.inventory.add("robe_top_class_4", 12)
+        val deposited = bot["stealing_creation_deposited", 0]
+
+        until(200, bots) { bot["stealing_creation_deposited", 0] == deposited }
+
+        assertEquals(0, bot.inventory.count("robe_top_class_4"))
+    }
+
+    @Test
+    fun `A badly hurt bot with no food is healed by its mystic and goes back out`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk") }
+        val (npc, bot) = startAlone(bots)
+        val team = StealingCreation.team(bot)!!
+        val base = StealingCreation.baseIndex(npc, team)
+        bot["stealing_creation_bot_difficulty"] = 1
+        bot.inventory.clear()
+        bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
+        bot.experience.set(Skill.Constitution, 14_000_000.0)
+        bot.levels.set(Skill.Constitution, 100)
+        place(bot, StealingCreation.plotTile(npc, base).add(4, 12))
+
+        until(60, bots) { bot.levels.get(Skill.Constitution) < bot.levels.getMax(Skill.Constitution) }
+        // Not left standing about at home
+        until(60, bots) { StealingCreation.plot(npc, bot.tile) == base }
+    }
+
+    @Test
+    fun `Bots leave the world after a game with something still queued`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk") }
+        val (npc, bot) = startAlone(bots)
+        tick(3)
+
+        StealingCreation.endGame(npc)
+        // Queued actions wait for the score screen to be closed
+        bot.queue("test") {}
+        tick(10)
+
+        assertTrue(bot["logged_out", false]) { describe(listOf(bot)) }
+    }
+
+    @Test
+    fun `While building up team-mates each claim a source of their own`() {
+        setRandom(Random(4))
+        val bots = List(6) { spawn("stealing_creation_pk") }
+        val (npc, bot) = startAlone(bots)
+        val team = bots.filter { StealingCreation.team(it) == StealingCreation.team(bot) }
+        for (mate in team) {
+            mate["stealing_creation_bot_difficulty"] = 1
+            // The level to wield a weapon made from the best clay, as well as to gather and wall it
+            for (skill in listOf(Skill.Attack, Skill.Construction, Skill.Mining, Skill.Woodcutting, Skill.Fishing, Skill.Hunter)) {
+                max(mate, skill)
+            }
+            mate.inventory.clear()
+            mate.mode = EmptyMode
+        }
+        assumeTrue((0 until StealingCreation.PLOTS).count { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) >= 3 } >= team.size)
+
+        tick(60)
+
+        val claims = team.map { it["stealing_creation_bot_claim", -1] }.filter { it != -1 }
+        assertTrue(claims.size >= 2) { describe(team) }
+        assertEquals(claims.size, claims.toSet().size) { describe(team) }
+    }
+
+    @Test
+    fun `Bots break into a kiln the other team has walled off`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_skiller") }
+        val (npc, bot) = startAlone(bots)
+        bot["stealing_creation_bot_difficulty"] = 1
+        val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
+        val kilns = (0 until StealingCreation.PLOTS).filter { StealingCreation.plotType(npc, it) == "kiln" }
+        for (kiln in kilns) {
+            val origin = StealingCreation.plotTile(npc, kiln)
+            val space = (0 until StealingCreation.PLOT_SIZE * StealingCreation.PLOT_SIZE)
+                .flatMap { GameObjects.at(origin.add(it % StealingCreation.PLOT_SIZE, it / StealingCreation.PLOT_SIZE)) }
+                .first { it.id == "stealing_creation_barrier_space" }
+            val builder = member(npc, enemy, origin)
+            builder.inventory.add("barrier_class_1", 4)
+            builder.objectOption(space, "Build")
+            tickIf(30) { StealingCreation.plotOwner(npc, kiln) != enemy }
+            builder.tele(StealingCreation.origin(npc).add(60, 60))
+            assertEquals(enemy, StealingCreation.plotOwner(npc, kiln))
+        }
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        for (kiln in kilns) {
+            hp[kiln] = 50
+        }
+        // Clay to process, and nowhere open to do it
+        bot.inventory.clear()
+        bot.inventory.add("sacred_clay_class_1", 27)
+        bot.mode = EmptyMode
+
+        until(300, bots) { kilns.all { hp[it] == 50 } }
+    }
+
+    /**
+     * Moves [bot] once it's free to be moved, mid-step through a door the step would put it straight back
+     */
+    private fun place(bot: Player, tile: Tile) {
+        tickIf(30) { bot.delayed }
+        bot.tele(tile)
+    }
+
+    /**
+     * Open ground near the middle of the arena, nobody can be fought in fog or while standing in a rift
+     */
+    private fun open(npc: NPC): Tile {
+        val centre = StealingCreation.origin(npc).add(20, 20)
+        val plot = (0 until StealingCreation.PLOTS)
+            .filter { StealingCreation.plotType(npc, it) == "empty" }
+            .minByOrNull { StealingCreation.plotTile(npc, it).distanceTo(centre) } ?: return centre
+        return StealingCreation.plotTile(npc, plot).add(3, 3)
     }
 
     /**
