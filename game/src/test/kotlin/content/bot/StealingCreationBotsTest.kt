@@ -715,6 +715,15 @@ class StealingCreationBotsTest : WorldTest() {
         bot.levels.set(Skill.Constitution, bot.levels.getMax(Skill.Constitution))
         until(5, bots) { bot.praying("wrath") }
         assertFalse(bot.praying("wrath"))
+
+        // From the normal book it's retribution
+        bot.experience.set(Skill.Prayer, 101_333.0)
+        bot.levels.set(Skill.Prayer, 50)
+        bot.clear("stealing_creation_bot_played")
+        until(20, bots) { bot.isCurses() }
+        bot.levels.set(Skill.Constitution, 10)
+        until(20, bots) { !bot.praying("retribution") }
+        assertTrue(bot.praying("retribution")) { describe(listOf(bot)) }
     }
 
     @Test

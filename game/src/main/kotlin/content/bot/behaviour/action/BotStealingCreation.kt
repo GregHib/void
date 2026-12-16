@@ -470,24 +470,26 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     }
 
     /**
-     * About to die, a bot praying curses swaps its deflection for wrath to take its killer down with it.
-     * The deflect rows hold off while it's on, and it comes off again if the bot recovers.
+     * About to die, a bot swaps its protection for wrath, or retribution from the normal book, to take its killer down with it.
+     * The protection rows hold off while it's on, and it comes off again if the bot recovers.
      */
     private fun wrath(player: Player) {
         val key = player.getActivePrayerVarKey()
-        val dying = player["stealing_creation_bot_curses", 0] == 1 &&
-            player.hasMax(Skill.Prayer, WRATH_LEVEL) &&
+        val curses = player.isCurses()
+        val prayer = if (curses) "wrath" else "retribution"
+        val dying = difficulty(player) > 0 &&
+            player.hasMax(Skill.Prayer, if (curses) WRATH_LEVEL else RETRIBUTION_LEVEL) &&
             player.has(Skill.Prayer, 1) &&
             player.levels.get(Skill.Constitution) * 100 / player.levels.getMax(Skill.Constitution).coerceAtLeast(1) < WRATH_HEALTH_PERCENT
         if (dying) {
             player["stealing_creation_bot_wrath"] = 1
-            for (deflect in listOf("deflect_melee", "deflect_missiles", "deflect_magic", "soul_split")) {
-                player.removeVarbit(key, deflect)
+            for (protection in if (curses) listOf("deflect_melee", "deflect_missiles", "deflect_magic", "soul_split") else listOf("protect_from_melee", "protect_from_missiles", "protect_from_magic")) {
+                player.removeVarbit(key, protection)
             }
-            player.addVarbit(key, "wrath")
+            player.addVarbit(key, prayer)
         } else if (player["stealing_creation_bot_wrath", 0] == 1) {
             player.clear("stealing_creation_bot_wrath")
-            player.removeVarbit(key, "wrath")
+            player.removeVarbit(key, prayer)
         }
     }
 
@@ -1263,6 +1265,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         // Deflect Melee, the last of the three deflections
         private const val CURSES_LEVEL = 71
         private const val WRATH_LEVEL = 89
+        private const val RETRIBUTION_LEVEL = 46
         private const val WRATH_HEALTH_PERCENT = 20
         private const val MAKE_ONE = 0
         private const val MAKE_FIVE = 1
