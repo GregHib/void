@@ -1531,6 +1531,96 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Attacking the enemy door takes five percent off every three ticks`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2372, 3118))
+        val door = GameObjects.find(Tile(2372, 3119), "castle_wars_zamorak_main_door_r_closed")
+        tick()
+
+        player.objectOption(door, "Attack")
+        var ticks = 0
+        while (doorHealth() == 100 && ticks++ < 10) {
+            tick()
+        }
+        assertEquals(95, doorHealth())
+        tick(2)
+        assertEquals(95, doorHealth())
+        tick()
+        assertEquals(90, doorHealth())
+        assertTrue(GameObjects.contains(door))
+    }
+
+    @Test
+    fun `The enemy door breaks on the twentieth attack`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2372, 3118))
+        val door = GameObjects.find(Tile(2372, 3119), "castle_wars_zamorak_main_door_r_closed")
+        tick()
+
+        player.objectOption(door, "Attack")
+        var ticks = 0
+        while (doorHealth() > 5 && ticks++ < 100) {
+            tick()
+        }
+        assertEquals(5, doorHealth())
+        assertTrue(GameObjects.contains(door))
+        tick(2)
+        assertTrue(GameObjects.contains(door))
+        tick()
+
+        assertEquals(0, doorHealth())
+        assertFalse(GameObjects.contains(door))
+        assertNotNull(GameObjects.findOrNull(Tile(2372, 3118), "castle_wars_zamorak_broken_door_r"))
+    }
+
+    @Test
+    fun `Clicking attack repeatedly doesn't attack faster`() {
+        val player = startGame().getValue("saradomin").first()
+        player.tele(Tile(2372, 3118))
+        val door = GameObjects.find(Tile(2372, 3119), "castle_wars_zamorak_main_door_r_closed")
+        tick()
+
+        player.objectOption(door, "Attack")
+        var ticks = 0
+        while (doorHealth() == 100 && ticks++ < 10) {
+            tick()
+        }
+        repeat(6) {
+            player.objectOption(door, "Attack")
+            tick()
+        }
+
+        assertEquals(85, doorHealth())
+    }
+
+    @Test
+    fun `Repairing a broken door restores its health`() {
+        val players = startGame()
+        val attacker = players.getValue("saradomin").first()
+        val repairer = players.getValue("zamorak").first()
+        attacker.tele(Tile(2372, 3118))
+        val door = GameObjects.find(Tile(2372, 3119), "castle_wars_zamorak_main_door_r_closed")
+        tick()
+        attacker.objectOption(door, "Attack")
+        var ticks = 0
+        while (GameObjects.contains(door) && ticks++ < 100) {
+            tick()
+        }
+        val broken = GameObjects.find(Tile(2372, 3118), "castle_wars_zamorak_broken_door_r")
+        assertEquals(0, doorHealth())
+        repairer.tele(Tile(2372, 3117))
+        repairer.inventory.add("toolkit_castle_wars")
+        tick()
+
+        repairer.objectOption(broken, "Repair")
+        tick(3)
+
+        assertEquals(100, doorHealth())
+    }
+
+    private fun doorHealth(): Int = CastleWars.status("castle_wars_zamorak_door_health_percent") as Int
+
+    @Test
     fun `Dropping an explosive potion destroys it and hurts the player`() {
         val player = startGame().getValue("saradomin").first()
         player.inventory.add("explosive_potion")

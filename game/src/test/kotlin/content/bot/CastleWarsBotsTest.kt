@@ -478,7 +478,7 @@ class CastleWarsBotsTest : WorldTest() {
             manager.assign(defender.bot, "castle_wars_saradomin_defender")
         }
         attacker.objectOption(GameObjects.find(Tile(2426, 3088), "castle_wars_saradomin_main_door_l_closed"), "Attack")
-        until(20, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 0 }
+        until(80, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 0 }
         attacker.tele(Tile(2372, 3130, 1))
         until(100, bots) { lanthus["castle_wars_saradomin_door_health_percent", 100] != 100 }
     }
