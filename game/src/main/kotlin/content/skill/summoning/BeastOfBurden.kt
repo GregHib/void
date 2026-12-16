@@ -150,7 +150,7 @@ class BeastOfBurden(private val dropTables: DropTables) : Script {
     init {
         npcOperate("Store", "*_familiar") { (target) ->
             if (target != follower) {
-                message("That's not your familiar.")
+                message("This is not your familiar.")
                 return@npcOperate
             }
             if (target[FAMILIAR_CHOPPING, false]) {
@@ -162,7 +162,7 @@ class BeastOfBurden(private val dropTables: DropTables) : Script {
 
         itemOnNPCOperate("*", "*_familiar*") { (target, item) ->
             if (target != follower) {
-                message("That's not your familiar.")
+                message("This is not your familiar.")
                 return@itemOnNPCOperate
             }
             if (target[FAMILIAR_CHOPPING, false]) {

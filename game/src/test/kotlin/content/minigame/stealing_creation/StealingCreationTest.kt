@@ -5,6 +5,7 @@ import WorldTest
 import containsMessage
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
+import content.entity.combat.target
 import content.entity.effect.transform
 import content.skill.magic.spell.hasSpellItems
 import content.skill.prayer.getActivePrayerVarKey
@@ -291,10 +292,12 @@ internal class StealingCreationTest : WorldTest() {
         tick()
         val deathTile = red.tile
 
+        blue.target = red
         red.damage(10_000, source = blue)
         tick(10)
         assertTrue(FloorItems.at(deathTile).any { it.id == "sacred_clay_class_1" })
         assertTrue(blue.containsMessage("You killed"))
+        assertTrue(blue.containsMessage("Your target seems to have disappeared."))
 
         blue.rights = PlayerRights.Admin
         blue.inventory.add("sacred_clay_class_1", 2)

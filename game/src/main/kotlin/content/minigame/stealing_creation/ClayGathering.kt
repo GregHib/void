@@ -53,7 +53,8 @@ class ClayGathering : Script {
         }
         val row = Rows.get("stealing_creation_resources.$resource")
         val skill = row.skill("skill")
-        if (!has(skill, level(clay), message = true)) {
+        if (!has(skill, level(clay))) {
+            message("You do not have the required level to work with that quality of clay.")
             return
         }
         val tool = bestTool(row.string("tool"), skill)

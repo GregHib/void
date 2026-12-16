@@ -2,6 +2,7 @@ package content.minigame.stealing_creation
 
 import content.entity.combat.attackers
 import content.entity.combat.damageDealers
+import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.world.music.playTrack
 import content.skill.prayer.praying
@@ -111,6 +112,12 @@ class StealingCreation : Script {
             killer.message("You killed $name!")
             killer.message("Kills: $kills")
             message("${killer.name} killed you!")
+        }
+        // Anyone still set on them finds nobody there once they're back in their base
+        for (player in players(npc, "blue") + players(npc, "red")) {
+            if (player.target == this) {
+                player.message("Your target seems to have disappeared.")
+            }
         }
         val items = (inventory.items + equipment.items).filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
         val kept = if (praying("protect_item")) items.maxByOrNull { it.def.cost } else null
