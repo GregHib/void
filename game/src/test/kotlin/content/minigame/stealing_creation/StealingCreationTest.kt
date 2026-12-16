@@ -399,6 +399,8 @@ internal class StealingCreationTest : WorldTest() {
     fun `Game ends after the time limit and rewards points`() {
         val (blue, red) = start()
         blue["stealing_creation_gathered"] = 25_000
+        // Carrying the only clay in the game wins it for the team
+        blue.inventory.add("sacred_clay_class_1")
 
         tick(TimeUnit.MINUTES.toTicks(20) + 2)
 
@@ -669,14 +671,82 @@ internal class StealingCreationTest : WorldTest() {
             BaseTables.store(blue, id, 1)
         }
 
+        // The kind first, then its class
         blue.objectOption(table, "Take-tool")
         tickIf(20) { blue.dialogue == null }
-        blue.dialogueOption(5)
+        blue.dialogueOption(1)
         tick()
-        blue.dialogueOption(2)
+        // A class with none in stock is listed but can't be taken
+        blue.dialogueOption(1)
+        tick()
+        assertTrue(blue.inventory.isEmpty())
+
+        blue.objectOption(table, "Take-tool")
+        tickIf(20) { blue.dialogue == null }
+        blue.dialogueOption(1)
+        tick()
+        blue.dialogueOption(5)
         tick()
 
         assertEquals(1, blue.inventory.count("pickaxe_class_5"))
+    }
+
+    @Test
+    fun `Base tables page through more kinds than a menu holds`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val origin = StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, "blue"))
+        val table = (0 until StealingCreation.PLOT_SIZE * StealingCreation.PLOT_SIZE)
+            .flatMap { GameObjects.at(origin.add(it % StealingCreation.PLOT_SIZE, it / StealingCreation.PLOT_SIZE)) }
+            .first { it.id == "stealing_creation_potion_table" }
+        val potions = listOf("prayer", "energy", "super_attack", "super_strength", "ranging", "defence")
+        for (potion in potions) {
+            BaseTables.store(blue, "${potion}_potion_stealing_creation_1", 1)
+        }
+
+        blue.objectOption(table, "Take-potion")
+        tickIf(20) { blue.dialogue == null }
+        // More...
+        blue.dialogueOption(5)
+        tick()
+        blue.dialogueOption(1)
+        tick()
+        blue.dialogueOption(1)
+        tick()
+
+        assertEquals(1, blue.inventory.items.count { it.isNotEmpty() })
+    }
+
+    @Test
+    fun `A team's score is what its base holds and its players carry`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        // Gathering and fighting count for the player, not the team
+        red["stealing_creation_gathered"] = 50_000
+        BaseTables.store(blue, "sacred_clay_class_1", 2)
+        blue.inventory.add("sacred_clay_class_2")
+        val one = BaseTables.value("sacred_clay_class_1")
+        val two = BaseTables.value("sacred_clay_class_2")
+
+        assertEquals((one * 2 + two) * 2, StealingCreation.teamScore(npc, "blue"))
+        assertEquals(0, StealingCreation.teamScore(npc, "red"))
+
+        StealingCreation.endGame(npc)
+
+        assertTrue(blue.containsMessage("is victorious"))
+    }
+
+    @Test
+    fun `The dead return to their base or their barrier, whichever is nearer`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val base = StealingCreation.plotTile(npc, 0)
+        val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) != "outside" && it % StealingCreation.GRID >= 3 }
+        StealingCreation.setPlotOwner(npc, walled, "blue")
+        val wall = StealingCreation.plotTile(npc, walled)
+
+        assertEquals(walled, StealingCreation.plot(npc, StealingCreation.respawnTile(npc, "blue", wall.add(9, 4))))
+        assertEquals(0, StealingCreation.plot(npc, StealingCreation.respawnTile(npc, "blue", base.add(9, 4))))
     }
 
     @Test
@@ -887,6 +957,11 @@ internal class StealingCreationTest : WorldTest() {
         BaseTables.store(blue, "pickaxe_class_3", 3)
 
         blue.objectOption(table, "Take-tool")
+        tickIf(20) { blue.dialogue == null }
+        blue.dialogueOption(3)
+        tick()
+        // 1, 5, 10, X, All
+        blue.dialogueOption(4)
         tickIf(20) { blue.suspension !is Suspension.IntEntry }
         blue.intEntry(2)
         tick()
