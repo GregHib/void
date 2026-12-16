@@ -4,6 +4,7 @@ import content.bot.bot
 import content.bot.isBot
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.command.adminCommand
+import world.gregs.voidps.engine.client.command.intArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.name
@@ -15,6 +16,12 @@ import world.gregs.voidps.engine.inv.inventory
 class StealingCreationCommands : Script {
 
     init {
+        adminCommand("sc_points", intArg("amount"), desc = "Add Stealing Creation reward points") { args ->
+            val points = (get("stealing_creation_reward_points", 0) + args[0].toInt()).coerceAtLeast(0)
+            set("stealing_creation_reward_points", points)
+            message("You now have $points Stealing Creation reward points.")
+        }
+
         adminCommand("sc_state", desc = "Print the Stealing Creation arena plots, scores and players") {
             val npc = StealingCreation.controller(this) ?: NPCs.firstOrNull { it.contains("stealing_creation_plots") }
             if (npc == null) {

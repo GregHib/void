@@ -3,6 +3,7 @@ package content.minigame.stealing_creation
 import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.effect.clearTransform
+import content.entity.world.music.playTrack
 import content.skill.prayer.praying
 import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
@@ -319,6 +320,22 @@ class StealingCreation : Script {
         }
 
         /**
+         * Shows [player] how many sources of each kind and class still have clay
+         */
+        fun showClay(player: Player) {
+            val npc = controller(player) ?: return
+            val clay = npc.get<IntArray>("stealing_creation_clay") ?: return
+            val left = (0 until PLOTS).filter { clay[it] > 0 }.map { plotType(npc, it) }.groupingBy { it }.eachCount()
+            player["stealing_creation_fragments_left"] = left.filterKeys { resourceClass(it) == 1 }.values.sum()
+            for (kind in listOf("pool", "rock", "tree", "swarm")) {
+                for (tier in 2..5) {
+                    player["stealing_creation_${kind}_class_${tier}_left"] = left.getOrDefault("${kind}_$tier", 0)
+                }
+            }
+            player.open("stealing_creation_clay_status")
+        }
+
+        /**
          * Class of clay a resource plot type gives, 0 for anything else
          */
         fun resourceClass(type: String): Int {
@@ -429,6 +446,7 @@ class StealingCreation : Script {
             player.options.set(5, "Pickpocket")
             player["stealing_creation_ticks_left"] = npc["stealing_creation_end_tick", gameTicks] - npc["stealing_creation_ticks", 0]
             player.open("stealing_creation_overlay")
+            player.playTrack("stealing_creation")
             player.message("The game has begun! Gather clay, process it and deposit it in your base.") // TODO proper message
         }
 
@@ -493,7 +511,7 @@ class StealingCreation : Script {
                 player.beastOfBurden.clear()
             }
             reset(player)
-            player.tele(Areas["stealing_creation_exit"].random())
+            player.tele(Areas["stealing_creation_portal"].random())
             if (deserter) {
                 player.start("stealing_creation_deserter", TimeUnit.MINUTES.toSeconds(DESERTER_MINUTES).toInt(), epochSeconds())
             }
@@ -511,7 +529,7 @@ class StealingCreation : Script {
             if (player.follower != null) {
                 player.dismissFamiliar()
             }
-            player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_exit"].random()
+            player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_portal"].random()
             player.clear("stealing_creation_death")
             player.clearTransform()
             player.attackers.clear()
@@ -527,6 +545,7 @@ class StealingCreation : Script {
             player.clear("in_multi_combat")
             player.clear("in_pvp")
             player.clear("stealing_creation_fog")
+            player.clear("no_summoning_message")
             player.options.remove("Attack")
             player.options.remove("Give to")
             player.options.remove("Pickpocket")
@@ -563,7 +582,7 @@ class StealingCreation : Script {
                 showScores(player, team, winner, total, blueTotal, redTotal)
                 showAwards(player, teams, totals)
                 reset(player)
-                player.tele(Areas["stealing_creation_exit"].random())
+                player.tele(Areas["stealing_creation_portal"].random())
                 val points = rewardPoints(total)
                 player.inc("stealing_creation_reward_points", points)
                 player.message("Team 1's score (blue team): $blueTotal - Team 2's score (red team): $redTotal")
@@ -580,6 +599,7 @@ class StealingCreation : Script {
             players(npc, "red").clear()
             val redMystic: NPC? = npc["stealing_creation_red_mystic"]
             NPCs.remove(redMystic)
+            BaseTables.clear(npc)
             NPCs.remove(npc)
         }
 

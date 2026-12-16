@@ -11,9 +11,12 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.type.Tile
 
 /**
  * Items deposited at the base's table count towards the depositor's score and are stored on the tables around it,
@@ -29,6 +32,20 @@ class BaseTables : Script {
 
         itemOnObjectOperate(obj = "stealing_creation_deposit_table") { (_, item) ->
             deposit(item.id, inventory.count(item.id))
+        }
+
+        // What's in stock lies on the tables to be picked up
+        taken("*_class_*,*_stealing_creation_*") { item ->
+            val npc = controller(this) ?: return@taken
+            val team = team(this) ?: return@taken
+            if (table(npc, team, item.id) != item.tile) {
+                return@taken
+            }
+            val stock = stock(npc, team)
+            val left = stock.getOrDefault(item.id, 0) - item.amount
+            if (left > 0) stock[item.id] = left else stock.remove(item.id)
+            inc("stealing_creation_withdrawn", value(item.id) * item.amount)
+            show(npc, team, item.id)
         }
 
         for (option in listOf("Take-clay", "Take-barrier", "Take-tool", "Take-weapon", "Take-armour", "Take-bow", "Take-potion", "Take-food", "Take-pouch")) {
@@ -77,8 +94,9 @@ class BaseTables : Script {
             return
         }
         val id = pick(available, stock) ?: return
-        val amount = if (ItemDefinitions.get(id).stackable == 1) intEntry("How many would you like to take?") else 1
-        val taken = amount.coerceAtMost(stock.getOrDefault(id, 0))
+        val amount = if (stock.getValue(id) > 1) intEntry("How many would you like to take?") else 1
+        val space = if (ItemDefinitions.get(id).stackable == 1) Int.MAX_VALUE else inventory.spaces
+        val taken = amount.coerceAtMost(stock.getOrDefault(id, 0)).coerceAtMost(space)
         if (taken <= 0) {
             return
         }
@@ -91,6 +109,7 @@ class BaseTables : Script {
             stock.remove(id)
         }
         inc("stealing_creation_withdrawn", value(id) * taken)
+        show(npc, team, id)
     }
 
     /**
@@ -113,8 +132,6 @@ class BaseTables : Script {
         }
     }
 
-    private fun crate(id: String): String? = Tables.get("stealing_creation_crates").rows().firstOrNull { id in it.itemList("items") }?.stringId?.substringAfterLast('.')
-
     companion object {
         private const val OPTIONS = 5
 
@@ -127,6 +144,48 @@ class BaseTables : Script {
             val stock = stock(npc, team)
             stock[id] = stock.getOrDefault(id, 0) + amount
             player.inc("stealing_creation_deposited", value(id) * amount)
+            show(npc, team, id)
+        }
+
+        /**
+         * Takes everything off the tables of a game that's over
+         */
+        fun clear(npc: NPC) {
+            for (team in listOf("blue", "red")) {
+                val stock = stock(npc, team)
+                val ids = stock.keys.toList()
+                stock.clear()
+                for (id in ids) {
+                    show(npc, team, id)
+                }
+            }
+        }
+
+        private fun crate(id: String): String? = Tables.get("stealing_creation_crates").rows().firstOrNull { id in it.itemList("items") }?.stringId?.substringAfterLast('.')
+
+        /**
+         * Where the table for the kind of thing [id] is stands in [team]'s base
+         */
+        private fun table(npc: NPC, team: String, id: String): Tile? {
+            val table = "stealing_creation_${crate(id) ?: return null}_table"
+            val origin = StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team))
+            return (0 until StealingCreation.PLOT_SIZE * StealingCreation.PLOT_SIZE).firstNotNullOfOrNull { index ->
+                GameObjects.at(origin.add(index % StealingCreation.PLOT_SIZE, index / StealingCreation.PLOT_SIZE)).firstOrNull { it.id == table }?.tile
+            }
+        }
+
+        /**
+         * Puts one of [id] on its table while there's any in stock, or the whole pile of anything that stacks
+         */
+        private fun show(npc: NPC, team: String, id: String) {
+            val tile = table(npc, team, id) ?: return
+            for (item in FloorItems.at(tile).filter { it.id == id }) {
+                FloorItems.remove(item)
+            }
+            val amount = stock(npc, team).getOrDefault(id, 0)
+            if (amount > 0) {
+                FloorItems.add(tile, id, if (ItemDefinitions.get(id).stackable == 1) amount else 1, revealTicks = FloorItems.IMMEDIATE, disappearTicks = FloorItems.NEVER)
+            }
         }
 
         private fun stock(npc: NPC, team: String): MutableMap<String, Int> = npc.getOrPut("stealing_creation_${team}_stock") { mutableMapOf() }

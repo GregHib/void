@@ -161,6 +161,11 @@ class StealingCreationPlayers : Script {
             message("You can't pickpocket during combat.")
             return
         }
+        // Somebody hiding can rob a passer-by, but can't be found to be robbed
+        if (target["stealing_creation_fog", false]) {
+            message("You can't see your target through the fog.") // TODO proper message
+            return
+        }
         if (target.hasClock("stealing_creation_kiln_protection")) {
             message("The power of the creation kiln is protecting the player.")
             return
@@ -182,11 +187,12 @@ class StealingCreationPlayers : Script {
         anim("pick_pocket")
         delay(2)
         // The target may have reached safety, or the thief been attacked, while reaching for their pocket
-        if (inCombat || target.inCombat || target.hasClock("stealing_creation_kiln_protection") || safe(target) || controller(this) != controller(target)) {
+        if (inCombat || target.inCombat || target.hasClock("stealing_creation_kiln_protection") || safe(target) || target["stealing_creation_fog", false] || controller(this) != controller(target)) {
             return
         }
-        // Guessed chance, recordings only show that attempts can fail
-        if (!Level.success(levels.get(Skill.Thieving), PICKPOCKET_CHANCE)) {
+        // Easiest against somebody twenty levels below and hardest against somebody twenty above, the rates themselves are a guess
+        val gap = (levels.get(Skill.Thieving) - target.levels.get(Skill.Thieving)).coerceIn(-THIEVING_GAP, THIEVING_GAP)
+        if (!Level.success(1 + (gap + THIEVING_GAP) * 98 / (THIEVING_GAP * 2), PICKPOCKET_CHANCE)) {
             message("You fail to pick ${target.name}'s pocket.")
             return
         }

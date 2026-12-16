@@ -7,6 +7,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.Inventory
 import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.discharge
@@ -57,29 +58,20 @@ class SacredClayRewards : Script {
         }
 
         itemOption("Count-charges", "sacred_clay_*,volatile_clay_*,proto_tool") { (item) ->
-            val percent = item.charges() * 100 / item.def["charges", 1]
-            message("This item has $percent% of its charges remaining.")
+            count(item)
+        }
+
+        // Worn, the same things are on the equipment's own menu
+        itemOption("Check", "sacred_clay_*,volatile_clay_*", "worn_equipment") { (item) ->
+            count(item)
         }
 
         itemOption("Transform", "sacred_clay_*") { (item, slot) ->
-            val style = styles.indexOfFirst { it.contains(item.id) }
-            if (style == -1) {
-                return@itemOption
-            }
-            if (item.charges() <= 0) {
-                message("Your ${item.def.name.lowercase()} has no charge left to transform with.") // TODO proper message
-                return@itemOption
-            }
-            choice("What should it transform into?") {
-                // TODO proper message
-                for (index in styles.indices) {
-                    if (index != style) {
-                        option(styleNames[index]) {
-                            transform(slot, item.id, index)
-                        }
-                    }
-                }
-            }
+            chooseStyle(item, slot)
+        }
+
+        itemOption("Transform", "sacred_clay_*", "worn_equipment") { (item) ->
+            chooseStyle(item, null)
         }
 
         experience { skill, from, to ->
@@ -95,6 +87,35 @@ class SacredClayRewards : Script {
                 }
             } finally {
                 applying = false
+            }
+        }
+    }
+
+    private fun Player.count(item: Item) {
+        val percent = item.charges() * 100 / item.def["charges", 1]
+        message("This item has $percent% of its charges remaining.")
+    }
+
+    /**
+     * Asks which combat style to transform into, [slot] is where the piece is carried or null when it's being worn
+     */
+    private suspend fun Player.chooseStyle(item: Item, slot: Int?) {
+        val style = styles.indexOfFirst { it.contains(item.id) }
+        if (style == -1) {
+            return
+        }
+        if (item.charges() <= 0) {
+            message("Your ${item.def.name.lowercase()} has no charge left to transform with.") // TODO proper message
+            return
+        }
+        choice("What should it transform into?") {
+            // TODO proper message
+            for (index in styles.indices) {
+                if (index != style) {
+                    option(styleNames[index]) {
+                        transform(slot, item.id, index)
+                    }
+                }
             }
         }
     }
@@ -123,8 +144,8 @@ class SacredClayRewards : Script {
     /**
      * Transforms the chosen piece and every charged piece worn into [style]
      */
-    private fun Player.transform(slot: Int, id: String, style: Int) {
-        if (inventory[slot].id == id) {
+    private fun Player.transform(slot: Int?, id: String, style: Int) {
+        if (slot != null && inventory[slot].id == id) {
             inventory.replace(slot, id, styles[style][styles.first { it.contains(id) }.indexOf(id)])
         }
         for (index in equipment.indices) {

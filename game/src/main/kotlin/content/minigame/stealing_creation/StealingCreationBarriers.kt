@@ -12,6 +12,8 @@ import content.minigame.stealing_creation.StealingCreation.Companion.team
 import content.skill.melee.attackAnimation
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -44,11 +46,13 @@ class StealingCreationBarriers : Script {
         }
 
         objectOperate("Go-through", "stealing_creation_own_barrier_door*") { (target) ->
+            walkOverDelay(front(this, target))
             passThrough(this, target)
             message("You pass the barrier.")
         }
 
         objectOperate("Pass-through", "stealing_creation_own_base_door*") { (target) ->
+            walkOverDelay(front(this, target))
             passThrough(this, target)
             message("You pass through the barrier.")
         }
@@ -116,21 +120,20 @@ class StealingCreationBarriers : Script {
         if (index == -1 || plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
             return
         }
-        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
-        while (plotOwner(npc, index) != "none" && plotOwner(npc, index) != team) {
-            face(target)
-            anim(attackAnimation())
-            delay(ATTACK_DELAY)
-            if (plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
-                break
-            }
-            hp[index]--
-            if (hp[index] <= 0) {
-                remove(npc, index)
-                break
-            }
-            update(npc, index)
+        // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
+        if (hasClock("stealing_creation_barrier_attack")) {
+            return
         }
+        start("stealing_creation_barrier_attack", ATTACK_DELAY)
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        face(target)
+        anim(attackAnimation())
+        hp[index]--
+        if (hp[index] <= 0) {
+            remove(npc, index)
+            return
+        }
+        update(npc, index)
     }
 
     companion object {
@@ -162,13 +165,25 @@ class StealingCreationBarriers : Script {
         /**
          * Moves through a team-only doorway, a wall on the outward edge of its tile, to the other side
          */
+        private fun outward(door: GameObject) = when (door.rotation) {
+            0 -> Direction.WEST
+            1 -> Direction.NORTH
+            2 -> Direction.EAST
+            else -> Direction.SOUTH
+        }
+
+        /**
+         * The tile squarely in front of [door] on [player]'s side of it, doors are stepped through straight and never at an angle
+         */
+        private fun front(player: Player, door: GameObject): Tile {
+            val outward = outward(door)
+            val delta = player.tile.delta(door.tile)
+            val outside = delta.x * outward.delta.x + delta.y * outward.delta.y > 0
+            return if (outside) door.tile.add(outward) else door.tile
+        }
+
         fun passThrough(player: Player, door: GameObject) {
-            val outward = when (door.rotation) {
-                0 -> Direction.WEST
-                1 -> Direction.NORTH
-                2 -> Direction.EAST
-                else -> Direction.SOUTH
-            }
+            val outward = outward(door)
             val outside = door.tile.add(outward)
             val destination = if (player.tile == outside) door.tile else outside
             val team = team(player) ?: return

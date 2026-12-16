@@ -15,7 +15,6 @@ import content.minigame.duel_arena.duel
 import content.minigame.stealing_creation.StealingCreation
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
-import content.skill.melee.weapon.fightStyle
 import content.skill.ranged.ammo
 import content.skill.slayer.categories
 import content.skill.summoning.isFamiliar
@@ -108,7 +107,7 @@ object Target {
             return duelAttackable(duel, source, target, message)
         }
         // A clay familiar can't hit anyone its owner couldn't
-        if (source is NPC && target is Player && StealingCreation.controller(target) != null && (target.hasClock("stealing_creation_kiln_protection") || StealingCreation.safe(target))) {
+        if (source is NPC && target is Player && StealingCreation.controller(target) != null && (target.hasClock("stealing_creation_kiln_protection") || StealingCreation.safe(target) || target["stealing_creation_fog", false])) {
             return false
         }
         if (source is Player && target is Player) {
@@ -234,11 +233,11 @@ object Target {
             if (message) source.message("That player is protected at the moment.") // TODO proper message
             return false
         }
-        if (source["stealing_creation_fog", false] && source.fightStyle != "melee") {
+        if (source["stealing_creation_fog", false]) {
             if (message) source.message("You can't attack from a hiding area. It would give your position away.")
             return false
         }
-        if (target["stealing_creation_fog", false] && source.fightStyle != "melee") {
+        if (target["stealing_creation_fog", false]) {
             if (message) source.message("You can't see your target through the fog.") // TODO proper message
             return false
         }
