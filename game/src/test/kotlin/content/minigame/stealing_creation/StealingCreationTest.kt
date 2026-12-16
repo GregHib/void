@@ -313,7 +313,7 @@ internal class StealingCreationTest : WorldTest() {
         teammate["stealing_creation_team"] = "blue"
         blue.inventory.add("sacred_clay_class_1", 3)
 
-        blue.playerOption(teammate, "Give to")
+        blue.playerOption(teammate, "Give-to")
         tick()
         blue.interfaceOption("trade_side", "offer", "Offer-All", item = Item("sacred_clay_class_1"), slot = blue.inventory.indexOf("sacred_clay_class_1"))
         blue.interfaceOption("stealing_creation_trade", "accept", "Accept")
@@ -363,7 +363,7 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(blue.containsMessage("You can't pickpocket that player."))
         assertEquals(3, red.inventory.count("sacred_clay_class_2"))
 
-        blue.playerOption(red, "Give to")
+        blue.playerOption(red, "Give-to")
         tick()
         assertTrue(blue.containsMessage("You can only give items to players on your team."))
     }
@@ -808,7 +808,7 @@ internal class StealingCreationTest : WorldTest() {
         teammate["stealing_creation_team"] = "blue"
         blue.inventory.add("sacred_clay_class_1", 3)
 
-        blue.playerOption(teammate, "Give to")
+        blue.playerOption(teammate, "Give-to")
         tick()
         blue.interfaceOption("trade_side", "offer", "Offer-X", item = Item("sacred_clay_class_1"), slot = blue.inventory.indexOf("sacred_clay_class_1"))
         blue.intEntry(2)

@@ -106,7 +106,7 @@ class StealingCreationBarriers : Script {
         }
         val plank = (tier..5).firstOrNull { inventory.contains("barrier_class_$it") && has(Skill.Construction, level(it)) }
         if (plank == null) {
-            message("You need a barrier of class $tier or higher to repair this.") // TODO proper message
+            message("You need a barrier of class $tier or higher to repair this wall.")
             return
         }
         if (!inventory.remove("barrier_class_$plank")) {

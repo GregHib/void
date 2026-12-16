@@ -34,7 +34,7 @@ class StealingCreationPlayers : Script {
             pickpocket(target)
         }
 
-        playerOperate("Give to") { (target) ->
+        playerOperate("Give-to") { (target) ->
             if (sameTeam(this, target)) {
                 openGive(target)
             } else if (controller(this) != null) {
@@ -81,6 +81,7 @@ class StealingCreationPlayers : Script {
                 return@interfaceOption
             }
             if (items.isNotEmpty()) {
+                message("You give the item to ${target.name}.")
                 target.message("$name has given you an item.")
             }
             close("stealing_creation_trade")
@@ -108,6 +109,7 @@ class StealingCreationPlayers : Script {
                 message("They don't have enough inventory space.") // TODO proper message
                 return@itemOnPlayerOperate
             }
+            message("You give the item to ${target.name}.")
             target.message("$name has given you an item.")
         }
 

@@ -107,8 +107,10 @@ class StealingCreation : Script {
         val killer = damageDealers.maxByOrNull { it.value }?.key as? Player
         inc("stealing_creation_deaths")
         if (killer != null && controller(killer) == npc) {
-            killer.inc("stealing_creation_kills")
+            val kills = killer.inc("stealing_creation_kills")
             killer.message("You killed $name!")
+            killer.message("Kills: $kills")
+            message("${killer.name} killed you!")
         }
         val items = (inventory.items + equipment.items).filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
         val kept = if (praying("protect_item")) items.maxByOrNull { it.def.cost } else null
@@ -514,7 +516,7 @@ class StealingCreation : Script {
             player.tele(spawnTile(plotTile(npc, baseIndex(npc, team)), team))
             player.options.set(1, "Attack")
             player.options.remove("Trade with")
-            player.options.set(4, "Give to")
+            player.options.set(4, "Give-to")
             player.options.set(5, "Pickpocket")
             player["stealing_creation_ticks_left"] = npc["stealing_creation_end_tick", gameTicks] - npc["stealing_creation_ticks", 0]
             player.playTrack("stealing_creation")
@@ -627,7 +629,7 @@ class StealingCreation : Script {
             player.stop("walk_only")
             player.clear("no_summoning_message")
             player.options.remove("Attack")
-            player.options.remove("Give to")
+            player.options.remove("Give-to")
             player.options.remove("Pickpocket")
             player.options.set(4, "Trade with")
             player.close("stealing_creation_overlay")

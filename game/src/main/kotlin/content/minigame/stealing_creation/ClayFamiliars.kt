@@ -19,7 +19,7 @@ class ClayFamiliars : Script {
             }
             val items = beastOfBurden.items.filter { it.isNotEmpty() }
             if (items.isEmpty()) {
-                message("Your familiar isn't carrying anything.") // TODO proper message
+                message("Your beast of burden has no more items.")
                 return@instant false
             }
             beastOfBurden.clear()

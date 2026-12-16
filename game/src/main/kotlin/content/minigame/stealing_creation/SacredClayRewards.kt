@@ -121,11 +121,11 @@ class SacredClayRewards : Script {
     }
 
     /**
-     * Choice dialogues hold five lines, so the seven tools are split over two pages
+     * Choice dialogues hold five lines, so the seven tools are split over two pages that lead round to each other
      */
     private suspend fun Player.chooseTool(id: String, slot: Int, options: List<String>) {
-        choice("What should your proto-tool become?") {
-            // TODO proper message
+        val all = tools.keys.toList()
+        choice("What tool do you want?") {
             for (tool in options.take(4)) {
                 option(tool.replace("_", " ").replaceFirstChar(Char::uppercase)) {
                     if (inventory[slot].id == id) {
@@ -133,10 +133,8 @@ class SacredClayRewards : Script {
                     }
                 }
             }
-            if (options.size > 4) {
-                option("More...") {
-                    chooseTool(id, slot, options.drop(4))
-                }
+            option("More...") {
+                chooseTool(id, slot, if (options.size > 4) options.drop(4) else all)
             }
         }
     }

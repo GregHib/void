@@ -218,11 +218,11 @@ class StealingCreationTutorial : Script {
      * The end of the lessons: back to the camp to be shown the score screen, the rewards and the way in
      */
     private suspend fun Player.graduate() {
-        tell("Before we return to Gielinor, listen carefully. As with so much in life, your skills will determine what you can do and the equipment you can use.")
+        tell("Before we return to RuneScape, listen carefully. As with so much in life, your skills will determine what you can do and the equipment you can use.")
         tell("For class 1 items, there is no skill requirement. Class 2 items require level 20 in the related skill; class 3 items require level 40; class 4 items require level 60; and class 5 items require level 80.")
         tell("As an example, to mine clay from a class 3 rock, you'd need level 40 Mining. You would ideally want a class 2 pickaxe or better. After mining, you would end up with some class 3 clay.")
         tell("You could then use that class 3 clay at the creation kiln to make a class 3 dagger, but you would need level 40 Smithing to make it, and level 40 Attack to wield it.")
-        tell("It is time for us to return to Gielinor, where you will learn about scores, rewards and setting up a challenge.")
+        tell("It is time for us to return to RuneScape, where you will learn about scores, rewards and setting up a challenge.")
         StealingCreation.exampleScores(this)
         depart()
         tell("You will be scored based on your personal performance in the conflict. This score becomes points, which you can use to purchase reward items.")
@@ -395,7 +395,7 @@ class StealingCreationTutorial : Script {
             "Walk into the fog now. The enemy will not be able to see or attack you while you are concealed.",
             "Now, wait until the enemy returns.",
             "You can pickpocket enemies by choosing that option on them. Leave the fog now, then try to pickpocket the enemy.",
-            "Good. You have gained a splendid pickaxe. Now, return to the base and speak to me; we will then travel back to Gielinor.",
+            "Good. You have gained a splendid pickaxe. Now, return to the base and speak to me; we will then travel back to RuneScape.",
         )
 
         /**
