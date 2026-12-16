@@ -1404,6 +1404,28 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Collapsing the rocks kills players with full constitution`() {
+        val players = startGame()
+        val victim = players.getValue("saradomin").first()
+        val collapser = players.getValue("saradomin")[1]
+        victim.experience.set(Skill.Constitution, 13_034_431.0)
+        victim.levels.clear()
+        assertEquals(990, victim.levels.get(Skill.Constitution))
+        GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.replace("castle_wars_blocked_tunnel_3")
+        val wall = createObject("castle_wars_cave_wall_rockslide", Tile(2390, 9503))
+        victim.tele(Tile(2391, 9501))
+        collapser.tele(Tile(2390, 9503))
+        collapser.inventory.add("explosive_potion")
+        tick()
+
+        collapser.itemOnObject(wall, collapser.inventory.indexOf("explosive_potion"))
+        tick(12)
+
+        assertEquals("castle_wars_blocked_tunnel_1", GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.id)
+        assertTrue(victim.tile in Areas["castle_wars_saradomin_start_room"])
+    }
+
+    @Test
     fun `Only teammates are shown who is carrying the enemy flag`() {
         val players = startGame()
         val (carrier, teammate) = players.getValue("saradomin")

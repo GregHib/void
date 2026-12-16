@@ -81,7 +81,7 @@ class CastleWarsRocks : Script {
             for (x in 0 until 2) {
                 for (y in 0 until 2) {
                     for (player in Players.at(obj.tile.add(x, y))) {
-                        player.directHit(player.levels.get(Skill.Constitution))
+                        player.directHit(player.levels.get(Skill.Constitution), type = "instant_kill")
                     }
                 }
             }
