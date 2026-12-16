@@ -24,3 +24,7 @@ format = "int"
 # Step of the head mystic's training game, not kept between logins
 [stealing_creation_tutorial]
 format = "int"
+
+# Tick a player climbed into the clan area, the earlier of two equal ranks leads their clan
+[stealing_creation_clan_arrived]
+format = "int"

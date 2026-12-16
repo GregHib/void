@@ -17,3 +17,8 @@ y = [3634, 3634]
 x = [3133, 3136]
 y = [3620, 3628]
 tags = ["teleport"]
+
+# The larger enclosure east of the camp, where clans wait to challenge each other
+[stealing_creation_clan_lobby]
+x = [3139, 3146]
+y = [3617, 3630]

@@ -41,7 +41,7 @@ class StealingCreationLobby : Script {
         objectOperate("Climb-over", "stealing_creation_stile,stealing_creation_stile_2") { (target) ->
             val team = if (target.id == "stealing_creation_stile") "blue" else "red"
             if (tile in Areas["stealing_creation_${team}_lobby"]) {
-                climb(target, inside = false)
+                climb(this, target, inside = false)
                 return@objectOperate
             }
             if (!inventory.isEmpty() || !equipment.isEmpty() || follower != null) {
@@ -53,7 +53,7 @@ class StealingCreationLobby : Script {
             }
             // Joined before climbing so players clicking at the same time are balanced
             join(this, team)
-            climb(target, inside = true)
+            climb(this, target, inside = true)
         }
 
         exited("stealing_creation_blue_lobby") {
@@ -82,7 +82,7 @@ class StealingCreationLobby : Script {
                 StealingCreation.leave(this, deserter = true)
                 return@teleportTakeOff false
             }
-            if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"]) {
+            if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {
                 message("A magical force prevents you from teleporting from the waiting area.") // TODO proper message
                 return@teleportTakeOff false
             }
@@ -96,24 +96,44 @@ class StealingCreationLobby : Script {
         }
     }
 
-    private suspend fun Player.climb(stile: GameObject, inside: Boolean) {
-        // Stiles are two tiles deep with the enclosures on their west side, climbed from right in front to right beside them.
-        // Landing on the stile itself left other players' clicks on it without a path
-        val outside = Tile(stile.tile.x + 2, stile.tile.y)
-        val within = Tile(stile.tile.x - 1, stile.tile.y)
-        walkOverDelay(if (inside) outside else within)
-        val direction = if (inside) Direction.WEST else Direction.EAST
-        face(direction)
-        delay()
-        // A game can start mid-climb
-        if (StealingCreation.controller(this) != null) {
-            return
-        }
-        anim("rocks_pile_climb")
-        exactMoveDelay(if (inside) within else outside, 60, direction)
-    }
-
     companion object {
+        /**
+         * Climbs [player] over a [stile] into its enclosure or back out of it.
+         * Stiles are two tiles deep, climbed from right in front to right beside them; landing on the stile itself left
+         * other players' clicks on it without a path. The all-comer enclosures are on the west of theirs, the clan area on the east.
+         */
+        suspend fun climb(player: Player, stile: GameObject, inside: Boolean, delay: Int = 60) {
+            val west = stile.id != "stealing_creation_clan_stile"
+            val outside = Tile(stile.tile.x + if (west) 2 else -1, stile.tile.y)
+            val within = Tile(stile.tile.x + if (west) -1 else 2, stile.tile.y)
+            player.walkOverDelay(if (inside) outside else within)
+            val direction = if (inside == west) Direction.WEST else Direction.EAST
+            player.face(direction)
+            player.delay()
+            // A game can start mid-climb
+            if (StealingCreation.controller(player) != null) {
+                return
+            }
+            player.anim("rocks_pile_climb")
+            player.exactMoveDelay(if (inside) within else outside, delay, direction)
+        }
+
+        /**
+         * Whether [player] may wait for a game: nothing carried and not turned away for deserting the last one
+         */
+        fun allowed(player: Player): Boolean {
+            if (player.hasClock("stealing_creation_deserter", epochSeconds())) {
+                val minutes = (player.remaining("stealing_creation_deserter", epochSeconds()) + 59) / 60
+                player.message("You have betrayed the mystics and must wait $minutes ${if (minutes == 1) "minute" else "minutes"}.") // TODO proper message
+                return false
+            }
+            if (!player.inventory.isEmpty() || !player.equipment.isEmpty() || player.follower != null) {
+                player.message("You may not take any items or followers into Stealing Creation. You can use the deposit box to store them.") // TODO proper message
+                return false
+            }
+            return true
+        }
+
         /**
          * Puts [player] in the waiting area of the smaller team, or the weaker one when they're the same size
          */
@@ -140,13 +160,7 @@ class StealingCreationLobby : Script {
          * Players must bring nothing with them and can't join the bigger team, or the stronger one when sizes are even
          */
         private fun Player.canJoin(team: String): Boolean {
-            if (hasClock("stealing_creation_deserter", epochSeconds())) {
-                val minutes = (remaining("stealing_creation_deserter", epochSeconds()) + 59) / 60
-                message("You have betrayed the mystics and must wait $minutes ${if (minutes == 1) "minute" else "minutes"}.") // TODO proper message
-                return false
-            }
-            if (!inventory.isEmpty() || !equipment.isEmpty() || follower != null) {
-                message("You may not take any items or followers into Stealing Creation. You can use the deposit box to store them.") // TODO proper message
+            if (!allowed(this)) {
                 return false
             }
             val enemy = if (team == "blue") "red" else "blue"
@@ -298,6 +312,6 @@ class StealingCreationLobby : Script {
 
         private val HEAD_MYSTIC = Tile(3134, 3633)
 
-        private fun headMystic(): NPC = NPCs.findBySpawn(HEAD_MYSTIC, "head_mystic")
+        fun headMystic(): NPC = NPCs.findBySpawn(HEAD_MYSTIC, "head_mystic")
     }
 }

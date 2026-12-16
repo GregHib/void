@@ -62,6 +62,19 @@ id = 16
 [.title_layer]
 id = 19
 
+[stealing_creation_clan_lobby]
+id = 812
+type = "game_screen_overlay"
+
+[.leader]
+id = 5
+
+[.ally]
+id = 6
+
+[.ally_2]
+id = 7
+
 [stealing_creation_victory]
 id = 810
 type = "main_screen"
