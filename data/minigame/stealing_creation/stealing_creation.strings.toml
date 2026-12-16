@@ -21,3 +21,13 @@ id = 50
 
 [stealing_creation_award_worst_name]
 id = 51
+
+# Named on the clan area's overlay
+[stealing_creation_clan_leader]
+id = 40
+
+[stealing_creation_clan_ally]
+id = 41
+
+[stealing_creation_clan_ally_2]
+id = 42
