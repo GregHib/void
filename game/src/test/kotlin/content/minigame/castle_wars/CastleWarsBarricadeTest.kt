@@ -104,7 +104,7 @@ internal class CastleWarsBarricadeTest : WorldTest() {
 
         player.itemOption("Set-up", "barricade_castle_wars")
         // Item options run immediately and visuals are reset at the end of each tick
-        assertEquals(AnimationDefinitions.get("human_pickupfloor").id, player.visuals.animation.force)
+        assertEquals(AnimationDefinitions.get("castle_wars_barricade_setup").id, player.visuals.animation.force)
         tickIf(limit = 10) { NPCs.at(tile).none { it.id == "castle_wars_barricade_saradomin" } }
 
         assertEquals(tile, player.tile)

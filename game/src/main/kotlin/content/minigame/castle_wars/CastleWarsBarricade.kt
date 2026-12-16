@@ -73,7 +73,7 @@ class CastleWarsBarricade : Script {
                 return@itemOption
             }
             placed[tile] = GameLoop.tick to team
-            anim("human_pickupfloor")
+            anim("castle_wars_barricade_setup")
             NPCs.add("castle_wars_barricade_$team", tile)
         }
 
