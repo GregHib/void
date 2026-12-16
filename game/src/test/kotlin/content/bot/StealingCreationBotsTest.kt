@@ -8,6 +8,7 @@ import content.entity.combat.target
 import content.entity.effect.frozen
 import content.minigame.stealing_creation.StealingCreation
 import content.minigame.stealing_creation.StealingCreationLobby
+import content.skill.prayer.isCurses
 import content.skill.prayer.praying
 import content.skill.summoning.follower
 import itemOption
@@ -269,7 +270,8 @@ class StealingCreationBotsTest : WorldTest() {
                 bot.attackers.add(attacker)
             }
             attacker.target = bot
-            prayed = prayed || bot.praying("protect_from_melee")
+            // With the level for them it's the curses a bot prays
+            prayed = prayed || bot.praying("deflect_melee")
             boosted = boosted || bot.levels.get(Skill.Attack) > bot.levels.getMax(Skill.Attack)
             summoned = summoned || bot.follower != null
             !prayed || !boosted || !summoned
@@ -687,6 +689,32 @@ class StealingCreationBotsTest : WorldTest() {
 
         until(20, bots) { bot.target == null }
         assertEquals(attacker, bot.target) { describe(listOf(bot)) }
+    }
+
+    @Test
+    fun `Bots with the Prayer level pray curses and turn to wrath when about to die`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk") }
+        val (_, bot) = startAlone(bots)
+        bot["stealing_creation_bot_difficulty"] = 1
+        bot.experience.set(Skill.Prayer, 14_000_000.0)
+        bot.levels.set(Skill.Prayer, 99)
+        bot.inventory.clear()
+        // Arriving in a game is when the prayer book is chosen
+        bot.clear("stealing_creation_bot_played")
+
+        until(5, bots) { bot["stealing_creation_bot_curses", 0] == 0 }
+        assertEquals(1, bot["stealing_creation_bot_curses", 0]) { describe(listOf(bot)) }
+        assertTrue(bot.isCurses())
+        assertFalse(bot.praying("wrath"))
+
+        bot.levels.set(Skill.Constitution, 10)
+        until(5, bots) { !bot.praying("wrath") }
+        assertTrue(bot.praying("wrath")) { describe(listOf(bot)) }
+
+        bot.levels.set(Skill.Constitution, bot.levels.getMax(Skill.Constitution))
+        until(5, bots) { bot.praying("wrath") }
+        assertFalse(bot.praying("wrath"))
     }
 
     @Test

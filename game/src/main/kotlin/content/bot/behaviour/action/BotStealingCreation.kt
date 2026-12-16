@@ -14,6 +14,7 @@ import content.entity.combat.underAttack
 import content.minigame.stealing_creation.StealingCreation
 import content.minigame.stealing_creation.StealingCreationLobby
 import content.skill.magic.spell.SpellRunes
+import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.isCurses
 import content.skill.summoning.beastOfBurdenCapacity
@@ -106,6 +107,10 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             // The prayer from the waiting pen is switched off on arrival
             player.removeVarbit(player.getActivePrayerVarKey(), "redemption")
             player.removeVarbit(player.getActivePrayerVarKey(), "retribution")
+            // Bots with the level for all three deflect curses pray from the ancient book
+            val curses = difficulty(player) > 0 && player.hasMax(Skill.Prayer, CURSES_LEVEL)
+            player["stealing_creation_bot_curses"] = if (curses) 1 else 0
+            player[PrayerConfigs.PRAYERS] = if (curses) "curses" else "normal"
         }
         if (player.hasOpen("stealing_creation_kiln")) {
             return kiln(bot, world)
@@ -136,9 +141,10 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         equip(bot, world)?.let { return it }
         escape(world, player, npc)?.let { return it }
         // Keeps the best thing carried through a death. Not a reactive row: the pray action can't tell this prayer from the curse of the same name
-        if (difficulty(player) > 0 && role == "pk" && player.hasMax(Skill.Prayer, PROTECT_ITEM_LEVEL) && player.has(Skill.Prayer, 1) && !player.isCurses()) {
+        if (difficulty(player) > 0 && role == "pk" && player.hasMax(Skill.Prayer, if (player.isCurses()) PROTECT_ITEM_CURSE_LEVEL else PROTECT_ITEM_LEVEL) && player.has(Skill.Prayer, 1)) {
             player.addVarbit(player.getActivePrayerVarKey(), "protect_item")
         }
+        wrath(player)
         if (difficulty(player) > 0) {
             loot(world, player, npc)?.let { return it }
         }
@@ -461,6 +467,28 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         val componentId = InterfaceDefinitions.getComponentId("inventory", "inventory") ?: return null
         world.execute(player, InteractInterfacePlayer(hungry.index, def.id, componentId, player.inventory[slot].def.id, slot))
         return BehaviourState.Wait(2, BehaviourState.Running)
+    }
+
+    /**
+     * About to die, a bot praying curses swaps its deflection for wrath to take its killer down with it.
+     * The deflect rows hold off while it's on, and it comes off again if the bot recovers.
+     */
+    private fun wrath(player: Player) {
+        val key = player.getActivePrayerVarKey()
+        val dying = player["stealing_creation_bot_curses", 0] == 1 &&
+            player.hasMax(Skill.Prayer, WRATH_LEVEL) &&
+            player.has(Skill.Prayer, 1) &&
+            player.levels.get(Skill.Constitution) * 100 / player.levels.getMax(Skill.Constitution).coerceAtLeast(1) < WRATH_HEALTH_PERCENT
+        if (dying) {
+            player["stealing_creation_bot_wrath"] = 1
+            for (deflect in listOf("deflect_melee", "deflect_missiles", "deflect_magic", "soul_split")) {
+                player.removeVarbit(key, deflect)
+            }
+            player.addVarbit(key, "wrath")
+        } else if (player["stealing_creation_bot_wrath", 0] == 1) {
+            player.clear("stealing_creation_bot_wrath")
+            player.removeVarbit(key, "wrath")
+        }
     }
 
     private fun difficulty(player: Player) = player["stealing_creation_bot_difficulty", 1]
@@ -1230,6 +1258,12 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         private const val GIVE_RADIUS = 6
         private const val PROTECTION_PRAYER_LEVEL = 37
         private const val PROTECT_ITEM_LEVEL = 25
+        private const val PROTECT_ITEM_CURSE_LEVEL = 50
+
+        // Deflect Melee, the last of the three deflections
+        private const val CURSES_LEVEL = 71
+        private const val WRATH_LEVEL = 89
+        private const val WRATH_HEALTH_PERCENT = 20
         private const val MAKE_ONE = 0
         private const val MAKE_FIVE = 1
         private const val MAKE_ALL = 3
