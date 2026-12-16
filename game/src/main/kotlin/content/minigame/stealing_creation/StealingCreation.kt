@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
@@ -623,6 +624,7 @@ class StealingCreation : Script {
             player.clear("in_multi_combat")
             player.clear("in_pvp")
             player.clear("stealing_creation_fog")
+            player.stop("walk_only")
             player.clear("no_summoning_message")
             player.options.remove("Attack")
             player.options.remove("Give to")

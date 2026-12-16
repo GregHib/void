@@ -35,6 +35,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -536,6 +537,43 @@ internal class StealingCreationTest : WorldTest() {
         blue.tele(clear)
         tick()
         assertFalse(blue["stealing_creation_fog", false])
+    }
+
+    @Test
+    fun `Fog is walked through and leaves players walking for a moment after`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 2.coerceAtMost(until - 1)
+        })
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "fog" }
+        val origin = StealingCreation.plotTile(npc, index)
+        val tiles = (0 until StealingCreation.PLOT_SIZE).flatMap { x -> (0 until StealingCreation.PLOT_SIZE).map { y -> origin.add(x, y) } }
+        val fog = tiles.firstNotNullOf { tile -> GameObjects.at(tile).firstOrNull { it.id == "stealing_creation_fog" } }
+        // Towards the middle of the arena, so there's room to keep going
+        val east = fog.tile.x - StealingCreation.origin(npc).x < StealingCreation.size(npc) * StealingCreation.PLOT_SIZE / 2
+        val start = fog.tile.add(if (east) 0 else fog.width - 1, 1)
+        blue.running = true
+        blue.tele(start)
+        tick()
+        assertTrue(blue["stealing_creation_fog", false])
+
+        blue.walk(start.addX(if (east) 18 else -18))
+        val moved = mutableListOf<Int>()
+        var left = -1
+        repeat(14) { step ->
+            val before = blue.tile
+            tick()
+            moved.add(before.distanceTo(blue.tile))
+            if (left == -1 && !blue["stealing_creation_fog", false]) {
+                left = step
+            }
+        }
+
+        assertTrue(left > 0) { "Never left the fog: $moved" }
+        // One tile a tick inside, and for five ticks after stepping out
+        assertTrue(moved.take(left + 5).all { it <= 1 }) { "Ran in or straight out of the fog: $moved, left at $left" }
+        assertTrue(moved.drop(left + 5).any { it == 2 }) { "Never ran again: $moved, left at $left" }
     }
 
     @Test

@@ -13,6 +13,8 @@ import content.minigame.stealing_creation.StealingCreation.Companion.plot
 import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
@@ -63,11 +65,17 @@ class StealingCreationArena :
             if (inFog != get("stealing_creation_fog", false)) {
                 set("stealing_creation_fog", inFog)
                 // Nothing can be summoned from hiding
+                // The fog can only be walked through, and whoever leaves it is disoriented and walks for a moment longer
                 if (inFog) {
                     set("no_summoning_message", "You can't summon a familiar while you are hidden.") // TODO proper message
+                    start("walk_only", -1)
                 } else {
                     clear("no_summoning_message")
+                    start("walk_only", DISORIENTED_TICKS)
+                    softTimers.start("stealing_creation_disoriented")
                 }
+                // Not just for where they go next, the rest of the way they were already going is walked too
+                steps.update(noRun = true)
                 softTimers.start("stealing_creation_fog")
             }
         }
@@ -81,6 +89,15 @@ class StealingCreationArena :
                 transform("rupert_the_beard_3")
             } else {
                 clearTransform()
+            }
+            Timer.CANCEL
+        }
+
+        timerStart("stealing_creation_disoriented") { DISORIENTED_TICKS }
+
+        timerTick("stealing_creation_disoriented") {
+            if (!hasClock("walk_only")) {
+                steps.update(noRun = false)
             }
             Timer.CANCEL
         }
@@ -172,6 +189,9 @@ class StealingCreationArena :
 
     companion object {
         private const val FOG_SIZE = 4
+
+        // "Momentarily disoriented", three seconds as remembered; no source gives the length
+        private const val DISORIENTED_TICKS = 5
         private const val RIFT_LEVEL = 40
         private const val WALL_LEVEL = 60
     }
