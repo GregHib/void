@@ -61,6 +61,7 @@ import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.area.Polygon
 import world.gregs.voidps.type.setRandom
 import java.util.concurrent.TimeUnit
 
@@ -1112,6 +1113,102 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Castle areas only leave out the tiles in front of the doors`() {
+        val old = mapOf(
+            "saradomin" to Polygon(intArrayOf(2415, 2431, 2431, 2414, 2414, 2415), intArrayOf(3072, 3072, 3088, 3088, 3075, 3075), 0, 3),
+            "zamorak" to Polygon(intArrayOf(2368, 2385, 2385, 2384, 2384, 2368), intArrayOf(3119, 3119, 3132, 3132, 3135, 3135), 0, 3),
+        )
+        val doors = mapOf(
+            "saradomin" to setOf(Pair(2426, 3088), Pair(2427, 3088)),
+            "zamorak" to setOf(Pair(2372, 3119), Pair(2373, 3119)),
+        )
+        for ((team, polygon) in old) {
+            val castle = Areas["castle_wars_${team}_castle"]
+            var checked = 0
+            for (level in 0..3) {
+                for (x in polygon.bounds.minX - 2..polygon.bounds.maxX + 2) {
+                    for (y in polygon.bounds.minY - 2..polygon.bounds.maxY + 2) {
+                        val expected = polygon.contains(x, y, level) && Pair(x, y) !in doors.getValue(team)
+                        assertEquals(expected, castle.contains(x, y, level), "$team $x,$y,$level")
+                        checked++
+                    }
+                }
+            }
+            assertTrue(checked > 0)
+            assertTrue(doors.getValue(team).all { (x, y) -> polygon.contains(x, y, 0) && !castle.contains(x, y, 0) })
+        }
+    }
+
+    @Test
+    fun `Own flag isn't returned directly inside the main doors`() {
+        for ((team, outside, doors, inside) in listOf(
+            Door("saradomin", Tile(2426, 3089), listOf(Tile(2426, 3088), Tile(2427, 3088)), Tile(2426, 3087)),
+            Door("zamorak", Tile(2373, 3118), listOf(Tile(2373, 3119), Tile(2372, 3119)), Tile(2373, 3120)),
+        )) {
+            val player = startGame().getValue(team).first()
+            player.equipment.set(EquipSlot.Weapon.index, "${team}_flag")
+            takeFlagCarrier(team, player)
+
+            player.tele(outside)
+            tick()
+            for (door in doors) {
+                player.tele(door)
+                tick()
+                assertEquals("${team}_flag", player.equipped(EquipSlot.Weapon).id, "$team $door")
+            }
+
+            player.tele(inside.copy(x = doors.last().x))
+            tick()
+            assertTrue(player.equipped(EquipSlot.Weapon).isEmpty(), team)
+            endGame()
+        }
+    }
+
+    @Test
+    fun `Own flag is returned when stepping from outside through the main door tiles inwards`() {
+        val player = startGame().getValue("saradomin").first()
+        player.equipment.set(EquipSlot.Weapon.index, "saradomin_flag")
+        takeFlagCarrier("saradomin", player)
+        player.tele(Tile(2426, 3089))
+        tick()
+        player.tele(Tile(2426, 3088))
+        tick()
+        assertEquals("saradomin_flag", player.equipped(EquipSlot.Weapon).id)
+
+        player.tele(Tile(2426, 3087))
+        tick()
+
+        assertTrue(player.equipped(EquipSlot.Weapon).isEmpty())
+        assertEquals("safe", lanthus["castle_wars_saradomin_flag", "dropped"])
+    }
+
+    @Test
+    fun `Picking up your own dropped flag directly inside the main doors carries it`() {
+        for ((team, tile) in listOf("saradomin" to Tile(2427, 3088), "zamorak" to Tile(2372, 3119))) {
+            val enemy = if (team == "saradomin") "zamorak" else "saradomin"
+            val players = startGame()
+            val carrier = players.getValue(enemy).first()
+            val owner = players.getValue(team).first()
+            createObject("castle_wars_${team}_banner_stand", if (team == "saradomin") Tile(2429, 3074, 3) else Tile(2370, 3133, 3))
+            assertTrue(CastleWarsFlag.takeFlag(carrier, team))
+            carrier.tele(tile)
+            tick()
+            CastleWarsFlag.dropFlag(carrier)
+            assertEquals("dropped", lanthus["castle_wars_${team}_flag", "safe"], team)
+
+            owner.tele(tile)
+            tick()
+            owner.objectOption(GameObjects.find(tile, "castle_wars_${team}_banner"), "Take")
+            tick(2)
+
+            assertEquals("${team}_flag", owner.equipped(EquipSlot.Weapon).id, team)
+            assertEquals("taken", lanthus["castle_wars_${team}_flag", "safe"], team)
+            assertSame(owner, lanthus.get<Player>("castle_wars_${team}_flag_carrier"), team)
+            endGame()
+        }
+    }
+
+    @Test
     fun `Entering your castle while carrying the enemy flag keeps it`() {
         val saradomin = startGame().getValue("saradomin").first()
         takeEnemyFlag(saradomin)
@@ -1818,6 +1915,8 @@ internal class CastleWarsTest : WorldTest() {
         tickIf { lanthus["castle_wars_game_active", false] }
         tick()
     }
+
+    private data class Door(val team: String, val outside: Tile, val doors: List<Tile>, val inside: Tile)
 
     private companion object {
         private val saradominCatapultTiles = listOf(Tile(2414, 3091), Tile(2415, 3091), Tile(2412, 3089), Tile(2412, 3088))

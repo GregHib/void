@@ -276,11 +276,12 @@ y = [9503, 9504]
 level = 0
 
 # Everything within each team's castle walls on every level, where their flag is safe to be returned.
-# The notch in each leaves out the tile just outside the side door.
+# The notches in each leave out the tile just outside the side door, and the two tiles directly inside the main door
+# so that their own flag can be held there with the door closed.
 [castle_wars_saradomin_castle]
-x = [2415, 2431, 2431, 2414, 2414, 2415]
-y = [3072, 3072, 3088, 3088, 3075, 3075]
+x = [2415, 2431, 2431, 2428, 2428, 2425, 2425, 2414, 2414, 2415]
+y = [3072, 3072, 3088, 3088, 3087, 3087, 3088, 3088, 3075, 3075]
 
 [castle_wars_zamorak_castle]
-x = [2368, 2385, 2385, 2384, 2384, 2368]
-y = [3119, 3119, 3132, 3132, 3135, 3135]
+x = [2368, 2371, 2371, 2374, 2374, 2385, 2385, 2384, 2384, 2368]
+y = [3119, 3119, 3120, 3120, 3119, 3119, 3132, 3132, 3135, 3135]
