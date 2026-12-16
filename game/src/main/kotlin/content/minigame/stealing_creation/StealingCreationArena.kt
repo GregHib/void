@@ -15,6 +15,8 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
@@ -69,6 +71,12 @@ class StealingCreationArena :
                 if (inFog) {
                     set("no_summoning_message", "You can't summon a familiar while you are hidden.") // TODO proper message
                     start("walk_only", -1)
+                    // Whoever was following loses sight of them
+                    for (other in StealingCreation.players(npc, "blue") + StealingCreation.players(npc, "red")) {
+                        if ((other.mode as? Follow)?.target == this) {
+                            other.mode = EmptyMode
+                        }
+                    }
                 } else {
                     clear("no_summoning_message")
                     start("walk_only", DISORIENTED_TICKS)

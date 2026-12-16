@@ -10,6 +10,7 @@ import content.entity.effect.transform
 import content.skill.magic.spell.hasSpellItems
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.summoning.follower
+import content.skill.summoning.openBeastOfBurden
 import content.social.trade.offer
 import dialogueOption
 import floorItemOption
@@ -36,6 +37,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -525,7 +527,7 @@ internal class StealingCreationTest : WorldTest() {
         setRandom(object : FakeRandom() {
             override fun nextInt(until: Int) = 2.coerceAtMost(until - 1)
         })
-        val (blue, _) = start()
+        val (blue, red) = start()
         val npc = StealingCreation.controller(blue)!!
         val index = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "fog" }
         val origin = StealingCreation.plotTile(npc, index)
@@ -533,9 +535,21 @@ internal class StealingCreationTest : WorldTest() {
         val fog = tiles.firstNotNullOf { tile -> GameObjects.at(tile).firstOrNull { it.id == "stealing_creation_fog" } }
         val clear = tiles.first { it.x !in fog.tile.x until fog.tile.x + fog.width || it.y !in fog.tile.y until fog.tile.y + fog.height }
 
+        // Somebody following loses them as they hide
+        red.tele(clear)
+        red.mode = Follow(red, blue)
         blue.tele(fog.tile.add(1, 1))
         tick()
         assertTrue(blue["stealing_creation_fog", false])
+        assertFalse(red.mode is Follow)
+
+        // Nothing is struck back from hiding, and the familiar is left alone
+        blue["vengeance"] = true
+        blue.damage(100, source = red)
+        tick(2)
+        assertTrue(blue.contains("vengeance"))
+        blue.openBeastOfBurden()
+        assertTrue(blue.containsMessage("You can't do that while you are hidden."))
 
         blue.tele(clear)
         tick()

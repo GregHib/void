@@ -70,8 +70,7 @@ class StealingCreationRewards : Script {
     private fun Player.recharge() {
         val reward = selected() ?: return
         val forms = Rows.get("stealing_creation_rewards.$reward").itemList("forms")
-        val transforms = "sacred_clay_transforms_${reward.removePrefix("morphic_")}"
-        val index = inventory.items.indexOfFirst { it.id in forms && (it.charges() < it.def["charges", 0] || get(transforms, 0) > 0) }
+        val index = inventory.items.indexOfFirst { it.id in forms && it.charges() < it.def["charges", 0] }
         if (index == -1) {
             message("You don't have a reward of that type which needs recharging.") // TODO proper message
             return
@@ -80,7 +79,6 @@ class StealingCreationRewards : Script {
             return
         }
         inventory.transaction { setCharge(index, inventory[index].def["charges", 0]) }
-        clear(transforms)
         spend(rechargeCost)
     }
 

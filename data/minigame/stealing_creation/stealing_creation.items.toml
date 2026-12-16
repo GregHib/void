@@ -6,6 +6,7 @@ slot = "Chest"
 material = "metal"
 examine = "The sacred clay top has transformed into a spiked, platemail body."
 weight = 2.0
+equip_req = { Defence = 40 }
 
 [sacred_clay_platelegs]
 id = 14095
@@ -15,6 +16,7 @@ slot = "Legs"
 material = "metal"
 examine = "The sacred clay bottom has transformed into spiked, platemail legs."
 weight = 2.0
+equip_req = { Defence = 40 }
 
 [sacred_clay_helm]
 id = 14096
@@ -25,6 +27,7 @@ material = "metal"
 type = "Hair"
 examine = "The sacred clay hat has transformed into a spined helm."
 weight = 2.0
+equip_req = { Defence = 40 }
 
 [sacred_clay_scimitar]
 id = 14097
@@ -33,6 +36,7 @@ bank_stacks = false
 slot = "Weapon"
 examine = "The sacred clay weapon has transformed into a sharp scimitar."
 weight = 2.0
+equip_req = { Attack = 40 }
 
 [volatile_clay_tool]
 id = 14098
@@ -48,7 +52,7 @@ degrade = "destroy"
 bank_stacks = false
 slot = "Weapon"
 mining_delay = 3
-skill_req = { mining = 50 }
+skill_req = { mining = 40 }
 charges = 29340
 aka = ["volatile_pickaxe", "volatile_pick"]
 examine = "Your volatile tool wants to mine some rocks."
@@ -61,7 +65,7 @@ bank_stacks = false
 rank = 6
 canoe_chance_min = 112
 canoe_chance_max = 350
-skill_req = { woodcutting = 50 }
+skill_req = { woodcutting = 40 }
 charges = 29340
 slot = "Weapon"
 examine = "Your volatile tool wants to cut some wood."
@@ -123,7 +127,7 @@ degrade = "destroy"
 bank_stacks = false
 slot = "Weapon"
 mining_delay = 3
-skill_req = { mining = 50 }
+skill_req = { mining = 40 }
 charges = 24450
 aka = ["sacred_pickaxe", "sacred_pick"]
 examine = "Your sacred clay tool has transformed into a pickaxe."
@@ -136,7 +140,7 @@ bank_stacks = false
 rank = 6
 canoe_chance_min = 112
 canoe_chance_max = 350
-skill_req = { woodcutting = 50 }
+skill_req = { woodcutting = 40 }
 charges = 24450
 slot = "Weapon"
 examine = "Your sacred clay tool has transformed into a hatchet."
@@ -193,6 +197,7 @@ charges = 24450
 slot = "Chest"
 examine = "The sacred clay top has transformed into a heavy, magical robe."
 weight = 2.0
+equip_req = { Defence = 40, Magic = 40 }
 
 [sacred_clay_robe_bottom]
 id = 14115
@@ -201,6 +206,7 @@ charges = 24450
 slot = "Legs"
 examine = "The sacred clay bottom has transformed into a heavy, magical robe."
 weight = 2.0
+equip_req = { Defence = 40, Magic = 40 }
 
 [sacred_clay_hat]
 id = 14116
@@ -210,6 +216,7 @@ slot = "Hat"
 type = "HairLow"
 examine = "The sacred clay hat has transformed into a wizard hat."
 weight = 2.0
+equip_req = { Defence = 40, Magic = 40 }
 
 [sacred_clay_staff]
 id = 14117
@@ -219,6 +226,7 @@ category = "staff"
 slot = "Weapon"
 examine = "The sacred clay weapon has transformed into a magical staff."
 weight = 2.0
+equip_req = { Magic = 40 }
 
 [sacred_clay_body]
 id = 14118
@@ -228,6 +236,7 @@ slot = "Chest"
 material = "leather"
 examine = "The sacred clay top has transformed into a leather body."
 weight = 2.0
+equip_req = { Defence = 40, Ranged = 40 }
 
 [sacred_clay_chaps]
 id = 14119
@@ -237,6 +246,7 @@ slot = "Legs"
 material = "leather"
 examine = "The sacred clay bottom has been transformed into a set of chaps."
 weight = 2.0
+equip_req = { Defence = 40, Ranged = 40 }
 
 [sacred_clay_coif]
 id = 14120
@@ -247,6 +257,7 @@ material = "leather"
 type = "Hair"
 examine = "The sacred clay hat has transformed into a coif."
 weight = 2.0
+equip_req = { Defence = 40, Ranged = 40 }
 
 [sacred_clay_bow]
 id = 14121
@@ -254,7 +265,7 @@ bank_stacks = false
 charges = 24450
 slot = "Weapon"
 type = "TwoHanded"
-equip_req = { Ranged = 50 }
+equip_req = { Ranged = 40 }
 examine = "The sacred clay weapon has transformed into a bow."
 weight = 2.0
 

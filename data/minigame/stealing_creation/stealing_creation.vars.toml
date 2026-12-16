@@ -5,11 +5,6 @@ format = "int"
 format = "boolean"
 persist = true
 
-# Reward points spent at the Rewards mystic
-[stealing_creation_reward_points]
-format = "int"
-persist = true
-
 # Epoch seconds until a player who left a game early can join another
 [stealing_creation_deserter]
 format = "int"
@@ -32,20 +27,3 @@ format = "int"
 # What a player has last been told of their clan's leader in the clan area: none, leading or led
 [stealing_creation_clan_leading]
 format = "string"
-
-# Transformations each kind of sacred clay armour piece has used since it was last recharged
-[sacred_clay_transforms_head]
-format = "int"
-persist = true
-
-[sacred_clay_transforms_body]
-format = "int"
-persist = true
-
-[sacred_clay_transforms_legs]
-format = "int"
-persist = true
-
-[sacred_clay_transforms_weapon]
-format = "int"
-persist = true

@@ -92,6 +92,11 @@ fun Player.compactBeastOfBurden() {
 }
 
 fun Player.openBeastOfBurden() {
+    // Nothing is passed to or from a familiar by a player hiding in Stealing Creation's fog
+    if (get("stealing_creation_fog", false)) {
+        message("You can't do that while you are hidden.") // TODO proper message
+        return
+    }
     if (underAttack) {
         message("You can't do that in combat.")
         return

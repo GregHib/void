@@ -144,9 +144,7 @@ class SacredClayRewards : Script {
     private fun Player.transform(slot: Int?, id: String, style: Int) {
         if (slot != null && inventory[slot].id == id) {
             val piece = styles.first { it.contains(id) }.indexOf(id)
-            if (spend(piece)) {
-                inventory.replace(slot, id, styles[style][piece])
-            }
+            inventory.replace(slot, id, styles[style][piece])
         }
         for (index in equipment.indices) {
             val worn = equipment[index]
@@ -158,27 +156,8 @@ class SacredClayRewards : Script {
                 message("Your weapon cannot transform into a bow unless your left hand is free.")
                 continue
             }
-            if (spend(piece)) {
-                equipment.replace(index, worn.id, styles[style][piece])
-            }
+            equipment.replace(index, worn.id, styles[style][piece])
         }
-    }
-
-    /**
-     * Uses one of a piece's transformations, saying how many it has left.
-     * shortcut: counted per kind of piece rather than per item, a player owning two helms shares one count, move to the item if items gain a second counter
-     */
-    private fun Player.spend(piece: Int): Boolean {
-        val key = "sacred_clay_transforms_${pieces[piece]}"
-        // Kept as the number used: a variable set to zero is the same as one never set
-        val left = TRANSFORMS - get(key, 0)
-        if (left <= 0) {
-            message("This item cannot transform any more until it is recharged.") // TODO proper message
-            return false
-        }
-        inc(key)
-        message("This item will transform ${left - 1} more times.")
-        return true
     }
 
     private fun Player.armourBonus(skill: Skill, gained: Int) {
@@ -268,11 +247,6 @@ class SacredClayRewards : Script {
 
     companion object {
         private const val VOLATILE_STEP = 2934
-
-        // The most a recording shows a piece having left, taken as what a fresh piece starts with
-        private const val TRANSFORMS = 10
-
-        private val pieces = listOf("head", "body", "legs", "weapon")
 
         private val tools = mapOf(
             "pickaxe" to Skill.Mining,

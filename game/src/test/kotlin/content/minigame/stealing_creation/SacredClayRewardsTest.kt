@@ -130,24 +130,6 @@ class SacredClayRewardsTest : WorldTest() {
     }
 
     @Test
-    fun `Armour pieces transform a limited number of times`() {
-        val player = createPlayer(Tile(3142, 3635))
-        player.inventory.set(0, "sacred_clay_helm", 24450)
-        player["sacred_clay_transforms_head"] = 9
-
-        player.itemOption("Transform", "sacred_clay_helm")
-        tick()
-        player.dialogueOption("line1")
-        assertEquals("sacred_clay_coif", player.inventory[0].id)
-        assertTrue(player.containsMessage("This item will transform 0 more times."))
-
-        player.itemOption("Transform", "sacred_clay_coif")
-        tick()
-        player.dialogueOption("line1")
-        assertEquals("sacred_clay_coif", player.inventory[0].id)
-    }
-
-    @Test
     fun `A worn weapon only becomes a bow with the shield hand free`() {
         val player = createPlayer(Tile(3142, 3635))
         player.inventory.set(0, "sacred_clay_helm", 24450)
@@ -161,7 +143,6 @@ class SacredClayRewardsTest : WorldTest() {
         assertEquals("sacred_clay_coif", player.inventory[0].id)
         assertEquals("sacred_clay_scimitar", player.equipment[EquipSlot.Weapon.index].id)
         assertTrue(player.containsMessage("Your weapon cannot transform into a bow unless your left hand is free."))
-        assertEquals(0, player["sacred_clay_transforms_weapon", 0])
     }
 
     @Test

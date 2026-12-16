@@ -4,3 +4,9 @@ id = 5493
 format = "map"
 default = "none"
 values = { none = 0, blue = 1, red = 2 }
+
+# Reward points to spend at the rewards mystic, read by the "I have N Stealing Creation Points." quick chat
+[stealing_creation_reward_points]
+id = 5505
+format = "int"
+persist = true
