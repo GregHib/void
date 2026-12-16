@@ -387,28 +387,29 @@ class CastleWarsFlag : Script {
 
         private fun steppingStones(tile: Tile) = STONES.any { tile in Areas[it] }
 
-        private fun rocks(tile: Tile) = ROCKS.any { tile in Areas[it] }
+        private fun rocks(tile: Tile) = ROCKS.keys.any { tile in Areas[it] }
 
         /**
          * Whether [tile] is under rocks which are still in the way, as opposed to ones which have been mined away
          */
         private fun collapsedRocks(tile: Tile): Boolean {
-            val area = ROCKS.map { Areas[it] }.firstOrNull { tile in it } ?: return false
+            val area = ROCKS.keys.map { Areas[it] }.firstOrNull { tile in it } ?: return false
             val rocks = area.asSequence().mapNotNull { GameObjects.getLayer(it, ObjectLayer.GROUND) }.firstOrNull { it.id.startsWith("castle_wars_blocked_tunnel_") } ?: return false
             return !rocks.id.endsWith("_3")
         }
 
         /**
-         * The closest tile next to the rocks that isn't blocked
+         * The tile at whichever end of the tunnel is closest to [tile], beside the cave wall.
+         * North and south tunnels run north to south so the flag moves one tile in y, west and east tunnels move it one tile in x.
          */
         private fun closestSide(tile: Tile): Tile {
-            for (radius in 1..5) {
-                val side = Spiral.spiral(tile, radius).asSequence().firstOrNull { !rocks(it) && Collisions[it.x, it.y, it.level] and (CollisionFlag.OBJECT or CollisionFlag.FLOOR) == 0 }
-                if (side != null) {
-                    return side
-                }
+            val (name, vertical) = ROCKS.entries.firstOrNull { tile in Areas[it.key] } ?: return tile
+            val start = Areas[name].first()
+            return if (vertical) {
+                tile.addY(if (tile.y == start.y) -1 else 1)
+            } else {
+                tile.addX(if (tile.x == start.x) -1 else 1)
             }
-            return tile
         }
 
         /**
@@ -418,7 +419,14 @@ class CastleWarsFlag : Script {
 
         private const val FLAG_COLLISION = CollisionFlag.OBJECT or CollisionFlag.OBJECT_ROUTE_BLOCKER
         private val STONES = listOf("castle_wars_stones_south_west", "castle_wars_stones_north_east")
-        private val ROCKS = listOf("castle_wars_rocks_north", "castle_wars_rocks_west", "castle_wars_rocks_east", "castle_wars_rocks_south")
+
+        // Whether each tunnel runs north to south
+        private val ROCKS = mapOf(
+            "castle_wars_rocks_north" to true,
+            "castle_wars_rocks_south" to true,
+            "castle_wars_rocks_west" to false,
+            "castle_wars_rocks_east" to false,
+        )
 
         // The tiles beside each team's catapult
         private val CATAPULT_TILES = mapOf(

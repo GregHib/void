@@ -1346,6 +1346,50 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Unwielding a flag on the rocks drops it at the closest end of the tunnel`() {
+        val player = startGame().getValue("saradomin").first()
+        takeEnemyFlag(player)
+        val expected = mapOf(
+            // North tunnel
+            Tile(2400, 9512) to Tile(2400, 9511),
+            Tile(2401, 9512) to Tile(2401, 9511),
+            Tile(2400, 9513) to Tile(2400, 9514),
+            Tile(2401, 9513) to Tile(2401, 9514),
+            // South tunnel
+            Tile(2401, 9494) to Tile(2401, 9493),
+            Tile(2402, 9494) to Tile(2402, 9493),
+            Tile(2401, 9495) to Tile(2401, 9496),
+            Tile(2402, 9495) to Tile(2402, 9496),
+            // West tunnel
+            Tile(2391, 9501) to Tile(2390, 9501),
+            Tile(2391, 9502) to Tile(2390, 9502),
+            Tile(2392, 9501) to Tile(2393, 9501),
+            Tile(2392, 9502) to Tile(2393, 9502),
+            // East tunnel
+            Tile(2409, 9503) to Tile(2408, 9503),
+            Tile(2409, 9504) to Tile(2408, 9504),
+            Tile(2410, 9503) to Tile(2411, 9503),
+            Tile(2410, 9504) to Tile(2411, 9504),
+        )
+
+        for ((rock, side) in expected) {
+            assertEquals(0, Collisions[side.x, side.y, side.level] and (CollisionFlag.OBJECT or CollisionFlag.FLOOR), "$side isn't standable")
+            assertNull(GameObjects.getLayer(side, ObjectLayer.GROUND), "$side has an object")
+            player.tele(rock)
+            tick()
+
+            player.itemOption("Remove", "zamorak_flag", id = "worn_equipment", component = "weapon_slot", inventory = "worn_equipment", slot = EquipSlot.Weapon.index)
+            tick()
+
+            assertTrue(player.equipped(EquipSlot.Weapon).isEmpty(), "$rock")
+            assertNotNull(GameObjects.findOrNull(side, "castle_wars_zamorak_banner"), "$rock should drop at $side")
+            assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+            CastleWarsFlag.returnFlag("zamorak")
+            assertTrue(CastleWarsFlag.takeFlag(player, "zamorak"))
+        }
+    }
+
+    @Test
     fun `Dying while the rocks collapse returns the flag`() {
         val player = startGame().getValue("saradomin").first()
         takeEnemyFlag(player)
