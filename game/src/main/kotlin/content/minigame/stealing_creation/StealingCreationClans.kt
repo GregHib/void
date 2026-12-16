@@ -51,6 +51,7 @@ class StealingCreationClans : Script {
 
         entered(AREA) {
             waiting().add(this)
+            set("no_emote_message", StealingCreationLobby.EMOTE_REFUSAL)
             set("stealing_creation_clan_arrived", GameLoop.tick)
             open("stealing_creation_clan_lobby")
             options.remove("Trade with")
@@ -92,6 +93,7 @@ class StealingCreationClans : Script {
     }
 
     private fun Player.leave() {
+        clear("no_emote_message")
         if (!waiting().remove(this)) {
             return
         }
@@ -116,7 +118,7 @@ class StealingCreationClans : Script {
     }
 
     /**
-     * Only a clan's leader can challenge, and it's the other clan's leader who is asked
+     * It's the other clan's leader who is asked, and only between two leaders that a game is agreed
      */
     private fun Player.challenge(target: Player) {
         val clan = clan ?: return
@@ -125,7 +127,7 @@ class StealingCreationClans : Script {
             message("You can only challenge a member of another clan.") // TODO proper message
             return
         }
-        if (leader(clan) != this) {
+        if (!clan.hasRank(this, ClanRank.Recruit)) {
             message("Only your clan's leader can challenge another clan.") // TODO proper message
             return
         }
@@ -137,6 +139,12 @@ class StealingCreationClans : Script {
         val minimum = Settings["stealingCreation.clanMinTeamSize", 5].coerceAtLeast(1)
         if (players(clan).size < minimum || players(other).size < minimum) {
             message("Both sides need at least $minimum players in the clan area.") // TODO proper message
+            return
+        }
+        // Another ranked member can ask, but it's their own leader the other clan's answer is put to
+        if (leader(clan) != this) {
+            message("Challenging enemy.")
+            opponent.message("wishes to challenge your clan to a game of Stealing Creation.", ChatType.ChallengeClanWar, name = name) // TODO proper message
             return
         }
         val sent = request(opponent, "stealing_creation_challenge") { requester, acceptor ->

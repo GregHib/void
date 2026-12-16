@@ -104,6 +104,12 @@ internal class StealingCreationTest : WorldTest() {
 
         assertTrue(player.tile in Areas["stealing_creation_blue_lobby"])
         assertEquals(listOf(player), StealingCreationLobby.waiting("blue"))
+
+        // No emotes while waiting, only until they leave
+        assertEquals(StealingCreationLobby.EMOTE_REFUSAL, player["no_emote_message", ""])
+        player.tele(Tile(3133, 3627))
+        tick()
+        assertFalse(player.contains("no_emote_message"))
     }
 
     @Test
@@ -252,12 +258,17 @@ internal class StealingCreationTest : WorldTest() {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!
         blue.inventory.add("sacred_clay_class_1", 5)
+        // One of each tool they can use is kept back, a tool beyond their level isn't
+        assertTrue(blue.inventory.add("pickaxe_class_1", 2))
+        assertTrue(blue.inventory.add("hatchet_class_5"))
         val table = GameObjects.at(StealingCreation.plotTile(npc, 0).add(3, 3)).first { it.id == "stealing_creation_deposit_table" }
 
         blue.objectOption(table, "Deposit-all")
         tick(3)
 
         assertFalse(blue.inventory.contains("sacred_clay_class_1"))
+        assertEquals(1, blue.inventory.count("pickaxe_class_1"))
+        assertFalse(blue.inventory.contains("hatchet_class_5"))
         assertEquals(5, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_1"])
         assertTrue(blue["stealing_creation_deposited", 0] > 0)
     }

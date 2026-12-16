@@ -121,12 +121,11 @@ internal class StealingCreationClanTest : WorldTest() {
         third.tele(inside.add(2, 2))
         tick()
 
-        // Not for anyone but the leader
+        // Another ranked member can ask, but the answer is put to their leader
         firstMember.playerOption(second, "Challenge")
         tick(3)
-        assertTrue(firstMember.containsMessage("Only your clan's leader"))
-
-        first.playerOption(secondMember, "Challenge")
+        assertTrue(firstMember.containsMessage("Challenging enemy."))
+        second.playerOption(firstMember, "Challenge")
         tick(3)
         assertNull(StealingCreation.controller(first))
         // Someone arriving while the challenge is open is told of it
@@ -137,14 +136,14 @@ internal class StealingCreationClanTest : WorldTest() {
         assertTrue(late.containsMessage("You notice that your clan is already making preparations."))
         late.tele(Tile(3150, 3640))
         tick()
-        second.playerOption(first, "Challenge")
+        first.playerOption(second, "Challenge")
         tick(3)
 
         // Sides needn't be even
         val npc = StealingCreation.controller(first)
         assertNotNull(npc)
-        assertEquals(listOf(first, firstMember), StealingCreation.players(npc!!, "blue"))
-        assertEquals(setOf(second, secondMember, third), StealingCreation.players(npc, "red").toSet())
+        assertEquals(setOf(second, secondMember, third), StealingCreation.players(npc!!, "blue").toSet())
+        assertEquals(listOf(first, firstMember), StealingCreation.players(npc, "red"))
         assertEquals("Attack", first.options.get(1))
     }
 

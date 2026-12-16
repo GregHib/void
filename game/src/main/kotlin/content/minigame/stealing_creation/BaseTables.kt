@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -60,17 +61,17 @@ class BaseTables : Script {
     }
 
     /**
-     * Deposits everything except the best tool carried for each gathering skill
+     * Deposits everything except one of each gathering tool the player has the level to use
      */
     private fun Player.depositAll() {
-        val keep = tools.mapNotNull { tool -> (5 downTo 1).map { "${tool}_class_$it" }.firstOrNull { inventory.contains(it) } }.toSet()
-        val items = inventory.items.filter { it.isNotEmpty() && it.id !in keep }.map { it.id }.distinct()
-        if (items.none { crate(it) != null }) {
+        val keep = tools.flatMap { (tool, skill) -> (1..5).filter { levels.get(skill) >= (it - 1) * 20 }.map { "${tool}_class_$it" } }.toSet()
+        val items = inventory.items.filter { it.isNotEmpty() }.map { it.id }.distinct().associateWith { inventory.count(it) - if (it in keep) 1 else 0 }.filterValues { it > 0 }
+        if (items.keys.none { crate(it) != null }) {
             message("You have nothing to deposit.") // TODO proper message
             return
         }
-        for (id in items) {
-            deposit(id, inventory.count(id))
+        for ((id, amount) in items) {
+            deposit(id, amount)
         }
     }
 
@@ -243,5 +244,5 @@ class BaseTables : Script {
         fun value(id: String) = Item(id).def.cost
     }
 
-    private val tools = listOf("pickaxe", "hatchet", "harpoon", "butterfly_net")
+    private val tools = mapOf("pickaxe" to Skill.Mining, "hatchet" to Skill.Woodcutting, "harpoon" to Skill.Fishing, "butterfly_net" to Skill.Hunter)
 }
