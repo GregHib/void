@@ -200,6 +200,10 @@ class SacredClayRewards : Script {
         if (skill != Skill.Mining && skill != Skill.Woodcutting && !get("clay_tool_used", false)) {
             return
         }
+        // Only the pickaxe and hatchet are refused outright below the level, the rest are held to it here
+        if (levels.getMax(skill) < TOOL_LEVEL) {
+            return
+        }
         val (inv, index) = heldTool(skill, tool) ?: return
         val item = inv[index]
         val volatile = item.id.startsWith("volatile")
@@ -247,6 +251,9 @@ class SacredClayRewards : Script {
 
     companion object {
         private const val VOLATILE_STEP = 2934
+
+        // "Level 40 in the relevant skill is required."
+        private const val TOOL_LEVEL = 40
 
         private val tools = mapOf(
             "pickaxe" to Skill.Mining,

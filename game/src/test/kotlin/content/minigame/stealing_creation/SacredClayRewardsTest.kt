@@ -47,9 +47,18 @@ class SacredClayRewardsTest : WorldTest() {
         player.inventory.set(0, "sacred_clay_hammer", 24450)
         player["clay_tool_used"] = true
 
+        // Below level 40 the tool gives nothing
+        player.exp(Skill.Smithing, 100.0)
+        assertEquals(100.0, player.experience.get(Skill.Smithing))
+        assertEquals(24450, player.inventory.charges(player, 0))
+
+        // Reaching the level isn't itself a use of the tool
+        player["clay_tool_used"] = false
+        player.experience.set(Skill.Smithing, LEVEL_40)
+        player["clay_tool_used"] = true
         player.exp(Skill.Smithing, 100.0)
 
-        assertEquals(200.0, player.experience.get(Skill.Smithing))
+        assertEquals(LEVEL_40 + 200.0, player.experience.get(Skill.Smithing))
         assertEquals(24350, player.inventory.charges(player, 0))
     }
 
@@ -68,12 +77,13 @@ class SacredClayRewardsTest : WorldTest() {
     @Test
     fun `Volatile tool reverts once a tenth of its charge is used`() {
         val player = createPlayer(Tile(3142, 3635))
+        player.experience.set(Skill.Crafting, LEVEL_40)
         player.inventory.set(0, "volatile_clay_needle", 29340)
         player["clay_tool_used"] = true
 
         player.exp(Skill.Crafting, 2500.0)
 
-        assertEquals(5500.0, player.experience.get(Skill.Crafting))
+        assertEquals(LEVEL_40 + 5500.0, player.experience.get(Skill.Crafting))
         assertEquals("volatile_clay_tool", player.inventory[0].id)
         assertEquals(26340, player.inventory.charges(player, 0))
     }
@@ -197,5 +207,9 @@ class SacredClayRewardsTest : WorldTest() {
 
         assertEquals(24450, player.inventory.charges(player, 0))
         assertEquals(5, player["stealing_creation_reward_points", 0])
+    }
+
+    companion object {
+        private const val LEVEL_40 = 37224.0
     }
 }
