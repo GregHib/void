@@ -148,10 +148,12 @@ default = -1
 [stealing_creation_score_blue_total]
 id = 597
 format = "int"
+default = -1
 
 [stealing_creation_score_red_total]
 id = 598
 format = "int"
+default = -1
 
 [stealing_creation_award_processed_score]
 id = 599

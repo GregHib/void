@@ -27,11 +27,15 @@ class BaseTables : Script {
 
     init {
         objectOperate("Deposit-all", "stealing_creation_deposit_table") {
-            depositAll()
+            if (!StealingCreationTutorial.refuses(this, "deposit")) {
+                depositAll()
+            }
         }
 
         itemOnObjectOperate(obj = "stealing_creation_deposit_table") { (_, item) ->
-            deposit(item.id, inventory.count(item.id))
+            if (!StealingCreationTutorial.refuses(this, "deposit")) {
+                deposit(item.id, inventory.count(item.id))
+            }
         }
 
         // What's in stock lies on the tables to be picked up

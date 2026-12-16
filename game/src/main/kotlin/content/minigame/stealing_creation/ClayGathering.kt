@@ -48,6 +48,9 @@ class ClayGathering : Script {
             return
         }
         val resource = if (clay == 1) "fragments" else type.substringBeforeLast('_')
+        if (StealingCreationTutorial.refuses(this, resource)) {
+            return
+        }
         val row = Rows.get("stealing_creation_resources.$resource")
         val skill = row.skill("skill")
         if (!has(skill, level(clay), message = true)) {
