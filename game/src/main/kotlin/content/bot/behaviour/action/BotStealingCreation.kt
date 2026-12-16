@@ -17,6 +17,9 @@ import content.skill.magic.spell.SpellRunes
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.isCurses
+import content.skill.prayer.protectMagic
+import content.skill.prayer.protectMelee
+import content.skill.prayer.protectRange
 import content.skill.summoning.beastOfBurdenCapacity
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
@@ -117,7 +120,13 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         }
         // Kept up to date through a fight, so a hurt bot swaps to a blood spell
         if (role == "pk" && style(player) == "magic") {
-            spell(player)?.let { (spell, book) -> ensureAutocast(player, spell, book) }
+            // A spell would still be cast with the second weapon in hand
+            if (switched(player)) {
+                player.clear("autocast")
+                player.clear("autocast_spell")
+            } else {
+                spell(player)?.let { (spell, book) -> ensureAutocast(player, spell, book) }
+            }
         }
         if (player["stealing_creation_bot_healing", false]) {
             // Talking to the mystic keeps the bot busy, so the conversation is seen through here
@@ -407,7 +416,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         // Anyone attacking the bot is fought back before anything else
         val attacker = targets.firstOrNull { it.target == player }
         if (attacker != null) {
-            return interact(world, player, attacker, "Attack")
+            return attack(world, player, attacker)
         }
         // Gatherers carrying clay are worth more robbed than fought
         steal(world, player, targets)?.let { return it }
@@ -417,7 +426,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         val target = targets.filter { it.inventory.count >= LOAD }.maxByOrNull { it.inventory.count }
             ?: targets.filter { it in focused }.minByOrNull { it.levels.get(Skill.Constitution) } ?: targets.minByOrNull { it.tile.distanceTo(player.tile) + it.combatLevel() }
         if (target != null) {
-            return interact(world, player, target, "Attack")
+            return attack(world, player, target)
         }
         val barrier = if (phase == FIGHT) raid(npc, team, enemy, player) else null
         if (barrier != null) {
@@ -504,16 +513,69 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
      * Wielding its style's weapon with arrows to shoot or runes to cast
      */
     private fun armed(player: Player): Boolean {
+        if (switched(player)) {
+            val second = second(player)
+            if (second != null && player.equipped(EquipSlot.Weapon).id.startsWith("${gear.getValue(second).first()}_class_") && (second != "ranged" || loaded(player))) {
+                return true
+            }
+            player.clear("stealing_creation_bot_switched")
+        }
         val style = style(player)
         if (!player.equipped(EquipSlot.Weapon).id.startsWith("${gear.getValue(style).first()}_class_")) {
             return false
         }
         return when (style) {
             // A bow can't shoot arrows of a higher class than itself
-            "ranged" -> classOf(player.equipped(EquipSlot.Ammo).id) in 1..classOf(player.equipped(EquipSlot.Weapon).id)
+            "ranged" -> loaded(player)
             "magic" -> runes.all { player.inventory.contains(it) }
             else -> true
         }
+    }
+
+    // A bow can't shoot arrows of a higher class than itself
+    private fun loaded(player: Player) = classOf(player.equipped(EquipSlot.Ammo).id) in 1..bow(player)
+
+    /**
+     * The other style a hard player-killer keeps a weapon for, if it has the level to make use of one
+     */
+    private fun second(player: Player): String? {
+        if (role != "pk" || difficulty(player) < HARD) {
+            return null
+        }
+        val second = seconds.getValue(style(player))
+        return second.takeIf { player.levels.getMax(styleSkills.getValue(it)) >= SECOND_WEAPON_LEVEL }
+    }
+
+    private fun switched(player: Player) = player["stealing_creation_bot_switched", false]
+
+    private fun blocks(target: Player, style: String) = when (style) {
+        "melee" -> target.protectMelee()
+        "ranged" -> target.protectRange()
+        else -> target.protectMagic()
+    }
+
+    /**
+     * Attacks [target], first changing to the other weapon when they're praying against the one in hand and not against that,
+     * and back to its own once they stop
+     */
+    private fun attack(world: BotWorld, player: Player, target: Player): BehaviourState {
+        val second = second(player) ?: return interact(world, player, target, "Attack")
+        val main = style(player)
+        val wanted = when {
+            !switched(player) && blocks(target, main) && !blocks(target, second) -> second
+            switched(player) && !blocks(target, main) -> main
+            else -> return interact(world, player, target, "Attack")
+        }
+        val weapon = gear.getValue(wanted).first()
+        val index = player.inventory.items.indexOfFirst { it.id.startsWith("${weapon}_class_") && player.hasRequirements(it) }
+        if (index == -1 || (wanted == "ranged" && !loaded(player))) {
+            return interact(world, player, target, "Attack")
+        }
+        val def = InterfaceDefinitions.getOrNull("inventory") ?: return BehaviourState.Running
+        val componentId = InterfaceDefinitions.getComponentId("inventory", "inventory") ?: return BehaviourState.Running
+        player["stealing_creation_bot_switched"] = wanted == second
+        world.execute(player, InteractInterface(def.id, componentId, player.inventory[index].def.id, index, EQUIP_OPTION))
+        return BehaviourState.Wait(1, BehaviourState.Running)
     }
 
     /**
@@ -572,7 +634,9 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             return tool to MAKE_ONE
         }
         if (role == "pk") {
-            for (item in gear.getValue(style(player))) {
+            // Hard bots make a weapon of a second style as well, with arrows if it's a bow
+            val second = second(player)?.let { gear.getValue(it).take(if (it == "ranged") 2 else 1) } ?: emptyList()
+            for (item in gear.getValue(style(player)) + second) {
                 val made = Rows.getOrNull("stealing_creation_kiln_products.$item")?.itemList("items")?.get(tier - 1) ?: continue
                 if (!canMake(player, item, usable) || !player.hasRequirements(Item(made))) {
                     continue
@@ -672,6 +736,10 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             if (slot == EquipSlot.None || classOf(player.equipped(slot).id) >= classOf(item.id)) {
                 continue
             }
+            // The weapon in hand was chosen for who it's fighting
+            if (slot == EquipSlot.Weapon && switched(player)) {
+                continue
+            }
             if (slot == EquipSlot.Ammo && classOf(item.id) > bow(player)) {
                 continue
             }
@@ -686,7 +754,11 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     /**
      * How many things the bot is carrying that it made or took to hand in
      */
-    private fun products(player: Player) = player.inventory.items.count { it.isNotEmpty() && !it.id.startsWith("sacred_clay") && !isTool(it.id) && !wearable(player, it.id) && !kept(it.id) }
+    private fun products(player: Player): Int {
+        // Whichever of a hard bot's two weapons isn't in hand is no more a product than the one that is
+        val weapons = second(player)?.let { listOf(it, style(player)) }?.map { "${gear.getValue(it).first()}_class_" } ?: emptyList()
+        return player.inventory.items.count { item -> item.isNotEmpty() && !item.id.startsWith("sacred_clay") && !isTool(item.id) && !wearable(player, item.id) && !kept(item.id) && weapons.none { item.id.startsWith(it) } }
+    }
 
     /**
      * Supplies a bot holds on to rather than handing in
@@ -722,7 +794,9 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             return false
         }
         // Gear it hasn't the level to wear is only good for handing in
-        return gear.getValue(style(player)).any { id.startsWith("${it}_class_") } && player.hasRequirements(Item(id))
+        // Arrows for a second weapon are worn ready
+        val arrows = id.startsWith("arrows_class_") && second(player) == "ranged"
+        return (arrows || gear.getValue(style(player)).any { id.startsWith("${it}_class_") }) && player.hasRequirements(Item(id))
     }
 
     /**
@@ -1288,6 +1362,8 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             "magic" to listOf("staff", "elemental_rune", "catalytic_rune", "robe_top", "robe_bottom", "hat"),
         )
         private val potions = mapOf("melee" to listOf("super_attack", "super_strength", "defence"), "ranged" to listOf("ranging", "defence"), "magic" to listOf("magic", "defence"))
+        private val seconds = mapOf("melee" to "ranged", "ranged" to "melee", "magic" to "melee")
+        private const val SECOND_WEAPON_LEVEL = 60
         private val styleSkills = mapOf("melee" to Skill.Attack, "ranged" to Skill.Ranged, "magic" to Skill.Magic)
     }
 }

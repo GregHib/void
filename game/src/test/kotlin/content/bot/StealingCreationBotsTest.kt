@@ -727,6 +727,38 @@ class StealingCreationBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Hard bots change weapon when their target prays against the one in hand`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk_ranged") }
+        val (npc, bot) = startAlone(bots)
+        fight(npc)
+        bot["stealing_creation_bot_difficulty"] = 2
+        for (skill in listOf(Skill.Ranged, Skill.Attack)) {
+            max(bot, skill)
+        }
+        val enemy = if (StealingCreation.team(bot) == "blue") "red" else "blue"
+        val middle = open(npc)
+        bot.inventory.clear()
+        bot.equipment.set(EquipSlot.Weapon.index, "bow_class_1")
+        bot.equipment.set(EquipSlot.Ammo.index, "arrows_class_1", 100)
+        assertTrue(bot.inventory.add("scimitar_class_1"))
+        place(bot, middle)
+        val target = member(npc, enemy, middle.add(1, 0))
+        // Whoever is attacking the bot is who it fights
+        target["target"] = bot
+        max(target, Skill.Prayer)
+        target.addVarbit("activated_prayers", "protect_from_missiles")
+
+        until(20, bots) { bot.equipped(EquipSlot.Weapon).id != "scimitar_class_1" }
+        assertEquals("scimitar_class_1", bot.equipped(EquipSlot.Weapon).id) { describe(listOf(bot)) }
+
+        // Back to its own weapon once they stop
+        target.removeVarbit("activated_prayers", "protect_from_missiles")
+        until(20, bots) { bot.equipped(EquipSlot.Weapon).id != "bow_class_1" }
+        assertEquals("bow_class_1", bot.equipped(EquipSlot.Weapon).id) { describe(listOf(bot)) }
+    }
+
+    @Test
     fun `Bots hand in gear they haven't the level to wear`() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_pk_magic") }
