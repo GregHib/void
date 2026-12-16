@@ -45,7 +45,7 @@ class StealingCreationCommands : Script {
             }
             for (team in listOf("blue", "red")) {
                 val players = StealingCreation.players(npc, team)
-                message("$team: ${players.sumOf { StealingCreation.score(it) }} points, ${players.size} players")
+                message("$team: ${StealingCreation.teamScore(npc, team)} points, ${players.size} players")
                 for (player in players) {
                     val role = if (player.isBot) player.bot.role else "player"
                     val carried = player.inventory.items.count { it.id.startsWith("sacred_clay_class") }

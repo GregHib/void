@@ -62,7 +62,7 @@ class StealingCreation : Script {
             val npc = controller(this) ?: return@playerDeath
             val team = team(this) ?: return@playerDeath
             onDeath.dropItems = false
-            onDeath.teleport = respawnTile(npc, team)
+            onDeath.teleport = respawnTile(npc, team, tile)
             // Kept so a game that ends before the respawn can send them to the exit, not back into the arena
             set("stealing_creation_death", onDeath)
             dropAll(npc)
@@ -266,17 +266,31 @@ class StealingCreation : Script {
         }
 
         /**
-         * Respawn inside the team's barrier closest to their base, or in the base when they have none
+         * Respawn at whichever is nearer to where they died at [from]: the team's base or inside a barrier the team has built
          */
-        fun respawnTile(npc: NPC, team: String): Tile {
+        fun respawnTile(npc: NPC, team: String, from: Tile): Tile {
             val base = baseIndex(npc, team)
-            val baseTile = plotTile(npc, base)
-            val best = (0 until PLOTS)
-                .filter { it != base && plotOwner(npc, it) == team }
-                .minByOrNull { plotTile(npc, it).distanceTo(baseTile) }
-                ?: return spawnTile(baseTile, team)
+            val nearest = (0 until PLOTS)
+                .filter { it == base || plotOwner(npc, it) == team }
+                .minByOrNull { plotTile(npc, it).add(PLOT_SIZE / 2, PLOT_SIZE / 2).distanceTo(from) }
+            if (nearest == null || nearest == base) {
+                return spawnTile(plotTile(npc, base), team)
+            }
             val (x, y) = entrances.random(random)
-            return plotTile(npc, best).add(x, y)
+            return plotTile(npc, nearest).add(x, y)
+        }
+
+        /**
+         * A team's score is the worth of the clay and items stored in its base and of everything its players
+         * and their familiars are carrying, counted the same way as a deposit is for the player making it
+         */
+        fun teamScore(npc: NPC, team: String): Int {
+            val carried = players(npc, team).sumOf { player ->
+                (player.inventory.items + player.equipment.items + player.beastOfBurden.items)
+                    .filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
+                    .sumOf { BaseTables.value(it.id) * it.amount }
+            }
+            return (BaseTables.stored(npc, team) + carried) * 2
         }
 
         fun baseIndex(npc: NPC, team: String) = if (team == "blue") 0 else corner(size(npc))
@@ -632,8 +646,8 @@ class StealingCreation : Script {
             npc.softTimers.stop("stealing_creation_game")
             val blue = players(npc, "blue").toList()
             val red = players(npc, "red").toList()
-            val blueTotal = blue.sumOf { score(it) }
-            val redTotal = red.sumOf { score(it) }
+            val blueTotal = teamScore(npc, "blue")
+            val redTotal = teamScore(npc, "red")
             val winner = when {
                 blueTotal > redTotal -> "blue"
                 redTotal > blueTotal -> "red"

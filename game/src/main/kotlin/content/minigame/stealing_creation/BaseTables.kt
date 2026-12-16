@@ -92,13 +92,15 @@ class BaseTables : Script {
         val npc = controller(this) ?: return
         val team = team(this) ?: return
         val stock = stock(npc, team)
-        val available = Tables.itemList("stealing_creation_crates.$crate.items").filter { stock.getOrDefault(it, 0) > 0 }.reversed()
+        val available = Tables.itemList("stealing_creation_crates.$crate.items").filter { stock.getOrDefault(it, 0) > 0 }
         if (available.isEmpty()) {
             message("There's nothing on this table.") // TODO proper message
             return
         }
-        val id = pick(available, stock) ?: return
-        val amount = if (stock.getValue(id) > 1) intEntry("How many would you like to take?") else 1
+        val kinds = available.map { kind(it) }.distinct()
+        val kind = kinds.getOrNull(pick(kinds.map { it.replace("_", " ").replaceFirstChar(Char::uppercase) }) ?: return) ?: return
+        val id = tier(kind, available.filter { kind(it) == kind }) ?: return
+        val amount = amount(crate, stock.getValue(id)) ?: return
         val space = if (ItemDefinitions.get(id).stackable == 1) Int.MAX_VALUE else inventory.spaces
         val taken = amount.coerceAtMost(stock.getOrDefault(id, 0)).coerceAtMost(space)
         if (taken <= 0) {
@@ -117,27 +119,68 @@ class BaseTables : Script {
     }
 
     /**
-     * Asks which of [available] to take, a page at a time when there are more kinds than a dialogue can list
+     * Asks which of [labels] is wanted, a page at a time when there are more than a dialogue can list
      */
-    private suspend fun Player.pick(available: List<String>, stock: Map<String, Int>): String? {
-        if (available.size == 1) {
-            return available.first()
+    private suspend fun Player.pick(labels: List<String>): Int? {
+        if (labels.size == 1) {
+            return 0
         }
         var offset = 0
         while (true) {
-            val paged = available.size > OPTIONS
-            val shown = available.drop(offset).take(if (paged) OPTIONS - 1 else OPTIONS)
-            val labels = shown.map { "${ItemDefinitions.get(it).name} (${stock.getValue(it)})" }
-            val index = choice(if (paged) labels + "More..." else labels)
+            val paged = labels.size > OPTIONS
+            val shown = labels.drop(offset).take(if (paged) OPTIONS - 1 else OPTIONS)
+            val index = choice(if (paged) shown + "More..." else shown)
             if (!paged || index <= shown.size) {
-                return shown.getOrNull(index - 1)
+                return if (index in 1..shown.size) offset + index - 1 else null
             }
-            offset = if (offset + shown.size >= available.size) 0 else offset + shown.size
+            offset = if (offset + shown.size >= labels.size) 0 else offset + shown.size
         }
     }
 
+    /**
+     * Asks which class of [kind] is wanted out of those in [stocked], classes with none left are listed but can't be taken.
+     * Things made without a class, such as runes, are just taken.
+     */
+    private suspend fun Player.tier(kind: String, stocked: List<String>): String? {
+        if (stocked.none { it.last().isDigit() }) {
+            return stocked.firstOrNull()
+        }
+        val classes = (1..CLASSES).map { tier -> stocked.firstOrNull { it.endsWith("_$tier") } }
+        val index = choice(classes.mapIndexed { tier, id -> if (id == null) "<col=666666>(Class ${tier + 1} not available)" else "Class ${tier + 1}" }, "Select class of ${kind.replace("_", " ")}")
+        return classes.getOrNull(index - 1)
+    }
+
+    /**
+     * Asks how many of the [stock] to take, barriers are offered by the wall and by three walls
+     */
+    private suspend fun Player.amount(crate: String, stock: Int): Int? {
+        if (stock <= 1) {
+            return stock
+        }
+        // Only the barrier table's amounts are known, 1, 5 and 10 for the others are an assumption
+        val amounts = if (crate == "barrier") listOf(1, 4, 12) else listOf(1, 5, 10)
+        return when (val index = choice(amounts.map { it.toString() } + "X" + "All", "Select an Option")) {
+            in 1..amounts.size -> amounts[index - 1]
+            amounts.size + 1 -> intEntry("How many would you like to take?")
+            amounts.size + 2 -> stock
+            else -> null
+        }
+    }
+
+    /**
+     * What an item is without its class, "barrier" for a class 3 barrier
+     */
+    private fun kind(id: String) = id.replace(classSuffix, "")
+
     companion object {
         private const val OPTIONS = 5
+        private const val CLASSES = 5
+        private val classSuffix = Regex("(_class|_stealing_creation)?_\\d$")
+
+        /**
+         * Value of everything [team] has stored in its base
+         */
+        fun stored(npc: NPC, team: String): Int = stock(npc, team).entries.sumOf { (id, amount) -> value(id) * amount }
 
         /**
          * Adds items to [player]'s team's store, scoring their value for the player
@@ -197,7 +240,7 @@ class BaseTables : Script {
         /**
          * Worth of a deposited item towards the score
          */
-        private fun value(id: String) = Item(id).def.cost
+        fun value(id: String) = Item(id).def.cost
     }
 
     private val tools = listOf("pickaxe", "hatchet", "harpoon", "butterfly_net")
