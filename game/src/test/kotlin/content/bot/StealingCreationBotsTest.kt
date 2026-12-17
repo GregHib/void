@@ -369,14 +369,17 @@ class StealingCreationBotsTest : WorldTest() {
         val (npc, skiller) = startAlone(bots)
         val team = StealingCreation.team(skiller)!!
         val enemy = if (team == "blue") "red" else "blue"
-        // A barrier of the skiller's team, with them under attack just outside it
+        // A barrier of the skiller's team far from home, so the base isn't the nearer place to hide, with them under attack just outside it.
+        // Owning a plot with its barrier standing is what makes it safe; the team may have walled others by now, and any of them will do
         skiller.inventory.clear()
         skiller.inventory.add("barrier_class_1", 4)
-        fun walled() = (0 until StealingCreation.PLOTS).firstOrNull { StealingCreation.plotType(npc, it) != "base" && StealingCreation.plotOwner(npc, it) == team }
-        until(500, bots) { walled() == null }
-        val index = walled()!!
+        val base = StealingCreation.baseIndex(npc, team)
+        val empty = (0 until StealingCreation.PLOTS).filter { StealingCreation.plotType(npc, it) == "empty" }
+        val index = empty.maxBy { StealingCreation.plotTile(npc, it).distanceTo(StealingCreation.plotTile(npc, base)) }
+        StealingCreation.setPlotOwner(npc, index, team)
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        hp[index] = 100
         val origin = StealingCreation.plotTile(npc, index)
-        npc.get<IntArray>("stealing_creation_barrier_hp")!![index] = 100
         skiller.tele(origin.add(7, 0))
         member(npc, enemy, origin.add(0, 7))
 
@@ -384,13 +387,14 @@ class StealingCreationBotsTest : WorldTest() {
             skiller.start("under_attack", 8)
             !StealingCreation.safe(skiller)
         }
-        assertEquals(index, StealingCreation.plot(npc, skiller.tile))
+        val hidden = StealingCreation.plot(npc, skiller.tile)
+        assertNotEquals(base, hidden)
+        assertEquals(team, StealingCreation.plotOwner(npc, hidden))
 
-        // With no barrier to hide behind, fog is the next best thing
-        npc.get<IntArray>("stealing_creation_barrier_hp")!![index] = 0
-        StealingCreation.setPlotOwner(npc, index, "none")
+        // With every barrier down, fog is the next best thing
+        hp.fill(0)
         val plots = npc.get<List<String>>("stealing_creation_plots")!!.toMutableList()
-        val fog = plots.indexOf("empty")
+        val fog = empty.first { it != index }
         plots[fog] = "fog"
         npc["stealing_creation_plots"] = plots.toList()
         val patch = StealingCreation.plotTile(npc, fog)

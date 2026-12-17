@@ -76,6 +76,8 @@ class FurnitureCreationTest : WorldTest() {
         val player = createBuilder()
         player.inventory.remove("hammer")
         player.inventory.set(0, "sacred_clay_hammer", 24450)
+        // Clay tools give their bonus from level 40
+        player.experience.set(Skill.Construction, 37_224.0)
         player.inventory.add("plank", 2)
         player.inventory.add("bronze_nails", 2)
         player.enterPortal(2)
@@ -85,7 +87,7 @@ class FurnitureCreationTest : WorldTest() {
         assertEquals(1, player.objects("crude_wooden_chair").size)
         assertEquals(0, player.inventory.count("plank"))
         // Double experience for building with the hammer
-        assertEquals(116.0, player.experience.get(Skill.Construction))
+        assertEquals(37_224.0 + 116.0, player.experience.get(Skill.Construction))
     }
 
     @Test
