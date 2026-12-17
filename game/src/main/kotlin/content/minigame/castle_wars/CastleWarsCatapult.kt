@@ -93,6 +93,12 @@ class CastleWarsCatapult : Script {
             }
         }
 
+        combatDamage {
+            if (hasOpen("castle_wars_catapult_controls")) {
+                close("castle_wars_catapult_controls")
+            }
+        }
+
         interfaceClosed("castle_wars_catapult_controls") {
             clearCamera()
             clear("castle_wars_catapult")
