@@ -87,7 +87,9 @@ internal class StealingCreationTutorialTest : WorldTest() {
         assertTrue(thief.tile.within(base.add(23, 13), 1)) { "Stuck at ${thief.tile} on the way from $start" }
         lesson(player, 14)
 
-        player.tele(thief.tile.addX(1))
+        // Out of the fog diagonally from him, so there's a step to take before reaching his pocket
+        player.tele(thief.tile.add(1, -1))
+        tick()
         player.npcOption(thief, "Pickpocket")
         tickIf(10) { player.dialogue == null }
         assertTrue(player.inventory.contains("pickaxe_class_3"))

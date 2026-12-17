@@ -50,6 +50,12 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
     }
 
     private suspend fun Player.approach(target: NPC) {
+        // Someone with no pockets to pick here is walked up to as normal, so their own Pickpocket handler runs once beside them
+        val type = Tables.stringOrNull("pickpocket.${target.id}.type")
+        if (type == null) {
+            approachRange(null)
+            return
+        }
         approachRange(2)
         // food_delay and action_delay stay separate.
         if (hasClock("food_delay") || hasClock("action_delay")) {
@@ -59,7 +65,6 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
             message("You can't pickpocket during combat.")
             return
         }
-        val type = Tables.stringOrNull("pickpocket.${target.id}.type") ?: return
         val pickpocket = Rows.getOrNull("thieving_types.$type") ?: return
         val level = pickpocket.int("level")
         if (!has(Skill.Thieving, level)) {
