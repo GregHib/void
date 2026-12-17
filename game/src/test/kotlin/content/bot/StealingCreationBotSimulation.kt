@@ -3,11 +3,14 @@ package content.bot
 import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
+import content.entity.combat.attackers
 import content.minigame.stealing_creation.StealingCreation
 import content.skill.prayer.praying
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
+import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.MapDefinitions
@@ -128,7 +131,7 @@ class StealingCreationBotSimulation : WorldTest() {
                             stuck[player] = player.tile to ticks
                         } else if (ticks - since.second == 150 && reported++ < 8) {
                             val origin = StealingCreation.origin(game.npc)
-                            out.appendLine("STUCK t=$ticks ${player.bot.role} ${game.teams[player]} local=${player.tile.x - origin.x},${player.tile.y - origin.y} plot=$where owner=${if (plot == -1) "" else StealingCreation.plotOwner(game.npc, plot)} inv=${player.inventory.items.filter { it.isNotEmpty() }.groupBy { it.id }.mapValues { e -> e.value.sumOf { it.amount } }} eq=${player.equipped(EquipSlot.Weapon).id} frames=${player.bot.frames.map { it.state }} delayed=${player.delayed} queue=${player.queue.isEmpty()} lv=${listOf(Skill.Mining, Skill.Woodcutting, Skill.Fishing, Skill.Hunter).map { player.levels.get(it) }}$idle gates=${if (plot == -1) "" else (0..63).flatMap { i -> GameObjects.at(StealingCreation.plotTile(game.npc, plot).add(i % 8, i / 8)).filter { it.id.contains("gate") || it.id.contains("door") }.map { "(${i % 8},${i / 8})${it.def(player).stringId.takeLast(22)}:${it.def(player).options?.filterNotNull()}" } }}")
+                            out.appendLine("STUCK t=$ticks ${player.bot.role} ${game.teams[player]} local=${player.tile.x - origin.x},${player.tile.y - origin.y} plot=$where owner=${if (plot == -1) "" else StealingCreation.plotOwner(game.npc, plot)} inv=${player.inventory.items.filter { it.isNotEmpty() }.groupBy { it.id }.mapValues { e -> e.value.sumOf { it.amount } }} eq=${player.equipped(EquipSlot.Weapon).id} frames=${player.bot.frames.map { it.state }} delayed=${player.delayed} queued=${!player.queue.isEmpty()} ticks=${game.npc["stealing_creation_ticks", 0]} healing=${player["stealing_creation_bot_healing", false]} heal_tries=${player["stealing_creation_bot_heal_tries", 0]} wrath=${player["stealing_creation_bot_wrath", 0]} target=${player["target", "none"]} attackers=${player.attackers.size} dialogue=${player.dialogue} deposit_clay=${player["stealing_creation_bot_deposit_clay", false]} claim=${player["stealing_creation_bot_claim", -1]} wander=${player["stealing_creation_bot_wander", -1]} send_failed=${player.hasClock("stealing_creation_bot_send_failed")} hp=${player.levels.get(Skill.Constitution)}/${player.levels.getMax(Skill.Constitution)} lv=${listOf(Skill.Mining, Skill.Woodcutting, Skill.Fishing, Skill.Hunter).map { player.levels.get(it) }}$idle gates=${if (plot == -1) "" else (0..63).flatMap { i -> GameObjects.at(StealingCreation.plotTile(game.npc, plot).add(i % 8, i / 8)).filter { it.id.contains("gate") || it.id.contains("door") }.map { "(${i % 8},${i / 8})${it.def(player).stringId.takeLast(22)}:${it.def(player).options?.filterNotNull()}" } }}")
                         }
                     }
                     profile[key] = (profile[key] ?: 0) + 1
