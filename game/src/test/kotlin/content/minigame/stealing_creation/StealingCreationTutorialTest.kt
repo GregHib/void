@@ -49,6 +49,8 @@ internal class StealingCreationTutorialTest : WorldTest() {
         player.inventory.clear()
         player.inventory.add("hatchet_class_1")
         lesson(player, 5)
+        // Made on the kiln's south side, further from the altar he appears at than an npc usually chases
+        player.tele(base.add(20, 18))
         player.inventory.add("barrier_class_1", 4)
         lesson(player, 6)
         val enemy: NPC? = npc["stealing_creation_tutorial_enemy"]
@@ -57,6 +59,9 @@ internal class StealingCreationTutorialTest : WorldTest() {
         val spawn = enemy!!.tile
         tickIf(20) { enemy.tile.distanceTo(player.tile) > 1 }
         assertTrue(enemy.tile.distanceTo(player.tile) <= 1) { "Stuck at ${enemy.tile} on the way from $spawn" }
+        // And after the player as they run for home
+        player.walkTo(base.add(17, 16))
+        tickIf(20) { !(player.tile == base.add(17, 16) && enemy.tile.distanceTo(player.tile) <= 1) }
 
         player.tele(base.add(4, 4))
         lesson(player, 7)
