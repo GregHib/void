@@ -1,0 +1,87 @@
+# Stealing Creation bots: join the waiting area with the fewest players, play one game then leave the world.
+# Only spawned to fill both teams when a player is waiting, see StealingCreationLobby.
+# The stealing_creation action plays the game; the reactive rows keep the bot alive and boosted while it does.
+[stealing_creation_skiller]
+timeout = 3000
+actions = [
+    { stealing_creation = { role = "skiller" } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Easy bots do none of the rest
+    # Those with the level for all three deflect curses use them in place of the protection prayers, until wrath or retribution takes over
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 43 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 40 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 37 } }, { attacker_style = { equals = "magic" } }] } } },
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "magic" } }] } } },
+    { drink_potion = { item = "prayer_potion_stealing_creation_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 30 } } } },
+    { summon_familiar = { if = { variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } } } },
+]
+
+[stealing_creation_pk]
+timeout = 3000
+actions = [
+    { stealing_creation = { role = "pk" } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Easy bots do none of the rest
+    # Those with the level for all three deflect curses use them in place of the protection prayers, until wrath or retribution takes over
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 43 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 40 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 37 } }, { attacker_style = { equals = "magic" } }] } } },
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "magic" } }] } } },
+    { drink_potion = { item = "prayer_potion_stealing_creation_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 30 } } } },
+    { summon_familiar = { if = { variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } } } },
+    { drink_potion = { item = "super_attack_potion_stealing_creation_*", skill = "attack" } },
+    { drink_potion = { item = "super_strength_potion_stealing_creation_*", skill = "strength" } },
+    { drink_potion = { item = "defence_potion_stealing_creation_*", skill = "defence" } },
+]
+
+[stealing_creation_pk_ranged]
+timeout = 3000
+actions = [
+    { stealing_creation = { role = "pk", style = "ranged" } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Easy bots do none of the rest
+    # Those with the level for all three deflect curses use them in place of the protection prayers, until wrath or retribution takes over
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 43 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 40 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 37 } }, { attacker_style = { equals = "magic" } }] } } },
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "magic" } }] } } },
+    { drink_potion = { item = "prayer_potion_stealing_creation_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 30 } } } },
+    { summon_familiar = { if = { variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } } } },
+    { drink_potion = { item = "ranging_potion_stealing_creation_*", skill = "ranged" } },
+    { drink_potion = { item = "defence_potion_stealing_creation_*", skill = "defence" } },
+    # Only what it shot: arrows in its team's stock lie on a table for the taking, at the cost of their score
+    { pickup_ammo = { own = true } },
+]
+
+[stealing_creation_pk_magic]
+timeout = 3000
+actions = [
+    { stealing_creation = { role = "pk", style = "magic" } },
+]
+reactive = [
+    { eat = { heal_percent = 50 } },
+    # Easy bots do none of the rest
+    # Those with the level for all three deflect curses use them in place of the protection prayers, until wrath or retribution takes over
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 43 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 40 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_curses", max = 0, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { skill = { id = "prayer", min = 37 } }, { attacker_style = { equals = "magic" } }] } } },
+    { pray = { id = "deflect_melee", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "melee" } }] } } },
+    { pray = { id = "deflect_missiles", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "ranged" } }] } } },
+    { pray = { id = "deflect_magic", cooldown = 12, if = { all = [{ variable = { id = "stealing_creation_bot_curses", min = 1, default = 0 } }, { variable = { id = "stealing_creation_bot_wrath", max = 0, default = 0 } }, { attacker_style = { equals = "magic" } }] } } },
+    { drink_potion = { item = "prayer_potion_stealing_creation_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 30 } } } },
+    { summon_familiar = { if = { variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } } } },
+    { drink_potion = { item = "magic_potion_stealing_creation_*", skill = "magic" } },
+    { drink_potion = { item = "defence_potion_stealing_creation_*", skill = "defence" } },
+]

@@ -280,6 +280,16 @@ class BotCommands(
      */
     private fun spawnAllocations(): Boolean {
         var active = false
+        for ((id, count) in requests.toList()) {
+            val allocation = BotSpawns.getOrNull(id)
+            if (allocation == null || count <= 0) {
+                requests.remove(id)
+                continue
+            }
+            requests[id] = count - 1
+            spawnBot(allocation)
+            active = true
+        }
         for (allocation in BotSpawns.all) {
             val count = allocation.count
             if (count <= 0) {
@@ -444,6 +454,26 @@ class BotCommands(
 
     companion object {
         private const val LOOT_PENDING_TICKS = 60
+
+        private val requests = mutableMapOf<String, Int>()
+
+        /**
+         * Spawns [count] more bots into [allocation], one a second, for content which only wants bots when players are waiting
+         */
+        fun request(allocation: String, count: Int) {
+            if (count <= 0) {
+                return
+            }
+            requests[allocation] = (requests[allocation] ?: 0) + count
+            if (!World.timers.contains("bot_allocations")) {
+                World.timers.start("bot_allocations")
+            }
+        }
+
+        /**
+         * Bots of [allocation] still waiting to be spawned
+         */
+        fun requested(allocation: String): Int = requests[allocation] ?: 0
 
         private val NUMBERED_NAME = Regex("Bot \\d+")
     }

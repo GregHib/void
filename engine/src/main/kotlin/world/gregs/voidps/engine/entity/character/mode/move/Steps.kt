@@ -109,6 +109,9 @@ class Steps(
         private const val MAX_STEPS = 25
         private const val SINGLE_STEP = 1
 
-        fun smartPathing(character: Character) = character is Player || (character as? NPC)?.id?.endsWith("_familiar") == true
+        /**
+         * Players and familiars find their way around obstacles, as can any npc whose definition sets `smart_pathing`; the rest step straight at their target
+         */
+        fun smartPathing(character: Character) = character is Player || (character as? NPC)?.let { it.id.endsWith("_familiar") || it.def["smart_pathing", false] } == true
     }
 }

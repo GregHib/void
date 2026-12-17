@@ -20502,6 +20502,10 @@ wander_range = 30000
 [.head_mystic]
 wander_range = 5
 
+# Chases the tutorial's player anywhere in the training arena, not just near the altar he appears at
+[.grindxplox]
+max_range = 40
+
 [.mystic]
 wander_range = 3
 

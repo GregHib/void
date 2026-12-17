@@ -37,6 +37,10 @@ class PrayerBonus(val definitions: PrayerDefinitions) :
         if (!Prayer.usingDeflectPrayer(source, target, type)) {
             return
         }
+        // Striking back from Stealing Creation's fog would give a hiding player away
+        if (target["stealing_creation_fog", false]) {
+            return
+        }
         val damage = target["protected_damage", 0]
         if (damage > 0) {
             target.anim("deflect", delay)

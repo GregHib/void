@@ -6,7 +6,6 @@ import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
-import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.male
@@ -99,7 +98,7 @@ class HeadMystic : Script {
             }
             return
         }
-        statement("Stealing Creation tutorial begins.")
+        StealingCreation.tutorial(this)
     }
 
     private suspend fun Player.holyOnes() {

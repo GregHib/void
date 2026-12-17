@@ -70,4 +70,22 @@ class AlchemyTest : WorldTest() {
         assertEquals(0, player.inventory.count("coins"))
         assertTrue(player.containsMessage("This spell can not be cast"))
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["low", "high"])
+    fun `Can't alch sacred clay`(level: String) {
+        val player = createPlayer()
+        player.levels.set(Skill.Magic, 55)
+        player.inventory.add("fire_rune", 5)
+        player.inventory.add("nature_rune")
+        player.inventory.add("sacred_clay_class_1")
+
+        player.interfaceOnItem("modern_spellbook", "${level}_level_alchemy", Item("sacred_clay_class_1"), 2)
+        tick(2)
+        assertEquals(1, player.inventory.count("sacred_clay_class_1"))
+        assertEquals(5, player.inventory.count("fire_rune"))
+        assertEquals(1, player.inventory.count("nature_rune"))
+        assertEquals(0, player.inventory.count("coins"))
+        assertTrue(player.containsMessage("Alchemy spells have no effect on sacred clay."))
+    }
 }

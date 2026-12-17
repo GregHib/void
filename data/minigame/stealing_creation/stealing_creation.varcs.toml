@@ -1,0 +1,232 @@
+[stealing_creation_lobby_countdown]
+id = 550
+format = "int"
+
+[stealing_creation_lobby_team_size]
+id = 554
+format = "int"
+
+[stealing_creation_lobby_enemy_size]
+id = 555
+format = "int"
+
+[stealing_creation_ticks_left]
+id = 558
+format = "int"
+
+[stealing_creation_fragments_left]
+id = 564
+format = "int"
+
+[stealing_creation_pool_class_2_left]
+id = 565
+format = "int"
+
+[stealing_creation_pool_class_3_left]
+id = 566
+format = "int"
+
+[stealing_creation_pool_class_4_left]
+id = 567
+format = "int"
+
+[stealing_creation_pool_class_5_left]
+id = 568
+format = "int"
+
+[stealing_creation_rock_class_2_left]
+id = 569
+format = "int"
+
+[stealing_creation_rock_class_3_left]
+id = 570
+format = "int"
+
+[stealing_creation_rock_class_4_left]
+id = 571
+format = "int"
+
+[stealing_creation_rock_class_5_left]
+id = 572
+format = "int"
+
+[stealing_creation_tree_class_2_left]
+id = 573
+format = "int"
+
+[stealing_creation_tree_class_3_left]
+id = 574
+format = "int"
+
+[stealing_creation_tree_class_4_left]
+id = 575
+format = "int"
+
+[stealing_creation_tree_class_5_left]
+id = 576
+format = "int"
+
+[stealing_creation_swarm_class_2_left]
+id = 577
+format = "int"
+
+[stealing_creation_swarm_class_3_left]
+id = 578
+format = "int"
+
+[stealing_creation_swarm_class_4_left]
+id = 579
+format = "int"
+
+[stealing_creation_swarm_class_5_left]
+id = 580
+format = "int"
+
+[stealing_creation_kiln_clay_class_1]
+id = 583
+format = "int"
+
+[stealing_creation_kiln_clay_class_2]
+id = 584
+format = "int"
+
+[stealing_creation_kiln_clay_class_3]
+id = 585
+format = "int"
+
+[stealing_creation_kiln_clay_class_4]
+id = 586
+format = "int"
+
+[stealing_creation_kiln_clay_class_5]
+id = 587
+format = "int"
+
+[stealing_creation_score_team]
+id = 588
+format = "int"
+
+[stealing_creation_score_winner]
+id = 589
+format = "int"
+
+[stealing_creation_score_gathered]
+id = 590
+format = "int"
+default = -1
+
+[stealing_creation_score_processed]
+id = 591
+format = "int"
+default = -1
+
+[stealing_creation_score_deposited]
+id = 592
+format = "int"
+default = -1
+
+[stealing_creation_score_damage]
+id = 593
+format = "int"
+default = -1
+
+[stealing_creation_score_kills]
+id = 594
+format = "int"
+default = -1
+
+[stealing_creation_score_deaths]
+id = 595
+format = "int"
+default = -1
+
+[stealing_creation_score_total]
+id = 596
+format = "int"
+default = -1
+
+[stealing_creation_score_blue_total]
+id = 597
+format = "int"
+default = -1
+
+[stealing_creation_score_red_total]
+id = 598
+format = "int"
+default = -1
+
+[stealing_creation_award_processed_score]
+id = 599
+format = "int"
+default = -1
+
+[stealing_creation_award_processed_team]
+id = 607
+format = "int"
+
+[stealing_creation_award_gathered_score]
+id = 600
+format = "int"
+default = -1
+
+[stealing_creation_award_gathered_team]
+id = 608
+format = "int"
+
+[stealing_creation_award_kills_score]
+id = 601
+format = "int"
+default = -1
+
+[stealing_creation_award_kills_team]
+id = 609
+format = "int"
+
+[stealing_creation_award_deaths_score]
+id = 602
+format = "int"
+default = -1
+
+[stealing_creation_award_deaths_team]
+id = 610
+format = "int"
+
+[stealing_creation_award_damage_score]
+id = 603
+format = "int"
+default = -1
+
+[stealing_creation_award_damage_team]
+id = 611
+format = "int"
+
+[stealing_creation_award_deposited_score]
+id = 604
+format = "int"
+default = -1
+
+[stealing_creation_award_deposited_team]
+id = 612
+format = "int"
+
+[stealing_creation_award_best_score]
+id = 605
+format = "int"
+default = -1
+
+[stealing_creation_award_best_team]
+id = 613
+format = "int"
+
+[stealing_creation_award_worst_score]
+id = 606
+format = "int"
+default = -1
+
+[stealing_creation_award_worst_team]
+id = 614
+format = "int"
+
+[stealing_creation_shop_points]
+id = 549
+format = "int"

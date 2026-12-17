@@ -12,7 +12,7 @@ cage_tackle_default = ["lobster_pot"]
 net_tackle = "list<item>"
 net_tackle_default = ["small_fishing_net"]
 harpoon_tackle = "list<item>"
-harpoon_tackle_default = ["harpoon", "barb_tail_harpoon"]
+harpoon_tackle_default = ["harpoon", "barb_tail_harpoon", "sacred_clay_harpoon", "volatile_clay_harpoon"]
 lure_tackle = "list<item>"
 lure_tackle_default = ["fly_fishing_rod"]
 

@@ -194,10 +194,6 @@ examine = "A shrine to Saradomin."
 id = 37990
 examine = "Shrine to the glory of Zamorak."
 
-[prayer_altar_stealing_creation]
-id = 39547
-examine = "You can recharge your Prayer points here."
-
 [prayer_altar_port_sarim_church]
 id = 39842
 examine = "A shrine to the glory of Saradomin."

@@ -1,0 +1,38 @@
+[stealing_creation_gather]
+id = 10602
+
+[harpoon_class_1_fish]
+id = 10613
+
+[harpoon_class_2_fish]
+id = 10614
+
+[harpoon_class_3_fish]
+id = 10615
+
+[harpoon_class_4_fish]
+id = 10616
+
+[harpoon_class_5_fish]
+id = 10617
+
+[butterfly_net_class_1_catch]
+id = 10618
+
+[butterfly_net_class_2_catch]
+id = 10619
+
+[butterfly_net_class_3_catch]
+id = 10620
+
+[butterfly_net_class_4_catch]
+id = 10621
+
+[butterfly_net_class_5_catch]
+id = 10622
+
+[stealing_creation_build_barrier]
+id = 10589
+
+[stealing_creation_climb_wall]
+id = 10590
