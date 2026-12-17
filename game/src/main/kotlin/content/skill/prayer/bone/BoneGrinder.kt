@@ -244,6 +244,9 @@ class BoneGrinder : Script {
             if (!inventory.remove(bones.rowId)) {
                 return
             }
+            // Track progress as if done by hand so an interrupted player can finish manually
+            set("bone_grinder_bones", bones.rowId)
+            set("bone_grinder_stage", HOPPER)
             pause(filling.coerceAtLeast(GRIND_TICKS))
 
             if (!station(GRINDER_OBJECT, GRINDER_TILE)) {
@@ -251,6 +254,7 @@ class BoneGrinder : Script {
             }
             val winding = anim("wind_bone_grinder")
             sound("grinder_grinding")
+            set("bone_grinder_stage", BIN)
             pause(winding.coerceAtLeast(GRIND_TICKS))
 
             if (!station(BIN_OBJECT, BIN_TILE)) {
@@ -267,6 +271,8 @@ class BoneGrinder : Script {
         if (!inventory.replace("empty_pot", row.item("bonemeal"))) {
             return false
         }
+        set("bone_grinder_stage", EMPTY)
+        set("bone_grinder_bones", "")
         val emptying = anim("empty_bone_bin")
         sound("grinder_empty")
         message("You grind the ${row.rowId.toLowerSpaceCase()} into the pot.")
