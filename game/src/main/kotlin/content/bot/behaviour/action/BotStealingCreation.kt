@@ -26,6 +26,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.closeMenu
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -40,6 +41,7 @@ import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -173,6 +175,15 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             logout(bot)
             return BehaviourState.Success
         }
+        // Talking to the camp's mystic is seen through before anything else, the conversation keeps the bot busy
+        val dialogue = player.dialogue
+        if (dialogue != null) {
+            val def = InterfaceDefinitions.getOrNull(dialogue) ?: return BehaviourState.Running
+            // "Just put me on a team" is the first thing he offers, the rest is clicked through
+            val component = InterfaceDefinitions.getComponentId(dialogue, if (dialogue.startsWith("dialogue_multi")) "line1" else "continue") ?: return BehaviourState.Running
+            world.execute(player, InteractDialogue(def.id, component, -1))
+            return BehaviourState.Wait(1, BehaviourState.Running)
+        }
         if (bot.mode !is EmptyMode) {
             return BehaviourState.Running
         }
@@ -196,25 +207,10 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             }
             return BehaviourState.Running
         }
-        // Bots climb on the same tick, so count teams other bots have already picked as well as who's waiting
-        val claims = get<BotManager>().bots.map { it.player }.filter { it != player && StealingCreation.controller(it) == null }
-        fun weight(team: String): Int {
-            val members = StealingCreationLobby.waiting(team).filter { !it.isBot } + claims.filter { it["stealing_creation_bot_team", ""] == team }
-            return members.size * 10 + members.count { it.isBot && it.bot.role == bot.role }
-        }
-        val claimed: String? = player["stealing_creation_bot_team"]
-        // Swap teams when refused, the other one is always joinable
-        val team = when (claimed) {
-            null -> if (weight("blue") <= weight("red")) "blue" else "red"
-            "blue" -> "red"
-            else -> "blue"
-        }
-        player["stealing_creation_bot_team"] = team
-        val stile = if (team == "blue") Tile(3131, 3627) else Tile(3131, 3620)
-        val id = if (team == "blue") "stealing_creation_stile" else "stealing_creation_stile_2"
-        val obj = GameObjects.findOrNull(stile, id) ?: return BehaviourState.Running
-        operate(world, player, obj, "Climb-over")
-        return BehaviourState.Wait(4, BehaviourState.Running)
+        // The camp's mystic is asked for a team: whichever is smaller, so nobody is turned away at a stile
+        val mystic = NPCs.findOrNull(CAMP.regionLevel, "mystic") ?: return BehaviourState.Running
+        world.execute(player, InteractNPC(mystic.index, mystic.def(player).options.indexOf("Talk-to") + 1))
+        return BehaviourState.Wait(2, BehaviourState.Running)
     }
 
     private fun logout(bot: Bot) {
@@ -1297,6 +1293,8 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     private fun mainSkill(player: Player) = tools.keys.maxBy { player.levels.get(it) }
 
     companion object {
+        // Where the camp's mystic stands, the camp itself lies across two regions
+        private val CAMP = Tile(3126, 3635)
         private const val CLAY_TO_PROCESS = 20
         private const val PK_CLAY = 6
         private const val HUNT_RADIUS = 20

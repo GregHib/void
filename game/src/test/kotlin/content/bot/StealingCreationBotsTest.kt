@@ -66,6 +66,8 @@ class StealingCreationBotsTest : WorldTest() {
         }
         Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.minTeamSize" to "2", "stealingCreation.botTeamSize" to "2"))
         mystic = createNPC("head_mystic", Tile(3134, 3633))
+        // Bots ask the camp's mystic for a team
+        createNPC("mystic", Tile(3126, 3635))
         manager = scripts.filterIsInstance<BotCommands>().single().manager
         provisioner = BotProvisioner(manager::activity)
     }
@@ -93,7 +95,7 @@ class StealingCreationBotsTest : WorldTest() {
     fun `Bots already waiting count towards the bot limit`() {
         Settings.load(mapOf("stealingCreation.lobbyMinutes" to "5", "stealingCreation.minTeamSize" to "2", "stealingCreation.botTeamSize" to "4", "bots.minigame.stealing_creation.max" to "2"))
         val bots = List(2) { spawn("stealing_creation_skiller") }
-        until(60, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 2 }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 2 }
         val before = BotCommands.requested("stealing_creation")
         val player = createPlayer(Tile(3133, 3627))
 
@@ -134,7 +136,7 @@ class StealingCreationBotsTest : WorldTest() {
         val bots = listOf(spawn("stealing_creation_skiller"), spawn("stealing_creation_skiller"), spawn("stealing_creation_pk"), spawn("stealing_creation_pk"))
         // Builds roll their Prayer level, make sure one can use either team's prayer
         max(bots.first(), Skill.Prayer)
-        until(60, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
         until(40, bots) { bots.any { !it["stealing_creation_bot_spread", false] } }
         tick(10)
         // They spread out rather than standing where they climbed in
@@ -156,7 +158,7 @@ class StealingCreationBotsTest : WorldTest() {
     fun `Skillers gather, process and deposit clay`() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_skiller") }
-        until(60, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
         mystic["stealing_creation_countdown"] = 1
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
 
@@ -189,7 +191,7 @@ class StealingCreationBotsTest : WorldTest() {
     fun `Skillers build a barrier around their resource and keep gathering inside it`() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_skiller") }
-        until(60, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
         mystic["stealing_creation_countdown"] = 1
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
         val npc = StealingCreation.controller(bots.first())!!
@@ -291,7 +293,7 @@ class StealingCreationBotsTest : WorldTest() {
             max(bot, Skill.Attack)
             max(bot, Skill.Smithing)
         }
-        until(60, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
         mystic["stealing_creation_countdown"] = 1
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
 
@@ -899,7 +901,7 @@ class StealingCreationBotsTest : WorldTest() {
      * Starts a game and gives back its controller and the first bot, with the rest moved out of the way into their bases
      */
     private fun startAlone(bots: List<Player>): Pair<NPC, Player> {
-        until(60, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < bots.size }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < bots.size }
         mystic["stealing_creation_countdown"] = 1
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
         return StealingCreation.controller(bots.first())!! to bots.first()

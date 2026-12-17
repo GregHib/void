@@ -55,6 +55,8 @@ class StealingCreationBotSimulation : WorldTest() {
             }
         }
         createNPC("head_mystic", Tile(3134, 3633))
+        // Bots ask the camp's mystic for a team
+        createNPC("mystic", Tile(3126, 3635))
         manager = scripts.filterIsInstance<BotCommands>().single().manager
         provisioner = BotProvisioner(manager::activity)
     }
