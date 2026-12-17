@@ -32,7 +32,10 @@ str = 80
 def = 80
 combat_def = "grindxplox"
 examine = "A player."
+# Chases the tutorial's player round the altar and kiln rather than stopping at them
+smart_pathing = true
 
 [grindxplox_unarmed]
 id = 8251
 examine = "A player."
+smart_pathing = true

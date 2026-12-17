@@ -53,6 +53,10 @@ internal class StealingCreationTutorialTest : WorldTest() {
         lesson(player, 6)
         val enemy: NPC? = npc["stealing_creation_tutorial_enemy"]
         assertEquals("grindxplox", enemy?.id)
+        // He comes after the player from the altar, round it rather than stopping against it
+        val spawn = enemy!!.tile
+        tickIf(20) { enemy.tile.distanceTo(player.tile) > 1 }
+        assertTrue(enemy.tile.distanceTo(player.tile) <= 1) { "Stuck at ${enemy.tile} on the way from $spawn" }
 
         player.tele(base.add(4, 4))
         lesson(player, 7)
@@ -77,7 +81,10 @@ internal class StealingCreationTutorialTest : WorldTest() {
         lesson(player, 13)
         val thief: NPC = npc["stealing_creation_tutorial_enemy"]!!
         assertEquals("grindxplox_unarmed", thief.id)
-        thief.tele(base.add(23, 13))
+        // He walks from the altar to the tree by himself
+        val start = thief.tile
+        tickIf(60) { !thief.tile.within(base.add(23, 13), 1) }
+        assertTrue(thief.tile.within(base.add(23, 13), 1)) { "Stuck at ${thief.tile} on the way from $start" }
         lesson(player, 14)
 
         player.tele(thief.tile.addX(1))
