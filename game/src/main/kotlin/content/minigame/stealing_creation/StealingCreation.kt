@@ -41,6 +41,7 @@ import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 import world.gregs.voidps.type.random
@@ -347,7 +348,8 @@ class StealingCreation : Script {
                 plots[index(at.first, at.second)] = type
             }
             rotations[plots.indexOf("fog")] = 3
-            val npc = build(plots, rotations, SMALLEST_GRID, "head_mystic_tutorial", 2, 2)
+            // He faces the player, who starts on the tile north of him
+            val npc = build(plots, rotations, SMALLEST_GRID, "head_mystic_tutorial", 2, 2, Direction.NORTH)
             npc["stealing_creation_tutorial"] = true
             // Just enough fragments for the lesson, so the source is seen to run out
             npc.get<IntArray>("stealing_creation_clay")!![plots.indexOf("tree_1")] = TUTORIAL_FRAGMENTS
@@ -369,7 +371,7 @@ class StealingCreation : Script {
         /**
          * Copies each plot's template into a new instance and puts the npc [id] in the blue base to hold the game
          */
-        private fun build(plots: List<String>, rotations: IntArray, size: Int, id: String, x: Int, y: Int): NPC {
+        private fun build(plots: List<String>, rotations: IntArray, size: Int, id: String, x: Int, y: Int, direction: Direction = Direction.SOUTH): NPC {
             val origin = Instances.small().tile
             val entries = mutableListOf<Triple<Zone, Zone, Int>>()
             for (index in 0 until PLOTS) {
@@ -382,7 +384,7 @@ class StealingCreation : Script {
                 entries.add(Triple(from, to, rotations[index]))
             }
             get<DynamicZones>().copy(entries)
-            val npc = NPCs.add(id, origin.add(x, y))
+            val npc = NPCs.add(id, origin.add(x, y), direction)
             npc["stealing_creation_arena_x"] = origin.x
             npc["stealing_creation_arena_y"] = origin.y
             npc["stealing_creation_size"] = size
