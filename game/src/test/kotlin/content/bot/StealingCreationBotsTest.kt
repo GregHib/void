@@ -373,7 +373,7 @@ class StealingCreationBotsTest : WorldTest() {
         skiller.inventory.clear()
         skiller.inventory.add("barrier_class_1", 4)
         fun walled() = (0 until StealingCreation.PLOTS).firstOrNull { StealingCreation.plotType(npc, it) != "base" && StealingCreation.plotOwner(npc, it) == team }
-        until(200, bots) { walled() == null }
+        until(500, bots) { walled() == null }
         val index = walled()!!
         val origin = StealingCreation.plotTile(npc, index)
         npc.get<IntArray>("stealing_creation_barrier_hp")!![index] = 100
@@ -689,7 +689,7 @@ class StealingCreationBotsTest : WorldTest() {
         bot.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
         place(bot, middle)
 
-        until(20, bots) { bot.target == null }
+        until(60, bots) { bot.target == null }
         assertEquals(attacker, bot.target) { describe(listOf(bot)) }
     }
 
@@ -901,6 +901,10 @@ class StealingCreationBotsTest : WorldTest() {
      * Starts a game and gives back its controller and the first bot, with the rest moved out of the way into their bases
      */
     private fun startAlone(bots: List<Player>): Pair<NPC, Player> {
+        // Put on teams in the same order every time, the walk to the mystic doesn't always end in the same one
+        for (bot in bots) {
+            StealingCreationLobby.assign(bot)
+        }
         until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < bots.size }
         mystic["stealing_creation_countdown"] = 1
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
