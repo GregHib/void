@@ -26,7 +26,6 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.closeMenu
-import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -175,15 +174,6 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             logout(bot)
             return BehaviourState.Success
         }
-        // Talking to the camp's mystic is seen through before anything else, the conversation keeps the bot busy
-        val dialogue = player.dialogue
-        if (dialogue != null) {
-            val def = InterfaceDefinitions.getOrNull(dialogue) ?: return BehaviourState.Running
-            // "Just put me on a team" is the first thing he offers, the rest is clicked through
-            val component = InterfaceDefinitions.getComponentId(dialogue, if (dialogue.startsWith("dialogue_multi")) "line1" else "continue") ?: return BehaviourState.Running
-            world.execute(player, InteractDialogue(def.id, component, -1))
-            return BehaviourState.Wait(1, BehaviourState.Running)
-        }
         if (bot.mode !is EmptyMode) {
             return BehaviourState.Running
         }
@@ -207,7 +197,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             }
             return BehaviourState.Running
         }
-        // The camp's mystic is asked for a team: whichever is smaller, so nobody is turned away at a stile
+        // The camp's mystic is asked for a team: whichever is smaller, so nobody is turned away at a stile. He puts bots on one without a word
         val mystic = NPCs.findOrNull(CAMP.regionLevel, "mystic") ?: return BehaviourState.Running
         world.execute(player, InteractNPC(mystic.index, mystic.def(player).options.indexOf("Talk-to") + 1))
         return BehaviourState.Wait(2, BehaviourState.Running)
