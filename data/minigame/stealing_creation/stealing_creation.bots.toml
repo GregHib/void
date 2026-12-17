@@ -61,7 +61,8 @@ reactive = [
     { summon_familiar = { if = { variable = { id = "stealing_creation_bot_difficulty", min = 1, default = 0 } } } },
     { drink_potion = { item = "ranging_potion_stealing_creation_*", skill = "ranged" } },
     { drink_potion = { item = "defence_potion_stealing_creation_*", skill = "defence" } },
-    { pickup_ammo = {} },
+    # Only what it shot: arrows in its team's stock lie on a table for the taking, at the cost of their score
+    { pickup_ammo = { own = true } },
 ]
 
 [stealing_creation_pk_magic]

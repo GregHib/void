@@ -4,6 +4,7 @@ import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
 import content.minigame.stealing_creation.StealingCreation
+import content.skill.prayer.praying
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
@@ -84,6 +85,7 @@ class StealingCreationBotSimulation : WorldTest() {
         }
         val times = mutableListOf<Long>()
         val profile = mutableMapOf<String, Int>()
+        val uses = mutableMapOf<String, MutableSet<Player>>()
         val stuck = mutableMapOf<Player, Pair<Tile, Int>>()
         var reported = 0
         val out = StringBuilder()
@@ -130,6 +132,12 @@ class StealingCreationBotSimulation : WorldTest() {
                         }
                     }
                     profile[key] = (profile[key] ?: 0) + 1
+                    // How many bots ever used each of the things only some builds and difficulties can
+                    for ((name, used) in listOf("deflect" to deflects.any { player.praying(it) }, "wrath" to player.praying("wrath"), "retribution" to player.praying("retribution"), "second_weapon" to player["stealing_creation_bot_switched", false])) {
+                        if (used) {
+                            uses.getOrPut(name) { mutableSetOf() }.add(player)
+                        }
+                    }
                     game.last[player] = parts.associateWith { player["stealing_creation_$it", 0] } + ("score" to StealingCreation.score(player))
                 }
             }
@@ -149,6 +157,7 @@ class StealingCreationBotSimulation : WorldTest() {
                 }
             }
         }
+        out.appendLine("USED " + listOf("deflect", "wrath", "retribution", "second_weapon").joinToString(" ") { "$it=${uses[it]?.size ?: 0}" } + " of ${games.sumOf { it.teams.size }} bots")
         if (args["profile"] != null) {
             for ((role, entries) in profile.entries.groupBy { it.key.substringBefore(" ") }) {
                 val total = entries.sumOf { it.value }
@@ -186,6 +195,7 @@ class StealingCreationBotSimulation : WorldTest() {
 
     private companion object {
         private val difficulties = listOf("easy", "normal", "hard")
+        private val deflects = listOf("deflect_melee", "deflect_missiles", "deflect_magic")
         private val parts = listOf("gathered", "processed", "deposited", "damage", "kills", "deaths")
     }
 }

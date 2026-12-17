@@ -137,12 +137,12 @@ sealed class ActionParser {
     }
 
     object PickupAmmoParser : ActionParser() {
-        override val optional = setOf("radius", "if")
+        override val optional = setOf("radius", "if", "own")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val radius = map["radius"] as? Int ?: 8
             radiusCheck(radius)
-            return BotPickupAmmo(radius, requirement(map, "if").singleOrNull())
+            return BotPickupAmmo(radius, requirement(map, "if").singleOrNull(), map["own"] as? Boolean ?: false)
         }
     }
 
