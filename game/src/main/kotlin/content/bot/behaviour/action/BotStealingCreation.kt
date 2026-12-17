@@ -61,6 +61,7 @@ import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.client.instruction.InteractDialogue
 import world.gregs.voidps.network.client.instruction.InteractFloorItem
 import world.gregs.voidps.network.client.instruction.InteractInterface
+import world.gregs.voidps.network.client.instruction.InteractInterfaceObject
 import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.client.instruction.InteractNPC
 import world.gregs.voidps.network.client.instruction.InteractObject
@@ -377,7 +378,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         heal(world, player, npc, team)?.let { return it }
         val phase = phase(npc)
         if (cashIn(player, npc, team)) {
-            return deposit(world, player, npc, team)
+            return deposit(world, player, npc, team, everything = true)
         }
         // A good haul is taken home before it can be lost in the next fight
         if (products(player) >= LOAD) {
@@ -845,15 +846,50 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             .maxWithOrNull(compareBy<Int> { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) }.thenByDescending { StealingCreation.plotTile(npc, it).distanceTo(player.tile) })
     }
 
-    private fun deposit(world: BotWorld, player: Player, npc: NPC, team: String): BehaviourState {
+    /**
+     * Hands in at the base table. Player-killers put down one kind of thing at a time so what they fight with stays on them,
+     * until the game is nearly over and [everything] is worth more on the table
+     */
+    private fun deposit(world: BotWorld, player: Player, npc: NPC, team: String, everything: Boolean = false): BehaviourState {
         send(world, player)?.let { return it }
         val tile = StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team)).add(3, 3)
         if (StealingCreation.plot(npc, player.tile) != StealingCreation.baseIndex(npc, team)) {
             return goTo(world, player, npc, tile)
         }
         val table = GameObjects.at(tile).firstOrNull { it.id == "stealing_creation_deposit_table" } ?: return BehaviourState.Running
-        operate(world, player, table, "Deposit-all")
+        val slot = if (role != "pk" || everything) -1 else player.inventory.items.indexOfFirst { it.isNotEmpty() && !fightsWith(player, it) }
+        val def = InterfaceDefinitions.getOrNull("inventory")
+        val componentId = InterfaceDefinitions.getComponentId("inventory", "inventory")
+        // Everything of a kind goes at once, so the same thing still being there means the table won't take it
+        val refused = slot != -1 && player["stealing_creation_bot_hand_in", ""] == player.inventory[slot].id
+        if (slot == -1 || def == null || componentId == null || refused) {
+            player.clear("stealing_creation_bot_hand_in")
+            operate(world, player, table, "Deposit-all")
+        } else {
+            player["stealing_creation_bot_hand_in"] = player.inventory[slot].id
+            world.execute(player, InteractInterfaceObject(table.intId, table.x, table.y, def.id, componentId, player.inventory[slot].def.id, slot))
+        }
         return BehaviourState.Wait(2, BehaviourState.Running)
+    }
+
+    /**
+     * Whether a player-killer carries [item] to fight with rather than to hand in
+     */
+    private fun fightsWith(player: Player, item: Item): Boolean {
+        if (kept(item.id)) {
+            return true
+        }
+        // The best of each tool is all it gathers with
+        if (isTool(item.id)) {
+            val tool = item.id.substringBeforeLast("_class_")
+            return player.inventory.items.none { it.id.startsWith("${tool}_class_") && classOf(it.id) > classOf(item.id) }
+        }
+        val weapons = second(player)?.let { listOf(it, style(player)) }?.map { "${gear.getValue(it).first()}_class_" } ?: emptyList()
+        if (weapons.any { item.id.startsWith(it) }) {
+            return true
+        }
+        // Something better than what's worn is about to be put on
+        return wearable(player, item.id) && classOf(player.equipped(item.def.slot).id) < classOf(item.id)
     }
 
     /**

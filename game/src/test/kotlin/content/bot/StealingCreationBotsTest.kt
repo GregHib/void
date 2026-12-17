@@ -404,6 +404,27 @@ class StealingCreationBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Player-killers hand in what they made and keep what they fight with`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk_magic") }
+        val (npc, mage) = startAlone(bots)
+        fight(npc)
+        mage["stealing_creation_bot_difficulty"] = 1
+        mage.inventory.clear()
+        mage.equipment.set(EquipSlot.Weapon.index, "staff_class_1")
+        assertTrue(mage.inventory.add("elemental_rune", 50))
+        assertTrue(mage.inventory.add("catalytic_rune", 50))
+        assertTrue(mage.inventory.add("food_class_1", 3))
+        // Ten things made is a load worth taking home
+        assertTrue(mage.inventory.add("platebody_class_1", 10))
+
+        until(200, bots) { mage.inventory.contains("platebody_class_1") }
+        assertEquals(50, mage.inventory.count("elemental_rune")) { describe(listOf(mage)) }
+        assertEquals(50, mage.inventory.count("catalytic_rune"))
+        assertEquals(3, mage.inventory.count("food_class_1"))
+    }
+
+    @Test
     fun `Bots hand in what they carry before the game ends`() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_skiller") }
