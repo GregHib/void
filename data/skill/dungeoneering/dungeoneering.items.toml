@@ -12897,6 +12897,7 @@ degrade = "chaotic_staff_broken"
 deplete = "combat"
 category = "staff"
 slot = "Weapon"
+render_emote = 28
 examine = "This staff makes destructive spells more powerful."
 
 [chaotic_staff_broken]
@@ -12904,6 +12905,7 @@ id = 18356
 tradeable = false
 weight = 1.814
 slot = "Weapon"
+render_emote = 28
 examine = "This staff makes destructive spells more powerful. It doesn't look in good condition."
 
 [chaotic_crossbow]
