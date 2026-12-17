@@ -38,6 +38,7 @@ import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
+import world.gregs.voidps.network.login.protocol.encode.sendPlayerPriority
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import java.util.concurrent.TimeUnit
@@ -427,6 +428,7 @@ class CastleWars : Script {
             options.remove("Attack")
             options.remove("Heal")
             options.remove("Take-from")
+            client?.sendPlayerPriority(false)
             close("castle_wars_status_overlay")
             close("castle_wars_status_overlay_$team")
             removeGear()
@@ -655,6 +657,7 @@ class CastleWars : Script {
             options.set(ATTACK_SLOT, "Attack")
             options.set(HEAL_SLOT, "Heal")
             options.set(TAKE_FROM_SLOT, "Take-from")
+            client?.sendPlayerPriority(true)
             for (key in statusDefaults.keys) {
                 set(key, status(key))
             }
