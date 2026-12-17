@@ -2,6 +2,7 @@ package content.minigame.stealing_creation
 
 import WorldTest
 import containsMessage
+import content.social.chat.QuickChat
 import dialogueOption
 import interfaceOption
 import itemOption
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
@@ -211,5 +213,16 @@ class SacredClayRewardsTest : WorldTest() {
 
     companion object {
         private const val LEVEL_40 = 37224.0
+    }
+
+    @Test
+    fun `Quick chat tells others how many reward points a player has`() {
+        val player = createPlayer(Tile(3142, 3635))
+        player["stealing_creation_reward_points"] = 123
+        val chat = scripts.filterIsInstance<QuickChat>().single()
+        // Phrase 611 names a varbit the 634 cache leaves empty, so the server fills the number in itself
+        val data = chat.generateData(player, 611, byteArrayOf())
+
+        assertEquals("I have 123 Stealing Creation Points.", chat.phrases.get(611).buildString(EnumDefinitions.definitions, ItemDefinitions.definitions, data))
     }
 }
