@@ -1,6 +1,6 @@
 [diangos_item_retrieval]
 id = 453
-length = 59
+length = 61
 defaults = [
     { id = "bunny_ears", amount = 1 },
     { id = "scythe", amount = 1 },
@@ -18,6 +18,8 @@ defaults = [
     { id = "woolly_scarf", amount = 1 },
     { id = "reindeer_hat", amount = 1 },
     { id = "blue_marionette", amount = 1 },
+    { id = "green_marionette", amount = 1 },
+    { id = "red_marionette", amount = 1 },
     { id = "jack_lantern_mask", amount = 1 },
     { id = "skeleton_boots", amount = 1 },
     { id = "skeleton_gloves", amount = 1 },

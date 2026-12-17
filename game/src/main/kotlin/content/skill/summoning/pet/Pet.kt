@@ -6,6 +6,7 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import content.skill.summoning.follower
+import content.skill.summoning.hasSquirrelMinions
 import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -57,6 +58,7 @@ var Player.pet: NPC?
 fun Player.summonPet(row: RowDefinition, itemId: String, restart: Boolean = false): Boolean {
     if (pet != null ||
         follower != null ||
+        hasSquirrelMinions() ||
         (!restart && get("pet_active_item", "").isNotBlank())
     ) {
         if (!restart) message("You already have a follower.")
@@ -196,14 +198,26 @@ suspend fun Player.talkToPet(row: RowDefinition, pet: NPC) {
         row.ambientPhrases().randomOrNull()?.let { pet.say(it) }
         return
     }
+    renderPetTalk(pet, chosen)
+}
+
+suspend fun Player.talkToPetTranscript(pet: NPC, petKey: String, expressionOverride: String? = null): Boolean {
+    val chosen = Tables.get("pet_talks").rows()
+        .filter { it.string("pet") == petKey && it.stringList("stage").isEmpty() && it.string("condition").isBlank() }
+        .randomOrNull() ?: return false
+    renderPetTalk(pet, chosen, expressionOverride)
+    return true
+}
+
+private suspend fun Player.renderPetTalk(pet: NPC, chosen: RowDefinition, expressionOverride: String? = null) {
     // Mapped pets (sneakerpeeper) resolve their chathead animation through
     // familiarChatheadAnimation like familiars do; the expression is only a
     // fallback for pets outside the varbit map.
-    val expression = familiarChatheadAnimation(pet.id)?.toString() ?: "neutral"
+    val chatheadExpression = expressionOverride ?: familiarChatheadAnimation(pet.id)?.toString() ?: "neutral"
     for (line in chosen.stringList("lines")) {
         val rendered = substitutePlayerName(line, name)
         when {
-            rendered.startsWith("npc:") -> npc(npcId = pet.id, expression = expression, text = breakParenTranslation(rendered.removePrefix("npc:").trim()))
+            rendered.startsWith("npc:") -> npc(npcId = pet.id, expression = chatheadExpression, text = breakParenTranslation(rendered.removePrefix("npc:").trim()))
             rendered.startsWith("player:") -> player<Happy>(rendered.removePrefix("player:").trim())
             rendered.startsWith("overhead:") -> pet.say(rendered.removePrefix("overhead:").trim())
             rendered.startsWith("[") && rendered.endsWith("]") -> statement(rendered.removePrefix("[").removeSuffix("]").trim())
@@ -277,7 +291,7 @@ private fun Player.deactivateSummoningOrb() {
 }
 
 private fun Player.canSummonPet(row: RowDefinition): Boolean {
-    if (pet != null || follower != null || get("pet_active_item", "").isNotBlank()) {
+    if (pet != null || follower != null || hasSquirrelMinions() || get("pet_active_item", "").isNotBlank()) {
         return false
     }
     // Mirror summonPet: the gating skill is row-driven (Slayer for Soul Wars

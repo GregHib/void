@@ -668,6 +668,72 @@ lines = [
     "npc: Chatter chatter. (Well that's okay, then.)",
 ]
 
+# Dialogue sourced from https://runescape.wiki/w/Charlie_the_squirrel and https://runescape.wiki/w/Fluffy#Easter_2010.
+
+[.fluffy_easter_2010_1]
+pet = "fluffy_easter_2010"
+stage = []
+condition = ""
+lines = [
+    "player: So, what do you do?",
+    "npc: I count eggs for the Easter Bunny.",
+    "player: How many have you counted: a thousand?",
+    "npc: I lost my count. I LOST MY COUNT!",
+    "player: I'm sorry. I guess you'll have to start from 1 again.",
+    "npc: No, wait! I was ON 1. I remembered.",
+]
+
+[.fluffy_easter_2010_2]
+pet = "fluffy_easter_2010"
+stage = []
+condition = ""
+lines = [
+    "player: You seem a little distracted.",
+    "npc: I was thinking what red would smell like.",
+    "player: Colours don't have a smell.",
+    "npc: But if they did, what would it smell like?",
+    "player: I don't know.",
+    "npc: Thoughts like these keep me up at night.",
+]
+
+[.fluffy_easter_2010_3]
+pet = "fluffy_easter_2010"
+stage = []
+condition = ""
+lines = [
+    "player: Hello there.",
+    "npc: Hello to you too. Isn't it a wonderful day?",
+    "player: It seems very nice, yes.",
+    "npc: Not nice! It is wonderful!",
+    "player: If you say so...",
+    "npc: NO! I'LL GNAW YOU GOOD! SAY THAT IT'S WONDERFUL! NOW!",
+    "player: Okay, okay! It's a wonderful day.",
+    "npc: Yah! Wonderful days are nice!",
+]
+
+[.fluffy_easter_2010_other]
+pet = "fluffy_easter_2010_other"
+stage = []
+condition = ""
+lines = [
+    "player: Hello there.",
+    "npc: Hello. You smell nice.",
+    "player: How strange.",
+    "npc: Goodbye.",
+]
+
+[.charlie_easter_2010]
+pet = "charlie_the_squirrel_pet_easter_2010"
+stage = []
+condition = ""
+lines = [
+    "npc: Hullo pal! I had an awfy nice hazelnut yesterday.",
+    "player: So you like hazelnuts, then?",
+    "npc: Aye. Peanuts, bread nuts, hazelnuts I'm awfy partial tae them.",
+    "player: Is that normal for squirrels.",
+    "npc: More sae than hangin about wi' a nut like you!",
+]
+
 
 [.vulture_baby]
 pet = "vulture"

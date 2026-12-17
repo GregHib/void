@@ -1,0 +1,11 @@
+# Temporary NPC indexes for the squirrel minions owned by a player.
+
+[squirrel_minion_charlie_index]
+format = "int"
+persist = false
+transmit = false
+
+[squirrel_minion_fluffy_index]
+format = "int"
+persist = false
+transmit = false
