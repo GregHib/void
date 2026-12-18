@@ -2,24 +2,19 @@ package content.minigame.castle_wars
 
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.statement
-import content.minigame.castle_wars.CastleWars.Companion.gameActive
-import content.minigame.castle_wars.CastleWars.Companion.offer
+import content.minigame.castle_wars.CastleWars.Companion.joinWaitingRoom
 import content.minigame.castle_wars.CastleWars.Companion.playingList
-import content.minigame.castle_wars.CastleWars.Companion.startCountDown
-import content.minigame.castle_wars.CastleWars.Companion.updateTimers
 import content.minigame.castle_wars.CastleWars.Companion.waitingList
+import content.minigame.castle_wars.CastleWars.Companion.wearTeamColours
 import content.quest.closeTabs
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.data.definition.Areas
-import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
@@ -65,25 +60,11 @@ class CastleWarsEntry : Script {
             message("The ${team.toTitleCase()} team is powerful enough already! Guthix demands balance - join the ${opposite.toTitleCase()} team instead!")
             return
         }
-        equipment.transaction {
-            if (!CastleWars.allowHelmets) {
-                set(EquipSlot.Hat.index, Item("${team}_team_hood"))
-            }
-            set(EquipSlot.Cape.index, Item("${team}_cloak_castle_wars"))
-        }
-        if (equipment.transaction.error != TransactionError.None) {
+        if (!wearTeamColours(team)) {
             return
         }
-
-        set("castle_wars_team", team)
-        tele(Areas["castle_wars_${team}_waiting_room_teleport"])
-        waitingList(team).add(this)
-        startCountDown()
-        updateTimers()
-        // Offer before the sheep dialogue as nothing after it runs if it's closed
-        if (gameActive()) {
-            offer()
-        }
+        // Offered a game before the sheep dialogue as nothing after it runs if it's closed
+        joinWaitingRoom(team)
         // Guthix takes offence at followers of the other gods, whichever team they're put on
         val enemyGods = if (portal == "guthix") setOf("saradomin", "zamorak") else setOf(opposite, "guthix")
         if (equipment.items.none { it.isNotEmpty() && it.def["god", ""] in enemyGods }) {

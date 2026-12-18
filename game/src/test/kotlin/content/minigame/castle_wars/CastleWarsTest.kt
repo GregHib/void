@@ -171,17 +171,20 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Exit portals in the arena return the player to their team's side of the lobby`() {
+    fun `Exit portals in the arena return the player to their team's waiting room`() {
         val players = startGame()
-        for ((team, tile) in listOf("saradomin" to Tile(2440, 3096), "zamorak" to Tile(2440, 3083))) {
+        for (team in listOf("saradomin", "zamorak")) {
             val player = players.getValue(team).first()
             val portal = createObject("castle_wars_${team}_quit", player.tile.addX(1))
 
             player.objectOption(portal, "Exit")
             tick(3)
 
-            assertEquals(tile, player.tile)
-            assertRemoved(player)
+            assertTrue(player.tile in Areas["castle_wars_${team}_waiting_room"])
+            assertTeam(player, team)
+            assertTrue(player in list("${team}_waiting"))
+            assertFalse(player in list("${team}_playing"))
+            assertEquals(-1, player.options.indexOf("Attack"))
         }
     }
 

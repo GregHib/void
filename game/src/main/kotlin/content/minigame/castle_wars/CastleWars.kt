@@ -26,6 +26,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.discharge
@@ -33,6 +34,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.removeToLimit
+import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
@@ -142,11 +144,11 @@ class CastleWars : Script {
         }
 
         objectOperate("Exit", "castle_wars_zamorak_quit") {
-            exit("zamorak")
+            quit("zamorak")
         }
 
         objectOperate("Exit", "castle_wars_saradomin_quit") {
-            exit("saradomin")
+            quit("saradomin")
         }
 
         playerDespawn {
@@ -213,6 +215,19 @@ class CastleWars : Script {
             removeGear()
         }
         tele(lobbyTile(team ?: portal))
+    }
+
+    /**
+     * Leaving a game through a start room portal puts the player back in their team's waiting room for the next game
+     */
+    private fun Player.quit(portal: String) {
+        val team = removeFromGame()
+        if (team == null || !wearTeamColours(team)) {
+            removeGear()
+            tele(lobbyTile(team ?: portal))
+            return
+        }
+        joinWaitingRoom(team)
     }
 
     private fun Player.recover() {
@@ -543,6 +558,33 @@ class CastleWars : Script {
             lanthus.softTimers.stop("castle_wars_rotation")
             lanthus.clear("castle_wars_timer")
             updateTimers()
+        }
+
+        /**
+         * Equips [team]'s cloak, and hood unless helmets are allowed
+         */
+        internal fun Player.wearTeamColours(team: String): Boolean {
+            equipment.transaction {
+                if (!allowHelmets) {
+                    set(EquipSlot.Hat.index, Item("${team}_team_hood"))
+                }
+                set(EquipSlot.Cape.index, Item("${team}_cloak_castle_wars"))
+            }
+            return equipment.transaction.error == TransactionError.None
+        }
+
+        /**
+         * Puts [this] somewhere in [team]'s waiting room and queues them for the next game
+         */
+        internal fun Player.joinWaitingRoom(team: String) {
+            set("castle_wars_team", team)
+            tele(Areas["castle_wars_${team}_waiting_room_teleport"])
+            waitingList(team).add(this)
+            startCountDown()
+            updateTimers()
+            if (gameActive()) {
+                offer()
+            }
         }
 
         internal fun gameActive() = lanthus()["castle_wars_game_active", false]
