@@ -987,6 +987,23 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Ending a game keeps the player's familiar`() {
+        val player = startGame().getValue("saradomin").first()
+        player.levels.set(Skill.Summoning, 99)
+        player.summonFamiliar(NPCDefinitions.get("abyssal_parasite_familiar"), restart = false)
+        tick(2)
+        val familiar = player.follower
+        assertNotNull(familiar)
+
+        playFullGame()
+        tick(2)
+
+        assertSame(familiar, player.follower)
+        assertTrue(player.tile in Areas["castle_wars_teleport"])
+        assertTrue(familiar!!.tile.distanceTo(player.tile) <= 3)
+    }
+
+    @Test
     fun `Taking the enemy flag wields it and empties their stand`() {
         val player = startGame().getValue("saradomin").first()
         player.equipment.set(EquipSlot.Weapon.index, "rune_scimitar")

@@ -9,8 +9,6 @@ import content.minigame.castle_wars.CastleWars.Companion.START_ROOM_MINUTES
 import content.minigame.castle_wars.CastleWarsFlag.Companion.clearFlagHint
 import content.minigame.castle_wars.CastleWarsFlag.Companion.showFlagHint
 import content.quest.openTabs
-import content.skill.summoning.dismissFamiliar
-import content.skill.summoning.follower
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHinted
@@ -420,9 +418,6 @@ class CastleWars : Script {
             waitingList(team).remove(this)
             playingList(team).remove(this)
             returnFlags()
-            if (follower != null) {
-                dismissFamiliar()
-            }
             clearGameVariables()
             clearFlagHint()
             options.remove("Attack")
