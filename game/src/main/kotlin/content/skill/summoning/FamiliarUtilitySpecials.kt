@@ -286,6 +286,11 @@ class FamiliarUtilitySpecials : Script {
             false
         }
         FamiliarSpecialMoves.item("pack_yak_familiar") { item ->
+            // Castle Wars supplies can be carried in the yak's pack but never banked
+            if (contains("castle_wars_team")) {
+                message("You can't use Winter Storage inside Castle Wars.") // TODO proper message
+                return@item false
+            }
             if (item.id == "winter_storage_scroll") {
                 message("The yak refuses to bank the scroll powering its special.")
                 return@item false

@@ -34,6 +34,7 @@ class HuntModeDefinitions {
                 var checkSameGod = false
                 var checkZamorak = false
                 var checkNotZamorak = false
+                var checkClock = ""
                 while (nextPair()) {
                     when (val key = key()) {
                         "type" -> type = string()
@@ -52,6 +53,7 @@ class HuntModeDefinitions {
                         "check_same_god" -> checkSameGod = boolean()
                         "check_zamorak" -> checkZamorak = boolean()
                         "check_not_zamorak" -> checkNotZamorak = boolean()
+                        "check_clock" -> checkClock = string()
                         else -> throw IllegalArgumentException("Unknown hunt mode key: $key")
                     }
                 }
@@ -79,6 +81,7 @@ class HuntModeDefinitions {
                     checkSameGod = checkSameGod,
                     checkZamorak = checkZamorak,
                     checkNotZamorak = checkNotZamorak,
+                    checkClock = checkClock,
                 )
             }
         }

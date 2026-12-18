@@ -135,7 +135,7 @@ class DaemonheimRewards : Script {
             interfaces.sendVisibility(it.id, "buy_panel", false)
         }
 
-        itemOption("Check-charges") { (item) ->
+        itemOption("Check-charges", inventory = "*") { (item) ->
             val total = item.def.getOrNull<Int>(Params.CHARGES) ?: return@itemOption
             val charges = item.charges(this)
             val percent = (charges / total.toDouble()) * 100.0

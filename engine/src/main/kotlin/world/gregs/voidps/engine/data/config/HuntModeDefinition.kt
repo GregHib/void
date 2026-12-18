@@ -19,6 +19,7 @@ import world.gregs.voidps.engine.entity.obj.ObjectLayer
  * @param checkSameGod checks if the godwards god is the different (custom)
  * @param checkZamorak checks if the godwards god is zamorak (custom)
  * @param checkNotZamorak checks if the godwards god is not zamorak (custom)
+ * @param checkClock only hunt targets which have this clock active (custom)
  */
 data class HuntModeDefinition(
     val type: String,
@@ -37,6 +38,7 @@ data class HuntModeDefinition(
     val checkSameGod: Boolean = false,
     val checkZamorak: Boolean = false,
     val checkNotZamorak: Boolean = false,
+    val checkClock: String = "",
 ) {
     init {
         if (type != "player") {

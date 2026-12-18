@@ -93,6 +93,12 @@ class CastleWarsCatapult : Script {
             }
         }
 
+        combatDamage {
+            if (hasOpen("castle_wars_catapult_controls")) {
+                close("castle_wars_catapult_controls")
+            }
+        }
+
         interfaceClosed("castle_wars_catapult_controls") {
             clearCamera()
             clear("castle_wars_catapult")
@@ -333,8 +339,8 @@ class CastleWarsCatapult : Script {
     }
 
     private fun Player.capeTeam(): String? = when (equipped(EquipSlot.Cape).id) {
-        "saradomin_team_cape" -> "saradomin"
-        "zamorak_team_cape" -> "zamorak"
+        "saradomin_cloak_castle_wars" -> "saradomin"
+        "zamorak_cloak_castle_wars" -> "zamorak"
         else -> null
     }
 

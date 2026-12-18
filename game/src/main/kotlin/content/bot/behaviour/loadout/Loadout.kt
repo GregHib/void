@@ -8,11 +8,8 @@ import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
-import world.gregs.voidps.engine.entity.item.Item
-import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 /**
@@ -132,7 +129,7 @@ data class Loadout(
     fun grant(player: Player) {
         for (item in best(player).values + bestInventory(player)) {
             val id = item.primaryId ?: continue
-            player.bank.add(id, item.min ?: 1)
+            player.bank.transaction { addBotItem(id, item.min ?: 1) }
         }
     }
 
@@ -145,14 +142,14 @@ data class Loadout(
         val worn = player.equipment.transaction {
             for ((slot, item) in selected) {
                 val id = item.primaryId ?: continue
-                set(slot.index, Item(id, item.min ?: 1))
+                set(slot.index, botItem(id, item.min ?: 1))
             }
         }
         val items = bestInventory(player)
         val carried = player.inventory.transaction {
             for (item in items) {
                 val id = item.primaryId ?: continue
-                add(id, item.min ?: 1)
+                addBotItem(id, item.min ?: 1)
             }
         }
         return worn && carried
@@ -172,11 +169,11 @@ data class Loadout(
                 if (player.equipment.contains(id) || player.inventory.contains(id)) {
                     continue
                 }
-                add(id, item.min ?: 1)
+                addBotItem(id, item.min ?: 1)
             }
             for (item in items) {
                 val id = item.primaryId ?: continue
-                add(id, item.min ?: 1)
+                addBotItem(id, item.min ?: 1)
             }
         }
     }

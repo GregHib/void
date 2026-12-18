@@ -13,7 +13,6 @@ import content.skill.summoning.familiarSpecialHit
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.type.random
 
@@ -25,7 +24,7 @@ class KaramthulhuOverlord : Script {
             if (clicked != follower) {
                 return@npcOperate
             }
-            val enemy = (follower?.target ?: target) as? NPC
+            val enemy = follower?.target ?: target
             if (enemy == null) {
                 message("Your familiar has no target to attack.")
                 return@npcOperate

@@ -76,6 +76,8 @@ class Freeze : Script {
     }
 
     fun stop(character: Character, logout: Boolean) {
+        // Timer can be stopped (death, logout, despawn) mid-freeze, leaving a stale delay that blocks every future freeze
+        character.movementDelay = 0
         character.stop("movement_delay")
     }
 }

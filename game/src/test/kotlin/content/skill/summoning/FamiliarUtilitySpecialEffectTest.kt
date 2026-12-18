@@ -486,6 +486,23 @@ class FamiliarUtilitySpecialEffectTest : WorldTest() {
     }
 
     @Test
+    fun `Winter Storage can't bank castle wars supplies`() {
+        val player = summon("pack_yak_familiar")
+        player.inventory.transaction {
+            add("winter_storage_scroll", 1)
+            add("barricade_castle_wars", 1)
+        }
+        player["castle_wars_team"] = "saradomin"
+
+        runTest { InterfaceApi.onItem(player, "familiar_details:cast_winter_storage", player.inventory[1]) }
+
+        assertEquals(0, player.bank.count("barricade_castle_wars"))
+        assertEquals(1, player.inventory.count("barricade_castle_wars"))
+        assertEquals(1, player.inventory.count("winter_storage_scroll"), "nothing banked, nothing spent")
+        player.clear("castle_wars_team") // Not really in a game
+    }
+
+    @Test
     fun `Winter Storage refuses to bank its own scroll`() {
         val player = summon("pack_yak_familiar")
         player.inventory.transaction { add("winter_storage_scroll", 1) }

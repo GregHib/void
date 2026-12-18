@@ -1,6 +1,7 @@
 package content.skill.magic.spell
 
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
+import content.minigame.castle_wars.CastleWars
 import content.skill.magic.book.lunar.checkSpellbookSwapCast
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.cache.definition.data.InterfaceComponentDefinition
@@ -63,6 +64,9 @@ object SpellRunes {
         checkInfiniteStaff(player, required, "earth")
         checkInfiniteStaff(player, required, "fire")
 
+        if (CastleWars.freeRunesAndAmmo && player.contains("castle_wars_playing")) {
+            required.keys.removeIf { it.endsWith("_rune") }
+        }
         dungeoneeringMagicBoxes(player, required, spell)
         checkMinigame(player, required)
         if (World.members) {

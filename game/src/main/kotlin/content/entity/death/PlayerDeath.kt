@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.client.clearHinted
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.Death
 import world.gregs.voidps.engine.entity.character.jingle
@@ -41,6 +42,8 @@ import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.inv.*
+import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.inv.transact.operation.SetCharge.setCharge
 import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.toTicks
@@ -147,7 +150,13 @@ class PlayerDeath : Script {
         // Return kept items
         for (item in kept) {
             AuditLog.event(player, "kept", item)
-            player.inventory.add(item.id, item.amount)
+            val charges = charges(item)
+            player.inventory.transaction {
+                val index = add(item.id, item.amount)
+                if (charges != null && index != -1 && !inventory.stackable(item.id)) {
+                    setCharge(index, charges)
+                }
+            }
         }
     }
 
@@ -174,14 +183,19 @@ class PlayerDeath : Script {
             // Real players keep the standard 180-tick private window before becoming public loot.
             val reveal = if (player.isBot) FloorItems.NEVER else 180
             if (item.tradeable) {
-                FloorItems.add(tile, item.id, item.amount, revealTicks = reveal, disappearTicks = 240, owner = killer)
+                FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = reveal, disappearTicks = 240, owner = killer)
             } else {
                 FloorItems.add(tile, "coins", item.amount * item.def.cost, revealTicks = reveal, disappearTicks = 240, owner = killer)
             }
         } else {
-            FloorItems.add(tile, item.id, item.amount, revealTicks = time, disappearTicks = time + 60, owner = player)
+            FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = time, disappearTicks = time + 60, owner = player)
         }
     }
+
+    /**
+     * The charges [item] holds in its amount, which would be lost if only its id and amount were carried over
+     */
+    private fun charges(item: Item): Int? = if (ItemDefinitions.chargeable(item.def)) item.charges() else null
 
     // TODO get correct graphic heights, delays and curves
 

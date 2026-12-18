@@ -3,16 +3,30 @@ package content.minigame.castle_wars
 import WorldTest
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.LineValidator
 import walk
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.instruction.InteractInterface
+import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
@@ -23,10 +37,37 @@ internal class CastleWarsBarricadeTest : WorldTest() {
     private fun player(): Player {
         // Spawning inside the arena without a team sends players back to the lobby, so walk in once equipped
         val player = createPlayer(Areas["castle_wars_teleport"].random())
-        player.equipment.set(EquipSlot.Cape.index, "saradomin_team_cape")
+        player.equipment.set(EquipSlot.Cape.index, "saradomin_cloak_castle_wars")
         player.tele(tile)
         player.inventory.add("barricade_castle_wars")
         return player
+    }
+
+    @Test
+    fun `Barricades can't be set up on stepping stones or rocks`() {
+        for (blocked in listOf(Tile(2378, 3085), Tile(2391, 9501), Tile(2391, 9502), Tile(2392, 9501), Tile(2392, 9502))) {
+            assertNoBarricade(blocked)
+        }
+    }
+
+    @Test
+    fun `Barricades can't be set up on mined rocks`() {
+        GameObjects.getLayer(Tile(2391, 9501), ObjectLayer.GROUND)!!.replace("castle_wars_blocked_tunnel_3")
+        for (blocked in listOf(Tile(2391, 9501), Tile(2391, 9502), Tile(2392, 9501), Tile(2392, 9502))) {
+            assertNoBarricade(blocked)
+        }
+    }
+
+    private fun assertNoBarricade(blocked: Tile) {
+        val player = player()
+        player.tele(blocked)
+        tick()
+
+        player.itemOption("Set-up", "barricade_castle_wars")
+        tick(5)
+
+        assertEquals(0, NPCs.count { it.id.startsWith("castle_wars_barricade_") }, "$blocked")
+        assertEquals(1, player.inventory.count("barricade_castle_wars"))
     }
 
     @Test
@@ -38,7 +79,7 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         second.itemOption("Set-up", "barricade_castle_wars")
         tick(5)
 
-        assertEquals(1, NPCs.filter { it.id.startsWith("castle_wars_barricade_") }.count())
+        assertEquals(1, NPCs.count { it.id.startsWith("castle_wars_barricade_") })
         assertEquals(1, second.inventory.count("barricade_castle_wars"))
     }
 
@@ -54,18 +95,32 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         second.itemOption("Set-up", "barricade_castle_wars")
         tick(5)
 
-        assertEquals(1, NPCs.filter { it.id.startsWith("castle_wars_barricade_") }.count())
+        assertEquals(1, NPCs.count { it.id.startsWith("castle_wars_barricade_") })
     }
 
     @Test
-    fun `Teams can only set up 10 barricades`() {
-        repeat(10) { createNPC("castle_wars_barricade_saradomin", tile.add(it + 2, 0)) }
+    fun `Setting up a barricade doesn't move the player and plays an animation`() {
+        val player = player()
+
+        player.itemOption("Set-up", "barricade_castle_wars")
+        // Item options run immediately and visuals are reset at the end of each tick
+        assertEquals(AnimationDefinitions.get("castle_wars_barricade_setup").id, player.visuals.animation.force)
+        tickIf(limit = 10) { NPCs.at(tile).none { it.id == "castle_wars_barricade_saradomin" } }
+
+        assertEquals(tile, player.tile)
+        assertEquals(0, player.delay)
+        assertEquals(1, NPCs.at(tile).count { it.id == "castle_wars_barricade_saradomin" })
+    }
+
+    @Test
+    fun `Teams can only set up 20 barricades`() {
+        repeat(20) { createNPC("castle_wars_barricade_saradomin", tile.add(it + 2, 0)) }
         val player = player()
 
         player.itemOption("Set-up", "barricade_castle_wars")
         tick(5)
 
-        assertEquals(10, NPCs.filter { it.id == "castle_wars_barricade_saradomin" }.count())
+        assertEquals(20, NPCs.count { it.id == "castle_wars_barricade_saradomin" })
         assertEquals(1, player.inventory.count("barricade_castle_wars"))
     }
 
@@ -81,5 +136,42 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         // The route ignores the barricade so the player walks straight up to it and stops
         assertEquals(Tile(3200, 3261), player.tile)
         assertTrue(barricade.tile.y == 3260)
+    }
+
+    @Test
+    fun `Attacks can't pass over barricades`() {
+        val player = createPlayer(Tile(3200, 3261))
+        val target = createNPC("rat", Tile(3200, 3259))
+        val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3200, 3260))
+        tick()
+        val validator = get<LineValidator>()
+
+        assertFalse(validator.hasLineOfSight(player, target))
+        assertTrue(validator.hasLineOfSight(player, barricade))
+
+        NPCs.remove(barricade)
+        tick()
+
+        assertTrue(validator.hasLineOfSight(player, target))
+    }
+
+    @Test
+    fun `Clicking away can't avoid the damage of a dropped explosive potion`() {
+        val player = createPlayer(Tile(3200, 3200))
+        player.experience.set(Skill.Constitution, 14_000_000.0)
+        player.levels.set(Skill.Constitution, 990)
+        player.inventory.add("explosive_potion")
+        tick()
+        val inventory = InterfaceDefinitions.getComponent("inventory", "inventory")!!
+        val drop = ItemDefinitions.get("explosive_potion").options.indexOf("Drop")
+
+        // Instructions are sent through the game loop so they're processed at the same point of a tick as a client's
+        player.instructions.trySend(InteractInterface(InterfaceDefinition.id(inventory.id), InterfaceDefinition.componentId(inventory.id), ItemDefinitions.get("explosive_potion").id, 0, drop))
+        repeat(6) {
+            tick()
+            player.instructions.trySend(Walk(3204, 3200))
+        }
+
+        assertEquals(840, player.levels.get(Skill.Constitution))
     }
 }
