@@ -1261,6 +1261,37 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Losing the flag any other way drops it and clears the carrier hint`() {
+        val players = startGame()
+        val (carrier, teammate) = players.getValue("saradomin")
+        takeEnemyFlag(carrier)
+        carrier.tele(Tile(2400, 3100))
+        tick()
+        assertEquals(carrier.index, teammate.viewport!!.hints[PLAYER_HINT])
+
+        carrier.equipment.set(EquipSlot.Weapon.index, "")
+        tick()
+
+        assertNull(lanthus.get<Player>("castle_wars_zamorak_flag_carrier"))
+        assertEquals("dropped", lanthus["castle_wars_zamorak_flag", "safe"])
+        assertNotNull(GameObjects.findOrNull(Tile(2400, 3100), "castle_wars_zamorak_banner"))
+        for (player in players.values.flatten()) {
+            assertEquals(0, player.viewport!!.hints[PLAYER_HINT])
+        }
+    }
+
+    @Test
+    fun `Capturing a flag doesn't drop it`() {
+        val carrier = startGame().getValue("saradomin").first()
+        takeEnemyFlag(carrier)
+
+        CastleWarsFlag.captureFlag(carrier, "saradomin", "zamorak")
+
+        assertNull(GameObjects.findOrNull(carrier.tile, "castle_wars_zamorak_banner"))
+        assertEquals("safe", lanthus["castle_wars_zamorak_flag", "taken"])
+    }
+
+    @Test
     fun `Unequipping a flag drops it on the floor`() {
         val player = startGame().getValue("saradomin").first()
         takeEnemyFlag(player)

@@ -84,6 +84,14 @@ class CastleWarsFlag : Script {
             }
         }
 
+        // Catches every other way a flag can leave its carrier's hands, such as bots changing gear, so it and its hints never go stale
+        slotChanged("worn_equipment", EquipSlot.Weapon) { change ->
+            val id = change.fromItem.id
+            if (id != change.item.id && id.endsWith("_flag")) {
+                lostFlag(this, id.removeSuffix("_flag"))
+            }
+        }
+
         playerOperate("Take-from") { (target) ->
             takeFromTeammate(target)
         }
@@ -176,7 +184,11 @@ class CastleWarsFlag : Script {
             message("You can't take from them yet.")
             return
         }
-        if (!holdFlag(flag) || !target.equipment.remove(EquipSlot.Weapon.index, flag)) {
+        if (!holdFlag(flag)) {
+            return
+        }
+        releaseFlag(target, enemy)
+        if (!target.equipment.remove(EquipSlot.Weapon.index, flag)) {
             return
         }
         // TODO "Your enemies won't let you take from them."
@@ -207,6 +219,7 @@ class CastleWarsFlag : Script {
             return
         }
         val flag = "${owner}_flag"
+        releaseFlag(this, owner)
         if (!equipment.remove(EquipSlot.Weapon.index, flag) && !inventory.remove(flag)) {
             return
         }
@@ -275,6 +288,27 @@ class CastleWarsFlag : Script {
             return equipment.transaction { set(EquipSlot.Weapon.index, Item(flag)) }
         }
 
+        /**
+         * Stops [player] being [team]'s flag carrier, before the flag is taken out of their hands,
+         * so the change isn't mistaken for the flag being lost
+         */
+        private fun releaseFlag(player: Player, team: String) {
+            if (lanthus().get<Player>("castle_wars_${team}_flag_carrier") === player) {
+                lanthus().clear("castle_wars_${team}_flag_carrier")
+            }
+        }
+
+        /**
+         * A flag taken out of [player]'s hands by anything other than a drop, capture, return or hand over
+         */
+        private fun lostFlag(player: Player, team: String) {
+            if (lanthus().get<Player>("castle_wars_${team}_flag_carrier") !== player) {
+                return
+            }
+            lanthus().clear("castle_wars_${team}_flag_carrier")
+            placeFlag(player, team, died = false)
+        }
+
         private fun carry(player: Player, team: String) {
             lanthus()["castle_wars_${team}_flag_carrier"] = player
             player["castle_wars_flag_tick"] = GameLoop.tick
@@ -341,6 +375,7 @@ class CastleWarsFlag : Script {
          * [player] scores a point for [team] by bringing back the [enemy]s flag
          */
         fun captureFlag(player: Player, team: String, enemy: String) {
+            releaseFlag(player, enemy)
             if (!player.equipment.remove(EquipSlot.Weapon.index, "${enemy}_flag") && !player.inventory.remove("${enemy}_flag")) {
                 return
             }
@@ -358,31 +393,43 @@ class CastleWarsFlag : Script {
          */
         fun dropFlag(player: Player, died: Boolean = false) {
             for (team in TEAMS) {
+                if (player.equipped(EquipSlot.Weapon).id != "${team}_flag") {
+                    continue
+                }
+                releaseFlag(player, team)
                 if (!player.equipment.remove(EquipSlot.Weapon.index, "${team}_flag")) {
                     continue
                 }
-                val playing = playingTeam(player) ?: continue
-                lanthus().clear("castle_wars_${team}_flag_carrier")
-                val tile = player.tile
-                val other = TEAMS.first { it != team }
-                val besideEnemyCatapult = playing == team && tile in CATAPULT_TILES.getValue(other)
-                if (steppingStones(tile) || died && (collapsedRocks(tile) || besideEnemyCatapult)) {
-                    returnFlag(team)
-                    continue
-                }
-                val dropTile = if (rocks(tile)) closestSide(tile) else tile
-                // https://youtu.be/WI5Sfkid7sQ?t=360
-                if (droppedFlag(other)?.tile == dropTile) {
-                    returnFlag(team)
-                    continue
-                }
-                val flag = GameObjects.add("castle_wars_${team}_banner", dropTile(dropTile), collision = false)
-                // The flag object itself has no collision so it's added separately to stop players walking through it
-                Collisions.add(flag.x, flag.y, flag.level, FLAG_COLLISION)
-                lanthus()["castle_wars_${team}_dropped_flag"] = flag
-                updateStatus("castle_wars_${team}_flag", "dropped")
-                refreshFlagHints()
+                placeFlag(player, team, died)
             }
+        }
+
+        private fun placeFlag(player: Player, team: String, died: Boolean) {
+            val playing = playingTeam(player)
+            if (playing == null) {
+                // Nobody could pick it back up
+                returnFlag(team)
+                return
+            }
+            val tile = player.tile
+            val other = TEAMS.first { it != team }
+            val besideEnemyCatapult = playing == team && tile in CATAPULT_TILES.getValue(other)
+            if (steppingStones(tile) || died && (collapsedRocks(tile) || besideEnemyCatapult)) {
+                returnFlag(team)
+                return
+            }
+            val dropTile = if (rocks(tile)) closestSide(tile) else tile
+            // https://youtu.be/WI5Sfkid7sQ?t=360
+            if (droppedFlag(other)?.tile == dropTile) {
+                returnFlag(team)
+                return
+            }
+            val flag = GameObjects.add("castle_wars_${team}_banner", dropTile(dropTile), collision = false)
+            // The flag object itself has no collision so it's added separately to stop players walking through it
+            Collisions.add(flag.x, flag.y, flag.level, FLAG_COLLISION)
+            lanthus()["castle_wars_${team}_dropped_flag"] = flag
+            updateStatus("castle_wars_${team}_flag", "dropped")
+            refreshFlagHints()
         }
 
         private fun steppingStones(tile: Tile) = STONES.any { tile in Areas[it] }
