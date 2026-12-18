@@ -65,14 +65,14 @@ y = [3109, 3117]
 level = 0
 
 [castle_wars_saradomin_start_room]
-x = [2423, 2430]
-y = [3073, 3080]
+x = [2423, 2431]
+y = [3072, 3080]
 level = 1
 tags = ["chase_stop"]
 
 [castle_wars_zamorak_start_room]
-x = [2369, 2376]
-y = [3127, 3134]
+x = [2368, 2376]
+y = [3127, 3135]
 level = 1
 tags = ["chase_stop"]
 

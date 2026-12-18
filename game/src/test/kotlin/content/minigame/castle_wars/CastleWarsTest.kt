@@ -1790,6 +1790,17 @@ internal class CastleWarsTest : WorldTest() {
     }
 
     @Test
+    fun `Start rooms include their edge tiles`() {
+        val saradomin = Areas["castle_wars_saradomin_start_room"]
+        val zamorak = Areas["castle_wars_zamorak_start_room"]
+
+        assertTrue(Tile(2431, 3080, 1) in saradomin)
+        assertTrue(Tile(2429, 3072, 1) in saradomin)
+        assertTrue(Tile(2368, 3127, 1) in zamorak)
+        assertTrue(Tile(2370, 3135, 1) in zamorak)
+    }
+
+    @Test
     fun `Leaving the start room stops the timer`() {
         val player = startGame().getValue("saradomin").first()
 
