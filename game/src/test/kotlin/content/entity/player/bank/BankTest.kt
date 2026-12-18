@@ -10,9 +10,11 @@ import kotlinx.coroutines.test.runTest
 import objectOption
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import set
 import world.gregs.voidps.engine.client.variable.PlayerVariables
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.client.Client
@@ -44,6 +46,29 @@ internal class BankTest : WorldTest() {
         assertFalse(player.inventory.contains("bronze_sword"))
         assertEquals(Item("coins", 10), player.bank[0])
         assertEquals(Item("bronze_sword", 4), player.bank[1])
+    }
+
+    @Test
+    fun `Items holding charges keep them through the bank`() {
+        val player = createPlayer(emptyTile)
+        val bank = createObject(bankBooth, emptyTile.addY(4))
+        player.inventory.set(0, "sacred_clay_pickaxe", 24450)
+        player.inventory.set(1, "sacred_clay_pickaxe", 12000)
+
+        player.objectOption(bank, "Use-quickly")
+        tick(5)
+        player.interfaceOption("bank_side", "inventory", "Deposit-All", item = Item("sacred_clay_pickaxe"), slot = 0)
+
+        assertFalse(player.inventory.contains("sacred_clay_pickaxe"))
+        // One to a slot, as a stack has nowhere to keep each charge
+        assertEquals(24450, player.bank[0].charges())
+        assertEquals(12000, player.bank[1].charges())
+
+        player.interfaceOption("bank", "inventory", "Withdraw-1", item = Item("sacred_clay_pickaxe"), slot = 1)
+
+        assertEquals(12000, player.inventory[0].charges())
+        assertEquals(24450, player.bank[0].charges())
+        assertTrue(player.bank[1].isEmpty())
     }
 
     @Test

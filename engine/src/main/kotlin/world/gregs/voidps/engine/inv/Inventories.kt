@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.inv.remove.ShopItemAmountBounds
 import world.gregs.voidps.engine.inv.restrict.ItemRestrictionRule
 import world.gregs.voidps.engine.inv.restrict.ShopRestrictions
 import world.gregs.voidps.engine.inv.stack.AlwaysStack
+import world.gregs.voidps.engine.inv.stack.ChargelessStack
 import world.gregs.voidps.engine.inv.stack.ItemStackingRule
 import world.gregs.voidps.engine.inv.stack.NeverStack
 
@@ -73,6 +74,7 @@ class Inventories(
         } else {
             when (def["stack", "normal"].lowercase()) {
                 "always" -> AlwaysStack
+                "chargeless" -> ChargelessStack
                 "never" -> NeverStack
                 else -> normalStack
             }

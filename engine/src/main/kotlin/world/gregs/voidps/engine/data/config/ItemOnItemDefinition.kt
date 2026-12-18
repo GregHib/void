@@ -9,6 +9,7 @@ import world.gregs.voidps.engine.entity.item.Item
  * @param level required skill level
  * @param xp experience gained in the process
  * @param requires items required
+ * @param requiresOne one of these items is required, none are consumed (e.g. alternative tools)
  * @param one one of these items needs to be consumed
  * @param remove items to be consumed
  * @param add items created or by-products
@@ -33,6 +34,7 @@ data class ItemOnItemDefinition(
     val level: Int = 1,
     val xp: Double = 0.0,
     val requires: List<Item> = emptyList(),
+    val requiresOne: List<Item> = emptyList(),
     val one: List<Item> = emptyList(),
     val remove: List<Item> = emptyList(),
     val add: List<Item> = emptyList(),

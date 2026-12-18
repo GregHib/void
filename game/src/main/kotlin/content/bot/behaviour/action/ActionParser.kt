@@ -137,12 +137,12 @@ sealed class ActionParser {
     }
 
     object PickupAmmoParser : ActionParser() {
-        override val optional = setOf("radius", "if")
+        override val optional = setOf("radius", "if", "own")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val radius = map["radius"] as? Int ?: 8
             radiusCheck(radius)
-            return BotPickupAmmo(radius, requirement(map, "if").singleOrNull())
+            return BotPickupAmmo(radius, requirement(map, "if").singleOrNull(), map["own"] as? Boolean ?: false)
         }
     }
 
@@ -385,6 +385,12 @@ sealed class ActionParser {
         }
     }
 
+    object StealingCreationParser : ActionParser() {
+        override val required = setOf("role")
+        override val optional = setOf("style")
+        override fun parse(map: Map<String, Any>) = BotStealingCreation(map["role"] as String, map["style"] as? String ?: "melee")
+    }
+
     object EnterParser : ActionParser() {
         override val optional = setOf("int", "string")
         override fun parse(map: Map<String, Any>) = when {
@@ -488,6 +494,7 @@ sealed class ActionParser {
             "enter" to EnterParser,
             "firemaking" to Firemaking,
             "fletch_logs" to FletchLogsParser,
+            "stealing_creation" to StealingCreationParser,
         )
     }
 }

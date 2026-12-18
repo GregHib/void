@@ -1,47 +1,58 @@
 [sacred_clay_platebody]
 id = 14094
+charges = 24450
 bank_stacks = false
 slot = "Chest"
 material = "metal"
 examine = "The sacred clay top has transformed into a spiked, platemail body."
 weight = 2.0
+equip_req = { Defence = 40 }
 
 [sacred_clay_platelegs]
 id = 14095
+charges = 24450
 bank_stacks = false
 slot = "Legs"
 material = "metal"
 examine = "The sacred clay bottom has transformed into spiked, platemail legs."
 weight = 2.0
+equip_req = { Defence = 40 }
 
 [sacred_clay_helm]
 id = 14096
+charges = 24450
 bank_stacks = false
 slot = "Hat"
 material = "metal"
 type = "Hair"
 examine = "The sacred clay hat has transformed into a spined helm."
 weight = 2.0
+equip_req = { Defence = 40 }
 
 [sacred_clay_scimitar]
 id = 14097
+charges = 24450
 bank_stacks = false
 slot = "Weapon"
 examine = "The sacred clay weapon has transformed into a sharp scimitar."
 weight = 2.0
+equip_req = { Attack = 40 }
 
 [volatile_clay_tool]
 id = 14098
+charges = 29340
+degrade = "destroy"
 bank_stacks = false
 examine = "This can turn into a variety of tools."
 weight = 2.0
 
 [volatile_clay_pickaxe]
 id = 14099
+degrade = "destroy"
 bank_stacks = false
 slot = "Weapon"
 mining_delay = 3
-skill_req = { mining = 50 }
+skill_req = { mining = 40 }
 charges = 29340
 aka = ["volatile_pickaxe", "volatile_pick"]
 examine = "Your volatile tool wants to mine some rocks."
@@ -49,11 +60,12 @@ weight = 2.0
 
 [volatile_clay_hatchet]
 id = 14100
+degrade = "destroy"
 bank_stacks = false
 rank = 6
 canoe_chance_min = 112
 canoe_chance_max = 350
-skill_req = { woodcutting = 50 }
+skill_req = { woodcutting = 40 }
 charges = 29340
 slot = "Weapon"
 examine = "Your volatile tool wants to cut some wood."
@@ -61,6 +73,7 @@ weight = 2.0
 
 [volatile_clay_harpoon]
 id = 14101
+degrade = "destroy"
 bank_stacks = false
 charges = 29340
 slot = "Weapon"
@@ -69,6 +82,7 @@ weight = 2.0
 
 [volatile_clay_butterfly_net]
 id = 14102
+degrade = "destroy"
 bank_stacks = false
 charges = 29340
 slot = "Weapon"
@@ -77,6 +91,7 @@ weight = 2.0
 
 [volatile_clay_fletching_knife]
 id = 14103
+degrade = "destroy"
 bank_stacks = false
 charges = 29340
 slot = "Weapon"
@@ -85,6 +100,7 @@ weight = 2.0
 
 [volatile_clay_hammer]
 id = 14104
+degrade = "destroy"
 bank_stacks = false
 charges = 29340
 slot = "Weapon"
@@ -93,6 +109,7 @@ weight = 2.0
 
 [volatile_clay_needle]
 id = 14105
+degrade = "destroy"
 bank_stacks = false
 charges = 29340
 examine = "Your volatile tool wants to make some leather armour."
@@ -100,14 +117,17 @@ weight = 2.0
 
 [proto_tool]
 clone = "volatile_clay_tool"
+charges = 24450
+degrade = "destroy"
 id = 14106
 
 [sacred_clay_pickaxe]
 id = 14107
+degrade = "destroy"
 bank_stacks = false
 slot = "Weapon"
 mining_delay = 3
-skill_req = { mining = 50 }
+skill_req = { mining = 40 }
 charges = 24450
 aka = ["sacred_pickaxe", "sacred_pick"]
 examine = "Your sacred clay tool has transformed into a pickaxe."
@@ -115,11 +135,12 @@ weight = 2.0
 
 [sacred_clay_hatchet]
 id = 14108
+degrade = "destroy"
 bank_stacks = false
 rank = 6
 canoe_chance_min = 112
 canoe_chance_max = 350
-skill_req = { woodcutting = 50 }
+skill_req = { woodcutting = 40 }
 charges = 24450
 slot = "Weapon"
 examine = "Your sacred clay tool has transformed into a hatchet."
@@ -127,6 +148,7 @@ weight = 2.0
 
 [sacred_clay_harpoon]
 id = 14109
+degrade = "destroy"
 bank_stacks = false
 charges = 24450
 slot = "Weapon"
@@ -135,6 +157,7 @@ weight = 2.0
 
 [sacred_clay_butterfly_net]
 id = 14110
+degrade = "destroy"
 bank_stacks = false
 charges = 24450
 slot = "Weapon"
@@ -143,6 +166,7 @@ weight = 2.0
 
 [sacred_clay_fletching_knife]
 id = 14111
+degrade = "destroy"
 bank_stacks = false
 charges = 24450
 slot = "Weapon"
@@ -151,6 +175,7 @@ weight = 2.0
 
 [sacred_clay_hammer]
 id = 14112
+degrade = "destroy"
 bank_stacks = false
 charges = 24450
 slot = "Weapon"
@@ -159,6 +184,7 @@ weight = 2.0
 
 [sacred_clay_needle]
 id = 14113
+degrade = "destroy"
 bank_stacks = false
 charges = 24450
 examine = "The sacred clay has transformed into a needle."
@@ -171,6 +197,7 @@ charges = 24450
 slot = "Chest"
 examine = "The sacred clay top has transformed into a heavy, magical robe."
 weight = 2.0
+equip_req = { Defence = 40, Magic = 40 }
 
 [sacred_clay_robe_bottom]
 id = 14115
@@ -179,6 +206,7 @@ charges = 24450
 slot = "Legs"
 examine = "The sacred clay bottom has transformed into a heavy, magical robe."
 weight = 2.0
+equip_req = { Defence = 40, Magic = 40 }
 
 [sacred_clay_hat]
 id = 14116
@@ -188,6 +216,7 @@ slot = "Hat"
 type = "HairLow"
 examine = "The sacred clay hat has transformed into a wizard hat."
 weight = 2.0
+equip_req = { Defence = 40, Magic = 40 }
 
 [sacred_clay_staff]
 id = 14117
@@ -197,6 +226,7 @@ category = "staff"
 slot = "Weapon"
 examine = "The sacred clay weapon has transformed into a magical staff."
 weight = 2.0
+equip_req = { Magic = 40 }
 
 [sacred_clay_body]
 id = 14118
@@ -206,6 +236,7 @@ slot = "Chest"
 material = "leather"
 examine = "The sacred clay top has transformed into a leather body."
 weight = 2.0
+equip_req = { Defence = 40, Ranged = 40 }
 
 [sacred_clay_chaps]
 id = 14119
@@ -215,6 +246,7 @@ slot = "Legs"
 material = "leather"
 examine = "The sacred clay bottom has been transformed into a set of chaps."
 weight = 2.0
+equip_req = { Defence = 40, Ranged = 40 }
 
 [sacred_clay_coif]
 id = 14120
@@ -225,6 +257,7 @@ material = "leather"
 type = "Hair"
 examine = "The sacred clay hat has transformed into a coif."
 weight = 2.0
+equip_req = { Defence = 40, Ranged = 40 }
 
 [sacred_clay_bow]
 id = 14121
@@ -232,7 +265,7 @@ bank_stacks = false
 charges = 24450
 slot = "Weapon"
 type = "TwoHanded"
-equip_req = { Ranged = 50 }
+equip_req = { Ranged = 40 }
 examine = "The sacred clay weapon has transformed into a bow."
 weight = 2.0
 
@@ -560,6 +593,7 @@ id = 14192
 weight = 0.1
 slot = "Weapon"
 type = "TwoHanded"
+attack_range = 9
 examine = "The sacred clay has transformed into a wood-like substance."
 
 [bow_class_1_noted]
@@ -570,6 +604,7 @@ id = 14194
 weight = 0.2
 slot = "Weapon"
 type = "TwoHanded"
+attack_range = 9
 equip_req = { Ranged = 20 }
 examine = "The sacred clay has transformed into a wood-like substance."
 
@@ -581,6 +616,7 @@ id = 14196
 weight = 0.3
 slot = "Weapon"
 type = "TwoHanded"
+attack_range = 9
 equip_req = { Ranged = 40 }
 examine = "The sacred clay has transformed into a wood-like substance."
 
@@ -592,6 +628,7 @@ id = 14198
 weight = 0.4
 slot = "Weapon"
 type = "TwoHanded"
+attack_range = 9
 equip_req = { Ranged = 60 }
 examine = "The sacred clay has transformed into a wood-like substance."
 
@@ -603,6 +640,7 @@ id = 14200
 weight = 0.5
 slot = "Weapon"
 type = "TwoHanded"
+attack_range = 9
 equip_req = { Ranged = 80 }
 examine = "The sacred clay has transformed into a wood-like substance."
 
@@ -1010,6 +1048,7 @@ id = 14288
 
 [scimitar_class_2]
 id = 14289
+equip_req = { Attack = 20 }
 weight = 0.1
 slot = "Weapon"
 material = "metal"
@@ -1020,6 +1059,7 @@ id = 14290
 
 [scimitar_class_3]
 id = 14291
+equip_req = { Attack = 40 }
 weight = 0.15
 slot = "Weapon"
 material = "metal"
@@ -1030,6 +1070,7 @@ id = 14292
 
 [scimitar_class_4]
 id = 14293
+equip_req = { Attack = 60 }
 weight = 0.2
 slot = "Weapon"
 material = "metal"
@@ -1040,6 +1081,7 @@ id = 14294
 
 [scimitar_class_5]
 id = 14295
+equip_req = { Attack = 80 }
 weight = 0.25
 slot = "Weapon"
 material = "metal"
@@ -1060,6 +1102,7 @@ id = 14298
 
 [dagger_class_2]
 id = 14299
+equip_req = { Attack = 20 }
 weight = 0.1
 slot = "Weapon"
 material = "metal"
@@ -1070,6 +1113,7 @@ id = 14300
 
 [dagger_class_3]
 id = 14301
+equip_req = { Attack = 40 }
 weight = 0.15
 slot = "Weapon"
 material = "metal"
@@ -1080,6 +1124,7 @@ id = 14302
 
 [dagger_class_4]
 id = 14303
+equip_req = { Attack = 60 }
 weight = 0.2
 slot = "Weapon"
 material = "metal"
@@ -1090,6 +1135,7 @@ id = 14304
 
 [dagger_class_5]
 id = 14305
+equip_req = { Attack = 80 }
 weight = 0.25
 slot = "Weapon"
 material = "metal"
@@ -1109,6 +1155,7 @@ id = 14308
 
 [warhammer_class_2]
 id = 14309
+equip_req = { Attack = 20 }
 weight = 0.1
 slot = "Weapon"
 examine = "The sacred clay has transformed into a heavy warhammer."
@@ -1118,6 +1165,7 @@ id = 14310
 
 [warhammer_class_3]
 id = 14311
+equip_req = { Attack = 40 }
 weight = 0.15
 slot = "Weapon"
 examine = "The sacred clay has transformed into a heavy warhammer."
@@ -1127,6 +1175,7 @@ id = 14312
 
 [warhammer_class_4]
 id = 14313
+equip_req = { Attack = 60 }
 weight = 0.2
 slot = "Weapon"
 examine = "The sacred clay has transformed into a heavy warhammer."
@@ -1136,6 +1185,7 @@ id = 14314
 
 [warhammer_class_5]
 id = 14315
+equip_req = { Attack = 80 }
 weight = 0.25
 slot = "Weapon"
 examine = "The sacred clay has transformed into a heavy warhammer."
@@ -1154,6 +1204,7 @@ id = 14318
 
 [robe_top_class_2]
 id = 14319
+equip_req = { Magic = 20 }
 weight = 0.2
 slot = "Chest"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1163,6 +1214,7 @@ id = 14320
 
 [robe_top_class_3]
 id = 14321
+equip_req = { Magic = 40 }
 weight = 0.3
 slot = "Chest"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1172,6 +1224,7 @@ id = 14322
 
 [robe_top_class_4]
 id = 14323
+equip_req = { Magic = 60 }
 weight = 0.4
 slot = "Chest"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1181,6 +1234,7 @@ id = 14324
 
 [robe_top_class_5]
 id = 14325
+equip_req = { Magic = 80 }
 weight = 0.5
 slot = "Chest"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1199,6 +1253,7 @@ id = 14328
 
 [robe_bottom_class_2]
 id = 14329
+equip_req = { Magic = 20 }
 weight = 0.2
 slot = "Legs"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1208,6 +1263,7 @@ id = 14330
 
 [robe_bottom_class_3]
 id = 14331
+equip_req = { Magic = 40 }
 weight = 0.3
 slot = "Legs"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1217,6 +1273,7 @@ id = 14332
 
 [robe_bottom_class_4]
 id = 14333
+equip_req = { Magic = 60 }
 weight = 0.4
 slot = "Legs"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1226,6 +1283,7 @@ id = 14334
 
 [robe_bottom_class_5]
 id = 14335
+equip_req = { Magic = 80 }
 weight = 0.5
 slot = "Legs"
 examine = "The sacred clay has transformed into a light, cloth-like material."
@@ -1245,6 +1303,7 @@ id = 14338
 
 [hat_class_2]
 id = 14339
+equip_req = { Magic = 20 }
 weight = 0.2
 slot = "Hat"
 type = "HairLow"
@@ -1255,6 +1314,7 @@ id = 14340
 
 [hat_class_3]
 id = 14341
+equip_req = { Magic = 40 }
 weight = 0.3
 slot = "Hat"
 type = "HairLow"
@@ -1265,6 +1325,7 @@ id = 14342
 
 [hat_class_4]
 id = 14343
+equip_req = { Magic = 60 }
 weight = 0.4
 slot = "Hat"
 type = "HairLow"
@@ -1275,6 +1336,7 @@ id = 14344
 
 [hat_class_5]
 id = 14345
+equip_req = { Magic = 80 }
 weight = 0.5
 slot = "Hat"
 type = "HairLow"
@@ -1295,6 +1357,7 @@ id = 14348
 
 [platebody_class_2]
 id = 14349
+equip_req = { Defence = 20 }
 weight = 0.2
 slot = "Chest"
 material = "metal"
@@ -1305,6 +1368,7 @@ id = 14350
 
 [platebody_class_3]
 id = 14351
+equip_req = { Defence = 40 }
 weight = 0.3
 slot = "Chest"
 material = "metal"
@@ -1315,6 +1379,7 @@ id = 14352
 
 [platebody_class_4]
 id = 14353
+equip_req = { Defence = 60 }
 weight = 0.4
 slot = "Chest"
 material = "metal"
@@ -1325,6 +1390,7 @@ id = 14354
 
 [platebody_class_5]
 id = 14355
+equip_req = { Defence = 80 }
 weight = 0.5
 slot = "Chest"
 material = "metal"
@@ -1345,6 +1411,7 @@ id = 14358
 
 [platelegs_class_2]
 id = 14359
+equip_req = { Defence = 20 }
 weight = 0.2
 slot = "Legs"
 material = "metal"
@@ -1355,6 +1422,7 @@ id = 14360
 
 [platelegs_class_3]
 id = 14361
+equip_req = { Defence = 40 }
 weight = 0.3
 slot = "Legs"
 material = "metal"
@@ -1365,6 +1433,7 @@ id = 14362
 
 [platelegs_class_4]
 id = 14363
+equip_req = { Defence = 60 }
 weight = 0.4
 slot = "Legs"
 material = "metal"
@@ -1375,6 +1444,7 @@ id = 14364
 
 [platelegs_class_5]
 id = 14365
+equip_req = { Defence = 80 }
 weight = 0.5
 slot = "Legs"
 material = "metal"
@@ -1396,6 +1466,7 @@ id = 14368
 
 [helm_class_2]
 id = 14369
+equip_req = { Defence = 20 }
 weight = 0.2
 slot = "Hat"
 material = "metal"
@@ -1407,6 +1478,7 @@ id = 14370
 
 [helm_class_3]
 id = 14371
+equip_req = { Defence = 40 }
 weight = 0.3
 slot = "Hat"
 material = "metal"
@@ -1418,6 +1490,7 @@ id = 14372
 
 [helm_class_4]
 id = 14373
+equip_req = { Defence = 60 }
 weight = 0.4
 slot = "Hat"
 material = "metal"
@@ -1429,6 +1502,7 @@ id = 14374
 
 [helm_class_5]
 id = 14375
+equip_req = { Defence = 80 }
 weight = 0.5
 slot = "Hat"
 material = "metal"
@@ -1450,6 +1524,7 @@ id = 14378
 
 [staff_class_2]
 id = 14379
+equip_req = { Magic = 20 }
 weight = 0.2
 category = "staff"
 slot = "Weapon"
@@ -1460,6 +1535,7 @@ id = 14380
 
 [staff_class_3]
 id = 14381
+equip_req = { Magic = 40 }
 weight = 0.3
 category = "staff"
 slot = "Weapon"
@@ -1470,6 +1546,7 @@ id = 14382
 
 [staff_class_4]
 id = 14383
+equip_req = { Magic = 60 }
 weight = 0.4
 category = "staff"
 slot = "Weapon"
@@ -1480,6 +1557,7 @@ id = 14384
 
 [staff_class_5]
 id = 14385
+equip_req = { Magic = 80 }
 weight = 0.5
 category = "staff"
 slot = "Weapon"
@@ -1517,6 +1595,7 @@ id = 14392
 
 [leather_body_class_2]
 id = 14393
+equip_req = { Ranged = 20 }
 weight = 0.2
 slot = "Chest"
 material = "leather"
@@ -1528,6 +1607,7 @@ id = 14394
 
 [leather_body_class_3]
 id = 14395
+equip_req = { Ranged = 40 }
 weight = 0.3
 slot = "Chest"
 material = "leather"
@@ -1539,6 +1619,7 @@ id = 14396
 
 [leather_body_class_4]
 id = 14397
+equip_req = { Ranged = 60 }
 weight = 0.4
 slot = "Chest"
 material = "leather"
@@ -1550,6 +1631,7 @@ id = 14398
 
 [leather_body_class_5]
 id = 14399
+equip_req = { Ranged = 80 }
 weight = 0.5
 slot = "Chest"
 material = "leather"
@@ -1571,6 +1653,7 @@ id = 14402
 
 [chaps_class_2]
 id = 14403
+equip_req = { Ranged = 20 }
 weight = 0.2
 slot = "Legs"
 material = "leather"
@@ -1581,6 +1664,7 @@ id = 14404
 
 [chaps_class_3]
 id = 14405
+equip_req = { Ranged = 40 }
 weight = 0.3
 slot = "Legs"
 material = "leather"
@@ -1591,6 +1675,7 @@ id = 14406
 
 [chaps_class_4]
 id = 14407
+equip_req = { Ranged = 60 }
 weight = 0.4
 slot = "Legs"
 material = "leather"
@@ -1601,6 +1686,7 @@ id = 14408
 
 [chaps_class_5]
 id = 14409
+equip_req = { Ranged = 80 }
 weight = 0.5
 slot = "Legs"
 material = "leather"
@@ -1622,6 +1708,7 @@ id = 14412
 
 [coif_class_2]
 id = 14413
+equip_req = { Ranged = 20 }
 weight = 0.2
 slot = "Hat"
 material = "leather"
@@ -1633,6 +1720,7 @@ id = 14414
 
 [coif_class_3]
 id = 14415
+equip_req = { Ranged = 40 }
 weight = 0.3
 slot = "Hat"
 material = "leather"
@@ -1644,6 +1732,7 @@ id = 14416
 
 [coif_class_4]
 id = 14417
+equip_req = { Ranged = 60 }
 weight = 0.4
 slot = "Hat"
 material = "leather"
@@ -1655,6 +1744,7 @@ id = 14418
 
 [coif_class_5]
 id = 14419
+equip_req = { Ranged = 80 }
 weight = 0.5
 slot = "Hat"
 material = "leather"

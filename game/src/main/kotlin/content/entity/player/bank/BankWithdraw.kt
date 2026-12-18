@@ -5,11 +5,13 @@ import content.entity.player.dialogue.type.intEntry
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.menu
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.inv.transact.operation.MoveItem.move
 import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimit
 import world.gregs.voidps.engine.inv.transact.operation.ShiftItem.shiftToFreeIndex
 
@@ -53,7 +55,14 @@ class BankWithdraw : Script {
         var moved = 0
         player.bank.transaction {
             val inv = player.inventory
-            moved = moveToLimit(item.id, amount, inv, noted.id)
+            moved = if (ItemDefinitions.chargeable(item.def)) {
+                // Moved whole to keep its charge
+                // shortcut: one per click whatever the amount, loop over the other slots if Withdraw-All matters
+                move(index, inv)
+                if (failed) 0 else 1
+            } else {
+                moveToLimit(item.id, amount, inv, noted.id)
+            }
             if (moved <= 0) {
                 error = TransactionError.Full()
                 return@transaction

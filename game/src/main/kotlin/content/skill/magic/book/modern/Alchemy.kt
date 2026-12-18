@@ -31,6 +31,10 @@ class Alchemy : Script {
                 message("You can only alch items from the cupboards!")
                 return@onItem
             }
+            if (item.id.startsWith("sacred_clay_")) {
+                message("Alchemy spells have no effect on sacred clay.")
+                return@onItem
+            }
             if (item.def.contains("destroy")) {
                 message("This spell can not be cast on this item.")
                 return@onItem

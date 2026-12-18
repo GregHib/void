@@ -2,6 +2,7 @@ package content.skill.thieving
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import content.entity.effect.stunned
 import npcOption
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -77,5 +78,16 @@ internal class PickpocketingTest : WorldTest() {
         assertEquals(0, player.inventory.count("coins"))
         assertEquals(0.0, player.experience.get(Skill.Thieving))
         assertFalse(player.stunned)
+    }
+
+    @Test
+    fun `Someone with their own pickpocket reply gives it when reached from further away`() {
+        val player = createPlayer(emptyTile)
+        val sigmund = createNPC("sigmund", emptyTile.add(2, 2))
+
+        player.npcOption(sigmund, "Pickpocket")
+        tick(5)
+
+        assertTrue(player.containsMessage("Sigmund doesn't seem to have anything of value."))
     }
 }
