@@ -21,6 +21,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Direction
@@ -127,6 +128,10 @@ class StealingCreationBarriers : Script {
         // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
         if (hasClock("stealing_creation_barrier_attack")) {
             return
+        }
+        // A wall can be reached from the tiles beside it, where a swing would land along the wall and not on it
+        if (target.shape == ObjectShape.WALL_STRAIGHT) {
+            walkOverDelay(front(this, target))
         }
         start("stealing_creation_barrier_attack", ATTACK_DELAY)
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!

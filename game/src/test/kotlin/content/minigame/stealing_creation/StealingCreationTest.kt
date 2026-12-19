@@ -883,6 +883,30 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `A barrier is attacked from squarely in front of the piece clicked`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in 1..3 }
+        val origin = StealingCreation.plotTile(npc, walled)
+        red.tele(origin.add(7, 2))
+        blue.tele(origin)
+        blue.levels.set(Skill.Construction, 99)
+        blue.inventory.add("barrier_class_5", 4)
+        tick(2)
+        blue.objectOption(GameObjects.at(origin.add(1, 2)).first { it.id == "stealing_creation_barrier_space" }, "Build")
+        tick(10)
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        val full = hp[walled]
+
+        // From the corner the nearest tile that reaches the east wall's door is the one beside it
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        tick(8)
+
+        assertEquals(origin.add(6, 4), red.tile)
+        assertEquals(full - 1, hp[walled])
+    }
+
+    @Test
     fun `The mystic assigns the smaller team and not onto the fence`() {
         join("blue")
         join("red").levels.set(Skill.Mining, 99)
