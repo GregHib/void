@@ -24,6 +24,8 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.isAdmin
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.Item
@@ -649,7 +651,9 @@ class StealingCreation : Script {
             }
             player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_portal"].random()
             player.clear("stealing_creation_death")
+            player.appearance.hidden = false
             player.clearTransform()
+            player.flagAppearance()
             player.attackers.clear()
             player.damageDealers.clear()
             player.visuals.hits.clear()

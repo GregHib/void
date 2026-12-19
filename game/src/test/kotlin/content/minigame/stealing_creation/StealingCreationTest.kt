@@ -49,6 +49,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
@@ -570,9 +571,15 @@ internal class StealingCreationTest : WorldTest() {
         blue.openBeastOfBurden()
         assertTrue(blue.containsMessage("You can't do that while you are hidden."))
 
+        // Out of sight and off other players' menus, which the client takes from the appearance
+        tick(2)
+        assertTrue(blue.appearance.hidden)
+
         blue.tele(clear)
         tick()
         assertFalse(blue["stealing_creation_fog", false])
+        tick(2)
+        assertFalse(blue.appearance.hidden)
     }
 
     @Test
