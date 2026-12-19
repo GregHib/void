@@ -113,13 +113,14 @@ class ClayGathering : Script {
     /**
      * Success chance per attempt, one attempt every [GATHER_DELAY] ticks.
      * Calibrated to clay gathered per minute with a tool of the same class or better (2010 guide statistics):
-     * class 1: 36, class 2-3 at 99: 35, class 4 at 99: 32-33, class 5 at 99: 26 and at 80: 22.
+     * class 2-3 at 99: 35, class 4 at 99: 32-33, class 5 at 99: 26 and at 80: 22.
      * A tool below the clay's class is slower; how much slower is guessed, the wiki only says two or more classes below is very slow.
      * https://www.youtube.com/watch?v=1mlpFOF2Fqk&t=3047
      */
     private fun chance(clay: Int, tool: Int): IntRange {
         val base = when (clay) {
-            1 -> return 184..184
+            // Fragments come away every time: five of five in a recording of the training game, two ticks apart
+            1 -> return 255..255
             2, 3 -> 39..178
             4 -> 36..165
             else -> 29..132
