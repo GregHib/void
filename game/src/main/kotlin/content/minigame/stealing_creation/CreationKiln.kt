@@ -1,11 +1,15 @@
 package content.minigame.stealing_creation
 
+import content.entity.combat.underAttack
 import content.entity.player.dialogue.type.intEntry
 import content.minigame.stealing_creation.StealingCreation.Companion.controller
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Rows
@@ -33,7 +37,10 @@ class CreationKiln : Script {
                 message("You try to use the processing point, but quickly realise you have no sacred clay with you.")
                 return@objectOperate
             }
-            start("stealing_creation_kiln_protection", PROTECTION_TICKS)
+            // The kiln is no way out of a fight already begun
+            if (!underAttack) {
+                start("stealing_creation_kiln_protection", PROTECTION_TICKS)
+            }
             open("stealing_creation_kiln")
             sendScript("stealing_creation_kiln_open")
             select(highest)
@@ -41,6 +48,13 @@ class CreationKiln : Script {
 
         interfaceClosed("stealing_creation_kiln") {
             stop("stealing_creation_kiln_protection")
+        }
+
+        // Once its protection is gone, or with none to begin with, being hit breaks off the work
+        combatDamage { (_, _, damage) ->
+            if (damage > 0 && hasOpen("stealing_creation_kiln") && !hasClock("stealing_creation_kiln_protection")) {
+                close("stealing_creation_kiln")
+            }
         }
 
         interfaceOption("Select clay", "stealing_creation_kiln:class_*") {
