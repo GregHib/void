@@ -38,6 +38,7 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
@@ -639,7 +640,7 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
-    fun `The kiln protects whoever opens it in peace, not someone already under attack`() {
+    fun `The kiln protects whoever opens it in peace and stays shut to someone under attack`() {
         val (blue, red) = start()
         val npc = StealingCreation.controller(blue)!!
         val kiln = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "kiln" }
@@ -654,12 +655,18 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(blue.hasClock("stealing_creation_kiln_protection"))
         blue.close("stealing_creation_kiln")
 
-        // With a fight already on there's no protection, and the first blow breaks off the work
+        // With a fight already on it won't open
         blue.start("under_attack", 16)
         blue.objectOption(obj, "Process")
         tick(2)
-        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
-        assertFalse(blue.hasClock("stealing_creation_kiln_protection"))
+        assertFalse(blue.interfaces.contains("stealing_creation_kiln"))
+        assertTrue(blue.containsMessage("while you are under attack"))
+
+        // Opened in peace, a blow once the protection has run out breaks off the work
+        blue.stop("under_attack")
+        blue.objectOption(obj, "Process")
+        tick(2)
+        blue.stop("stealing_creation_kiln_protection")
         blue.damage(10, source = red)
         tick(2)
         assertFalse(blue.interfaces.contains("stealing_creation_kiln"))

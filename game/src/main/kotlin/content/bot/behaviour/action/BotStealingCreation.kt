@@ -801,7 +801,12 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     private fun classOf(id: String) = id.substringAfterLast("_class_", "").toIntOrNull() ?: 0
 
     private fun useKiln(world: BotWorld, player: Player, npc: NPC): BehaviourState {
-        val enemy = if (StealingCreation.team(player) == "blue") "red" else "blue"
+        val team = StealingCreation.team(player) ?: return BehaviourState.Running
+        // A kiln won't open for someone under attack, the clay is taken home instead
+        if (player.underAttack) {
+            return deposit(world, player, npc, team)
+        }
+        val enemy = if (team == "blue") "red" else "blue"
         fun distance(index: Int) = StealingCreation.plotTile(npc, index).add(3, 3).distanceTo(player.tile)
         val kilns = (0 until StealingCreation.PLOTS).filter { StealingCreation.plotType(npc, it) == "kiln" }
         val nearest = kilns.minByOrNull { distance(it) } ?: return BehaviourState.Running
