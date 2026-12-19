@@ -236,6 +236,14 @@ class StealingCreationLobby : Script {
                 return Timer.CONTINUE
             }
             clear("stealing_creation_countdown")
+            begin()
+            return Timer.CANCEL
+        }
+
+        /**
+         * Starts a game with everyone waiting in the two pens
+         */
+        internal fun begin() {
             val blue = waiting("blue").toList()
             val red = waiting("red").toList()
             waiting("blue").clear()
@@ -245,7 +253,6 @@ class StealingCreationLobby : Script {
                 player.clear("stealing_creation_lobby_countdown")
             }
             StealingCreation.start(blue, red)
-            return Timer.CANCEL
         }
 
         /**
@@ -294,7 +301,13 @@ class StealingCreationLobby : Script {
         private val allocation: String
             get() = if (Settings["stealingCreation.botDifficulty", "normal"] == "hard") "stealing_creation_hard" else "stealing_creation"
 
-        private fun enoughPlayers() = waiting("blue").size >= minimum && waiting("red").size >= minimum
+        // Bots make up the numbers, they don't play a game on their own
+        private fun enoughPlayers() = waiting("blue").size >= minimum && waiting("red").size >= minimum && attended()
+
+        /**
+         * Whether anyone but bots is waiting
+         */
+        fun attended() = (waiting("blue") + waiting("red")).any { !it.isBot }
 
         private const val FENCE_X = 3131
         private const val FENCE_TRIES = 20

@@ -183,6 +183,13 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             if (index == -1) {
                 continue
             }
+            // With nobody left to play against there's nothing to wait for
+            if (StealingCreationLobby.attended()) {
+                player.clear("stealing_creation_bot_alone")
+            } else if (player.inc("stealing_creation_bot_alone") >= ALONE_TICKS) {
+                logout(bot)
+                return BehaviourState.Success
+            }
             // Spread out over every other tile, furthest from the stile first, rather than crowding where they climbed in
             if (!player["stealing_creation_bot_spread", false]) {
                 player["stealing_creation_bot_spread"] = true
@@ -960,14 +967,17 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         // Easy bots leave the best clay for everyone else
         val limit = if (difficulty(player) == 0) highest.coerceAtMost(EASY_CLASS) else highest
         val order = compareBy<Int> { worth(player, StealingCreation.resourceClass(StealingCreation.plotType(npc, it))) }.thenBy { toolFor(player, StealingCreation.plotType(npc, it)) }.thenByDescending { StealingCreation.plotTile(npc, it).distanceTo(player.tile) }
+        val armed = role == "pk" && armed(player)
+        val style = style(player)
+        val ammo = gear.getValue(style).filter { it == "arrows" || it in runes }
         val sources = (0 until StealingCreation.PLOTS)
             .filter { clay[it] > 0 && StealingCreation.plotOwner(npc, it).let { owner -> owner == "none" || owner == team } }
             .filter {
                 val type = StealingCreation.plotType(npc, it)
                 val tier = StealingCreation.resourceClass(type)
                 val skill = if (tier == 1) Skill.Hunter else resourceSkills[type.substringBeforeLast('_')] ?: return@filter false
-                // Player-killers start with clay they can make a weapon from
-                val wieldable = role != "pk" || player.equipped(EquipSlot.Weapon).id.contains("_class_") || player.levels.get(styleSkills.getValue(style(player))) >= (tier - 1) * 20
+                // Until they're armed player-killers gather clay they can make a weapon from, and the arrows or runes it needs
+                val wieldable = role != "pk" || armed || (player.levels.get(styleSkills.getValue(style)) >= (tier - 1) * 20 && ammo.all { canMake(player, it, (tier - 1) * 20) })
                 tier in 1..limit && wieldable && player.levels.get(skill) >= (tier - 1) * 20
             }
         // While building up each bot works a source of its own, so that more of them end up walled off
@@ -1321,6 +1331,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     companion object {
         // Where the camp's mystic stands, the camp itself lies across two regions
         private val CAMP = Tile(3126, 3635)
+        private const val ALONE_TICKS = 100
         private const val CLAY_TO_PROCESS = 20
         private const val PK_CLAY = 6
         private const val HUNT_RADIUS = 20

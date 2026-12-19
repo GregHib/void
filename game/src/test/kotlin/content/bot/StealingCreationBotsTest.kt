@@ -92,6 +92,18 @@ class StealingCreationBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots waiting with no player don't start a game, and leave after a while`() {
+        val bots = List(4) { spawn("stealing_creation_skiller") }
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
+
+        // Both pens hold enough for a game, but nobody's there to play it
+        tick(TimeUnit.MINUTES.toTicks(1) + 10)
+        assertTrue(bots.all { StealingCreation.controller(it) == null })
+        tickIf(120) { StealingCreationLobby.waiting("blue").isNotEmpty() || StealingCreationLobby.waiting("red").isNotEmpty() }
+        assertTrue(StealingCreationLobby.waiting("blue").isEmpty() && StealingCreationLobby.waiting("red").isEmpty())
+    }
+
+    @Test
     fun `Bots already waiting count towards the bot limit`() {
         Settings.load(mapOf("stealingCreation.lobbyMinutes" to "5", "stealingCreation.minTeamSize" to "2", "stealingCreation.botTeamSize" to "4", "bots.minigame.stealing_creation.max" to "2"))
         val bots = List(2) { spawn("stealing_creation_skiller") }
@@ -148,7 +160,7 @@ class StealingCreationBotsTest : WorldTest() {
             assertFalse(bot.praying(if (blue) "retribution" else "redemption"))
         }
         assertTrue(bots.any { it.praying("redemption") || it.praying("retribution") }) { describe(bots) }
-        mystic["stealing_creation_countdown"] = 1
+        StealingCreationLobby.begin()
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
         tick(2)
         assertTrue(bots.none { it.praying("redemption") || it.praying("retribution") }) { describe(bots) }
@@ -159,7 +171,7 @@ class StealingCreationBotsTest : WorldTest() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_skiller") }
         until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
-        mystic["stealing_creation_countdown"] = 1
+        StealingCreationLobby.begin()
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
 
         until(1500, bots) { bots.none { it["stealing_creation_deposited", 0] > 0 } }
@@ -192,7 +204,7 @@ class StealingCreationBotsTest : WorldTest() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_skiller") }
         until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
-        mystic["stealing_creation_countdown"] = 1
+        StealingCreationLobby.begin()
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
         val npc = StealingCreation.controller(bots.first())!!
         fun walled() = (0 until StealingCreation.PLOTS).filter { StealingCreation.plotType(npc, it) != "base" && StealingCreation.plotOwner(npc, it) != "none" }
@@ -223,11 +235,12 @@ class StealingCreationBotsTest : WorldTest() {
     @Test
     fun `Ranged and magic player-killers arm themselves and fight in their style`() {
         setRandom(Random(4))
-        val ranger = spawn("stealing_creation_pk_ranged")
-        val mage = spawn("stealing_creation_pk_magic")
-        val bots = listOf(ranger, mage)
-        // Each in their own game, with somebody on the other team to shoot at once they're armed
-        for ((bot, weapon) in listOf(ranger to "bow_class_", mage to "staff_class_")) {
+        val bots = mutableListOf<Player>()
+        // Each in their own game, with somebody on the other team to shoot at once they're armed.
+        // The second only arrives for its own: a bot left waiting with nobody to play goes home
+        for ((role, weapon) in listOf("stealing_creation_pk_ranged" to "bow_class_", "stealing_creation_pk_magic" to "staff_class_")) {
+            val bot = spawn(role)
+            bots.add(bot)
             StealingCreation.start(listOf(bot), listOf(spawn("stealing_creation_skiller")))
             val npc = StealingCreation.controller(bot)!!
             val victim = member(npc, "red", open(npc))
@@ -242,7 +255,7 @@ class StealingCreationBotsTest : WorldTest() {
                 bot["stealing_creation_damage", 0] == 0 || !bot.equipped(EquipSlot.Weapon).id.startsWith(weapon)
             }
         }
-        assertTrue(mage.contains("autocast")) { describe(bots) }
+        assertTrue(bots.last().contains("autocast")) { describe(bots) }
     }
 
     @Test
@@ -294,7 +307,7 @@ class StealingCreationBotsTest : WorldTest() {
             max(bot, Skill.Smithing)
         }
         until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
-        mystic["stealing_creation_countdown"] = 1
+        StealingCreationLobby.begin()
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
 
         until(1900, bots) {
@@ -931,7 +944,7 @@ class StealingCreationBotsTest : WorldTest() {
             StealingCreationLobby.assign(bot)
         }
         until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < bots.size }
-        mystic["stealing_creation_countdown"] = 1
+        StealingCreationLobby.begin()
         until(10, bots) { bots.any { StealingCreation.controller(it) == null } }
         return StealingCreation.controller(bots.first())!! to bots.first()
     }
