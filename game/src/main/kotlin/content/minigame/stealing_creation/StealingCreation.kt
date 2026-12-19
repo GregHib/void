@@ -77,6 +77,14 @@ class StealingCreation : Script {
                 leave(this, deserter = false)
             }
         }
+
+        // A server that stops mid-game saves its players where they stood, cape and clay and all, with no game to go back to
+        playerSpawn {
+            if (controller(this) == null && equipment[EquipSlot.Cape.index].id.startsWith("cape_stealing_creation")) {
+                reset(this)
+                tele(Areas["stealing_creation_portal"].random())
+            }
+        }
     }
 
     private fun NPC.gameTick(): Int {

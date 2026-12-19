@@ -39,6 +39,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -690,6 +691,20 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(blue.tile in Areas["stealing_creation_portal"])
         assertTrue(blue.inventory.isEmpty())
         assertEquals(2, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_3"])
+    }
+
+    @Test
+    fun `Logging in with no game to go back to leaves its items behind`() {
+        val (blue, _) = start()
+        blue.inventory.add("sacred_clay_class_1", 3)
+        // As saved by a server that stopped mid-game: still in the arena, with nothing left of the game itself
+        blue.clear("stealing_creation_controller")
+
+        Spawn.player(blue)
+
+        assertTrue(blue.tile in Areas["stealing_creation_portal"])
+        assertTrue(blue.inventory.isEmpty())
+        assertTrue(blue.equipment.isEmpty())
     }
 
     @Test
