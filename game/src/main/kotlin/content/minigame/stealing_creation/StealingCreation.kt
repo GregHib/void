@@ -129,6 +129,10 @@ class StealingCreation : Script {
                 player.message("Your target seems to have disappeared.")
             }
         }
+        // A lesson's items are for the lessons after it, the head mystic's pupil keeps them
+        if (npc["stealing_creation_tutorial", false]) {
+            return
+        }
         // What they carried lies where they fell once they have, both are noted now as the death itself clears them
         val player = this
         val fell = tile

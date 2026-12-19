@@ -161,8 +161,8 @@ class StealingCreationTutorial : Script {
             }
             BARRIERS -> {
                 tell("Good. You will use these barriers later.")
-                val enemy = enemy(npc, "grindxplox", tile(npc, ALTAR_PLOT, 2, 5))
-                Combat.combat(enemy, this)
+                // He's seen coming, but holds off until the head mystic has finished: a hit would cut the lesson short
+                enemy(npc, "grindxplox", tile(npc, ALTAR_PLOT, 2, 5))
                 look(npc, "Enemy!", 18, 25, 250, 20, 32, 300, 10, 15)
                 tell("An enemy is approaching! He has armour and a weapon made from the sacred clay, so you will not be able to defeat him.")
             }
@@ -212,6 +212,9 @@ class StealingCreationTutorial : Script {
         tell(requests[next])
         set("stealing_creation_tutorial", next)
         point(npc, next)
+        if (step == BARRIERS) {
+            npc.get<NPC>("stealing_creation_tutorial_enemy")?.let { Combat.combat(it, this) }
+        }
     }
 
     /**

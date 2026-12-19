@@ -2,12 +2,14 @@ package content.minigame.stealing_creation
 
 import WorldTest
 import containsMessage
+import content.entity.combat.hit.damage
 import dialogueContinue
 import dialogueOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -172,6 +174,39 @@ internal class StealingCreationTutorialTest : WorldTest() {
         player.tele(base.add(10, 19))
         player.objectOption(fragments, "Collect")
         tickIf(40) { !player.inventory.contains("sacred_clay_class_1") }
+    }
+
+    @Test
+    fun `The enemy waits for the lesson to finish, and dying to him loses nothing`() {
+        val player = createPlayer(Tile(3134, 3632))
+        val npc = StealingCreation.tutorial(player)
+        lesson(player, 1)
+        player["stealing_creation_tutorial"] = 5
+        // At the kiln, where the barriers are made
+        player.tele(StealingCreation.plotTile(npc, 0).add(20, 18))
+        player.inventory.add("barrier_class_1", 4)
+
+        // He's there while the head mystic is still speaking, and leaves the player be
+        tickIf(20) {
+            if (player.dialogue != null && npc.get<NPC>("stealing_creation_tutorial_enemy") == null) {
+                player.dialogueContinue()
+            }
+            npc.get<NPC>("stealing_creation_tutorial_enemy") == null
+        }
+        val enemy: NPC = npc["stealing_creation_tutorial_enemy"]!!
+        val appeared = enemy.tile
+        tick(10)
+        assertEquals(5, player["stealing_creation_tutorial", 0])
+        assertEquals(appeared, enemy.tile)
+        lesson(player, 6)
+        tickIf(10) { enemy.tile == appeared }
+        assertNotEquals(appeared, enemy.tile)
+
+        // Killed on the way home, the barriers for the lessons to come are still carried
+        player.damage(10_000, source = enemy)
+        tick(10)
+        assertEquals(4, player.inventory.count("barrier_class_1"))
+        assertEquals(0, StealingCreation.plot(npc, player.tile))
     }
 
     @Test
