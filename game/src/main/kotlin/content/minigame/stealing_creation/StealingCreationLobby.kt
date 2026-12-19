@@ -76,10 +76,14 @@ class StealingCreationLobby : Script {
             }
         }
 
-        teleportTakeOff("*") {
-            // Nothing made in a game can leave it, teleporting out is the same as walking out on the team
+        teleportTakeOff("*") { spell ->
             if (StealingCreation.controller(this) != null) {
-                StealingCreation.leave(this, deserter = true)
+                // Home Teleport is the one way out by magic, and no different to walking out on the team. Nothing made in a game leaves with them
+                if (spell.endsWith("home_teleport")) {
+                    StealingCreation.leave(this, deserter = true)
+                } else {
+                    message("You can't teleport out of Stealing Creation.") // TODO proper message
+                }
                 return@teleportTakeOff false
             }
             if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {

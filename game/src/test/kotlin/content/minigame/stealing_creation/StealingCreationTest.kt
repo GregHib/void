@@ -33,8 +33,10 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
 import walk
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
@@ -630,6 +632,33 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `The kiln protects whoever opens it in peace, not someone already under attack`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val kiln = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "kiln" }
+        val obj = GameObjects.at(StealingCreation.plotTile(npc, kiln).add(3, 3)).first { it.id == "stealing_creation_kiln" }
+        blue.inventory.add("sacred_clay_class_1", 2)
+        blue.tele(obj.tile.addY(-1))
+        red.tele(obj.tile.add(1, -1))
+
+        blue.objectOption(obj, "Process")
+        tick(2)
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+        assertTrue(blue.hasClock("stealing_creation_kiln_protection"))
+        blue.close("stealing_creation_kiln")
+
+        // With a fight already on there's no protection, and the first blow breaks off the work
+        blue.start("under_attack", 16)
+        blue.objectOption(obj, "Process")
+        tick(2)
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+        assertFalse(blue.hasClock("stealing_creation_kiln_protection"))
+        blue.damage(10, source = red)
+        tick(2)
+        assertFalse(blue.interfaces.contains("stealing_creation_kiln"))
+    }
+
+    @Test
     fun `Kiln stays open after making an item`() {
         val (blue, _) = start()
         blue.levels.set(Skill.Smithing, 99)
@@ -675,7 +704,7 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
-    fun `Teleporting out of a game is leaving it, nothing made comes along`() {
+    fun `Only Home Teleport leaves a game, and nothing made comes along`() {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!
         val teammate = createPlayer(blue.tile.addY(1))
@@ -684,7 +713,15 @@ internal class StealingCreationTest : WorldTest() {
         StealingCreation.players(npc, "blue").add(teammate)
         blue.inventory.add("sacred_clay_class_3", 2)
 
-        Teleport.teleport(blue, Tile(3222, 3218), "modern")
+        // Any other teleport is refused where they stand
+        val stood = blue.tile
+        Teleport.teleport(blue, Tile(3222, 3218), "modern", "varrock_teleport")
+        tick(6)
+        assertEquals(npc, StealingCreation.controller(blue))
+        assertEquals(stood, blue.tile)
+        assertTrue(blue.containsMessage("You can't teleport out of Stealing Creation."))
+
+        Teleport.teleport(blue, Tile(3222, 3218), "modern", "lumbridge_home_teleport")
         tick(6)
 
         assertNull(StealingCreation.controller(blue))
