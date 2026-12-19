@@ -190,7 +190,8 @@ class StealingCreation : Script {
         /**
          * Tiles a player can respawn on inside a barrier, local to its plot
          */
-        private val entrances = listOf(2 to 2, 2 to 3, 2 to 4, 3 to 2, 3 to 4, 4 to 2, 4 to 4, 5 to 2, 5 to 3, 5 to 4)
+        // The ring between the barrier and the source, which fills the four tiles in the middle
+        internal val entrances = (2..5).flatMap { x -> (2..5).map { y -> x to y } }.filter { (x, y) -> x !in 3..4 || y !in 3..4 }
 
         /**
          * Reward points per game by personal score, 1 per 1,000 points up to 20,000 then by bracket

@@ -12,6 +12,7 @@ import content.skill.prayer.getActivePrayerVarKey
 import content.skill.summoning.follower
 import content.skill.summoning.openBeastOfBurden
 import content.social.trade.offer
+import dialogueContinue
 import dialogueOption
 import floorItemOption
 import intEntry
@@ -19,6 +20,7 @@ import interfaceOption
 import itemOnNpc
 import itemOption
 import messages
+import npcOption
 import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -813,6 +815,9 @@ internal class StealingCreationTest : WorldTest() {
 
         assertEquals(walled, StealingCreation.plot(npc, StealingCreation.respawnTile(npc, "blue", wall.add(9, 4))))
         assertEquals(0, StealingCreation.plot(npc, StealingCreation.respawnTile(npc, "blue", base.add(9, 4))))
+        // Inside the barrier and never on the source in its middle
+        assertEquals(12, StealingCreation.entrances.size)
+        assertTrue(StealingCreation.entrances.all { (x, y) -> (x in 2..5 && y in 2..5) && (x !in 3..4 || y !in 3..4) })
     }
 
     @Test
@@ -826,6 +831,24 @@ internal class StealingCreationTest : WorldTest() {
 
         assertTrue(player in StealingCreationLobby.waiting("red"))
         assertTrue(player.tile.x < 3131)
+    }
+
+    @Test
+    fun `Each of the camp's mystics puts a player on a team when asked`() {
+        for ((index, id) in listOf("mystic", "mystic_2", "mystic_3").withIndex()) {
+            val mystic = createNPC(id, Tile(3126, 3635 + index))
+            val player = createPlayer(mystic.tile.addX(1))
+
+            player.npcOption(mystic, "Talk-to")
+            tick()
+            // The greeting, then "Just put me on a team" and the two lines that follow it
+            player.dialogueContinue()
+            player.dialogueOption("line1")
+            player.dialogueContinue(2)
+            tick()
+
+            assertTrue(player in StealingCreationLobby.waiting("blue") || player in StealingCreationLobby.waiting("red")) { "$id left the player out" }
+        }
     }
 
     @Test
