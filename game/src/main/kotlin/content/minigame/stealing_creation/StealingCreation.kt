@@ -37,6 +37,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.map.zone.DynamicZones
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.engine.timer.toTicks
@@ -120,8 +121,20 @@ class StealingCreation : Script {
                 player.message("Your target seems to have disappeared.")
             }
         }
+        // What they carried lies where they fell once they have, both are noted now as the death itself clears them
+        val player = this
+        val fell = tile
+        val protect = praying("protect_item")
+        npc.queue("stealing_creation_drop_$index", DEATH_TICKS) {
+            if (controller(player) == npc) {
+                player.drop(fell, killer, protect)
+            }
+        }
+    }
+
+    private fun Player.drop(tile: Tile, killer: Player?, protect: Boolean) {
         val items = (inventory.items + equipment.items).filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
-        val kept = if (praying("protect_item")) items.maxByOrNull { it.def.cost } else null
+        val kept = if (protect) items.maxByOrNull { it.def.cost } else null
         val keptIndex = items.indexOf(kept)
         for ((index, item) in items.withIndex()) {
             // Admins can spawn items, so nothing they carry is ever dropped for others
@@ -147,6 +160,9 @@ class StealingCreation : Script {
 
     companion object {
         const val PLOTS = 64
+
+        // How long the death animation plays before a player is moved
+        private const val DEATH_TICKS = 5
         const val PLOT_SIZE = 8
         const val GRID = 8
         const val START_CLAY = 60

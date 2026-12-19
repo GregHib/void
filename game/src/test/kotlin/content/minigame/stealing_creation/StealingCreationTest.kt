@@ -309,7 +309,10 @@ internal class StealingCreationTest : WorldTest() {
 
         blue.target = red
         red.damage(10_000, source = blue)
-        tick(10)
+        tick(2)
+        // Not until they've fallen
+        assertTrue(FloorItems.at(deathTile).none { it.id == "sacred_clay_class_1" })
+        tick(8)
         assertTrue(FloorItems.at(deathTile).any { it.id == "sacred_clay_class_1" })
         assertTrue(blue.containsMessage("You killed"))
         assertTrue(blue.containsMessage("Your target seems to have disappeared."))
