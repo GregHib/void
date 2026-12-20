@@ -22,6 +22,8 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.koin.test.get
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
@@ -875,6 +877,33 @@ class StealingCreationBotsTest : WorldTest() {
         val claims = team.map { it["stealing_creation_bot_claim", -1] }.filter { it != -1 }
         assertTrue(claims.size >= 2) { describe(team) }
         assertEquals(claims.size, claims.toSet().size) { describe(team) }
+    }
+
+    @Test
+    fun `An unarmed bot attacked at a kiln tries it three times then takes shelter`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk") }
+        val (npc, bot) = startAlone(bots)
+        val kiln = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "kiln" }
+        bot.inventory.clear()
+        bot.equipment.clear(EquipSlot.Weapon.index)
+        bot.inventory.add("sacred_clay_class_1", 6)
+        place(bot, StealingCreation.plotTile(npc, kiln).add(3, 2))
+        var opened = 0
+
+        // Every blow shuts the kiln before anything is made
+        until(300, bots) {
+            bot.start("under_attack", 16)
+            if (bot.hasOpen("stealing_creation_kiln")) {
+                opened++
+                bot.close("stealing_creation_kiln")
+            }
+            !StealingCreation.safe(bot) && !bot["stealing_creation_fog", false]
+        }
+
+        assertEquals(3, bot["stealing_creation_bot_kiln_tries", 0])
+        assertTrue(opened in 1..3)
+        assertEquals(6, bot.inventory.count("sacred_clay_class_1"))
     }
 
     @Test
