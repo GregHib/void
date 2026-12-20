@@ -72,4 +72,27 @@ internal class ObjectTest : WorldTest() {
 
         assertEquals(0, player.tile.level)
     }
+
+    @Test
+    fun `Stairs are climbed two ticks after the player reaches them`() {
+        val player = createPlayer(Tile(3212, 3227))
+        val stairs = GameObjects.find(Tile(3204, 3229), "lumbridge_castle_staircase_north")
+
+        player.objectOption(stairs, "Climb-up")
+        var tick = 0
+        var lastStep = 0
+        var previous = player.tile
+        while (player.tile.level == 0 && tick < 20) {
+            tick()
+            tick++
+            if (player.tile.level == 0 && player.tile != previous) {
+                lastStep = tick
+                previous = player.tile
+            }
+        }
+
+        assertEquals(1, player.tile.level)
+        // The tick after the last step, then the arrive delay
+        assertEquals(lastStep + 2, tick)
+    }
 }
