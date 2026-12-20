@@ -60,10 +60,9 @@ class ClayGathering : Script {
         }
         val tool = bestTool(row.string("tool"), skill)
         val anim = if (tool == 0) "stealing_creation_gather" else "${row.string("tool")}_class_${tool}_${row.string("anim")}"
-        // The client trails the server by part of a tile after a run and this animation holds the player still where they are seen, so it gets a tick to catch up
-        if (steps.last >= GameLoop.tick) {
-            delay(1)
-        }
+        // The client trails the server by part of a tile after a run and this animation holds the player still where they are seen.
+        // The first swing is shown late enough for the client to arrive; the gathering itself starts on time
+        var catchUp: Int? = if (steps.last >= GameLoop.tick) CATCH_UP else null
         while (awaitDialogues()) {
             // The game can end mid-swing, or the player be moved away without choosing to walk
             if (controller(this) != npc || tile.distanceTo(target.tile) > REACH) {
@@ -78,7 +77,8 @@ class ClayGathering : Script {
                 break
             }
             face(target)
-            anim(anim)
+            anim(anim, delay = catchUp)
+            catchUp = null
             pause(GATHER_DELAY)
             if (controller(this) != npc) {
                 break
@@ -172,6 +172,9 @@ class ClayGathering : Script {
     companion object {
         private const val GATHER_DELAY = 2
         private const val REACH = 2
+
+        // Client cycles of 20ms, a full tick's worth
+        private const val CATCH_UP = 30
         private const val POINTS_PER_CLASS = 15
 
         private fun level(clay: Int) = (clay - 1) * 20
