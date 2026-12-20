@@ -19,7 +19,9 @@ import world.gregs.voidps.engine.entity.character.player.chat.cantReach
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.map.Overlap
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 import kotlin.math.abs
 
 /**
@@ -113,6 +115,20 @@ class CombatMovement(
     }
 
     override fun shouldQueueStepOut(): Boolean = target.mode !is CombatMovement && target.mode !is Interact
+
+    /**
+     * Nobody can attack from the tile their target stands on, so a player steps off it as an npc does
+     */
+    override fun stepOut(): Boolean {
+        val player = character as? Player ?: return super.stepOut()
+        if (!Overlap.isUnder(player.tile, player.size, target.tile, target.size)) {
+            return false
+        }
+        clearSteps()
+        val direction = Direction.cardinal.shuffled(random).firstOrNull { canStep(it.delta.x, it.delta.y) } ?: return true
+        player.steps.queueStep(player.tile.add(direction))
+        return true
+    }
 
     private fun attack(): Boolean {
         if (inAttackRange()) {

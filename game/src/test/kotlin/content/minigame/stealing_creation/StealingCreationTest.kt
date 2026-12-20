@@ -950,6 +950,25 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `A fighter steps off the tile of an enemy stood under them to attack`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val tile = StealingCreation.plotTile(npc, 9)
+        blue.tele(tile)
+        red.tele(tile)
+        blue.levels.set(Skill.Attack, 99)
+        blue.levels.set(Skill.Strength, 99)
+        tick(1)
+
+        blue.playerOption(red, "Attack")
+        tick(12)
+
+        assertEquals(tile, red.tile)
+        assertEquals(1, blue.tile.distanceTo(tile))
+        assertTrue(red.hasClock("under_attack"))
+    }
+
+    @Test
     fun `The mystic assigns the smaller team and not onto the fence`() {
         join("blue")
         join("red").levels.set(Skill.Mining, 99)
