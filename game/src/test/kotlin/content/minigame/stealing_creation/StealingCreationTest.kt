@@ -918,11 +918,24 @@ internal class StealingCreationTest : WorldTest() {
         assertEquals(origin.add(7, 4), red.tile)
         assertEquals(full - 1, hp[walled])
 
-        // Diagonally out from a corner
+        // Attacking again keeps the attacker where they stand
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        repeat(8) {
+            tick()
+            assertEquals(origin.add(7, 4), red.tile)
+        }
+        assertEquals(full - 2, hp[walled])
+
+        // Never diagonally at a corner, whose two faces are attacked from the side the attacker is on
         red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
         tick(8)
-        assertEquals(origin.add(7, 7), red.tile)
-        assertEquals(full - 2, hp[walled])
+        assertEquals(origin.add(7, 6), red.tile)
+        assertEquals(full - 3, hp[walled])
+        red.tele(origin.add(5, 7))
+        red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
+        tick(8)
+        assertEquals(origin.add(6, 7), red.tile)
+        assertEquals(full - 4, hp[walled])
     }
 
     @Test

@@ -136,6 +136,8 @@ class StealingCreationBarriers : Script {
         if (hasClock("stealing_creation_barrier_attack")) {
             return
         }
+        // The click's own path runs on to the wall's tile
+        steps.clear()
         val stand = attackTile(this, plotTile(npc, index), target)
         walkToDelay(stand)
         // With the plot next door in the way there's only the wall's own tile to stand on
@@ -216,7 +218,8 @@ class StealingCreationBarriers : Script {
         }
 
         /**
-         * Where [player] stands to attack [wall]: a step out from the ring of walls, diagonally at a corner, or a step in for someone caught inside
+         * Where [player] stands to attack [wall]: a step out from the ring of walls, or a step in for someone caught inside.
+         * A corner is attacked square on from whichever of its two faces is nearer, never diagonally, so those inside can still get out
          */
         private fun attackTile(player: Player, origin: Tile, wall: GameObject): Tile {
             val last = PLOT_SIZE - 2
@@ -237,7 +240,13 @@ class StealingCreationBarriers : Script {
                 0
             }
             val inside = player.tile.x - origin.x in 2 until last && player.tile.y - origin.y in 2 until last
-            return if (inside) wall.tile.add(-dx, -dy) else wall.tile.add(dx, dy)
+            val sign = if (inside) -1 else 1
+            if (dx == 0 || dy == 0) {
+                return wall.tile.add(dx * sign, dy * sign)
+            }
+            val across = wall.tile.add(dx * sign, 0)
+            val along = wall.tile.add(0, dy * sign)
+            return if (player.tile.distanceTo(along) < player.tile.distanceTo(across)) along else across
         }
 
         private fun remove(npc: NPC, index: Int) {
