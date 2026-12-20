@@ -802,9 +802,9 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
 
     private fun useKiln(world: BotWorld, player: Player, npc: NPC): BehaviourState {
         val team = StealingCreation.team(player) ?: return BehaviourState.Running
-        // A kiln won't open for someone under attack, the clay is taken home instead
+        // A kiln opened under attack is shut by the next blow, so the fight is waited out in the base first
         if (player.underAttack) {
-            return deposit(world, player, npc, team)
+            return if (StealingCreation.safe(player)) BehaviourState.Wait(2, BehaviourState.Running) else goTo(world, player, npc, StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team)).add(4, 4))
         }
         val enemy = if (team == "blue") "red" else "blue"
         fun distance(index: Int) = StealingCreation.plotTile(npc, index).add(3, 3).distanceTo(player.tile)

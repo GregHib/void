@@ -3,12 +3,15 @@ package content.minigame.stealing_creation
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import content.entity.combat.target
 import content.entity.effect.transform
 import content.skill.magic.spell.hasSpellItems
+import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
+import content.skill.prayer.praying
 import content.skill.summoning.follower
 import content.skill.summoning.openBeastOfBurden
 import content.social.trade.offer
@@ -38,7 +41,6 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
-import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
@@ -640,7 +642,7 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
-    fun `The kiln protects whoever opens it in peace and stays shut to someone under attack`() {
+    fun `The kiln protects whoever opens it in peace, not someone already under attack`() {
         val (blue, red) = start()
         val npc = StealingCreation.controller(blue)!!
         val kiln = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "kiln" }
@@ -655,21 +657,19 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(blue.hasClock("stealing_creation_kiln_protection"))
         blue.close("stealing_creation_kiln")
 
-        // With a fight already on it won't open
+        // With a fight already on it opens without protection, and the first blow breaks off the work
         blue.start("under_attack", 16)
         blue.objectOption(obj, "Process")
         tick(2)
-        assertFalse(blue.interfaces.contains("stealing_creation_kiln"))
-        assertTrue(blue.containsMessage("while you are under attack"))
-
-        // Opened in peace, a blow once the protection has run out breaks off the work
-        blue.stop("under_attack")
-        blue.objectOption(obj, "Process")
-        tick(2)
-        blue.stop("stealing_creation_kiln_protection")
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+        assertFalse(blue.hasClock("stealing_creation_kiln_protection"))
         blue.damage(10, source = red)
         tick(2)
         assertFalse(blue.interfaces.contains("stealing_creation_kiln"))
+        // It can be opened again straight away
+        blue.objectOption(obj, "Process")
+        tick(2)
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
     }
 
     @Test
@@ -890,12 +890,12 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
-    fun `A barrier is attacked from squarely in front of the piece clicked`() {
+    fun `A barrier is attacked from the tile outside the piece clicked`() {
         val (blue, red) = start()
         val npc = StealingCreation.controller(blue)!!
         val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in 1..3 }
         val origin = StealingCreation.plotTile(npc, walled)
-        red.tele(origin.add(7, 2))
+        red.tele(origin.add(7, 1))
         blue.tele(origin)
         blue.levels.set(Skill.Construction, 99)
         blue.inventory.add("barrier_class_5", 4)
@@ -905,12 +905,48 @@ internal class StealingCreationTest : WorldTest() {
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
         val full = hp[walled]
 
-        // From the corner the nearest tile that reaches the east wall's door is the one beside it
+        // A step out from the wall, not on the wall's own tile or beside it along the wall
         red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
         tick(8)
-
-        assertEquals(origin.add(6, 4), red.tile)
+        assertEquals(origin.add(7, 4), red.tile)
         assertEquals(full - 1, hp[walled])
+
+        // Diagonally out from a corner
+        red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
+        tick(8)
+        assertEquals(origin.add(7, 7), red.tile)
+        assertEquals(full - 2, hp[walled])
+    }
+
+    @Test
+    fun `Death prayers strike in a game and everyone starts it level`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+        val blue = join("blue")
+        blue.levels.set(Skill.Attack, 1)
+        blue.addVarbit(blue.getActivePrayerVarKey(), "thick_skin", refresh = false)
+        val red = join("red")
+        tick(TimeUnit.MINUTES.toTicks(1) + 2)
+        val npc = StealingCreation.controller(blue)!!
+
+        assertFalse(blue.praying("thick_skin"))
+        assertEquals(blue.levels.getMax(Skill.Attack), blue.levels.get(Skill.Attack))
+        // The arena is multi-combat, which leaving the pen must not take away
+        assertTrue(blue.inMultiCombat)
+
+        val tile = StealingCreation.plotTile(npc, 9)
+        blue.tele(tile)
+        red.tele(tile.addX(1))
+        blue[PrayerConfigs.PRAYERS] = "normal"
+        blue.addVarbit(blue.getActivePrayerVarKey(), "retribution", refresh = false)
+        tick(1)
+        val before = red.levels.get(Skill.Constitution)
+        // Not fighting back, so there's no target: whoever stands next to them is hit
+        blue.damage(blue.levels.get(Skill.Constitution), source = red)
+        tick(4)
+
+        assertTrue(red.levels.get(Skill.Constitution) < before)
     }
 
     @Test

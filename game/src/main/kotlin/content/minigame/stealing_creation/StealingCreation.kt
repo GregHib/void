@@ -5,6 +5,7 @@ import content.entity.combat.damageDealers
 import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.world.music.playTrack
+import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
 import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
@@ -544,15 +545,19 @@ class StealingCreation : Script {
             player["stealing_creation_controller"] = npc
             player["stealing_creation_team"] = team
             player["minigame_format"] = "stealing_creation"
-            player["in_multi_combat"] = true
             player["in_pvp"] = true
             for (key in scoreKeys) {
                 player.clear(key)
             }
             player.clear("stealing_creation_kills")
             player.clear("stealing_creation_deaths")
+            // Everyone starts level: no prayers left on from the pen and no stats drained or boosted
+            player.clear(player.getActivePrayerVarKey())
+            player.levels.clear()
             player.equipment.transaction { set(EquipSlot.Cape.index, Item("cape_stealing_creation_$team")) }
             player.tele(spawnTile(plotTile(npc, baseIndex(npc, team)), team))
+            // Set once out of the pen, leaving an area takes it away
+            player["in_multi_combat"] = true
             player.options.set(1, "Attack")
             player.options.remove("Trade with")
             player.options.set(4, "Give-to")

@@ -37,12 +37,10 @@ class CreationKiln : Script {
                 message("You try to use the processing point, but quickly realise you have no sacred clay with you.")
                 return@objectOperate
             }
-            // The kiln is no way out of a fight already begun
-            if (underAttack) {
-                message("You can't use the creation kiln while you are under attack.") // TODO proper message
-                return@objectOperate
+            // The kiln is no way out of a fight already begun: it opens, unprotected, and the next blow shuts it
+            if (!underAttack) {
+                start("stealing_creation_kiln_protection", PROTECTION_TICKS)
             }
-            start("stealing_creation_kiln_protection", PROTECTION_TICKS)
             open("stealing_creation_kiln")
             sendScript("stealing_creation_kiln_open")
             select(highest)
@@ -52,7 +50,7 @@ class CreationKiln : Script {
             stop("stealing_creation_kiln_protection")
         }
 
-        // Once its protection is gone being hit breaks off the work
+        // Once its protection is gone, or with none to begin with, being hit breaks off the work
         combatDamage { (_, _, damage) ->
             if (damage > 0 && hasOpen("stealing_creation_kiln") && !hasClock("stealing_creation_kiln_protection")) {
                 close("stealing_creation_kiln")

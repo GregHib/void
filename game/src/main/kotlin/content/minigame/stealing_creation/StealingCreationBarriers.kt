@@ -21,7 +21,6 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
-import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Direction
@@ -43,6 +42,12 @@ class StealingCreationBarriers : Script {
             repair(target)
         }
 
+        // Attacked from the tile outside the wall, never from the wall's own tile where the attacker would stand in it
+        objectApproach("Attack", "stealing_creation_enemy_barrier*") { (target) ->
+            attack(target)
+        }
+
+        // Someone already standing against the wall has arrived, so is never approaching
         objectOperate("Attack", "stealing_creation_enemy_barrier*") { (target) ->
             attack(target)
         }
@@ -129,9 +134,15 @@ class StealingCreationBarriers : Script {
         if (hasClock("stealing_creation_barrier_attack")) {
             return
         }
-        // A wall can be reached from the tiles beside it, where a swing would land along the wall and not on it
-        if (target.shape == ObjectShape.WALL_STRAIGHT) {
-            walkOverDelay(front(this, target))
+        val stand = attackTile(this, plotTile(npc, index), target)
+        walkToDelay(stand)
+        // With the plot next door in the way there's only the wall's own tile to stand on
+        if (tile != stand) {
+            walkToDelay(target.tile)
+        }
+        if (tile != stand && tile != target.tile) {
+            message("I can't reach that.")
+            return
         }
         start("stealing_creation_barrier_attack", ATTACK_DELAY)
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
@@ -199,6 +210,31 @@ class StealingCreationBarriers : Script {
             player.anim("pass_through_barrier")
             player.gfx("stealing_creation_pass_$team")
             player.exactMove(destination, 30 * player.tile.distanceTo(destination), if (destination == outside) outward else outward.inverse())
+        }
+
+        /**
+         * Where [player] stands to attack [wall]: a step out from the ring of walls, diagonally at a corner, or a step in for someone caught inside
+         */
+        private fun attackTile(player: Player, origin: Tile, wall: GameObject): Tile {
+            val last = PLOT_SIZE - 2
+            val x = wall.tile.x - origin.x
+            val y = wall.tile.y - origin.y
+            val dx = if (x == 1) {
+                -1
+            } else if (x == last) {
+                1
+            } else {
+                0
+            }
+            val dy = if (y == 1) {
+                -1
+            } else if (y == last) {
+                1
+            } else {
+                0
+            }
+            val inside = player.tile.x - origin.x in 2 until last && player.tile.y - origin.y in 2 until last
+            return if (inside) wall.tile.add(-dx, -dy) else wall.tile.add(dx, dy)
         }
 
         private fun remove(npc: NPC, index: Int) {
