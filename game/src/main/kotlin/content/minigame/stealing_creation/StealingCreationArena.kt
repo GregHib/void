@@ -44,10 +44,12 @@ class StealingCreationArena :
         }
 
         objectOperate("Jump", "stealing_creation_rift") { (target) ->
+            arriveDelay()
             cross(target, Skill.Agility, RIFT_LEVEL, "wild_ditch_jump", delay = 60, startDelay = 33)
         }
 
         objectOperate("Climb", "stealing_creation_wall*") { (target) ->
+            arriveDelay()
             cross(target, Skill.Agility, WALL_LEVEL, "stealing_creation_climb_wall")
         }
 
@@ -55,6 +57,7 @@ class StealingCreationArena :
             if (controller(this) == null) {
                 return@objectOperate
             }
+            arriveDelay()
             anim("altar_pray")
             levels.set(Skill.Prayer, levels.getMax(Skill.Prayer))
             levels.set(Skill.Summoning, levels.getMax(Skill.Summoning))

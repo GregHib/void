@@ -60,8 +60,9 @@ class ClayGathering : Script {
         }
         val tool = bestTool(row.string("tool"), skill)
         val anim = if (tool == 0) "stealing_creation_gather" else "${row.string("tool")}_class_${tool}_${row.string("anim")}"
-        // The client trails the server by part of a tile after a run and this animation holds the player still where they are seen.
-        // The first swing is shown late enough for the client to arrive; the gathering itself starts on time
+        // The client trails the server by part of a tile after a run and this animation holds the player still where they are seen
+        arriveDelay()
+        // Where that wait hasn't covered the player's last step, the first swing is shown late enough for the client to arrive
         var catchUp: Int? = if (steps.last >= GameLoop.tick) CATCH_UP else null
         while (awaitDialogues()) {
             // The game can end mid-swing, or the player be moved away without choosing to walk

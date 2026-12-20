@@ -86,6 +86,7 @@ class StealingCreationBarriers : Script {
             message("You cannot build a barrier while players from the other team are near the pallet.")
             return
         }
+        arriveDelay()
         anim("stealing_creation_build_barrier")
         delay(1)
         // Someone else may have built here in the meantime
@@ -118,6 +119,7 @@ class StealingCreationBarriers : Script {
         if (!inventory.remove("barrier_class_$plank")) {
             return
         }
+        arriveDelay()
         anim("stealing_creation_build_barrier")
         hp[index] = (hp[index] + HP_PER_CLASS).coerceAtMost(tier * HP_PER_CLASS)
         update(npc, index)
@@ -144,6 +146,7 @@ class StealingCreationBarriers : Script {
             message("I can't reach that.")
             return
         }
+        arriveDelay()
         start("stealing_creation_barrier_attack", ATTACK_DELAY)
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
         face(target)
