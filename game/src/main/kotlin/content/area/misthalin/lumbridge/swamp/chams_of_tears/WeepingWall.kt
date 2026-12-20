@@ -30,7 +30,6 @@ class WeepingWall : Script {
             clearAnim()
             walkToDelay(target.tile.add(next))
             arriveDelay()
-            delay(1)
             face(target)
             anim("tears_lean_forward_bowl")
             walkTrigger {

@@ -28,7 +28,7 @@ data class NPCOnObjectInteract(
         Script.launch {
             val id = target.id
             if (!noDelays.contains("$option:$id") && (!noDelays.contains("$option:*") && !map.containsKey("$option:$id"))) {
-                npc.arriveDelay()
+                npc.stepDelay()
             }
             for (block in map["$option:$id"] ?: map["$option:*"] ?: return@launch) {
                 block(npc, this@NPCOnObjectInteract)
