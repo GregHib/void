@@ -5,6 +5,7 @@ import content.skill.mining.Pickaxe
 import content.skill.woodcutting.Hatchet
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
@@ -19,6 +20,7 @@ import world.gregs.voidps.engine.inv.transact.operation.ReplaceItem.replace
 import world.gregs.voidps.engine.inv.transact.operation.SetCharge.setCharge
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
+import kotlin.math.ceil
 
 /**
  * Stealing Creation reward tools and armour, both give bonus experience until their charges run out.
@@ -207,8 +209,10 @@ class SacredClayRewards : Script {
         val (inv, index) = heldTool(skill, tool) ?: return
         val item = inv[index]
         val volatile = item.id.startsWith("volatile")
-        val bonus = (if (volatile) gained * 6 / 5 else gained).coerceAtMost(item.charges() * 10)
-        val used = ((bonus + 9) / 10).coerceAtLeast(1).coerceAtMost(item.charges())
+        // A full tool's charge is worth the configured experience, so each charge pays for more or less than one point of it
+        val scale = Settings["stealingCreation.toolBonusExperience", TOOL_CHARGES].coerceAtLeast(1) / TOOL_CHARGES.toDouble()
+        val bonus = (if (volatile) gained * 6 / 5 else gained).coerceAtMost((item.charges() * 10 * scale).toInt())
+        val used = ceil(bonus / 10 / scale).toInt().coerceAtLeast(1).coerceAtMost(item.charges())
         val before = item.charges()
         if (!inv.discharge(this, index, used)) {
             return
@@ -251,6 +255,9 @@ class SacredClayRewards : Script {
 
     companion object {
         private const val VOLATILE_STEP = 2934
+
+        // Charges of a new sacred clay tool
+        private const val TOOL_CHARGES = 24450
 
         // "Level 40 in the relevant skill is required."
         private const val TOOL_LEVEL = 40

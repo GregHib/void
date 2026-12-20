@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -62,6 +63,29 @@ class SacredClayRewardsTest : WorldTest() {
 
         assertEquals(LEVEL_40 + 200.0, player.experience.get(Skill.Smithing))
         assertEquals(24350, player.inventory.charges(player, 0))
+    }
+
+    @Test
+    fun `Sacred clay tool lasts for the bonus experience configured`() {
+        val configured = Settings["stealingCreation.toolBonusExperience", ""]
+        Settings.load(mapOf("stealingCreation.toolBonusExperience" to "244500"))
+        try {
+            val player = createPlayer(Tile(3142, 3635))
+            player.inventory.set(0, "sacred_clay_hammer", 24450)
+            player.experience.set(Skill.Smithing, LEVEL_40)
+            player["clay_tool_used"] = true
+
+            player.exp(Skill.Smithing, 1000.0)
+            assertEquals(LEVEL_40 + 2000.0, player.experience.get(Skill.Smithing))
+            assertEquals(24350, player.inventory.charges(player, 0))
+
+            // The last charge pays out no more than it's worth
+            player.inventory.set(0, "sacred_clay_hammer", 1)
+            player.exp(Skill.Smithing, 1000.0)
+            assertEquals(LEVEL_40 + 3010.0, player.experience.get(Skill.Smithing))
+        } finally {
+            Settings.load(mapOf("stealingCreation.toolBonusExperience" to configured))
+        }
     }
 
     @Test
