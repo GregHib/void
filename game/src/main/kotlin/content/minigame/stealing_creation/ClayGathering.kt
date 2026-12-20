@@ -6,6 +6,7 @@ import content.minigame.stealing_creation.StealingCreation.Companion.controller
 import content.minigame.stealing_creation.StealingCreation.Companion.plot
 import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import content.minigame.stealing_creation.StealingCreation.Companion.resourceClass
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Rows
@@ -59,6 +60,10 @@ class ClayGathering : Script {
         }
         val tool = bestTool(row.string("tool"), skill)
         val anim = if (tool == 0) "stealing_creation_gather" else "${row.string("tool")}_class_${tool}_${row.string("anim")}"
+        // The client trails the server by part of a tile after a run and this animation holds the player still where they are seen, so it gets a tick to catch up
+        if (steps.last >= GameLoop.tick) {
+            delay(1)
+        }
         while (awaitDialogues()) {
             // The game can end mid-swing, or the player be moved away without choosing to walk
             if (controller(this) != npc || tile.distanceTo(target.tile) > REACH) {
