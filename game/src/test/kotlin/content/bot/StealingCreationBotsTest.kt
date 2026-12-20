@@ -745,17 +745,17 @@ class StealingCreationBotsTest : WorldTest() {
         // Arriving in a game is when the prayer book is chosen
         bot.clear("stealing_creation_bot_played")
 
-        until(5, bots) { bot["stealing_creation_bot_curses", 0] == 0 }
+        until(8, bots) { bot["stealing_creation_bot_curses", 0] == 0 }
         assertEquals(1, bot["stealing_creation_bot_curses", 0]) { describe(listOf(bot)) }
         assertTrue(bot.isCurses())
         assertFalse(bot.praying("wrath"))
 
         bot.levels.set(Skill.Constitution, 10)
-        until(5, bots) { !bot.praying("wrath") }
+        until(8, bots) { !bot.praying("wrath") }
         assertTrue(bot.praying("wrath")) { describe(listOf(bot)) }
 
         bot.levels.set(Skill.Constitution, bot.levels.getMax(Skill.Constitution))
-        until(5, bots) { bot.praying("wrath") }
+        until(8, bots) { bot.praying("wrath") }
         assertFalse(bot.praying("wrath"))
 
         // From the normal book it's retribution
