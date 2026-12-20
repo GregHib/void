@@ -206,6 +206,13 @@ internal class StealingCreationTest : WorldTest() {
 
         assertTrue(blue.inventory.contains("sacred_clay_class_5"))
         assertTrue(blue["stealing_creation_gathered", 0] >= 75)
+
+        // Moved away without walking, the gathering doesn't carry on from afar
+        blue.tele(spot.add(-6, 0))
+        tick(4)
+        val carried = blue.inventory.count("sacred_clay_class_5")
+        tick(30)
+        assertEquals(carried, blue.inventory.count("sacred_clay_class_5"))
     }
 
     @Test

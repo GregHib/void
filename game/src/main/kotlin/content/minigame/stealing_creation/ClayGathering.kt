@@ -60,8 +60,8 @@ class ClayGathering : Script {
         val tool = bestTool(row.string("tool"), skill)
         val anim = if (tool == 0) "stealing_creation_gather" else "${row.string("tool")}_class_${tool}_${row.string("anim")}"
         while (awaitDialogues()) {
-            // The game can end mid-swing
-            if (controller(this) != npc) {
+            // The game can end mid-swing, or the player be moved away without choosing to walk
+            if (controller(this) != npc || tile.distanceTo(target.tile) > REACH) {
                 break
             }
             if (remaining(npc, index) <= 0) {
@@ -166,6 +166,7 @@ class ClayGathering : Script {
 
     companion object {
         private const val GATHER_DELAY = 2
+        private const val REACH = 2
         private const val POINTS_PER_CLASS = 15
 
         private fun level(clay: Int) = (clay - 1) * 20
