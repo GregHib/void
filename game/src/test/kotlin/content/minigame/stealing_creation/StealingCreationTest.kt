@@ -6,8 +6,10 @@ import containsMessage
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
+import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.effect.transform
+import content.entity.player.effect.energy.runEnergy
 import content.skill.magic.spell.hasSpellItems
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
@@ -28,6 +30,7 @@ import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -1284,5 +1287,61 @@ internal class StealingCreationTest : WorldTest() {
         val red = join("red")
         tick(TimeUnit.MINUTES.toTicks(1) + 2)
         return blue to red
+    }
+
+    @Test
+    fun `The altar has nothing for someone already restored`() {
+        // Every obstacle placed is the fifth kind, an altar
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 4.coerceAtMost(until - 1)
+        })
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "altar" }
+        val origin = StealingCreation.plotTile(npc, index)
+        val altar = (0 until StealingCreation.PLOT_SIZE).flatMap { x -> (0 until StealingCreation.PLOT_SIZE).flatMap { y -> GameObjects.at(origin.add(x, y)) } }
+            .first { it.id == "stealing_creation_altar" }
+        blue.tele(altar.tile.addY(-1))
+        blue.runEnergy = 0
+
+        blue.objectOption(altar, "Pray")
+        tick(3)
+        assertTrue(blue.runEnergy > 0)
+        assertFalse(blue.containsMessage("You already have full Prayer points."))
+
+        blue.objectOption(altar, "Pray")
+        tick(3)
+        assertTrue(blue.containsMessage("You already have full Prayer points."))
+    }
+
+    @Test
+    fun `A hit doesn't replace the animation of a wall being climbed`() {
+        // Every obstacle placed is the second kind, a wall
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 1.coerceAtMost(until - 1)
+        })
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "wall" }
+        val origin = StealingCreation.plotTile(npc, index)
+        val walls = (0 until StealingCreation.PLOT_SIZE).flatMap { x -> (0 until StealingCreation.PLOT_SIZE).flatMap { y -> GameObjects.at(origin.add(x, y)) } }
+            .filter { it.id.startsWith("stealing_creation_wall") }
+        val northSouth = walls.map { it.tile.x }.distinct().size < walls.map { it.tile.y }.distinct().size
+        val wall = walls[walls.size / 2]
+        val side = if (northSouth) wall.tile.addX(-1) else wall.tile.addY(-1)
+        blue.levels.set(Skill.Agility, 99)
+        blue.tele(side)
+        red.tele(if (northSouth) side.addX(-1) else side.addY(-1))
+        tick(2)
+
+        blue.objectOption(wall, "Climb")
+        tick()
+        assertTrue(blue.delayed)
+        val climb = blue.visuals.animation.stand
+        red.hit(blue, damage = 10)
+        assertEquals(climb, blue.visuals.animation.stand)
+        tick(3)
+        red.hit(blue, damage = 10)
+        assertNotEquals(-1, blue.visuals.animation.stand)
     }
 }

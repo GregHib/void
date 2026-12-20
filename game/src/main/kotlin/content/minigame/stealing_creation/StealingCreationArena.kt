@@ -57,6 +57,10 @@ class StealingCreationArena :
             if (controller(this) == null) {
                 return@objectOperate
             }
+            if (levels.get(Skill.Prayer) >= levels.getMax(Skill.Prayer) && levels.get(Skill.Summoning) >= levels.getMax(Skill.Summoning) && runEnergy >= MAX_RUN_ENERGY) {
+                message("You already have full Prayer points.")
+                return@objectOperate
+            }
             arriveDelay()
             anim("altar_pray")
             levels.set(Skill.Prayer, levels.getMax(Skill.Prayer))
