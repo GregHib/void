@@ -30,7 +30,7 @@ data class ItemOnObjectInteract(
     private fun invoke(noDelays: Set<String>, map: Map<String, List<suspend Player.(ItemOnObjectInteract) -> Unit>>) {
         Script.launch {
             if (!noDelays.contains("${item.id}:${target.def(player).stringId}")) {
-                player.arriveDelay()
+                player.stepDelay()
             }
             for (block in map["${item.id}:${target.def(player).stringId}"] ?: emptyList()) {
                 block(player, this@ItemOnObjectInteract)

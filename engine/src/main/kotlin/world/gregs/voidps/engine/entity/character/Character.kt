@@ -417,14 +417,24 @@ interface Character :
     }
 
     /**
-     * Movement delay, typically operating/interacting with an object or floor item that performs an animation or exact movement
+     * Holds an interaction back a tick when the character moved this tick or the one before, typically before an animation or exact movement.
+     * A client shows a step during the tick after it was taken, and most animations stop a character moving for as long as they play,
+     * so one sent any sooner leaves them stood short of where they are until it ends.
      */
     suspend fun arriveDelay() {
-        val delay = steps.last - GameLoop.tick
-        if (delay <= 0) {
+        if (steps.last < GameLoop.tick) {
             return
         }
-        delay(delay)
+        delay(1)
+    }
+
+    /**
+     * Holds an interaction with an object back until the tick after the character's last step
+     */
+    suspend fun stepDelay() {
+        if (steps.last > GameLoop.tick) {
+            delay(1)
+        }
     }
 
     /**
