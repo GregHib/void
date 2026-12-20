@@ -35,8 +35,8 @@ class SoulSplit : Script {
     }
 
     fun stop(character: Character, logout: Boolean) {
-        val player = character.remove<Character>("source_split_source") ?: return
-        val damage = character.remove<Int>("source_split_damage") ?: return
+        val player = character.remove<Character>("soul_split_source") ?: return
+        val damage = character.remove<Int>("soul_split_damage") ?: return
         var heal = if (character is Player) 0.4 else 0.2
         if (character.dead) {
             heal += 0.05
