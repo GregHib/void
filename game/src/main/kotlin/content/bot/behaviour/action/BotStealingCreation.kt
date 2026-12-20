@@ -8,6 +8,7 @@ import content.bot.behaviour.BotWorld
 import content.bot.bot
 import content.bot.isBot
 import content.entity.combat.Target
+import content.entity.combat.attacker
 import content.entity.combat.inCombat
 import content.entity.combat.target
 import content.entity.combat.underAttack
@@ -182,6 +183,13 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             val index = StealingCreationLobby.waiting(team).indexOf(player)
             if (index == -1) {
                 continue
+            }
+            // With nobody left to play against there's nothing to wait for
+            if (StealingCreationLobby.attended()) {
+                player.clear("stealing_creation_bot_alone")
+            } else if (player.inc("stealing_creation_bot_alone") >= ALONE_TICKS) {
+                logout(bot)
+                return BehaviourState.Success
             }
             // Spread out over every other tile, furthest from the stile first, rather than crowding where they climbed in
             if (!player["stealing_creation_bot_spread", false]) {
@@ -794,7 +802,24 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     private fun classOf(id: String) = id.substringAfterLast("_class_", "").toIntOrNull() ?: 0
 
     private fun useKiln(world: BotWorld, player: Player, npc: NPC): BehaviourState {
-        val enemy = if (StealingCreation.team(player) == "blue") "red" else "blue"
+        val team = StealingCreation.team(player) ?: return BehaviourState.Running
+        if (!player.underAttack) {
+            player.clear("stealing_creation_bot_kiln_tries")
+        } else {
+            // Clay can wait for whoever has the means to fight back
+            val attacker = player.attacker as? Player
+            if (attacker != null && armed(player) && Target.attackable(player, attacker)) {
+                return attack(world, player, attacker)
+            }
+            // A kiln opened under attack is shut by the next blow. After a few goes the fight is waited out in the nearest fog, team barrier or the base
+            if (player["stealing_creation_bot_kiln_tries", 0] >= KILN_TRIES) {
+                if (StealingCreation.safe(player) || player["stealing_creation_fog", false]) {
+                    return BehaviourState.Wait(2, BehaviourState.Running)
+                }
+                return goTo(world, player, npc, shelter(player, npc, team, fog = true) ?: StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team)).add(4, 4))
+            }
+        }
+        val enemy = if (team == "blue") "red" else "blue"
         fun distance(index: Int) = StealingCreation.plotTile(npc, index).add(3, 3).distanceTo(player.tile)
         val kilns = (0 until StealingCreation.PLOTS).filter { StealingCreation.plotType(npc, it) == "kiln" }
         val nearest = kilns.minByOrNull { distance(it) } ?: return BehaviourState.Running
@@ -809,6 +834,9 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             return goTo(world, player, npc, tile)
         }
         val kiln = GameObjects.at(tile).firstOrNull { it.id == "stealing_creation_kiln" } ?: return BehaviourState.Running
+        if (player.underAttack) {
+            player.inc("stealing_creation_bot_kiln_tries")
+        }
         operate(world, player, kiln, "Process")
         return BehaviourState.Wait(2, BehaviourState.Running)
     }
@@ -960,14 +988,17 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         // Easy bots leave the best clay for everyone else
         val limit = if (difficulty(player) == 0) highest.coerceAtMost(EASY_CLASS) else highest
         val order = compareBy<Int> { worth(player, StealingCreation.resourceClass(StealingCreation.plotType(npc, it))) }.thenBy { toolFor(player, StealingCreation.plotType(npc, it)) }.thenByDescending { StealingCreation.plotTile(npc, it).distanceTo(player.tile) }
+        val armed = role == "pk" && armed(player)
+        val style = style(player)
+        val ammo = gear.getValue(style).filter { it == "arrows" || it in runes }
         val sources = (0 until StealingCreation.PLOTS)
             .filter { clay[it] > 0 && StealingCreation.plotOwner(npc, it).let { owner -> owner == "none" || owner == team } }
             .filter {
                 val type = StealingCreation.plotType(npc, it)
                 val tier = StealingCreation.resourceClass(type)
                 val skill = if (tier == 1) Skill.Hunter else resourceSkills[type.substringBeforeLast('_')] ?: return@filter false
-                // Player-killers start with clay they can make a weapon from
-                val wieldable = role != "pk" || player.equipped(EquipSlot.Weapon).id.contains("_class_") || player.levels.get(styleSkills.getValue(style(player))) >= (tier - 1) * 20
+                // Until they're armed player-killers gather clay they can make a weapon from, and the arrows or runes it needs
+                val wieldable = role != "pk" || armed || (player.levels.get(styleSkills.getValue(style)) >= (tier - 1) * 20 && ammo.all { canMake(player, it, (tier - 1) * 20) })
                 tier in 1..limit && wieldable && player.levels.get(skill) >= (tier - 1) * 20
             }
         // While building up each bot works a source of its own, so that more of them end up walled off
@@ -1259,14 +1290,14 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     /**
      * Somewhere closer than the base to wait out an attacker: inside one of the team's barriers, or for hard bots a patch of fog
      */
-    private fun shelter(player: Player, npc: NPC, team: String): Tile? {
+    private fun shelter(player: Player, npc: NPC, team: String, fog: Boolean = difficulty(player) == HARD): Tile? {
         val base = StealingCreation.baseIndex(npc, team)
         val limit = StealingCreation.plotTile(npc, base).distanceTo(player.tile)
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp") ?: return null
         val plot = (0 until StealingCreation.PLOTS)
             .filter {
                 val type = StealingCreation.plotType(npc, it)
-                (it != base && StealingCreation.plotOwner(npc, it) == team && hp[it] > 0) || (type == "fog" && difficulty(player) == HARD)
+                (it != base && StealingCreation.plotOwner(npc, it) == team && hp[it] > 0) || (type == "fog" && fog)
             }
             .minByOrNull { StealingCreation.plotTile(npc, it).distanceTo(player.tile) } ?: return null
         val origin = StealingCreation.plotTile(npc, plot)
@@ -1321,6 +1352,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     companion object {
         // Where the camp's mystic stands, the camp itself lies across two regions
         private val CAMP = Tile(3126, 3635)
+        private const val ALONE_TICKS = 100
         private const val CLAY_TO_PROCESS = 20
         private const val PK_CLAY = 6
         private const val HUNT_RADIUS = 20
@@ -1364,6 +1396,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         private const val CURSES_LEVEL = 71
         private const val WRATH_LEVEL = 89
         private const val RETRIBUTION_LEVEL = 46
+        private const val KILN_TRIES = 3
         private const val WRATH_HEALTH_PERCENT = 20
         private const val MAKE_ONE = 0
         private const val MAKE_FIVE = 1

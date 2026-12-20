@@ -5,6 +5,7 @@ import content.entity.combat.damageDealers
 import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.world.music.playTrack
+import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
 import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
@@ -24,6 +25,8 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.isAdmin
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.Item
@@ -37,6 +40,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.map.zone.DynamicZones
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.engine.timer.toTicks
@@ -74,6 +78,14 @@ class StealingCreation : Script {
         playerDespawn {
             if (controller(this) != null) {
                 leave(this, deserter = false)
+            }
+        }
+
+        // A server that stops mid-game saves its players where they stood, cape and clay and all, with no game to go back to
+        playerSpawn {
+            if (controller(this) == null && equipment[EquipSlot.Cape.index].id.startsWith("cape_stealing_creation")) {
+                reset(this)
+                tele(Areas["stealing_creation_portal"].random())
             }
         }
     }
@@ -120,8 +132,24 @@ class StealingCreation : Script {
                 player.message("Your target seems to have disappeared.")
             }
         }
+        // A lesson's items are for the lessons after it, the head mystic's pupil keeps them
+        if (npc["stealing_creation_tutorial", false]) {
+            return
+        }
+        // What they carried lies where they fell once they have, both are noted now as the death itself clears them
+        val player = this
+        val fell = tile
+        val protect = praying("protect_item")
+        npc.queue("stealing_creation_drop_$index", DEATH_TICKS) {
+            if (controller(player) == npc) {
+                player.drop(fell, killer, protect)
+            }
+        }
+    }
+
+    private fun Player.drop(tile: Tile, killer: Player?, protect: Boolean) {
         val items = (inventory.items + equipment.items).filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
-        val kept = if (praying("protect_item")) items.maxByOrNull { it.def.cost } else null
+        val kept = if (protect) items.maxByOrNull { it.def.cost } else null
         val keptIndex = items.indexOf(kept)
         for ((index, item) in items.withIndex()) {
             // Admins can spawn items, so nothing they carry is ever dropped for others
@@ -147,6 +175,9 @@ class StealingCreation : Script {
 
     companion object {
         const val PLOTS = 64
+
+        // How long the death animation plays before a player is moved
+        private const val DEATH_TICKS = 5
         const val PLOT_SIZE = 8
         const val GRID = 8
         const val START_CLAY = 60
@@ -190,7 +221,8 @@ class StealingCreation : Script {
         /**
          * Tiles a player can respawn on inside a barrier, local to its plot
          */
-        private val entrances = listOf(2 to 2, 2 to 3, 2 to 4, 3 to 2, 3 to 4, 4 to 2, 4 to 4, 5 to 2, 5 to 3, 5 to 4)
+        // The ring between the barrier and the source, which fills the four tiles in the middle
+        internal val entrances = (2..5).flatMap { x -> (2..5).map { y -> x to y } }.filter { (x, y) -> x !in 3..4 || y !in 3..4 }
 
         /**
          * Reward points per game by personal score, 1 per 1,000 points up to 20,000 then by bracket
@@ -513,15 +545,19 @@ class StealingCreation : Script {
             player["stealing_creation_controller"] = npc
             player["stealing_creation_team"] = team
             player["minigame_format"] = "stealing_creation"
-            player["in_multi_combat"] = true
             player["in_pvp"] = true
             for (key in scoreKeys) {
                 player.clear(key)
             }
             player.clear("stealing_creation_kills")
             player.clear("stealing_creation_deaths")
+            // Everyone starts level: no prayers left on from the pen and no stats drained or boosted
+            player.clear(player.getActivePrayerVarKey())
+            player.levels.clear()
             player.equipment.transaction { set(EquipSlot.Cape.index, Item("cape_stealing_creation_$team")) }
             player.tele(spawnTile(plotTile(npc, baseIndex(npc, team)), team))
+            // Set once out of the pen, leaving an area takes it away
+            player["in_multi_combat"] = true
             player.options.set(1, "Attack")
             player.options.remove("Trade with")
             player.options.set(4, "Give-to")
@@ -620,7 +656,9 @@ class StealingCreation : Script {
             }
             player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_portal"].random()
             player.clear("stealing_creation_death")
+            player.appearance.hidden = false
             player.clearTransform()
+            player.flagAppearance()
             player.attackers.clear()
             player.damageDealers.clear()
             player.visuals.hits.clear()

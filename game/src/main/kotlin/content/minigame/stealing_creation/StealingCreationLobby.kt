@@ -76,10 +76,14 @@ class StealingCreationLobby : Script {
             }
         }
 
-        teleportTakeOff("*") {
-            // Nothing made in a game can leave it, teleporting out is the same as walking out on the team
+        teleportTakeOff("*") { spell ->
             if (StealingCreation.controller(this) != null) {
-                StealingCreation.leave(this, deserter = true)
+                // Home Teleport is the one way out by magic, and no different to walking out on the team. Nothing made in a game leaves with them
+                if (spell.endsWith("home_teleport")) {
+                    StealingCreation.leave(this, deserter = true)
+                } else {
+                    message("You can't teleport out of Stealing Creation.") // TODO proper message
+                }
                 return@teleportTakeOff false
             }
             if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {
@@ -236,6 +240,14 @@ class StealingCreationLobby : Script {
                 return Timer.CONTINUE
             }
             clear("stealing_creation_countdown")
+            begin()
+            return Timer.CANCEL
+        }
+
+        /**
+         * Starts a game with everyone waiting in the two pens
+         */
+        internal fun begin() {
             val blue = waiting("blue").toList()
             val red = waiting("red").toList()
             waiting("blue").clear()
@@ -245,7 +257,6 @@ class StealingCreationLobby : Script {
                 player.clear("stealing_creation_lobby_countdown")
             }
             StealingCreation.start(blue, red)
-            return Timer.CANCEL
         }
 
         /**
@@ -294,7 +305,13 @@ class StealingCreationLobby : Script {
         private val allocation: String
             get() = if (Settings["stealingCreation.botDifficulty", "normal"] == "hard") "stealing_creation_hard" else "stealing_creation"
 
-        private fun enoughPlayers() = waiting("blue").size >= minimum && waiting("red").size >= minimum
+        // Bots make up the numbers, they don't play a game on their own
+        private fun enoughPlayers() = waiting("blue").size >= minimum && waiting("red").size >= minimum && attended()
+
+        /**
+         * Whether anyone but bots is waiting
+         */
+        fun attended() = (waiting("blue") + waiting("red")).any { !it.isBot }
 
         private const val FENCE_X = 3131
         private const val FENCE_TRIES = 20

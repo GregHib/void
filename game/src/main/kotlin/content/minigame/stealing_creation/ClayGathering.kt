@@ -6,6 +6,7 @@ import content.minigame.stealing_creation.StealingCreation.Companion.controller
 import content.minigame.stealing_creation.StealingCreation.Companion.plot
 import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import content.minigame.stealing_creation.StealingCreation.Companion.resourceClass
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Rows
@@ -59,9 +60,13 @@ class ClayGathering : Script {
         }
         val tool = bestTool(row.string("tool"), skill)
         val anim = if (tool == 0) "stealing_creation_gather" else "${row.string("tool")}_class_${tool}_${row.string("anim")}"
+        // The client trails the server by part of a tile after a run and this animation holds the player still where they are seen
+        arriveDelay()
+        // Where that wait hasn't covered the player's last step, the first swing is shown late enough for the client to arrive
+        var catchUp: Int? = if (steps.last >= GameLoop.tick) CATCH_UP else null
         while (awaitDialogues()) {
-            // The game can end mid-swing
-            if (controller(this) != npc) {
+            // The game can end mid-swing, or the player be moved away without choosing to walk
+            if (controller(this) != npc || tile.distanceTo(target.tile) > REACH) {
                 break
             }
             if (remaining(npc, index) <= 0) {
@@ -73,7 +78,8 @@ class ClayGathering : Script {
                 break
             }
             face(target)
-            anim(anim)
+            anim(anim, delay = catchUp)
+            catchUp = null
             pause(GATHER_DELAY)
             if (controller(this) != npc) {
                 break
@@ -113,13 +119,14 @@ class ClayGathering : Script {
     /**
      * Success chance per attempt, one attempt every [GATHER_DELAY] ticks.
      * Calibrated to clay gathered per minute with a tool of the same class or better (2010 guide statistics):
-     * class 1: 36, class 2-3 at 99: 35, class 4 at 99: 32-33, class 5 at 99: 26 and at 80: 22.
+     * class 2-3 at 99: 35, class 4 at 99: 32-33, class 5 at 99: 26 and at 80: 22.
      * A tool below the clay's class is slower; how much slower is guessed, the wiki only says two or more classes below is very slow.
      * https://www.youtube.com/watch?v=1mlpFOF2Fqk&t=3047
      */
     private fun chance(clay: Int, tool: Int): IntRange {
         val base = when (clay) {
-            1 -> return 184..184
+            // Fragments come away every time: five of five in a recording of the training game, two ticks apart
+            1 -> return 255..255
             2, 3 -> 39..178
             4 -> 36..165
             else -> 29..132
@@ -165,6 +172,10 @@ class ClayGathering : Script {
 
     companion object {
         private const val GATHER_DELAY = 2
+        private const val REACH = 2
+
+        // Client cycles of 20ms, a full tick's worth
+        private const val CATCH_UP = 30
         private const val POINTS_PER_CLASS = 15
 
         private fun level(clay: Int) = (clay - 1) * 20

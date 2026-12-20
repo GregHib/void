@@ -18,6 +18,8 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.obj.GameObject
@@ -42,10 +44,12 @@ class StealingCreationArena :
         }
 
         objectOperate("Jump", "stealing_creation_rift") { (target) ->
+            arriveDelay()
             cross(target, Skill.Agility, RIFT_LEVEL, "wild_ditch_jump", delay = 60, startDelay = 33)
         }
 
         objectOperate("Climb", "stealing_creation_wall*") { (target) ->
+            arriveDelay()
             cross(target, Skill.Agility, WALL_LEVEL, "stealing_creation_climb_wall")
         }
 
@@ -53,6 +57,7 @@ class StealingCreationArena :
             if (controller(this) == null) {
                 return@objectOperate
             }
+            arriveDelay()
             anim("altar_pray")
             levels.set(Skill.Prayer, levels.getMax(Skill.Prayer))
             levels.set(Skill.Summoning, levels.getMax(Skill.Summoning))
@@ -93,11 +98,14 @@ class StealingCreationArena :
 
         timerTick("stealing_creation_fog") {
             if (get("stealing_creation_fog", false)) {
-                // A model-less npc, players are hidden from view inside the fog
+                // A model-less npc, players are hidden from view inside the fog, and off everyone else's right-click menu
+                appearance.hidden = true
                 transform("rupert_the_beard_3")
             } else {
+                appearance.hidden = false
                 clearTransform()
             }
+            flagAppearance()
             Timer.CANCEL
         }
 

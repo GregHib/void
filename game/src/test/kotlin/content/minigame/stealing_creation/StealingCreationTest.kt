@@ -3,15 +3,19 @@ package content.minigame.stealing_creation
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import content.entity.combat.target
 import content.entity.effect.transform
 import content.skill.magic.spell.hasSpellItems
+import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
+import content.skill.prayer.praying
 import content.skill.summoning.follower
 import content.skill.summoning.openBeastOfBurden
 import content.social.trade.offer
+import dialogueContinue
 import dialogueOption
 import floorItemOption
 import intEntry
@@ -19,6 +23,7 @@ import interfaceOption
 import itemOnNpc
 import itemOption
 import messages
+import npcOption
 import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -31,12 +36,15 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
 import walk
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -44,6 +52,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
@@ -197,6 +206,13 @@ internal class StealingCreationTest : WorldTest() {
 
         assertTrue(blue.inventory.contains("sacred_clay_class_5"))
         assertTrue(blue["stealing_creation_gathered", 0] >= 75)
+
+        // Moved away without walking, the gathering doesn't carry on from afar
+        blue.tele(spot.add(-6, 0))
+        tick(4)
+        val carried = blue.inventory.count("sacred_clay_class_5")
+        tick(30)
+        assertEquals(carried, blue.inventory.count("sacred_clay_class_5"))
     }
 
     @Test
@@ -307,7 +323,10 @@ internal class StealingCreationTest : WorldTest() {
 
         blue.target = red
         red.damage(10_000, source = blue)
-        tick(10)
+        tick(2)
+        // Not until they've fallen
+        assertTrue(FloorItems.at(deathTile).none { it.id == "sacred_clay_class_1" })
+        tick(8)
         assertTrue(FloorItems.at(deathTile).any { it.id == "sacred_clay_class_1" })
         assertTrue(blue.containsMessage("You killed"))
         assertTrue(blue.containsMessage("Your target seems to have disappeared."))
@@ -562,9 +581,15 @@ internal class StealingCreationTest : WorldTest() {
         blue.openBeastOfBurden()
         assertTrue(blue.containsMessage("You can't do that while you are hidden."))
 
+        // Out of sight and off other players' menus, which the client takes from the appearance
+        tick(2)
+        assertTrue(blue.appearance.hidden)
+
         blue.tele(clear)
         tick()
         assertFalse(blue["stealing_creation_fog", false])
+        tick(2)
+        assertFalse(blue.appearance.hidden)
     }
 
     @Test
@@ -624,6 +649,37 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `The kiln protects whoever opens it in peace, not someone already under attack`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val kiln = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "kiln" }
+        val obj = GameObjects.at(StealingCreation.plotTile(npc, kiln).add(3, 3)).first { it.id == "stealing_creation_kiln" }
+        blue.inventory.add("sacred_clay_class_1", 2)
+        blue.tele(obj.tile.addY(-1))
+        red.tele(obj.tile.add(1, -1))
+
+        blue.objectOption(obj, "Process")
+        tick(2)
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+        assertTrue(blue.hasClock("stealing_creation_kiln_protection"))
+        blue.close("stealing_creation_kiln")
+
+        // With a fight already on it opens without protection, and the first blow breaks off the work
+        blue.start("under_attack", 16)
+        blue.objectOption(obj, "Process")
+        tick(2)
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+        assertFalse(blue.hasClock("stealing_creation_kiln_protection"))
+        blue.damage(10, source = red)
+        tick(2)
+        assertFalse(blue.interfaces.contains("stealing_creation_kiln"))
+        // It can be opened again straight away
+        blue.objectOption(obj, "Process")
+        tick(2)
+        assertTrue(blue.interfaces.contains("stealing_creation_kiln"))
+    }
+
+    @Test
     fun `Kiln stays open after making an item`() {
         val (blue, _) = start()
         blue.levels.set(Skill.Smithing, 99)
@@ -669,7 +725,7 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
-    fun `Teleporting out of a game is leaving it, nothing made comes along`() {
+    fun `Only Home Teleport leaves a game, and nothing made comes along`() {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!
         val teammate = createPlayer(blue.tile.addY(1))
@@ -678,13 +734,35 @@ internal class StealingCreationTest : WorldTest() {
         StealingCreation.players(npc, "blue").add(teammate)
         blue.inventory.add("sacred_clay_class_3", 2)
 
-        Teleport.teleport(blue, Tile(3222, 3218), "modern")
+        // Any other teleport is refused where they stand
+        val stood = blue.tile
+        Teleport.teleport(blue, Tile(3222, 3218), "modern", "varrock_teleport")
+        tick(6)
+        assertEquals(npc, StealingCreation.controller(blue))
+        assertEquals(stood, blue.tile)
+        assertTrue(blue.containsMessage("You can't teleport out of Stealing Creation."))
+
+        Teleport.teleport(blue, Tile(3222, 3218), "modern", "lumbridge_home_teleport")
         tick(6)
 
         assertNull(StealingCreation.controller(blue))
         assertTrue(blue.tile in Areas["stealing_creation_portal"])
         assertTrue(blue.inventory.isEmpty())
         assertEquals(2, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_3"])
+    }
+
+    @Test
+    fun `Logging in with no game to go back to leaves its items behind`() {
+        val (blue, _) = start()
+        blue.inventory.add("sacred_clay_class_1", 3)
+        // As saved by a server that stopped mid-game: still in the arena, with nothing left of the game itself
+        blue.clear("stealing_creation_controller")
+
+        Spawn.player(blue)
+
+        assertTrue(blue.tile in Areas["stealing_creation_portal"])
+        assertTrue(blue.inventory.isEmpty())
+        assertTrue(blue.equipment.isEmpty())
     }
 
     @Test
@@ -813,6 +891,88 @@ internal class StealingCreationTest : WorldTest() {
 
         assertEquals(walled, StealingCreation.plot(npc, StealingCreation.respawnTile(npc, "blue", wall.add(9, 4))))
         assertEquals(0, StealingCreation.plot(npc, StealingCreation.respawnTile(npc, "blue", base.add(9, 4))))
+        // Inside the barrier and never on the source in its middle
+        assertEquals(12, StealingCreation.entrances.size)
+        assertTrue(StealingCreation.entrances.all { (x, y) -> (x in 2..5 && y in 2..5) && (x !in 3..4 || y !in 3..4) })
+    }
+
+    @Test
+    fun `A barrier is attacked from the tile outside the piece clicked`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in 1..3 }
+        val origin = StealingCreation.plotTile(npc, walled)
+        red.tele(origin.add(7, 1))
+        blue.tele(origin)
+        blue.levels.set(Skill.Construction, 99)
+        blue.inventory.add("barrier_class_5", 4)
+        tick(2)
+        blue.objectOption(GameObjects.at(origin.add(1, 2)).first { it.id == "stealing_creation_barrier_space" }, "Build")
+        tick(10)
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        val full = hp[walled]
+
+        // A step out from the wall, not on the wall's own tile or beside it along the wall
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        tick(8)
+        assertEquals(origin.add(7, 4), red.tile)
+        assertEquals(full - 1, hp[walled])
+
+        // Diagonally out from a corner
+        red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
+        tick(8)
+        assertEquals(origin.add(7, 7), red.tile)
+        assertEquals(full - 2, hp[walled])
+    }
+
+    @Test
+    fun `Death prayers strike in a game and everyone starts it level`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+        val blue = join("blue")
+        blue.levels.set(Skill.Attack, 1)
+        blue.addVarbit(blue.getActivePrayerVarKey(), "thick_skin", refresh = false)
+        val red = join("red")
+        tick(TimeUnit.MINUTES.toTicks(1) + 2)
+        val npc = StealingCreation.controller(blue)!!
+
+        assertFalse(blue.praying("thick_skin"))
+        assertEquals(blue.levels.getMax(Skill.Attack), blue.levels.get(Skill.Attack))
+        // The arena is multi-combat, which leaving the pen must not take away
+        assertTrue(blue.inMultiCombat)
+
+        val tile = StealingCreation.plotTile(npc, 9)
+        blue.tele(tile)
+        red.tele(tile.addX(1))
+        blue[PrayerConfigs.PRAYERS] = "normal"
+        blue.addVarbit(blue.getActivePrayerVarKey(), "retribution", refresh = false)
+        tick(1)
+        val before = red.levels.get(Skill.Constitution)
+        // Not fighting back, so there's no target: whoever stands next to them is hit
+        blue.damage(blue.levels.get(Skill.Constitution), source = red)
+        tick(4)
+
+        assertTrue(red.levels.get(Skill.Constitution) < before)
+    }
+
+    @Test
+    fun `A fighter steps off the tile of an enemy stood under them to attack`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val tile = StealingCreation.plotTile(npc, 9)
+        blue.tele(tile)
+        red.tele(tile)
+        blue.levels.set(Skill.Attack, 99)
+        blue.levels.set(Skill.Strength, 99)
+        tick(1)
+
+        blue.playerOption(red, "Attack")
+        tick(12)
+
+        assertEquals(tile, red.tile)
+        assertEquals(1, blue.tile.distanceTo(tile))
+        assertTrue(red.hasClock("under_attack"))
     }
 
     @Test
@@ -826,6 +986,24 @@ internal class StealingCreationTest : WorldTest() {
 
         assertTrue(player in StealingCreationLobby.waiting("red"))
         assertTrue(player.tile.x < 3131)
+    }
+
+    @Test
+    fun `Each of the camp's mystics puts a player on a team when asked`() {
+        for ((index, id) in listOf("mystic", "mystic_2", "mystic_3").withIndex()) {
+            val mystic = createNPC(id, Tile(3126, 3635 + index))
+            val player = createPlayer(mystic.tile.addX(1))
+
+            player.npcOption(mystic, "Talk-to")
+            tick()
+            // The greeting, then "Just put me on a team" and the two lines that follow it
+            player.dialogueContinue()
+            player.dialogueOption("line1")
+            player.dialogueContinue(2)
+            tick()
+
+            assertTrue(player in StealingCreationLobby.waiting("blue") || player in StealingCreationLobby.waiting("red")) { "$id left the player out" }
+        }
     }
 
     @Test

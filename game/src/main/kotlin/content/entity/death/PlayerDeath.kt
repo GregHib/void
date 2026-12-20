@@ -206,7 +206,7 @@ class PlayerDeath : Script {
             return
         }
         source.gfx("retribution")
-        val maxHit = (source.levels.get(Skill.Prayer) * 2.5).toInt()
+        val maxHit = (source.levels.getMax(Skill.Prayer) * 2.5).toInt()
         val target = source.target
         for (direction in Direction.all) {
             val tile = source.tile.add(direction)
