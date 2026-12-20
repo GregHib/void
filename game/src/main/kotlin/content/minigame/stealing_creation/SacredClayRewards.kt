@@ -168,9 +168,11 @@ class SacredClayRewards : Script {
             return
         }
         // Drain is shared between all charged pieces worn
-        val bonus = gained.coerceAtMost(pieces.sumOf { equipment[it].charges() } * 10)
+        // As with tools, a full piece's charge is worth the configured experience
+        val scale = Settings["stealingCreation.armourBonusExperience", TOOL_CHARGES].coerceAtLeast(1) / TOOL_CHARGES.toDouble()
+        val bonus = gained.coerceAtMost((pieces.sumOf { equipment[it].charges() } * 10 * scale).toInt())
         val remaining = pieces.associateWith { equipment[it].charges() }.toMutableMap()
-        var drain = bonus / 10
+        var drain = (bonus / 10 / scale).toInt().coerceAtMost(remaining.values.sum())
         // A piece that runs out leaves its share for the others to pay
         while (drain > 0) {
             val charged = remaining.filterValues { it > 0 }.keys.toList()
@@ -256,7 +258,7 @@ class SacredClayRewards : Script {
     companion object {
         private const val VOLATILE_STEP = 2934
 
-        // Charges of a new sacred clay tool
+        // Charges of a new sacred clay tool or piece of armour
         private const val TOOL_CHARGES = 24450
 
         // "Level 40 in the relevant skill is required."

@@ -139,6 +139,25 @@ class SacredClayRewardsTest : WorldTest() {
     }
 
     @Test
+    fun `Sacred clay armour lasts for the bonus experience configured`() {
+        val configured = Settings["stealingCreation.armourBonusExperience", ""]
+        Settings.load(mapOf("stealingCreation.armourBonusExperience" to "244500"))
+        try {
+            val player = createPlayer(Tile(3142, 3635))
+            player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 24450)
+            player.equipment.set(EquipSlot.Chest.index, "sacred_clay_platebody", 24450)
+
+            player.exp(Skill.Attack, 1000.0)
+
+            assertEquals(2000.0, player.experience.get(Skill.Attack))
+            assertEquals(24400, player.equipment.charges(player, EquipSlot.Hat.index))
+            assertEquals(24400, player.equipment.charges(player, EquipSlot.Chest.index))
+        } finally {
+            Settings.load(mapOf("stealingCreation.armourBonusExperience" to configured))
+        }
+    }
+
+    @Test
     fun `A piece of armour that runs out leaves its share of the drain to the rest`() {
         val player = createPlayer(Tile(3142, 3635))
         player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 1)
