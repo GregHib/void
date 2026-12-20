@@ -98,7 +98,7 @@ internal class MageTrainingArenaTest : WorldTest() {
         val exit = findObject("exit_portal_mage_training_arena", Tile(3335, 9612), Tile(3389, 9663))
 
         player.objectOption(exit, "Enter")
-        tick(10)
+        tick(11)
 
         assertEquals(Tile(3361, 3318), player.tile)
         assertFalse(player.inventory.contains("cube"))

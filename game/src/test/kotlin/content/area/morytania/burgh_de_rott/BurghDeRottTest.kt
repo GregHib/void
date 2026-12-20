@@ -55,7 +55,7 @@ class BurghDeRottTest : WorldTest() {
         assertEquals("furnace_burgh_de_rott", furnace.def(player).stringId)
 
         player.objectOption(furnace, "Smelt")
-        tick(3)
+        tick(4)
 
         assertTrue(player.hasOpen("dialogue_skill_creation"))
     }

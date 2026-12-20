@@ -134,7 +134,7 @@ class NatureSpiritTest : WorldTest() {
 
         val eastStone = GameObjects.find(Tile(3441, 3336), "stonedisc_ds_spirit")
         player.itemOnObject(eastStone, player.inventory.indexOf("a_used_spell"))
-        tick(3)
+        tick(4)
         assertTrue(player["ns_grey_correct", false])
 
         player.tele(3440, 3335)
@@ -148,7 +148,7 @@ class NatureSpiritTest : WorldTest() {
 
         // Grotto
         player.objectOption(grotto, "Enter")
-        tick(4)
+        tick(5)
         assertEquals(Tile(3442, 9734), player.tile)
         player.tele(3442, 9739)
         tick(4)

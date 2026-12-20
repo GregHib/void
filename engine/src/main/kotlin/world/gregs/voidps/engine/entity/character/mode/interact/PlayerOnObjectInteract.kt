@@ -29,7 +29,7 @@ data class PlayerOnObjectInteract(
         Script.launch {
             val id = target.def(player).stringId
             if (!noDelays.contains("$option:$id") && !noDelays.contains("$option:*")) {
-                player.stepDelay()
+                player.arriveDelay()
             }
             for (block in map["$option:$id"] ?: map["$option:*"] ?: return@launch) {
                 block(player, this@PlayerOnObjectInteract)

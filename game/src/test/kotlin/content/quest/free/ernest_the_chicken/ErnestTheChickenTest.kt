@@ -383,7 +383,8 @@ class ErnestTheChickenTest : WorldTest() {
     @Test
     fun `A second player cannot start the secret passage while the wall is open`() {
         val first = createPlayer(Tile(3098, 3360))
-        val second = createPlayer(Tile(3098, 3360))
+        // Beside the sconce already, a step there would outlast the moment the wall stands open
+        val second = createPlayer(Tile(3097, 3360))
         first.objectOption(GameObjects.find(Tile(3097, 3360), "ernest_candle_sconce"), "Search")
         tickIf(12) { GameObjects.findOrNull(Tile(3096, 3358), "ernest_secret_wall_south_opened") == null }
         assertNotNull(GameObjects.findOrNull(Tile(3096, 3358), "ernest_secret_wall_south_opened"))

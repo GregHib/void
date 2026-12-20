@@ -169,7 +169,7 @@ interface Operation {
         val npcObject = Object2ObjectOpenHashMap<String, MutableList<suspend NPC.(NPCOnObjectInteract) -> Unit>>(2)
         val npcFloorItem = Object2ObjectOpenHashMap<String, MutableList<suspend NPC.(NPCOnFloorItemInteract) -> Unit>>(2)
 
-        // Don't call stepDelay before an object interaction
+        // Don't call arriveDelay before an object interaction
         val noDelays = mutableSetOf<String>()
 
         override fun close() {

@@ -429,15 +429,6 @@ interface Character :
     }
 
     /**
-     * Holds an interaction with an object back until the tick after the character's last step
-     */
-    suspend fun stepDelay() {
-        if (steps.last > GameLoop.tick) {
-            delay(1)
-        }
-    }
-
-    /**
      * Set the range a player can interact with their target from
      */
     suspend fun approachRange(range: Int?, update: Boolean = true) {
