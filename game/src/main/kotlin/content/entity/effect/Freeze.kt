@@ -77,5 +77,7 @@ class Freeze : Script {
 
     fun stop(character: Character, logout: Boolean) {
         character.stop("movement_delay")
+        // Stopped early, by death for one, there's nothing left to count the freeze or its immunity down
+        character.movementDelay = 0
     }
 }

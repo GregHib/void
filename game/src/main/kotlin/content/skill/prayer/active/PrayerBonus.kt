@@ -46,7 +46,7 @@ class PrayerBonus(val definitions: PrayerDefinitions) :
             target.anim("deflect", delay)
             target.gfx("deflect_$type", delay)
             if (random.nextDouble() >= 0.4) {
-                target.hit(target = source, offensiveType = "deflect", delay = delay, damage = (damage * 0.10).toInt())
+                target.hit(target = source, offensiveType = "deflect", delay = delay, spell = "", damage = (damage * 0.10).toInt())
             }
         }
     }

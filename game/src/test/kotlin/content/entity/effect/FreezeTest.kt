@@ -25,4 +25,18 @@ class FreezeTest : WorldTest() {
         tick(4)
         assertEquals(Tile(3229, 3215), player.tile)
     }
+
+    @Test
+    fun `A freeze cut short by death leaves the player free to be frozen again`() {
+        val player = createPlayer(Tile(3229, 3215))
+        val caster = createPlayer(Tile(3230, 3215))
+
+        player.freeze(10)
+        tick(1)
+        player.softTimers.stopAll()
+
+        assertFalse(player.frozen)
+        assertFalse(player.frozenImmune)
+        assertTrue(caster.freeze(player, 10))
+    }
 }

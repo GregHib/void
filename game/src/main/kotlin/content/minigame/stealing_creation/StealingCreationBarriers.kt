@@ -138,6 +138,11 @@ class StealingCreationBarriers : Script {
         // The click's own path runs on to the wall's tile
         steps.clear()
         val stand = attackTile(this, plotTile(npc, index), target)
+        // Waiting on a walk that can't happen would hold every hit on them back to land at once
+        if (tile != stand && hasClock("movement_delay")) {
+            message("A magical force stops you from moving.")
+            return
+        }
         walkToDelay(stand)
         // With the plot next door in the way there's only the wall's own tile to stand on
         if (tile != stand) {

@@ -8,6 +8,7 @@ import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import content.entity.combat.hit.hit
 import content.entity.combat.target
+import content.entity.effect.freeze
 import content.entity.effect.transform
 import content.entity.player.effect.energy.runEnergy
 import content.skill.magic.spell.hasSpellItems
@@ -1017,6 +1018,37 @@ internal class StealingCreationTest : WorldTest() {
         tick(8)
         assertEquals(origin.add(6, 7), red.tile)
         assertEquals(full - 5, hp[walled])
+    }
+
+    @Test
+    fun `A frozen attacker out of reach of a barrier isn't held waiting to walk to it`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in 1..3 }
+        val origin = StealingCreation.plotTile(npc, walled)
+        red.tele(origin.add(7, 1))
+        blue.tele(origin)
+        blue.levels.set(Skill.Construction, 99)
+        blue.inventory.add("barrier_class_5", 4)
+        tick(2)
+        blue.objectOption(GameObjects.at(origin.add(1, 2)).first { it.id == "stealing_creation_barrier_space" }, "Build")
+        tick(10)
+
+        red.freeze(30)
+        tick()
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        tick(3)
+        // Hits on someone delayed wait for them, and would all land together
+        assertFalse(red.delayed)
+        assertEquals(origin.add(7, 1), red.tile)
+        assertTrue(red.containsMessage("A magical force stops you from moving."))
+    }
+
+    @Test
+    fun `Someone saved inside a waiting pen logs in outside it`() {
+        val player = createPlayer(Areas["stealing_creation_blue_lobby"].random())
+        Spawn.player(player)
+        assertTrue(player.tile in Areas["stealing_creation_exit"])
     }
 
     @Test

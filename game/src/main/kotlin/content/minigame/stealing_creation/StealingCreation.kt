@@ -158,7 +158,7 @@ class StealingCreation : Script {
             // Only one of a stack is protected
             val amount = if (index == keptIndex) item.amount - 1 else item.amount
             if (amount > 0) {
-                FloorItems.add(tile, item.id, amount, owner = killer ?: this)
+                FloorItems.add(tile, item.id, amount, revealTicks = REVEAL_TICKS, owner = killer ?: this)
             }
         }
         val cape = equipment[EquipSlot.Cape.index]
@@ -177,6 +177,9 @@ class StealingCreation : Script {
 
         // How long the death animation plays before a player is moved
         private const val DEATH_TICKS = 5
+
+        // A minute before anyone but the killer can see what was dropped
+        private const val REVEAL_TICKS = 100
         const val PLOT_SIZE = 8
         const val GRID = 8
         const val START_CLAY = 60

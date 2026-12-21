@@ -76,6 +76,13 @@ class StealingCreationLobby : Script {
             }
         }
 
+        // A server that stops saves those waiting inside a pen they're no longer listed for
+        playerSpawn {
+            if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {
+                tele(Areas["stealing_creation_exit"].random())
+            }
+        }
+
         teleportTakeOff("*") { spell ->
             if (StealingCreation.controller(this) != null) {
                 // Home Teleport is the one way out by magic, and no different to walking out on the team. Nothing made in a game leaves with them
