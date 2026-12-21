@@ -6,9 +6,9 @@ import content.entity.player.modal.book.Books
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.praying
 import dialogueOption
+import interfaceOption
 import io.mockk.every
 import io.mockk.spyk
-import interfaceOption
 import itemOnObject
 import itemOption
 import messages
@@ -16,7 +16,6 @@ import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
 import skipDialogues
-import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.client.ui.InterfaceApi
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
@@ -24,6 +23,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.get

@@ -17,7 +17,6 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
-import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.equals
 
 class Glorie : Script {
@@ -32,7 +31,7 @@ class Glorie : Script {
         }
 
         itemOnObjectOperate("a_key", "gate_33_closed") { (target) ->
-            if (target.tile.equals(2515, 9575)){
+            if (target.tile.equals(2515, 9575)) {
                 freeGolrie(target, keyUsed = true)
             }
         }
