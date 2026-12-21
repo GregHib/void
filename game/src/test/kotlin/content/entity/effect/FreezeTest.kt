@@ -135,4 +135,22 @@ class FreezeTest : WorldTest() {
         assertTrue(npc.frozen)
         assertTrue(npc.hasClock("movement_delay"))
     }
+
+    @Test
+    fun `A freeze holds its target for every tick of its duration and no longer`() {
+        val caster = createPlayer(emptyTile.addX(-1))
+        val npc = createNPC("guard_falador", emptyTile)
+        tick(2)
+
+        caster.hit(npc, offensiveType = "magic", spell = "ice_rush", damage = 10)
+        repeat(8) {
+            npc.walkTo(emptyTile.addY(25))
+            tick(1)
+            assertEquals(emptyTile, npc.tile)
+        }
+        npc.walkTo(emptyTile.addY(25))
+        tick(1)
+
+        assertNotEquals(emptyTile, npc.tile)
+    }
 }
