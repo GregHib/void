@@ -77,6 +77,7 @@ degrade = "destroy"
 bank_stacks = false
 charges = 29340
 slot = "Weapon"
+cast = "You start harpooning fish."
 examine = "Your volatile tool wants to spear some big fish."
 weight = 2.0
 
@@ -152,6 +153,7 @@ degrade = "destroy"
 bank_stacks = false
 charges = 24450
 slot = "Weapon"
+cast = "You start harpooning fish."
 examine = "Your sacred clay tool has transformed into a harpoon."
 weight = 2.0
 

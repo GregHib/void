@@ -1,27 +1,42 @@
 package content.minigame.stealing_creation
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import content.social.chat.QuickChat
+import continueDialogue
 import dialogueOption
 import interfaceOption
+import itemOnItem
+import itemOnObject
 import itemOption
 import messages
+import npcOption
+import objectOption
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.charges
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 import kotlin.test.assertEquals
 
 class SacredClayRewardsTest : WorldTest() {
@@ -42,6 +57,75 @@ class SacredClayRewardsTest : WorldTest() {
 
         assertEquals("proto_tool", player.inventory[0].id)
         assertEquals(1000, player.inventory.charges(player, 0))
+    }
+
+    @TestFactory
+    fun `Every reward tool earns bonus experience in its own skill`() = listOf("sacred", "volatile").flatMap { form ->
+        val uses = mapOf<String, (Player) -> Unit>(
+            "pickaxe" to { player ->
+                // Always rolling low mines gems, which earn nothing
+                setRandom(Random)
+                player.objectOption(createObject("tin_rocks_rock_1", player.tile.addY(1)), "Mine")
+                tickIf { !player.inventory.contains("tin_ore") }
+            },
+            "hatchet" to { player ->
+                player.objectOption(createObject("tree", player.tile.addY(1)), "Chop down")
+                tickIf { player.inventory.spaces >= 27 }
+            },
+            "harpoon" to { player ->
+                player.npcOption(createNPC("fishing_spot_cage_harpoon_catherby", player.tile.addY(1)), "Harpoon")
+                tickIf { player.inventory.spaces >= 27 }
+            },
+            "butterfly_net" to { player ->
+                player.equipment.set(EquipSlot.Weapon.index, player.inventory[0].id, player.inventory.charges(player, 0))
+                player.inventory.clear(0)
+                player.npcOption(createNPC("ruby_harvest", player.tile.addY(1)), "Catch")
+                tick(3)
+            },
+            "fletching_knife" to { player ->
+                player.inventory.add("logs")
+                player.itemOnItem(0, 1)
+                tick()
+                player.dialogueOption(id = "dialogue_skill_creation", component = "choice2")
+                tick(3)
+            },
+            "hammer" to { player ->
+                player.tele(Tile(3187, 3426))
+                player.inventory.add("bronze_bar")
+                player.itemOnObject(GameObjects.find(Tile(3188, 3426), "anvil"), 1)
+                tick()
+                player.interfaceOption("smithing", "dagger_1", "Make 1 Dagger", optionIndex = 0)
+                tick(5)
+            },
+            "needle" to { player ->
+                player.inventory.add("thread")
+                player.inventory.add("leather")
+                player.itemOnItem(0, 2)
+                tick(1)
+                player.continueDialogue("dialogue_skill_creation", "choice1")
+                tick(3)
+            },
+        )
+        uses.map { (tool, use) ->
+            dynamicTest("${form}_clay_$tool") {
+                setRandom(object : FakeRandom() {
+                    override fun nextInt(until: Int): Int = 0
+                })
+                val player = createPlayer(emptyTile)
+                for (skill in Skill.entries) {
+                    player.experience.set(skill, 14_000_000.0)
+                }
+                val id = "${form}_clay_$tool"
+                val full = ItemDefinitions.get(id)["charges", 0]
+                player.inventory.set(0, id, full)
+
+                use(player)
+
+                val slot = player.inventory.indexOf(id)
+                val charges = if (slot != -1) player.inventory.charges(player, slot) else player.equipment.charges(player, EquipSlot.Weapon.index)
+                assertTrue(charges < full, "$id gave no bonus")
+            }
+        }
     }
 
     @Test
