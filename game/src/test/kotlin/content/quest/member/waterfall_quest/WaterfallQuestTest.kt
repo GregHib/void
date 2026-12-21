@@ -16,6 +16,7 @@ import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
 import skipDialogues
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.client.ui.InterfaceApi
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
@@ -33,6 +34,7 @@ import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class WaterfallQuestTest : WorldTest() {
@@ -96,10 +98,12 @@ class WaterfallQuestTest : WorldTest() {
         assertEquals("started", player["waterfall_quest", "unstarted"])
         player.tele(2511, 3481)
         player["waterfall_quest"] = "found_hudon"
+        val standing = player.appearance.emote
         player.objectOption(GameObjects.find(Tile(2512, 3468), "waterfall_rock"), "Swim to")
         tickIf(30) { player.tile != Tile(2527, 3413) }
         assertEquals(Tile(2527, 3413), player.tile)
         assertEquals("dialogue_message1", player.dialogue)
+        assertEquals(standing, player.appearance.emote)
         player.skipDialogues()
         assertEquals(null, player.dialogue)
         player.npcOption(NPCs.find(player.tile.regionLevel, "gerald_baxtorian_falls"), "Talk-to")
@@ -699,13 +703,20 @@ class WaterfallQuestTest : WorldTest() {
         player["waterfall_quest"] = "restored_amulet"
         val hitpoints = player.levels.get(Skill.Constitution)
         val visited = mutableSetOf<Tile>()
+        val standing = player.appearance.emote
+        var floating = standing
         player.objectOption(GameObjects.find(Tile(2603, 9910), "waterfall_chalice"), "Take treasure")
         tickIf(40) {
             visited.add(player.tile)
+            if (player.tile.level == 2) {
+                floating = player.appearance.emote
+            }
             player.tile != Tile(2527, 3413)
         }
         assertEquals(Tile(2527, 3413), player.tile)
         assertTrue(visited.contains(Tile(2540, 9912, 2)), "Missing intermediate flood route: $visited")
         assertEquals(hitpoints, player.levels.get(Skill.Constitution))
+        assertNotEquals(standing, floating)
+        assertEquals(standing, player.appearance.emote)
     }
 }

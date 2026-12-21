@@ -12,6 +12,8 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.clearRenderEmote
+import world.gregs.voidps.engine.entity.character.player.renderEmote
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.event.AuditLog
@@ -24,11 +26,10 @@ import world.gregs.voidps.type.Tile
 
 class WaterfallDungeon : Script {
     init {
-        itemOnObjectOperate("air_rune,water_rune,earth_rune", "pillar") { interaction ->
-            if (placeRune(interaction.target.tile, interaction.item.id)) {
+        itemOnObjectOperate("air_rune,water_rune,earth_rune", "pillar") { (target, item) ->
+            if (placeRune(target.tile, item.id)) {
                 message("You place the rune on the stand.")
-                // TODO 950.1 uses graphic 86; retain the 634 smokepuff_large id 188.
-                areaGfx("smokepuff_large", interaction.target.tile, height = 160)
+                areaGfx("imp_puff", target.tile, height = 160)
                 delay(2)
                 message("The rune stone disappears in a puff of smoke.")
             }
@@ -92,11 +93,13 @@ class WaterfallDungeon : Script {
         delay(2)
         message("Water floods into the cavern.")
         tele(2539, 9914, 2)
+        renderEmote("swim")
         walkOverDelay(Tile(2539, 9913, 2))
         walkOverDelay(Tile(2539, 9912, 2))
         walkOverDelay(Tile(2540, 9912, 2))
         message("You are washed downstream, but feel lucky to be alive.")
         tele(2527, 3413, 0)
+        clearRenderEmote()
     }
 
     internal fun Player.completeQuest(): Boolean {
@@ -143,8 +146,8 @@ class WaterfallDungeon : Script {
     }
 
     companion object {
-        const val ALL_RUNES = (1 shl 18) - 1
-        val RUNES = listOf("air_rune", "water_rune", "earth_rune")
-        val PILLARS = listOf(Tile(2562, 9910), Tile(2562, 9912), Tile(2562, 9914), Tile(2569, 9910), Tile(2569, 9912), Tile(2569, 9914))
+        private const val ALL_RUNES = (1 shl 18) - 1
+        private val RUNES = listOf("air_rune", "water_rune", "earth_rune")
+        private val PILLARS = listOf(Tile(2562, 9910), Tile(2562, 9912), Tile(2562, 9914), Tile(2569, 9910), Tile(2569, 9912), Tile(2569, 9914))
     }
 }

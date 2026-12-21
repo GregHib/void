@@ -1,6 +1,7 @@
 package content.area.kandarin.baxtorian_falls
 
 import content.entity.combat.hit.damage
+import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.Shock
 import content.entity.player.inv.item.addOrDrop
 import content.entity.player.dialogue.type.player
@@ -11,12 +12,14 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.clearRenderEmote
 import world.gregs.voidps.engine.entity.character.player.renderEmote
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.equals
 
 class BaxtorianFalls : Script {
     init {
@@ -115,7 +118,7 @@ class BaxtorianFalls : Script {
         }
 
         objectOperate("Open", "waterfall_exit") { (target) ->
-            if (target.tile == Tile(2574, 9860)) {
+            if (target.tile.equals(2574, 9860)) {
                 tele(2511, 3463)
                 message("You open the door and walk through.")
             }
@@ -124,7 +127,7 @@ class BaxtorianFalls : Script {
         objectOperate("Search", "crate_10") { (target) ->
             message("You search the crate...")
             delay(2)
-            if (target.tile != Tile(2548, 9565)) {
+            if (!target.tile.equals(2548, 9565)) {
                 message("You search the crate but find nothing.")
             } else if (inventory.contains("a_key")) {
                 message("You find nothing of interest.")
@@ -138,10 +141,11 @@ class BaxtorianFalls : Script {
     private suspend fun Player.swimDownstream() {
         walkOverDelay(Tile(2512, 3472))
         sound("water_splash") // TODO 950.1 uses watersplash 6382.
-        // TODO 950.1 map animation 68, delay 3 at 2512,3475; no confirmed 634 graphic.
+        areaGfx("big_splash", Tile(2512, 3475))
         renderEmote("drowning") // TODO 950.1 uses human_drowning animation 765.
         player<Shock>("Aargh!", clickToContinue = false)
         tele(2527, 3413)
+        clearRenderEmote()
         statement("The current was too strong, and you were washed downstream.")
     }
 }

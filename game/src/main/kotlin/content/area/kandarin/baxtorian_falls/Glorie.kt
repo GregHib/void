@@ -18,15 +18,23 @@ import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.equals
 
 class Glorie : Script {
+
     init {
         npcOperate("Talk-to", "golrie") { golrieDialogue() }
+
         objectOperate("Open", "gate_33_closed") { (target) ->
-            if (target.tile == Tile(2515, 9575)) freeGolrie(target, keyUsed = false)
+            if (target.tile.equals(2515, 9575)) {
+                freeGolrie(target, keyUsed = false)
+            }
         }
+
         itemOnObjectOperate("a_key", "gate_33_closed") { (target) ->
-            if (target.tile == Tile(2515, 9575)) freeGolrie(target, keyUsed = true)
+            if (target.tile.equals(2515, 9575)){
+                freeGolrie(target, keyUsed = true)
+            }
         }
     }
 
@@ -272,7 +280,6 @@ class Glorie : Script {
             message("The key fits the gate.")
         }
         set("waterfall_golrie_freed", true)
-        // TODO 950.1 open gate object is 89210; retain the 634 gate_33_opened mapping.
         enterDoor(target)
         message("You open the gate and walk through.")
     }

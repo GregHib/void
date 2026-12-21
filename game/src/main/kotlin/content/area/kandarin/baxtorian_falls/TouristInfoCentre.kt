@@ -21,7 +21,6 @@ class TouristInfoCentre : Script {
                     addOrDrop("book_on_baxtorian")
                     message("You find a book named 'Book on Baxtorian'")
                 }
-                // TODO 950.1 ground/loot flow uses book 292 at 2519,3427,1; repeat leaves one book.
             } else {
                 message("You find nothing of interest.")
             }

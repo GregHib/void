@@ -20,6 +20,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.equals
 
 class GlarialsTomb : Script {
     init {
@@ -63,7 +64,7 @@ class GlarialsTomb : Script {
         objectOperate("Search", "crate_11") { (target) ->
             message("You search the crate")
             delay(3)
-            if (target.tile != Tile(2589, 9888)) {
+            if (!target.tile.equals(2589, 9888)) {
                 message("You search the crate but find nothing.")
                 return@objectOperate
             }
@@ -71,7 +72,6 @@ class GlarialsTomb : Script {
                 addOrDrop("a_key_waterfall_dungeon")
             }
             message("and find a large key")
-            // TODO 950.1 ground key 298 at 2589,9887 and pickup/loot flow.
         }
 
         objectOperate("Search", "glarials_chest_opened") {
@@ -119,7 +119,7 @@ class GlarialsTomb : Script {
         }
 
         itemOnObjectOperate("a_key_waterfall_dungeon", "door_29_closed") { (target) ->
-            if (target.tile == Tile(2566, 9901)) {
+            if (target.tile.equals(2566, 9901)) {
                 enterInnerDoor(target, keyUsed = true)
             } else {
                 enterChamberDoor(target)
@@ -169,7 +169,6 @@ class GlarialsTomb : Script {
         if (target.tile.x >= 2600) {
             tele(2566, 9901)
         } else if (target.tile.y == 9901 && entering && questStage("waterfall_quest") >= 8) {
-            // TODO 950.1 triggers this with key 298 on tile 2567,9909 rather than the door operation.
             tele(2604, 9901)
         }
     }
