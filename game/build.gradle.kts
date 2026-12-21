@@ -184,6 +184,9 @@ distributions {
             tempDir.mkdirs()
             val resourcesDir = layout.projectDirectory.dir("src/main/resources")
             from(resourcesDir.file("game.properties"))
+            from(parent!!.rootDir.resolve("build/pages")) {
+                into("build/pages")
+            }
             val bat = resourcesDir.file("run-server.bat").asFile
             val tempBat = File(tempDir, "run-server.bat")
             tempBat.writeText(bat.readText().replace("-dev.jar", "-$version.jar"))
