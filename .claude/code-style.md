@@ -29,7 +29,7 @@ Applies to anything under `game/.../content` (scripts, dialogue, quests, skills,
 - **Don't change the engine** — it's feature complete. Engine changes only if absolutely critical; otherwise you're likely approaching the problem wrongly. Look at how existing content does it, or ask.
 - Prefer wildcards and comma-separated IDs over multiple registrations: `npcApproach("Spy-on", "*_penguin,*_turkey") { ... }`.
 - Persistent variables must be declared in `.vars.toml`, `.varbits.toml`, or `varps.toml`.
-- **Citations** — comment data origin: wiki/web gets the URL, a made-up `message()` gets `// TODO proper message`, guessed values are commented as guessed (also in `.toml`).
+- **Citations** — comment data origin: wiki/web gets the URL, a made-up `message()` gets `// TODO proper message`, guessed values are commented as guessed (also in `.toml`). See [Reference Material](../docs/Reference-Material.md) for where to find and validate references.
 
 ### Data
 

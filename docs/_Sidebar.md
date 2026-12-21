@@ -21,6 +21,7 @@
 - [Overview](content-creation)
   - [Content Added](content-progress)
   - [Content Planned](roadmap)
+- [Reference Material](reference-material)
 - Setup
   - [IDE Setup](ide-setup)
   - Git Basics
