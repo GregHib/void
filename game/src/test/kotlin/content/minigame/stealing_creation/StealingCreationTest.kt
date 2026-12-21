@@ -356,6 +356,9 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(FloorItems.at(deathTile).any { it.id == "sacred_clay_class_1" })
         assertTrue(blue.containsMessage("You killed"))
         assertTrue(blue.containsMessage("Your target seems to have disappeared."))
+        // Gone three minutes after it fell
+        tick(300)
+        assertTrue(FloorItems.at(deathTile).none { it.id == "sacred_clay_class_1" })
 
         blue.rights = PlayerRights.Admin
         blue.inventory.add("sacred_clay_class_1", 2)
