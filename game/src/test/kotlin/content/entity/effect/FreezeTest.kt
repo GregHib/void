@@ -2,9 +2,14 @@ package content.entity.effect
 
 import WorldTest
 import content.entity.combat.hit.hit
+import content.entity.effect.toxin.curePoison
+import content.entity.effect.toxin.poison
+import content.entity.effect.toxin.poisoned
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -65,7 +70,7 @@ class FreezeTest : WorldTest() {
         barrage()
         tick(1)
         assertTrue(held(player))
-        assertTrue(target.movementDelay in 20..25)
+        assertTrue(target.remaining("frozen") in 20..25)
         tick(24)
         assertFalse(target.frozen)
         assertTrue(target.frozenImmune)
@@ -83,18 +88,69 @@ class FreezeTest : WorldTest() {
     private fun held(player: Player) = player["messages", emptyList<String>()].any { it.contains("already held") }
 
     @Test
-    fun `Stopping the freeze timer clears the freeze`() {
+    fun `Dying clears the freeze`() {
         val player = createPlayer(Tile(3229, 3215))
+        val attacker = createPlayer(Tile(3229, 3216))
 
         player.freeze(30)
         tick(1)
         assertTrue(player.frozen)
 
-        player.softTimers.stopAll()
+        attacker.hit(player, offensiveType = "melee", damage = player.levels.get(Skill.Constitution))
+        tick(10)
 
         assertFalse(player.frozen)
         assertFalse(player.frozenImmune)
-        val attacker = createPlayer(Tile(3229, 3216))
         assertTrue(attacker.freeze(player, 10))
+    }
+
+    @Test
+    fun `Poison doesn't thaw a frozen npc nor a freeze cure it`() {
+        val player = createPlayer(Tile(3229, 3215))
+        val npc = createNPC("guard_falador", Tile(3229, 3216))
+
+        player.poison(npc, 20)
+        npc.freeze(10)
+        tick(1)
+        assertTrue(npc.poisoned)
+
+        npc.curePoison()
+        player.poison(npc, 20)
+        tick(1)
+        assertTrue(npc.frozen)
+        npc.walkTo(Tile(3229, 3218))
+        tick(3)
+        assertEquals(Tile(3229, 3216), npc.tile)
+    }
+
+    @Test
+    fun `Freezing an npc again keeps it frozen`() {
+        val npc = createNPC("rat", Tile(3229, 3215))
+
+        npc.freeze(10)
+        tick(1)
+        npc.freeze(10)
+        tick(1)
+
+        assertTrue(npc.frozen)
+        assertTrue(npc.hasClock("movement_delay"))
+    }
+
+    @Test
+    fun `A freeze holds its target for every tick of its duration and no longer`() {
+        val caster = createPlayer(emptyTile.addX(-1))
+        val npc = createNPC("guard_falador", emptyTile)
+        tick(2)
+
+        caster.hit(npc, offensiveType = "magic", spell = "ice_rush", damage = 10)
+        repeat(8) {
+            npc.walkTo(emptyTile.addY(25))
+            tick(1)
+            assertEquals(emptyTile, npc.tile)
+        }
+        npc.walkTo(emptyTile.addY(25))
+        tick(1)
+
+        assertNotEquals(emptyTile, npc.tile)
     }
 }

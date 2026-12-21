@@ -3,24 +3,15 @@ package content.entity.effect
 import content.skill.prayer.praying
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.timer.*
-import kotlin.math.sign
 
-val Character.frozen: Boolean get() = movementDelay > 0
+val Character.frozen: Boolean get() = hasClock("frozen")
 
-val Character.frozenImmune: Boolean get() = movementDelay < 0
-
-var Character.movementDelay: Int
-    get() = if (this is Player) get("move_delay", 0) else this["move_delay", 0]
-    set(value) = if (this is Player) {
-        set("move_delay", value)
-    } else {
-        this["move_delay"] = value
-    }
+val Character.frozenImmune: Boolean get() = !frozen && hasClock("freeze_immunity")
 
 fun Character.freeze(target: Character, ticks: Int, force: Boolean = false): Boolean {
     if (target.frozen) {
@@ -35,49 +26,34 @@ fun Character.freeze(target: Character, ticks: Int, force: Boolean = false): Boo
     return true
 }
 
+/**
+ * Counted on clocks as an npc has one timer, which poison or anything else starting would take
+ */
 fun Character.freeze(ticks: Int, force: Boolean = false) {
     val protect = praying("protect_from_magic") || praying("deflect_magic")
-    movementDelay = if (force || !protect) ticks else ticks / 2
-    softTimers.start("frozen")
+    // A tick longer as the target has already had its move on the tick it's frozen
+    val duration = (if (force || !protect) ticks else ticks / 2) + 1
+    start("frozen", duration)
+    start("movement_delay", duration)
+    freezeImmune(duration + 5)
 }
 
 fun Character.freezeImmune(ticks: Int) {
-    movementDelay = -ticks
-    softTimers.start("frozen")
+    start("freeze_immunity", ticks)
 }
 
 class Freeze : Script {
 
     init {
-        timerStart("frozen", ::start)
-        npcTimerStart("frozen", ::start)
-        timerTick("frozen", ::tick)
-        npcTimerTick("frozen", ::tick)
-        timerStop("frozen", ::stop)
-        npcTimerStop("frozen", ::stop)
+        playerDeath { thaw(this) }
+        npcDeath { thaw(this) }
     }
 
-    fun start(character: Character, restart: Boolean): Int {
-        character.start("movement_delay", -1)
-        return 1
-    }
-
-    fun tick(character: Character): Int {
-        val frozen = character.frozen
-        character.movementDelay -= character.movementDelay.sign
-        if (character.movementDelay == 0) {
-            if (frozen) {
-                character.movementDelay = -5
-            } else {
-                return Timer.CANCEL
-            }
+    private fun thaw(character: Character) {
+        if (character.frozen) {
+            character.stop("movement_delay")
         }
-        return Timer.CONTINUE
-    }
-
-    fun stop(character: Character, logout: Boolean) {
-        // Timer can be stopped (death, logout, despawn) mid-freeze, leaving a stale delay that blocks every future freeze
-        character.movementDelay = 0
-        character.stop("movement_delay")
+        character.stop("frozen")
+        character.stop("freeze_immunity")
     }
 }
