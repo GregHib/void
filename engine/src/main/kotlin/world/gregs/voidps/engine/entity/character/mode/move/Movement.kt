@@ -13,7 +13,6 @@ import world.gregs.voidps.engine.entity.character.mode.Mode
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.npc.NPC
-import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.movementType
 import world.gregs.voidps.engine.entity.character.player.temporaryMoveType
@@ -124,7 +123,7 @@ open class Movement(
 
     /**
      * Applies one step
-     * @return false if blocked by an obstacle or not [Character.steps] left to take
+     * @return false if blocked by an obstacle or no [Character.steps] left to take
      */
     private fun step(runStep: Boolean): Boolean {
         val target = getTarget()
@@ -135,13 +134,8 @@ open class Movement(
         if (runStep && target.noRun) {
             return false
         }
-        val direction = nextDirection(target)
-        if (direction == null) {
-            if (!waitToPass(target)) {
-                clearSteps()
-            }
-            return false
-        }
+        val direction = nextDirection(target) ?: return blocked()
+        character.steps.blocked = false
         setMovementType(runStep, end = false)
         if (runStep) {
             character.visuals.runStep = clockwise(direction)
@@ -155,16 +149,13 @@ open class Movement(
     }
 
     /**
-     * Whether the step towards [target] is blocked by something temporary, so [Character.steps] are kept until it's gone
+     * Steps are kept so movement carries on if whatever is in the way goes, unless the target has moved
      */
-    private fun waitToPass(target: Step): Boolean {
-        val character = character as? Player ?: return false
-        val dx = (target.x - character.tile.x).sign
-        val dy = (target.y - character.tile.y).sign
-        return temporaryBlock(character.tile.add(dx, dy)) || temporaryBlock(character.tile.add(dx, 0)) || temporaryBlock(character.tile.add(0, dy))
+    private fun blocked(): Boolean {
+        character.steps.blocked = true
+        recalculate()
+        return false
     }
-
-    private fun temporaryBlock(tile: Tile) = tile != character.tile && NPCs.at(tile).any { it.transformDef["wait_to_pass", false] }
 
     internal fun clearSteps() {
         character.steps.clear()

@@ -17,7 +17,7 @@ import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
-import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -160,40 +160,28 @@ internal class CastleWarsBarricadeTest : WorldTest() {
     }
 
     @Test
-    fun `Players can't interact through a barricade`() {
-        createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
-        val player = createPlayer(Tile(3222, 3220))
-        val item = createFloorItem("bronze_dagger", Tile(3222, 3216))
+    fun `Players wait at a barricade and carry on once it's gone`() {
+        for (id in listOf("castle_wars_barricade_saradomin", "castle_wars_barricade_saradomin_burning")) {
+            val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+            barricade.transform(id)
+            val player = createPlayer(Tile(3222, 3220))
+            val item = createFloorItem("bronze_dagger", Tile(3222, 3216))
 
-        player.floorItemOption(item, "Take")
-        tick(8)
+            player.floorItemOption(item, "Take")
+            tick(8)
 
-        assertEquals(Tile(3222, 3219), player.tile)
-        assertEquals(EmptyMode, player.mode)
-        assertEquals(0, player.inventory.count("bronze_dagger"))
+            assertEquals(Tile(3222, 3219), player.tile, id)
+            assertEquals(0, player.inventory.count("bronze_dagger"), id)
+
+            NPCs.remove(barricade)
+            tick(6)
+
+            assertEquals(1, player.inventory.count("bronze_dagger"), id)
+        }
     }
 
     @Test
-    fun `Players wait for a burning barricade to fall before interacting`() {
-        val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
-        barricade.transform("castle_wars_barricade_saradomin_burning")
-        val player = createPlayer(Tile(3222, 3220))
-        val item = createFloorItem("bronze_dagger", Tile(3222, 3216))
-
-        player.floorItemOption(item, "Take")
-        tick(8)
-
-        assertEquals(Tile(3222, 3219), player.tile)
-        assertEquals(0, player.inventory.count("bronze_dagger"))
-
-        NPCs.remove(barricade)
-        tick(6)
-
-        assertEquals(1, player.inventory.count("bronze_dagger"))
-    }
-
-    @Test
-    fun `Players wait for a burning barricade to fall before walking on`() {
+    fun `Players walking into a barricade carry on once it's gone`() {
         val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
         barricade.transform("castle_wars_barricade_saradomin_burning")
         val player = createPlayer(Tile(3222, 3220))
@@ -208,6 +196,22 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         tick(6)
 
         assertEquals(Tile(3222, 3216), player.tile)
+    }
+
+    @Test
+    fun `Players blocked by a barricade go after their target when it moves`() {
+        createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+        val target = createPlayer(Tile(3222, 3216))
+        val player = createPlayer(Tile(3222, 3220))
+
+        player.mode = Follow(player, target)
+        tick(4)
+        assertEquals(Tile(3222, 3219), player.tile)
+
+        target.tele(3225, 3219)
+        tick(5)
+
+        assertEquals(1, player.tile.distanceTo(target.tile))
     }
 
     @Test

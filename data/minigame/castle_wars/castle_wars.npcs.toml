@@ -38,8 +38,6 @@ retaliates = false
 immune_poison = true
 solid = true
 blocks_players = true
-# Players stopped by it wait for it to burn down rather than giving up
-wait_to_pass = true
 
 [castle_wars_barricade_zamorak]
 id = 1534
@@ -55,8 +53,6 @@ retaliates = false
 immune_poison = true
 solid = true
 blocks_players = true
-# Players stopped by it wait for it to burn down rather than giving up
-wait_to_pass = true
 
 [castle_wars_sheep]
 id = 1529

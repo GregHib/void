@@ -376,8 +376,13 @@ interface Character :
         if (tile.distanceTo(target) >= 50) {
             return
         }
+        steps.blocked = false
         while (tile != target && count++ < 50 && mode != EmptyMode) {
             delay()
+            // Scripted walks give up rather than wait for the way to clear
+            if (steps.blocked) {
+                steps.clear()
+            }
         }
     }
 

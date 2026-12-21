@@ -115,7 +115,7 @@ open class Interact(
             clear()
             return
         }
-        // Steps are only left over without moving when waiting for something in the way to go
+        // Steps are only left over without moving when a step is blocked
         if (character.hasClock("movement_delay") || character.visuals.moved || character.steps.isNotEmpty() || arrived(approachRange ?: -1) || character.suspension != null) {
             return
         }
