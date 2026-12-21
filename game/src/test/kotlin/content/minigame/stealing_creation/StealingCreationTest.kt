@@ -45,6 +45,7 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
@@ -1047,7 +1048,8 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(red.containsMessage("A magical force stops you from moving."))
 
         // Nor when the freeze lands part way there
-        red.softTimers.stop("frozen")
+        red.stop("frozen")
+        red.stop("movement_delay")
         red.tele(origin.add(7, -6))
         tick()
         red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
