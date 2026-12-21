@@ -1,5 +1,6 @@
 package content.minigame.stealing_creation
 
+import content.entity.effect.frozen
 import content.minigame.stealing_creation.StealingCreation.Companion.PLOTS
 import content.minigame.stealing_creation.StealingCreation.Companion.PLOT_SIZE
 import content.minigame.stealing_creation.StealingCreation.Companion.controller
@@ -139,7 +140,7 @@ class StealingCreationBarriers : Script {
         steps.clear()
         val stand = attackTile(this, plotTile(npc, index), target)
         // Waiting on a walk that can't happen would hold every hit on them back to land at once
-        if (tile != stand && hasClock("movement_delay")) {
+        if (tile != stand && frozen) {
             message("A magical force stops you from moving.")
             return
         }

@@ -37,11 +37,14 @@ fun Character.freeze(target: Character, ticks: Int, force: Boolean = false): Boo
 
 fun Character.freeze(ticks: Int, force: Boolean = false) {
     val protect = praying("protect_from_magic") || praying("deflect_magic")
+    // An npc's one timer is stopped by its replacement, which would end the freeze that was just set
+    softTimers.stop("frozen")
     movementDelay = if (force || !protect) ticks else ticks / 2
     softTimers.start("frozen")
 }
 
 fun Character.freezeImmune(ticks: Int) {
+    softTimers.stop("frozen")
     movementDelay = -ticks
     softTimers.start("frozen")
 }
