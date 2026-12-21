@@ -62,14 +62,6 @@ id = 32711
 door = false
 examine = "The way out of the waterfall."
 
-[waterfall_bookcase]
-id = 380
-examine = "A collection of books."
-
-[waterfall_bookcase_2]
-id = 381
-examine = "A collection of books."
-
 [waterfall_river]
 id = 10283
 examine = "A fast-flowing river."

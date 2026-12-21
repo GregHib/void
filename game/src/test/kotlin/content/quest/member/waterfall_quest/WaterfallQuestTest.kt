@@ -171,12 +171,12 @@ class WaterfallQuestTest : WorldTest() {
     fun `Read history free Golrie and recover lost pebble`() {
         val player = createPlayer(Tile(2520, 3429, 1))
         player["waterfall_quest"] = "found_hudon"
-        player.objectOption(GameObjects.find(Tile(2520, 3430, 1), "waterfall_bookcase"), "Search")
+        player.objectOption(GameObjects.find(Tile(2520, 3430, 1), "yanille_bookcase"), "Search")
         tick(6)
         assertTrue(player.inventory.contains("book_on_baxtorian"), "${player.tile}: ${player.messages}")
         assertTrue(player.messages.any { it == "You search the bookcase." })
         assertTrue(player.messages.any { it.contains("You find a book named 'Book on Baxtorian'") })
-        player.objectOption(GameObjects.find(Tile(2520, 3430, 1), "waterfall_bookcase"), "Search")
+        player.objectOption(GameObjects.find(Tile(2520, 3430, 1), "yanille_bookcase"), "Search")
         tick(6)
         assertEquals(1, player.inventory.count("book_on_baxtorian"))
         player.itemOption("Read", "book_on_baxtorian")

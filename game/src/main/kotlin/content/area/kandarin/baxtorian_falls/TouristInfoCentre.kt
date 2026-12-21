@@ -11,7 +11,7 @@ import world.gregs.voidps.engine.inv.inventory
 
 class TouristInfoCentre : Script {
     init {
-        objectOperate("Search", "waterfall_bookcase,waterfall_bookcase_2") { (target) ->
+        objectOperate("Search", "yanille_bookcase,yanille_bookcase_2") { (target) ->
             message("You search the books...")
             delay(2)
             if (target.tile.level == 1 && target.tile.x in 2516..2521 && target.tile.y in 3423..3431) {
@@ -21,7 +21,7 @@ class TouristInfoCentre : Script {
                     return@objectOperate
                 }
             }
-            if (target.id == "waterfall_bookcase") {
+            if (target.id == "yanille_bookcase") {
                 message("You find nothing of interest.")
             } else {
                 message("You don't find anything that you'd ever want to read.")
