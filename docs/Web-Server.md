@@ -38,3 +38,4 @@ Send the end user's address as `X-Forwarded-For` when creating accounts so `web.
 curl -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' -H 'X-Forwarded-For: 203.0.113.9' \
   -d '{"name":"bob@example.com","password":"hunter22","displayName":"Bob"}' http://localhost:8080/api/v1/accounts
 ```
+
