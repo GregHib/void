@@ -12,7 +12,9 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.shakeCamera
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.sound
@@ -73,6 +75,7 @@ class CastleWarsBarricade : Script {
                 return@itemOption
             }
             placed[tile] = GameLoop.tick to team
+            stopAction()
             anim("castle_wars_barricade_setup")
             NPCs.add("castle_wars_barricade_$team", tile)
         }
@@ -125,10 +128,21 @@ class CastleWarsBarricade : Script {
     }
 
     /**
-     * Barricades placed this tick by tile, which aren't spawned yet, with their team
+     * Cancels whatever the player was doing, the same as walking away would
      */
+    private fun Player.stopAction() {
+        mode = EmptyMode
+        steps.clear()
+        clearWatch()
+        queue.clearWeak()
+        suspension = null
+    }
+
     private fun blocked(tile: Tile) = BLOCKED_AREAS.any { tile in Areas[it] }
 
+    /**
+     * Barricades placed this tick by tile, which aren't spawned yet, with their team
+     */
     private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {

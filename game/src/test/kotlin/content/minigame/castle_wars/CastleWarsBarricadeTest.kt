@@ -1,6 +1,7 @@
 package content.minigame.castle_wars
 
 import WorldTest
+import floorItemOption
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -110,6 +111,22 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         assertEquals(tile, player.tile)
         assertEquals(0, player.delay)
         assertEquals(1, NPCs.at(tile).count { it.id == "castle_wars_barricade_saradomin" })
+    }
+
+    @Test
+    fun `Setting up a barricade cancels picking up an item`() {
+        val player = player()
+        val item = createFloorItem("bronze_dagger", tile.add(0, 3))
+
+        player.floorItemOption(item, "Take")
+        tick()
+        player.itemOption("Set-up", "barricade_castle_wars")
+        val placedAt = player.tile
+        tick(5)
+
+        assertEquals(placedAt, player.tile)
+        assertEquals(0, player.inventory.count("bronze_dagger"))
+        assertEquals(1, NPCs.at(placedAt).count { it.id == "castle_wars_barricade_saradomin" })
     }
 
     @Test
