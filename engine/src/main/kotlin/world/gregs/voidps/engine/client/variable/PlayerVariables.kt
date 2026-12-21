@@ -65,7 +65,7 @@ class PlayerVariables(
                 }
                 continue
             }
-            // The client assumes zero for anything unsent
+            // The client assumes zero for anything unsent, but non-zero defaults (such as -1) must be sent
             if (variable !is VariableDefinition.VarpDefinition && variable !is VariableDefinition.VarbitDefinition) {
                 continue
             }
@@ -76,7 +76,7 @@ class PlayerVariables(
                 logger.warn(e) { "Invalid default '$default' for variable '$key'." }
                 continue
             }
-            if (int > 0) {
+            if (int != 0) {
                 variable.send(client, default)
             }
         }
