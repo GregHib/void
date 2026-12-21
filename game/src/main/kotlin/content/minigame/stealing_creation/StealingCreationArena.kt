@@ -1,5 +1,6 @@
 package content.minigame.stealing_creation
 
+import content.entity.combat.underAttack
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.Neutral
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -193,8 +195,12 @@ class StealingCreationArena :
         if (arriving) {
             // The client is up to a tick behind the server and has to finish walking here first
             delay(2)
+        } else if (underAttack && AnimationDefinitions.get(animation).priority < BLOCK_PRIORITY) {
+            // The client won't swap a block animation for a lesser one, so the flinch from a hit is cleared a tick ahead
+            clearAnim()
+            delay(1)
         }
-        anim(animation)
+        anim(animation, override = true)
         exactMoveDelay(destination, delay ?: (start.distanceTo(destination) * 30), direction, startDelay)
     }
 
@@ -214,5 +220,8 @@ class StealingCreationArena :
         private const val DISORIENTED_TICKS = 5
         private const val RIFT_LEVEL = 40
         private const val WALL_LEVEL = 60
+
+        // Priority of the animations players block hits with
+        private const val BLOCK_PRIORITY = 6
     }
 }

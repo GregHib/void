@@ -132,10 +132,6 @@ class StealingCreationBarriers : Script {
         if (index == -1 || plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
             return
         }
-        // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
-        if (hasClock("stealing_creation_barrier_attack")) {
-            return
-        }
         // The click's own path runs on to the wall's tile
         steps.clear()
         val stand = attackTile(this, plotTile(npc, index), target)
@@ -146,6 +142,10 @@ class StealingCreationBarriers : Script {
         }
         if (tile != stand && tile != target.tile) {
             message("I can't reach that.")
+            return
+        }
+        // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
+        if (hasClock("stealing_creation_barrier_attack")) {
             return
         }
         arriveDelay()

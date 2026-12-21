@@ -929,16 +929,26 @@ internal class StealingCreationTest : WorldTest() {
         }
         assertEquals(full - 2, hp[walled])
 
+        // Clicking again before the next swing is due doesn't walk the attacker into the wall
+        repeat(3) {
+            red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+            tick()
+            assertEquals(origin.add(7, 4), red.tile)
+        }
+        tick(4)
+        // Only the first of them was a swing
+        assertEquals(full - 3, hp[walled])
+
         // Never diagonally at a corner, whose two faces are attacked from the side the attacker is on
         red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
         tick(8)
         assertEquals(origin.add(7, 6), red.tile)
-        assertEquals(full - 3, hp[walled])
+        assertEquals(full - 4, hp[walled])
         red.tele(origin.add(5, 7))
         red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
         tick(8)
         assertEquals(origin.add(6, 7), red.tile)
-        assertEquals(full - 4, hp[walled])
+        assertEquals(full - 5, hp[walled])
     }
 
     @Test
@@ -1342,6 +1352,15 @@ internal class StealingCreationTest : WorldTest() {
         assertEquals(climb, blue.visuals.animation.stand)
         tick(3)
         red.hit(blue, damage = 10)
-        assertNotEquals(-1, blue.visuals.animation.stand)
+        val block = blue.visuals.animation.stand
+        assertNotEquals(-1, block)
+
+        // A flinch already showing is cleared first, as the client keeps it over the climb otherwise
+        blue.start("under_attack", 16)
+        blue.objectOption(wall, "Climb")
+        tick()
+        assertEquals(-1, blue.visuals.animation.stand)
+        tick()
+        assertEquals(climb, blue.visuals.animation.stand)
     }
 }
