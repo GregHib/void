@@ -112,7 +112,8 @@ open class Interact(
             clear()
             return
         }
-        if (character.hasClock("movement_delay") || character.visuals.moved || arrived(approachRange ?: -1) || character.suspension != null) {
+        // Steps are only left over without moving when waiting for something in the way to go
+        if (character.hasClock("movement_delay") || character.visuals.moved || character.steps.isNotEmpty() || arrived(approachRange ?: -1) || character.suspension != null) {
             return
         }
         character.cantReach()

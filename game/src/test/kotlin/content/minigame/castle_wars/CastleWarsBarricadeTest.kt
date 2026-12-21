@@ -1,8 +1,11 @@
 package content.minigame.castle_wars
 
 import WorldTest
+import content.entity.effect.transform
 import floorItemOption
+import world.gregs.voidps.engine.client.instruction.handle.interactOn
 import itemOption
+import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -14,6 +17,7 @@ import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -153,6 +157,141 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         // The route ignores the barricade so the player walks straight up to it and stops
         assertEquals(Tile(3200, 3261), player.tile)
         assertTrue(barricade.tile.y == 3260)
+    }
+
+    @Test
+    fun `Players can't interact through a barricade`() {
+        createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+        val player = createPlayer(Tile(3222, 3220))
+        val item = createFloorItem("bronze_dagger", Tile(3222, 3216))
+
+        player.floorItemOption(item, "Take")
+        tick(8)
+
+        assertEquals(Tile(3222, 3219), player.tile)
+        assertEquals(EmptyMode, player.mode)
+        assertEquals(0, player.inventory.count("bronze_dagger"))
+    }
+
+    @Test
+    fun `Players wait for a burning barricade to fall before interacting`() {
+        val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+        barricade.transform("castle_wars_barricade_saradomin_burning")
+        val player = createPlayer(Tile(3222, 3220))
+        val item = createFloorItem("bronze_dagger", Tile(3222, 3216))
+
+        player.floorItemOption(item, "Take")
+        tick(8)
+
+        assertEquals(Tile(3222, 3219), player.tile)
+        assertEquals(0, player.inventory.count("bronze_dagger"))
+
+        NPCs.remove(barricade)
+        tick(6)
+
+        assertEquals(1, player.inventory.count("bronze_dagger"))
+    }
+
+    @Test
+    fun `Players wait for a burning barricade to fall before walking on`() {
+        val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+        barricade.transform("castle_wars_barricade_saradomin_burning")
+        val player = createPlayer(Tile(3222, 3220))
+        tick()
+
+        player.walk(Tile(3222, 3216))
+        tick(8)
+
+        assertEquals(Tile(3222, 3219), player.tile)
+
+        NPCs.remove(barricade)
+        tick(6)
+
+        assertEquals(Tile(3222, 3216), player.tile)
+    }
+
+    @Test
+    fun `Arrows can't be shot over barricades`() {
+        for (id in listOf("castle_wars_barricade_saradomin", "castle_wars_barricade_saradomin_burning")) {
+            val barricade = createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+            barricade.transform(id)
+            val target = createNPC("rat", Tile(3222, 3216))
+            target["movement_delay"] = 100
+            val player = archer()
+            tick()
+
+            player.npcOption(target, "Attack")
+
+            assertFalse(attacks(player), id)
+            NPCs.remove(barricade)
+            NPCs.remove(target)
+            tick()
+        }
+    }
+
+    @Test
+    fun `Spells can't be cast over barricades`() {
+        createNPC("castle_wars_barricade_saradomin", Tile(3222, 3218))
+        val target = createNPC("rat", Tile(3222, 3216))
+        target["movement_delay"] = 100
+        val player = mage()
+        tick()
+
+        player.interactOn(target, "modern_spellbook", "wind_strike")
+
+        assertFalse(attacks(player))
+    }
+
+    @Test
+    fun `Arrows reach the target without a barricade`() {
+        val target = createNPC("rat", Tile(3222, 3216))
+        target["movement_delay"] = 100
+        val player = archer()
+        tick()
+
+        player.npcOption(target, "Attack")
+
+        assertTrue(attacks(player))
+    }
+
+    @Test
+    fun `Spells reach the target without a barricade`() {
+        val target = createNPC("rat", Tile(3222, 3216))
+        target["movement_delay"] = 100
+        val player = mage()
+        tick()
+
+        player.interactOn(target, "modern_spellbook", "wind_strike")
+
+        assertTrue(attacks(player))
+    }
+
+    private fun archer(): Player {
+        val player = createPlayer(Tile(3222, 3220))
+        player.levels.set(Skill.Ranged, 75)
+        player.equipment.set(EquipSlot.Weapon.index, "magic_shortbow")
+        player.equipment.set(EquipSlot.Ammo.index, "rune_arrow", 100)
+        return player
+    }
+
+    private fun mage(): Player {
+        val player = createPlayer(Tile(3222, 3220))
+        player.levels.set(Skill.Magic, 99)
+        player.inventory.add("air_rune", 100)
+        player.inventory.add("mind_rune", 100)
+        return player
+    }
+
+    /**
+     * Whether [player] plays an animation, such as shooting or casting, in the next few ticks
+     */
+    private fun attacks(player: Player): Boolean {
+        var attacked = false
+        repeat(8) {
+            tick()
+            attacked = attacked || player.visuals.animation.force != -1
+        }
+        return attacked
     }
 
     @Test

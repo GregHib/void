@@ -268,6 +268,7 @@ object Params {
     const val STUMP = 5272
     const val DEPLETED = 5273
     const val BOT_CAPACITY = 5274
+    const val WAIT_TO_PASS = 5275
 
     private fun custom(name: String) = when (name) {
         "opened" -> OPENED
@@ -335,6 +336,7 @@ object Params {
         "destination" -> DESTINATION
         "combat_req" -> COMBAT_REQ
         "crawl" -> CRAWL
+        "wait_to_pass" -> WAIT_TO_PASS
         "force" -> FORCE
         "stand" -> STAND
         "force_refresh" -> FORCE_REFRESH

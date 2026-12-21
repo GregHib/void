@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.entity.character.mode.Mode
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.movementType
 import world.gregs.voidps.engine.entity.character.player.temporaryMoveType
@@ -136,7 +137,9 @@ open class Movement(
         }
         val direction = nextDirection(target)
         if (direction == null) {
-            clearSteps()
+            if (!waitToPass(target)) {
+                clearSteps()
+            }
             return false
         }
         setMovementType(runStep, end = false)
@@ -150,6 +153,18 @@ open class Movement(
         character.face(direction, false)
         return true
     }
+
+    /**
+     * Whether the step towards [target] is blocked by something temporary, so [Character.steps] are kept until it's gone
+     */
+    private fun waitToPass(target: Step): Boolean {
+        val character = character as? Player ?: return false
+        val dx = (target.x - character.tile.x).sign
+        val dy = (target.y - character.tile.y).sign
+        return temporaryBlock(character.tile.add(dx, dy)) || temporaryBlock(character.tile.add(dx, 0)) || temporaryBlock(character.tile.add(0, dy))
+    }
+
+    private fun temporaryBlock(tile: Tile) = tile != character.tile && NPCs.at(tile).any { it.transformDef["wait_to_pass", false] }
 
     internal fun clearSteps() {
         character.steps.clear()
