@@ -90,6 +90,7 @@
   - [Database Storage](storage)
   - Delta's
   - [Drops and variables](drop-tables)
+  - [Web Server & API](web-server)
 - Contributing
   - [Guidelines](https://github.com/GregHib/void/blob/main/CONTRIBUTING.md)
 
