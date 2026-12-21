@@ -7,6 +7,8 @@ import content.bot.behaviour.condition.BotEquipmentSetup
 import content.bot.behaviour.condition.BotInventorySetup
 import content.bot.behaviour.loadout.Loadout
 import content.bot.behaviour.loadout.LoadoutDefinitions
+import content.bot.behaviour.loadout.addBotItem
+import content.bot.behaviour.loadout.botItem
 import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
@@ -14,10 +16,8 @@ import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
-import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
 
 /**
@@ -65,7 +65,7 @@ class BotProvisioner(private val activity: (String) -> BotActivity?) {
         player.equipment.transaction { clear() }
         player.inventory.transaction {
             for ((id, amount) in items) {
-                add(id, amount)
+                addBotItem(id, amount)
             }
         }
         if (loadout != null && !loadout.equip(player)) {
@@ -88,13 +88,13 @@ class BotProvisioner(private val activity: (String) -> BotActivity?) {
                 is BotEquipmentSetup -> player.equipment.transaction {
                     for ((slot, item) in condition.items) {
                         val id = item.primaryId ?: continue
-                        set(slot.index, Item(id, item.min ?: 1))
+                        set(slot.index, botItem(id, item.min ?: 1))
                     }
                 }
                 is BotInventorySetup -> player.inventory.transaction {
                     for (item in condition.items) {
                         val id = item.primaryId ?: continue
-                        add(id, item.min ?: 1)
+                        addBotItem(id, item.min ?: 1)
                     }
                 }
                 else -> continue

@@ -65,14 +65,14 @@ y = [3109, 3117]
 level = 0
 
 [castle_wars_saradomin_start_room]
-x = [2423, 2430]
-y = [3073, 3080]
+x = [2423, 2431]
+y = [3072, 3080]
 level = 1
 tags = ["chase_stop"]
 
 [castle_wars_zamorak_start_room]
-x = [2369, 2376]
-y = [3127, 3134]
+x = [2368, 2376]
+y = [3127, 3135]
 level = 1
 tags = ["chase_stop"]
 
@@ -228,3 +228,45 @@ level = 0
 x = [2419, 2419, 2415, 2406, 2408]
 y = [3126, 3130, 3135, 3134, 3118]
 level = 0
+
+[castle_wars_stones_south_west]
+x = [2377, 2378]
+y = [3084, 3088]
+level = 0
+
+[castle_wars_stones_north_east]
+x = [2418, 2420]
+y = [3123, 3125]
+level = 0
+
+# The 2x2 tunnel rocks, whether or not they've been mined
+[castle_wars_rocks_north]
+x = [2400, 2401]
+y = [9512, 9513]
+level = 0
+
+[castle_wars_rocks_west]
+x = [2391, 2392]
+y = [9501, 9502]
+level = 0
+
+[castle_wars_rocks_east]
+x = [2409, 2410]
+y = [9503, 9504]
+level = 0
+
+[castle_wars_rocks_south]
+x = [2401, 2402]
+y = [9494, 9495]
+level = 0
+
+# Everything within each team's castle walls on every level, where their flag is safe to be returned.
+# The notches in each leave out the tile just outside the side door, and the two tiles directly inside the main door
+# so that their own flag can be held there with the door closed.
+[castle_wars_saradomin_castle]
+x = [2415, 2431, 2431, 2428, 2428, 2425, 2425, 2414, 2414, 2415]
+y = [3072, 3072, 3088, 3088, 3087, 3087, 3088, 3088, 3075, 3075]
+
+[castle_wars_zamorak_castle]
+x = [2368, 2371, 2371, 2374, 2374, 2385, 2385, 2384, 2384, 2368]
+y = [3119, 3119, 3120, 3120, 3119, 3119, 3132, 3132, 3135, 3135]

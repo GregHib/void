@@ -11,7 +11,7 @@ import world.gregs.voidps.type.Tile
 class CastleWarsBarriers : Script {
     init {
         objectOperate("Pass", "castle_wars_zamorak_spawn_door") { (target) ->
-            if (equipped(EquipSlot.Cape).id != "zamorak_team_cape") {
+            if (equipped(EquipSlot.Cape).id != "zamorak_cloak_castle_wars") {
                 message("You're not allowed into the other team's starting room.")
                 return@objectOperate
             }
@@ -23,7 +23,7 @@ class CastleWarsBarriers : Script {
         }
 
         objectOperate("Pass", "castle_wars_saradomin_spawn_door") { (target) ->
-            if (equipped(EquipSlot.Cape).id != "saradomin_team_cape") {
+            if (equipped(EquipSlot.Cape).id != "saradomin_cloak_castle_wars") {
                 message("You're not allowed into the other team's starting room.")
                 return@objectOperate
             }

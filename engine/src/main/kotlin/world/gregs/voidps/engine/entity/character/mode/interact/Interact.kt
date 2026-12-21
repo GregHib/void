@@ -68,6 +68,9 @@ open class Interact(
             val target = target
             if (target is Character) {
                 character.watch(target)
+            } else {
+                // Otherwise the previous character is faced until the character next stands still
+                character.clearWatch()
             }
             character["face_entity"] = target
         }
@@ -112,7 +115,8 @@ open class Interact(
             clear()
             return
         }
-        if (character.hasClock("movement_delay") || character.visuals.moved || arrived(approachRange ?: -1) || character.suspension != null) {
+        // Steps are only left over without moving when a step is blocked
+        if (character.hasClock("movement_delay") || character.visuals.moved || character.steps.isNotEmpty() || arrived(approachRange ?: -1) || character.suspension != null) {
             return
         }
         character.cantReach()

@@ -32,6 +32,10 @@ suspend fun Player.makeAmountIndex(
     allowAll: Boolean = true,
     names: List<String>? = null,
 ): Pair<Int, Int> {
+    // The client draws the items as the interface opens, so the variables must be sent first
+    set("skill_creation_type", type)
+    setItemOptions(this, items, names)
+    setMax(this, maximum.coerceAtLeast(1))
     if (!open(INTERFACE_ID) || !open(INTERFACE_AMOUNT_ID)) {
         return Pair(-1, 0)
     }
@@ -41,10 +45,6 @@ suspend fun Player.makeAmountIndex(
     interfaces.sendVisibility(INTERFACE_ID, "all", allowAll)
     interfaces.sendVisibility(INTERFACE_ID, "custom", false)
     interfaces.sendText(INTERFACE_AMOUNT_ID, "line1", text)
-    set("skill_creation_type", type)
-
-    setItemOptions(this, items, names)
-    setMax(this, maximum.coerceAtLeast(1))
     val choice: Int = pauseInt()
     close(INTERFACE_ID)
     close(INTERFACE_AMOUNT_ID)

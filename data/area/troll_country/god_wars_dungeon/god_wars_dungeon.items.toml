@@ -880,6 +880,7 @@ id = 20172
 id = 20173
 limit = 2
 tradeable = false
+attack_range = 7
 weight = 1.814
 charges = 60000
 degrade = "zaryte_bow_broken"
