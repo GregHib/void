@@ -901,6 +901,26 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `No barrier is built with an enemy on any side of the pallet`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in 1..3 }
+        val origin = StealingCreation.plotTile(npc, walled)
+        blue.tele(origin)
+        blue.levels.set(Skill.Construction, 99)
+        blue.inventory.add("barrier_class_5", 8)
+        // A tile where a wall would go on each side, then one a step outside them
+        for (tile in listOf(origin.add(1, 3), origin.add(6, 3), origin.add(3, 1), origin.add(3, 6), origin.add(7, 3))) {
+            red.tele(tile)
+            tick(2)
+            blue.objectOption(GameObjects.at(origin.add(1, 2)).first { it.id.contains("barrier") }, "Build")
+            tick(4)
+            val built = StealingCreation.plotOwner(npc, walled) != "none"
+            assertEquals(tile == origin.add(7, 3), built) { "Enemy at ${tile.minus(origin)}" }
+        }
+    }
+
+    @Test
     fun `Walking off from a barrier being built ends the animation`() {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!

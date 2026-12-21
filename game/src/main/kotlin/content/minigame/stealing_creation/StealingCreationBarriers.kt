@@ -80,9 +80,10 @@ class StealingCreationBarriers : Script {
             message("You do not have enough barriers that you have the Construction level to use.")
             return
         }
-        val centre = plotTile(npc, index).add(3, 3)
+        // Where the walls go and everything inside them, the same on every side
+        val corner = plotTile(npc, index).add(1, 1)
         val enemy = if (team == "blue") "red" else "blue"
-        if (players(npc, enemy).any { it.tile.within(centre, 2) }) {
+        if (players(npc, enemy).any { it.tile.x - corner.x in 0 until WALLED_SIZE && it.tile.y - corner.y in 0 until WALLED_SIZE }) {
             message("You cannot build a barrier while players from the other team are near the pallet.")
             return
         }
@@ -165,6 +166,7 @@ class StealingCreationBarriers : Script {
 
     companion object {
         private const val BUILD_COST = 4
+        private const val WALLED_SIZE = 6
 
         // How long the building animation runs
         private const val BUILD_TICKS = 5
