@@ -51,9 +51,9 @@
 
 ## Webclient setup (experimental)
 
-1. Set `web.server.enabled` to `true` in `game.properties`.
-2. Run the server as normal [^](#quick-setup).
-3. Open `http://localhost:8080/play` in the browser and login with any username or password to create a new account.
+The webserver is enabled by default. Once the game has loaded, `http://localhost:8080/play` opens in your default browser; login with any username or password to create a new account.
+
+Set `web.client.open=false` in `game.properties` to open the page manually instead, or `web.server.enabled=false` to disable the webserver. Both the webserver and automatic browser opening are disabled when CI is enabled through the environment (for example, `CI=true` or `CI=1`).
 
 ## Website api
 
