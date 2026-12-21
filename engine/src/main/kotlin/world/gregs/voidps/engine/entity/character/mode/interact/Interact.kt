@@ -68,6 +68,9 @@ open class Interact(
             val target = target
             if (target is Character) {
                 character.watch(target)
+            } else {
+                // Otherwise the previous character is faced until the character next stands still
+                character.clearWatch()
             }
             character["face_entity"] = target
         }
