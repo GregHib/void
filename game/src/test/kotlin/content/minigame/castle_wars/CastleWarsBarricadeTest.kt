@@ -3,7 +3,6 @@ package content.minigame.castle_wars
 import WorldTest
 import content.entity.effect.transform
 import floorItemOption
-import world.gregs.voidps.engine.client.instruction.handle.interactOn
 import itemOption
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,6 +12,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.LineValidator
 import walk
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
+import world.gregs.voidps.engine.client.instruction.handle.interactOn
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
