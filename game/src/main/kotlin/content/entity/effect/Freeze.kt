@@ -31,7 +31,8 @@ fun Character.freeze(target: Character, ticks: Int, force: Boolean = false): Boo
  */
 fun Character.freeze(ticks: Int, force: Boolean = false) {
     val protect = praying("protect_from_magic") || praying("deflect_magic")
-    val duration = if (force || !protect) ticks else ticks / 2
+    // A tick longer as the target has already had its move on the tick it's frozen
+    val duration = (if (force || !protect) ticks else ticks / 2) + 1
     start("frozen", duration)
     start("movement_delay", duration)
     freezeImmune(duration + 5)
