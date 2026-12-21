@@ -1045,6 +1045,17 @@ internal class StealingCreationTest : WorldTest() {
         assertFalse(red.delayed)
         assertEquals(origin.add(7, 1), red.tile)
         assertTrue(red.containsMessage("A magical force stops you from moving."))
+
+        // Nor when the freeze lands part way there
+        red.softTimers.stop("frozen")
+        red.tele(origin.add(7, -6))
+        tick()
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        tick(2)
+        red.freeze(30)
+        tick(3)
+        assertFalse(red.delayed)
+        assertNotEquals(origin.add(7, 4), red.tile)
     }
 
     @Test

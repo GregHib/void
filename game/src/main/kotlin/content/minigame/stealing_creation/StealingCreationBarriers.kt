@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -129,6 +130,20 @@ class StealingCreationBarriers : Script {
         update(npc, index)
     }
 
+    /**
+     * Waiting on a walk that a freeze has stopped would hold every hit on them back to land at once
+     */
+    private suspend fun Player.walkUnlessFrozen(to: Tile) {
+        if (frozen) {
+            return
+        }
+        walkTo(to)
+        var ticks = 0
+        while (tile != to && !frozen && ticks++ < 50 && mode != EmptyMode) {
+            delay()
+        }
+    }
+
     private suspend fun Player.attack(target: GameObject) {
         val npc = controller(this) ?: return
         val index = plot(npc, target.tile)
@@ -139,18 +154,14 @@ class StealingCreationBarriers : Script {
         // The click's own path runs on to the wall's tile
         steps.clear()
         val stand = attackTile(this, plotTile(npc, index), target)
-        // Waiting on a walk that can't happen would hold every hit on them back to land at once
-        if (tile != stand && frozen) {
-            message("A magical force stops you from moving.")
-            return
-        }
-        walkToDelay(stand)
+        walkUnlessFrozen(stand)
         // With the plot next door in the way there's only the wall's own tile to stand on
         if (tile != stand) {
-            walkToDelay(target.tile)
+            walkUnlessFrozen(target.tile)
         }
         if (tile != stand && tile != target.tile) {
-            message("I can't reach that.")
+            steps.clear()
+            message(if (frozen) "A magical force stops you from moving." else "I can't reach that.")
             return
         }
         // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
