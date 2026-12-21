@@ -21,7 +21,7 @@ class MuddyChestTest : WorldTest() {
         player.inventory.add("muddy_key")
 
         player.objectOption(chest, "Open")
-        tick(5)
+        tick(6)
 
         assertFalse(player.inventory.contains("muddy_key"))
         assertTrue(player.containsMessage("You unlock the chest with your key."))

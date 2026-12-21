@@ -90,7 +90,7 @@ class HousePortalChamberTest : WorldTest() {
         val player = createOwner(direction = 2)
 
         player.objectOption(player.objects("teak_portal_lumbridge").single(), "Enter")
-        tick(6)
+        tick(7)
 
         assertTrue(player.tile in Areas["lumbridge_teleport"])
     }

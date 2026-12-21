@@ -48,7 +48,7 @@ class CaptainBarnabyTest : WorldTest() {
         val ladder = GameObjects.find(Tile(2682, 3267, 1), "captain_barnaby_ship_ladder")
 
         player.objectOption(ladder, "Climb-down")
-        tick(2)
+        tick(3)
 
         assertTrue(player.containsMessage("I don't think Captain Barnaby wants me going down there."))
     }

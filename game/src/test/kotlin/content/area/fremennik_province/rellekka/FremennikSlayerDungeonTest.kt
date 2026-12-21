@@ -20,7 +20,7 @@ class FremennikSlayerDungeonTest : WorldTest() {
 
         val chasm = GameObjects.find(Tile(2769, 10002), "slayer_dungeon_chasm")
         player.objectOption(chasm, "Jump-across")
-        tick(8)
+        tick(9)
 
         assertEquals(5.0, player.experience.get(Skill.Agility))
         assertTrue(player.containsMessage("Your feet skid as you land"))
@@ -37,7 +37,7 @@ class FremennikSlayerDungeonTest : WorldTest() {
 
         val chasm = GameObjects.find(Tile(2769, 10002), "slayer_dungeon_chasm")
         player.objectOption(chasm, "Jump-across")
-        tick(8)
+        tick(9)
 
         assertTrue(player.containsMessage("You land badly and take some damage."))
         assertFalse(player.containsMessage("Your feet skid as you land"))

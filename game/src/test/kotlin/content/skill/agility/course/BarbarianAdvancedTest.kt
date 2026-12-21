@@ -17,7 +17,7 @@ internal class BarbarianAdvancedTest : WorldTest() {
         val pipe = GameObjects.find(Tile(2538, 3541), "barbarian_outpost_run_wall")
 
         player.objectOption(pipe, "Run-up")
-        tick(13)
+        tick(14)
 
         assertEquals(Tile(2538, 3545, 2), player.tile)
         assertEquals(15.0, player.experience.get(Skill.Agility))
@@ -53,7 +53,7 @@ internal class BarbarianAdvancedTest : WorldTest() {
         val pipe = GameObjects.find(Tile(2532, 3544, 3), "barbarian_outpost_spring")
 
         player.objectOption(pipe, "Fire")
-        tick(10)
+        tick(11)
 
         assertEquals(Tile(2532, 3553, 3), player.tile)
         assertEquals(15.0, player.experience.get(Skill.Agility))
@@ -65,7 +65,7 @@ internal class BarbarianAdvancedTest : WorldTest() {
         val pipe = GameObjects.find(Tile(2534, 3553, 3), "barbarian_outpost_balance_beam")
 
         player.objectOption(pipe, "Cross")
-        tick(7)
+        tick(8)
 
         assertEquals(Tile(2536, 3553, 3), player.tile)
         assertEquals(15.0, player.experience.get(Skill.Agility))
@@ -103,7 +103,7 @@ internal class BarbarianAdvancedTest : WorldTest() {
         player.agilityCourse("barbarian")
         player.agilityStage = 7
         player.objectOption(pipe, "Slide-down")
-        tick(7)
+        tick(8)
 
         assertEquals(Tile(2544, 3552), player.tile)
         assertEquals(630.0, player.experience.get(Skill.Agility))

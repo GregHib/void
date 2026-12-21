@@ -79,7 +79,7 @@ class CanoesTest : WorldTest() {
 
         // Shape
         player.objectOption(station, "Shape-canoe")
-        tick(4)
+        tick(5)
         player.interfaceOption("canoe", "a_$canoe", "Select")
         tick(3)
         assertEquals(canoe, player["canoe_state_$currentStation", "tree"])
@@ -124,7 +124,7 @@ class CanoesTest : WorldTest() {
 
         // Shape
         player.objectOption(station, "Shape-canoe")
-        tick(4)
+        tick(5)
         player.interfaceOption("canoe", "a_stable_dugout", "Select")
         tick(3)
         assertEquals("fallen", player["canoe_state_champions_guild", "tree"])

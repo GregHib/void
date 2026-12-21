@@ -28,7 +28,7 @@ class LighthouseDoorTest : WorldTest() {
         val door = GameObjects.find(Tile(2509, 3636), "lighthouse_doorway")
 
         player.objectOption(door, "Walk-through")
-        tick(2)
+        tick(3)
         assertNotNull(GameObjects.findOrNull(Tile(2509, 3636), "lighthouse_doorway_open"))
         tick(4)
         assertEquals(Tile(2509, 3636), player.tile)

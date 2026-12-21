@@ -76,7 +76,7 @@ class KeldagrimTravelTest : WorldTest() {
         val cart = GameObjects.find(Tile(2995, 9836), "train_cart_dwarven_mine")
 
         player.objectOption(cart, "Ride")
-        tick(2)
+        tick(3)
         player.dialogueOption(1)
         tick(40)
         assertEquals(Tile(2909, 10174), player.tile)

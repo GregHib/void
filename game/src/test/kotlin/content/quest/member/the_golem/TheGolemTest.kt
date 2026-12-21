@@ -122,7 +122,7 @@ class TheGolemTest : WorldTest() {
         player.tele(2724, 4896, 0)
         val emptyAlcove = GameObjects.find(Tile(2725, 4896), "golem_statuetted")
         player.itemOnObject(emptyAlcove, player.inventory.indexOf("statuette_the_golem"))
-        tick(2)
+        tick(3)
         assertFalse(player.inventory.contains("statuette_the_golem"))
         assertEquals(1, player["golem_statuettestatusd", 0])
         assertEquals("statuette_replaced", player["the_golem", "unstarted"])
@@ -151,7 +151,7 @@ class TheGolemTest : WorldTest() {
         player.tele(3551, 4976, 0)
         val throne = GameObjects.find(Tile(3551, 4978), "golem_demon_throne")
         player.itemOnObject(throne, player.inventory.indexOf("chisel"))
-        tick(2)
+        tick(3)
         player.dialogueContinue()
         assertEquals(2, player.inventory.count("ruby"))
         assertEquals(2, player.inventory.count("emerald"))
@@ -236,7 +236,7 @@ class TheGolemTest : WorldTest() {
         player.tele(from.x, from.y, 0)
         val alcove = GameObjects.find(tile, id)
         player.objectOption(alcove, "Turn")
-        tick(3)
+        tick(4)
         assertFalse(player.containsMessage("I can't reach that."))
     }
 }

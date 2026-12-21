@@ -76,7 +76,7 @@ internal class GnomeStrongholdTest : WorldTest() {
         val net = GameObjects.find(Tile(2487, 3426), "gnome_obstacle_net_free_standing")
 
         player.objectOption(net, "Climb-over")
-        tick(4)
+        tick(5)
 
         assertEquals(Tile(2487, 3427), player.tile)
         assertEquals(7.5, player.experience.get(Skill.Agility))
@@ -100,7 +100,7 @@ internal class GnomeStrongholdTest : WorldTest() {
         val pipe = GameObjects.find(Tile(2487, 3431), "gnome_obstacle_pipe_east")
 
         player.objectOption(pipe, "Squeeze-through")
-        tick(11)
+        tick(12)
 
         assertEquals(Tile(2487, 3437), player.tile)
         assertEquals(7.5, player.experience.get(Skill.Agility))

@@ -428,7 +428,7 @@ internal class GrappleTest : WorldTest() {
         val obj = GameObjects.find(Tile(2556, 3073, 1), "yanille_grapple_wall_jump")
         player.objectOption(obj, "Jump")
 
-        tick(2)
+        tick(3)
 
         assertTrue(player.containsMessage("You need an agility level of at least 4"))
     }

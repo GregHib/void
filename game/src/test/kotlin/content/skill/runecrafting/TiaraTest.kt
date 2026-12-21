@@ -35,6 +35,7 @@ class TiaraTest : WorldTest() {
             player.itemOnObject(altar, 0)
             tick(1)
             tickIf { player.visuals.moved }
+            tick()
 
             assertFalse(player.inventory.contains("tiara"))
             assertFalse(player.inventory.contains("${type}_talisman"))

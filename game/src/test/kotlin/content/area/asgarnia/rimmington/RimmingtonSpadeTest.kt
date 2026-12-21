@@ -40,6 +40,34 @@ class RimmingtonSpadeTest : WorldTest() {
     }
 
     @Test
+    fun `Taking the Rimmington spade waits for the player to be seen arriving`() {
+        val tile = Tile(2979, 3241)
+        val player = createPlayer(tile.addY(5))
+        val spade = GameObjects.findOrNull(tile, 9662) ?: error("Spade object 9662 missing at $tile")
+
+        player.objectOption(spade, "Take")
+        var tick = 0
+        var lastStep = 0
+        var taken = 0
+        var previous = player.tile
+        while (taken == 0 && tick < 20) {
+            tick()
+            tick++
+            if (player.tile != previous) {
+                lastStep = tick
+                previous = player.tile
+            }
+            if (player.inventory.contains("spade")) {
+                taken = tick
+            }
+        }
+
+        assertTrue(lastStep > 0)
+        // A client shows the last step during the tick after it, the animation is sent once that is over
+        assertEquals(lastStep + 2, taken)
+    }
+
+    @Test
     fun `Taking the Rimmington spade still works while standing under it`() {
         val tile = Tile(2979, 3241)
         val player = createPlayer(tile)
