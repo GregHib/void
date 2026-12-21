@@ -31,4 +31,4 @@ delta = { level = -1 }
 [ladder_from_cellar_directional]
 option = "Climb-up"
 tile = { x = 2556, y = 9844}
-to = { x = 2559, y = 3444 }
+to = { x = 2557, y = 3444 }

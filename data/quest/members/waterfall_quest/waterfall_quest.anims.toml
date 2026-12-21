@@ -1,5 +1,7 @@
 [waterfall_rope_throw]
 id = 2910
+# TODO 950.1 throw animation is 9886; retain the 634 id until mapped.
 
 [waterfall_rope_pull]
 id = 776
+# TODO 950.1 wading/pulling animation is 11946; retain the 634 id until mapped.

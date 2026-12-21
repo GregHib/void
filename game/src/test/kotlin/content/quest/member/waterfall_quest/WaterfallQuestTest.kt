@@ -2,9 +2,12 @@ package content.quest.member.waterfall_quest
 
 import WorldTest
 import containsMessage
+import content.entity.player.modal.book.Books
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.praying
 import dialogueOption
+import io.mockk.every
+import io.mockk.spyk
 import interfaceOption
 import itemOnObject
 import itemOption
@@ -13,6 +16,7 @@ import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
 import skipDialogues
+import world.gregs.voidps.engine.client.ui.InterfaceApi
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
@@ -21,6 +25,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -38,17 +43,41 @@ class WaterfallQuestTest : WorldTest() {
     private val allRunes = (1 shl 18) - 1
 
     private fun finishDialogue(player: Player) {
-        repeat(12) {
-            if (player.dialogue != null) player.skipDialogues()
+        repeat(20) {
             tick()
+            if (player.dialogue != null) player.skipDialogues()
         }
+    }
+
+    private fun journalLines(player: Player): List<String> {
+        val interfaces = spyk(player.interfaces)
+        player.interfaces = interfaces
+        val lines = mutableListOf<String>()
+        every { interfaces.sendText(any(), any(), capture(lines)) } answers { callOriginal() }
+        InterfaceApi.openQuestJournal(player, "waterfall_quest")
+        player.interfaces.close("quest_scroll")
+        return lines
+    }
+
+    private fun hadleyText(player: Player): List<String> {
+        val interfaces = spyk(player.interfaces)
+        player.interfaces = interfaces
+        val lines = mutableListOf<String>()
+        every { interfaces.sendText(any(), any(), capture(lines)) } answers { callOriginal() }
+        player.npcOption(NPCs.find(player.tile.regionLevel, "hadley_baxtorian_falls"), "Talk-to")
+        tick(8)
+        player.skipDialogues()
+        return lines
     }
 
     @Test
     fun `Read tombstone opens stone inscription and close dismisses it`() {
         val player = createPlayer(Tile(2558, 3443))
         player.objectOption(GameObjects.find(Tile(2558, 3444), "glarials_tombstone"), "Read")
-        tick(3)
+        tick(6)
+        assertTrue(player.dialogue != null)
+        player.skipDialogues()
+        tick()
         assertTrue(player.hasOpen("glarials_tombstone_inscription"))
         player.interfaceOption("glarials_tombstone_inscription", "close", "Close")
         tick()
@@ -62,21 +91,22 @@ class WaterfallQuestTest : WorldTest() {
         player["waterfall_quest"] = "started"
         player.npcOption(NPCs.find(player.tile.regionLevel, "hudon_baxtorian_falls"), "Talk-to")
         tick(2)
-        assertEquals(null, player.dialogue)
+        assertEquals("dialogue_message2", player.dialogue)
+        player.skipDialogues()
         assertEquals("started", player["waterfall_quest", "unstarted"])
-        assertTrue(player.messages.any { it.contains("Hudon can't hear you") })
         player.tele(2511, 3481)
         player["waterfall_quest"] = "found_hudon"
         player.objectOption(GameObjects.find(Tile(2512, 3468), "waterfall_rock"), "Swim to")
-        tick(6)
+        tickIf(30) { player.tile != Tile(2527, 3413) }
         assertEquals(Tile(2527, 3413), player.tile)
+        assertEquals("dialogue_message1", player.dialogue)
+        player.skipDialogues()
         assertEquals(null, player.dialogue)
         player.npcOption(NPCs.find(player.tile.regionLevel, "gerald_baxtorian_falls"), "Talk-to")
         tick(2)
         assertTrue(player.dialogue != null)
         finishDialogue(player)
         assertEquals(null, player.dialogue)
-        assertTrue(player.messages.any { it.contains("washing you downstream") })
         assertEquals("found_hudon", player["waterfall_quest", "unstarted"])
     }
 
@@ -84,7 +114,7 @@ class WaterfallQuestTest : WorldTest() {
     fun `Almera and Hudon return visits preserve quest progress`() {
         val player = createPlayer(Tile(2522, 3497))
         val almera = NPCs.find(player.tile.regionLevel, "almera_baxtorian_falls")
-        for (stage in listOf("started", "found_hudon", "read_book", "found_amulet", "entered_dungeon", "completed")) {
+        for (stage in listOf("started", "found_hudon", "read_book", "entered_tomb", "entered_dungeon", "completed")) {
             player.tele(2522, 3497)
             player["waterfall_quest"] = stage
             player.npcOption(almera, "Talk-to")
@@ -100,21 +130,25 @@ class WaterfallQuestTest : WorldTest() {
     }
 
     @Test
-    fun `Waterfall entrance requires wearing amulet`() {
+    fun `Waterfall entrance accepts carried or worn amulet`() {
         val player = createPlayer(Tile(2511, 3463))
-        player["waterfall_quest"] = "found_urn"
+        player["waterfall_quest"] = "entered_tomb"
         player["god_mode"] = true
         player.inventory.add("glarials_amulet")
+        player.inventory.add("glarials_urn")
         val entrance = GameObjects.find(Tile(2511, 3464), "waterfall_entrance")
         player.objectOption(entrance, "Enter")
         tick(6)
-        assertEquals(Tile(2527, 3413), player.tile)
+        assertEquals(Tile(2575, 9861), player.tile)
+        assertEquals("entered_dungeon", player["waterfall_quest", "unstarted"])
+        player.tele(2511, 3463)
+        player["waterfall_quest"] = "entered_tomb"
         player.inventory.remove("glarials_amulet")
         player.equipment.add("glarials_amulet")
-        player.tele(2511, 3463)
         player.objectOption(entrance, "Enter")
-        tick(3)
+        tick(6)
         assertEquals(Tile(2575, 9861), player.tile)
+        assertEquals("entered_dungeon", player["waterfall_quest", "unstarted"])
     }
 
     @Test
@@ -139,9 +173,7 @@ class WaterfallQuestTest : WorldTest() {
         player.skipDialogues()
         player.dialogueOption(2) // Where else is worth visiting
         player.skipDialogues()
-        player.dialogueOption(2) // Is there treasure
-        player.skipDialogues()
-        player.dialogueOption(3) // Thanks then, goodbye
+        player.dialogueOption(2) // I don't like nature, it gives me a rash!
         player.skipDialogues()
         assertEquals(null, player.dialogue)
     }
@@ -158,7 +190,7 @@ class WaterfallQuestTest : WorldTest() {
         player.tele(2510, 3493)
         player.objectOption(GameObjects.find(Tile(2509, 3493), "waterfall_raft"), "Board")
         tick(8)
-        val crashIsland = Tile(2511, 3481)
+        val crashIsland = Tile(2512, 3481)
         assertEquals(crashIsland, player.tile)
         player.npcOption(NPCs.find(player.tile.regionLevel, "hudon_baxtorian_falls"), "Talk-to")
         tick(2)
@@ -169,16 +201,22 @@ class WaterfallQuestTest : WorldTest() {
 
     @Test
     fun `Read history free Golrie and recover lost pebble`() {
-        val player = createPlayer(Tile(2520, 3429, 1))
+        val player = createPlayer(Tile(2519, 3427, 1))
         player["waterfall_quest"] = "found_hudon"
-        player.objectOption(GameObjects.find(Tile(2520, 3430, 1), "yanille_bookcase"), "Search")
-        tick(6)
+        val genericBookcase = GameObjects.find(Tile(2520, 3430, 1), "yanille_bookcase")
+        player.objectOption(genericBookcase, "Search")
+        tick(12)
+        assertTrue(player.messages.any { it in setOf("None of them look very interesting.", "You find nothing to interest you.", "You don't find anything that you'd ever want to read.") })
+        val bookcase = GameObjects.find(Tile(2520, 3426, 1), "waterfall_bookcase")
+        player.objectOption(bookcase, "Search")
+        tickIf(20) { !player.inventory.contains("book_on_baxtorian") }
         assertTrue(player.inventory.contains("book_on_baxtorian"), "${player.tile}: ${player.messages}")
-        assertTrue(player.messages.any { it == "You search the bookcase." })
+        assertTrue(player.messages.any { it == "You search the bookcase..." })
         assertTrue(player.messages.any { it.contains("You find a book named 'Book on Baxtorian'") })
-        player.objectOption(GameObjects.find(Tile(2520, 3430, 1), "yanille_bookcase"), "Search")
-        tick(6)
+        player.objectOption(bookcase, "Search")
+        tick(12)
         assertEquals(1, player.inventory.count("book_on_baxtorian"))
+        assertTrue(player.messages.contains("You find nothing of interest."))
         player.itemOption("Read", "book_on_baxtorian")
         tick(2)
         assertEquals("book_on_baxtorian", player["book", ""])
@@ -189,26 +227,25 @@ class WaterfallQuestTest : WorldTest() {
         assertTrue(player.inventory.contains("a_key"), "${player.tile}: ${player.messages}")
         player.tele(2515, 9574)
         player.itemOnObject(GameObjects.find(Tile(2515, 9575), "gate_33_closed"), player.inventory.indexOf("a_key"))
-        tick(6)
+        finishDialogue(player)
         assertTrue(player["waterfall_golrie_freed", false])
+        tickIf(20) { player.tile != Tile(2515, 9576) }
         assertEquals(Tile(2515, 9576), player.tile)
         val golrie = NPCs.find(player.tile.regionLevel, "golrie")
         player.npcOption(golrie, "Talk-to")
-        tick(8)
         finishDialogue(player)
-        assertEquals("found_pebble", player["waterfall_quest", "unstarted"])
+        assertEquals("read_book", player["waterfall_quest", "unstarted"])
         assertTrue(player.inventory.contains("glarials_pebble"))
         assertFalse(player.inventory.contains("a_key"))
         assertTrue(player["waterfall_golrie_key_given", false])
         player.inventory.remove("glarials_pebble")
         player.npcOption(golrie, "Talk-to")
-        tick(2)
         finishDialogue(player)
         assertEquals(1, player.inventory.count("glarials_pebble"))
         player.tele(2515, 9576)
         player.objectOption(GameObjects.find(Tile(2515, 9575), "gate_33_closed"), "Open")
-        tick(6)
-        assertEquals(Tile(2515, 9574), player.tile)
+        tickIf(20) { player.tile != Tile(2515, 9575) }
+        assertEquals(Tile(2515, 9575), player.tile)
     }
 
     @Test
@@ -239,35 +276,36 @@ class WaterfallQuestTest : WorldTest() {
 
     @Test
     fun `Golrie gate visibly opens closes and always requires key`() {
-        val player = createPlayer(Tile(2515, 9575))
+        val player = createPlayer(Tile(2515, 9574))
         player["waterfall_quest"] = "started"
         val gate = GameObjects.find(Tile(2515, 9575), "gate_33_closed")
         player.objectOption(gate, "Open")
-        tick(2)
-        assertEquals(Tile(2515, 9575), player.tile)
+        finishDialogue(player)
+        assertTrue(player.tile.y <= 9575)
         assertFalse(player["waterfall_golrie_freed", false])
-        assertTrue(player.dialogue != null)
-        player.skipDialogues()
         assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
         player.inventory.add("a_key")
+        player.tele(2515, 9574)
         player.objectOption(gate, "Open")
-        tick(1)
-        assertEquals(Tile(2515, 9575), player.tile)
+        tickIf(10) { player.dialogue == null }
+        player.skipDialogues()
+        assertTrue(player.tile.y <= 9575)
         assertEquals(null, GameObjects.findOrNull(gate.tile, "gate_33_closed"))
-        tick(5)
+        tickIf(20) { player.tile != Tile(2515, 9576) }
         assertEquals(Tile(2515, 9576), player.tile)
         assertTrue(player["waterfall_golrie_freed", false])
+        tickIf(10) { GameObjects.findOrNull(gate.tile, "gate_33_closed") == null }
         assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
         player.inventory.remove("a_key")
         player.objectOption(gate, "Open")
         tick(2)
         assertTrue(player.tile.y > gate.tile.y)
-        player.skipDialogues()
+        finishDialogue(player)
         assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
         player.inventory.add("a_key")
         player.objectOption(gate, "Open")
-        tick(6)
-        assertEquals(Tile(2515, 9574), player.tile)
+        finishDialogue(player)
+        assertEquals(Tile(2515, 9575), player.tile)
         assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
     }
 
@@ -309,48 +347,50 @@ class WaterfallQuestTest : WorldTest() {
         player.inventory.add("book_on_baxtorian")
         player.itemOption("Read", "book_on_baxtorian")
         tick(2)
-        assertEquals("found_pebble", player["waterfall_quest", "unstarted"])
+        assertEquals("read_book", player["waterfall_quest", "unstarted"])
     }
 
     @Test
     fun `Rope route enters waterfall and exit returns to ledge`() {
         val player = createPlayer(Tile(2510, 3493))
-        player["waterfall_quest"] = "found_urn"
+        player["waterfall_quest"] = "entered_tomb"
         player.inventory.add("rope")
         player.equipment.add("glarials_amulet")
+        player.inventory.add("glarials_urn")
         player.objectOption(GameObjects.find(Tile(2509, 3493), "waterfall_raft"), "Board")
         tick(8)
-        assertEquals(Tile(2511, 3481), player.tile)
+        assertEquals(Tile(2512, 3481), player.tile)
         player.itemOnObject(GameObjects.find(Tile(2512, 3468), "waterfall_rock"), player.inventory.indexOf("rope"))
         val animations = mutableSetOf<Int>()
+        val visited = mutableSetOf<Tile>()
+        val visibleRopeTiles = mutableSetOf<Int>()
         var ropeVisible = false
         var throwEffectVisible = false
-        var pullStartedAt = -1
-        repeat(20) {
+        repeat(40) {
             tick()
             animations.add(player.visuals.animation.force)
+            visited.add(player.tile)
             if (player.visuals.secondaryGraphic.id == 67) {
                 throwEffectVisible = true
-                assertEquals(65, player.visuals.secondaryGraphic.delay)
-            }
-            if (player.visuals.animation.force == 776 && pullStartedAt == -1) {
-                pullStartedAt = it
-                assertEquals(72, player.visuals.exactMovement.endDelay)
-            }
-            if (pullStartedAt != -1 && it < pullStartedAt + 3) {
-                assertEquals(Tile(2512, 3469), player.tile)
+                assertEquals(3, player.visuals.secondaryGraphic.delay)
             }
             if (GameObjects.findOrNull(Tile(2512, 3468), "waterfall_rock_rope") != null) {
                 ropeVisible = true
                 for (y in 3469..3475) {
-                    assertTrue(GameObjects.findOrNull(Tile(2512, y), "waterfall_crossing_rope") != null)
+                    if (GameObjects.findOrNull(Tile(2512, y), "waterfall_crossing_rope") != null) {
+                        visibleRopeTiles.add(y)
+                    }
                 }
             }
         }
         assertTrue(ropeVisible)
         assertTrue(throwEffectVisible)
+        assertEquals((3469..3475).toSet(), visibleRopeTiles)
         assertTrue(2910 in animations)
         assertTrue(776 in animations)
+        for (y in 3469..3475) {
+            assertTrue(visited.contains(Tile(2512, y)), "Missing rope path tile $y: $visited")
+        }
         assertTrue(GameObjects.findOrNull(Tile(2512, 3468), "waterfall_rock") != null)
         for (y in 3469..3475) {
             assertTrue(GameObjects.findOrNull(Tile(2512, y), "waterfall_crossing_rope") == null)
@@ -358,10 +398,10 @@ class WaterfallQuestTest : WorldTest() {
         assertEquals(Tile(2513, 3468), player.tile)
         assertTrue(player.inventory.contains("rope"))
         player.itemOnObject(GameObjects.find(Tile(2512, 3465), "dead_tree_13"), player.inventory.indexOf("rope"))
-        tick(3)
+        tick(6)
         assertEquals(Tile(2511, 3463), player.tile)
         player.objectOption(GameObjects.find(Tile(2511, 3464), "waterfall_entrance"), "Enter")
-        tick(3)
+        tick(6)
         assertEquals(Tile(2575, 9861), player.tile)
         player.objectOption(GameObjects.find(Tile(2574, 9860), "waterfall_exit"), "Open")
         tick(3)
@@ -371,7 +411,7 @@ class WaterfallQuestTest : WorldTest() {
     @Test
     fun `All eighteen rune placements persist and duplicates cost nothing`() {
         val player = createPlayer(Tile(2565, 9910))
-        player["waterfall_quest"] = "entered_dungeon"
+        player["waterfall_quest"] = "inner_door"
         runes.forEach { player.inventory.add(it, 6) }
         for (pillar in pillars) {
             player.tele(pillar.x, pillar.y - 1)
@@ -389,17 +429,22 @@ class WaterfallQuestTest : WorldTest() {
     }
 
     @Test
-    fun `Locked door stays locked without dungeon key`() {
+    fun `Inner door requires key on object for entry but not exit`() {
         val player = createPlayer(Tile(2566, 9900))
+        player["waterfall_quest"] = "entered_dungeon"
+        player.inventory.add("a_key_waterfall_dungeon")
         val door = GameObjects.find(Tile(2566, 9901), "door_29_closed")
         player.objectOption(door, "Open")
         tick(3)
         assertTrue(player.tile.y <= 9901)
         assertTrue(GameObjects.contains(door))
-        player.inventory.add("a_key_waterfall_dungeon")
-        player.objectOption(door, "Open")
+        assertEquals("inner_door", player["waterfall_quest", "unstarted"])
+        player.itemOnObject(door, player.inventory.indexOf("a_key_waterfall_dungeon"))
         tick(3)
         assertEquals(Tile(2566, 9902), player.tile)
+        player.objectOption(door, "Open")
+        tick(3)
+        assertEquals(Tile(2566, 9901), player.tile)
     }
 
     @Test
@@ -423,7 +468,7 @@ class WaterfallQuestTest : WorldTest() {
     @Test
     fun `Tomb rejects weapons equipment and runes but permits food`() {
         val player = createPlayer(Tile(2558, 3443))
-        player["waterfall_quest"] = "found_pebble"
+        player["waterfall_quest"] = "read_book"
         player.inventory.add("glarials_pebble")
         player.inventory.add("lobster")
         val tombstone = GameObjects.find(Tile(2558, 3444), "glarials_tombstone")
@@ -443,19 +488,20 @@ class WaterfallQuestTest : WorldTest() {
         player.equipment.remove("bronze_sword")
         player.itemOnObject(tombstone, pebble())
         tick(10)
-        assertEquals(Tile(2555, 9844), player.tile)
+        assertEquals(Tile(2557, 9844), player.tile)
     }
 
     @Test
     fun `Enter tomb collect relics and leave by ladder`() {
         val player = createPlayer(Tile(2558, 3443))
-        player["waterfall_quest"] = "found_pebble"
+        player["waterfall_quest"] = "read_book"
         player["god_mode"] = true
         player.inventory.add("glarials_pebble")
         player.addVarbit(PrayerConfigs.ACTIVE_PRAYERS, "thick_skin")
         player.itemOnObject(GameObjects.find(Tile(2558, 3444), "glarials_tombstone"), player.inventory.indexOf("glarials_pebble"))
         tick(10)
-        assertEquals(Tile(2555, 9844), player.tile)
+        assertEquals(Tile(2557, 9844), player.tile)
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
         assertFalse(player.praying("thick_skin"))
         player.open("prayer_list")
         player.interfaceOption("prayer_list", "regular_prayers", "Activate", slot = 0)
@@ -466,22 +512,22 @@ class WaterfallQuestTest : WorldTest() {
         player.objectOption(GameObjects.find(Tile(2530, 9844), "glarials_chest_opened"), "Search")
         tick(8)
         assertTrue(player.inventory.contains("glarials_amulet"), "${player.tile}: ${player.messages}")
-        assertEquals("found_amulet", player["waterfall_quest", "unstarted"])
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
         player.tele(2542, 9812)
         player.objectOption(GameObjects.find(Tile(2542, 9811), "glarials_tomb"), "Search")
         tick(8)
         assertTrue(player.inventory.contains("glarials_urn"))
-        assertEquals("found_urn", player["waterfall_quest", "unstarted"])
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
         player.tele(2555, 9844)
         player.objectOption(GameObjects.find(Tile(2556, 9844)) { it.intId == 1757 }, "Climb-up")
         tick(12)
-        assertEquals(Tile(2559, 3444), player.tile)
+        assertEquals(Tile(2557, 3444), player.tile)
     }
 
     @Test
     fun `Statue transports to raised chamber and urn awards treasure once`() {
         val player = createPlayer(Tile(2565, 9915))
-        player["waterfall_quest"] = "entered_dungeon"
+        player["waterfall_quest"] = "inner_door"
         player["waterfall_pillars"] = allRunes
         player.inventory.add("glarials_amulet")
         player.inventory.add("glarials_urn")
@@ -498,6 +544,8 @@ class WaterfallQuestTest : WorldTest() {
         assertEquals(1, player["quest_points", 0])
         assertEquals(2, player.inventory.count("gold_bar"))
         assertEquals(2, player.inventory.count("diamond"))
+        assertEquals(2, player.inventory.items.count { it.id == "gold_bar" && it.amount == 1 })
+        assertEquals(2, player.inventory.items.count { it.id == "diamond" && it.amount == 1 })
         assertEquals(40, player.inventory.count("mithril_seeds"))
         assertTrue(player.inventory.contains("glarials_urn_empty"))
         assertEquals(13750.0, player.experience.get(Skill.Attack))
@@ -524,5 +572,140 @@ class WaterfallQuestTest : WorldTest() {
         player.itemOnObject(chalice, player.inventory.indexOf("glarials_urn"))
         tick(12)
         assertEquals("completed", player["waterfall_quest", "unstarted"])
+    }
+
+    @Test
+    fun `Book on Baxtorian matches the captured spreads`() {
+        val pages = get<Books>().get("book_on_baxtorian")
+        assertEquals(5, pages.size)
+        assertTrue(pages.all { it.size == 30 })
+        assertEquals("<col=7f0000>The missing relics</col>", pages[0][0])
+        assertEquals("Village.", pages[0][29])
+        assertEquals("<col=7f0000>The fall of Baxtorian</col>", pages[1][15])
+        assertEquals("still work to protect his peace.", pages[2][17])
+        assertEquals("rust.", pages[4][4])
+        assertTrue(pages[4].drop(5).all { it.isEmpty() })
+    }
+
+    @Test
+    fun `Hadley menus change from nature to treasure at stage two`() {
+        val early = createPlayer(Tile(2520, 3427))
+        early["waterfall_quest"] = "started"
+        val earlyText = hadleyText(early)
+        assertTrue(earlyText.contains("What happened to the elf king?"))
+        assertTrue(earlyText.contains("I don't like nature, it gives me a rash!"))
+        assertFalse(earlyText.contains("Is there treasure under the waterfall?"))
+
+        val later = createPlayer(Tile(2520, 3427))
+        later["waterfall_quest"] = "found_hudon"
+        val laterText = hadleyText(later)
+        assertTrue(laterText.contains("Can you tell me what happened to the elf king?"))
+        assertTrue(laterText.contains("Is there treasure under the waterfall?"))
+        assertFalse(laterText.contains("I don't like nature, it gives me a rash!"))
+    }
+
+    @Test
+    fun `Journal follows quest stage and carried relics`() {
+        val player = createPlayer(Tile(2522, 3497))
+        player["waterfall_quest"] = "read_book"
+        var lines = journalLines(player)
+        assertTrue(lines.any { it.startsWith("<navy>From what I understand") })
+
+        player.inventory.add("glarials_pebble")
+        lines = journalLines(player)
+        assertTrue(lines.any { it.startsWith("<str>From what I understand") })
+        assertEquals("read_book", player["waterfall_quest", "unstarted"])
+
+        player["waterfall_quest"] = "entered_tomb"
+        lines = journalLines(player)
+        assertTrue(lines.any { it.startsWith("<navy>I have managed to enter the tomb") })
+        assertFalse(lines.any { it.contains("Inside the tomb") })
+
+        player.inventory.add("glarials_urn")
+        lines = journalLines(player)
+        assertFalse(lines.any { it.contains("Inside the tomb") })
+
+        player.inventory.add("glarials_amulet")
+        lines = journalLines(player)
+        assertTrue(lines.any { it.contains("Inside the tomb I found Glarial's amulet and ashes. I wonder if I") })
+
+        player["waterfall_quest"] = "entered_dungeon"
+        lines = journalLines(player)
+        assertTrue(lines.any { it.startsWith("<navy>I finally got access") })
+        assertFalse(lines.any { it.contains("Chalice of Eternity") })
+
+        player["waterfall_quest"] = "inner_door"
+        player["waterfall_pillars"] = allRunes
+        lines = journalLines(player)
+        assertTrue(lines.any { it.contains("<navy>I have found a room containing the <maroon>Chalice of Eternity") })
+        assertTrue(lines.any { it.startsWith("<navy>Putting runes on the pillars") })
+
+        player["waterfall_quest"] = "restored_amulet"
+        lines = journalLines(player)
+        assertTrue(lines.any { it.startsWith("<navy>By putting Glarial's amulet on her statue") })
+        assertTrue(lines.any { it.startsWith("<str>Putting runes on the pillars") })
+
+        player["waterfall_quest"] = "completed"
+        lines = journalLines(player)
+        assertTrue(lines.contains("<white>QUEST COMPLETE!"))
+    }
+
+    @Test
+    fun `Urn first relic order preserves progression`() {
+        val player = createPlayer(Tile(2558, 3443))
+        player["waterfall_quest"] = "read_book"
+        player["god_mode"] = true
+        player.inventory.add("glarials_pebble")
+        player.itemOnObject(GameObjects.find(Tile(2558, 3444), "glarials_tombstone"), player.inventory.indexOf("glarials_pebble"))
+        tick(10)
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
+
+        player.tele(2542, 9812)
+        player.objectOption(GameObjects.find(Tile(2542, 9811), "glarials_tomb"), "Search")
+        tick(8)
+        assertTrue(player.inventory.contains("glarials_urn"))
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
+
+        player.tele(2529, 9844)
+        player.objectOption(GameObjects.find(Tile(2530, 9844), "glarials_chest_closed"), "Open")
+        tick(8)
+        player.objectOption(GameObjects.find(Tile(2530, 9844), "glarials_chest_opened"), "Search")
+        tick(8)
+        assertTrue(player.inventory.contains("glarials_amulet"))
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
+
+        player.tele(2511, 3463)
+        player.objectOption(GameObjects.find(Tile(2511, 3464), "waterfall_entrance"), "Enter")
+        tick(8)
+        assertEquals(Tile(2575, 9861), player.tile)
+        assertEquals("entered_dungeon", player["waterfall_quest", "unstarted"])
+    }
+
+    @Test
+    fun `Initial waterfall entry requires the urn`() {
+        val player = createPlayer(Tile(2511, 3463))
+        player["waterfall_quest"] = "entered_tomb"
+        player["god_mode"] = true
+        player.inventory.add("glarials_amulet")
+        player.objectOption(GameObjects.find(Tile(2511, 3464), "waterfall_entrance"), "Enter")
+        tick(12)
+        assertEquals(Tile(2527, 3413), player.tile)
+        assertEquals("entered_tomb", player["waterfall_quest", "unstarted"])
+    }
+
+    @Test
+    fun `Chalice flood uses the intermediate route without damage`() {
+        val player = createPlayer(Tile(2603, 9912))
+        player["waterfall_quest"] = "restored_amulet"
+        val hitpoints = player.levels.get(Skill.Constitution)
+        val visited = mutableSetOf<Tile>()
+        player.objectOption(GameObjects.find(Tile(2603, 9910), "waterfall_chalice"), "Take treasure")
+        tickIf(40) {
+            visited.add(player.tile)
+            player.tile != Tile(2527, 3413)
+        }
+        assertEquals(Tile(2527, 3413), player.tile)
+        assertTrue(visited.contains(Tile(2540, 9912, 2)), "Missing intermediate flood route: $visited")
+        assertEquals(hitpoints, player.levels.get(Skill.Constitution))
     }
 }

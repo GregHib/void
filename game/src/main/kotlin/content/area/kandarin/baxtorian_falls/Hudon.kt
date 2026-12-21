@@ -37,16 +37,16 @@ class Hudon : Script {
                     }
                 }
                 "found_hudon" -> {
-                    player<Neutral>("So you're still there.")
+                    player<Neutral>("So you're still here.")
                     npc<Angry>("I'll find that treasure soon, just you wait and see.")
                 }
-                "read_book", "found_pebble", "found_amulet", "found_urn" -> {
+                "read_book" -> {
                     player<Neutral>("Hello Hudon.")
                     npc<Angry>("Oh it's you, trying to find my treasure again are you?")
                     player<Neutral>("I didn't know it belonged to you.")
-                    npc<Angry>("It will do when I find it. I just need to get into this blasted waterfall I've been washed downstream three times already.")
+                    npc<Angry>("It will do when I find it. I just need to get into this blasted waterfall. I've been washed downstream three times already.")
                 }
-                "entered_dungeon", "restored_amulet" -> {
+                "entered_tomb", "entered_dungeon", "inner_door" -> {
                     player<Neutral>("Hello again.")
                     npc<Angry>("Not you still, why don't you give up?")
                     player<Quiz>("And miss all the fun!")
@@ -56,6 +56,17 @@ class Hudon : Script {
                     player<Happy>("Well, I wouldn't count on it.")
                     npc<Sad>("That's not fair.")
                     player<Neutral>("Neither is life, kid.")
+                }
+                "restored_amulet" -> {
+                    player<Quiz>("How are you doing, Hudon?")
+                    npc<Sad>("No luck yet I'm afraid.")
+                    player<Neutral>("Me neither, but I don't give up easily.")
+                }
+                "completed" -> {
+                    player<Happy>("Hello again.")
+                    npc<Angry>("You stole my treasure. I saw you!")
+                    player<Happy>("I'll make sure it goes to a good cause.")
+                    npc<Sad>("Hmmmm!")
                 }
                 else -> {
                     player<Quiz>("How are you doing, Hudon?")

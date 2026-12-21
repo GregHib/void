@@ -1,6 +1,5 @@
 package content.area.kandarin.baxtorian_falls
 
-import content.entity.combat.hit.damage
 import content.entity.gfx.areaGfx
 import content.entity.player.AdventurersLogs
 import content.quest.quest
@@ -28,7 +27,8 @@ class WaterfallDungeon : Script {
         itemOnObjectOperate("air_rune,water_rune,earth_rune", "pillar") { interaction ->
             if (placeRune(interaction.target.tile, interaction.item.id)) {
                 message("You place the rune on the stand.")
-                areaGfx("smokepuff_large", interaction.target.tile, height = 100)
+                // TODO 950.1 uses graphic 86; retain the 634 smokepuff_large id 188.
+                areaGfx("smokepuff_large", interaction.target.tile, height = 160)
                 delay(2)
                 message("The rune stone disappears in a puff of smoke.")
             }
@@ -38,10 +38,10 @@ class WaterfallDungeon : Script {
             if (questCompleted("waterfall_quest")) {
                 return@itemOnObjectOperate
             }
-            if (questStage("waterfall_quest") < 4 || get("waterfall_pillars", 0) != ALL_RUNES) {
+            if (questStage("waterfall_quest") < 6 || get("waterfall_pillars", 0) != ALL_RUNES) {
                 floodChamber("You go to place the amulet around the neck of the statue. However, water floods into the room as you do...")
             } else if (quest("waterfall_quest") == "restored_amulet" || inventory.remove("glarials_amulet")) {
-                if (quest("waterfall_quest") == "entered_dungeon") {
+                if (quest("waterfall_quest") == "inner_door") {
                     set("waterfall_quest", "restored_amulet")
                 }
                 message("You place the amulet around the neck of the statue.")
@@ -58,7 +58,7 @@ class WaterfallDungeon : Script {
         itemOnObjectApproach("glarials_urn", "waterfall_chalice") {
             if (quest("waterfall_quest") != "restored_amulet") {
                 if (!questCompleted("waterfall_quest")) {
-                    floodChamber("You go to take the treasure from the chalice. However, water floods into the room as you do...")
+                    floodChamber("You hear the gushing of water.")
                 }
             } else if (inventory.spaces < 5) {
                 message("You do not have enough space for the reward, you will need 5 free slots to accept it.")
@@ -83,16 +83,20 @@ class WaterfallDungeon : Script {
                 message("The chalice only contains some old ashes.")
                 return@objectApproach
             }
-            floodChamber("You go to take the treasure from the chalice. However, water floods into the room as you do...")
+            floodChamber("You hear the gushing of water.")
         }
     }
 
     private suspend fun Player.floodChamber(text: String) {
         message(text)
         delay(2)
-        damage(80)
-        tele(2527, 3413)
-        message("...you are washed out of the cave and down the river.")
+        message("Water floods into the cavern.")
+        tele(2539, 9914, 2)
+        walkOverDelay(Tile(2539, 9913, 2))
+        walkOverDelay(Tile(2539, 9912, 2))
+        walkOverDelay(Tile(2540, 9912, 2))
+        message("You are washed downstream, but feel lucky to be alive.")
+        tele(2527, 3413, 0)
     }
 
     internal fun Player.completeQuest(): Boolean {
@@ -114,7 +118,7 @@ class WaterfallDungeon : Script {
         refreshQuestJournal()
         jingle("quest_complete_1")
         longQueue("quest_complete", 1) {
-            questComplete("Waterfall Quest", "1 Quest Point", "13,750 Attack XP", "13,750 Strength XP", "2 gold bars", "2 diamonds", "40 mithril seeds", "Access to the Waterfall Dungeon", item = "glarials_urn")
+            questComplete("Waterfall Quest", "1 Quest Point", "13,750 Attack XP", "13,750 Strength XP", "2 gold bars", "2 diamonds", "40 mithril seeds", "Access to the Waterfall Dungeon", item = "diamond")
         }
         return true
     }
@@ -122,7 +126,7 @@ class WaterfallDungeon : Script {
     internal fun Player.placeRune(pillar: Tile, rune: String): Boolean {
         val index = PILLARS.indexOf(pillar)
         val runeIndex = RUNES.indexOf(rune)
-        if (index == -1 || runeIndex == -1 || questStage("waterfall_quest") < 4 || questStage("waterfall_quest") >= 8) {
+        if (index == -1 || runeIndex == -1 || questStage("waterfall_quest") < 6 || questStage("waterfall_quest") >= 8) {
             return false
         }
         val bit = 1 shl (index * 3 + runeIndex)

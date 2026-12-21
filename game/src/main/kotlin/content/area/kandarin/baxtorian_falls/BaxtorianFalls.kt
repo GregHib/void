@@ -1,17 +1,21 @@
 package content.area.kandarin.baxtorian_falls
 
 import content.entity.combat.hit.damage
+import content.entity.player.dialogue.Shock
 import content.entity.player.inv.item.addOrDrop
+import content.entity.player.dialogue.type.player
+import content.entity.player.dialogue.type.statement
 import content.quest.quest
 import content.quest.questStage
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.renderEmote
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
-import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 
 class BaxtorianFalls : Script {
@@ -26,7 +30,7 @@ class BaxtorianFalls : Script {
             message("and push off down stream.")
             delay(3)
             message("The raft is pulled down stream by strong currents.")
-            tele(2511, 3481)
+            tele(2512, 3481)
             delay(2)
             message("You crash into a small land mound.")
         }
@@ -42,83 +46,102 @@ class BaxtorianFalls : Script {
             face(target.tile)
             anim("waterfall_rope_throw")
             // The throw holds a rope during the wind-up; its flying effect starts at release.
-            gfx("waterfall_rope_throw", delay = 65, height = 0)
+            gfx("waterfall_rope_throw", delay = 3, height = 0)
             delay(3)
-            GameObjects.replace(target, "waterfall_rock_rope", ticks = 10)
+            val ropedRock = GameObjects.replace(target, "waterfall_rock_rope")
             for (y in 3469..3475) {
-                GameObjects.add("waterfall_crossing_rope", Tile(2512, y), ticks = 10, collision = false)
+                GameObjects.add("waterfall_crossing_rope", Tile(2512, y), collision = false)
             }
             delay()
             message("You throw the rope around the rock and pull yourself across.")
             anim("waterfall_rope_pull", override = true)
-            // The client sequence lasts 72 frames; keep the movement inside that animation.
-            exactMove(Tile(2512, 3469), delay = 72, direction = Direction.SOUTH)
-            // Round up: two server ticks would clear the pull before the client finishes moving.
-            delay(3)
-            clearAnim()
+            for (y in 3475 downTo 3469) {
+                walkOverDelay(Tile(2512, y))
+                GameObjects.findOrNull(Tile(2512, y), "waterfall_crossing_rope")?.let {
+                    GameObjects.remove(it, collision = false)
+                }
+            }
             walkOverDelay(Tile(2513, 3468))
+            GameObjects.replace(ropedRock, "waterfall_rock")
+            clearAnim()
         }
 
         objectApproach("Swim to", "waterfall_rock*") { swimDownstream() }
 
         itemOnObjectApproach("rope", "dead_tree_13") {
-            message("You tie the rope to the tree and climb down to the ledge below.")
+            message("You tie the rope to the tree")
+            delay(2)
+            message("and let your self down on to the ledge.")
             tele(2511, 3463)
         }
 
         objectApproach("Climb", "dead_tree_13") {
-            message("You try to use the tree to climb down...")
-            delay(2)
-            message("...but you slip and fall into the water.")
-            washOut()
+            message("You slip and tumble over the water fall.")
+            tele(2527, 3415)
+            say("Ouch!")
+            message("You are washed up by the river side.")
+            damage(80)
         }
 
         objectOperate("Get in", "waterfall_barrel") {
-            message("You climb into the barrel and push off the edge. You are carried down the river.")
+            message("You climb in the barrel and start rocking.")
+            delay()
+            message("The barrel falls off the ledge.")
             tele(2527, 3413)
         }
 
         objectOperate("Enter", "waterfall_entrance*") {
-            if (questStage("waterfall_quest") < 4 || !equipment.contains("glarials_amulet")) {
-                message("You try to open the door, but the ledge is suddenly flooded with water...")
+            val missingUrn = quest("waterfall_quest") == "entered_tomb" && !inventory.contains("glarials_urn")
+            if (questStage("waterfall_quest") < 4 || !carriesItem("glarials_amulet") || missingUrn) {
+                message("You peer through the door into a corridor.")
                 delay(2)
-                message("...you are pushed over the waterfall and into the river.")
-                washOut()
+                message("Suddenly the corridor floods...")
+                delay(2)
+                message("flushing you back into the river.")
+                message("You tumble over the waterfall...")
+                tele(2527, 3413)
+                say("Ouch!")
+                message("and are washed up by the riverside.")
+                damage(80)
             } else {
-                if (quest("waterfall_quest") == "found_urn") {
+                message("You peer through the door into a corridor.")
+                delay(2)
+                message("You walk through the door.")
+                if (quest("waterfall_quest") == "entered_tomb") {
                     set("waterfall_quest", "entered_dungeon")
                 }
                 tele(2575, 9861)
-                message("You enter the waterfall.")
             }
         }
 
         objectOperate("Open", "waterfall_exit") { (target) ->
             if (target.tile == Tile(2574, 9860)) {
                 tele(2511, 3463)
-                message("You exit the dungeon.")
+                message("You open the door and walk through.")
             }
         }
 
-        objectOperate("Search", "crate_10") {
-            if (inventory.contains("a_key")) {
-                // TODO nothing of interest
-                return@objectOperate
+        objectOperate("Search", "crate_10") { (target) ->
+            message("You search the crate...")
+            delay(2)
+            if (target.tile != Tile(2548, 9565)) {
+                message("You search the crate but find nothing.")
+            } else if (inventory.contains("a_key")) {
+                message("You find nothing of interest.")
+            } else {
+                addOrDrop("a_key")
+                message("and find a large key.")
             }
-            addOrDrop("a_key")
-            message("You find a key in the crate.")
         }
-    }
-
-    private fun Player.washOut() {
-        damage(80)
-        tele(2527, 3413)
     }
 
     private suspend fun Player.swimDownstream() {
-        message("You swim out into the water...")
-        delay(2)
-        washOut()
-        message("...but the current is too strong, washing you downstream.")
+        walkOverDelay(Tile(2512, 3472))
+        sound("water_splash") // TODO 950.1 uses watersplash 6382.
+        // TODO 950.1 map animation 68, delay 3 at 2512,3475; no confirmed 634 graphic.
+        renderEmote("drowning") // TODO 950.1 uses human_drowning animation 765.
+        player<Shock>("Aargh!", clickToContinue = false)
+        tele(2527, 3413)
+        statement("The current was too strong, and you were washed downstream.")
     }
 }

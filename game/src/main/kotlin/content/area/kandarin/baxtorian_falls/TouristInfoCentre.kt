@@ -6,32 +6,41 @@ import content.quest.quest
 import content.quest.questStage
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.type.random
 
 class TouristInfoCentre : Script {
     init {
-        objectOperate("Search", "yanille_bookcase,yanille_bookcase_2") { (target) ->
+        objectOperate("Search", "waterfall_bookcase") {
+            message("You search the bookcase...")
+            delay(2)
+            if (questStage("waterfall_quest") >= 2) {
+                if (inventory.contains("book_on_baxtorian")) {
+                    message("You find nothing of interest.")
+                } else {
+                    addOrDrop("book_on_baxtorian")
+                    message("You find a book named 'Book on Baxtorian'")
+                }
+                // TODO 950.1 ground/loot flow uses book 292 at 2519,3427,1; repeat leaves one book.
+            } else {
+                message("You find nothing of interest.")
+            }
+        }
+
+        objectOperate("Search", "yanille_bookcase,yanille_bookcase_2") {
             message("You search the books...")
             delay(2)
-            if (target.tile.level == 1 && target.tile.x in 2516..2521 && target.tile.y in 3423..3431) {
-                if (questStage("waterfall_quest") >= 2 && !inventory.contains("book_on_baxtorian")) {
-                    addOrDrop("book_on_baxtorian")
-                    message("You find a book named 'Book on Baxtorian' on the bookcase.")
-                    return@objectOperate
-                }
-            }
-            if (target.id == "yanille_bookcase") {
-                message("You find nothing of interest.")
-            } else {
-                message("You don't find anything that you'd ever want to read.")
+            when (random.nextInt(3)) {
+                0 -> message("None of them look very interesting.")
+                1 -> message("You find nothing to interest you.")
+                2 -> message("You don't find anything that you'd ever want to read.")
             }
         }
 
         itemOption("Read", "book_on_baxtorian") {
             openBook("book_on_baxtorian")
             if (quest("waterfall_quest") == "found_hudon") {
-                set("waterfall_quest", if (carriesItem("glarials_pebble")) "found_pebble" else "read_book")
+                set("waterfall_quest", "read_book")
             }
         }
     }

@@ -2,6 +2,13 @@
 id = 1987
 examine = "A small log raft."
 
+[waterfall_raft_broken]
+id = 1988
+examine = "Oops!"
+
+[waterfall_bookcase]
+id = 1989
+
 [glarials_tombstone]
 id = 1992
 examine = "An ancient elven tombstone."

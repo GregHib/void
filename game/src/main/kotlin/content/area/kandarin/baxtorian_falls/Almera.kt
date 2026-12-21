@@ -26,14 +26,14 @@ class Almera : Script {
                     npc<Happy>("Well hello, you're still around then.")
                     player<Confused>("I saw Hudon by the river but he refused to come back with me.")
                     npc<Neutral>("Yes he told me, the foolish lad came in drenched to the bone, he had fallen into the waterfall, lucky he wasn't killed! Now he can spend the rest of the summer in his room.")
-                    player<Happy>("Any ideas what I could do while I'm here?")
+                    player<Happy>("Any ideas on what I could do while I'm here?")
                     npc<Neutral>("Why don't you visit the tourist centre south of the waterfall?")
                 }
-                "read_book", "found_pebble" -> {
+                "read_book" -> {
                     player<Happy>("Hello again Almera.")
                     npc<Happy>("Well hello again brave adventurer, are you enjoying the tranquil scenery of these parts?")
                     player<Happy>("Yes, very relaxing.")
-                    npc<Neutral>("Well I'm glad to hear it The authorities wanted to dig up this whole area for a mine, but the few locals who lived here wouldn't budge and they gave up.")
+                    npc<Neutral>("Well I'm glad to hear it. The authorities wanted to dig up this whole area for a mine, but the few locals who lived here wouldn't budge and they gave up.")
                     player<Happy>("Good for you.")
                     npc<Happy>("Good for all of us!")
                 }
