@@ -79,8 +79,8 @@ class WebServer(
         }
     }
 
-    fun start() {
-        embeddedServer.start(wait = true)
+    fun start(wait: Boolean = true) {
+        embeddedServer.start(wait)
     }
 
     fun stop() {
