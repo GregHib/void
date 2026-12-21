@@ -8,6 +8,7 @@ import content.entity.effect.toxin.poisoned
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -120,5 +121,18 @@ class FreezeTest : WorldTest() {
         npc.walkTo(Tile(3229, 3218))
         tick(3)
         assertEquals(Tile(3229, 3216), npc.tile)
+    }
+
+    @Test
+    fun `Freezing an npc again keeps it frozen`() {
+        val npc = createNPC("rat", Tile(3229, 3215))
+
+        npc.freeze(10)
+        tick(1)
+        npc.freeze(10)
+        tick(1)
+
+        assertTrue(npc.frozen)
+        assertTrue(npc.hasClock("movement_delay"))
     }
 }
