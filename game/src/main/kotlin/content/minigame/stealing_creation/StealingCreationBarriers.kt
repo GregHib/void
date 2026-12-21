@@ -88,6 +88,7 @@ class StealingCreationBarriers : Script {
         }
         arriveDelay()
         anim("stealing_creation_build_barrier")
+        start("stealing_creation_building", BUILD_TICKS)
         delay(1)
         // Someone else may have built here in the meantime
         if (plotOwner(npc, index) != "none" || !inventory.remove("barrier_class_$tier", BUILD_COST)) {
@@ -121,6 +122,7 @@ class StealingCreationBarriers : Script {
         }
         arriveDelay()
         anim("stealing_creation_build_barrier")
+        start("stealing_creation_building", BUILD_TICKS)
         hp[index] = (hp[index] + HP_PER_CLASS).coerceAtMost(tier * HP_PER_CLASS)
         update(npc, index)
     }
@@ -163,6 +165,9 @@ class StealingCreationBarriers : Script {
 
     companion object {
         private const val BUILD_COST = 4
+
+        // How long the building animation runs
+        private const val BUILD_TICKS = 5
         private const val HP_PER_CLASS = 4
         private const val ATTACK_DELAY = 4
         private const val STAGES = 4

@@ -45,6 +45,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
@@ -897,6 +898,32 @@ internal class StealingCreationTest : WorldTest() {
         // Inside the barrier and never on the source in its middle
         assertEquals(12, StealingCreation.entrances.size)
         assertTrue(StealingCreation.entrances.all { (x, y) -> (x in 2..5 && y in 2..5) && (x !in 3..4 || y !in 3..4) })
+    }
+
+    @Test
+    fun `Walking off from a barrier being built ends the animation`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val walled = (1 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) in 1..3 }
+        val origin = StealingCreation.plotTile(npc, walled)
+        blue.tele(origin)
+        blue.levels.set(Skill.Construction, 99)
+        blue.inventory.add("barrier_class_5", 4)
+        tick(2)
+        blue.objectOption(GameObjects.at(origin.add(1, 2)).first { it.id == "stealing_creation_barrier_space" }, "Build")
+        val build = AnimationDefinitions.get("stealing_creation_build_barrier").id
+        var ticks = 0
+        while (blue.visuals.animation.stand != build && ticks++ < 8) {
+            tick()
+        }
+        assertEquals(build, blue.visuals.animation.stand)
+        tick()
+
+        // The client holds a player still until this animation ends, while the server walks on without them
+        blue.walk(blue.tile.addY(-3))
+        tick()
+
+        assertFalse(blue.hasClock("stealing_creation_building"))
     }
 
     @Test

@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
@@ -72,6 +73,11 @@ class StealingCreationArena :
         }
 
         moved {
+            // The client keeps anyone building where they are until the animation ends, then hurries them along the whole route
+            if (hasClock("stealing_creation_building")) {
+                stop("stealing_creation_building")
+                clearAnim()
+            }
             val npc = controller(this) ?: return@moved
             val index = plot(npc, tile)
             val inFog = index != -1 && plotType(npc, index) == "fog" && fogged(tile)
