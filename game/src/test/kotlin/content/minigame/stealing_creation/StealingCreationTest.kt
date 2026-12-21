@@ -220,6 +220,27 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `Walking off from a resource ends the gathering animation`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.resourceClass(StealingCreation.plotType(npc, it)) == 5 }
+        val type = StealingCreation.plotType(npc, index).substringBeforeLast('_')
+        val skill = mapOf("rock" to Skill.Mining, "tree" to Skill.Woodcutting, "pool" to Skill.Fishing, "swarm" to Skill.Hunter).getValue(type)
+        blue.levels.set(skill, 99)
+        val spot = StealingCreation.plotTile(npc, index).add(3, 3)
+        blue.tele(spot.add(-1, 0))
+        blue.objectOption(GameObjects.at(spot).first { it.id.startsWith("stealing_creation_$type") }, "Collect")
+        tick(3)
+        assertTrue(blue.hasClock("stealing_creation_held"))
+
+        // The client holds a player still until this animation ends, while the server walks on without them
+        blue.walk(blue.tile.addX(-3))
+        tick(2)
+
+        assertFalse(blue.hasClock("stealing_creation_held"))
+    }
+
+    @Test
     fun `Can't gather with a full inventory or from an empty source`() {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!
@@ -943,7 +964,7 @@ internal class StealingCreationTest : WorldTest() {
         blue.walk(blue.tile.addY(-3))
         tick()
 
-        assertFalse(blue.hasClock("stealing_creation_building"))
+        assertFalse(blue.hasClock("stealing_creation_held"))
     }
 
     @Test

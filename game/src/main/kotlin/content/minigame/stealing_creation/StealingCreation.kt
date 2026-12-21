@@ -3,7 +3,6 @@ package content.minigame.stealing_creation
 import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.combat.target
-import content.entity.effect.clearTransform
 import content.entity.world.music.playTrack
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
@@ -657,7 +656,6 @@ class StealingCreation : Script {
             player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_portal"].random()
             player.clear("stealing_creation_death")
             player.appearance.hidden = false
-            player.clearTransform()
             player.flagAppearance()
             player.attackers.clear()
             player.damageDealers.clear()

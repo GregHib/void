@@ -1,8 +1,6 @@
 package content.minigame.stealing_creation
 
 import content.entity.combat.underAttack
-import content.entity.effect.clearTransform
-import content.entity.effect.transform
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -73,9 +71,9 @@ class StealingCreationArena :
         }
 
         moved {
-            // The client keeps anyone building where they are until the animation ends, then hurries them along the whole route
-            if (hasClock("stealing_creation_building")) {
-                stop("stealing_creation_building")
+            // The client keeps anyone building or gathering where they are until the animation ends, then hurries them along the whole route
+            if (hasClock("stealing_creation_held")) {
+                stop("stealing_creation_held")
                 clearAnim()
             }
             val npc = controller(this) ?: return@moved
@@ -109,14 +107,9 @@ class StealingCreationArena :
         timerStart("stealing_creation_fog") { 1 }
 
         timerTick("stealing_creation_fog") {
-            if (get("stealing_creation_fog", false)) {
-                // A model-less npc, players are hidden from view inside the fog, and off everyone else's right-click menu
-                appearance.hidden = true
-                transform("rupert_the_beard_3")
-            } else {
-                appearance.hidden = false
-                clearTransform()
-            }
+            // Hidden players aren't drawn, shown on the minimap or on anyone's right-click menu
+            // Turning them into a model-less npc as well made the client drop them onto the last tile of their route and walk back
+            appearance.hidden = get("stealing_creation_fog", false)
             flagAppearance()
             Timer.CANCEL
         }

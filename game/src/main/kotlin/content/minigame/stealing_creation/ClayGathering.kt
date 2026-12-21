@@ -9,6 +9,8 @@ import content.minigame.stealing_creation.StealingCreation.Companion.resourceCla
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -64,6 +66,8 @@ class ClayGathering : Script {
         arriveDelay()
         // Where that wait hasn't covered the player's last step, the first swing is shown late enough for the client to arrive
         var catchUp: Int? = if (steps.last >= GameLoop.tick) CATCH_UP else null
+        // Walking off drops this without reaching the end, so the animation is ended by the first step instead
+        start("stealing_creation_held", -1)
         while (awaitDialogues()) {
             // The game can end mid-swing, or the player be moved away without choosing to walk
             if (controller(this) != npc || tile.distanceTo(target.tile) > REACH) {
@@ -99,6 +103,7 @@ class ClayGathering : Script {
                 }
             }
         }
+        stop("stealing_creation_held")
         clearAnim()
     }
 

@@ -89,7 +89,7 @@ class StealingCreationBarriers : Script {
         }
         arriveDelay()
         anim("stealing_creation_build_barrier")
-        start("stealing_creation_building", BUILD_TICKS)
+        start("stealing_creation_held", BUILD_TICKS)
         delay(1)
         // Someone else may have built here in the meantime
         if (plotOwner(npc, index) != "none" || !inventory.remove("barrier_class_$tier", BUILD_COST)) {
@@ -123,7 +123,7 @@ class StealingCreationBarriers : Script {
         }
         arriveDelay()
         anim("stealing_creation_build_barrier")
-        start("stealing_creation_building", BUILD_TICKS)
+        start("stealing_creation_held", BUILD_TICKS)
         hp[index] = (hp[index] + HP_PER_CLASS).coerceAtMost(tier * HP_PER_CLASS)
         update(npc, index)
     }
