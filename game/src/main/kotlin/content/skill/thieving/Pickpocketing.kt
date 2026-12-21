@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.CombatDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -53,7 +54,10 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         // Someone with no pockets to pick here is walked up to as normal, so their own Pickpocket handler runs once beside them
         val type = Tables.stringOrNull("pickpocket.${target.id}.type")
         if (type == null) {
-            approachRange(null)
+            // Already beside them, nobody answers for this npc and walking up again would never end
+            if ((mode as? Interact)?.arrived() != true) {
+                approachRange(null)
+            }
             return
         }
         approachRange(2)

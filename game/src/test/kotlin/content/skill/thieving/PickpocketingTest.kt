@@ -7,6 +7,10 @@ import content.entity.effect.stunned
 import npcOption
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.PauseMode
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -89,5 +93,21 @@ internal class PickpocketingTest : WorldTest() {
         tick(5)
 
         assertTrue(player.containsMessage("Sigmund doesn't seem to have anything of value."))
+    }
+
+    @Test
+    fun `Someone with no pockets and no reply isn't walked up to forever`() {
+        val handled = listOf("grindxplox", "fenkenstrain", "haig_halen", "sigmund", "urhney", "sandy")
+        val id = NPCDefinitions.definitions.first { def ->
+            def.stringId.isNotBlank() && def.options.contains("Pickpocket") && Tables.stringOrNull("pickpocket.${def.stringId}.type") == null && handled.none { def.stringId.contains(it) }
+        }.stringId
+        val player = createPlayer(emptyTile)
+        val npc = createNPC(id, emptyTile.add(2, 0))
+        npc.mode = PauseMode
+
+        player.npcOption(npc, "Pickpocket")
+        tick(6)
+
+        assertFalse(player.mode is Interact, id)
     }
 }

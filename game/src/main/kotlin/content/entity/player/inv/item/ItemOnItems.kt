@@ -181,7 +181,8 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
     }
 
     fun Transaction.removeItems(def: ItemOnItemDefinition, success: Boolean): String {
-        for (item in def.requires) {
+        // Ingredients are checked with the requirements so a missing one is reported the same way
+        for (item in def.requires + def.remove) {
             if (!inventory.contains(item.id, item.amount)) {
                 error = TransactionError.Deficient(item.amount)
                 return def.requiresMessage.ifEmpty {
