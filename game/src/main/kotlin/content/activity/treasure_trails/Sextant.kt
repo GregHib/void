@@ -23,7 +23,7 @@ class Sextant : Script {
                 statement("The sextant doesn't seem to work here.")
                 return@itemOption
             }
-            if (tile.x !in SURFACE_X || tile.y !in SURFACE_Y) {
+            if (!onSurface(tile)) {
                 statement("You can't use the sextant underground.")
                 return@itemOption
             }
@@ -88,21 +88,14 @@ class Sextant : Script {
         player.statement("The sextant displays:<br>${coordinates(player.tile)}")
     }
 
-    /**
-     * Tiles are 1.875 minutes apart, counted from the observatory.
-     */
     private fun coordinates(tile: Tile): String {
-        val x = tile.x - OBSERVATORY.x
-        val y = tile.y - OBSERVATORY.y
-        return "${degrees(y)} ${if (y < 0) "south" else "north"}<br>${degrees(x)} ${if (x < 0) "west" else "east"}"
+        val (north, east) = minutes(tile)
+        return "${degrees(north)} ${if (north < 0) "south" else "north"}<br>${degrees(east)} ${if (east < 0) "west" else "east"}"
     }
 
-    private fun degrees(tiles: Int): String {
-        val minutes = abs(tiles) * MINUTES_PER_TILE / 1000
-        return "${(minutes / 60).toString().padStart(2, '0')} degrees ${(minutes % 60).toString().padStart(2, '0')} minutes"
-    }
+    private fun degrees(minutes: Int) = "${(abs(minutes) / 60).toString().padStart(2, '0')} degrees ${(abs(minutes) % 60).toString().padStart(2, '0')} minutes"
 
-    private companion object {
+    companion object {
         private const val HORIZON_POSITIONS = 15
         private const val HORIZON_CENTRE = 8
         private const val HORIZON_X = 370
@@ -117,5 +110,12 @@ class Sextant : Script {
         private val OBSERVATORY = Tile(2440, 3161)
         private val SURFACE_X = 2048..3903
         private val SURFACE_Y = 2496..4159
+
+        fun onSurface(tile: Tile) = tile.x in SURFACE_X && tile.y in SURFACE_Y
+
+        /**
+         * Minutes north and east of the observatory, negative when south or west. Tiles are 1.875 minutes apart.
+         */
+        fun minutes(tile: Tile) = (tile.y - OBSERVATORY.y) * MINUTES_PER_TILE / 1000 to (tile.x - OBSERVATORY.x) * MINUTES_PER_TILE / 1000
     }
 }
