@@ -19,6 +19,11 @@ persist = true
 format = "string"
 persist = true
 
+# Tile the last scroll was lost on, only taking it back from there continues its trail
+[clue_trail_dropped]
+format = "int"
+persist = true
+
 # Packed tile picked from the scroll's list of spots when it's first read
 [elite_clue_spot]
 format = "int"

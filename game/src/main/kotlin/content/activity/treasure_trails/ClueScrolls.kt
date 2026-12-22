@@ -34,6 +34,30 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
             }
             item.id
         }
+
+        itemRemoved("clue_scroll_*", "inventory") {
+            // Neither solved nor banked
+            if (!trail.onTrail(this)) {
+                // Still set when this scroll was found after losing another
+                if (contains("clue_trail_dropped")) {
+                    clear("clue_trail_scroll")
+                }
+                set("clue_trail_dropped", tile.id)
+            }
+        }
+
+        taken("clue_scroll_*") { item ->
+            if (get("clue_trail_dropped", -1) == item.tile.id) {
+                clear("clue_trail_dropped")
+            }
+        }
+
+        itemAdded("clue_scroll_*", "inventory") {
+            // Items kept on death are taken away and given back
+            if (dead) {
+                clear("clue_trail_dropped")
+            }
+        }
     }
 
     private suspend fun Player.openBox(box: String, slot: Int) {
