@@ -102,9 +102,10 @@ drops = [
     { id = "spiked_helmet", chance = 2 },
 ]
 
-# Talismans share a slot
+# Talismans share a slot, as do nails and planks
+# Totals of 2,000 caskets from September 2009: https://www.youtube.com/watch?v=Sjg5kIncI6s
 [easy_casket_common]
-roll = 128
+roll = 124
 drops = [
     { id = "coins", min = 50, max = 200, chance = 4 },
     { id = "black_full_helm", chance = 4 },
@@ -124,8 +125,8 @@ drops = [
     { id = "amulet_of_magic", chance = 4 },
     { id = "black_crossbow", chance = 4 },
     { id = "black_bolts", min = 15, max = 40, chance = 4 },
-    { id = "black_nails", min = 50, max = 100, chance = 4 },
-    { id = "oak_plank_noted", min = 45, max = 90, chance = 4 },
+    { id = "black_nails", min = 50, max = 100, chance = 2 },
+    { id = "oak_plank_noted", min = 45, max = 90, chance = 2 },
     { id = "trout_noted", min = 6, max = 10, chance = 4 },
     { id = "salmon_noted", min = 6, max = 10, chance = 4 },
     { id = "air_rune", min = 30, max = 50, chance = 4 },
