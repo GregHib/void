@@ -2,13 +2,19 @@ package content.minigame.duel_arena
 
 import WorldTest
 import containsMessage
+import content.entity.combat.Target
 import content.entity.combat.hit.hit
+import content.entity.combat.target
 import content.entity.player.bank.bank
 import content.entity.player.inv.item.tradeable
+import content.skill.summoning.commandFamiliarAttack
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
 import dialogueOption
 import equipItem
 import interfaceOption
 import itemOption
+import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -23,7 +29,9 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.name
@@ -438,6 +446,47 @@ internal class DuelTest : WorldTest() {
         bystander.playerOption(fighter, "Attack")
         tick()
         assertTrue(bystander.containsMessage("You can only attack your opponent!"))
+    }
+
+    @Test
+    fun `Familiars can fight the opponent when summoning is allowed`() {
+        val (fighter, opponent) = fight(staked = false, rules = listOf("summoning"))
+        val familiar = summon(fighter)
+
+        assertTrue(Target.attackable(familiar, opponent))
+        fighter.commandFamiliarAttack(opponent)
+        tick(2)
+        assertEquals(opponent, familiar.target)
+
+        opponent.npcOption(familiar, "Attack")
+        tick(2)
+        assertEquals(familiar, opponent.target)
+    }
+
+    @Test
+    fun `Third parties cannot attack a dueller's familiar`() {
+        val (fighter, _) = fight(staked = false, rules = listOf("summoning"))
+        val familiar = summon(fighter)
+        val bystander = createPlayer(fighter.tile.addX(1), "bystander")
+
+        assertFalse(Target.attackable(bystander, familiar))
+        assertTrue(bystander.containsMessage("You can only attack your opponent!"))
+    }
+
+    @Test
+    fun `Familiars can't fight when summoning is disabled`() {
+        val (fighter, opponent) = fight(staked = false)
+        val familiar = summon(fighter)
+
+        assertFalse(Target.attackable(familiar, opponent))
+        assertFalse(Target.attackable(opponent, familiar))
+    }
+
+    private fun summon(player: Player): NPC {
+        player.levels.set(Skill.Summoning, 99)
+        player.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
+        tick(2)
+        return player.follower!!
     }
 
     @Test

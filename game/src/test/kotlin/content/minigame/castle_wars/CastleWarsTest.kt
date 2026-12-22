@@ -17,6 +17,7 @@ import interfaceOption
 import itemOnObject
 import itemOption
 import kotlinx.coroutines.runBlocking
+import npcOption
 import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -945,6 +946,68 @@ internal class CastleWarsTest : WorldTest() {
 
         assertFalse(player.containsMessage("Your familiar has no target to attack."))
         assertEquals(1, player.inventory.count("steel_of_legends_scroll"))
+    }
+
+    @Test
+    fun `Enemy familiars can be attacked`() {
+        val players = startGame()
+        val player = players.getValue("saradomin").first()
+        val enemy = players.getValue("zamorak").first()
+        player.tele(Tile(2400, 3100))
+        enemy.tele(Tile(2404, 3100))
+        enemy.levels.set(Skill.Summoning, 99)
+        enemy.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
+        tick(2)
+        val familiar = enemy.follower!!
+
+        assertTrue(familiar.def(player).options.contains("Attack"))
+        player.npcOption(familiar, "Attack")
+        tick(2)
+
+        assertEquals(familiar, player.target)
+    }
+
+    @Test
+    fun `Own and team-mates' familiars can't be attacked`() {
+        val players = startGame()
+        val (player, teammate) = players.getValue("saradomin")
+        player.tele(Tile(2400, 3100))
+        teammate.tele(Tile(2404, 3100))
+        for (owner in listOf(player, teammate)) {
+            owner.levels.set(Skill.Summoning, 99)
+            owner.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
+        }
+        tick(2)
+        val own = player.follower!!
+        val other = teammate.follower!!
+
+        assertFalse(Target.attackable(player, own))
+        assertFalse(Target.attackable(player, other))
+        assertTrue(player.containsMessage("Saradomin wants you to kill your enemies' familiars instead!"))
+        player.commandFamiliarAttack(other)
+        tick(2)
+        assertNull(own.target)
+    }
+
+    @Test
+    fun `Familiars only have an attack option while their owner is in a game`() {
+        val owner = join("saradomin")
+        owner.levels.set(Skill.Summoning, 99)
+        owner.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
+        tick(2)
+        val familiar = owner.follower!!
+        assertFalse(familiar.def(owner).options.contains("Attack"))
+
+        // Two players a side are needed to start a game
+        join("saradomin")
+        join("zamorak")
+        join("zamorak")
+        tick(501)
+        assertTrue(familiar.def(owner).options.contains("Attack"))
+
+        owner.tele(lobby)
+        tick()
+        assertFalse(familiar.def(owner).options.contains("Attack"))
     }
 
     @Test
