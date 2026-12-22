@@ -77,7 +77,9 @@ class AbyssObstacles : Script {
             turnCamera(tile.region.tile, 0, 0, 0)
             moveCamera(offset, 0, 0, 0)
             clearCamera()
+            set("clay_tool_used", true)
             exp(Skill.Mining, 25.0)
+            clear("clay_tool_used")
         }
 
         objectOperate("Chop", "abyss_tendrils") { (target) ->
@@ -114,7 +116,9 @@ class AbyssObstacles : Script {
             turnCamera(tile.region.tile, 0, 0, 0)
             moveCamera(offset, 0, 0, 0)
             clearCamera()
+            set("clay_tool_used", true)
             exp(Skill.Woodcutting, 25.0)
+            clear("clay_tool_used")
         }
 
         objectOperate("Burn-down", "abyss_boil") { (target) ->

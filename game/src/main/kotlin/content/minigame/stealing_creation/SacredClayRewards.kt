@@ -77,7 +77,9 @@ class SacredClayRewards : Script {
         }
 
         experience { skill, from, to ->
-            if (applying || to <= from) {
+            // Only actions done with a tool or by fighting are marked, never lamps, quest rewards or spells such as High Level Alchemy.
+            // https://runescape.wiki/w/Sacred_clay_equipment?oldid=5826891
+            if (applying || to <= from || !get("clay_tool_used", false)) {
                 return@experience
             }
             applying = true
@@ -196,14 +198,11 @@ class SacredClayRewards : Script {
 
     /**
      * Bonus experience is only earned by actions which use the tool, such as smithing at an anvil but not smelting.
-     * The best pickaxe or hatchet carried is always the one used, other skills mark their tool actions.
+     * Skills mark those actions; for mining and woodcutting it's the best pickaxe or hatchet carried that's used.
      * https://runescape.wiki/w/Sacred_clay_hammer?oldid=6469391
      */
     private fun Player.toolBonus(skill: Skill, gained: Int) {
         val tool = if (skill == Skill.Construction) "hammer" else tools.entries.firstOrNull { it.value == skill }?.key ?: return
-        if (skill != Skill.Mining && skill != Skill.Woodcutting && !get("clay_tool_used", false)) {
-            return
-        }
         // Only the pickaxe and hatchet are refused outright below the level, the rest are held to it here
         if (levels.getMax(skill) < TOOL_LEVEL) {
             return

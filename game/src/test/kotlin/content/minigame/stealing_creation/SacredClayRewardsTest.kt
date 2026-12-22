@@ -6,6 +6,7 @@ import containsMessage
 import content.social.chat.QuickChat
 import continueDialogue
 import dialogueOption
+import interfaceOnItem
 import interfaceOption
 import itemOnItem
 import itemOnObject
@@ -185,6 +186,54 @@ class SacredClayRewardsTest : WorldTest() {
     }
 
     @Test
+    fun `Experience from lamps, quests and utility spells uses no charge`() {
+        val player = createPlayer(Tile(3142, 3635))
+        for (skill in listOf(Skill.Mining, Skill.Woodcutting, Skill.Attack, Skill.Magic)) {
+            player.experience.set(skill, LEVEL_40)
+        }
+        player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 24450)
+        player.inventory.set(0, "sacred_clay_pickaxe", 24450)
+        player.inventory.set(1, "sacred_clay_hatchet", 24450)
+
+        player.exp(Skill.Mining, 1300.0)
+        player.exp(Skill.Woodcutting, 500.0)
+        player.exp(Skill.Attack, 500.0)
+        player.inventory.set(2, "steel_platebody")
+        player.inventory.add("nature_rune", 1)
+        player.inventory.add("fire_rune", 5)
+        player.levels.set(Skill.Magic, 99)
+        player.interfaceOnItem("modern_spellbook", "high_level_alchemy", item = player.inventory[2], slot = 2)
+        tick(3)
+
+        assertEquals(LEVEL_40 + 1300.0, player.experience.get(Skill.Mining))
+        assertEquals(LEVEL_40 + 500.0, player.experience.get(Skill.Woodcutting))
+        assertEquals(LEVEL_40 + 500.0, player.experience.get(Skill.Attack))
+        assertEquals(LEVEL_40 + 65.0, player.experience.get(Skill.Magic))
+        assertEquals(24450, player.equipment.charges(player, EquipSlot.Hat.index))
+        assertEquals(24450, player.inventory.charges(player, 0))
+        assertEquals(24450, player.inventory.charges(player, 1))
+    }
+
+    @Test
+    fun `Hitting something with sacred clay armour on doubles the experience`() {
+        setRandom(Random(4))
+        val player = createPlayer(Tile(3259, 3255))
+        player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 24450)
+        player.levels.set(Skill.Attack, 99)
+        player.levels.set(Skill.Strength, 99)
+        val startingConstitution = player.experience.get(Skill.Constitution)
+        val target = createNPC("cow_default", player.tile.addY(2))
+
+        player.npcOption(target, "Attack")
+        tickIf(50) { player.experience.get(Skill.Attack) == 0.0 }
+
+        val used = 24450 - player.equipment.charges(player, EquipSlot.Hat.index)
+        val earned = player.experience.get(Skill.Attack) + player.experience.get(Skill.Constitution) - startingConstitution
+        assertTrue(used > 0)
+        assertEquals(earned / 2, used * 1.0, 2.0)
+    }
+
+    @Test
     fun `Volatile tool reverts once a tenth of its charge is used`() {
         val player = createPlayer(Tile(3142, 3635))
         player.experience.set(Skill.Crafting, LEVEL_40)
@@ -215,6 +264,7 @@ class SacredClayRewardsTest : WorldTest() {
         player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 24450)
         player.equipment.set(EquipSlot.Chest.index, "sacred_clay_platebody", 24450)
 
+        player["clay_tool_used"] = true
         player.exp(Skill.Attack, 100.0)
 
         assertEquals(200.0, player.experience.get(Skill.Attack))
@@ -231,6 +281,7 @@ class SacredClayRewardsTest : WorldTest() {
             player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 24450)
             player.equipment.set(EquipSlot.Chest.index, "sacred_clay_platebody", 24450)
 
+            player["clay_tool_used"] = true
             player.exp(Skill.Attack, 1000.0)
 
             assertEquals(2000.0, player.experience.get(Skill.Attack))
@@ -247,6 +298,7 @@ class SacredClayRewardsTest : WorldTest() {
         player.equipment.set(EquipSlot.Hat.index, "sacred_clay_helm", 1)
         player.equipment.set(EquipSlot.Chest.index, "sacred_clay_platebody", 1000)
 
+        player["clay_tool_used"] = true
         player.exp(Skill.Attack, 500.0)
 
         assertEquals(1000.0, player.experience.get(Skill.Attack))

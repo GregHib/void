@@ -34,7 +34,9 @@ object ShootingStarHandler {
         if (getChance() && rewardPlayerBonusOre(player)) {
             player.message("<dark_green>You managed to mine an extra ore from the rock.")
             player.inventory.add(ore)
+            player.set("clay_tool_used", true)
             player.exp(Skill.Mining, xpReward)
+            player.clear("clay_tool_used")
         }
     }
 
