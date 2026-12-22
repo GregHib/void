@@ -25,7 +25,7 @@ class ClueDigging(val trail: TreasureTrail) : Script {
         if (Tables.string("clue_steps.$clue.type") != "coordinate" || TOOLS.all { player.inventory.contains(it) }) {
             return true
         }
-        player.message("You need a sextant, watch and chart to follow these coordinates.") // TODO proper message
+        player.message("Nothing interesting happens.")
         return false
     }
 

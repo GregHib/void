@@ -19,8 +19,12 @@ class Sextant : Script {
 
     init {
         itemOption("Look through", "sextant") {
-            if (contains("house_owner") || tile.x !in SURFACE_X || tile.y !in SURFACE_Y) {
-                message("The sextant doesn't seem to work here.")
+            if (contains("house_owner")) {
+                statement("The sextant doesn't seem to work here.")
+                return@itemOption
+            }
+            if (tile.x !in SURFACE_X || tile.y !in SURFACE_Y) {
+                statement("You can't use the sextant underground.")
                 return@itemOption
             }
             set("sextant_horizon", random.nextInt(1, HORIZON_POSITIONS + 1))
@@ -74,11 +78,11 @@ class Sextant : Script {
             return
         }
         if (player["sextant_sun", 1] != SUN_CENTRE) {
-            player.message("You need to get the sun in the middle of the eye piece.") // TODO proper message
+            player.message("You need to get the sun in the middle of the eye piece.")
             return
         }
         if (!player.inventory.contains("watch") || !player.inventory.contains("chart")) {
-            player.message("You need a watch and a chart to work out your location.") // TODO proper message
+            player.statement("You need a watch and navigator's chart to work out your location.")
             return
         }
         player.statement("The sextant displays:<br>${coordinates(player.tile)}")
