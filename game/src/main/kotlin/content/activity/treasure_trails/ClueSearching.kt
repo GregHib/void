@@ -8,7 +8,9 @@ import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.inventory
@@ -31,7 +33,8 @@ class ClueSearching(val trail: TreasureTrail) : Script {
 
         val droppers = Tables.get("clue_steps").rows().flatMap { row -> row.npcListOrNull("key_npcs") ?: emptyList() }.toSet()
         npcDeath(droppers.joinToString(",")) {
-            val player = killer as? Player ?: return@npcDeath
+            val killer = killer
+            val player = (if (killer is NPC) Players.indexed(killer.ownerIndex) else killer as? Player) ?: return@npcDeath
             val step = trail.step(player) { it.npcListOrNull("key_npcs")?.contains(id) == true } ?: return@npcDeath
             val key = step.item("key")
             if (player.ownsItem(key)) {

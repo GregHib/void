@@ -25,6 +25,16 @@ class EliteClues(val trail: TreasureTrail) : Script {
             scan(this, item.id)
         }
 
+        dropped("clue_scroll_elite*") {
+            clearHint(HintType.TILE)
+        }
+
+        playerDeath {
+            if (contains("elite_clue_spot")) {
+                clearHint(HintType.TILE)
+            }
+        }
+
         itemOption("Read", "clue_scroll_elite_22") { (item) ->
             openCompass(this, item.id)
         }

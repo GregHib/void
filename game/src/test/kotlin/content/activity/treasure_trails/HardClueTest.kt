@@ -13,10 +13,12 @@ import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
@@ -64,11 +66,11 @@ class HardClueTest : WorldTest() {
         assertEquals("Attack", wizard.def.options[1])
         wizard.levels.set(Skill.Constitution, 0)
         tick(8)
-        assertTrue(player["clue_guardian_defeated", false])
+        assertEquals(row.rowId, player["clue_guardian_defeated", ""])
         player.itemOption("Dig", "spade")
         tick(4)
         assertTrue(player.inventory.contains("casket_hard"))
-        assertFalse(player["clue_guardian_defeated", false])
+        assertFalse(player.contains("clue_guardian_defeated"))
     }
 
     @Test
@@ -125,6 +127,34 @@ class HardClueTest : WorldTest() {
     }
 
     @Test
+    fun `Meerkats only dig for their owner`() {
+        val row = coordinates()
+        val owner = summonMeerkats(row)
+        val player = createPlayer(owner.tile, "other")
+        player.inventory.add(row.rowId)
+        player.npcOption(owner.follower!!, "Interact")
+        tick(2)
+        assertNull(player.dialogue)
+        assertTrue(player.containsMessage("That's not your familiar."))
+    }
+
+    @Test
+    fun `Guardians only count for the clue they were sent for`() {
+        val trail = get<TreasureTrail>()
+        val (first, second) = Tables.get("clue_steps").rows().filter { it.string("tier") == "hard" && it.string("type") == "coordinate" }.map { it.rowId }
+        val player = createPlayer(Tile(3221, 3218))
+        player.levels.set(Skill.Constitution, 990)
+        assertFalse(trail.unguarded(player, first))
+        tick()
+        val wizard = NPCs.single { it.owner == player }
+        assertFalse(trail.unguarded(player, second))
+        wizard.levels.set(Skill.Constitution, 0)
+        tick(3)
+        assertFalse(trail.unguarded(player, second))
+        assertTrue(trail.unguarded(player, first))
+    }
+
+    @Test
     fun `Meerkats plot coordinates`() {
         val player = summonMeerkats(coordinates())
         player.tele(Tile(3180, 3452))
@@ -173,7 +203,7 @@ class HardClueTest : WorldTest() {
             }
             agent.levels.set(Skill.Constitution, 0)
             tick(8)
-            assertTrue(player["clue_guardian_defeated", false])
+            assertEquals(row.rowId, player["clue_guardian_defeated", ""])
             assertEquals(dressed, NPCs.any { it.owner == player && it.id == "uri" })
         }
     }

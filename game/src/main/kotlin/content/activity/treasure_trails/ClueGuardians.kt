@@ -10,7 +10,7 @@ import world.gregs.voidps.engine.client.message
 class ClueGuardians : Script {
     init {
         npcDeath("saradomin_wizard,zamorak_wizard,double_agent*,guthix_wizard*") {
-            owner?.set("clue_guardian_defeated", true)
+            owner?.set("clue_guardian_defeated", get("clue", ""))
         }
 
         canAttack("saradomin_wizard,zamorak_wizard,double_agent*,guthix_wizard*") { target ->

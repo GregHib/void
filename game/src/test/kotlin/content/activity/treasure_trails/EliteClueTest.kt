@@ -188,16 +188,33 @@ class EliteClueTest : WorldTest() {
     }
 
     @Test
+    fun `Losing a clue removes its arrow`() {
+        val trail = get<TreasureTrail>()
+        val player = createPlayer(Tile(3221, 3218))
+        for (dropped in listOf(true, false)) {
+            player.inventory.add("clue_scroll_elite")
+            player.tele(trail.spot(player, "clue_scroll_elite"))
+            player.itemOption("Scan", "clue_scroll_elite")
+            assertTrue(player.viewport!!.hints.any { it != 0 })
+            if (dropped) {
+                player.itemOption("Drop", "clue_scroll_elite")
+            } else {
+                player.levels.set(Skill.Constitution, 0)
+            }
+            tick()
+            assertTrue(player.viewport!!.hints.all { it == 0 })
+        }
+    }
+
+    @Test
     fun `Dropping a clue doesn't send the next one to its spot`() {
         val trail = get<TreasureTrail>()
         val player = createPlayer(Tile(3221, 3218))
         player.inventory.add("clue_scroll_elite")
         val spot = trail.spot(player, "clue_scroll_elite")
-        player["clue_guardian_defeated"] = true
         player.itemOption("Drop", "clue_scroll_elite")
         tick()
         assertFalse(player.inventory.contains("clue_scroll_elite"))
-        assertFalse(player["clue_guardian_defeated", false])
         assertEquals(spot, trail.spot(player, "clue_scroll_elite"))
 
         player.inventory.add("clue_scroll_elite_5")

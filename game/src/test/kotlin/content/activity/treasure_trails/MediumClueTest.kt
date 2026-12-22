@@ -3,6 +3,8 @@ package content.activity.treasure_trails
 import WorldTest
 import containsMessage
 import content.entity.combat.damageDealers
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
 import intEntry
 import interfaceOption
 import itemOption
@@ -17,6 +19,7 @@ import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.move.target.ObjectTargetStrategy
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -119,6 +122,22 @@ class MediumClueTest : WorldTest() {
             tick(8)
             assertEquals(clue, FloorItems.removeKey(row.item("key")))
         }
+    }
+
+    @Test
+    fun `Keys drop when a familiar did most of the damage`() {
+        val row = row { it.itemOrNull("key") != null }
+        val player = createPlayer(Tile(3221, 3218))
+        player.levels.set(Skill.Summoning, 99)
+        player.start(row)
+        player.summonFamiliar(NPCDefinitions.get("spirit_wolf_familiar"), restart = false)
+        tick(2)
+        val npc = createNPC(row.npcList("key_npcs").first(), Tile(3222, 3218))
+        npc.damageDealers[player] = 10
+        npc.damageDealers[player.follower!!] = 100
+        npc.levels.set(Skill.Constitution, 0)
+        tick(8)
+        assertTrue(FloorItems.removeKey(row.item("key")))
     }
 
     private fun FloorItems.removeKey(key: String): Boolean {
