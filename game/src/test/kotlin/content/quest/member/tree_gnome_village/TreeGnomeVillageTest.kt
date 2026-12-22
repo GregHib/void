@@ -430,9 +430,7 @@ class TreeGnomeVillageTest : WorldTest() {
         tick(8)
         assertEquals(Tile(2509, 3254), player.tile)
         player.objectOption(wall, "Climb-over")
-        tick(3)
-        player.skipDialogues()
-        tick(8)
+        tick(11)
         assertEquals(Tile(2509, 3253), player.tile)
     }
 

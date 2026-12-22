@@ -2,6 +2,7 @@ package content.area.kandarin.tree_gnome_village
 
 import WorldTest
 import content.entity.player.command.TeleportCommands
+import dialogueContinue
 import dialogueOption
 import npcOption
 import objectOption
@@ -60,12 +61,16 @@ class ElkoyTest : WorldTest() {
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
+        player.dialogueContinue(2) // "Yes please.", "Ok then, follow me."
+        tick(7)
         player.skipDialogues()
         assertEquals(Tile(2515, 3159), player.tile)
         player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_village"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
+        player.dialogueContinue(2)
+        tick(7)
         player.skipDialogues()
         assertEquals(Tile(2504, 3192), player.tile)
     }
@@ -82,12 +87,10 @@ class ElkoyTest : WorldTest() {
             assertTrue(outer.def(player).options.contains("Follow"))
             assertTrue(inner.def(player).options.contains("Follow"))
             player.npcOption(outer, "Follow")
-            tick(2)
-            player.skipDialogues()
+            tick(9)
             assertEquals(Tile(2515, 3159), player.tile)
             player.npcOption(inner, "Follow")
-            tick(2)
-            player.skipDialogues()
+            tick(9)
             assertEquals(Tile(2504, 3192), player.tile)
         }
     }
