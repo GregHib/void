@@ -3,6 +3,9 @@ package content.activity.treasure_trails
 import WorldTest
 import containsMessage
 import content.entity.player.bank.bank
+import content.quest.clearInstance
+import content.quest.setInstanceLogout
+import content.quest.smallInstance
 import content.skill.summoning.FamiliarSpecialMoves
 import content.skill.summoning.castFamiliarSpecial
 import content.skill.summoning.follower
@@ -285,6 +288,66 @@ class HardClueTest : WorldTest() {
             tick(4)
             assertTrue(player.inventory.contains(if (way == "found") "scroll_box_hard" else "casket_hard"), way)
         }
+    }
+
+    @Test
+    fun `Dropping another clue doesn't lose the trail of the first`() {
+        val player = lastStep()
+        val tile = player.tile
+        val scroll = player["clue_trail_scroll", ""]
+        player.itemOption("Drop", scroll)
+        tick()
+
+        val other = FloorItems.add(tile, "clue_scroll_easy_4", owner = player)
+        player.interactFloorItem(other, "Take")
+        tick(3)
+        player.itemOption("Drop", "clue_scroll_easy_4")
+        tick()
+
+        player.interactFloorItem(FloorItems.at(tile).single { it.id == scroll }, "Take")
+        tick(3)
+        player.itemOption("Dig", "spade")
+        tick(4)
+        assertTrue(player.inventory.contains("casket_hard"))
+    }
+
+    @Test
+    fun `Scrolls lost by dying in an instance carry on their trail`() {
+        val player = lastStep()
+        val tile = player.tile
+        val scroll = player["clue_trail_scroll", ""]
+        // Three more valuable items are kept instead
+        for (item in listOf("rune_platebody", "rune_platelegs", "rune_full_helm")) {
+            player.inventory.add(item)
+        }
+        val instance = player.smallInstance()
+        player.setInstanceLogout(tile)
+        player.tele(instance.tile.add(10, 10))
+        tick()
+
+        player.levels.set(Skill.Constitution, 0)
+        tick(8)
+        assertFalse(player.inventory.contains(scroll))
+        player.clearInstance()
+        player.tele(tile)
+        tick()
+
+        player.interactFloorItem(FloorItems.at(tile).single { it.id == scroll }, "Take")
+        tick(3)
+        player.inventory.add("spade")
+        player.itemOption("Dig", "spade")
+        tick(4)
+        assertTrue(player.inventory.contains("casket_hard"))
+    }
+
+    private fun lastStep(): Player {
+        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "map" }
+        val player = createPlayer(row.tileList("tiles").first())
+        player["hard_clue_steps_left"] = 1
+        player["clue_trail_scroll"] = row.rowId
+        player.inventory.add(row.rowId)
+        player.inventory.add("spade")
+        return player
     }
 
     @Test

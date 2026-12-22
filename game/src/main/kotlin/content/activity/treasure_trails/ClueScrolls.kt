@@ -1,6 +1,8 @@
 package content.activity.treasure_trails
 
 import content.entity.player.dialogue.type.item
+import content.quest.instance
+import content.quest.instanceLogout
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
@@ -35,29 +37,37 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
             item.id
         }
 
-        itemRemoved("clue_scroll_*", "inventory") {
-            // Neither solved nor banked
-            if (!trail.onTrail(this)) {
-                // Still set when this scroll was found after losing another
-                if (contains("clue_trail_dropped")) {
-                    clear("clue_trail_scroll")
-                }
-                set("clue_trail_dropped", tile.id)
-            }
+        itemRemoved("clue_scroll_*", "inventory") { (_, _, item) ->
+            lost(item.id)
         }
 
         taken("clue_scroll_*") { item ->
-            if (get("clue_trail_dropped", -1) == item.tile.id) {
+            if (get("clue_trail_scroll", "") == item.id && get("clue_trail_dropped", -1) == item.tile.id) {
                 clear("clue_trail_dropped")
             }
         }
 
-        itemAdded("clue_scroll_*", "inventory") {
+        itemAdded("clue_scroll_*", "inventory") { (item) ->
             // Items kept on death are taken away and given back
-            if (dead) {
+            if (dead && get("clue_trail_scroll", "") == item.id) {
                 clear("clue_trail_dropped")
             }
         }
+    }
+
+    private fun Player.lost(scroll: String) {
+        // Solved, banked or not the scroll the steps left are counted for
+        if (trail.onTrail(this) || get("clue_trail_scroll", "") != scroll) {
+            return
+        }
+        // Still set when this is another copy found after losing the first
+        if (contains("clue_trail_dropped")) {
+            clear("clue_trail_scroll")
+            return
+        }
+        // Dying in an instance drops everything outside of it
+        val tile = if (dead && instance() != null) instanceLogout() ?: tile else tile
+        set("clue_trail_dropped", tile.id)
     }
 
     private suspend fun Player.openBox(box: String, slot: Int) {
