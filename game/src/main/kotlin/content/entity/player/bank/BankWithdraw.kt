@@ -27,7 +27,7 @@ class BankWithdraw : Script {
                 "Withdraw-10" -> 10
                 "Withdraw-*" -> get("last_bank_amount", 0)
                 "Withdraw-All" -> bank.count(item.id)
-                "Withdraw-All but one" -> item.amount - 1
+                "Withdraw-All but one" -> bank.count(item.id) - 1
                 "Withdraw-X" -> intEntry("Enter amount:").also {
                     set("last_bank_amount", it)
                 }
@@ -48,21 +48,19 @@ class BankWithdraw : Script {
 
         val note = player["bank_notes", false]
         val noted = if (note) item.noted ?: item else item
-        if (note && noted.id == item.id) {
+        val charged = ItemDefinitions.chargeable(item.def)
+        if (note && (charged || noted.id == item.id)) {
             player.message("This item cannot be withdrawn as a note.")
+        }
+        if (charged) {
+            withdrawCharged(player, item, index, amount)
+            return
         }
         var removed = false
         var moved = 0
         player.bank.transaction {
             val inv = player.inventory
-            moved = if (ItemDefinitions.chargeable(item.def)) {
-                // Moved whole to keep its charge
-                // shortcut: one per click whatever the amount, loop over the other slots if Withdraw-All matters
-                move(index, inv)
-                if (failed) 0 else 1
-            } else {
-                moveToLimit(item.id, amount, inv, noted.id)
-            }
+            moved = moveToLimit(item.id, amount, inv, noted.id)
             if (moved <= 0) {
                 error = TransactionError.Full()
                 return@transaction
@@ -84,6 +82,25 @@ class BankWithdraw : Script {
             is TransactionError.Full -> player.inventoryFull()
             TransactionError.Invalid -> logger.info { "Bank withdraw issue: $player $item $amount" }
             else -> {}
+        }
+    }
+
+    /**
+     * Items holding charges are one to a slot and moved whole to keep them, the slot clicked first and then any others of the same item
+     */
+    private fun withdrawCharged(player: Player, item: Item, index: Int, amount: Int) {
+        val bank = player.bank
+        repeat(minOf(amount, bank.count(item.id))) {
+            val slot = if (it == 0) index else bank.indexOf(item.id)
+            bank.transaction {
+                move(slot, player.inventory)
+                shiftToFreeIndex(slot)
+            }
+            if (bank.transaction.error != TransactionError.None) {
+                player.inventoryFull(if (it == 0) "" else "to withdraw that many")
+                return
+            }
+            Bank.decreaseTab(player, Bank.getTab(player, slot))
         }
     }
 }
