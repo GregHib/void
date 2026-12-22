@@ -26,7 +26,7 @@ class ClueCaskets(private val trail: TreasureTrail, private val drops: DropTable
     init {
         itemOption("Open", "casket_easy*,casket_medium*,casket_hard*,casket_elite") { (item, slot) ->
             if (contains("house_owner")) {
-                message("You can't open that here.") // TODO proper message
+                message("You cannot open a casket or solve a clue in this area.")
                 return@itemOption
             }
             if (inventory.remove(slot, item.id)) {

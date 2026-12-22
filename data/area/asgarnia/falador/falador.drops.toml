@@ -1,6 +1,8 @@
 [guard_pickpocket]
+type = "all"
 drops = [
     { id = "coins", amount = 30 },
+    { table = "easy_clue_scroll", roll = 128 }, # How often clues are found isn't documented
 ]
 
 [air_wizard_drop_table]

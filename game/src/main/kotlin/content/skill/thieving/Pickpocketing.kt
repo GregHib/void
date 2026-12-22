@@ -72,7 +72,7 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         val success = pickpocketSuccess(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), chances)
         val table = pickpocket.string("table")
         val multiplier = lootMultiplier(pickpocket, level)
-        val drops = getLoot(target, table, multiplier) ?: emptyList()
+        val drops = getLoot(this, target, table, multiplier) ?: emptyList()
         if (success && !canLoot(this, drops)) {
             return
         }
@@ -169,11 +169,11 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         return null
     }
 
-    fun getLoot(target: NPC, table: String?, multiplier: Int): List<ItemDrop>? {
+    fun getLoot(player: Player, target: NPC, table: String?, multiplier: Int): List<ItemDrop>? {
         val table = getTable(target, table) ?: return null
         val list = mutableListOf<ItemDrop>()
         repeat(multiplier) {
-            table.roll(list = list)
+            table.roll(list = list, player = player)
         }
         return list
     }

@@ -21,7 +21,7 @@ class ClueSearching(val trail: TreasureTrail) : Script {
     init {
         objectIntercept({ step(it) != null }) { interact ->
             val step = step(interact) ?: return@objectIntercept
-            if (unlock(step)) {
+            if (unlock(step, interact)) {
                 anim("take")
                 delay(1)
                 trail.complete(this, step.rowId)
@@ -46,10 +46,10 @@ class ClueSearching(val trail: TreasureTrail) : Script {
         return trail.step(this) { it.string("type") == "search" && interact.target.tile in it.tileList("tiles") }
     }
 
-    private fun Player.unlock(step: RowDefinition): Boolean {
+    private fun Player.unlock(step: RowDefinition, interact: PlayerOnObjectInteract): Boolean {
         val key = step.itemOrNull("key") ?: return true
         if (!inventory.remove(key)) {
-            message("It's locked. You need to find the key.") // TODO proper message
+            message("The ${interact.target.def(this).name.lowercase()} is locked.")
             return false
         }
         sound("unlock")

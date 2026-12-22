@@ -25,10 +25,11 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
     init {
         npcIntercept({ step(it) != null }) { interact ->
             val step = step(interact) ?: return@npcIntercept
+            val name = interact.target.def(this).name
             val challenge = step.itemOrNull("challenge")
             val puzzle = step.itemOrNull("puzzle")
-            if ((challenge == null || challenge(challenge)) && (puzzle == null || puzzle(puzzle))) {
-                trail.complete(this, step.rowId, direct = true)
+            if ((challenge == null || challenge(challenge, name)) && (puzzle == null || puzzle(puzzle, name))) {
+                trail.complete(this, step.rowId, giver = name)
             }
         }
 
@@ -51,23 +52,23 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
     /**
      * https://runescape.wiki/w/Treasure_Trails/Guide/Challenge_scrolls
      */
-    private suspend fun Player.challenge(scroll: String): Boolean {
+    private suspend fun Player.challenge(scroll: String, giver: String): Boolean {
         if (!inventory.contains(scroll)) {
             if (inventory.isFull()) {
                 npc<Neutral>("I've got a challenge for you, but you don't have room to carry it.") // TODO proper message
                 return false
             }
-            npc<Neutral>("I've got a challenge for you!") // TODO proper message
+            npc<Neutral>("I need you to answer this for me.")
             inventory.add(scroll)
-            item(scroll, "You've been given a challenge scroll.")
+            item(scroll, "$giver has given you a challenge scroll!")
             return false
         }
-        npc<Quiz>(Tables.string("clue_challenges.$scroll.question"))
+        npc<Quiz>("Please enter the answer to the question.")
         if (intEntry("Enter the answer:") != answer(scroll)) {
-            npc<Neutral>("That isn't right, keep trying.") // TODO proper message
+            npc<Neutral>("Err, that sounds a little wrong to me.")
             return false
         }
-        npc<Happy>("Well done, that's right!") // TODO proper message
+        npc<Happy>("Correct!")
         return inventory.remove(scroll)
     }
 
@@ -77,23 +78,23 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
         return if (scroll == "challenge_scroll_3" && questCompleted("eagles_peak")) answer + 1 else answer
     }
 
-    private suspend fun Player.puzzle(box: String): Boolean {
+    private suspend fun Player.puzzle(box: String, giver: String): Boolean {
         if (!inventory.contains(box)) {
             if (inventory.isFull()) {
                 npc<Neutral>("I've got a puzzle for you, but you don't have room to carry it.") // TODO proper message
                 return false
             }
-            npc<Neutral>("I've got a puzzle for you to solve.") // TODO proper message
+            npc<Neutral>("You're not done yet! Do this for me!")
             clear("puzzle_box_tiles")
             inventory.add(box)
-            item(box, "You've been given a puzzle box.")
+            item(box, "$giver has given you a puzzle box!")
             return false
         }
         if (!get("puzzle_box_solved", false)) {
             npc<Neutral>("You haven't solved the puzzle I gave you yet.") // TODO proper message
             return false
         }
-        npc<Happy>("Well done, you've solved it!") // TODO proper message
+        npc<Happy>("Well done!")
         clear("puzzle_box_solved")
         clear("puzzle_box_tiles")
         return inventory.remove(box)

@@ -48,10 +48,10 @@ class EliteClues(val trail: TreasureTrail) : Script {
             return
         }
         if (player.tile.level != spot.level && player.tile.within(spot.copy(level = player.tile.level), Tables.int("elite_clues.$clue.range"))) {
-            player.message("The orb glows as you scan. Try scanning a different level.") // TODO proper message
+            player.message("The orb glows then flickers as you scan. Try scanning a different level.")
             return
         }
-        player.message("The orb glows as you scan, but nothing is in range.") // TODO proper message
+        player.message("You are too far away and nothing scans.")
     }
 
     /**
