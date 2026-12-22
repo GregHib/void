@@ -55,7 +55,7 @@ class GnomeballTest : WorldTest() {
     @Test
     fun `Entering through the gate puts weapons away and holds gnomeballs`() {
         val player = createPlayer(outside)
-        player.equipment.transaction { set(EquipSlot.Weapon.index, world.gregs.voidps.engine.entity.item.Item("bronze_sword")) }
+        player.equipment.transaction { set(EquipSlot.Weapon.index, Item("bronze_sword")) }
         player.inventory.add("gnomeball")
 
         player.objectOption(gate(), "Open")
