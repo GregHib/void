@@ -14,3 +14,15 @@ id = 6557
 
 [oomlie_bird_defend]
 id = 5388
+
+[machete_chop]
+id = 2382
+
+[opal_machete_chop]
+id = 6085
+
+[jade_machete_chop]
+id = 6086
+
+[red_topaz_machete_chop]
+id = 6087
