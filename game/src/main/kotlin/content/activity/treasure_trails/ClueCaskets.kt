@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.drop.DropTable
 import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.entity.item.drop.ItemDrop
 import world.gregs.voidps.engine.inv.inventory
@@ -44,12 +45,13 @@ class ClueCaskets(private val trail: TreasureTrail, private val drops: DropTable
         for (item in rewards) {
             player.addOrDrop(item.id, item.amount)
         }
+        val shown = rewards.groupBy { it.id }.map { (id, items) -> Item(id, items.sumOf { it.amount }) }
         player.open("clue_reward")
         player.sendInventoryItems(
             inventory = inventories.get("trail_rewardinv").id,
             size = REWARD_SLOTS,
             items = IntArray(REWARD_SLOTS * 2) { index ->
-                val item = rewards.getOrNull(index % REWARD_SLOTS)
+                val item = shown.getOrNull(index % REWARD_SLOTS)
                 if (index < REWARD_SLOTS) item?.def?.id ?: -1 else item?.amount ?: 0
             },
             primary = false,
@@ -62,14 +64,21 @@ class ClueCaskets(private val trail: TreasureTrail, private val drops: DropTable
      * The last reward is always a treasure trail item when none of the others were.
      */
     private fun roll(player: Player, tier: String): List<Item> {
-        val ordinary = drops.getValue("${tier}_casket_common").drops.map { (it as ItemDrop).id }
+        val ordinary = items(drops.getValue("${tier}_casket_common"))
         val rolls = Tables.intRange("clue_tiers.$tier.rewards").random(random)
-        val rewards = List(rolls) { drops.getValue("${tier}_casket").roll(player = player).single() }
-        if (rewards.any { it.id !in ordinary }) {
-            return rewards.map { it.toItem() }
+        val rewards = MutableList(rolls) { roll(player, drops.getValue("${tier}_casket")) }
+        if (rewards.all { reward -> reward.all { it.id in ordinary } }) {
+            rewards[rolls - 1] = roll(player, drops.getValue("${tier}_casket_shared"))
         }
-        return (rewards.dropLast(1) + drops.getValue("casket_shared").roll(player = player)).map { it.toItem() }
+        return rewards.flatten().map { it.toItem() }
     }
+
+    /**
+     * Rolls again when the reward is one the player can't have another of.
+     */
+    private fun roll(player: Player, table: DropTable): List<ItemDrop> = generateSequence { table.roll(player = player) }.first { it.isNotEmpty() }
+
+    private fun items(table: DropTable): Set<String> = table.drops.flatMapTo(mutableSetOf()) { if (it is DropTable) items(it) else setOf((it as ItemDrop).id) }
 
     private companion object {
         private const val REWARD_SLOTS = 9

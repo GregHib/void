@@ -2,14 +2,18 @@
 # Rates: https://runescape.wiki/w/Treasure_Trails/Rewards?action=history (July 2015), given by Jagex for medium, hard and elite;
 # easy uses https://runescape.wiki/w/Reward_casket_(easy). Rewards added after 2011 are left out without changing the rate of the others.
 # Rare rates were kept the same when rewards were added in 2010: https://forums.rs/en/254,255,25,61790243,goto,2.html
-# Amounts of ordinary and shared items are estimates.
+# Shared item amounts: https://runescape.wiki/w/Reward_casket_(easy), _(medium), _(hard) and _(elite)
+# Ordinary items and amounts: https://oldschool.runescape.wiki/w/Reward_casket_(easy), _(medium) and _(hard), checked against caskets opened in 2009-11:
+# easy https://www.youtube.com/watch?v=-Osqi3GjAqY and https://www.youtube.com/watch?v=J6idP2sNNyk, hard https://www.youtube.com/watch?v=27UIPjPeVMU
+# and elite https://www.youtube.com/watch?v=nzhA2rd7H04
+# Nails, planks, bolts and elite amounts have no written source, they are fitted to the amounts seen in those videos.
 
 # 1/1168 for each unique
 [easy_casket]
 roll = 1168
 drops = [
     { table = "easy_casket_unique", chance = 72 },
-    { table = "casket_shared", chance = 73 },
+    { table = "easy_casket_shared", chance = 73 },
     { id = "amulet_of_magic_t", chance = 4 },
     { table = "easy_casket_common", chance = 1019 },
 ]
@@ -98,36 +102,45 @@ drops = [
     { id = "spiked_helmet", chance = 2 },
 ]
 
+# Talismans share a slot
 [easy_casket_common]
-roll = 27
+roll = 128
 drops = [
-    { id = "coins", min = 100, max = 500 },
-    { id = "black_full_helm" },
-    { id = "black_platebody" },
-    { id = "black_platelegs" },
-    { id = "black_longsword" },
-    { id = "black_battleaxe" },
-    { id = "black_hatchet" },
-    { id = "black_dagger" },
-    { id = "steel_pickaxe" },
-    { id = "coif" },
-    { id = "leather_body" },
-    { id = "leather_chaps" },
-    { id = "willow_shortbow" },
-    { id = "yew_shortbow" },
-    { id = "black_nails", min = 15, max = 30 },
-    { id = "oak_plank_noted", min = 5, max = 10 },
-    { id = "trout_noted", min = 5, max = 10 },
-    { id = "salmon_noted", min = 5, max = 10 },
-    { id = "staff_of_air" },
-    { id = "air_rune", min = 30, max = 50 },
-    { id = "water_rune", min = 30, max = 50 },
-    { id = "earth_rune", min = 30, max = 50 },
-    { id = "fire_rune", min = 30, max = 50 },
-    { id = "mind_rune", min = 30, max = 50 },
-    { id = "black_crossbow" },
-    { id = "black_bolts", min = 10, max = 30 },
-    { id = "sapphire_amulet" },
+    { id = "coins", min = 50, max = 200, chance = 4 },
+    { id = "black_full_helm", chance = 4 },
+    { id = "black_platebody", chance = 4 },
+    { id = "black_platelegs", chance = 4 },
+    { id = "black_longsword", chance = 4 },
+    { id = "black_battleaxe", chance = 4 },
+    { id = "black_hatchet", chance = 4 },
+    { id = "black_dagger", chance = 4 },
+    { id = "steel_pickaxe", chance = 4 },
+    { id = "coif", chance = 4 },
+    { id = "studded_body", chance = 4 },
+    { id = "studded_chaps", chance = 4 },
+    { id = "willow_shortbow", chance = 4 },
+    { id = "willow_longbow", chance = 4 },
+    { id = "staff_of_air", chance = 4 },
+    { id = "amulet_of_magic", chance = 4 },
+    { id = "black_crossbow", chance = 4 },
+    { id = "black_bolts", min = 15, max = 40, chance = 4 },
+    { id = "black_nails", min = 50, max = 100, chance = 4 },
+    { id = "oak_plank_noted", min = 45, max = 90, chance = 4 },
+    { id = "trout_noted", min = 6, max = 10, chance = 4 },
+    { id = "salmon_noted", min = 6, max = 10, chance = 4 },
+    { id = "air_rune", min = 30, max = 50, chance = 4 },
+    { id = "mind_rune", min = 30, max = 50, chance = 4 },
+    { id = "water_rune", min = 30, max = 50, chance = 4 },
+    { id = "earth_rune", min = 30, max = 50, chance = 4 },
+    { id = "fire_rune", min = 30, max = 50, chance = 4 },
+    { id = "body_rune", min = 30, max = 50, chance = 4 },
+    { id = "chaos_rune", min = 5, max = 10, chance = 4 },
+    { id = "nature_rune", min = 5, max = 10, chance = 4 },
+    { id = "law_rune", min = 5, max = 10, chance = 4 },
+    { id = "air_talisman", chance = 1 },
+    { id = "water_talisman", chance = 1 },
+    { id = "earth_talisman", chance = 1 },
+    { id = "fire_talisman", chance = 1 },
 ]
 
 # 1/994 for each unique
@@ -135,7 +148,7 @@ drops = [
 roll = 1988
 drops = [
     { table = "medium_casket_unique", chance = 138 },
-    { table = "casket_shared", chance = 142 },
+    { table = "medium_casket_shared", chance = 142 },
     { id = "strength_amulet_t", chance = 7 },
     { table = "medium_casket_common", chance = 1701 },
 ]
@@ -223,9 +236,9 @@ drops = [
 ]
 
 [medium_casket_common]
-roll = 24
+roll = 29
 drops = [
-    { id = "coins", min = 500, max = 2000 },
+    { id = "coins", min = 200, max = 1000 },
     { id = "adamant_full_helm" },
     { id = "adamant_platebody" },
     { id = "adamant_platelegs" },
@@ -234,21 +247,26 @@ drops = [
     { id = "adamant_hatchet" },
     { id = "adamant_dagger" },
     { id = "adamant_pickaxe" },
-    { id = "adamant_nails", min = 15, max = 30 },
     { id = "adamant_crossbow" },
-    { id = "fire_battlestaff" },
     { id = "green_dragonhide_body" },
     { id = "green_dragonhide_chaps" },
     { id = "yew_shortbow" },
-    { id = "teak_plank_noted", min = 8, max = 12 },
-    { id = "swordfish_noted", min = 8, max = 12 },
+    { id = "yew_longbow" },
+    { id = "fire_battlestaff" },
+    { id = "amulet_of_power" },
+    { id = "adamant_nails", min = 50, max = 100 },
+    { id = "teak_plank_noted", min = 15, max = 30 },
     { id = "lobster_noted", min = 8, max = 12 },
+    { id = "swordfish_noted", min = 8, max = 12 },
     { id = "air_rune", min = 50, max = 100 },
+    { id = "mind_rune", min = 50, max = 100 },
+    { id = "water_rune", min = 50, max = 100 },
+    { id = "earth_rune", min = 50, max = 100 },
     { id = "fire_rune", min = 50, max = 100 },
     { id = "chaos_rune", min = 10, max = 20 },
     { id = "nature_rune", min = 10, max = 20 },
     { id = "law_rune", min = 10, max = 20 },
-    { id = "ruby_amulet" },
+    { id = "death_rune", min = 10, max = 20 },
 ]
 
 # 1/1536 for each unique
@@ -256,7 +274,7 @@ drops = [
 roll = 16896
 drops = [
     { table = "hard_casket_unique", chance = 1007 },
-    { table = "casket_shared", chance = 1056 },
+    { table = "hard_casket_shared", chance = 1056 },
     { table = "hard_casket_common", chance = 14833 },
 ]
 
@@ -379,31 +397,29 @@ drops = [
 ]
 
 [hard_casket_common]
-roll = 23
+roll = 21
 drops = [
-    { id = "coins", min = 5000, max = 15000 },
+    { id = "coins", min = 1000, max = 5000 },
     { id = "rune_full_helm" },
     { id = "rune_platebody" },
     { id = "rune_platelegs" },
-    { id = "rune_plateskirt" },
-    { id = "rune_kiteshield" },
     { id = "rune_longsword" },
     { id = "rune_battleaxe" },
+    { id = "rune_hatchet" },
     { id = "rune_dagger" },
-    { id = "rune_nails", min = 15, max = 30 },
-    { id = "runite_bolts", min = 15, max = 30 },
+    { id = "rune_pickaxe" },
     { id = "rune_crossbow" },
-    { id = "magic_shortbow" },
-    { id = "magic_longbow" },
-    { id = "mahogany_plank_noted", min = 8, max = 12 },
-    { id = "lobster_noted", min = 12, max = 15 },
-    { id = "shark_noted", min = 12, max = 15 },
     { id = "black_dragonhide_body" },
     { id = "black_dragonhide_chaps" },
+    { id = "magic_shortbow" },
+    { id = "magic_longbow" },
+    { id = "runite_bolts", min = 10, max = 30 },
+    { id = "mahogany_plank_noted", min = 15, max = 30 },
+    { id = "lobster_noted", min = 12, max = 15 },
+    { id = "shark_noted", min = 12, max = 15 },
     { id = "nature_rune", min = 30, max = 50 },
     { id = "law_rune", min = 30, max = 50 },
     { id = "blood_rune", min = 20, max = 30 },
-    { id = "dragonstone_amulet" },
 ]
 
 # 1/728 for each unique
@@ -411,7 +427,7 @@ drops = [
 roll = 728
 drops = [
     { table = "elite_casket_unique", chance = 49 },
-    { table = "casket_shared", chance = 52 },
+    { table = "elite_casket_shared", chance = 52 },
     { table = "elite_casket_common", chance = 627 },
 ]
 
@@ -483,34 +499,145 @@ drops = [
 ]
 
 [elite_casket_common]
-roll = 20
+roll = 25
 drops = [
-    { id = "coins", min = 15000, max = 30000 },
     { id = "dragon_longsword" },
     { id = "dragon_dagger" },
-    { id = "yew_seed", min = 1, max = 2 },
-    { id = "magic_seed" },
-    { id = "palm_tree_seed" },
-    { id = "papaya_tree_seed", min = 1, max = 2 },
-    { id = "torstol_seed" },
-    { id = "snapdragon_seed" },
-    { id = "ranarr_seed", min = 1, max = 3 },
-    { id = "super_restore_4_noted", min = 5, max = 10 },
-    { id = "prayer_potion_4_noted", min = 5, max = 10 },
-    { id = "antifire_4_noted", min = 5, max = 10 },
-    { id = "blood_rune", min = 50, max = 75 },
-    { id = "law_rune", min = 50, max = 75 },
-    { id = "crystal_key" },
-    { id = "onyx_bolt_tips", min = 8, max = 12 },
-    { id = "amulet_of_glory" },
     { id = "rune_platebody" },
     { id = "rune_platelegs" },
+    { id = "amulet_of_glory" },
+    { id = "crystal_key" },
+    { id = "yew_seed" },
+    { id = "magic_seed" },
+    { id = "palm_tree_seed" },
+    { id = "papaya_tree_seed" },
+    { id = "ranarr_seed" },
+    { id = "snapdragon_seed" },
+    { id = "torstol_seed" },
+    { id = "super_restore_4_noted", amount = 9 },
+    { id = "prayer_potion_4_noted", amount = 9 },
+    { id = "antifire_4_noted", amount = 9 },
+    { id = "antipoison++_4_noted", amount = 9 },
+    { id = "tuna_potato_noted", min = 12, max = 15 },
+    { id = "wild_pie_noted", min = 12, max = 15 },
+    { id = "rune_bar_noted", amount = 5 },
+    { id = "onyx_bolt_tips", min = 5, max = 15 },
+    { id = "nature_rune", min = 50, max = 75 },
+    { id = "law_rune", min = 50, max = 75 },
+    { id = "blood_rune", min = 40, max = 60 },
+    { table = "elite_casket_potions", chance = 1 },
+]
+
+# Given together as one reward
+[elite_casket_potions]
+type = "all"
+drops = [
+    { id = "super_attack_4_noted", amount = 3 },
+    { id = "super_strength_4_noted", amount = 3 },
+    { id = "super_defence_4_noted", amount = 3 },
 ]
 
 # Also given for the last reward when a casket would otherwise have no treasure trail items
-# Pages, firelighters and composite bows each share a slot
-[casket_shared]
+# Firelighters share a slot
+[easy_casket_shared]
 roll = 1800
+drops = [
+    { table = "casket_shared", chance = 360 },
+    { id = "red_firelighter", min = 3, max = 5, chance = 24 },
+    { id = "green_firelighter", min = 3, max = 5, chance = 24 },
+    { id = "blue_firelighter", min = 3, max = 5, chance = 24 },
+    { id = "purple_firelighter", min = 3, max = 5, chance = 24 },
+    { id = "white_firelighter", min = 3, max = 5, chance = 24 },
+    { id = "purple_sweets", min = 2, max = 5, chance = 120 },
+    { id = "holy_biscuits", min = 2, max = 5, chance = 120 },
+    { id = "bandit_camp_teleport", min = 2, max = 3, chance = 60 },
+    { id = "lumber_yard_teleport", min = 2, max = 3, chance = 120 },
+    { id = "miscellania_teleport", min = 2, max = 3, chance = 60 },
+    { id = "nardah_teleport", min = 2, max = 3, chance = 120 },
+    { id = "phoenix_lair_teleport", min = 2, max = 3, chance = 60 },
+    { id = "tai_bwo_wannai_teleport", min = 2, max = 3, chance = 60 },
+    { id = "saradomin_arrows", min = 20, max = 40, chance = 120 },
+    { id = "guthix_arrows", min = 20, max = 40, chance = 120 },
+    { id = "zamorak_arrows", min = 20, max = 40, chance = 120 },
+    { id = "meerkats_pouch", min = 2, max = 3, chance = 120 },
+    { id = "fetch_casket_scroll", min = 10, max = 15, chance = 120 },
+]
+
+[medium_casket_shared]
+roll = 1800
+drops = [
+    { table = "casket_shared", chance = 360 },
+    { id = "red_firelighter", min = 4, max = 10, chance = 24 },
+    { id = "green_firelighter", min = 4, max = 10, chance = 24 },
+    { id = "blue_firelighter", min = 4, max = 10, chance = 24 },
+    { id = "purple_firelighter", min = 4, max = 10, chance = 24 },
+    { id = "white_firelighter", min = 4, max = 10, chance = 24 },
+    { id = "purple_sweets", min = 4, max = 10, chance = 120 },
+    { id = "holy_biscuits", min = 4, max = 10, chance = 120 },
+    { id = "bandit_camp_teleport", min = 3, max = 5, chance = 60 },
+    { id = "lumber_yard_teleport", min = 3, max = 5, chance = 120 },
+    { id = "miscellania_teleport", min = 3, max = 5, chance = 60 },
+    { id = "nardah_teleport", min = 3, max = 5, chance = 120 },
+    { id = "phoenix_lair_teleport", min = 3, max = 5, chance = 60 },
+    { id = "tai_bwo_wannai_teleport", min = 3, max = 5, chance = 60 },
+    { id = "saradomin_arrows", min = 30, max = 60, chance = 120 },
+    { id = "guthix_arrows", min = 30, max = 60, chance = 120 },
+    { id = "zamorak_arrows", min = 30, max = 60, chance = 120 },
+    { id = "meerkats_pouch", min = 2, max = 4, chance = 120 },
+    { id = "fetch_casket_scroll", min = 10, max = 20, chance = 120 },
+]
+
+[hard_casket_shared]
+roll = 1800
+drops = [
+    { table = "casket_shared", chance = 360 },
+    { id = "red_firelighter", min = 9, max = 15, chance = 24 },
+    { id = "green_firelighter", min = 9, max = 15, chance = 24 },
+    { id = "blue_firelighter", min = 9, max = 15, chance = 24 },
+    { id = "purple_firelighter", min = 9, max = 15, chance = 24 },
+    { id = "white_firelighter", min = 9, max = 15, chance = 24 },
+    { id = "purple_sweets", min = 7, max = 15, chance = 120 },
+    { id = "holy_biscuits", min = 7, max = 15, chance = 120 },
+    { id = "bandit_camp_teleport", min = 4, max = 8, chance = 60 },
+    { id = "lumber_yard_teleport", min = 4, max = 8, chance = 120 },
+    { id = "miscellania_teleport", min = 4, max = 8, chance = 60 },
+    { id = "nardah_teleport", min = 4, max = 8, chance = 120 },
+    { id = "phoenix_lair_teleport", min = 4, max = 8, chance = 60 },
+    { id = "tai_bwo_wannai_teleport", min = 4, max = 8, chance = 60 },
+    { id = "saradomin_arrows", min = 40, max = 80, chance = 120 },
+    { id = "guthix_arrows", min = 40, max = 80, chance = 120 },
+    { id = "zamorak_arrows", min = 40, max = 80, chance = 120 },
+    { id = "meerkats_pouch", min = 2, max = 5, chance = 120 },
+    { id = "fetch_casket_scroll", min = 10, max = 25, chance = 120 },
+]
+
+[elite_casket_shared]
+roll = 1800
+drops = [
+    { table = "casket_shared", chance = 360 },
+    { id = "red_firelighter", min = 12, max = 21, chance = 24 },
+    { id = "green_firelighter", min = 12, max = 21, chance = 24 },
+    { id = "blue_firelighter", min = 12, max = 21, chance = 24 },
+    { id = "purple_firelighter", min = 12, max = 21, chance = 24 },
+    { id = "white_firelighter", min = 12, max = 21, chance = 24 },
+    { id = "purple_sweets", min = 12, max = 26, chance = 120 },
+    { id = "holy_biscuits", min = 12, max = 26, chance = 120 },
+    { id = "bandit_camp_teleport", min = 5, max = 10, chance = 60 },
+    { id = "lumber_yard_teleport", min = 5, max = 10, chance = 120 },
+    { id = "miscellania_teleport", min = 5, max = 10, chance = 60 },
+    { id = "nardah_teleport", min = 5, max = 10, chance = 120 },
+    { id = "phoenix_lair_teleport", min = 5, max = 10, chance = 60 },
+    { id = "tai_bwo_wannai_teleport", min = 5, max = 10, chance = 60 },
+    { id = "saradomin_arrows", min = 50, max = 100, chance = 120 },
+    { id = "guthix_arrows", min = 50, max = 100, chance = 120 },
+    { id = "zamorak_arrows", min = 50, max = 100, chance = 120 },
+    { id = "meerkats_pouch", min = 3, max = 6, chance = 120 },
+    { id = "fetch_casket_scroll", min = 15, max = 30, chance = 120 },
+]
+
+# The same amount from every casket; pages and composite bows each share a slot
+[casket_shared]
+roll = 360
 drops = [
     { id = "saradomin_page_1", chance = 5 },
     { id = "saradomin_page_2", chance = 5 },
@@ -536,24 +663,6 @@ drops = [
     { id = "ancient_page_2_2", chance = 5 },
     { id = "ancient_page_3_2", chance = 5 },
     { id = "ancient_page_4_2", chance = 5 },
-    { id = "red_firelighter", min = 4, max = 10, chance = 24 },
-    { id = "green_firelighter", min = 4, max = 10, chance = 24 },
-    { id = "blue_firelighter", min = 4, max = 10, chance = 24 },
-    { id = "purple_firelighter", min = 4, max = 10, chance = 24 },
-    { id = "white_firelighter", min = 4, max = 10, chance = 24 },
-    { id = "purple_sweets", min = 8, max = 12, chance = 120 },
-    { id = "holy_biscuits", min = 5, max = 15, chance = 120 },
-    { id = "bandit_camp_teleport", min = 5, max = 10, chance = 60 },
-    { id = "lumber_yard_teleport", min = 5, max = 10, chance = 120 },
-    { id = "miscellania_teleport", min = 5, max = 10, chance = 60 },
-    { id = "nardah_teleport", min = 5, max = 10, chance = 120 },
-    { id = "phoenix_lair_teleport", min = 5, max = 10, chance = 60 },
-    { id = "tai_bwo_wannai_teleport", min = 5, max = 10, chance = 60 },
-    { id = "saradomin_arrows", min = 15, max = 30, chance = 120 },
-    { id = "guthix_arrows", min = 15, max = 30, chance = 120 },
-    { id = "zamorak_arrows", min = 15, max = 30, chance = 120 },
-    { id = "meerkats_pouch", min = 2, max = 5, chance = 120 },
-    { id = "fetch_casket_scroll", min = 2, max = 10, chance = 120 },
     { id = "willow_composite_bow", chance = 60 },
     { id = "yew_composite_bow", chance = 40 },
     { id = "magic_composite_bow", chance = 20 },
