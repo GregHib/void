@@ -26,7 +26,7 @@ class KhazardWarlord : Script {
         npcOperate("Talk-to", "khazard_warlord_underground_pass") { (target) ->
             when (quest("tree_gnome_village")) {
                 "orb_recovered" -> {
-                    // TODO not seen in recordings
+                    // TODO proper dialogues and expressions
                     player<Neutral>("Hello there.")
                     npc<Neutral>("You think you're so clever. You know nothing!")
                     player<Neutral>("What?")
@@ -103,7 +103,7 @@ class KhazardWarlord : Script {
     }
 
     private suspend fun Player.taunt() {
-        // TODO not seen in recordings
+        // TODO proper dialogues and expressions
         player<Neutral>("I thought I killed you?")
         npc<Neutral>("Fool, warriors blessed by Khazard don't die. You can't kill that which is already dead. However I can kill you!")
     }

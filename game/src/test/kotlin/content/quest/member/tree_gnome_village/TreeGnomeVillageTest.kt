@@ -65,7 +65,7 @@ class TreeGnomeVillageTest : WorldTest() {
     fun `Quest only starts if accepted on the quest interface`(accept: Boolean) {
         val location = Tile(2542, 3168)
         val player = createPlayer(location)
-        val king = createNPC("king_bolren_tree_gnome_village", Tile(2542, 3169))
+        val king = createNPC("king_bolren", Tile(2542, 3169))
         player.npcOption(king, "Talk-to")
         tick(3)
         player.dialogueContinue(5)
@@ -87,7 +87,7 @@ class TreeGnomeVillageTest : WorldTest() {
     @ValueSource(booleans = [false, true])
     fun `Bolren replaces a lost amulet but does not duplicate a banked reward`(banked: Boolean) {
         val player = createPlayer(Tile(2542, 3168))
-        val king = createNPC("king_bolren_tree_gnome_village", Tile(2542, 3169))
+        val king = createNPC("king_bolren", Tile(2542, 3169))
         player["tree_gnome_village"] = "completed"
         if (banked) player.bank.add("gnome_amulet")
         repeat(2) {
@@ -236,7 +236,7 @@ class TreeGnomeVillageTest : WorldTest() {
     fun `Unstarted Elkoy introductions end without an escort choice`(inside: Boolean) {
         val tile = if (inside) Tile(2514, 3160) else Tile(2504, 3192)
         val player = createPlayer(tile)
-        val elkoy = createNPC(if (inside) "elkoy_tree_gnome_village_2" else "elkoy_tree_gnome_village", tile.addY(-1))
+        val elkoy = createNPC(if (inside) "elkoy_village" else "elkoy", tile.addY(-1))
         player.npcOption(elkoy, "Talk-to")
         tick(3)
         player.dialogueContinue(8)
@@ -251,7 +251,7 @@ class TreeGnomeVillageTest : WorldTest() {
         val tile = if (inside) Tile(2515, 3159) else Tile(2504, 3192)
         val player = createPlayer(tile)
         player["tree_gnome_village"] = "completed"
-        val elkoy = createNPC(if (inside) "elkoy_tree_gnome_village_2" else "elkoy_tree_gnome_village", tile.addY(-1))
+        val elkoy = createNPC(if (inside) "elkoy_village" else "elkoy", tile.addY(-1))
         player.npcOption(elkoy, "Talk-to")
         tick(3)
         player.dialogueContinue(2)
@@ -269,7 +269,7 @@ class TreeGnomeVillageTest : WorldTest() {
         val tile = if (inside) Tile(2515, 3159) else Tile(2504, 3192)
         val player = createPlayer(tile)
         player["tree_gnome_village"] = "completed"
-        val elkoy = createNPC(if (inside) "elkoy_tree_gnome_village_2" else "elkoy_tree_gnome_village", tile.addY(-1))
+        val elkoy = createNPC(if (inside) "elkoy_village" else "elkoy", tile.addY(-1))
         player.npcOption(elkoy, "Talk-to")
         tick(3)
         player.dialogueContinue(2)
@@ -308,7 +308,7 @@ class TreeGnomeVillageTest : WorldTest() {
     fun `Tracker two can give his clue through the bars without walking beside him`() {
         val tile = Tile(2524, 3255)
         val player = createPlayer(tile)
-        val tracker = createNPC("tracker_gnome_2_battlefield", Tile(2524, 3257))
+        val tracker = createNPC("tracker_gnome_2", Tile(2524, 3257))
         player["tree_gnome_village"] = "logs_delivered"
         player["tree_gnome_village_briefed"] = true
         assertFalse(PlayerOnNPCInteract(tracker, "Attack", player).arrived())
@@ -337,9 +337,9 @@ class TreeGnomeVillageTest : WorldTest() {
     @Test
     fun `Ceremony leads into the quest reward`() {
         val player = createPlayer(Tile(2542, 3168))
-        val king = createNPC("king_bolren_tree_gnome_village", Tile(2542, 3169))
-        val north = createNPC("local_gnome_tree_gnome_village", Tile(2541, 3171))
-        val south = createNPC("local_gnome_tree_gnome_village", Tile(2541, 3168))
+        val king = createNPC("king_bolren", Tile(2542, 3169))
+        val north = createNPC("local_gnome", Tile(2541, 3171))
+        val south = createNPC("local_gnome", Tile(2541, 3168))
         player["tree_gnome_village"] = "orbs_recovered"
         player.inventory.add("orbs_of_protection")
         mockkObject(north, south, king)
@@ -370,7 +370,7 @@ class TreeGnomeVillageTest : WorldTest() {
     @Test
     fun `Montai only records an accepted request for wood and takes six logs`() {
         val player = createPlayer(Tile(2523, 3208))
-        val montai = createNPC("commander_montai_battlefield", Tile(2523, 3209))
+        val montai = createNPC("commander_montai", Tile(2523, 3209))
         player["tree_gnome_village"] = "started"
         player.npcOption(montai, "Talk-to")
         tick(3)
@@ -533,14 +533,14 @@ class TreeGnomeVillageTest : WorldTest() {
     fun `Started players can follow Elkoy from both maze endpoints`() {
         val player = createPlayer(Tile(2504, 3192))
         player["tree_gnome_village"] = "started"
-        val outside = createNPC("elkoy_tree_gnome_village", Tile(2504, 3191))
+        val outside = createNPC("elkoy", Tile(2504, 3191))
         player.npcOption(outside, "Follow")
         tick(3)
         assertTrue(player.interfaces.contains("dialogue_message_np1"))
         tick(8)
         assertEquals(Tile(2515, 3159), player.tile)
         assertFalse(player.interfaces.contains("dialogue_message_np1"))
-        val inside = createNPC("elkoy_tree_gnome_village_2", Tile(2515, 3158))
+        val inside = createNPC("elkoy_village", Tile(2515, 3158))
         player.npcOption(inside, "Follow")
         tick(11)
         assertEquals(Tile(2504, 3192), player.tile)

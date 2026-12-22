@@ -7,7 +7,7 @@ import world.gregs.voidps.engine.Script
 
 class LieutenantSchepbur : Script {
     init {
-        npcOperate("Talk-to", "lieutenant_schepbur_battlefield") {
+        npcOperate("Talk-to", "lieutenant_schepbur") {
             npc<Neutral>("Move into position lads! eh? Who are you and what do you want?")
             player<Neutral>("Who are you then?")
             npc<Neutral>("Lieutenant Schepbur, commanding officer of the new Armoured Tortoise Regiment.")

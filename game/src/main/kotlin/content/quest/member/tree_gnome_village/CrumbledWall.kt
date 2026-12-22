@@ -14,12 +14,14 @@ class CrumbledWall : Script {
 
     init {
         objectOperate("Climb-over", "tree_gnome_village_crumbled_wall") { (target) ->
-            val entering = tile.y < target.tile.y
+            val entering = tile.y <= target.tile.y
             if (entering && questStage("tree_gnome_village") < questStage("tree_gnome_village", "stronghold_open")) {
                 message("You need to break through the wall with the ballista first.") // TODO proper message
                 return@objectOperate
             }
-            statement("The wall has been reduced to rubble. It should be possible to climb over the remains.")
+            if (entering) {
+                statement("The wall has been reduced to rubble. It should be possible to climb over the remains.")
+            }
             climb(target, entering)
             if (entering && !get("tree_gnome_village_commander_met", false)) {
                 confrontCommander()
@@ -29,7 +31,7 @@ class CrumbledWall : Script {
 
     private suspend fun Player.climb(target: GameObject, entering: Boolean) {
         val direction = if (entering) Direction.NORTH else Direction.SOUTH
-        walkOverDelay(if (entering) target.tile.add(Direction.SOUTH) else target.tile.add(Direction.NORTH))
+        walkOverDelay(if (entering) target.tile else target.tile.add(Direction.NORTH))
         face(direction)
         delay()
         anim("climb_over_wall", delay = 30)

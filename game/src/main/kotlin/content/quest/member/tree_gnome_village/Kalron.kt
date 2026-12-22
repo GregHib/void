@@ -9,7 +9,7 @@ import world.gregs.voidps.engine.Script
 class Kalron : Script {
 
     init {
-        npcOperate("Talk-to", "kalron_tree_gnome_village") {
+        npcOperate("Talk-to", "kalron") {
             // TODO only the unstarted dialogue was seen in recordings
             when (quest("tree_gnome_village")) {
                 "unstarted" -> {

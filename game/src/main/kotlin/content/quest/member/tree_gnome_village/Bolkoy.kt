@@ -12,11 +12,11 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class Bolkoy : Script {
 
     init {
-        npcOperate("Trade", "bolkoy_tree_gnome_village") {
+        npcOperate("Trade", "bolkoy") {
             openShop("bolkoys_village_shop")
         }
 
-        npcOperate("Talk-to", "bolkoy_tree_gnome_village") {
+        npcOperate("Talk-to", "bolkoy") {
             greeting()
             choice {
                 option<Neutral>("What have you got?") {
@@ -31,7 +31,7 @@ class Bolkoy : Script {
     }
 
     private suspend fun Player.greeting() {
-        // TODO none of Bolkoy's dialogue was seen in recordings
+        // TODO expressions and proper messages
         when (quest("tree_gnome_village")) {
             "orb_recovered" -> {
                 player<Neutral>("Hello.")

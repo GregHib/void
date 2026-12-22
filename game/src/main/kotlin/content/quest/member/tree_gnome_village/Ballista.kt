@@ -4,11 +4,13 @@ import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.entity.proj.shoot
 import content.quest.quest
 import content.quest.refreshQuestJournal
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.type.Tile
 
 class Ballista : Script {
 
@@ -65,6 +67,7 @@ class Ballista : Script {
     private suspend fun Player.fire(target: GameObject, coordinate: Int) {
         statement("You enter the height and y-coordinates you got from the tracker gnomes.")
         target.anim("tree_gnome_village_ballista_fire")
+        // TODO camera + projectile
         if (coordinate != get("tree_gnome_village_coordinate", 0)) {
             statement("The huge spear completely misses the Khazard stronghold!")
             player<Neutral>("Evidently that wasn't the right x-coordinate.")

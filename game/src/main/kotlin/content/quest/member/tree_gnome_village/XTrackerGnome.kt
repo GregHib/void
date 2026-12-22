@@ -16,7 +16,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class XTrackerGnome : Script {
 
     init {
-        npcOperate("Talk-to", "tracker_gnome_3_battlefield") {
+        npcOperate("Talk-to", "tracker_gnome_3") {
             when (quest("tree_gnome_village")) {
                 "unstarted" -> {
                     player<Neutral>("Hello.")
@@ -38,7 +38,7 @@ class XTrackerGnome : Script {
     }
 
     private suspend fun Player.war() {
-        // TODO not seen in recordings
+        // TODO proper dialogues and expressions
         player<Neutral>("Hi there.")
         npc<Neutral>("I can't stand this war. The misery, the pain, it's driving me crazy! When will it end?")
     }
@@ -53,7 +53,7 @@ class XTrackerGnome : Script {
         player<Confused>("What?")
         val clue = when (get("tree_gnome_village_coordinate", 1)) {
             1 -> "Less than my hands."
-            2 -> "More than my head, less than my fingers." // TODO not seen in recordings
+            2 -> "More than my head, less than my fingers."
             3 -> "More than we, less than our feet."
             else -> "My legs and your legs, ha ha ha!"
         }

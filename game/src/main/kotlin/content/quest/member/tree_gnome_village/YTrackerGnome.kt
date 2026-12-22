@@ -19,7 +19,7 @@ class YTrackerGnome : Script {
 
     init {
         // Talked to through the bars of his cell
-        npcApproach("Talk-to", "tracker_gnome_2_battlefield") {
+        npcApproach("Talk-to", "tracker_gnome_2") {
             approachRange(2, update = false)
             when (quest("tree_gnome_village")) {
                 "unstarted" -> {
@@ -32,7 +32,7 @@ class YTrackerGnome : Script {
                     npc<Neutral>("Well done, you've broken down their defences. This battle must be ours.")
                 }
                 "orb_recovered" -> {
-                    // TODO not seen in recordings
+                    // TODO proper dialogues and expressions
                     player<Neutral>("How are you tracker?")
                     npc<Neutral>("Now we have the orb I'm much better. Soon my comrades will come and free me.")
                 }

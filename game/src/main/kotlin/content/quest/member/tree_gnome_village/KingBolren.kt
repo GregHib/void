@@ -35,7 +35,7 @@ import world.gregs.voidps.type.Tile
 class KingBolren : Script {
 
     init {
-        npcOperate("Talk-to", "king_bolren_tree_gnome_village") { (target) ->
+        npcOperate("Talk-to", "king_bolren") { (target) ->
             when (quest("tree_gnome_village")) {
                 "unstarted" -> introduction()
                 "started", "logs_delivered", "coordinates_obtained", "stronghold_open" -> waiting()
@@ -88,7 +88,7 @@ class KingBolren : Script {
         npc<Neutral>("That is if he's still alive.")
         npc<Neutral>("My assistant shall guide you out. Good luck friend, try your best to return the orb.")
         tele(Tile(2504, 3191))
-        npc<Happy>("elkoy_tree_gnome_village", "We're out of the maze now. Please hurry, we must have the orb if we are to survive.")
+        npc<Happy>("elkoy_village", "We're out of the maze now. Please hurry, we must have the orb if we are to survive.")
     }
 
     private suspend fun Player.waiting() {
@@ -97,7 +97,7 @@ class KingBolren : Script {
             npc<Neutral>("The orb is being held at the battlefield north of the maze.")
             return
         }
-        // TODO not seen in recordings
+        // TODO proper dialogues and expressions
         npc<Neutral>("Hello traveller, we must retrieve the orb. It's being held by Khazard troops north of here.")
         player<Neutral>("Ok, I'll try my best.")
     }
@@ -130,7 +130,7 @@ class KingBolren : Script {
                     set("tree_gnome_village", "hunt_warlord")
                     refreshQuestJournal()
                     tele(Tile(2504, 3191))
-                    npc<Happy>("elkoy_tree_gnome_village", "Good luck friend.")
+                    npc<Happy>("elkoy_village", "Good luck friend.")
                 }
             }
             option<Neutral>("I'm sorry but I can't help.") {
@@ -140,7 +140,7 @@ class KingBolren : Script {
     }
 
     private suspend fun Player.missingOrbs() {
-        // TODO not seen in recordings
+        // TODO proper dialogues and expressions
         player<Neutral>("Bolren, I have returned.")
         npc<Neutral>("You made it back! Do you have the orbs?")
         player<Neutral>("No, I'm afraid not.")
@@ -198,7 +198,7 @@ class KingBolren : Script {
 
     private fun chant(north: Boolean, text: String) {
         for (gnome in NPCs.at(Tile(2542, 3170).regionLevel)) {
-            if (gnome.id != "local_gnome_tree_gnome_village" || (gnome.tile.y >= 3170) != north) {
+            if (gnome.id != "local_gnome" || (gnome.tile.y >= 3170) != north) {
                 continue
             }
             gnome.clearWatch()
@@ -255,7 +255,7 @@ class KingBolren : Script {
 
     private suspend fun Player.completed() {
         if (!ownsItem("gnome_amulet")) {
-            // TODO not seen in recordings
+            // TODO proper dialogues and expressions
             if (!inventory.add("gnome_amulet")) {
                 statement("You need a free inventory space for King Bolren's amulet.")
                 return

@@ -21,7 +21,7 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Inner Elkoy talks before village quest`() {
         val player = createPlayer(Tile(2515, 3159))
-        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_village"), "Talk-to")
         tick(2)
         player.skipDialogues()
     }
@@ -41,7 +41,7 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Elkoy talks before and during Waterfall without granting maze travel`() {
         val player = createPlayer(Tile(2504, 3190))
-        val elkoy = NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village")
+        val elkoy = NPCs.find(player.tile.regionLevel, "elkoy")
         for (stage in listOf("unstarted", "read_book")) {
             player["waterfall_quest"] = stage
             player.npcOption(elkoy, "Talk-to")
@@ -56,13 +56,13 @@ class ElkoyTest : WorldTest() {
     fun `Elkoy guides through maze in both directions after village quest`() {
         val player = createPlayer(Tile(2504, 3190))
         player["tree_gnome_village"] = "completed"
-        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
         player.skipDialogues()
         assertEquals(Tile(2515, 3159), player.tile)
-        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_village"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
@@ -73,8 +73,8 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Follow appears after starting village quest and guides in both directions`() {
         val player = createPlayer(Tile(2504, 3190))
-        val outer = NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village")
-        val inner = NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2")
+        val outer = NPCs.find(player.tile.regionLevel, "elkoy")
+        val inner = NPCs.find(player.tile.regionLevel, "elkoy_village")
         assertFalse(outer.def(player).options.contains("Follow"))
         assertFalse(inner.def(player).options.contains("Follow"))
         for (stage in listOf("started", "completed")) {

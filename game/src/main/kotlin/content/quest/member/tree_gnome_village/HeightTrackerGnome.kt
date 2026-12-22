@@ -16,7 +16,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class HeightTrackerGnome : Script {
 
     init {
-        npcOperate("Talk-to", "tracker_gnome_1_battlefield") {
+        npcOperate("Talk-to", "tracker_gnome_1") {
             when (quest("tree_gnome_village")) {
                 "logs_delivered", "coordinates_obtained" -> if (get("tree_gnome_village_briefed", false)) coordinate() else busy()
                 "stronghold_open" -> {
@@ -24,7 +24,7 @@ class HeightTrackerGnome : Script {
                     npc<Neutral>("Well done, you've broken down their defences. This battle must be ours.")
                 }
                 "orb_recovered" -> {
-                    // TODO not seen in recordings
+                    // TODO proper dialogues and expressions
                     player<Neutral>("How are you tracker?")
                     npc<Neutral>("Now we have the orb I'm much better. They won't stand a chance without it.")
                 }

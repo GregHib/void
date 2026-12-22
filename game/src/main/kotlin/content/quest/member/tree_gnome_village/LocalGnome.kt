@@ -10,8 +10,8 @@ import world.gregs.voidps.engine.Script
 class LocalGnome : Script {
 
     init {
-        npcOperate("Talk-to", "local_gnome_tree_gnome_village") {
-            // TODO only the singing was seen in recordings
+        npcOperate("Talk-to", "local_gnome") {
+            // TODO proper dialogues and expressions
             when (quest("tree_gnome_village")) {
                 "orb_recovered" -> {
                     player<Neutral>("Hello little man.")

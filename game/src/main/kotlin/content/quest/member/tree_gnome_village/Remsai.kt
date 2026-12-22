@@ -10,7 +10,7 @@ import world.gregs.voidps.engine.inv.inventory
 class Remsai : Script {
 
     init {
-        npcOperate("Talk-to", "remsai_tree_gnome_village") {
+        npcOperate("Talk-to", "remsai") {
             when (quest("tree_gnome_village")) {
                 "unstarted" -> {
                     player<Neutral>("Hello.")
@@ -18,7 +18,7 @@ class Remsai : Script {
                     npc<Neutral>("I'm Remsai, a tree gnome. We live in this maze for our protection. Have a look around and enjoy.")
                 }
                 "orb_recovered" -> {
-                    // TODO not seen in recordings
+                    // TODO proper dialogues and expressions
                     player<Neutral>("Hello Remsai.")
                     npc<Neutral>("Hello, did you find the orb?")
                     if (inventory.contains("orb_of_protection")) {

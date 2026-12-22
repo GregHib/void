@@ -21,7 +21,7 @@ import world.gregs.voidps.engine.inv.remove
 class CommanderMontai : Script {
 
     init {
-        npcOperate("Talk-to", "commander_montai_battlefield") {
+        npcOperate("Talk-to", "commander_montai") {
             when (quest("tree_gnome_village")) {
                 "unstarted" -> {
                     player<Neutral>("Hello.")
@@ -48,7 +48,7 @@ class CommanderMontai : Script {
             }
         }
 
-        itemOnNPCOperate("logs", "commander_montai_battlefield") {
+        itemOnNPCOperate("logs", "commander_montai") {
             if (quest("tree_gnome_village") != "started" || !get("tree_gnome_village_montai_met", false)) {
                 return@itemOnNPCOperate
             }

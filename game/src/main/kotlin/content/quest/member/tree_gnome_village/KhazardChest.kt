@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -21,7 +22,7 @@ class KhazardChest : Script {
     init {
         objectOperate("Open", "tree_gnome_village_chest") { (target) ->
             if (questStage("tree_gnome_village") < questStage("tree_gnome_village", "stronghold_open")) {
-                message("You have no reason to search this chest yet.") // TODO proper message
+                message("You have no reason to search this chest.") // TODO proper message
                 return@objectOperate
             }
             anim("open_chest")
@@ -38,7 +39,7 @@ class KhazardChest : Script {
                 return@objectOperate
             }
             if (!inventory.add("orb_of_protection")) {
-                message("You don't have enough inventory space.") // TODO proper message
+                inventoryFull() // TODO proper message
                 return@objectOperate
             }
             set("tree_gnome_village", "orb_recovered")

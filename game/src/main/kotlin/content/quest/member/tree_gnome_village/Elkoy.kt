@@ -2,6 +2,7 @@ package content.quest.member.tree_gnome_village
 
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.Shock
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
@@ -18,14 +19,14 @@ import world.gregs.voidps.type.Tile
 class Elkoy : Script {
 
     init {
-        npcOperate("Follow", "elkoy_tree_gnome_village,elkoy_tree_gnome_village_2,elkoy_tree_gnome_village_4") { (target) ->
+        npcOperate("Follow", "elkoy,elkoy_village,elkoy_2ops") { (target) ->
             if (quest("tree_gnome_village") == "unstarted") {
                 return@npcOperate
             }
             escort(out = target.tile.y < 3180)
         }
 
-        npcOperate("Talk-to", "elkoy_tree_gnome_village,elkoy_tree_gnome_village_2,elkoy_tree_gnome_village_3,elkoy_tree_gnome_village_4") { (target) ->
+        npcOperate("Talk-to", "elkoy,elkoy_village,elkoy_1op,elkoy_2ops") { (target) ->
             // Elkoy stands at both ends of the maze, at the village end he offers to lead the way out
             val out = target.tile.y < 3180
             when (quest("tree_gnome_village")) {
@@ -71,9 +72,9 @@ class Elkoy : Script {
 
     private suspend fun Player.orbRecovered(out: Boolean) {
         if (!inventory.contains("orb_of_protection")) {
-            // TODO not seen in recordings
+            // TODO proper dialogues and expressions
             player<Neutral>("Hello Elkoy.")
-            npc<Neutral>("You're back! And the orb?")
+            npc<Shock>("You're back! And the orb?")
             player<Neutral>("No, I'm afraid not.")
             npc<Neutral>("Please, we must have the orb if we are to survive. Do you need me to show you through the maze?")
             offerEscort(out, "Please help us get our orb back.", follow = false)
@@ -85,23 +86,23 @@ class Elkoy : Script {
             choice {
                 option<Neutral>("Alright, I'll do that.")
                 option<Neutral>("Can you guide me out of the maze now?") {
-                    // TODO reply not seen in recordings
+                    // TODO proper dialogues and expressions
                     npc<Neutral>("Ok then, follow me.")
                     escort(out)
-                    npc<Neutral>("elkoy_tree_gnome_village", "Please return with our orb soon.")
+                    npc<Neutral>("elkoy_village", "Please return with our orb soon.")
                 }
             }
             return
         }
         player<Neutral>("Hello Elkoy.")
         npc<Neutral>("You're back! And the orb?")
-        player<Neutral>("I have it here.")
+        player<Happy>("I have it here.")
         npc<Neutral>("You're our saviour. Please return it to the village and we are all saved. Would you like me to show you the way to the village?")
         offerEscort(out, "Here we are. Take the orb to King Bolren, I'm sure he'll be pleased to see you.")
     }
 
     private suspend fun Player.pillaged(out: Boolean) {
-        // TODO not seen in recordings
+        // TODO proper dialogues and expressions
         player<Neutral>("Hello Elkoy.")
         npc<Neutral>("Did you hear?")
         npc<Neutral>("Khazard's men have pillaged the village! They slaughtered many, and took the other orbs in an attempt to lead us out of the maze. When will the misery end?")
@@ -131,7 +132,7 @@ class Elkoy : Script {
                     npc<Neutral>("Ok then, follow me.")
                 }
                 escort(out)
-                npc<Neutral>("elkoy_tree_gnome_village", arrival)
+                npc<Neutral>("elkoy_village", arrival)
             }
             option<Neutral>("No thanks Elkoy.") {
                 npc<Neutral>("Ok then, take care.")
