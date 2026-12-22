@@ -3,6 +3,7 @@ package content.entity.player.modal.tab
 import content.entity.effect.toxin.curePoison
 import content.entity.effect.toxin.poisoned
 import content.skill.melee.weapon.weapon
+import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -11,12 +12,14 @@ import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
 class ItemEmotes : Script {
@@ -204,6 +207,21 @@ class ItemEmotes : Script {
 
         itemOption("Summon Minion", "squirrel_ears") {
             // todo summon npc 9682 and 9681 if dismiss have to wait 30mins before able to summon again
+        }
+
+        for (animal in listOf("bat", "cat", "dragon", "penguin", "wolf")) {
+            itemOption("${animal.toSentenceCase()}-dance", "${animal}_staff", "worn_equipment") {
+                if (delayed) {
+                    message("Please wait till you've finished performing your current emote.")
+                    return@itemOption
+                }
+                if (!equipped(EquipSlot.Hat).id.endsWith("${animal}_mask")) {
+                    message("You need to be wearing a $animal mask to perform this emote.") // TODO proper message
+                    return@itemOption
+                }
+                gfx("emote_${animal}_staff")
+                animDelay("emote_${animal}_staff")
+            }
         }
 
         itemOption("Play-with", "toy_horsey_*") { (item) ->

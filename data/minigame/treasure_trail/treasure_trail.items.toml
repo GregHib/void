@@ -2567,7 +2567,8 @@ id = 10475
 id = 10476
 price = 12400
 limit = 1000
-heals = 30
+heals = 10
+eat_message = "The sugary goodness heals some energy."
 examine = "Remember to brush after eating this Treasure Trail treat!"
 
 [a_powdered_wig]

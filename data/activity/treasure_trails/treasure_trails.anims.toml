@@ -219,3 +219,33 @@ id = 1005
 
 [sextant_arm_58]
 id = 1006
+
+[emote_bat_staff]
+id = 14298
+ticks = 9
+walk = false
+run = false
+
+[emote_cat_staff]
+id = 14299
+ticks = 9
+walk = false
+run = false
+
+[emote_dragon_staff]
+id = 14300
+ticks = 9
+walk = false
+run = false
+
+[emote_penguin_staff]
+id = 14301
+ticks = 9
+walk = false
+run = false
+
+[emote_wolf_staff]
+id = 14302
+ticks = 9
+walk = false
+run = false
