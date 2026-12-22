@@ -65,7 +65,7 @@ internal class BarbarianTrainingTest : WorldTest() {
     @Test
     fun `Otto starts the training`() {
         val player = createPlayer(emptyTile)
-        val otto = createNPC("otto_godblessed_baxtorian_falls", emptyTile.addY(1))
+        val otto = createNPC("otto_godblessed", emptyTile.addY(1))
 
         player.npcOption(otto, "Talk-to")
         tick()
@@ -82,7 +82,7 @@ internal class BarbarianTrainingTest : WorldTest() {
     fun `Otto teaches rod fishing then reports it`() {
         val player = trainee()
         player.inventory.add("barbarian_skills")
-        val otto = createNPC("otto_godblessed_baxtorian_falls", emptyTile.addY(1))
+        val otto = createNPC("otto_godblessed", emptyTile.addY(1))
 
         player.npcOption(otto, "Talk-to")
         tick()
@@ -103,7 +103,7 @@ internal class BarbarianTrainingTest : WorldTest() {
     @Test
     fun `Otto hands out the skills book`() {
         val player = trainee()
-        val otto = createNPC("otto_godblessed_baxtorian_falls", emptyTile.addY(1))
+        val otto = createNPC("otto_godblessed", emptyTile.addY(1))
 
         player.npcOption(otto, "Talk-to")
         tick()

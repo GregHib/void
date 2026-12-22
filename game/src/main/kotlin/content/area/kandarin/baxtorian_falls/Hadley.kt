@@ -13,7 +13,7 @@ import world.gregs.voidps.engine.inv.inventory
 
 class Hadley : Script {
     init {
-        npcOperate("Talk-to", "hadley_baxtorian_falls") {
+        npcOperate("Talk-to", "hadley") {
             player<Neutral>("Hello there.")
             if (inventory.contains("book_on_baxtorian")) {
                 npc<Neutral>("I hope you're enjoying your stay, there should be lots of useful information in that book: places to go, people to see.")

@@ -66,7 +66,7 @@ class WaterfallQuestTest : WorldTest() {
         player.interfaces = interfaces
         val lines = mutableListOf<String>()
         every { interfaces.sendText(any(), any(), capture(lines)) } answers { callOriginal() }
-        player.npcOption(NPCs.find(player.tile.regionLevel, "hadley_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "hadley"), "Talk-to")
         tick(8)
         player.skipDialogues()
         return lines
@@ -91,7 +91,7 @@ class WaterfallQuestTest : WorldTest() {
         val player = createPlayer(Tile(2511, 3483))
         player["god_mode"] = true
         player["waterfall_quest"] = "started"
-        player.npcOption(NPCs.find(player.tile.regionLevel, "hudon_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "hudon"), "Talk-to")
         tick(2)
         assertEquals("dialogue_message2", player.dialogue)
         player.skipDialogues()
@@ -106,7 +106,7 @@ class WaterfallQuestTest : WorldTest() {
         assertEquals(standing, player.appearance.emote)
         player.skipDialogues()
         assertEquals(null, player.dialogue)
-        player.npcOption(NPCs.find(player.tile.regionLevel, "gerald_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "gerald"), "Talk-to")
         tick(2)
         assertTrue(player.dialogue != null)
         finishDialogue(player)
@@ -117,7 +117,7 @@ class WaterfallQuestTest : WorldTest() {
     @Test
     fun `Almera and Hudon return visits preserve quest progress`() {
         val player = createPlayer(Tile(2522, 3497))
-        val almera = NPCs.find(player.tile.regionLevel, "almera_baxtorian_falls")
+        val almera = NPCs.find(player.tile.regionLevel, "almera")
         for (stage in listOf("started", "found_hudon", "read_book", "entered_tomb", "entered_dungeon", "completed")) {
             player.tele(2522, 3497)
             player["waterfall_quest"] = stage
@@ -126,7 +126,7 @@ class WaterfallQuestTest : WorldTest() {
             player.skipDialogues()
             assertEquals(stage, player["waterfall_quest", "unstarted"])
             player.tele(2511, 3481)
-            player.npcOption(NPCs.find(player.tile.regionLevel, "hudon_baxtorian_falls"), "Talk-to")
+            player.npcOption(NPCs.find(player.tile.regionLevel, "hudon"), "Talk-to")
             tick(2)
             player.skipDialogues()
             assertEquals(if (stage == "started") "found_hudon" else stage, player["waterfall_quest", "unstarted"])
@@ -158,21 +158,21 @@ class WaterfallQuestTest : WorldTest() {
     @Test
     fun `Declining start leaves quest unstarted and Hadley topics return to choices`() {
         val player = createPlayer(Tile(2522, 3497))
-        player.npcOption(NPCs.find(player.tile.regionLevel, "almera_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "almera"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(2)
         player.skipDialogues()
         assertEquals("unstarted", player["waterfall_quest", "unstarted"])
         assertEquals(null, player.dialogue)
-        player.npcOption(NPCs.find(player.tile.regionLevel, "almera_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "almera"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
         player.skipDialogues()
         assertEquals("started", player["waterfall_quest", "unstarted"])
         player.tele(2520, 3427)
-        player.npcOption(NPCs.find(player.tile.regionLevel, "hadley_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "hadley"), "Talk-to")
         tick(8)
         player.skipDialogues()
         player.dialogueOption(2) // Where else is worth visiting
@@ -185,7 +185,7 @@ class WaterfallQuestTest : WorldTest() {
     @Test
     fun `Accept quest and talk to Hudon across river from crash island`() {
         val player = createPlayer(Tile(2522, 3497))
-        player.npcOption(NPCs.find(player.tile.regionLevel, "almera_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "almera"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
@@ -196,7 +196,7 @@ class WaterfallQuestTest : WorldTest() {
         tick(8)
         val crashIsland = Tile(2512, 3481)
         assertEquals(crashIsland, player.tile)
-        player.npcOption(NPCs.find(player.tile.regionLevel, "hudon_baxtorian_falls"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "hudon"), "Talk-to")
         tick(2)
         player.skipDialogues()
         assertEquals("found_hudon", player["waterfall_quest", "unstarted"])

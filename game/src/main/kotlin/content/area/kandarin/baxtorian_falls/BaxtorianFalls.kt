@@ -18,6 +18,7 @@ import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.equals
 
@@ -48,9 +49,8 @@ class BaxtorianFalls : Script {
             walkOverDelay(Tile(2512, 3476))
             face(target.tile)
             anim("waterfall_rope_throw")
-            // The throw holds a rope during the wind-up; its flying effect starts at release.
-            gfx("waterfall_rope_throw", delay = 3, height = 0)
             delay(3)
+            areaGfx("waterfall_rope_throw", Tile(2512, 3472), delay = 0, height = 0, Direction.SOUTH_EAST)
             val ropedRock = GameObjects.replace(target, "waterfall_rock_rope")
             for (y in 3469..3475) {
                 GameObjects.add("waterfall_crossing_rope", Tile(2512, y), collision = false)
@@ -139,11 +139,12 @@ class BaxtorianFalls : Script {
     }
 
     private suspend fun Player.swimDownstream() {
-        walkOverDelay(Tile(2512, 3472))
-        sound("water_splash") // TODO 950.1 uses watersplash 6382.
+        walkOverDelay(Tile(2512, 3475))
+        sound("water_splash")
         areaGfx("big_splash", Tile(2512, 3475))
-        renderEmote("drowning") // TODO 950.1 uses human_drowning animation 765.
+        renderEmote("drowning")
         player<Shock>("Aargh!", clickToContinue = false)
+        walkOverDelay(Tile(2512, 3472))
         tele(2527, 3413)
         clearRenderEmote()
         statement("The current was too strong, and you were washed downstream.")

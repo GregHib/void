@@ -15,7 +15,7 @@ import world.gregs.voidps.engine.client.message
 
 class Hudon : Script {
     init {
-        npcApproach("Talk-to", "hudon_baxtorian_falls") {
+        npcApproach("Talk-to", "hudon") {
             approachRange(5)
             if (tile.x !in 2510..2513 || tile.y !in 3476..3482) {
                 statement("Hudon can't hear you because of the noise of the waterfall. Perhaps the acoustics would be better from that island?")

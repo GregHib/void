@@ -9,7 +9,7 @@ import world.gregs.voidps.engine.Script
 
 class Rasolo : Script {
     init {
-        npcOperate("Talk-to", "rasolo_baxtorian_falls") {
+        npcOperate("Talk-to", "rasolo") {
             npc<Neutral>("Greetings friend. I am Rasolo, the famous merchant. Would you care to see my wares?")
             choice {
                 option("Yes") {

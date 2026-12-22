@@ -8,7 +8,7 @@ import world.gregs.voidps.engine.Script
 
 class Gerald : Script {
     init {
-        npcOperate("Talk-to", "gerald_baxtorian_falls") {
+        npcOperate("Talk-to", "gerald") {
             when (quest("waterfall_quest")) {
                 "unstarted" -> {
                     player<Neutral>("Hello there.")

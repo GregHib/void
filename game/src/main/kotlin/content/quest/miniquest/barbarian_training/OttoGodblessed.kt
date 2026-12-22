@@ -24,7 +24,7 @@ class OttoGodblessed : Script {
     val sections = listOf("barehand", "rod", "herblore", "bow", "pyre", "spear", "hasta")
 
     init {
-        npcOperate("Talk-to", "otto_godblessed_baxtorian_falls") {
+        npcOperate("Talk-to", "otto_godblessed") {
             if (!get("barbarian_training_started", false)) {
                 npc<Neutral>("Good day, you seem a hearty warrior. Maybe even some barbarian blood in that body of yours?")
                 introduction()

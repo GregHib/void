@@ -12,7 +12,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 
 class Almera : Script {
     init {
-        npcOperate("Talk-to", "almera_baxtorian_falls") {
+        npcOperate("Talk-to", "almera") {
             when (quest("waterfall_quest")) {
                 "unstarted" -> start()
                 "started" -> {
