@@ -39,6 +39,7 @@ class InterfaceHandler(
                 id == "surprise_exam_pattern" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "costume_reward_select" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "poh_bookcase" -> item = Item(ItemDefinitions.get(itemId).stringId)
+                id == "clue_puzzle_box" -> {}
                 id == "farming_equipment_store" || id == "farming_equipment_store_side" -> {}
                 else -> {
                     val inventory = getInventory(player, id, component, componentDefinition) ?: return null
