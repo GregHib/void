@@ -280,6 +280,9 @@ roll = 512
 drops = [
     { id = "femur_bone", chance = 32, variable = "fur_n_seek_wish_list", equals = "started", default = "unstarted" },
     { table = "rare_drop_table" },
+    # Known to be very rare, the exact rates are an estimate
+    { table = "hard_clue_scroll", chance = 2 },
+    { table = "elite_clue_scroll" },
 ]
 
 [bloodworm_drop_table]

@@ -43,7 +43,6 @@ roll = 5012
 drops = [
     { table = "hard_clue_scroll", chance = 39 },
     { id = "long_bone", chance = 12 },
-    { table = "elite_clue_scroll", chance = 4 },
     { id = "curved_bone" },
     { id = "dark_bow", chance = 5 },
     { id = "ferocious_ring_5", chance = 36 },

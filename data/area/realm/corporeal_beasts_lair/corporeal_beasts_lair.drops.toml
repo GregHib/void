@@ -60,7 +60,7 @@ drops = [
 roll = 512
 drops = [
     { table = "hard_clue_scroll", chance = 2 },
-    { table = "elite_clue_scroll", chance = 2 },
+    { table = "elite_clue_scroll" },
 ]
 
 [corporeal_beast_charms]
