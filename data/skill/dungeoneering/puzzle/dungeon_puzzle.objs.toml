@@ -1,0 +1,2054 @@
+[monolith_door_frozen]
+id = 49462
+
+[monolith_door_abandoned]
+id = 49463
+
+[monolith_door_furnished]
+id = 49464
+
+[monolith_door_occult]
+id = 54417
+
+[monolith_door_warped]
+id = 34269
+
+[fishing_keys_door_frozen]
+id = 53987
+
+[fishing_keys_door_abandoned]
+id = 53988
+
+[fishing_keys_door_furnished]
+id = 53989
+
+[fishing_keys_door_occult]
+id = 53990
+
+[fishing_keys_door_warped]
+id = 39854
+
+[ransacked_tomb_chest_frozen]
+id = 54587
+
+[ransacked_tomb_chest_abandoned]
+id = 54576
+
+[ransacked_tomb_chest_furnished]
+id = 55453
+
+[ransacked_tomb_chest_occult]
+id = 54598
+
+[ransacked_tomb_chest_warped]
+id = 55468
+
+[ransacked_tomb_chest_complete_frozen]
+id = 40173
+
+[ransacked_tomb_chest_complete_abandoned]
+id = 40180
+
+[ransacked_tomb_chest_complete_furnished]
+id = 55454
+
+[ransacked_tomb_chest_complete_occult]
+id = 55464
+
+[ransacked_tomb_chest_complete_warped]
+id = 55469
+
+[ransacked_tomb_coffin_frozen]
+id = 54582
+examine = "It's sealed shut."
+
+[ransacked_tomb_coffin_abandoned]
+id = 54571
+examine = "It's sealed shut."
+
+[ransacked_tomb_coffin_furnished]
+id = 40181
+examine = "It's sealed shut."
+
+[ransacked_tomb_coffin_occult]
+id = 54593
+examine = "It's sealed shut."
+
+[ransacked_tomb_coffin_warped]
+id = 55465
+examine = "It's sealed shut."
+
+[ransacked_tomb_coffin_blessed_frozen]
+id = 40172
+examine = "It's been blessed."
+
+[ransacked_tomb_coffin_blessed_abandoned]
+id = 40175
+examine = "It's been blessed."
+
+[ransacked_tomb_coffin_blessed_furnished]
+id = 55452
+examine = "It's been blessed."
+
+[ransacked_tomb_coffin_blessed_occult]
+id = 55463
+examine = "It's been blessed."
+
+[ransacked_tomb_coffin_blessed_warped]
+id = 55467
+examine = "It's been blessed."
+
+[ransacked_tomb_coffin_open_frozen]
+id = 54583
+examine = "It's open."
+
+[ransacked_tomb_coffin_open_abandoned]
+id = 54572
+examine = "It's open."
+
+[ransacked_tomb_coffin_open_furnished]
+id = 55451
+examine = "It's open."
+
+[ransacked_tomb_coffin_open_occult]
+id = 54594
+examine = "It's open."
+
+[ransacked_tomb_coffin_open_warped]
+id = 55466
+examine = "It's open."
+
+[ransacked_tomb_door_frozen]
+id = 55478
+
+[ransacked_tomb_door_abandoned]
+id = 55479
+
+[ransacked_tomb_door_furnished]
+id = 55480
+
+[ransacked_tomb_door_occult]
+id = 55481
+
+[ransacked_tomb_door_warped]
+id = 55482
+
+[ransacked_tomb_large_pot_broken_frozen]
+id = 54588
+
+[ransacked_tomb_large_pot_broken_abandoned]
+id = 54577
+
+[ransacked_tomb_large_pot_broken_furnished]
+id = 55455
+
+[ransacked_tomb_large_pot_broken_occult]
+id = 54599
+
+[ransacked_tomb_large_pot_broken_warped]
+id = 55470
+
+[ransacked_tomb_large_pot_fixed_frozen]
+id = 54589
+
+[ransacked_tomb_large_pot_fixed_abandoned]
+id = 54578
+
+[ransacked_tomb_large_pot_fixed_furnished]
+id = 55456
+
+[ransacked_tomb_large_pot_fixed_occult]
+id = 54600
+
+[ransacked_tomb_large_pot_fixed_warped]
+id = 55471
+
+[ransacked_tomb_pillar_frozen]
+id = 54590
+
+[ransacked_tomb_pillar_abandoned]
+id = 54579
+
+[ransacked_tomb_pillar_furnished]
+id = 55462
+
+[ransacked_tomb_pillar_occult]
+id = 54601
+
+[ransacked_tomb_pillar_warped]
+id = 55477
+
+[ransacked_tomb_pillar_damaged_frozen]
+id = 54591
+
+[ransacked_tomb_pillar_damaged_abandoned]
+id = 54580
+
+[ransacked_tomb_pillar_damaged_furnished]
+id = 55457
+
+[ransacked_tomb_pillar_damaged_occult]
+id = 54602
+
+[ransacked_tomb_pillar_damaged_warped]
+id = 55472
+
+[ransacked_tomb_pillar_fixed_frozen]
+id = 54592
+
+[ransacked_tomb_pillar_fixed_abandoned]
+id = 54581
+
+[ransacked_tomb_pillar_fixed_furnished]
+id = 55458
+
+[ransacked_tomb_pillar_fixed_occult]
+id = 54603
+
+[ransacked_tomb_pillar_fixed_warped]
+id = 55473
+
+[crossing_bridges_extended_bridge_frozen]
+id = 40008
+
+[crossing_bridges_extended_bridge_abandoned]
+id = 40010
+
+[crossing_bridges_extended_bridge_furnished]
+id = 54614
+
+[crossing_bridges_extended_bridge_occult]
+id = 40011
+
+[crossing_bridges_extended_bridge_warped]
+id = 40012
+
+[crossing_bridges_extended_bridge_join_frozen]
+id = 40024
+
+[crossing_bridges_extended_bridge_join_abandoned]
+id = 40048
+
+[crossing_bridges_extended_bridge_join_furnished]
+id = 54615
+
+[crossing_bridges_extended_bridge_join_occult]
+id = 40073
+
+[crossing_bridges_extended_bridge_join_warped]
+id = 40103
+
+[crossing_bridges_mining_rock_frozen]
+id = 39977
+
+[crossing_bridges_mining_rock_abandoned]
+id = 39980
+
+[crossing_bridges_mining_rock_furnished]
+id = 54613
+
+[crossing_bridges_mining_rock_occult]
+id = 39988
+
+[crossing_bridges_mining_rock_warped]
+id = 39989
+
+[crossing_bridges_pressure_plate_frozen]
+id = 40106
+
+[crossing_bridges_pressure_plate_abandoned]
+id = 40107
+
+[crossing_bridges_pressure_plate_furnished]
+id = 54616
+
+[crossing_bridges_pressure_plate_occult]
+id = 40145
+
+[crossing_bridges_pressure_plate_warped]
+id = 40150
+
+[crossing_bridges_retracted_bridge_frozen]
+id = 39990
+
+[crossing_bridges_retracted_bridge_abandoned]
+id = 39991
+
+[crossing_bridges_retracted_bridge_furnished]
+id = 40002
+
+[crossing_bridges_retracted_bridge_occult]
+id = 40003
+
+[crossing_bridges_retracted_bridge_warped]
+id = 40004
+
+[crossing_bridges_statue_broken_frozen]
+id = 40155
+
+[crossing_bridges_statue_broken_abandoned]
+id = 40157
+
+[crossing_bridges_statue_broken_furnished]
+id = 54617
+
+[crossing_bridges_statue_broken_occult]
+id = 40158
+
+[crossing_bridges_statue_broken_warped]
+id = 40159
+
+[crossing_bridges_statue_static_frozen]
+id = 40160
+
+[crossing_bridges_statue_static_abandoned]
+id = 40161
+
+[crossing_bridges_statue_static_furnished]
+id = 40162
+
+[crossing_bridges_statue_static_occult]
+id = 40170
+
+[crossing_bridges_statue_static_warped]
+id = 40171
+
+[challenge_room_door]
+id = 49693
+examine = "A sturdy door."
+
+[challenge_room_door_opened]
+id = 49694
+
+[obs_course_bars_frozen]
+id = 49665
+
+[obs_course_bars_abandoned]
+id = 49666
+
+[obs_course_bars_furnished]
+id = 49667
+
+[obs_course_bars_occult]
+id = 54311
+
+[obs_course_bars_warped]
+id = 39908
+
+[obs_course_blades_frozen]
+id = 49662
+
+[obs_course_blades_abandoned]
+id = 49663
+
+[obs_course_blades_furnished]
+id = 49664
+
+[obs_course_blades_occult]
+id = 54310
+
+[obs_course_blades_warped]
+id = 39906
+
+[obs_course_pendulum_frozen]
+id = 49659
+
+[obs_course_pendulum_abandoned]
+id = 49660
+
+[obs_course_pendulum_furnished]
+id = 49661
+
+[obs_course_pendulum_occult]
+id = 54309
+
+[obs_course_pendulum_warped]
+id = 39905
+
+[obs_course_wall_saw_frozen]
+id = 49656
+
+[obs_course_wall_saw_abandoned]
+id = 49657
+
+[obs_course_wall_saw_furnished]
+id = 49658
+
+[obs_course_wall_saw_occult]
+id = 54308
+
+[obs_course_wall_saw_warped]
+id = 39904
+
+[conv_centrelight_bright_frozen]
+id = 49513
+
+[conv_centrelight_bright_abandoned]
+id = 49514
+
+[conv_centrelight_bright_furnished]
+id = 49515
+
+[conv_centrelight_bright_occult]
+id = 54277
+
+[conv_centrelight_bright_warped]
+id = 35231
+
+[conv_centrelight_dim_frozen]
+id = 49510
+
+[conv_centrelight_dim_abandoned]
+id = 49511
+
+[conv_centrelight_dim_furnished]
+id = 49512
+
+[conv_centrelight_dim_occult]
+id = 54276
+
+[conv_centrelight_dim_warped]
+id = 35070
+
+[conv_centrelight_off_frozen]
+id = 49507
+
+[conv_centrelight_off_abandoned]
+id = 49508
+
+[conv_centrelight_off_furnished]
+id = 49509
+
+[conv_centrelight_off_occult]
+id = 54275
+
+[conv_centrelight_off_warped]
+id = 34866
+
+[convergence_door_frozen]
+id = 49504
+
+[convergence_door_abandoned]
+id = 49505
+
+[convergence_door_furnished]
+id = 49506
+
+[convergence_door_occult]
+id = 54274
+
+[convergence_door_warped]
+id = 34865
+
+[convergence_light_blue_frozen]
+id = 49468
+
+[convergence_light_blue_abandoned]
+id = 49469
+
+[convergence_light_blue_furnished]
+id = 49470
+
+[convergence_light_blue_occult]
+id = 54262
+
+[convergence_light_blue_warped]
+id = 34319
+
+[convergence_light_green_frozen]
+id = 49486
+
+[convergence_light_green_abandoned]
+id = 49487
+
+[convergence_light_green_furnished]
+id = 49488
+
+[convergence_light_green_occult]
+id = 54268
+
+[convergence_light_green_warped]
+id = 34856
+
+[convergence_light_off_frozen]
+id = 49465
+
+[convergence_light_off_abandoned]
+id = 49466
+
+[convergence_light_off_furnished]
+id = 49467
+
+[convergence_light_off_occult]
+id = 54261
+
+[convergence_light_off_warped]
+id = 34317
+
+[convergence_light_red_frozen]
+id = 49477
+
+[convergence_light_red_abandoned]
+id = 49478
+
+[convergence_light_red_furnished]
+id = 49479
+
+[convergence_light_red_occult]
+id = 54265
+
+[convergence_light_red_warped]
+id = 34848
+
+[convergence_light_white_frozen]
+id = 49495
+
+[convergence_light_white_abandoned]
+id = 49496
+
+[convergence_light_white_furnished]
+id = 49497
+
+[convergence_light_white_occult]
+id = 54271
+
+[convergence_light_white_warped]
+id = 34862
+
+[convergence_power_blue_off_frozen]
+id = 49471
+
+[convergence_power_blue_off_abandoned]
+id = 49472
+
+[convergence_power_blue_off_furnished]
+id = 49473
+
+[convergence_power_blue_off_occult]
+id = 54263
+
+[convergence_power_blue_off_warped]
+id = 34320
+
+[convergence_power_blue_on_frozen]
+id = 49474
+
+[convergence_power_blue_on_abandoned]
+id = 49475
+
+[convergence_power_blue_on_furnished]
+id = 49476
+
+[convergence_power_blue_on_occult]
+id = 54264
+
+[convergence_power_blue_on_warped]
+id = 34847
+
+[convergence_power_green_off_frozen]
+id = 49489
+
+[convergence_power_green_off_abandoned]
+id = 49490
+
+[convergence_power_green_off_furnished]
+id = 49491
+
+[convergence_power_green_off_occult]
+id = 54269
+
+[convergence_power_green_off_warped]
+id = 34860
+
+[convergence_power_green_on_frozen]
+id = 49492
+
+[convergence_power_green_on_abandoned]
+id = 49493
+
+[convergence_power_green_on_furnished]
+id = 49494
+
+[convergence_power_green_on_occult]
+id = 54270
+
+[convergence_power_green_on_warped]
+id = 34861
+
+[convergence_power_red_off_frozen]
+id = 49480
+
+[convergence_power_red_off_abandoned]
+id = 49481
+
+[convergence_power_red_off_furnished]
+id = 49482
+
+[convergence_power_red_off_occult]
+id = 54266
+
+[convergence_power_red_off_warped]
+id = 34852
+
+[convergence_power_red_on_frozen]
+id = 49483
+
+[convergence_power_red_on_abandoned]
+id = 49484
+
+[convergence_power_red_on_furnished]
+id = 49485
+
+[convergence_power_red_on_occult]
+id = 54267
+
+[convergence_power_red_on_warped]
+id = 34855
+
+[convergence_power_white_off_frozen]
+id = 49498
+
+[convergence_power_white_off_abandoned]
+id = 49499
+
+[convergence_power_white_off_furnished]
+id = 49500
+
+[convergence_power_white_off_occult]
+id = 54272
+
+[convergence_power_white_off_warped]
+id = 34863
+
+[convergence_power_white_on_frozen]
+id = 49501
+
+[convergence_power_white_on_abandoned]
+id = 49502
+
+[convergence_power_white_on_furnished]
+id = 49503
+
+[convergence_power_white_on_occult]
+id = 54273
+
+[convergence_power_white_on_warped]
+id = 34864
+
+[collapsed_tunnel_rocks_1x1_1]
+id = 49615
+
+[collapsed_tunnel_rocks_1x1_2]
+id = 49616
+
+[collapsed_tunnel_rocks_1x1_3]
+id = 49617
+
+[collapsed_tunnel_rocks_1x1_4]
+id = 49618
+
+[collapsed_tunnel_rocks_2x1_frozen]
+id = 49623
+
+[collapsed_tunnel_rocks_2x1_abandoned]
+id = 49621
+
+[collapsed_tunnel_rocks_2x1_warped]
+id = 38857
+
+[collapsed_tunnel_rocks_2x1]
+id = 49619
+
+[collapsed_tunnel_rocks_2x2_frozen]
+id = 49624
+
+[collapsed_tunnel_rocks_2x2_abandoned]
+id = 49622
+
+[collapsed_tunnel_rocks_2x2_warped]
+id = 39478
+
+[collapsed_tunnel_rocks_2x2]
+id = 49620
+
+[collapsed_tunnel_strut_broken_frozen]
+id = 49609
+
+[collapsed_tunnel_strut_broken_abandoned]
+id = 49610
+
+[collapsed_tunnel_strut_broken_furnished]
+id = 49611
+
+[collapsed_tunnel_strut_broken_occult]
+id = 54061
+
+[collapsed_tunnel_strut_broken_warped]
+id = 37320
+
+[collapsed_tunnel_strut_fixed_frozen]
+id = 49612
+
+[collapsed_tunnel_strut_fixed_abandoned]
+id = 49613
+
+[collapsed_tunnel_strut_fixed_furnished]
+id = 49614
+
+[collapsed_tunnel_strut_fixed_occult]
+id = 54062
+
+[collapsed_tunnel_strut_fixed_warped]
+id = 37344
+
+[bait_the_plate_door_frozen]
+id = 49564
+
+[bait_the_plate_door_abandoned]
+id = 49565
+
+[bait_the_plate_door_furnished]
+id = 49566
+
+[bait_the_plate_door_occult]
+id = 54299
+
+[bait_the_plate_door_warped]
+id = 35348
+
+[bait_the_plate_end_frozen]
+id = 49555
+
+[bait_the_plate_end_abandoned]
+id = 49556
+
+[bait_the_plate_end_furnished]
+id = 49557
+
+[bait_the_plate_end_occult]
+id = 54296
+
+[bait_the_plate_end_warped]
+id = 35326
+
+[bait_the_plate_end_2_frozen]
+id = 49558
+
+[bait_the_plate_end_2_abandoned]
+id = 49559
+
+[bait_the_plate_end_2_furnished]
+id = 49560
+
+[bait_the_plate_end_2_occult]
+id = 54297
+
+[bait_the_plate_end_2_warped]
+id = 35328
+
+[bait_the_plate_fishing_spot_frozen]
+id = 49561
+
+[bait_the_plate_fishing_spot_abandoned]
+id = 49562
+
+[bait_the_plate_fishing_spot_furnished]
+id = 49563
+
+[bait_the_plate_fishing_spot_occult]
+id = 54298
+
+[bait_the_plate_fishing_spot_warped]
+id = 35347
+
+[bait_the_plate_floortile_frozen]
+id = 49546
+
+[bait_the_plate_floortile_abandoned]
+id = 49547
+
+[bait_the_plate_floortile_furnished]
+id = 49548
+
+[bait_the_plate_floortile_occult]
+id = 54293
+
+[bait_the_plate_floortile_warped]
+id = 35293
+
+[bait_the_plate_hole_frozen]
+id = 49549
+
+[bait_the_plate_hole_abandoned]
+id = 49550
+
+[bait_the_plate_hole_furnished]
+id = 49551
+
+[bait_the_plate_hole_occult]
+id = 54294
+
+[bait_the_plate_hole_warped]
+id = 35302
+
+[bait_the_plate_spawn_frozen]
+id = 49552
+
+[bait_the_plate_spawn_abandoned]
+id = 49553
+
+[bait_the_plate_spawn_furnished]
+id = 49554
+
+[bait_the_plate_spawn_occult]
+id = 54295
+
+[bait_the_plate_spawn_warped]
+id = 35312
+
+[synch_switch_door_frozen]
+id = 49387
+
+[synch_switch_door_abandoned]
+id = 49388
+
+[synch_switch_door_furnished]
+id = 49389
+
+[synch_switch_door_occult]
+id = 54335
+
+[synch_switch_door_warped]
+id = 33712
+
+[synch_switch_inactive_switch_frozen]
+id = 49384
+
+[synch_switch_inactive_switch_abandoned]
+id = 49385
+
+[synch_switch_inactive_switch_furnished]
+id = 49386
+
+[synch_switch_inactive_switch_occult]
+id = 54334
+
+[synch_switch_inactive_switch_warped]
+id = 33696
+
+[synch_switch_switch_frozen]
+id = 49381
+
+[synch_switch_switch_abandoned]
+id = 49382
+
+[synch_switch_switch_furnished]
+id = 49383
+
+[synch_switch_switch_occult]
+id = 54333
+
+[synch_switch_switch_warped]
+id = 33675
+
+[lights_out_door_frozen]
+id = 49644
+
+[lights_out_door_abandoned]
+id = 49645
+
+[lights_out_door_furnished]
+id = 49646
+
+[lights_out_door_occult]
+id = 54067
+
+[lights_out_door_warped]
+id = 39863
+
+[lights_out_tile_1_frozen]
+id = 49638
+
+[lights_out_tile_1_abandoned]
+id = 49639
+
+[lights_out_tile_1_furnished]
+id = 49640
+
+[lights_out_tile_1_occult]
+id = 54065
+
+[lights_out_tile_1_warped]
+id = 39859
+
+[lights_out_tile_2_frozen]
+id = 49641
+
+[lights_out_tile_2_abandoned]
+id = 49642
+
+[lights_out_tile_2_furnished]
+id = 49643
+
+[lights_out_tile_2_occult]
+id = 54066
+
+[lights_out_tile_2_warped]
+id = 39860
+
+[lights_out_tile_spawner]
+id = 49634
+
+[lights_out_tile_spawner_quiet1]
+id = 49635
+
+[lights_out_tile_spawner_quiet2]
+id = 49636
+
+[lights_out_tile_spawner_quiet3]
+id = 49637
+
+[inconvenient_planks_bridge_fixed_frozen]
+id = 54013
+
+[inconvenient_planks_bridge_fixed_abandoned]
+id = 54014
+
+[inconvenient_planks_bridge_fixed_furnished]
+id = 54015
+
+[inconvenient_planks_bridge_fixed_occult]
+id = 54016
+
+[inconvenient_planks_bridge_fixed_warped]
+id = 39874
+
+[inconvenient_planks_bridge_fixed_e_furnished]
+id = 55274
+
+[inconvenient_planks_bridge_fixed_ne_furnished]
+id = 55273
+
+[inconvenient_planks_bridge_fixed_nw_furnished]
+id = 55276
+
+[inconvenient_planks_bridge_fixed_se_furnished]
+id = 55275
+
+[inconvenient_planks_bridge_fixed_sw_furnished]
+id = 55278
+
+[inconvenient_planks_bridge_fixed_w_furnished]
+id = 55277
+
+[inconvenient_planks_bridge_unfixed_frozen]
+id = 54009
+
+[inconvenient_planks_bridge_unfixed_abandoned]
+id = 54010
+
+[inconvenient_planks_bridge_unfixed_furnished]
+id = 54011
+
+[inconvenient_planks_bridge_unfixed_occult]
+id = 54012
+
+[inconvenient_planks_bridge_unfixed_warped]
+id = 39872
+
+[inconvenient_planks_crate_wood_frozen]
+id = 54021
+examine = "It's full of wooden planks."
+
+[inconvenient_planks_crate_wood_furnished]
+id = 54023
+examine = "It's full of wooden planks."
+
+[restore_flow_channel_corner_frozen]
+id = 54158
+
+[restore_flow_channel_corner_abandoned]
+id = 54159
+
+[restore_flow_channel_corner_furnished]
+id = 54160
+
+[restore_flow_channel_corner_occult]
+id = 54161
+
+[restore_flow_channel_corner_warped]
+id = 37253
+
+[restore_flow_channel_corner_blocked_frozen]
+id = 54154
+
+[restore_flow_channel_corner_blocked_abandoned]
+id = 54155
+
+[restore_flow_channel_corner_blocked_furnished]
+id = 54156
+
+[restore_flow_channel_corner_blocked_occult]
+id = 54157
+
+[restore_flow_channel_corner_blocked_warped]
+id = 37252
+
+[restore_flow_channel_rubble_frozen]
+id = 54130
+
+[restore_flow_channel_rubble_abandoned]
+id = 54131
+
+[restore_flow_channel_rubble_furnished]
+id = 54132
+
+[restore_flow_channel_rubble_occult]
+id = 54133
+
+[restore_flow_channel_rubble_warped]
+id = 37220
+
+[restore_flow_channel_rubble_cleared_frozen]
+id = 54134
+
+[restore_flow_channel_rubble_cleared_abandoned]
+id = 54135
+
+[restore_flow_channel_rubble_cleared_furnished]
+id = 54136
+
+[restore_flow_channel_rubble_cleared_occult]
+id = 54137
+
+[restore_flow_channel_rubble_cleared_warped]
+id = 37229
+
+[restore_flow_channel_rubble_cleared_flowing_frozen]
+id = 54142
+
+[restore_flow_channel_rubble_cleared_flowing_abandoned]
+id = 54143
+
+[restore_flow_channel_rubble_cleared_flowing_furnished]
+id = 54144
+
+[restore_flow_channel_rubble_cleared_flowing_occult]
+id = 54145
+
+[restore_flow_channel_rubble_cleared_flowing_warped]
+id = 37249
+
+[restore_flow_channel_rubble_flowing_frozen]
+id = 54138
+
+[restore_flow_channel_rubble_flowing_abandoned]
+id = 54139
+
+[restore_flow_channel_rubble_flowing_furnished]
+id = 54140
+
+[restore_flow_channel_rubble_flowing_occult]
+id = 54141
+
+[restore_flow_channel_rubble_flowing_warped]
+id = 37232
+
+[restore_flow_channel_straight_frozen]
+id = 54150
+
+[restore_flow_channel_straight_abandoned]
+id = 54151
+
+[restore_flow_channel_straight_furnished]
+id = 54152
+
+[restore_flow_channel_straight_occult]
+id = 54153
+
+[restore_flow_channel_straight_warped]
+id = 37251
+
+[restore_flow_channel_straight_blocked_frozen]
+id = 54146
+
+[restore_flow_channel_straight_blocked_abandoned]
+id = 54147
+
+[restore_flow_channel_straight_blocked_furnished]
+id = 54148
+
+[restore_flow_channel_straight_blocked_occult]
+id = 54149
+
+[restore_flow_channel_straight_blocked_warped]
+id = 37250
+
+[restore_flow_door_frozen]
+id = 54106
+
+[restore_flow_door_abandoned]
+id = 54107
+
+[restore_flow_door_furnished]
+id = 54108
+
+[restore_flow_door_occult]
+id = 54109
+
+[restore_flow_door_warped]
+id = 37201
+
+[restore_flow_pedestal_frozen]
+id = 54110
+
+[restore_flow_pedestal_abandoned]
+id = 54111
+
+[restore_flow_pedestal_furnished]
+id = 54112
+
+[restore_flow_pedestal_occult]
+id = 54113
+
+[restore_flow_pedestal_warped]
+id = 37202
+
+[restore_flow_pedestal_flowing_frozen]
+id = 54114
+
+[restore_flow_pedestal_flowing_abandoned]
+id = 54115
+
+[restore_flow_pedestal_flowing_furnished]
+id = 54116
+
+[restore_flow_pedestal_flowing_occult]
+id = 54117
+
+[restore_flow_pedestal_flowing_warped]
+id = 37203
+
+[restore_flow_pillar_damaged_frozen]
+id = 54122
+examine = "A stone pillar."
+
+[restore_flow_pillar_damaged_abandoned]
+id = 54123
+examine = "A stone pillar."
+
+[restore_flow_pillar_damaged_furnished]
+id = 54124
+examine = "A stone pillar."
+
+[restore_flow_pillar_damaged_occult]
+id = 54125
+examine = "A stone pillar."
+
+[restore_flow_pillar_damaged_warped]
+id = 37207
+examine = "A stone pillar."
+
+[restore_flow_pillar_fine_frozen]
+id = 54118
+examine = "A stone pillar."
+
+[restore_flow_pillar_fine_abandoned]
+id = 54119
+examine = "A stone pillar."
+
+[restore_flow_pillar_fine_furnished]
+id = 54120
+examine = "A stone pillar."
+
+[restore_flow_pillar_fine_occult]
+id = 54121
+examine = "A stone pillar."
+
+[restore_flow_pillar_fine_warped]
+id = 37204
+examine = "A stone pillar."
+
+[restore_flow_pillar_repaired_frozen]
+id = 54126
+examine = "A stone pillar."
+
+[restore_flow_pillar_repaired_abandoned]
+id = 54127
+examine = "A stone pillar."
+
+[restore_flow_pillar_repaired_furnished]
+id = 54128
+examine = "A stone pillar."
+
+[restore_flow_pillar_repaired_occult]
+id = 54129
+examine = "A stone pillar."
+
+[restore_flow_pillar_repaired_warped]
+id = 37219
+examine = "A stone pillar."
+
+[tightrope_anvil_frozen]
+id = 54257
+
+[tightrope_anvil_abandoned]
+id = 54258
+
+[tightrope_anvil_furnished]
+id = 54259
+
+[tightrope_anvil_occult]
+id = 54260
+
+[tightrope_anvil_warped]
+id = 37316
+
+[tightrope_broken_grapple_crate_frozen]
+id = 54249
+
+[tightrope_broken_grapple_crate_furnished]
+id = 54251
+
+[tightrope_chasm_edges_frozen]
+id = 54237
+
+[tightrope_chasm_edges_abandoned]
+id = 54238
+
+[tightrope_chasm_edges_furnished]
+id = 54239
+
+[tightrope_chasm_edges_occult]
+id = 54240
+
+[tightrope_chasm_edges_warped]
+id = 37265
+
+[tightrope_chasm_edges_bridged_frozen]
+id = 54245
+
+[tightrope_chasm_edges_bridged_abandoned]
+id = 54246
+
+[tightrope_chasm_edges_bridged_furnished]
+id = 54247
+
+[tightrope_chasm_edges_bridged_occult]
+id = 54248
+
+[tightrope_chasm_edges_bridged_warped]
+id = 37267
+
+[tightrope_chasm_edges_grappled_frozen]
+id = 54241
+
+[tightrope_chasm_edges_grappled_abandoned]
+id = 54242
+
+[tightrope_chasm_edges_grappled_furnished]
+id = 54243
+
+[tightrope_chasm_edges_grappled_occult]
+id = 54244
+
+[tightrope_chasm_edges_grappled_warped]
+id = 37266
+
+[tightrope_plant_fibre_crate_frozen]
+id = 54253
+
+[tightrope_plant_fibre_crate_furnished]
+id = 54255
+
+[follow_the_leader_door_frozen]
+id = 49378
+
+[follow_the_leader_door_abandoned]
+id = 49379
+
+[follow_the_leader_door_furnished]
+id = 49380
+
+[follow_the_leader_door_occult]
+id = 54315
+
+[follow_the_leader_door_warped]
+id = 33637
+
+[somethings_missing_door_frozen]
+id = 49650
+
+[somethings_missing_door_abandoned]
+id = 49651
+
+[somethings_missing_door_furnished]
+id = 49652
+
+[somethings_missing_door_occult]
+id = 53992
+
+[somethings_missing_door_warped]
+id = 39901
+
+[somethings_missing_mining_wall_frozen]
+id = 49647
+
+[somethings_missing_mining_wall_abandoned]
+id = 49648
+
+[somethings_missing_mining_wall_furnished]
+id = 49649
+
+[somethings_missing_mining_wall_occult]
+id = 53991
+
+[somethings_missing_mining_wall_warped]
+id = 39900
+
+[somethings_missing_statue_spawner_frozen]
+id = 49653
+
+[somethings_missing_statue_spawner_abandoned]
+id = 49654
+
+[somethings_missing_statue_spawner_furnished]
+id = 49655
+
+[somethings_missing_statue_spawner_occult]
+id = 53993
+
+[somethings_missing_statue_spawner_warped]
+id = 39902
+
+[sliding_block_puzzle_door_frozen]
+id = 54317
+
+[sliding_block_puzzle_door_abandoned]
+id = 54318
+
+[sliding_block_puzzle_door_furnished]
+id = 54319
+
+[sliding_block_puzzle_door_occult]
+id = 54320
+
+[sliding_block_puzzle_door_warped]
+id = 33654
+
+[bc_crate_frozen]
+id = 49543
+
+[bc_crate_abandoned]
+id = 49544
+
+[bc_crate_furnished]
+id = 49545
+
+[bc_runedoor_frozen]
+id = 49540
+
+[bc_runedoor_abandoned]
+id = 49541
+
+[bc_runedoor_furnished]
+id = 49542
+
+[bc_runedoor_occult]
+id = 53994
+
+[bc_runedoor_warped]
+id = 35281
+
+[barrel_loc]
+id = 39974
+
+[fill_barrel_chest_frozen]
+id = 49680
+
+[fill_barrel_chest_abandoned]
+id = 49681
+
+[fill_barrel_chest_furnished]
+id = 49682
+
+[fill_barrel_chest_occult]
+id = 54285
+
+[fill_barrel_chest_warped]
+id = 39966
+
+[fill_barrel_chest_banana_frozen]
+id = 49683
+
+[fill_barrel_chest_banana_abandoned]
+id = 49684
+
+[fill_barrel_chest_banana_furnished]
+id = 49685
+
+[fill_barrel_chest_banana_occult]
+id = 54286
+
+[fill_barrel_chest_banana_warped]
+id = 39967
+
+[fill_barrel_door_frozen]
+id = 49677
+
+[fill_barrel_door_abandoned]
+id = 49678
+
+[fill_barrel_door_furnished]
+id = 49679
+
+[fill_barrel_door_occult]
+id = 54284
+
+[fill_barrel_door_warped]
+id = 39965
+
+[fill_barrel_tap_bad_frozen]
+id = 49686
+
+[fill_barrel_tap_bad_abandoned]
+id = 49688
+
+[fill_barrel_tap_bad_furnished]
+id = 49690
+
+[fill_barrel_tap_bad_occult]
+id = 54287
+
+[fill_barrel_tap_bad_warped]
+id = 39968
+
+[fill_barrel_tap_good_frozen]
+id = 49687
+
+[fill_barrel_tap_good_abandoned]
+id = 49689
+
+[fill_barrel_tap_good_furnished]
+id = 49692
+
+[fill_barrel_tap_good_occult]
+id = 54288
+
+[fill_barrel_tap_good_warped]
+id = 39969
+
+[overgrown_garden_door_frozen]
+id = 56528
+
+[overgrown_garden_door_abandoned]
+id = 56527
+
+[overgrown_garden_door_furnished]
+id = 56526
+
+[overgrown_garden_door_occult]
+id = 56529
+
+[overgrown_garden_door_warped]
+id = 56530
+
+[overgrown_garden_main_plant_blue]
+id = 35507
+
+[overgrown_garden_main_plant_blue_to_purple]
+id = 35520
+
+[overgrown_garden_main_plant_purple]
+id = 35523
+
+[overgrown_garden_main_plant_purple_to_red]
+id = 35525
+
+[overgrown_garden_main_plant_red]
+id = 35562
+
+[overgrown_garden_main_plant_red_to_yellow]
+id = 35568
+
+[overgrown_garden_main_plant_yellow]
+id = 35569
+
+[overgrown_garden_main_plant_yellow_to_blue]
+id = 35576
+
+[overgrown_garden_small_plant_01_blue]
+id = 35577
+
+[overgrown_garden_small_plant_01_blue_to_purple]
+id = 35588
+
+[overgrown_garden_small_plant_01_purple]
+id = 35602
+
+[overgrown_garden_small_plant_01_purple_to_red]
+id = 35604
+
+[overgrown_garden_small_plant_01_red]
+id = 35606
+
+[overgrown_garden_small_plant_01_red_to_yellow]
+id = 35609
+
+[overgrown_garden_small_plant_01_yellow]
+id = 35611
+
+[overgrown_garden_small_plant_01_yellow_to_blue]
+id = 35613
+
+[overgrown_garden_small_plant_02_blue]
+id = 35616
+
+[overgrown_garden_small_plant_02_blue_to_purple]
+id = 35625
+
+[overgrown_garden_small_plant_02_purple]
+id = 35655
+
+[overgrown_garden_small_plant_02_purple_to_red]
+id = 35685
+
+[overgrown_garden_small_plant_02_red]
+id = 35689
+
+[overgrown_garden_small_plant_02_red_to_yellow]
+id = 35708
+
+[overgrown_garden_small_plant_02_yellow]
+id = 35709
+
+[overgrown_garden_small_plant_02_yellow_to_blue]
+id = 35712
+
+[overgrown_garden_small_plant_03_blue]
+id = 35715
+
+[overgrown_garden_small_plant_03_blue_to_purple]
+id = 35718
+
+[overgrown_garden_small_plant_03_purple]
+id = 35719
+
+[overgrown_garden_small_plant_03_purple_to_red]
+id = 35720
+
+[overgrown_garden_small_plant_03_red]
+id = 35734
+
+[overgrown_garden_small_plant_03_red_to_yellow]
+id = 35739
+
+[overgrown_garden_small_plant_03_yellow]
+id = 35778
+
+[overgrown_garden_small_plant_03_yellow_to_blue]
+id = 35780
+
+[overgrown_garden_small_plant_04_blue]
+id = 35799
+
+[overgrown_garden_small_plant_04_blue_to_purple]
+id = 35800
+
+[overgrown_garden_small_plant_04_purple]
+id = 35804
+
+[overgrown_garden_small_plant_04_purple_to_red]
+id = 35808
+
+[overgrown_garden_small_plant_04_red]
+id = 35809
+
+[overgrown_garden_small_plant_04_red_to_yellow]
+id = 35812
+
+[overgrown_garden_small_plant_04_yellow]
+id = 35830
+
+[overgrown_garden_small_plant_04_yellow_to_blue]
+id = 35835
+
+[ghost_with_key_burner_frozen]
+id = 54094
+
+[ghost_with_key_burner_abandoned]
+id = 54095
+
+[ghost_with_key_burner_furnished]
+id = 54096
+
+[ghost_with_key_burner_occult]
+id = 54097
+
+[ghost_with_key_burner_warped]
+id = 39847
+
+[ghost_with_key_burner_herb_frozen]
+id = 54098
+
+[ghost_with_key_burner_herb_abandoned]
+id = 54099
+
+[ghost_with_key_burner_herb_furnished]
+id = 54100
+
+[ghost_with_key_burner_herb_occult]
+id = 54101
+
+[ghost_with_key_burner_herb_warped]
+id = 39850
+
+[ghost_with_key_burner_lit_frozen]
+id = 54102
+
+[ghost_with_key_burner_lit_abandoned]
+id = 54103
+
+[ghost_with_key_burner_lit_furnished]
+id = 54104
+
+[ghost_with_key_burner_lit_occult]
+id = 54105
+
+[ghost_with_key_burner_lit_warped]
+id = 39851
+
+[ghost_with_key_coffin_frozen]
+id = 54078
+
+[ghost_with_key_coffin_abandoned]
+id = 54079
+
+[ghost_with_key_coffin_furnished]
+id = 54080
+
+[ghost_with_key_coffin_occult]
+id = 54081
+
+[ghost_with_key_coffin_warped]
+id = 39526
+
+[ghost_with_key_coffin_done_frozen]
+id = 54082
+
+[ghost_with_key_coffin_done_abandoned]
+id = 54083
+
+[ghost_with_key_coffin_done_furnished]
+id = 54084
+
+[ghost_with_key_coffin_done_occult]
+id = 54085
+
+[ghost_with_key_coffin_done_warped]
+id = 39840
+
+[ghost_with_key_door_frozen]
+id = 54070
+
+[ghost_with_key_door_abandoned]
+id = 54071
+
+[ghost_with_key_door_furnished]
+id = 54072
+
+[ghost_with_key_door_occult]
+id = 54073
+
+[ghost_with_key_door_warped]
+id = 39522
+
+[ghost_with_key_farming_resource_frozen]
+id = 54074
+
+[ghost_with_key_farming_resource_abandoned]
+id = 54075
+
+[ghost_with_key_farming_resource_furnished]
+id = 54076
+
+[suspicious_grooves_01_frozen]
+id = 49390
+
+[suspicious_grooves_investigated_01_frozen]
+id = 49391
+
+[suspicious_grooves_02_frozen]
+id = 49392
+
+[suspicious_grooves_investigated_02_frozen]
+id = 49393
+
+[suspicious_grooves_03_frozen]
+id = 49394
+
+[suspicious_grooves_investigated_03_frozen]
+id = 49395
+
+[suspicious_grooves_04_frozen]
+id = 49396
+
+[suspicious_grooves_investigated_04_frozen]
+id = 49397
+
+[suspicious_grooves_05_frozen]
+id = 49398
+
+[suspicious_grooves_investigated_05_frozen]
+id = 49399
+
+[suspicious_grooves_06_frozen]
+id = 49400
+
+[suspicious_grooves_investigated_06_frozen]
+id = 49401
+
+[suspicious_grooves_07_frozen]
+id = 49402
+
+[suspicious_grooves_investigated_07_frozen]
+id = 49403
+
+[suspicious_grooves_08_frozen]
+id = 49404
+
+[suspicious_grooves_investigated_08_frozen]
+id = 49405
+
+[suspicious_grooves_09_frozen]
+id = 49406
+
+[suspicious_grooves_investigated_09_frozen]
+id = 49407
+
+[suspicious_grooves_10_frozen]
+id = 49408
+
+[suspicious_grooves_investigated_10_frozen]
+id = 49409
+
+[suspicious_grooves_11_frozen]
+id = 49410
+
+[suspicious_grooves_investigated_11_frozen]
+id = 49411
+
+[suspicious_grooves_12_frozen]
+id = 49412
+
+[suspicious_grooves_investigated_12_frozen]
+id = 49413
+
+[suspicious_grooves_01_abandoned]
+id = 49414
+
+[suspicious_grooves_investigated_01_abandoned]
+id = 49415
+
+[suspicious_grooves_02_abandoned]
+id = 49416
+
+[suspicious_grooves_investigated_02_abandoned]
+id = 49417
+
+[suspicious_grooves_03_abandoned]
+id = 49418
+
+[suspicious_grooves_investigated_03_abandoned]
+id = 49419
+
+[suspicious_grooves_04_abandoned]
+id = 49420
+
+[suspicious_grooves_investigated_04_abandoned]
+id = 49421
+
+[suspicious_grooves_05_abandoned]
+id = 49422
+
+[suspicious_grooves_investigated_05_abandoned]
+id = 49423
+
+[suspicious_grooves_06_abandoned]
+id = 49424
+
+[suspicious_grooves_investigated_06_abandoned]
+id = 49425
+
+[suspicious_grooves_07_abandoned]
+id = 49426
+
+[suspicious_grooves_investigated_07_abandoned]
+id = 49427
+
+[suspicious_grooves_08_abandoned]
+id = 49428
+
+[suspicious_grooves_investigated_08_abandoned]
+id = 49429
+
+[suspicious_grooves_09_abandoned]
+id = 49430
+
+[suspicious_grooves_investigated_09_abandoned]
+id = 49431
+
+[suspicious_grooves_10_abandoned]
+id = 49432
+
+[suspicious_grooves_investigated_10_abandoned]
+id = 49433
+
+[suspicious_grooves_11_abandoned]
+id = 49434
+
+[suspicious_grooves_investigated_11_abandoned]
+id = 49435
+
+[suspicious_grooves_12_abandoned]
+id = 49436
+
+[suspicious_grooves_investigated_12_abandoned]
+id = 49437
+
+[suspicious_grooves_01_furnished]
+id = 49438
+
+[suspicious_grooves_investigated_01_furnished]
+id = 49439
+
+[suspicious_grooves_02_furnished]
+id = 49440
+
+[suspicious_grooves_investigated_02_furnished]
+id = 49441
+
+[suspicious_grooves_03_furnished]
+id = 49442
+
+[suspicious_grooves_investigated_03_furnished]
+id = 49443
+
+[suspicious_grooves_04_furnished]
+id = 49444
+
+[suspicious_grooves_investigated_04_furnished]
+id = 49445
+
+[suspicious_grooves_05_furnished]
+id = 49446
+
+[suspicious_grooves_investigated_05_furnished]
+id = 49447
+
+[suspicious_grooves_06_furnished]
+id = 49448
+
+[suspicious_grooves_investigated_06_furnished]
+id = 49449
+
+[suspicious_grooves_07_furnished]
+id = 49450
+
+[suspicious_grooves_investigated_07_furnished]
+id = 49451
+
+[suspicious_grooves_08_furnished]
+id = 49452
+
+[suspicious_grooves_investigated_08_furnished]
+id = 49453
+
+[suspicious_grooves_09_furnished]
+id = 49454
+
+[suspicious_grooves_investigated_09_furnished]
+id = 49455
+
+[suspicious_grooves_10_furnished]
+id = 49456
+
+[suspicious_grooves_investigated_10_furnished]
+id = 49457
+
+[suspicious_grooves_11_furnished]
+id = 49458
+
+[suspicious_grooves_investigated_11_furnished]
+id = 49459
+
+[suspicious_grooves_12_furnished]
+id = 49460
+
+[suspicious_grooves_investigated_12_furnished]
+id = 49461
+
+[suspicious_grooves_01_occult]
+id = 54336
+
+[suspicious_grooves_investigated_01_occult]
+id = 54337
+
+[suspicious_grooves_02_occult]
+id = 54338
+
+[suspicious_grooves_investigated_02_occult]
+id = 54339
+
+[suspicious_grooves_03_occult]
+id = 54340
+
+[suspicious_grooves_investigated_03_occult]
+id = 54341
+
+[suspicious_grooves_04_occult]
+id = 54342
+
+[suspicious_grooves_investigated_04_occult]
+id = 54343
+
+[suspicious_grooves_05_occult]
+id = 54344
+
+[suspicious_grooves_investigated_05_occult]
+id = 54345
+
+[suspicious_grooves_06_occult]
+id = 54346
+
+[suspicious_grooves_investigated_06_occult]
+id = 54347
+
+[suspicious_grooves_07_occult]
+id = 54348
+
+[suspicious_grooves_investigated_07_occult]
+id = 54349
+
+[suspicious_grooves_08_occult]
+id = 54350
+
+[suspicious_grooves_investigated_08_occult]
+id = 54351
+
+[suspicious_grooves_09_occult]
+id = 54352
+
+[suspicious_grooves_investigated_09_occult]
+id = 54353
+
+[suspicious_grooves_10_occult]
+id = 54354
+
+[suspicious_grooves_investigated_10_occult]
+id = 54355
+
+[suspicious_grooves_11_occult]
+id = 54356
+
+[suspicious_grooves_investigated_11_occult]
+id = 54357
+
+[suspicious_grooves_12_occult]
+id = 54358
+
+[suspicious_grooves_investigated_12_occult]
+id = 54359
+
+[suspicious_grooves_01_warped]
+id = 33713
+
+[suspicious_grooves_investigated_01_warped]
+id = 33783
+
+[suspicious_grooves_02_warped]
+id = 33785
+
+[suspicious_grooves_investigated_02_warped]
+id = 33786
+
+[suspicious_grooves_03_warped]
+id = 33787
+
+[suspicious_grooves_investigated_03_warped]
+id = 33811
+
+[suspicious_grooves_04_warped]
+id = 33812
+
+[suspicious_grooves_investigated_04_warped]
+id = 33813
+
+[suspicious_grooves_05_warped]
+id = 33826
+
+[suspicious_grooves_investigated_05_warped]
+id = 33830
+
+[suspicious_grooves_06_warped]
+id = 33831
+
+[suspicious_grooves_investigated_06_warped]
+id = 33839
+
+[suspicious_grooves_07_warped]
+id = 33840
+
+[suspicious_grooves_investigated_07_warped]
+id = 33841
+
+[suspicious_grooves_08_warped]
+id = 33862
+
+[suspicious_grooves_investigated_08_warped]
+id = 33872
+
+[suspicious_grooves_09_warped]
+id = 33882
+
+[suspicious_grooves_investigated_09_warped]
+id = 33884
+
+[suspicious_grooves_10_warped]
+id = 33911
+
+[suspicious_grooves_investigated_10_warped]
+id = 33913
+
+[suspicious_grooves_11_warped]
+id = 33914
+
+[suspicious_grooves_investigated_11_warped]
+id = 33915
+
+[suspicious_grooves_12_warped]
+id = 33921
+
+[suspicious_grooves_investigated_12_warped]
+id = 33949
+
+[fire_dungeoneering]
+id = 49940
+
+[dungeoneering_spinning_wheel_1]
+id = 49933
+
+[dungeoneering_spinning_wheel_2]
+id = 49934
+
+[dungeoneering_spinning_wheel_3]
+id = 49935
+
+[dungeoneering_spinning_wheel_4]
+id = 49936
+
+[dungeoneering_spinning_wheel_5]
+id = 53749
+
+[dungeoneering_spinning_wheel_6]
+id = 55566

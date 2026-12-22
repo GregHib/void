@@ -7,10 +7,12 @@ import content.entity.world.music.playTrack
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
@@ -161,6 +163,9 @@ class DungeonDoors(val tracks: MusicTracks) : Script {
                 player.message("The door won't unlock until all of the guardians in the room have been slain.")
                 return
             }
+            if (player.puzzleLocked(target)) {
+                return
+            }
             player.openDoor(target)
             return
         }
@@ -184,6 +189,26 @@ class DungeonDoors(val tracks: MusicTracks) : Script {
         } else {
             player.noInterest()
         }
+    }
+
+    private suspend fun Player.puzzleLocked(target: GameObject): Boolean {
+        val room = dungeonMap?.room(target.tile) ?: return false
+        val puzzle = room.puzzle ?: return false
+        if (room.solved) {
+            return false
+        }
+        val door = Tables.stringOrNull("dungeon_puzzles.$puzzle.door") ?: return false
+        if (!target.id.startsWith("${door}_")) {
+            return false
+        }
+        sound("locked")
+        val message = Tables.string("dungeon_puzzles.$puzzle.locked")
+        if (Tables.bool("dungeon_puzzles.$puzzle.statement")) {
+            statement(message)
+        } else {
+            message(message)
+        }
+        return true
     }
 
     private suspend fun Player.openDoor(target: GameObject) {

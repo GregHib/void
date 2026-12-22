@@ -1,0 +1,113 @@
+[puzzle_shock]
+id = 13694
+
+[puzzle_shock_front]
+id = 13695
+
+[puzzle_thrown_back]
+id = 10070
+
+[puzzle_defend]
+id = 425
+
+[puzzle_repair]
+id = 1755
+
+[puzzle_carve]
+id = 13740
+
+[push_start]
+id = 13512
+
+[push_walk]
+id = 13513
+
+[push_end]
+id = 13514
+
+[pull_walk]
+id = 14945
+
+[power_up_lodestone]
+id = 551
+
+[monolith_charge_low]
+id = 13069
+
+[monolith_charge_high]
+id = 13070
+
+[monolith_charge_almost_full]
+id = 13071
+
+[monolith_charge_complete]
+id = 13072
+
+[mysterious_shade_death]
+id = 13407
+
+[pondskater_open_mouth]
+id = 14405
+
+[pondskater_bite]
+id = 14408
+
+[repair_bridge_statue]
+id = 14413
+
+[bridge_statue_fixed]
+id = 14414
+
+[spinning_blades_dive]
+id = 2208
+
+[repair_plank_bridge]
+id = 14522
+
+[jump_plank_bridge]
+id = 14519
+
+[throw_vile_fish]
+id = 13325
+
+[throw_climbing_hook]
+id = 14550
+
+[cross_grapple_tightrope]
+id = 14554
+
+[spin_meatcorn]
+id = 1563
+
+[follow_the_leader_zap]
+id = 13066
+
+[stone_statue_break]
+id = 13642
+
+[investigate_grooves_trap]
+id = 13374
+
+[magic_construct_charge]
+id = 13416
+
+[magic_construct_cast]
+id = 13176
+
+[rune_door_open]
+id = 13593
+
+[lights_out_tile_to_green]
+id = 13781
+
+[lights_out_tile_to_yellow]
+id = 13782
+
+[strange_plant_chop]
+id = 14400
+
+[strange_plant_shrivel]
+id = 14401
+
+[raid_plank_crate]
+id = 14524

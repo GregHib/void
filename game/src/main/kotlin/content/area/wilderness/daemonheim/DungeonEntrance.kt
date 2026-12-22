@@ -37,6 +37,7 @@ import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -161,6 +162,38 @@ class DungeonEntrance : Script {
             boss.name = room.rowId
             boss.zone = Zone(room.int("x"), room.int("y"))
             val dungeon = DungeonMap(width, height, Tile(0, 0), grid, theme, 1)
+            enter(DungeonSize.Small, dungeon, complexity, 1)
+        }
+
+        adminCommand("dungeon_puzzle", stringArg("puzzle_type"), stringArg("theme", optional = true)) { args ->
+            val type = args[0]
+            val theme = args.getOrNull(1) ?: "frozen"
+            val complexity = 5
+            // Entrance from the south and an exit to the north
+            val row = Tables.getOrNull("${theme}_c${complexity}_puzzle")?.rows()?.firstOrNull { it.string("type") == type && it.boolList("doors") == listOf(false, true, false, true) }
+            if (row == null || Rows.getOrNull("dungeon_puzzles.$type") == null) {
+                message("Unable to find puzzle with type '$type' and theme '$theme'")
+                return@adminCommand
+            }
+            val generator = DungeonGenerator(DungeonSize.Small, 1, complexity)
+            val rooms = Array(3) { DungeonRoom(Tile(0, it), true) }
+            rooms[0].type = DungeonRoomType.Base
+            for (index in 0 until rooms.lastIndex) {
+                rooms[index].doors[1] = DungeonDoor.Normal
+                rooms[index].adjacentRooms[1] = rooms[index + 1]
+                rooms[index + 1].doors[3] = DungeonDoor.Normal
+                rooms[index + 1].adjacentRooms[3] = rooms[index]
+                rooms[index + 1].parent = rooms[index]
+            }
+            val grid: Array<DungeonRoom?> = arrayOf(*rooms)
+            generator.populateMap(grid, theme)
+            val puzzle = rooms[1]
+            puzzle.type = DungeonRoomType.Puzzle
+            puzzle.name = row.rowId
+            puzzle.zone = Zone(row.int("x"), row.int("y"))
+            puzzle.rotation = 0
+            generator.assignPuzzle(puzzle, "${theme}_c${complexity}_puzzle")
+            val dungeon = DungeonMap(1, rooms.size, Tile(0, 0), grid, theme, 1)
             enter(DungeonSize.Small, dungeon, complexity, 1)
         }
     }
