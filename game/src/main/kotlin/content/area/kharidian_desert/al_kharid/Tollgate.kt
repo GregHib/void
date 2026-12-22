@@ -1,7 +1,6 @@
 package content.area.kharidian_desert.al_kharid
 
 import content.entity.obj.door.DoubleDoor
-import content.entity.obj.door.doorTarget
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -20,37 +19,21 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.notEnough
 import world.gregs.voidps.engine.entity.character.sound
-import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
-import world.gregs.voidps.type.Distance.nearestTo
 import world.gregs.voidps.type.Tile
-import world.gregs.voidps.type.area.Rectangle
 
 class Tollgate : Script {
 
-    private val gates = Rectangle(Tile(3268, 3227), 1, 2)
-
     init {
-        objectOperate("Pay-toll(10gp)", "toll_gate_al_kharid*") { (target) ->
-            val double = getDoubleGate(target) ?: return@objectOperate
-            if (questCompleted("prince_ali_rescue")) {
-                cross(target, double)
-                return@objectOperate
-            }
-            if (!inventory.remove("coins", 10)) {
-                notEnough("coins")
-                dialogue()
-                return@objectOperate
-            }
-            message("You pay the guard.")
-            cross(target, double)
+        objectOperate("Pay-toll(10gp)", "toll_gate_al_kharid*") {
+            payToll()
         }
 
-        objectOperate("Open", "toll_gate_al_kharid*") { (target) ->
+        objectOperate("Open", "toll_gate_al_kharid*") {
             if (questCompleted("prince_ali_rescue")) {
-                cross(target)
+                cross()
                 return@objectOperate
             }
             dialogue()
@@ -71,7 +54,7 @@ class Tollgate : Script {
         player<Quiz>("Can I come through this gate?")
         if (questCompleted("prince_ali_rescue")) {
             npc<Neutral>("You may pass for free! You are a friend of Al Kharid.")
-            pass(this)
+            pass()
             return
         }
         npc<Neutral>("You must pay a toll of 10 gold coins to pass.")
@@ -80,7 +63,7 @@ class Tollgate : Script {
                 if (!inventory.contains("coins", 10)) {
                     player<Sad>("Oh dear I don't actually seem to have enough money.")
                 } else {
-                    pass(this)
+                    pass()
                 }
             }
             option<Confused>("Who does my money go to?") {
@@ -92,26 +75,52 @@ class Tollgate : Script {
         }
     }
 
-    fun getGate(player: Player) = GameObjects.find(gates.nearestTo(player.tile)) { it.id.startsWith("toll_gate_al_kharid") }
-
-    fun pass(player: Player) {
-        val gate = getGate(player)
-        player.interactObject(gate, "Pay-toll(10gp)")
-        player["passing_out_task"] = true
-    }
-
-    private suspend fun Player.cross(gate: GameObject, double: GameObject? = getDoubleGate(gate)) {
-        if (double == null) {
+    private suspend fun Player.pass() {
+        set("passing_out_task", true)
+        val gate = closedGate()
+        if (gate != null) {
+            interactObject(gate, "Pay-toll(10gp)")
             return
         }
-        val destination = doorTarget(this, gate) ?: return
-        DoubleDoor.open(this, gate, gate.def, double, ticks = 3, collision = false, onRevert = {
-            areaSound("door_close", gate.tile)
-        })
+        // Someone else is passing through, so there's no closed gate to click on
+        val tile = gateTile()
+        walkToDelay(if (this.tile.x < tile.x) tile.addX(-1) else tile)
+        payToll()
+    }
+
+    private suspend fun Player.payToll() {
+        if (!questCompleted("prince_ali_rescue")) {
+            if (!inventory.remove("coins", 10)) {
+                notEnough("coins")
+                dialogue()
+                return
+            }
+            message("You pay the guard.")
+        }
+        cross()
+    }
+
+    private suspend fun Player.cross() {
+        val gate = gateTile()
+        val destination = if (tile.x < gate.x) gate else gate.addX(-1)
+        openGate()
         sound("door_open")
         walkTo(destination, noCollision = true, forceWalk = true)
         delay(2)
     }
 
-    private fun Player.getDoubleGate(gate: GameObject) = DoubleDoor.get(this, gate, gate.def, 0)
+    /**
+     * Swing both halves of the gate open, unless someone else already has
+     */
+    private fun Player.openGate() {
+        val gate = closedGate() ?: return
+        val double = DoubleDoor.get(this, gate, gate.def, 0) ?: return
+        DoubleDoor.open(this, gate, gate.def, double, ticks = 3, collision = false, onRevert = {
+            areaSound("door_close", gate.tile)
+        })
+    }
+
+    private fun Player.gateTile() = Tile(3268, tile.y.coerceIn(3227, 3228))
+
+    private fun Player.closedGate() = GameObjects.findOrNull(gateTile()) { it.id.startsWith("toll_gate_al_kharid") && !it.id.endsWith("_opened") }
 }

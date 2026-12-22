@@ -614,10 +614,10 @@ id = 35550
 [toll_gate_al_kharid_south_closed]
 id = 35549
 door = true
+interact_while_replaced = true
 
 [toll_gate_al_kharid_south]
 id = 10565
-opened = "toll_gate_al_kharid_south_opened"
 gate = false
 examine = "Marks the border between Al Kharid and the Kingdom of Misthalin."
 
@@ -627,10 +627,10 @@ id = 35552
 [toll_gate_al_kharid_north_closed]
 id = 35551
 door = true
+interact_while_replaced = true
 
 [toll_gate_al_kharid_north]
 id = 10566
-opened = "toll_gate_al_kharid_north_opened"
 gate = false
 examine = "Marks the border between Al Kharid and the Kingdom of Misthalin."
 
