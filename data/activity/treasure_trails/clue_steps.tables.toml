@@ -2132,7 +2132,6 @@ type = "npc"
 text = "This anagram reveals who to speak to next: SEQUIN DIRGE"
 npc = "queen_sigrid"
 puzzle = "puzzle_box_22"
-unreachable = "The stairs up Etceteria castle are missing"
 
 [.clue_scroll_hard_111]
 tier = "hard"

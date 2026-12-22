@@ -1,0 +1,10 @@
+# 10300 etceteria
+[1738]
+option = "Climb-up"
+tile = { x = 2613, y = 3867 }
+to = { x = 2615, y = 3867, level = 1 }
+
+[1740]
+option = "Climb-down"
+tile = { x = 2614, y = 3867, level = 1 }
+to = { x = 2614, y = 3866 }

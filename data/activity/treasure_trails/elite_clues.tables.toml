@@ -18,7 +18,6 @@ range = 22
 [.clue_scroll_elite_3]
 spots = "clue_scroll_elite_3_spots"
 range = 38
-unreachable = [ { x = 2217, y = 3130 }, { x = 2225, y = 3145 }, { x = 2216, y = 3159 }, { x = 2226, y = 3158 } ]
 
 [.clue_scroll_elite_4]
 spots = "clue_scroll_elite_4_spots"
@@ -56,7 +55,7 @@ unreachable = [ { x = 2967, y = 2896 }, { x = 2950, y = 2912 }, { x = 2947, y = 
 [.clue_scroll_elite_12]
 spots = "clue_scroll_elite_12_spots"
 range = 16
-unreachable = [ { x = 2330, y = 3829 }, { x = 2311, y = 3835 }, { x = 2373, y = 3834 }, { x = 2377, y = 3850 } ]
+unreachable = [ { x = 2377, y = 3850 } ]
 
 [.clue_scroll_elite_13]
 spots = "clue_scroll_elite_13_spots"

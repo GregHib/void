@@ -14,6 +14,22 @@ examine = "For smelting metal."
 id = 21304
 examine = "Used for spinning thread."
 
+[neitiznot_rope_bridge_west_south]
+id = 21306
+examine = "Don't look down."
+
+[neitiznot_rope_bridge_west_north]
+id = 21307
+examine = "Don't look down."
+
+[neitiznot_rope_bridge_east_south]
+id = 21308
+examine = "Don't look down."
+
+[neitiznot_rope_bridge_east_north]
+id = 21309
+examine = "Don't look down."
+
 [frisb_rope_bridge]
 id = 21509
 examine = "Don't look down."
