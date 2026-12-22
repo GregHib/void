@@ -1,8 +1,8 @@
 [wizard_distentor_return]
 x = [2592, 2593]
 y = [3084, 3085]
-
 level = 0
+
 [yanille_house_portal]
 # nav-editor: named area only
 x = [2543, 2545]
