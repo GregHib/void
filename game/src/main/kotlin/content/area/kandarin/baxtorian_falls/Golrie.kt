@@ -19,18 +19,18 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.equals
 
-class Glorie : Script {
+class Golrie : Script {
 
     init {
         npcOperate("Talk-to", "golrie") { golrieDialogue() }
 
-        objectOperate("Open", "gate_33_closed") { (target) ->
+        objectOperate("Open", "golrie_gate_waterfall_quest_closed") { (target) ->
             if (target.tile.equals(2515, 9575)) {
                 freeGolrie(target, keyUsed = false)
             }
         }
 
-        itemOnObjectOperate("a_key", "gate_33_closed") { (target) ->
+        itemOnObjectOperate("a_key", "golrie_gate_waterfall_quest_closed") { (target) ->
             if (target.tile.equals(2515, 9575)) {
                 freeGolrie(target, keyUsed = true)
             }
@@ -38,24 +38,12 @@ class Glorie : Script {
     }
 
     private suspend fun Player.golrieDialogue() {
-        if (questCompleted("path_of_glouphrie")) {
+        if (questCompleted("waterfall_quest") && questCompleted("path_of_glouphrie")) {
             golrieAfterGlouphrie()
             return
         }
         if (quest("waterfall_quest") == "unstarted") {
             npc<Idle>("What are you doing down here? Leave before you get yourself into trouble.") // TODO expressions
-            return
-        }
-        if (!get("waterfall_golrie_freed", false)) {
-            lockedGolrieDialogue()
-            return
-        }
-        if (get("waterfall_golrie_key_given", false) || questCompleted("waterfall_quest") || carriesItem("glarials_pebble")) {
-            fullGolrieDialogue()
-            return
-        }
-        if (!inventory.contains("a_key")) {
-            lockedGolrieDialogue()
             return
         }
         fullGolrieDialogue()
@@ -86,7 +74,6 @@ class Glorie : Script {
             player<Neutral>("Could I take this old pebble?")
             npc<Neutral>("Oh that, yes have it, it's just some old elven junk I believe.")
             delay(2)
-            // TODO 950.1 ground pebble 294 at 2516,9578 before inventory/loot collection.
             addOrDrop("glarials_pebble")
         }
         if (inventory.remove("a_key")) {
@@ -210,6 +197,7 @@ class Glorie : Script {
 
     private fun ChoiceOption.crystalBow() {
         option<Idle>("Where did that crystal bowl come from?") {
+            // TODO expressions
             npc<Idle>("A huge battle tortoise arrived a while back carrying a crate with it in. Sent by gramps, of course. It looks pretty, doesn't it? Would probably look great with some plants in it.")
             player<Idle>("I don't think it's meant to be used as a plant pot.")
             npc<Idle>("Well, what's it for then?")
@@ -261,21 +249,16 @@ class Glorie : Script {
             message("Golrie has locked himself in.")
             return
         }
-        if (!get("waterfall_golrie_key_given", false) && !inventory.contains("a_key")) {
-            message("The gate is locked.")
-            lockedGolrieDialogue()
-            return
-        }
-        if (inventory.contains("a_key")) {
-            if (!get("waterfall_golrie_freed", false)) {
-                player<Neutral>("Hello, are you ok?")
-                npc<Neutral>("golrie", "It's just those blasted hobgoblins. I locked myself in here for protection. But I've left the key somewhere and now I'm stuck.")
+        // Leaving the cell never needs a key or any conversation.
+        if (entering) {
+            if (!get("waterfall_golrie_key_given", false) && !inventory.contains("a_key")) {
+                message("The gate is locked.")
+                lockedGolrieDialogue()
+                return
             }
-            player<Neutral>("I found a key.")
-            npc<Neutral>("golrie", "Well don't wait all day, give it a try!")
-            player<Neutral>("OK...")
-        }
-        if (entering && inventory.contains("a_key")) {
+            if (!get("waterfall_golrie_freed", false)) {
+                lockedGolrieDialogue()
+            }
             message("The key fits the gate.")
         }
         set("waterfall_golrie_freed", true)
@@ -286,6 +269,12 @@ class Glorie : Script {
     private suspend fun Player.lockedGolrieDialogue() {
         player<Neutral>("Hello, are you ok?")
         npc<Neutral>("golrie", "It's just those blasted hobgoblins. I locked myself in here for protection. But I've left the key somewhere and now I'm stuck.")
-        player<Neutral>("OK... I'll have a look for a key.")
+        if (inventory.contains("a_key")) {
+            player<Neutral>("I found a key.")
+            npc<Neutral>("golrie", "Well don't wait all day, give it a try!")
+            player<Neutral>("OK...")
+        } else {
+            player<Neutral>("OK... I'll have a look for a key.")
+        }
     }
 }

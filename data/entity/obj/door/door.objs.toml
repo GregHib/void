@@ -280,16 +280,16 @@ examine = "Solid bars of iron."
 
 [wilderness_agility_door_closed]
 id = 2309
-opened = "gate_33_opened"
+opened = "prison_door_right_opened"
 
 [door_68_closed]
 id = 2557
-opened = "gate_33_opened"
+opened = "prison_door_right_opened"
 examine = "A secure door."
 
 [prison_door_3_closed]
 id = 2689
-opened = "gate_33_opened"
+opened = "prison_door_right_opened"
 examine = "There's no getting around it, it's a fairly sturdy prison cell door."
 
 [door_24_opened]

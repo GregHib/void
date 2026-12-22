@@ -8,7 +8,10 @@ import content.skill.prayer.praying
 import dialogueOption
 import interfaceOption
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.spyk
+import io.mockk.unmockkObject
+import io.mockk.verify
 import itemOnObject
 import itemOption
 import messages
@@ -20,6 +23,7 @@ import world.gregs.voidps.engine.client.ui.InterfaceApi
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.update.batch.ZoneBatchUpdates
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -31,7 +35,11 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.network.login.protocol.encode.zone.GraphicAddition
+import world.gregs.voidps.network.login.protocol.encode.zone.ZoneUpdate
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.Zone
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -230,7 +238,7 @@ class WaterfallQuestTest : WorldTest() {
         tick(12)
         assertTrue(player.inventory.contains("a_key"), "${player.tile}: ${player.messages}")
         player.tele(2515, 9574)
-        player.itemOnObject(GameObjects.find(Tile(2515, 9575), "gate_33_closed"), player.inventory.indexOf("a_key"))
+        player.itemOnObject(GameObjects.find(Tile(2515, 9575), "golrie_gate_waterfall_quest_closed"), player.inventory.indexOf("a_key"))
         finishDialogue(player)
         assertTrue(player["waterfall_golrie_freed", false])
         tickIf(20) { player.tile != Tile(2515, 9576) }
@@ -247,7 +255,7 @@ class WaterfallQuestTest : WorldTest() {
         finishDialogue(player)
         assertEquals(1, player.inventory.count("glarials_pebble"))
         player.tele(2515, 9576)
-        player.objectOption(GameObjects.find(Tile(2515, 9575), "gate_33_closed"), "Open")
+        player.objectOption(GameObjects.find(Tile(2515, 9575), "golrie_gate_waterfall_quest_closed"), "Open")
         tickIf(20) { player.tile != Tile(2515, 9575) }
         assertEquals(Tile(2515, 9575), player.tile)
     }
@@ -255,6 +263,7 @@ class WaterfallQuestTest : WorldTest() {
     @Test
     fun `Future Glouphrie dialogue gives missing items and returns to its choices`() {
         val player = createPlayer(Tile(2515, 9576))
+        player["waterfall_quest"] = "completed"
         player["path_of_glouphrie"] = "completed"
         player.npcOption(NPCs.find(player.tile.regionLevel, "golrie"), "Talk-to")
         tick(2)
@@ -279,44 +288,55 @@ class WaterfallQuestTest : WorldTest() {
     }
 
     @Test
-    fun `Golrie gate visibly opens closes and always requires key`() {
+    fun `Golrie gate visibly opens closes and requires key to enter`() {
         val player = createPlayer(Tile(2515, 9574))
         player["waterfall_quest"] = "started"
-        val gate = GameObjects.find(Tile(2515, 9575), "gate_33_closed")
+        val gate = GameObjects.find(Tile(2515, 9575), "golrie_gate_waterfall_quest_closed")
         player.objectOption(gate, "Open")
         finishDialogue(player)
         assertTrue(player.tile.y <= 9575)
         assertFalse(player["waterfall_golrie_freed", false])
-        assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
+        assertEquals(gate, GameObjects.find(gate.tile, "golrie_gate_waterfall_quest_closed"))
         player.inventory.add("a_key")
         player.tele(2515, 9574)
         player.objectOption(gate, "Open")
         tickIf(10) { player.dialogue == null }
         player.skipDialogues()
         assertTrue(player.tile.y <= 9575)
-        assertEquals(null, GameObjects.findOrNull(gate.tile, "gate_33_closed"))
+        assertEquals(null, GameObjects.findOrNull(gate.tile, "golrie_gate_waterfall_quest_closed"))
         tickIf(20) { player.tile != Tile(2515, 9576) }
         assertEquals(Tile(2515, 9576), player.tile)
         assertTrue(player["waterfall_golrie_freed", false])
-        tickIf(10) { GameObjects.findOrNull(gate.tile, "gate_33_closed") == null }
-        assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
+        tickIf(10) { GameObjects.findOrNull(gate.tile, "golrie_gate_waterfall_quest_closed") == null }
+        assertEquals(gate, GameObjects.find(gate.tile, "golrie_gate_waterfall_quest_closed"))
         player.inventory.remove("a_key")
         player.objectOption(gate, "Open")
-        tick(2)
-        assertTrue(player.tile.y > gate.tile.y)
-        finishDialogue(player)
-        assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
+        tickIf(20) { player.tile != Tile(2515, 9575) }
+        assertEquals(null, player.dialogue)
+        tickIf(10) { GameObjects.findOrNull(gate.tile, "golrie_gate_waterfall_quest_closed") == null }
+        assertEquals(gate, GameObjects.find(gate.tile, "golrie_gate_waterfall_quest_closed"))
+    }
+
+    @Test
+    fun `Golrie knows when you have already found the key`() {
+        val player = createPlayer(Tile(2515, 9576))
+        player["waterfall_quest"] = "started"
         player.inventory.add("a_key")
-        player.objectOption(gate, "Open")
+        val interfaces = spyk(player.interfaces)
+        player.interfaces = interfaces
+        val lines = mutableListOf<String>()
+        every { interfaces.sendText(any(), any(), capture(lines)) } answers { callOriginal() }
+        player.npcOption(NPCs.find(player.tile.regionLevel, "golrie"), "Talk-to")
         finishDialogue(player)
-        assertEquals(Tile(2515, 9575), player.tile)
-        assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
+        assertTrue(lines.any { it.contains("I found a key.") })
+        assertFalse(lines.any { it.contains("look for a key") })
+        assertTrue(player.inventory.contains("a_key"))
     }
 
     @Test
     fun `Golrie warns before quest and locks himself in after completion`() {
         val player = createPlayer(Tile(2515, 9575))
-        val gate = GameObjects.find(Tile(2515, 9575), "gate_33_closed")
+        val gate = GameObjects.find(Tile(2515, 9575), "golrie_gate_waterfall_quest_closed")
         player.inventory.add("a_key")
         player.objectOption(gate, "Open")
         tick(2)
@@ -329,7 +349,7 @@ class WaterfallQuestTest : WorldTest() {
         player.objectOption(gate, "Open")
         tick(2)
         assertTrue(player.messages.contains("Golrie has locked himself in."))
-        assertEquals(gate, GameObjects.find(gate.tile, "gate_33_closed"))
+        assertEquals(gate, GameObjects.find(gate.tile, "golrie_gate_waterfall_quest_closed"))
     }
 
     @Test
@@ -369,29 +389,33 @@ class WaterfallQuestTest : WorldTest() {
         val visited = mutableSetOf<Tile>()
         val visibleRopeTiles = mutableSetOf<Int>()
         var ropeVisible = false
-        var throwEffectVisible = false
-        repeat(40) {
-            tick()
-            animations.add(player.visuals.animation.force)
-            visited.add(player.tile)
-            if (player.visuals.secondaryGraphic.id == 67) {
-                throwEffectVisible = true
-                assertEquals(3, player.visuals.secondaryGraphic.delay)
-            }
-            if (GameObjects.findOrNull(Tile(2512, 3468), "waterfall_rock_rope") != null) {
-                ropeVisible = true
-                for (y in 3469..3475) {
-                    if (GameObjects.findOrNull(Tile(2512, y), "waterfall_crossing_rope") != null) {
-                        visibleRopeTiles.add(y)
+        mockkObject(ZoneBatchUpdates)
+        try {
+            repeat(40) {
+                tick()
+                animations.add(player.visuals.animation.force)
+                visited.add(player.tile)
+                if (GameObjects.findOrNull(Tile(2512, 3468), "waterfall_rock_rope") != null) {
+                    ropeVisible = true
+                    for (y in 3469..3475) {
+                        if (GameObjects.findOrNull(Tile(2512, y), "waterfall_crossing_rope") != null) {
+                            visibleRopeTiles.add(y)
+                        }
                     }
                 }
             }
+
+            val updates = mutableListOf<ZoneUpdate>()
+            verify { ZoneBatchUpdates.add(any<Zone>(), capture(updates)) }
+            val graphics = updates.filterIsInstance<GraphicAddition>()
+            assertTrue(graphics.contains(GraphicAddition(Tile(2512, 3472).id, 67, 0, 0, Direction.SOUTH_EAST.ordinal)), "Missing rope throw effect: $graphics")
+        } finally {
+            unmockkObject(ZoneBatchUpdates)
         }
         assertTrue(ropeVisible)
-        assertTrue(throwEffectVisible)
         assertEquals((3469..3475).toSet(), visibleRopeTiles)
-        assertTrue(2910 in animations)
-        assertTrue(776 in animations)
+        assertTrue(9886 in animations)
+        assertTrue(11946 in animations)
         for (y in 3469..3475) {
             assertTrue(visited.contains(Tile(2512, y)), "Missing rope path tile $y: $visited")
         }

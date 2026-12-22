@@ -30,7 +30,7 @@ class WaterfallDungeon : Script {
             if (placeRune(target.tile, item.id)) {
                 message("You place the rune on the stand.")
                 areaGfx("imp_puff", target.tile, height = 160)
-                delay(2)
+                delay(1)
                 message("The rune stone disappears in a puff of smoke.")
             }
         }
@@ -50,12 +50,10 @@ class WaterfallDungeon : Script {
                 message("You hear a loud rumble from beneath...")
                 delay(2)
                 message("The ground raises up before you!")
-                // The cache contains a second chamber with the raised floor, offset east and south.
                 tele(2603, 9914)
             }
         }
 
-        // The chalice is above the player. Approach allows interaction with it across the ledge.
         itemOnObjectApproach("glarials_urn", "waterfall_chalice") {
             if (quest("waterfall_quest") != "restored_amulet") {
                 if (!questCompleted("waterfall_quest")) {

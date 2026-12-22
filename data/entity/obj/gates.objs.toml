@@ -65,13 +65,14 @@ examine = "A wooden gate."
 id = 883
 examine = "A wooden gate."
 
-[gate_33_opened]
+[prison_door_right_opened]
 id = 1543
 examine = "Solid bars of iron."
 
-[gate_33_closed]
+[golrie_gate_waterfall_quest_closed]
 id = 1991
 door = false
+opened = "prison_door_right_opened"
 examine = "Solid bars of iron."
 
 [gate_18_opened]
