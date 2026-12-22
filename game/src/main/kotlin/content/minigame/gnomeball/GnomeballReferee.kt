@@ -76,7 +76,7 @@ class GnomeballReferee : Script {
     private suspend fun Player.prize() {
         // A second ball while still carrying the first swaps it into the ref's care
         Gnomeball.storeBalls(this)
-        if (!inventory.add(Gnomeball.BALL)) {
+        if (!inventory.add("gnomeball")) {
             inventoryFull()
             return
         }

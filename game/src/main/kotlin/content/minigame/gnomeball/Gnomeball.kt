@@ -54,7 +54,7 @@ class Gnomeball : Script {
 
         playerSpawn {
             if (tile in Areas["gnomeball_pitch"]) {
-                equipment.remove(BALL)
+                equipment.remove("gnomeball")
                 join()
             }
         }
@@ -63,7 +63,7 @@ class Gnomeball : Script {
             leave()
         }
 
-        itemOption("Drop", BALL) { (item, slot) ->
+        itemOption("Drop", "gnomeball") { (item, slot) ->
             if (!playing(this) && tile !in Areas["gnomeball_pitch"]) {
                 if (inventory.remove(slot, item.id)) {
                     FloorItems.add(tile, item.id, revealTicks = 100, disappearTicks = 200, owner = this)
@@ -77,17 +77,14 @@ class Gnomeball : Script {
             }
         }
 
-        itemOption("Remove", BALL, "worn_equipment") { (item, slot) ->
+        itemOption("Remove", "gnomeball", "worn_equipment") { (item, slot) ->
             if (!playing(this)) {
                 if (!equipment.move(slot, inventory)) {
                     inventoryFull()
                 }
                 return@itemOption
             }
-            // TODO unsure whether the ball can be taken off while playing
-            if (equipment.remove(slot, item.id)) {
-                message("The ball magically returns to the ref as you put it down.")
-            }
+            message("You feel it would be cheating to put the ball in your pack whilst on the pitch.")
         }
 
         // Passing to another player on the pitch
@@ -112,7 +109,7 @@ class Gnomeball : Script {
         }
 
         // Throwing a won gnomeball from the inventory to someone outside of the pitch
-        itemOnPlayerOperate(BALL) { (target, _, item, slot) ->
+        itemOnPlayerOperate("gnomeball") { (target, _, item, slot) ->
             if (playing(this) || playing(target)) {
                 return@itemOnPlayerOperate
             }
@@ -145,7 +142,7 @@ class Gnomeball : Script {
     private fun Player.freeHands(): Boolean {
         for (slot in listOf(EquipSlot.Weapon, EquipSlot.Shield)) {
             val item = equipped(slot)
-            if (item.isEmpty() || item.id == BALL) {
+            if (item.isEmpty() || item.id == "gnomeball") {
                 continue
             }
             if (!equipment.move(slot.index, inventory)) {
@@ -157,7 +154,7 @@ class Gnomeball : Script {
     }
 
     private fun Player.join() {
-        if (equipment.remove(BALL)) {
+        if (equipment.remove("gnomeball")) {
             set("gnomeball_stored_ball", true)
         }
         storeBalls(this)
@@ -183,7 +180,7 @@ class Gnomeball : Script {
         clear("blocked_equip_message")
         softTimers.stop("gnomeball_defence")
         // The game ball stays on the pitch, a won ball in the inventory is the player's to keep
-        equipment.remove(BALL)
+        equipment.remove("gnomeball")
         options.remove("Pass")
         close("gnomeball_overlay")
         returnStoredBall()
@@ -194,24 +191,23 @@ class Gnomeball : Script {
             return
         }
         clear("gnomeball_stored_ball")
-        if (!inventory.add(BALL)) {
-            FloorItems.add(tile, BALL, revealTicks = 100, disappearTicks = 200, owner = this)
+        if (!inventory.add("gnomeball")) {
+            FloorItems.add(tile, "gnomeball", revealTicks = 100, disappearTicks = 200, owner = this)
         }
     }
 
     companion object {
-        const val BALL = "gnomeball"
         const val NO_BALL = "You need a ball in your hand to throw."
         private const val PASS_SLOT = 1
         private const val GRACE_TICKS = 4
 
         fun playing(player: Player): Boolean = player["gnomeball_playing", false]
 
-        fun hasBall(player: Player): Boolean = player.equipped(EquipSlot.Weapon).id == BALL
+        fun hasBall(player: Player): Boolean = player.equipped(EquipSlot.Weapon).id == "gnomeball"
 
         fun giveBall(player: Player, grace: Int = GRACE_TICKS): Boolean {
             player.clear("gnomeball_in_play")
-            if (!player.equipment.transaction { set(EquipSlot.Weapon.index, Item(BALL)) }) {
+            if (!player.equipment.transaction { set(EquipSlot.Weapon.index, Item("gnomeball")) }) {
                 return false
             }
             // Time to get away before the gnomes can tackle
@@ -219,13 +215,13 @@ class Gnomeball : Script {
             return true
         }
 
-        fun takeBall(player: Player): Boolean = hasBall(player) && player.equipment.remove(EquipSlot.Weapon.index, BALL)
+        fun takeBall(player: Player): Boolean = hasBall(player) && player.equipment.remove(EquipSlot.Weapon.index, "gnomeball")
 
         /**
          * The ref takes any gnomeballs being carried, giving only one back when the player leaves
          */
         fun storeBalls(player: Player) {
-            while (player.inventory.remove(BALL)) {
+            while (player.inventory.remove("gnomeball")) {
                 player["gnomeball_stored_ball"] = true
             }
         }

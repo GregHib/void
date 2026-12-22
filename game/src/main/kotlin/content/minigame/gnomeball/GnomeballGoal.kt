@@ -37,7 +37,7 @@ class GnomeballGoal : Script {
             return
         }
         if (tile.x >= goal.tile.x) {
-            message("You can't score from behind the goal.") // TODO proper message
+            message("You must be in front of the goal.")
             return
         }
         val distance = tile.distanceTo(goal.tile)
