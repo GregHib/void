@@ -37,7 +37,7 @@ import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.open
-import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.isAdmin
@@ -130,21 +130,17 @@ class DungeonEntrance : Script {
 
         adminCommand("dungeon_boss", stringArg("boss_name")) { args ->
             val name = args[0]
-            val theme = "frozen"
             val complexity = 1
-            val table = Tables.getOrNull("${theme}_c${complexity}_boss")
-            if (table == null) {
-                message("Unable to find boss rooms for $theme c$complexity")
-                return@adminCommand
-            }
-            val room = table.rows().firstOrNull { it.rowId == name }
-            if (room == null) {
+            val theme = listOf("frozen", "abandoned", "furnished", "occult", "warped")
+                .firstOrNull { Rows.getOrNull("${it}_c${complexity}_boss.$name") != null }
+            if (theme == null) {
                 message("Unable to find boss with name '$name'")
                 return@adminCommand
             }
+            val room = Rows.get("${theme}_c${complexity}_boss.$name")
             val width = 1
             val height = 2
-            val generator = DungeonGenerator(DungeonSize.Small, 1, complexity)
+            val generator = DungeonGenerator(DungeonSize.Small, room.intOrNull("start_floor") ?: 1, complexity)
             val boss = DungeonRoom(Tile(0, 1), true).apply {
                 type = DungeonRoomType.Boss
                 doors[3] = DungeonDoor.Normal

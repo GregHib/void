@@ -218,9 +218,12 @@ class DungeonMap(
 
     fun tile(room: DungeonRoom): Tile = region.tile.add(room.tile.x * 16, room.tile.y * 16)
 
-    fun tile(room: DungeonRoom, x: Int, y: Int): Tile {
-        val rotX = rotateX(x, y, room.rotation, 15)
-        val rotY = rotateY(x, y, room.rotation, 15)
+    /**
+     * @param size The size of the entity on the tile, as the south-west corner changes when rotated
+     */
+    fun tile(room: DungeonRoom, x: Int, y: Int, size: Int = 1): Tile {
+        val rotX = rotateX(x, y, room.rotation, 16 - size)
+        val rotY = rotateY(x, y, room.rotation, 16 - size)
         return tile(room).add(rotX, rotY)
     }
 

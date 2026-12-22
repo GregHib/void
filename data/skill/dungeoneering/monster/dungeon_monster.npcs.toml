@@ -5153,6 +5153,8 @@ id = 10628
 
 [rand_skeleton_melee_lvl1_1]
 id = 10629
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 25 # Guess
 hitpoints = 140 # Guess
 att = 13 # Guess
 str = 12 # Guess
@@ -5161,6 +5163,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl1_2]
 id = 10630
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 25 # Guess
 hitpoints = 140 # Guess
 att = 13 # Guess
 str = 12 # Guess
@@ -5169,6 +5173,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl1_3]
 id = 10631
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 25 # Guess
 hitpoints = 140 # Guess
 att = 13 # Guess
 str = 12 # Guess
@@ -5177,6 +5183,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl1_4]
 id = 10632
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 25 # Guess
 hitpoints = 140 # Guess
 att = 13 # Guess
 str = 12 # Guess
@@ -5185,6 +5193,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl2_1]
 id = 10633
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 31 # Guess
 hitpoints = 210 # Guess
 att = 20 # Guess
 str = 18 # Guess
@@ -5193,6 +5203,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl2_2]
 id = 10634
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 31 # Guess
 hitpoints = 210 # Guess
 att = 20 # Guess
 str = 18 # Guess
@@ -5201,6 +5213,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl2_3]
 id = 10635
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 31 # Guess
 hitpoints = 210 # Guess
 att = 20 # Guess
 str = 18 # Guess
@@ -5209,6 +5223,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl2_4]
 id = 10636
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 31 # Guess
 hitpoints = 210 # Guess
 att = 20 # Guess
 str = 18 # Guess
@@ -5217,6 +5233,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl3_1]
 id = 10637
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 39 # Guess
 hitpoints = 300 # Guess
 att = 28 # Guess
 str = 26 # Guess
@@ -5225,6 +5243,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl3_2]
 id = 10638
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 39 # Guess
 hitpoints = 300 # Guess
 att = 28 # Guess
 str = 26 # Guess
@@ -5233,6 +5253,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl3_3]
 id = 10639
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 39 # Guess
 hitpoints = 300 # Guess
 att = 28 # Guess
 str = 26 # Guess
@@ -5241,6 +5263,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl3_4]
 id = 10640
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 39 # Guess
 hitpoints = 300 # Guess
 att = 28 # Guess
 str = 26 # Guess
@@ -5249,6 +5273,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl3_5]
 id = 10641
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 39 # Guess
 hitpoints = 300 # Guess
 att = 28 # Guess
 str = 26 # Guess
@@ -5257,6 +5283,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl4_1]
 id = 10642
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 51 # Guess
 hitpoints = 420
 att = 36
 str = 38
@@ -5265,6 +5293,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl4_2]
 id = 10643
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 51 # Guess
 hitpoints = 420
 att = 36
 str = 38
@@ -5272,6 +5302,8 @@ def = 30
 
 [rand_skeleton_melee_lvl4_3]
 id = 10644
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 51 # Guess
 hitpoints = 420
 att = 36
 str = 38
@@ -5280,6 +5312,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl4_4]
 id = 10645
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 51 # Guess
 hitpoints = 420
 att = 36
 str = 38
@@ -5288,6 +5322,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl5_1]
 id = 10646
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 58 # Guess
 hitpoints = 520 # Guess
 att = 49 # Guess
 str = 45 # Guess
@@ -5296,6 +5332,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl5_2]
 id = 10647
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 58 # Guess
 hitpoints = 520 # Guess
 att = 49 # Guess
 str = 45 # Guess
@@ -5304,6 +5342,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl5_3]
 id = 10648
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 58 # Guess
 hitpoints = 520 # Guess
 att = 49 # Guess
 str = 45 # Guess
@@ -5312,6 +5352,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl5_4]
 id = 10649
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 58 # Guess
 hitpoints = 520 # Guess
 att = 49 # Guess
 str = 45 # Guess
@@ -5320,6 +5362,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl6_1]
 id = 10650
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 71 # Guess
 hitpoints = 670 # Guess
 att = 63 # Guess
 str = 58 # Guess
@@ -5328,6 +5372,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl6_2]
 id = 10651
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 71 # Guess
 hitpoints = 670 # Guess
 att = 63 # Guess
 str = 58 # Guess
@@ -5336,6 +5382,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl6_3]
 id = 10652
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 71 # Guess
 hitpoints = 670 # Guess
 att = 63 # Guess
 str = 58 # Guess
@@ -5344,6 +5392,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl6_4]
 id = 10653
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 71 # Guess
 hitpoints = 670 # Guess
 att = 63 # Guess
 str = 58 # Guess
@@ -5352,6 +5402,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl7_1]
 id = 10654
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 88 # Guess
 hitpoints = 860 # Guess
 att = 82 # Guess
 str = 75 # Guess
@@ -5360,6 +5412,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl7_2]
 id = 10655
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 88 # Guess
 hitpoints = 860 # Guess
 att = 82 # Guess
 str = 75 # Guess
@@ -5368,6 +5422,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl7_3]
 id = 10656
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 88 # Guess
 hitpoints = 860 # Guess
 att = 82 # Guess
 str = 75 # Guess
@@ -5376,6 +5432,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl7_4]
 id = 10657
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 88 # Guess
 hitpoints = 860 # Guess
 att = 82 # Guess
 str = 75 # Guess
@@ -5384,6 +5442,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl8_1]
 id = 10658
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 107 # Guess
 hitpoints = 1090 # Guess
 att = 102 # Guess
 str = 94 # Guess
@@ -5392,6 +5452,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl8_2]
 id = 10659
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 107 # Guess
 hitpoints = 1090 # Guess
 att = 102 # Guess
 str = 94 # Guess
@@ -5399,6 +5461,8 @@ def = 127 # Guess
 
 [rand_skeleton_melee_lvl8_3]
 id = 10660
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 107 # Guess
 hitpoints = 1090 # Guess
 att = 102 # Guess
 str = 94 # Guess
@@ -5407,6 +5471,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl8_4]
 id = 10661
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 107 # Guess
 hitpoints = 1090 # Guess
 att = 102 # Guess
 str = 94 # Guess
@@ -5415,6 +5481,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl9_1]
 id = 10662
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 132 # Guess
 hitpoints = 1370 # Guess
 att = 129 # Guess
 str = 119 # Guess
@@ -5423,6 +5491,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl9_2]
 id = 10663
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 132 # Guess
 hitpoints = 1370 # Guess
 att = 129 # Guess
 str = 119 # Guess
@@ -5431,6 +5501,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl9_3]
 id = 10664
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 132 # Guess
 hitpoints = 1370 # Guess
 att = 129 # Guess
 str = 119 # Guess
@@ -5439,6 +5511,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl9_4]
 id = 10665
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 132 # Guess
 hitpoints = 1370 # Guess
 att = 129 # Guess
 str = 119 # Guess
@@ -5447,6 +5521,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl10_1]
 id = 10666
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 150 # Guess
 hitpoints = 1580 # Guess
 att = 149 # Guess
 str = 137 # Guess
@@ -5455,6 +5531,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl10_2]
 id = 10667
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 150 # Guess
 hitpoints = 1580 # Guess
 att = 149 # Guess
 str = 137 # Guess
@@ -5463,6 +5541,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl10_3]
 id = 10668
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 150 # Guess
 hitpoints = 1580 # Guess
 att = 149 # Guess
 str = 137 # Guess
@@ -5471,6 +5551,8 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_melee_lvl10_4]
 id = 10669
+combat_def = "rand_skeleton_melee"
+max_hit_melee = 150 # Guess
 hitpoints = 1580 # Guess
 att = 149 # Guess
 str = 137 # Guess
@@ -5479,6 +5561,9 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_ranged_1]
 id = 10670
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 24 # Guess
+range = 10 # Guess
 hitpoints = 180
 att = 10
 str = 11
@@ -5487,6 +5572,9 @@ examine = "Could do with gaining a few pounds."
 
 [rand_skeleton_ranged_2]
 id = 10671
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 28 # Guess
+range = 17 # Guess
 hitpoints = 200 # Guess
 att = 17 # Guess
 str = 15 # Guess
@@ -5494,6 +5582,9 @@ def = 17 # Guess
 
 [rand_skeleton_ranged_3]
 id = 10672
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 33 # Guess
+range = 23 # Guess
 hitpoints = 270 # Guess
 att = 23 # Guess
 str = 20 # Guess
@@ -5501,6 +5592,9 @@ def = 23 # Guess
 
 [rand_skeleton_ranged_4]
 id = 10673
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 41 # Guess
+range = 33 # Guess
 hitpoints = 390 # Guess
 att = 33 # Guess
 str = 28 # Guess
@@ -5508,6 +5602,9 @@ def = 33 # Guess
 
 [rand_skeleton_ranged_5]
 id = 10674
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 49 # Guess
+range = 43 # Guess
 hitpoints = 500 # Guess
 att = 43 # Guess
 str = 36 # Guess
@@ -5515,6 +5612,9 @@ def = 43 # Guess
 
 [rand_skeleton_ranged_6]
 id = 10675
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 63 # Guess
+range = 50 # Guess
 hitpoints = 700
 att = 50
 str = 50
@@ -5522,6 +5622,9 @@ def = 40
 
 [rand_skeleton_ranged_7]
 id = 10676
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 74 # Guess
+range = 75 # Guess
 hitpoints = 690
 att = 75
 str = 61
@@ -5529,6 +5632,9 @@ def = 45
 
 [rand_skeleton_ranged_8]
 id = 10677
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 87 # Guess
+range = 74 # Guess
 hitpoints = 770
 att = 74
 str = 74
@@ -5536,6 +5642,9 @@ def = 74
 
 [rand_skeleton_ranged_9]
 id = 10678
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 86 # Guess
+range = 88 # Guess
 hitpoints = 1020 # Guess
 att = 88 # Guess
 str = 73 # Guess
@@ -5543,6 +5652,9 @@ def = 88 # Guess
 
 [rand_skeleton_ranged_10]
 id = 10679
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 95 # Guess
+range = 98 # Guess
 hitpoints = 1150 # Guess
 att = 98 # Guess
 str = 82 # Guess
@@ -5550,6 +5662,9 @@ def = 98 # Guess
 
 [rand_skeleton_ranged_11]
 id = 10680
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 102 # Guess
+range = 106 # Guess
 hitpoints = 1240 # Guess
 att = 106 # Guess
 str = 89 # Guess
@@ -5557,6 +5672,9 @@ def = 106 # Guess
 
 [rand_skeleton_ranged_12]
 id = 10681
+combat_def = "rand_skeleton_ranged"
+max_hit_range = 113 # Guess
+range = 120 # Guess
 hitpoints = 1410 # Guess
 att = 120 # Guess
 str = 100 # Guess
@@ -5564,6 +5682,9 @@ def = 120 # Guess
 
 [rand_skeleton_mage_1]
 id = 10682
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 22 # Guess
+mage = 10 # Guess
 hitpoints = 110 # Guess
 att = 10 # Guess
 str = 9 # Guess
@@ -5571,6 +5692,9 @@ def = 12 # Guess
 
 [rand_skeleton_mage_2]
 id = 10683
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 27 # Guess
+mage = 15 # Guess
 hitpoints = 160 # Guess
 att = 15 # Guess
 str = 14 # Guess
@@ -5578,6 +5702,9 @@ def = 18 # Guess
 
 [rand_skeleton_mage_3]
 id = 10684
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 34 # Guess
+mage = 22 # Guess
 hitpoints = 240 # Guess
 att = 22 # Guess
 str = 21 # Guess
@@ -5585,6 +5712,9 @@ def = 28 # Guess
 
 [rand_skeleton_mage_4]
 id = 10685
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 40 # Guess
+mage = 29 # Guess
 hitpoints = 310 # Guess
 att = 29 # Guess
 str = 27 # Guess
@@ -5592,6 +5722,9 @@ def = 36 # Guess
 
 [rand_skeleton_mage_5]
 id = 10686
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 51 # Guess
+mage = 36 # Guess
 hitpoints = 420
 att = 36
 str = 38
@@ -5599,6 +5732,9 @@ def = 30
 
 [rand_skeleton_mage_6]
 id = 10687
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 53 # Guess
+mage = 43 # Guess
 hitpoints = 460 # Guess
 att = 43 # Guess
 str = 40 # Guess
@@ -5606,6 +5742,9 @@ def = 54 # Guess
 
 [rand_skeleton_mage_7]
 id = 10688
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 63 # Guess
+mage = 54 # Guess
 hitpoints = 570 # Guess
 att = 54 # Guess
 str = 50 # Guess
@@ -5613,6 +5752,9 @@ def = 67 # Guess
 
 [rand_skeleton_mage_8]
 id = 10689
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 85 # Guess
+mage = 72 # Guess
 hitpoints = 510
 att = 72
 str = 72
@@ -5620,6 +5762,9 @@ def = 72
 
 [rand_skeleton_mage_9]
 id = 10690
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 87 # Guess
+mage = 74 # Guess
 hitpoints = 770
 att = 74
 str = 74
@@ -5627,6 +5772,9 @@ def = 74
 
 [rand_skeleton_mage_10]
 id = 10691
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 87 # Guess
+mage = 81 # Guess
 hitpoints = 860 # Guess
 att = 81 # Guess
 str = 74 # Guess
@@ -5634,6 +5782,9 @@ def = 100 # Guess
 
 [rand_skeleton_mage_11]
 id = 10692
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 103 # Guess
+mage = 97 # Guess
 hitpoints = 1030 # Guess
 att = 97 # Guess
 str = 90 # Guess
@@ -5641,6 +5792,9 @@ def = 121 # Guess
 
 [rand_skeleton_mage_12]
 id = 10693
+combat_def = "rand_skeleton_mage"
+max_hit_magic = 117 # Guess
+mage = 113 # Guess
 hitpoints = 1200 # Guess
 att = 113 # Guess
 str = 104 # Guess
@@ -8490,6 +8644,8 @@ id = 11721
 
 [rand_oclt_necrolord_add_01]
 id = 11722
+combat_def = "necrolord_skeleton"
+max_hit_crush = 101 # Guess
 hitpoints = 250 # Guess
 att = 22 # Guess
 str = 22 # Guess
@@ -8498,6 +8654,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_02]
 id = 11723
+combat_def = "necrolord_skeleton"
+max_hit_crush = 133 # Guess
 hitpoints = 360 # Guess
 att = 32 # Guess
 str = 31 # Guess
@@ -8505,6 +8663,8 @@ def = 30 # Guess
 
 [rand_oclt_necrolord_add_03]
 id = 11724
+combat_def = "necrolord_skeleton"
+max_hit_crush = 168 # Guess
 hitpoints = 520 # Guess
 att = 46 # Guess
 str = 44 # Guess
@@ -8512,6 +8672,8 @@ def = 42 # Guess
 
 [rand_oclt_necrolord_add_04]
 id = 11725
+combat_def = "necrolord_skeleton"
+max_hit_crush = 197 # Guess
 hitpoints = 630 # Guess
 att = 55 # Guess
 str = 54 # Guess
@@ -8519,6 +8681,8 @@ def = 51 # Guess
 
 [rand_oclt_necrolord_add_05]
 id = 11726
+combat_def = "necrolord_skeleton"
+max_hit_crush = 232 # Guess
 hitpoints = 700 # Guess
 att = 61 # Guess
 str = 59 # Guess
@@ -8527,6 +8691,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_06]
 id = 11727
+combat_def = "necrolord_skeleton"
+max_hit_crush = 267 # Guess
 hitpoints = 760 # Guess
 att = 66 # Guess
 str = 64 # Guess
@@ -8535,6 +8701,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_07]
 id = 11728
+combat_def = "necrolord_skeleton"
+max_hit_crush = 298 # Guess
 hitpoints = 810 # Guess
 att = 71 # Guess
 str = 68 # Guess
@@ -8543,6 +8711,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_08]
 id = 11729
+combat_def = "necrolord_skeleton"
+max_hit_crush = 330 # Guess
 hitpoints = 850 # Guess
 att = 74 # Guess
 str = 72 # Guess
@@ -8551,6 +8721,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_09]
 id = 11730
+combat_def = "necrolord_skeleton"
+max_hit_crush = 360 # Guess
 hitpoints = 890 # Guess
 att = 78 # Guess
 str = 75 # Guess
@@ -8559,6 +8731,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_10]
 id = 11731
+combat_def = "necrolord_skeleton"
+max_hit_crush = 391 # Guess
 hitpoints = 920 # Guess
 att = 80 # Guess
 str = 77 # Guess
@@ -8567,6 +8741,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_11]
 id = 11732
+combat_def = "necrolord_skeleton"
+max_hit_crush = 421 # Guess
 hitpoints = 960 # Guess
 att = 83 # Guess
 str = 81 # Guess
@@ -8575,6 +8751,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_12]
 id = 11733
+combat_def = "necrolord_skeleton"
+max_hit_crush = 450 # Guess
 hitpoints = 980 # Guess
 att = 85 # Guess
 str = 83 # Guess
@@ -8583,6 +8761,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_13]
 id = 11734
+combat_def = "necrolord_skeleton"
+max_hit_crush = 481 # Guess
 hitpoints = 1010 # Guess
 att = 88 # Guess
 str = 85 # Guess
@@ -8591,6 +8771,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_14]
 id = 11735
+combat_def = "necrolord_skeleton"
+max_hit_crush = 510 # Guess
 hitpoints = 1020 # Guess
 att = 90 # Guess
 str = 87 # Guess
@@ -8599,6 +8781,8 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_necrolord_add_15]
 id = 11736
+combat_def = "necrolord_skeleton"
+max_hit_crush = 540 # Guess
 hitpoints = 1060 # Guess
 att = 92 # Guess
 str = 89 # Guess
@@ -8607,6 +8791,7 @@ examine = "A skeleton, reanimated by a necrolord!"
 
 [rand_oclt_demon_mage_1]
 id = 11887
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
@@ -8614,48 +8799,56 @@ examine = "A mage concentrating on holding the demon in place."
 
 [rand_oclt_demon_mage_2]
 id = 11888
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_demon_mage_3]
 id = 11889
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_demon_mage_4]
 id = 11890
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_demon_mage_5]
 id = 11891
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_demon_mage_6]
 id = 11892
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_demon_mage_7]
 id = 11893
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_demon_mage_8]
 id = 11894
+combat_def = "yklagor_mage"
 hitpoints = 620 # Guess
 def = 49 # Guess
 mage = 78 # Guess
 
 [rand_oclt_eyesplosion_add_01]
 id = 11910
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 450 # Guess
 att = 40 # Guess
 str = 38 # Guess
@@ -8664,6 +8857,7 @@ examine = "Miniature abominations."
 
 [rand_oclt_eyesplosion_add_02]
 id = 11911
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 620 # Guess
 att = 54 # Guess
 str = 53 # Guess
@@ -8671,6 +8865,7 @@ def = 50 # Guess
 
 [rand_oclt_eyesplosion_add_03]
 id = 11912
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 720 # Guess
 att = 63 # Guess
 str = 61 # Guess
@@ -8678,6 +8873,7 @@ def = 58 # Guess
 
 [rand_oclt_eyesplosion_add_04]
 id = 11913
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 790 # Guess
 att = 69 # Guess
 str = 67 # Guess
@@ -8685,6 +8881,7 @@ def = 64 # Guess
 
 [rand_oclt_eyesplosion_add_05]
 id = 11914
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 850 # Guess
 att = 74 # Guess
 str = 72 # Guess
@@ -8692,6 +8889,7 @@ def = 69 # Guess
 
 [rand_oclt_eyesplosion_add_06]
 id = 11915
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 900 # Guess
 att = 78 # Guess
 str = 76 # Guess
@@ -8699,6 +8897,7 @@ def = 73 # Guess
 
 [rand_oclt_eyesplosion_add_07]
 id = 11916
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 940 # Guess
 att = 82 # Guess
 str = 79 # Guess
@@ -8706,6 +8905,7 @@ def = 76 # Guess
 
 [rand_oclt_eyesplosion_add_08]
 id = 11917
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 970 # Guess
 att = 84 # Guess
 str = 82 # Guess
@@ -8713,6 +8913,7 @@ def = 79 # Guess
 
 [rand_oclt_eyesplosion_add_09]
 id = 11918
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1000 # Guess
 att = 87 # Guess
 str = 84 # Guess
@@ -8720,6 +8921,7 @@ def = 81 # Guess
 
 [rand_oclt_eyesplosion_add_10]
 id = 11919
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1020 # Guess
 att = 90 # Guess
 str = 87 # Guess
@@ -8727,6 +8929,7 @@ def = 83 # Guess
 
 [rand_oclt_eyesplosion_add_11]
 id = 11920
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1050 # Guess
 att = 91 # Guess
 str = 88 # Guess
@@ -8734,6 +8937,7 @@ def = 85 # Guess
 
 [rand_oclt_eyesplosion_add_12]
 id = 11921
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1080 # Guess
 att = 94 # Guess
 str = 91 # Guess
@@ -8741,6 +8945,7 @@ def = 87 # Guess
 
 [rand_oclt_eyesplosion_add_13]
 id = 11922
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1090 # Guess
 att = 96 # Guess
 str = 93 # Guess
@@ -8748,6 +8953,7 @@ def = 89 # Guess
 
 [rand_oclt_eyesplosion_add_14]
 id = 11923
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1120 # Guess
 att = 97 # Guess
 str = 94 # Guess
@@ -8755,6 +8961,7 @@ def = 91 # Guess
 
 [rand_oclt_eyesplosion_add_15]
 id = 11924
+combat_def = "flesh_spoiler_spawn"
 hitpoints = 1130 # Guess
 att = 98 # Guess
 str = 95 # Guess

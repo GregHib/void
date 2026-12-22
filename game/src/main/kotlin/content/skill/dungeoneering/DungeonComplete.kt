@@ -36,7 +36,7 @@ import kotlin.math.pow
 
 class DungeonComplete : Script {
     init {
-        objectOperate("End-dungeon", "rand_dungeon_end_trapdoor_unlocked_frozen") {
+        objectOperate("End-dungeon", "rand_dungeon_end_trapdoor_unlocked_*") {
             if (get("dungeon_move_on_vote", false)) {
                 // https://youtu.be/lOQ0CfveKwY?t=710
                 message("You have already voted to move on.")

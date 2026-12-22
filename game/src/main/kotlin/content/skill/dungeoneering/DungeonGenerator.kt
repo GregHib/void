@@ -355,7 +355,7 @@ class DungeonGenerator(
                         }
                     }
                     if (floor in 12..17) {
-                        // TODO skip seeker sentinel puzzle, balak pummeller and shadow forgr ihlakhizan bosses
+                        // TODO skip seeker sentinel puzzle
                     }
                     val zone = Zone(row.int("x"), row.int("y"))
                     val actualDoors = row.boolList("doors")

@@ -4,8 +4,10 @@ import com.github.michaelbull.logging.InlineLogger
 import content.quest.instance
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.Character
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -164,3 +166,23 @@ internal val Direction.roomIndex: Int
     }
 
 internal fun Character.dungeonRoomBounds(): Rectangle = DungeonRoom.dungeonRoomBounds(tile)
+
+/**
+ * All living players in the same room, 16x16 rooms always line up with 2x2 zones
+ */
+internal fun Character.dungeonRoomPlayers(): List<Player> {
+    val room = dungeonRoomBounds()
+    return room.toZones(tile.level).flatMap { zone -> Players.at(zone) }.filter { it.tile in room && !it.dead }
+}
+
+/**
+ * The current tile of a position in the original map of a boss room
+ * @param x Horizontal offset from the unrotated room's south-west corner, 0..15
+ * @param y Vertical offset from the unrotated room's south-west corner, 0..15
+ * @param size The size of the entity which will be on the tile
+ */
+internal fun NPC.dungeonRoomTile(x: Int, y: Int, size: Int = 1): Tile {
+    val room = dungeonRoomBounds()
+    val rotation: Int = get("room_rotation", 0)
+    return Tile(room.minX - 1 + DungeonMap.rotateX(x, y, rotation, 16 - size), room.minY - 1 + DungeonMap.rotateY(x, y, rotation, 16 - size), tile.level)
+}

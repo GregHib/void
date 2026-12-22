@@ -1,0 +1,23 @@
+[gluttonous_behemoth_range_travel]
+id = 2610
+delay = 35
+height = -27
+end_height = -9
+curve = 10
+time_offset = 10
+multiplier = 10
+
+[gluttonous_behemoth_range_impact]
+id = 2611
+
+[gluttonous_behemoth_magic_travel]
+id = 2612
+delay = 30
+height = -27
+end_height = -9
+curve = 10
+time_offset = 10
+multiplier = 10
+
+[gluttonous_behemoth_magic_impact]
+id = 2613

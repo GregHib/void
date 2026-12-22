@@ -1,0 +1,35 @@
+# The body and core share a combat definition unless the core uses flesh_spoiler_core
+[flesh_spoiler_haasghenahk]
+defend_anim = "flesh_defend"
+death_anim = "flesh_core_death"
+# TODO sounds
+
+[flesh_spoiler_haasghenahk.eyeball]
+chance = 1
+range = 10
+condition = "flesh_spoiler_mobile"
+anim = "flesh_eyeball"
+target_hit = { offense = "crush", max = 10, delay = 60 } # Guess delay
+
+[flesh_spoiler_haasghenahk.magic]
+chance = 1
+range = 10
+condition = "flesh_spoiler_mobile"
+anim = "flesh_magic"
+target_hit = { offense = "magic", max = 10 }
+
+[flesh_spoiler_core]
+defend_anim = "flesh_core_defend"
+death_anim = "flesh_core_death"
+# TODO sounds
+
+[flesh_spoiler_spawn]
+defend_anim = "flesh_spawn_defend"
+death_anim = "flesh_spawn_death"
+# TODO sounds
+
+[flesh_spoiler_spawn.melee]
+chance = 1
+range = 1
+anim = "flesh_spawn_melee"
+target_hit = { offense = "crush", max = 40 } # Guess

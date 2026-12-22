@@ -1,0 +1,35 @@
+[bulwark_beast_armour_break]
+id = 1629
+
+[bulwark_beast_range_cast]
+id = 2394
+
+[bulwark_beast_range_travel]
+id = 2395
+delay = 34
+height = 3
+end_height = -9
+curve = 10
+time_offset = 7
+multiplier = 10
+
+[bulwark_beast_range_impact]
+id = 2396
+
+[bulwark_beast_magic_cast]
+id = 2397
+
+[bulwark_beast_magic_travel]
+id = 2398
+delay = 20
+height = -6
+end_height = -9
+curve = 10
+time_offset = 21
+multiplier = 10
+
+[bulwark_beast_magic_impact]
+id = 2399
+
+[bulwark_beast_rock_fall]
+id = 2400

@@ -1,0 +1,25 @@
+[unholy_cursebearer]
+defend_anim = "unholy_cursebearer_defend"
+death_anim = "unholy_cursebearer_death"
+# TODO attack, defend and death sounds
+
+[unholy_cursebearer.melee]
+chance = 2
+range = 1
+anim = "unholy_cursebearer_melee"
+target_hit = { offense = "crush", max = 10 }
+
+[unholy_cursebearer.blast]
+chance = 1
+range = 10
+anim = "unholy_cursebearer_blast"
+gfx = "unholy_cursebearer_blast_cast"
+target_hit = { offense = "magic", max = 10, delay = 40 }
+
+[unholy_cursebearer.blasts]
+chance = 2
+range = 10
+condition = "unholy_cursebearer_distant"
+anim = "unholy_cursebearer_cast"
+multi_target_area = "dungeoneering_room"
+target_hit = { offense = "magic", max = 10, delay = 10 }

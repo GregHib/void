@@ -1,0 +1,22 @@
+# The recording used newer anims which aren't in the cache, these are from the same skeleton
+# as Yk'Lagor's render animation
+[yklagor_melee]
+id = 14374 # Guess
+
+[yklagor_death]
+id = 14378 # Guess
+
+[yklagor_magic]
+id = 14383 # Guess
+
+[yklagor_dark_eruption]
+id = 14384 # Guess
+
+[yklagor_death_grip]
+id = 14390 # Guess
+
+[yklagor_death_grip_player]
+id = 14388
+
+[yklagor_defend]
+id = 14370 # Guess

@@ -2,8 +2,8 @@ package content.skill.dungeoneering
 
 import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.game.pathfinder.flag.CollisionFlag
+import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
-import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.combatLevel
@@ -12,7 +12,6 @@ import world.gregs.voidps.engine.entity.obj.remove
 import world.gregs.voidps.engine.map.collision.CollisionStrategyProvider
 import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.type.Direction
-import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.area.Rectangle
 import world.gregs.voidps.type.random
 import kotlin.random.nextInt
@@ -25,8 +24,15 @@ object DungeonNPCs {
         val members = dungeon.members.sortedBy { it.combatLevel }.take(dungeon.playerCount)
         val average = members.sumOf { it.combatLevel } / members.size
 
-        val row = Rows.getOrNull("boss_spawns.${room.name}") ?: return
+        for (row in Tables.get("boss_spawns").rows()) {
+            // Rooms with multiple bosses have a row for each
+            if (row.rowId == room.name || row.rowId.startsWith("${room.name}_")) {
+                spawnBoss(dungeon, room, row, average)
+            }
+        }
+    }
 
+    private fun spawnBoss(dungeon: DungeonMap, room: DungeonRoom, row: RowDefinition, average: Int) {
         val ids = row.npcList("ids")
         // Take lowest level
         val id = ids
@@ -36,10 +42,11 @@ object DungeonNPCs {
 
         val tile = row.tile("tile")
         val direction = Direction.SOUTH
-        val actual = Tile(tile.x.rem(16), tile.y.rem(16))
         val clientRotation = (4 - room.rotation) % 4
-        val boss = NPCs.add(id, dungeon.tile(room, actual.x, actual.y), direction.rotate(clientRotation * 2))
+        val size = NPCDefinitions.get(id).size
+        val boss = NPCs.add(id, dungeon.tile(room, tile.x.rem(16), tile.y.rem(16), size), direction.rotate(clientRotation * 2))
         boss["in_multi_combat"] = true
+        boss["room_rotation"] = room.rotation
         room.monsters++
     }
 

@@ -1,0 +1,12 @@
+# Raised versions are pillar_63, pillar_64 and pillar_65
+[blink_pillar_sunken_63]
+id = 32195
+examine = "A sunken pillar." # TODO proper examine
+
+[blink_pillar_sunken_64]
+id = 32201
+examine = "A sunken pillar." # TODO proper examine
+
+[blink_pillar_sunken_65]
+id = 32231
+examine = "A sunken pillar." # TODO proper examine

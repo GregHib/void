@@ -1,0 +1,35 @@
+[hobgoblin_geomancer]
+defend_anim = "hobgoblin_geomancer_defend"
+death_anim = "hobgoblin_geomancer_death"
+# TODO sounds
+# TODO confuse and curse spells (not recorded)
+
+[hobgoblin_geomancer.melee]
+chance = 3
+range = 1
+anim = "hobgoblin_geomancer_melee"
+target_hit = { offense = "crush", max = 10 }
+
+# Projectiles of the spells below are launched by the script
+[hobgoblin_geomancer.earth_blast]
+chance = 4
+range = 10
+anim = "hobgoblin_geomancer_earth_blast"
+gfx = "earth_blast_cast"
+target_hit = { offense = "magic", max = 10, delay = 20 }
+
+[hobgoblin_geomancer.prayer_sap]
+chance = 3
+range = 10
+anim = "hobgoblin_geomancer_prayer_sap"
+
+[hobgoblin_geomancer.weaken]
+chance = 1
+range = 10
+anim = "hobgoblin_geomancer_weaken"
+
+[hobgoblin_geomancer.entangle]
+chance = 1
+range = 10
+condition = "hobgoblin_geomancer_unbound"
+anim = "hobgoblin_geomancer_entangle"
