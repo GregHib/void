@@ -5,9 +5,11 @@ import WorldTest
 import containsMessage
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
+import content.entity.combat.damageDealers
 import content.entity.combat.hit.damage
 import content.entity.combat.hit.hit
 import content.entity.combat.target
+import content.entity.combat.underAttack
 import content.entity.effect.freeze
 import content.entity.effect.transform
 import content.entity.player.effect.energy.runEnergy
@@ -25,6 +27,7 @@ import intEntry
 import interfaceOption
 import itemOnNpc
 import itemOption
+import kotlinx.coroutines.test.runTest
 import messages
 import npcOption
 import objectOption
@@ -46,9 +49,11 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.mode.Follow
@@ -64,14 +69,15 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.moveAll
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.blocked
 import world.gregs.voidps.engine.map.collision.clear
@@ -507,6 +513,73 @@ internal class StealingCreationTest : WorldTest() {
 
         assertEquals(2, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_3"])
         assertFalse(npc["stealing_creation_ended", false])
+    }
+
+    @Test
+    fun `Logging out of a game locks the player out like leaving does`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val teammate = join(npc, "blue")
+        blue.inventory.add("sacred_clay_class_3", 2)
+
+        runTest { get<AccountManager>().logout(blue, false) }
+        tick(3)
+
+        assertEquals(listOf(teammate), StealingCreation.players(npc, "blue"))
+        assertEquals(2, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_3"])
+        // Kept when they log back in
+        assertTrue(VariableDefinitions.get("stealing_creation_deserter")!!.persistent)
+        assertFalse(StealingCreationLobby.allowed(blue))
+    }
+
+    @Test
+    fun `Logging out in a fight drops what was carried for the attacker`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        join(npc, "red")
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        red.inventory.add("arrows_class_5", 600)
+        red.addVarbit(red.getActivePrayerVarKey(), "protect_item")
+        tick()
+        val tile = red.tile
+
+        blue.playerOption(red, "Attack")
+        tickIf(30) { red.damageDealers.isEmpty() }
+        assertTrue(red.underAttack)
+        runTest { get<AccountManager>().logout(red, false) }
+        tick(3)
+
+        val dropped = FloorItems.at(tile)
+        assertEquals(599, dropped.filter { it.id == "arrows_class_5" }.sumOf { it.amount })
+        assertTrue(dropped.all { it.owner == blue.accountName })
+        assertEquals(1, blue["stealing_creation_kills", 0])
+        // Only what the prayer kept goes home
+        assertEquals(mapOf("arrows_class_5" to 1), npc.get<MutableMap<String, Int>>("stealing_creation_red_stock"))
+    }
+
+    @Test
+    fun `Logging out while dying still drops everything for the killer`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        join(npc, "red")
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        red.inventory.add("sacred_clay_class_1", 2)
+        tick()
+        val tile = red.tile
+
+        red.damage(10_000, source = blue)
+        tick(2)
+        assertTrue(red.dead)
+        runTest { get<AccountManager>().logout(red, false) }
+        tick(8)
+
+        assertEquals(2, FloorItems.at(tile).filter { it.id == "sacred_clay_class_1" }.sumOf { it.amount })
+        assertTrue(npc.get<MutableMap<String, Int>>("stealing_creation_red_stock").isNullOrEmpty())
+        assertEquals(1, blue["stealing_creation_kills", 0])
     }
 
     @Test
@@ -1457,6 +1530,17 @@ internal class StealingCreationTest : WorldTest() {
         blue.playerOption(red, "Pickpocket")
         tick(4)
         assertEquals(3, red.inventory.count("sacred_clay_class_2"))
+    }
+
+    /**
+     * Someone else on [team], so it isn't left empty when a player quits
+     */
+    private fun join(npc: NPC, team: String): Player {
+        val player = createPlayer(StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, team)).add(4, 4))
+        player["stealing_creation_controller"] = npc
+        player["stealing_creation_team"] = team
+        StealingCreation.players(npc, team).add(player)
+        return player
     }
 
     private fun start(): Pair<Player, Player> {

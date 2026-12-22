@@ -2,7 +2,9 @@ package content.minigame.stealing_creation
 
 import content.entity.combat.attackers
 import content.entity.combat.damageDealers
+import content.entity.combat.killer
 import content.entity.combat.target
+import content.entity.combat.underAttack
 import content.entity.world.music.playTrack
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
@@ -74,9 +76,11 @@ class StealingCreation : Script {
             dropAll(npc)
         }
 
+        // "If the player has not been able to complete their previous game due to logging out, leaving or lag, they are not allowed
+        // to start another game for five minutes". https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Entering_a_game
         playerDespawn {
             if (controller(this) != null) {
-                leave(this, deserter = false)
+                leave(this, deserter = true)
             }
         }
 
@@ -117,14 +121,7 @@ class StealingCreation : Script {
      * https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Death
      */
     private fun Player.dropAll(npc: NPC) {
-        val killer = damageDealers.maxByOrNull { it.value }?.key as? Player
-        inc("stealing_creation_deaths")
-        if (killer != null && controller(killer) == npc) {
-            val kills = killer.inc("stealing_creation_kills")
-            killer.message("You killed $name!")
-            killer.message("Kills: $kills")
-            message("${killer.name} killed you!")
-        }
+        val killer = creditKill(npc)
         // Anyone still set on them finds nobody there once they're back in their base
         for (player in players(npc, "blue") + players(npc, "red")) {
             if (player.target == this) {
@@ -143,32 +140,6 @@ class StealingCreation : Script {
             if (controller(player) == npc) {
                 player.drop(fell, killer, protect)
             }
-        }
-    }
-
-    private fun Player.drop(tile: Tile, killer: Player?, protect: Boolean) {
-        val items = (inventory.items + equipment.items).filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
-        val kept = if (protect) items.maxByOrNull { it.def.cost } else null
-        val keptIndex = items.indexOf(kept)
-        for ((index, item) in items.withIndex()) {
-            // Admins can spawn items, so nothing they carry is ever dropped for others
-            if (isAdmin()) {
-                continue
-            }
-            // Only one of a stack is protected
-            val amount = if (index == keptIndex) item.amount - 1 else item.amount
-            if (amount > 0) {
-                FloorItems.add(tile, item.id, amount, revealTicks = REVEAL_TICKS, disappearTicks = DISAPPEAR_TICKS, owner = killer ?: this)
-            }
-        }
-        val cape = equipment[EquipSlot.Cape.index]
-        inventory.clear()
-        equipment.clear()
-        if (cape.isNotEmpty()) {
-            equipment.transaction { set(EquipSlot.Cape.index, cape) }
-        }
-        if (kept != null) {
-            inventory.add(kept.id)
         }
     }
 
@@ -622,6 +593,11 @@ class StealingCreation : Script {
             }
             // Items offered on the give screen go back to the inventory first so they are stored with the rest
             player.closeInterfaces()
+            // Nobody escapes a fight by quitting: it's lost, and what they carried with it. That's an assumption, only the five minute ban is known
+            if (team != null && !tutorial && (player.dead || (player.underAttack && !safe(player)))) {
+                val killer = if (player.dead) player.killer as? Player else player.creditKill(npc)
+                player.drop(player.tile, killer, player.praying("protect_item"))
+            }
             // Whatever the player carried appears in their team's base
             if (team != null && !tutorial && !npc["stealing_creation_ended", false]) {
                 val items = player.inventory.items + player.equipment.items + player.beastOfBurden.items
@@ -650,6 +626,47 @@ class StealingCreation : Script {
             }
             if (players(npc, "blue").isEmpty() || players(npc, "red").isEmpty()) {
                 endGame(npc)
+            }
+        }
+
+        /**
+         * Scores the death for whoever did the most damage, returning them
+         */
+        private fun Player.creditKill(npc: NPC): Player? {
+            val killer = killer as? Player
+            inc("stealing_creation_deaths")
+            if (killer != null && controller(killer) == npc) {
+                val kills = killer.inc("stealing_creation_kills")
+                killer.message("You killed $name!")
+                killer.message("Kills: $kills")
+                message("${killer.name} killed you!")
+            }
+            return killer
+        }
+
+        private fun Player.drop(tile: Tile, killer: Player?, protect: Boolean) {
+            val items = (inventory.items + equipment.items).filter { it.isNotEmpty() && !it.id.startsWith("cape_stealing_creation") }
+            val kept = if (protect) items.maxByOrNull { it.def.cost } else null
+            val keptIndex = items.indexOf(kept)
+            for ((index, item) in items.withIndex()) {
+                // Admins can spawn items, so nothing they carry is ever dropped for others
+                if (isAdmin()) {
+                    continue
+                }
+                // Only one of a stack is protected
+                val amount = if (index == keptIndex) item.amount - 1 else item.amount
+                if (amount > 0) {
+                    FloorItems.add(tile, item.id, amount, revealTicks = REVEAL_TICKS, disappearTicks = DISAPPEAR_TICKS, owner = killer ?: this)
+                }
+            }
+            val cape = equipment[EquipSlot.Cape.index]
+            inventory.clear()
+            equipment.clear()
+            if (cape.isNotEmpty()) {
+                equipment.transaction { set(EquipSlot.Cape.index, cape) }
+            }
+            if (kept != null) {
+                inventory.add(kept.id)
             }
         }
 
