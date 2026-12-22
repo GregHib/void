@@ -639,10 +639,10 @@ max_range = 4
 wander_range = 65
 max_range = 80
 
-[.gerald_baxtorian_falls]
+[.gerald]
 wander_range = 2
 
-[.hudon_baxtorian_falls]
+[.hudon]
 wander_range = 1
 
 [.golrie]
@@ -4498,7 +4498,7 @@ max_range = 0
 wander_range = 0
 max_range = 0
 
-[.rasolo_baxtorian_falls]
+[.rasolo]
 wander_range = 10
 
 [.giant_skeleton_shadow_dungeon]
@@ -6410,7 +6410,7 @@ max_range = 50
 wander_range = 0
 max_range = 50
 
-[.otto_godblessed_baxtorian_falls]
+[.otto_godblessed]
 wander_range = 1
 
 [.gull_mudskipper_point]

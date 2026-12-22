@@ -74,7 +74,7 @@ class PostQuestNpcsTest : WorldTest() {
         player.npcOption(elkoy, "Follow")
         tick(5)
 
-        assertEquals(Tile(2515, 3159), player.tile)
+        assertEquals(Tile(2515, 3160), player.tile)
     }
 
     @Test
@@ -87,10 +87,10 @@ class PostQuestNpcsTest : WorldTest() {
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
-        player.dialogueContinue(2)
+        player.skipDialogues()
         tick(5)
 
-        assertEquals(Tile(2504, 3192), player.tile)
+        assertEquals(Tile(2504, 3190), player.tile)
     }
 
     @Test

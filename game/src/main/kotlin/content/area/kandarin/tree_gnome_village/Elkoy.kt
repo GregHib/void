@@ -1,65 +1,68 @@
 package content.area.kandarin.tree_gnome_village
 
+import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.Quiz
+import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
-import content.entity.player.dialogue.type.statement
+import content.quest.questCompleted
+import content.quest.questStarted
 import world.gregs.voidps.engine.Script
-import world.gregs.voidps.engine.client.ui.closeDialogue
-import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.move.tele
-import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 
 class Elkoy : Script {
 
     init {
-        // https://runescape.wiki/w/Transcript:Elkoy (After Tree Gnome Village)
-        npcOperate("Talk-to", "elkoy_tree_gnome_village_4") { (target) ->
-            val outside = target.outsideMaze()
-            player<Happy>("Hello Elkoy.")
-            if (outside) {
-                npc<Happy>("Hi there, I hope life is treating you well. Would you like me to show you the way to the village?")
+        npcOperate("Talk-to", "elkoy_tree_gnome_village*") { (target) ->
+            val outside = target.id == "elkoy_tree_gnome_village" || target.id == "elkoy_tree_gnome_village_3"
+            if (!questCompleted("tree_gnome_village")) {
+                player<Neutral>("Hello there.")
+                npc<Happy>(if (outside) "Hello, welcome to our maze. I'm Elkoy the tree gnome." else "Hello, welcome to our village. I'm Elkoy the tree gnome.")
+                player<Quiz>(if (outside) "I haven't heard of your sort." else "I haven't heard of your sort before.")
+                npc<Sad>("There's not many of us left. Once you could find tree gnomes anywhere in the world, now we hide in small groups to avoid capture.")
+                player<Quiz>("Capture by whom?")
+                npc<Angry>("Tree gnomes have been hunted for so called 'fun' since as long as I can remember.")
+                npc<Sad>("Our main threat nowadays are General Khazard's troops. They know no mercy, but are also very dense. They'll never find their way through our maze.")
+                npc<Neutral>("Have fun.")
             } else {
-                npc<Happy>("Hi there, I hope life is treating you well. Would you like me to show you the way out of the village?")
-            }
-            choice {
-                option<Neutral>("Yes please.") {
-                    npc<Neutral>("Ok then, follow me.")
-                    escort(outside)
-                    if (outside) {
-                        npc<Neutral>("Here we are. Feel free to have a look around.")
-                    } else {
-                        npc<Neutral>("Here we are. Have a safe journey.")
+                player<Happy>("Hello Elkoy.")
+                npc<Happy>(if (outside) "Hi there, I hope life is treating you well. Would you like me to show you the way to the village?" else "Hi there, I hope life is treating you well. Would you like me to show you the way out of the village?")
+                choice {
+                    option<Happy>("Yes please.") {
+                        guide(outside)
                     }
-                }
-                option<Neutral>("No thanks Elkoy.") {
-                    npc<Neutral>("Ok then, take care.")
+                    if (outside) {
+                        option<Neutral>("No thanks Elkoy.") {
+                            npc<Neutral>("Ok then, take care.")
+                        }
+                    } else {
+                        option<Neutral>("Not now, thanks.")
+                    }
                 }
             }
         }
 
-        // https://runescape.wiki/w/Transcript:Elkoy (Follow option)
-        npcOperate("Follow", "elkoy_tree_gnome_village_4") { (target) ->
-            escort(target.outsideMaze())
+        npcOperate("Follow", "elkoy_tree_gnome_village*") { (target) ->
+            if (!questStarted("tree_gnome_village")) {
+                return@npcOperate
+            }
+            guide(target.id == "elkoy_tree_gnome_village" || target.id == "elkoy_tree_gnome_village_3")
         }
     }
 
-    private fun NPC.outsideMaze() = tile.y > 3177
-
-    // Tiles and timing from 2009scape (TreeGnomeVillage.kt, ElkoyDialogue.travelCutscene)
-    private suspend fun Player.escort(toVillage: Boolean) {
-        statement("Elkoy escorts you through the maze...", clickToContinue = false)
-        open("fade_out")
-        delay(2)
-        if (toVillage) {
-            tele(2515, 3159)
+    private suspend fun Player.guide(outside: Boolean) {
+        message("Elkoy guides you through the maze.")
+        if (outside) {
+            tele(2515, 3160)
+            npc<Sad>("Here we are. Feel free to have a look around.")
         } else {
-            tele(2504, 3192)
+            tele(2504, 3190)
+            npc<Sad>("Here we are. Have a safe journey.")
         }
-        open("fade_in")
-        closeDialogue()
     }
 }
