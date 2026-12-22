@@ -44,6 +44,7 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
         player["puzzle_box_open"] = box
         if (tiles(player).size != SIZE) {
             player["puzzle_box_tiles"] = shuffle()
+            player["puzzle_box_picture"] = (if (box.startsWith("puzzle_box")) PICTURES[ItemDefinitions.get(box).id % PICTURES.size] else ELITE_PICTURES.random(random))
         }
         player.open("clue_puzzle_box")
         sendPicture(player, "trail_puzzlehintinv", SOLVED)
@@ -65,7 +66,7 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
         if (moved != SOLVED) {
             return
         }
-        player.message("Congratulations! You've solved the puzzle!") // TODO proper message
+        player.message("Congratulations! You've solved the puzzle!")
         if (player["puzzle_box_open", ""].startsWith("puzzle_box")) {
             player["puzzle_box_solved"] = true
         } else {
@@ -112,8 +113,7 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
     }
 
     private fun sendPicture(player: Player, inventory: String, tiles: List<Int>) {
-        val box = player["puzzle_box_open", ""]
-        val first = if (box.startsWith("puzzle_box")) PICTURES[ItemDefinitions.get(box).id % PICTURES.size] else ELITE_PICTURE
+        val first = player["puzzle_box_picture", PICTURES.first()]
         player.sendInventoryItems(
             inventory = inventories.get(inventory).id,
             size = SIZE,
@@ -138,6 +138,6 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
 
         // First of the 24 tile items which make up each picture
         private val PICTURES = intArrayOf(2749, 3619, 3643)
-        private const val ELITE_PICTURE = 18841
+        private val ELITE_PICTURES = listOf(18841, 18865, 18889, 18913)
     }
 }

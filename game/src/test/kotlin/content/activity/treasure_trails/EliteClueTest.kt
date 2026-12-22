@@ -13,8 +13,10 @@ import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -53,19 +55,20 @@ class EliteClueTest : WorldTest() {
             assertEquals(spot, trail.spot(player, "clue_scroll_elite"))
         }
         player.itemOption("Scan", "clue_scroll_elite")
-        assertTrue(player.containsMessage("nothing is in range"))
+        assertTrue(player.containsMessage("You are too far away"))
     }
 
     @Test
-    fun `Digging the spot can bring out a wizard`() {
+    fun `Every spot has exactly one obstacle`() {
         val trail = get<TreasureTrail>()
-        var wizards = 0
-        for (seed in 0 until 10) {
+        val obstacles = mutableListOf<String>()
+        for (seed in 0 until 20) {
             setRandom(Random(seed))
             val player = createPlayer(Tile(3221, 3218), "player_$seed")
             player.inventory.add("clue_scroll_elite")
             player.inventory.add("spade")
             player["elite_clue_steps_left"] = 1
+            player.levels.set(Skill.Constitution, 990)
             player.itemOption("Dig", "spade")
             tick(4)
             assertTrue(player.inventory.contains("clue_scroll_elite"))
@@ -74,13 +77,46 @@ class EliteClueTest : WorldTest() {
             player.itemOption("Dig", "spade")
             tick(4)
             if (NPCs.any { it.owner == player && it.id == "guthix_wizard_level_125" }) {
-                wizards++
+                obstacles.add("wizard")
                 assertTrue(player.inventory.contains("clue_scroll_elite"))
+                NPCs.single { it.owner == player }.levels.set(Skill.Constitution, 0)
+                tick(8)
+                player.itemOption("Dig", "spade")
+                tick(4)
+                assertTrue(player.inventory.contains("casket_elite"))
             } else {
-                assertTrue(player.inventory.items.any { it.id.endsWith("casket_elite") })
+                obstacles.add(player["elite_clue_obstacle", ""])
+                assertTrue(player.inventory.contains("puzzle_casket_elite"))
             }
         }
-        assertTrue(wizards in 1..9)
+        assertEquals(setOf("wizard", "puzzle_box", "celtic_knot"), obstacles.toSet())
+    }
+
+    @Test
+    fun `Picture stays the same until the puzzle is solved`() {
+        setRandom(Random(0))
+        val player = createPlayer(Tile(3221, 3218))
+        val pictures = mutableSetOf<Int>()
+        repeat(40) {
+            player.inventory.add("puzzle_casket_elite")
+            player["elite_clue_obstacle"] = "puzzle_box"
+            player.itemOption("Open", "puzzle_casket_elite")
+            val picture: Int = player["puzzle_box_picture"]!!
+            player.itemOption("Open", "puzzle_casket_elite")
+            assertEquals(picture, player["puzzle_box_picture"])
+            pictures.add(picture)
+            player.inventory.remove("puzzle_casket_elite")
+            player.clear("puzzle_box_tiles")
+        }
+        assertEquals(setOf(18841, 18865, 18889, 18913), pictures)
+    }
+
+    @Test
+    fun `Puzzles are reset by logging out`() {
+        for (variable in listOf("puzzle_box_tiles", "puzzle_box_solved")) {
+            assertFalse(VariableDefinitions.get(variable)!!.persistent, variable)
+        }
+        assertTrue(VariableDefinitions.get("elite_clue_obstacle")!!.persistent)
     }
 
     @Test
@@ -103,7 +139,7 @@ class EliteClueTest : WorldTest() {
         for (seed in 0 until 20) {
             setRandom(Random(seed))
             player.inventory.add("puzzle_casket_elite")
-            player["elite_clue_seal"] = "celtic_knot"
+            player["elite_clue_obstacle"] = "celtic_knot"
             player.itemOption("Open", "puzzle_casket_elite")
             tick()
             val knot: String = player["celtic_knot"]!!
@@ -128,7 +164,7 @@ class EliteClueTest : WorldTest() {
     fun `Sliding puzzle unseals a scroll box`() {
         val player = createPlayer(Tile(3221, 3218))
         player.inventory.add("puzzle_scroll_box_elite")
-        player["elite_clue_seal"] = "puzzle_box"
+        player["elite_clue_obstacle"] = "puzzle_box"
         player["puzzle_box_tiles"] = List(25) {
             if (it == 24) {
                 23

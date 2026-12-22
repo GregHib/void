@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.event.wildcardEquals
 import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
@@ -43,7 +44,7 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
         }
 
         npcOperate("Talk-to", "uri") { (target) ->
-            val step = trail.step(this) { it.string("type") == "emote" && tile in Areas[it.string("area")] }
+            val step = emoteStep()
             if (step == null || target.owner != this || !dressed(step) || (step.stringOrNull("second_emote") != null && !get("clue_second_emote", false))) {
                 npc<Neutral>("I do not believe we have any business, Comrade.")
                 return@npcOperate
@@ -53,10 +54,27 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
             NPCs.remove(target)
             trail.complete(this, step.rowId)
         }
+
+        npcDeath("double_agent*") {
+            val player = owner ?: return@npcDeath
+            player.queue("clue_uri", DEATH_TICKS) {
+                val step = player.emoteStep() ?: return@queue
+                if (uri(player) == null && player.dressed(step)) {
+                    summon(player)
+                }
+            }
+        }
+    }
+
+    private fun Player.emoteStep(): RowDefinition? = trail.step(this) { it.string("type") == "emote" && tile in Areas[it.string("area")] }
+
+    private fun summon(player: Player) {
+        player.clear("clue_second_emote")
+        player["clue_uri_index"] = trail.spawn(player, "uri", ticks = 100).index
     }
 
     private fun Player.perform(emote: String) {
-        val step = trail.step(this) { it.string("type") == "emote" && tile in Areas[it.string("area")] } ?: return
+        val step = emoteStep() ?: return
         if (uri(this) != null) {
             if (matches(step.stringOrNull("second_emote") ?: return, emote)) {
                 set("clue_second_emote", true)
@@ -69,8 +87,7 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
         if (step.string("tier") == "hard" && trail.guarded(this, agent(), "I expect you to die!")) {
             return
         }
-        clear("clue_second_emote")
-        set("clue_uri_index", trail.spawn(this, "uri", ticks = 100).index)
+        summon(this)
     }
 
     private fun Player.agent(): String = if (inWilderness) "double_agent_level_65" else "double_agent_level_108"
@@ -87,5 +104,9 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
         }
         val empty = step.stringListOrNull("empty") ?: return true
         return if ("all" in empty) worn.isEmpty() else empty.all { slot -> equipped(EquipSlot.by(slot)).isEmpty() }
+    }
+
+    private companion object {
+        private const val DEATH_TICKS = 4
     }
 }

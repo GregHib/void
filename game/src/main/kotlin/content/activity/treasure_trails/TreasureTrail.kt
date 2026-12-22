@@ -49,16 +49,18 @@ class TreasureTrail(private val drops: DropTables) {
 
     /**
      * Replace the solved [scroll] with what comes next: the reward casket once the trail is over, otherwise
-     * the next clue, inside a scroll box unless it was handed over in person.
+     * the next clue, inside a scroll box unless it was handed over by [giver].
      */
-    suspend fun complete(player: Player, scroll: String, direct: Boolean = false) {
+    suspend fun complete(player: Player, scroll: String, giver: String? = null) {
         val tier = tier(scroll)
+        val seal = if (tier == "elite") obstacle(player).takeIf { it != WIZARD } else null
+        val prefix = if (seal != null) "puzzle_" else ""
         val left = stepsLeft(player, tier) - 1
         val finished = left <= 0
         val next = when {
-            finished -> container("casket", tier)
-            direct -> nextClue(player, tier, scroll)
-            else -> container("scroll_box", tier)
+            finished -> "${prefix}casket_$tier"
+            giver != null -> nextClue(player, tier, scroll)
+            else -> "${prefix}scroll_box_$tier"
         }
         if (!player.inventory.replace(scroll, next)) {
             return
@@ -67,7 +69,17 @@ class TreasureTrail(private val drops: DropTables) {
         if (!finished) {
             player["${tier}_clue_steps_left"] = left
         }
-        player.item(next, if (finished) "You've found a casket!" else "You've found another clue!")
+        if (seal != null) {
+            player["elite_clue_obstacle"] = seal
+        }
+        player.item(
+            next,
+            when {
+                finished -> "You've found a casket!"
+                giver != null -> "$giver has given you another clue scroll!"
+                else -> "You've found another clue!"
+            },
+        )
     }
 
     fun nextClue(player: Player, tier: String, previous: String = ""): String {
@@ -92,7 +104,7 @@ class TreasureTrail(private val drops: DropTables) {
         }
         player.clear("clue_guardian_defeated")
         player.clear("clue_guardian_index")
-        player.clear("elite_clue_seal")
+        player.clear("elite_clue_obstacle")
         player.clear("puzzle_box_tiles")
         player.clear("puzzle_box_solved")
     }
@@ -109,13 +121,13 @@ class TreasureTrail(private val drops: DropTables) {
     }?.rowId
 
     /**
-     * Coordinates of hard clues always have a wizard guarding them, elite clues only sometimes; how often isn't documented.
+     * Coordinates of hard clues always have a wizard guarding them, elite clues only when it's their [obstacle].
      */
     fun unguarded(player: Player, clue: String): Boolean {
         val tier = tier(clue)
         val guarded = when (tier) {
             "hard" -> Tables.string("clue_steps.$clue.type") == "coordinate"
-            "elite" -> player.contains("clue_guardian_index") || random.nextBoolean()
+            "elite" -> obstacle(player) == WIZARD
             else -> false
         }
         if (!guarded) {
@@ -136,7 +148,6 @@ class TreasureTrail(private val drops: DropTables) {
         val index: Int = player["clue_guardian_index", -1]
         val current = NPCs.indexed(index)
         if (current != null && current.owner == player && current.id == id) {
-            player.message("You must defeat the ${current.def.name} first.") // TODO proper message
             current.interactPlayer(player, "Attack")
             return true
         }
@@ -171,12 +182,22 @@ class TreasureTrail(private val drops: DropTables) {
     private fun tile(packed: Int) = Tile(packed shr 14 and 0x3fff, packed and 0x3fff, packed shr 28)
 
     /**
-     * The puzzle keeping an elite scroll box or casket shut, half of each type as it's not documented.
+     * Every elite clue has one of a puzzle box, celtic knot or wizard to get past; how common each is isn't documented.
      */
-    fun seal(player: Player): String = player.getOrPut("elite_clue_seal") { if (random.nextBoolean()) "puzzle_box" else "celtic_knot" }
+    private fun obstacle(player: Player): String = player.getOrPut("elite_clue_obstacle") { (SEALS + WIZARD).random(random) }
+
+    /**
+     * The puzzle keeping an elite scroll box or casket shut
+     */
+    fun seal(player: Player): String {
+        if (player["elite_clue_obstacle", ""] !in SEALS) {
+            player["elite_clue_obstacle"] = SEALS.random(random)
+        }
+        return player["elite_clue_obstacle", ""]
+    }
 
     fun unseal(player: Player) {
-        player.clear("elite_clue_seal")
+        player.clear("elite_clue_obstacle")
         for (type in listOf("scroll_box_elite", "casket_elite")) {
             if (player.inventory.replace("puzzle_$type", type)) {
                 player.message("You've solved the puzzle and can now open the ${if (type == "casket_elite") "casket" else "scroll box"}.") // TODO proper message
@@ -194,12 +215,9 @@ class TreasureTrail(private val drops: DropTables) {
 
     private fun stepsLeft(player: Player, tier: String): Int = player["${tier}_clue_steps_left"] ?: Tables.intRange("clue_tiers.$tier.length").random(random)
 
-    /**
-     * Half of elite scroll boxes and caskets are sealed by a puzzle; how many isn't documented so this is a guess.
-     */
-    private fun container(type: String, tier: String): String = if (tier == "elite" && random.nextBoolean()) "puzzle_${type}_$tier" else "${type}_$tier"
-
     private companion object {
+        private const val WIZARD = "wizard"
+        private val SEALS = listOf("puzzle_box", "celtic_knot")
         private const val GUARDIAN_TICKS = 500
     }
 }
