@@ -104,6 +104,7 @@ class TreasureTrail(private val drops: DropTables) {
     fun reset(player: Player, tier: String) {
         player.clear("${tier}_clue_steps_left")
         player.clear("clue_trail_scroll")
+        player.clear("clue_trail_dropped")
         if (player.contains("elite_clue_spot")) {
             player.clear("elite_clue_spot")
             player.clearHint(HintType.TILE)
@@ -225,7 +226,7 @@ class TreasureTrail(private val drops: DropTables) {
      */
     private fun stepsLeft(player: Player, tier: String, scroll: String): Int {
         val left: Int? = player["${tier}_clue_steps_left"]
-        if (left != null && player["clue_trail_scroll", ""] == scroll) {
+        if (left != null && player["clue_trail_scroll", ""] == scroll && !player.contains("clue_trail_dropped")) {
             return left
         }
         return Tables.intRange("clue_tiers.$tier.length").random(random)

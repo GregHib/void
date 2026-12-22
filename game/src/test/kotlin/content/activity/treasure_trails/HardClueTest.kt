@@ -2,6 +2,7 @@ package content.activity.treasure_trails
 
 import WorldTest
 import containsMessage
+import content.entity.player.bank.bank
 import content.skill.summoning.FamiliarSpecialMoves
 import content.skill.summoning.castFamiliarSpecial
 import content.skill.summoning.follower
@@ -19,8 +20,10 @@ import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import skipDialogues
+import world.gregs.voidps.engine.client.instruction.handle.interactFloorItem
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -33,6 +36,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.item.slot
 import world.gregs.voidps.engine.event.wildcardEquals
 import world.gregs.voidps.engine.get
@@ -231,6 +235,56 @@ class HardClueTest : WorldTest() {
         tick()
         assertTrue(player.inventory.contains(player["clue_trail_scroll", ""]))
         assertEquals(left, player["hard_clue_steps_left", 0])
+    }
+
+    @Test
+    fun `Only getting the same scroll back carries on its trail`() {
+        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "map" }
+        val tile = row.tileList("tiles").first()
+        for (way in listOf("found", "taken", "banked", "kept")) {
+            val player = createPlayer(tile, way)
+            player["hard_clue_steps_left"] = 1
+            player["clue_trail_scroll"] = row.rowId
+            player.inventory.add(row.rowId)
+            when (way) {
+                "banked" -> {
+                    player.open("bank")
+                    player.interfaceOption("bank_side", "inventory", "Deposit-1", item = Item(row.rowId), slot = 0)
+                    assertTrue(player.bank.contains(row.rowId))
+                    player.interfaceOption("bank", "inventory", "Withdraw-1", item = Item(row.rowId), slot = 0)
+                }
+                "kept" -> {
+                    player.levels.set(Skill.Constitution, 0)
+                    tick(8)
+                    player.tele(tile)
+                }
+                else -> {
+                    player.itemOption("Drop", row.rowId)
+                    tick()
+                    if (way == "found") {
+                        FloorItems.clear()
+                        FloorItems.add(tile.addY(1), row.rowId, owner = player)
+                    }
+                    val item = FloorItems.at(if (way == "found") tile.addY(1) else tile).single { it.id == row.rowId }
+                    player.interactFloorItem(item, "Take")
+                    tick(4)
+                    if (way == "found") {
+                        // Dropping the new scroll doesn't turn it into the lost one
+                        player.itemOption("Drop", row.rowId)
+                        tick()
+                        player.interactFloorItem(FloorItems.at(player.tile).single { it.id == row.rowId }, "Take")
+                        tick(4)
+                    }
+                    player.tele(tile)
+                }
+            }
+            tick()
+            assertTrue(player.inventory.contains(row.rowId), way)
+            player.inventory.add("spade")
+            player.itemOption("Dig", "spade")
+            tick(4)
+            assertTrue(player.inventory.contains(if (way == "found") "scroll_box_hard" else "casket_hard"), way)
+        }
     }
 
     @Test
