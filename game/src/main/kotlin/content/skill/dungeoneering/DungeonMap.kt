@@ -27,6 +27,11 @@ class DungeonMap(
      */
     var ended = false
 
+    /**
+     * Attempts left at each fishing spot which has been fished from
+     */
+    val fishingAttempts = mutableMapOf<Tile, Int>()
+
     val members: List<Player>
         get() = players.mapNotNull { i -> Players.indexed(i) }
 

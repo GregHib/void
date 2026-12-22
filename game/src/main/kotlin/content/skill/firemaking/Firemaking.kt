@@ -60,7 +60,7 @@ class Firemaking : Script {
             }
         }
 
-        itemOnFloorItemOperate("tinderbox*", "*log*") { (target) ->
+        itemOnFloorItemOperate("tinderbox*", "*log*,*_branches") { (target) ->
             lightFire(this, target)
         }
 
@@ -137,7 +137,8 @@ class Firemaking : Script {
             }
             fireLit = true
             player.start("action_delay", 4)
-            player.message("The fire catches and the logs begin to burn.", ChatType.Filter)
+            val name = if (floorItem.id.endsWith("_branches")) floorItem.def.name.lowercase() else "logs"
+            player.message("The fire catches and the $name begin to burn.", ChatType.Filter)
             player.exp(Skill.Firemaking, row.int("xp") / 10.0)
             spawnFire(player, floorItem.tile, row)
             if (bow != null && floorItem.id == "oak_logs") {
@@ -196,6 +197,15 @@ class Firemaking : Script {
     }
 
     fun spawnFire(player: Player, tile: Tile, row: RowDefinition) {
+        val tier = row.intOrNull("fire_tier")
+        if (tier != null) {
+            // Fires in dungeons burn out without leaving any ashes
+            // TODO in the recordings players step away the tick before the fire appears, was it the same in this revision?
+            val ticks = row.intRange("fire_ticks").random(random)
+            val fire = GameObjects.add("rand_fire_$tier", tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, rotation = 0, ticks = ticks)
+            player.stepAway(fire, tile)
+            return
+        }
         val colour = row.string("colour")
         val life = 100 + random.nextInt(100)
         val obj = GameObjects.add("fire_$colour", tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, rotation = 0, ticks = life)

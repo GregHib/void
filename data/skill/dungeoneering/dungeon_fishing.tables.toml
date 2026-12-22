@@ -1,0 +1,56 @@
+# Levels, experience and catches from recordings of 71 depleted fishing spots
+[dungeon_fishing]
+row_id = "obj"
+level = "int"
+xp = "int"
+fish = "item"
+
+[.rand_fishing_resource_1]
+level = 1
+xp = 90
+fish = "raw_heim_crab"
+
+[.rand_fishing_resource_2]
+level = 10
+xp = 270
+fish = "raw_red_eye"
+
+[.rand_fishing_resource_3]
+level = 20
+xp = 450
+fish = "raw_dusk_eel"
+
+[.rand_fishing_resource_4]
+level = 30
+xp = 630
+fish = "raw_giant_flatfish"
+
+[.rand_fishing_resource_5]
+level = 40
+xp = 810
+fish = "raw_short_finned_eel"
+
+[.rand_fishing_resource_6]
+level = 50
+xp = 990
+fish = "raw_web_snipper"
+
+[.rand_fishing_resource_7]
+level = 60
+xp = 1170
+fish = "raw_bouldabass"
+
+[.rand_fishing_resource_8]
+level = 70
+xp = 1350
+fish = "raw_salve_eel"
+
+[.rand_fishing_resource_9]
+level = 80
+xp = 1530
+fish = "raw_blue_crab"
+
+[.rand_fishing_resource_10]
+level = 90
+xp = 1710
+fish = "raw_cave_moray"

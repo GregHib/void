@@ -55,3 +55,378 @@ examine = "It takes you to the location of the group gatestone."
 [rand_wrpd_start_room_portal]
 id = 55606
 examine = "It takes you to the location of the group gatestone."
+
+[rand_fishing_resource_1]
+id = 49923
+
+[rand_fishing_resource_2]
+id = 49924
+
+[rand_fishing_resource_3]
+id = 49925
+
+[rand_fishing_resource_4]
+id = 49926
+
+[rand_fishing_resource_5]
+id = 49927
+
+[rand_fishing_resource_6]
+id = 49928
+
+[rand_fishing_resource_7]
+id = 49929
+
+[rand_fishing_resource_8]
+id = 49930
+
+[rand_fishing_resource_9]
+id = 49931
+
+[rand_fishing_resource_10]
+id = 49932
+
+[rand_fire_1]
+id = 49940
+
+[rand_fire_2]
+id = 49941
+
+[rand_fire_3]
+id = 49942
+
+[rand_fire_4]
+id = 49943
+
+[rand_fire_5]
+id = 49944
+
+[rand_fire_6]
+id = 49945
+
+[rand_fire_7]
+id = 49946
+
+[rand_fire_8]
+id = 49947
+
+[rand_fire_9]
+id = 49948
+
+[rand_fire_10]
+id = 49949
+
+[rand_range_empty_frozen]
+id = 49971
+
+[rand_range_logs_1_frozen]
+id = 49972
+
+[rand_range_logs_2_frozen]
+id = 49973
+
+[rand_range_logs_3_frozen]
+id = 49974
+
+[rand_range_logs_4_frozen]
+id = 49975
+
+[rand_range_logs_5_frozen]
+id = 49976
+
+[rand_range_logs_6_frozen]
+id = 49977
+
+[rand_range_logs_7_frozen]
+id = 49978
+
+[rand_range_logs_8_frozen]
+id = 49979
+
+[rand_range_logs_9_frozen]
+id = 49980
+
+[rand_range_logs_10_frozen]
+id = 49981
+
+[rand_range_lit_1_frozen]
+id = 49982
+
+[rand_range_lit_2_frozen]
+id = 49983
+
+[rand_range_lit_3_frozen]
+id = 49984
+
+[rand_range_lit_4_frozen]
+id = 49985
+
+[rand_range_lit_5_frozen]
+id = 49986
+
+[rand_range_lit_6_frozen]
+id = 49987
+
+[rand_range_lit_7_frozen]
+id = 49988
+
+[rand_range_lit_8_frozen]
+id = 49989
+
+[rand_range_lit_9_frozen]
+id = 49990
+
+[rand_range_lit_10_frozen]
+id = 49991
+
+[rand_range_empty_abandoned]
+id = 49992
+
+[rand_range_logs_1_abandoned]
+id = 49993
+
+[rand_range_logs_2_abandoned]
+id = 49994
+
+[rand_range_logs_3_abandoned]
+id = 49995
+
+[rand_range_logs_4_abandoned]
+id = 49996
+
+[rand_range_logs_5_abandoned]
+id = 49997
+
+[rand_range_logs_6_abandoned]
+id = 49998
+
+[rand_range_logs_7_abandoned]
+id = 49999
+
+[rand_range_logs_8_abandoned]
+id = 50000
+
+[rand_range_logs_9_abandoned]
+id = 50001
+
+[rand_range_logs_10_abandoned]
+id = 50002
+
+[rand_range_lit_1_abandoned]
+id = 50003
+
+[rand_range_lit_2_abandoned]
+id = 50004
+
+[rand_range_lit_3_abandoned]
+id = 50005
+
+[rand_range_lit_4_abandoned]
+id = 50006
+
+[rand_range_lit_5_abandoned]
+id = 50007
+
+[rand_range_lit_6_abandoned]
+id = 50008
+
+[rand_range_lit_7_abandoned]
+id = 50009
+
+[rand_range_lit_8_abandoned]
+id = 50010
+
+[rand_range_lit_9_abandoned]
+id = 50011
+
+[rand_range_lit_10_abandoned]
+id = 50012
+
+[rand_range_empty_furnished]
+id = 50013
+
+[rand_range_logs_1_furnished]
+id = 50014
+
+[rand_range_logs_2_furnished]
+id = 50015
+
+[rand_range_logs_3_furnished]
+id = 50016
+
+[rand_range_logs_4_furnished]
+id = 50017
+
+[rand_range_logs_5_furnished]
+id = 50018
+
+[rand_range_logs_6_furnished]
+id = 50019
+
+[rand_range_logs_7_furnished]
+id = 50020
+
+[rand_range_logs_8_furnished]
+id = 50021
+
+[rand_range_logs_9_furnished]
+id = 50022
+
+[rand_range_logs_10_furnished]
+id = 50023
+
+[rand_range_lit_1_furnished]
+id = 50024
+
+[rand_range_lit_2_furnished]
+id = 50025
+
+[rand_range_lit_3_furnished]
+id = 50026
+
+[rand_range_lit_4_furnished]
+id = 50027
+
+[rand_range_lit_5_furnished]
+id = 50028
+
+[rand_range_lit_6_furnished]
+id = 50029
+
+[rand_range_lit_7_furnished]
+id = 50030
+
+[rand_range_lit_8_furnished]
+id = 50031
+
+[rand_range_lit_9_furnished]
+id = 50032
+
+[rand_range_lit_10_furnished]
+id = 50033
+
+[rand_range_empty_occult]
+id = 53823
+
+[rand_range_logs_1_occult]
+id = 53824
+
+[rand_range_logs_2_occult]
+id = 53825
+
+[rand_range_logs_3_occult]
+id = 53826
+
+[rand_range_logs_4_occult]
+id = 53827
+
+[rand_range_logs_5_occult]
+id = 53828
+
+[rand_range_logs_6_occult]
+id = 53829
+
+[rand_range_logs_7_occult]
+id = 53830
+
+[rand_range_logs_8_occult]
+id = 53831
+
+[rand_range_logs_9_occult]
+id = 53832
+
+[rand_range_logs_10_occult]
+id = 53833
+
+[rand_range_lit_1_occult]
+id = 53834
+
+[rand_range_lit_2_occult]
+id = 53835
+
+[rand_range_lit_3_occult]
+id = 53836
+
+[rand_range_lit_4_occult]
+id = 53837
+
+[rand_range_lit_5_occult]
+id = 53838
+
+[rand_range_lit_6_occult]
+id = 53839
+
+[rand_range_lit_7_occult]
+id = 53840
+
+[rand_range_lit_8_occult]
+id = 53841
+
+[rand_range_lit_9_occult]
+id = 53842
+
+[rand_range_lit_10_occult]
+id = 53843
+
+[rand_range_empty_warped]
+id = 55842
+
+[rand_range_logs_1_warped]
+id = 55843
+
+[rand_range_logs_2_warped]
+id = 55844
+
+[rand_range_logs_3_warped]
+id = 55845
+
+[rand_range_logs_4_warped]
+id = 55846
+
+[rand_range_logs_5_warped]
+id = 55847
+
+[rand_range_logs_6_warped]
+id = 55848
+
+[rand_range_logs_7_warped]
+id = 55849
+
+[rand_range_logs_8_warped]
+id = 55850
+
+[rand_range_logs_9_warped]
+id = 55851
+
+[rand_range_logs_10_warped]
+id = 55852
+
+[rand_range_lit_1_warped]
+id = 56552
+
+[rand_range_lit_2_warped]
+id = 56553
+
+[rand_range_lit_3_warped]
+id = 56554
+
+[rand_range_lit_4_warped]
+id = 56555
+
+[rand_range_lit_5_warped]
+id = 56556
+
+[rand_range_lit_6_warped]
+id = 56557
+
+[rand_range_lit_7_warped]
+id = 56558
+
+[rand_range_lit_8_warped]
+id = 56559
+
+[rand_range_lit_9_warped]
+id = 56560
+
+[rand_range_lit_10_warped]
+id = 56561
