@@ -70,6 +70,7 @@ import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.moveAll
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.blocked
@@ -1330,6 +1331,32 @@ internal class StealingCreationTest : WorldTest() {
         assertTrue(blue["stealing_creation_withdrawn", 0] > 0)
         // Another takes its place while there are more
         assertEquals(1, FloorItems.at(table.tile).count { it.id == "pickaxe_class_3" })
+    }
+
+    @Test
+    fun `Runes and scrolls picked up from their table come out of the stock`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        for (id in listOf("elemental_rune", "catalytic_rune", "clay_deposit_scroll")) {
+            BaseTables.store(blue, id, 100)
+            val score = StealingCreation.score(blue)
+            val teamScore = StealingCreation.teamScore(npc, "blue")
+            val table = (0 until StealingCreation.PLOT_SIZE * StealingCreation.PLOT_SIZE)
+                .flatMap { FloorItems.at(StealingCreation.plotTile(npc, 0).add(it % StealingCreation.PLOT_SIZE, it / StealingCreation.PLOT_SIZE)) }
+                .single { it.id == id }
+
+            blue.floorItemOption(table, "Take")
+            tickIf(20) { !blue.inventory.contains(id) }
+
+            assertEquals(100, blue.inventory.count(id))
+            assertEquals(0, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!.getOrDefault(id, 0))
+
+            // Handing them back in is worth no more than the first time
+            blue.inventory.remove(id, 100)
+            BaseTables.store(blue, id, 100)
+            assertEquals(score, StealingCreation.score(blue))
+            assertEquals(teamScore, StealingCreation.teamScore(npc, "blue"))
+        }
     }
 
     @Test

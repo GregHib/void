@@ -40,7 +40,7 @@ class BaseTables : Script {
         }
 
         // What's in stock lies on the tables to be picked up
-        taken("*_class_*,*_stealing_creation_*") { item ->
+        taken("*_class_*,*_stealing_creation_*,elemental_rune,catalytic_rune,clay_deposit_scroll") { item ->
             val npc = controller(this) ?: return@taken
             val team = team(this) ?: return@taken
             if (table(npc, team, item.id) != item.tile) {
