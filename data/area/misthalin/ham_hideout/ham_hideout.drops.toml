@@ -1,7 +1,7 @@
 [ham_member_pickpocket]
 roll = 50
 drops = [
-    { id = "clue_scroll_easy", lacks = "clue_scroll_easy*", members = true, chance = 1 },
+    { table = "easy_clue_scroll", chance = 1 },
     { table = "ham_member_secondary", chance = 49 },
 ]
 

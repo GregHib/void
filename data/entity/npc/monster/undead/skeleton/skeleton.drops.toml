@@ -175,14 +175,12 @@ roll = 5000
 drops = [
     { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
     { table = "medium_clue_scroll", chance = 29 },
-    { table = "medium_clue_scroll", chance = 29 },
 ]
 
 [skeleton_catacombs_tertiary]
 roll = 5000
 drops = [
     { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
-    { table = "medium_clue_scroll", chance = 29 },
     { table = "medium_clue_scroll", chance = 29 },
 ]
 
@@ -228,7 +226,6 @@ drops = [
 [skeleton_own_tertiary]
 roll = 5000
 drops = [
-    { table = "medium_clue_scroll", chance = 29 },
     { id = "skeleton_champions_scroll", lacks = "skeleton_champions_scroll" },
     { table = "medium_clue_scroll", chance = 29 },
 ]
@@ -237,6 +234,5 @@ drops = [
 roll = 5000
 drops = [
     { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
-    { table = "medium_clue_scroll", chance = 29 },
     { table = "medium_clue_scroll", chance = 29 },
 ]
