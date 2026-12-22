@@ -33,15 +33,18 @@ format = "int"
 format = "boolean"
 
 # Index of the piece at each position of the puzzle box being solved
+# Puzzles are reset by logging out, even when they've been solved
 [puzzle_box_tiles]
-persist = true
 
 [puzzle_box_solved]
 format = "boolean"
-persist = true
 
-# What's keeping a sealed scroll box or casket shut; puzzle_box or celtic_knot
-[elite_clue_seal]
+# First tile item of the picture being solved
+[puzzle_box_picture]
+format = "int"
+
+# What's in the way of finishing the current elite clue; puzzle_box, celtic_knot or wizard
+[elite_clue_obstacle]
 format = "string"
 persist = true
 

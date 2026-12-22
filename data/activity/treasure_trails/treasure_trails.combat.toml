@@ -54,10 +54,27 @@ miss_sound = "flames_of_zamorak_splash"
 [guthix_wizard]
 clone = "saradomin_wizard"
 
+[guthix_wizard.melee]
+range = 1
+anim = "dagger_stab"
+target_hit = { offense = "stab", max = 200 }
+impact_regardless = true
+impact_poison = 68
+
+# Max hit isn't documented
+[guthix_wizard.ranged]
+range = 8
+anim = "thrown_accurate"
+gfx = "rune_knife_throw"
+sound = "knife_throw"
+projectile = "rune_knife"
+target_hit = { offense = "range", max = 200 }
+
 [guthix_wizard.magic]
 range = 8
 anim = "cast_god_spell"
-target_hit = { offense = "magic", max = 200 }
+target_hit = { offense = "magic", max = 250 }
+impact_drain = { skill = "defence", multiplier = 0.05 }
 impact_gfx = "claws_of_guthix_impact"
 impact_sound = "claws_of_guthix_impact"
 miss_gfx = "spell_splash"

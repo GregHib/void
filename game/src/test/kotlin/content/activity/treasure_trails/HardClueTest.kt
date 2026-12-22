@@ -14,16 +14,28 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.StepValidator
+import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.slot
+import world.gregs.voidps.engine.event.wildcardEquals
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.clear
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.collision.canFit
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
 class HardClueTest : WorldTest() {
@@ -121,6 +133,34 @@ class HardClueTest : WorldTest() {
         assertFalse(NPCs.any { it.owner == player && it.id.endsWith("_wizard") })
         assertFalse(player.inventory.contains(row.rowId))
         assertFalse(player.inventory.contains("fetch_casket_scroll"))
+    }
+
+    @Test
+    fun `Uri follows a double agent when still dressed`() {
+        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "emote" && it.stringOrNull("unreachable") == null && it.stringListOrNull("equipment") != null }
+        val steps = get<StepValidator>()
+        val tile = Areas[row.string("area")].first { steps.canFit(it, CollisionStrategies.Normal, 1, 0) }
+        for (dressed in listOf(true, false)) {
+            val player = createPlayer(tile, "dressed_$dressed")
+            player.inventory.add(row.rowId)
+            player.levels.set(Skill.Constitution, 990)
+            for (item in row.stringList("equipment")) {
+                val definition = ItemDefinitions.definitions.first { wildcardEquals(item, it.stringId) && it.slot != EquipSlot.None }
+                player.equipment.set(definition.slot.index, definition.stringId)
+            }
+            val emote = row.string("emote")
+            player.interfaceOption("emotes", emote, InterfaceDefinitions.getComponent("emotes", emote)!!.options!!.first { it != null }!!)
+            tick(3)
+            val agent = NPCs.single { it.owner == player && it.id.startsWith("double_agent") }
+            assertFalse(NPCs.any { it.owner == player && it.id == "uri" })
+            if (!dressed) {
+                player.equipment.clear()
+            }
+            agent.levels.set(Skill.Constitution, 0)
+            tick(8)
+            assertTrue(player["clue_guardian_defeated", false])
+            assertEquals(dressed, NPCs.any { it.owner == player && it.id == "uri" })
+        }
     }
 
     private fun coordinates() = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" && it.stringOrNull("unreachable") == null }
