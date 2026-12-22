@@ -123,7 +123,6 @@ class StealingCreationBarriers : Script {
         if (!inventory.remove("barrier_class_$plank")) {
             return
         }
-        arriveDelay()
         anim("stealing_creation_build_barrier")
         start("stealing_creation_held", BUILD_TICKS)
         hp[index] = (hp[index] + HP_PER_CLASS).coerceAtMost(tier * HP_PER_CLASS)
@@ -169,6 +168,10 @@ class StealingCreationBarriers : Script {
             return
         }
         arriveDelay()
+        // It can crumble or be rebuilt by their own team while they walk to it
+        if (controller(this) != npc || plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
+            return
+        }
         start("stealing_creation_barrier_attack", ATTACK_DELAY)
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
         face(target)
