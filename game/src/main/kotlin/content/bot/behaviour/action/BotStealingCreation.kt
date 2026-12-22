@@ -136,6 +136,11 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             // Talking to the mystic keeps the bot busy, so the conversation is seen through here
             StealingCreation.team(player)?.let { team -> heal(world, player, npc, team)?.let { return it } }
         }
+        // A wall can go up across the way somewhere, which would otherwise be waited on until it falls
+        if (player.steps.blocked && player.steps.isNotEmpty()) {
+            player.mode = EmptyMode
+            player.steps.clear()
+        }
         if (bot.mode !is EmptyMode) {
             // Whoever was clicked on has been reached
             player.clear("stealing_creation_bot_target")
