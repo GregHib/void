@@ -38,7 +38,7 @@ class CelticKnot(val trail: TreasureTrail) : Script {
 
         interfaceOption("Unlock", "celtic_knot_*:unlock") {
             if (!solved(this, it.id)) {
-                message("The runes don't all match where the paths meet.") // TODO proper message
+                message("The box fails to open. This isn't the right combination.")
                 return@interfaceOption
             }
             clear("celtic_knot_pattern")
