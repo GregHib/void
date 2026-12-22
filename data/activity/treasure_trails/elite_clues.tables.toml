@@ -1,0 +1,103 @@
+# Regions: https://runescape.wiki/w/Treasure_Trails/Guide/Scans
+# Where the treasure can be comes from the cache; unreachable spots are ones players have no way of getting to yet.
+[elite_clues]
+row_id = "item"
+spots = "string"
+range = "int"
+unreachable = "list<tile>"
+
+[.clue_scroll_elite]
+spots = "clue_scroll_elite_spots"
+range = 22
+
+[.clue_scroll_elite_2]
+spots = "clue_scroll_elite_2_spots"
+# Range isn't recorded so matches similar regions
+range = 22
+
+[.clue_scroll_elite_3]
+spots = "clue_scroll_elite_3_spots"
+range = 38
+unreachable = [ { x = 2217, y = 3130 }, { x = 2225, y = 3145 }, { x = 2216, y = 3159 }, { x = 2226, y = 3158 } ]
+
+[.clue_scroll_elite_4]
+spots = "clue_scroll_elite_4_spots"
+range = 22
+
+[.clue_scroll_elite_5]
+spots = "clue_scroll_elite_5_spots"
+range = 14
+
+[.clue_scroll_elite_6]
+spots = "clue_scroll_elite_6_spots"
+range = 38
+
+[.clue_scroll_elite_7]
+spots = "clue_scroll_elite_7_spots"
+range = 11
+
+[.clue_scroll_elite_8]
+spots = "clue_scroll_elite_8_spots"
+range = 27
+
+[.clue_scroll_elite_9]
+spots = "clue_scroll_elite_9_spots"
+range = 25
+
+[.clue_scroll_elite_10]
+spots = "clue_scroll_elite_10_spots"
+range = 11
+
+[.clue_scroll_elite_11]
+spots = "clue_scroll_elite_11_spots"
+range = 27
+unreachable = [ { x = 2967, y = 2896 }, { x = 2950, y = 2912 }, { x = 2947, y = 2898 } ]
+
+[.clue_scroll_elite_12]
+spots = "clue_scroll_elite_12_spots"
+range = 16
+unreachable = [ { x = 2330, y = 3829 }, { x = 2311, y = 3835 }, { x = 2373, y = 3834 }, { x = 2377, y = 3850 } ]
+
+[.clue_scroll_elite_13]
+spots = "clue_scroll_elite_13_spots"
+# Range isn't recorded so matches similar regions
+range = 16
+
+[.clue_scroll_elite_14]
+spots = "clue_scroll_elite_14_spots"
+range = 16
+
+[.clue_scroll_elite_15]
+spots = "clue_scroll_elite_15_spots"
+# Range isn't recorded so matches similar regions
+range = 16
+
+[.clue_scroll_elite_16]
+spots = "clue_scroll_elite_16_spots"
+range = 11
+
+[.clue_scroll_elite_17]
+spots = "clue_scroll_elite_17_spots"
+range = 16
+unreachable = [ { x = 2747, y = 5263 }, { x = 2731, y = 5266 }, { x = 2740, y = 5273 }, { x = 2723, y = 5279 }, { x = 2711, y = 5271 }, { x = 2730, y = 5315 }, { x = 2739, y = 5253, level = 1 }, { x = 2738, y = 5301, level = 1 }, { x = 2700, y = 5284, level = 1 }, { x = 2701, y = 5343, level = 1 }, { x = 2704, y = 5357, level = 1 }, { x = 2734, y = 5370, level = 1 }, { x = 2747, y = 5327, level = 1 }, { x = 2698, y = 5316, level = 1 } ]
+
+[.clue_scroll_elite_18]
+spots = "clue_scroll_elite_18_spots"
+range = 14
+
+[.clue_scroll_elite_19]
+spots = "clue_scroll_elite_19_spots"
+# Range isn't recorded so matches similar regions
+range = 22
+
+[.clue_scroll_elite_20]
+spots = "clue_scroll_elite_20_spots"
+range = 27
+
+[.clue_scroll_elite_21]
+spots = "clue_scroll_elite_21_spots"
+range = 22
+
+[.clue_scroll_elite_22]
+spots = "clue_scroll_elite_22_spots"
+unreachable = [ { x = 3394, y = 2801, level = 1 }, { x = 2963, y = 2907 } ]

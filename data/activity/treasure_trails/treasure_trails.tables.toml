@@ -1,0 +1,21 @@
+# https://runescape.wiki/w/Treasure_Trails#Length
+[clue_tiers]
+row_id = "string"
+length = "range"
+rewards = "range"
+
+[.easy]
+length = [1, 5]
+rewards = [2, 4]
+
+[.medium]
+length = [1, 7]
+rewards = [3, 5]
+
+[.hard]
+length = [3, 8]
+rewards = [4, 6]
+
+[.elite]
+length = [5, 10]
+rewards = [4, 6]

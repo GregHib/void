@@ -1,0 +1,58 @@
+[easy_clue_steps_left]
+format = "int"
+persist = true
+
+[medium_clue_steps_left]
+format = "int"
+persist = true
+
+[hard_clue_steps_left]
+format = "int"
+persist = true
+
+[elite_clue_steps_left]
+format = "int"
+persist = true
+
+# Packed tile picked from the scroll's list of spots when it's first read
+[elite_clue_spot]
+format = "int"
+persist = true
+
+[clue_guardian_defeated]
+format = "boolean"
+persist = true
+
+[clue_guardian_index]
+format = "int"
+
+[clue_uri_index]
+format = "int"
+
+[clue_second_emote]
+format = "boolean"
+
+# Index of the piece at each position of the puzzle box being solved
+[puzzle_box_tiles]
+persist = true
+
+[puzzle_box_solved]
+format = "boolean"
+persist = true
+
+# What's keeping a sealed scroll box or casket shut; puzzle_box or celtic_knot
+[elite_clue_seal]
+format = "string"
+persist = true
+
+[celtic_knot]
+format = "string"
+
+[puzzle_box_open]
+format = "string"
+
+[sextant_horizon]
+format = "int"
+
+[sextant_sun]
+format = "int"

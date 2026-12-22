@@ -1,0 +1,138 @@
+package content.activity.treasure_trails
+
+import WorldTest
+import content.skill.summoning.FamiliarSpecialMoves
+import content.skill.summoning.castFamiliarSpecial
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
+import dialogueOption
+import interfaceOption
+import itemOption
+import npcOption
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.type.Tile
+
+class HardClueTest : WorldTest() {
+
+    private val solved = List(25) { it }
+
+    private fun Player.tiles(): List<Int> = get("puzzle_box_tiles") ?: emptyList()
+
+    private fun Player.slide(slot: Int) = interfaceOption("clue_puzzle_box", "tiles", "Move", slot = slot, item = Item("clue_scroll_hard"))
+
+    @Test
+    fun `Wizard has to be defeated at coordinates`() {
+        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" && it.stringOrNull("unreachable") == null }
+        val player = createPlayer(row.tileList("tiles").first())
+        for (item in listOf(row.rowId, "spade", "sextant", "watch", "chart")) {
+            player.inventory.add(item)
+        }
+        player["hard_clue_steps_left"] = 1
+        player.levels.set(Skill.Constitution, 990)
+        player.itemOption("Dig", "spade")
+        tick(4)
+        assertTrue(player.inventory.contains(row.rowId))
+        val wizard = NPCs.single { it.owner == player && it.id.endsWith("_wizard") }
+        assertEquals("Attack", wizard.def.options[1])
+        wizard.levels.set(Skill.Constitution, 0)
+        tick(8)
+        assertTrue(player["clue_guardian_defeated", false])
+        player.itemOption("Dig", "spade")
+        tick(4)
+        assertTrue(player.inventory.contains("casket_hard"))
+        assertFalse(player["clue_guardian_defeated", false])
+    }
+
+    @Test
+    fun `Puzzle box starts unsolved and only slides next to the space`() {
+        val player = createPlayer(Tile(3221, 3218))
+        player.inventory.add("puzzle_box")
+        player.itemOption("Open", "puzzle_box")
+        tick()
+        assertTrue(player.hasOpen("clue_puzzle_box"))
+        assertNotEquals(solved, player.tiles())
+        assertEquals(solved, player.tiles().sorted())
+
+        // Space at the start of the second row; the end of the first isn't next to it
+        val start = solved.toMutableList().apply {
+            this[5] = 24
+            this[24] = 5
+        }
+        player["puzzle_box_tiles"] = start.toList()
+        player.slide(4)
+        assertEquals(start, player.tiles())
+        player.slide(24)
+        assertEquals(start, player.tiles())
+        player.slide(6)
+        assertEquals(6, player.tiles()[5])
+        assertEquals(24, player.tiles()[6])
+    }
+
+    @Test
+    fun `Solving the last tile finishes the puzzle`() {
+        val player = createPlayer(Tile(3221, 3218))
+        player.inventory.add("puzzle_box")
+        player["puzzle_box_tiles"] = solved.toMutableList().apply {
+            this[23] = 24
+            this[24] = 23
+        }.toList()
+        player.itemOption("Open", "puzzle_box")
+        tick()
+        player.slide(24)
+        assertEquals(solved, player.tiles())
+        assertTrue(player["puzzle_box_solved", false])
+    }
+
+    @Test
+    fun `Meerkats dig without tools but still disturb the guardian`() {
+        val row = coordinates()
+        val player = summonMeerkats(row)
+        val meerkats = player.follower!!
+        player.npcOption(meerkats, "Interact")
+        tick(2)
+        player.dialogueOption("line2")
+        tick(6)
+        assertTrue(NPCs.any { it.owner == player && it.id.endsWith("_wizard") })
+        assertTrue(player.inventory.contains(row.rowId))
+    }
+
+    @Test
+    fun `Fetch casket avoids the guardian`() {
+        val row = coordinates()
+        val player = summonMeerkats(row)
+        player.inventory.add("fetch_casket_scroll")
+        player["summoning_special_points_remaining"] = 60
+        player.castFamiliarSpecial { FamiliarSpecialMoves.instant.getValue("meerkats_familiar").invoke(player) }
+        tick(7)
+        assertFalse(NPCs.any { it.owner == player && it.id.endsWith("_wizard") })
+        assertFalse(player.inventory.contains(row.rowId))
+        assertFalse(player.inventory.contains("fetch_casket_scroll"))
+    }
+
+    private fun coordinates() = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" && it.stringOrNull("unreachable") == null }
+
+    private fun summonMeerkats(row: RowDefinition): Player {
+        val player = createPlayer(row.tileList("tiles").first())
+        player.levels.set(Skill.Summoning, 99)
+        player.levels.set(Skill.Constitution, 990)
+        player.inventory.add(row.rowId)
+        player["hard_clue_steps_left"] = 3
+        player.summonFamiliar(NPCDefinitions.get("meerkats_familiar"), restart = false)
+        tick(2)
+        return player
+    }
+}
