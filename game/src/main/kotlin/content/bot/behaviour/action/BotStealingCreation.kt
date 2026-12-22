@@ -1004,7 +1004,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         val order = compareBy<Int> { worth(player, StealingCreation.resourceClass(StealingCreation.plotType(npc, it))) }.thenBy { toolFor(player, StealingCreation.plotType(npc, it)) }.thenByDescending { StealingCreation.plotTile(npc, it).distanceTo(player.tile) }
         val armed = role == "pk" && armed(player)
         val style = style(player)
-        val ammo = gear.getValue(style).filter { it == "arrows" || it in runes }
+        val needed = gear.getValue(style).filterIndexed { index, it -> index == 0 || it == "arrows" || it in runes }
         val sources = (0 until StealingCreation.PLOTS)
             .filter { clay[it] > 0 && StealingCreation.plotOwner(npc, it).let { owner -> owner == "none" || owner == team } }
             .filter {
@@ -1012,7 +1012,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
                 val tier = StealingCreation.resourceClass(type)
                 val skill = if (tier == 1) Skill.Hunter else resourceSkills[type.substringBeforeLast('_')] ?: return@filter false
                 // Until they're armed player-killers gather clay they can make a weapon from, and the arrows or runes it needs
-                val wieldable = role != "pk" || armed || (player.levels.get(styleSkills.getValue(style)) >= (tier - 1) * 20 && ammo.all { canMake(player, it, (tier - 1) * 20) })
+                val wieldable = role != "pk" || armed || (player.levels.get(styleSkills.getValue(style)) >= (tier - 1) * 20 && needed.all { canMake(player, it, (tier - 1) * 20) })
                 tier in 1..limit && wieldable && player.levels.get(skill) >= (tier - 1) * 20
             }
         // While building up each bot works a source of its own, so that more of them end up walled off

@@ -273,6 +273,20 @@ class StealingCreationBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Fighters who can't make a weapon from the best clay gather some they can`() {
+        setRandom(Random(4))
+        val bot = spawn("stealing_creation_pk_magic")
+        for (skill in listOf(Skill.Magic, Skill.Runecrafting, Skill.Mining, Skill.Woodcutting, Skill.Fishing, Skill.Hunter)) {
+            max(bot, skill)
+        }
+        bot.experience.set(Skill.Crafting, 0.0)
+        bot.levels.set(Skill.Crafting, 1)
+        StealingCreation.start(listOf(bot), listOf(spawn("stealing_creation_skiller")))
+
+        until(1000, listOf(bot)) { !bot.equipped(EquipSlot.Weapon).id.startsWith("staff_class_") }
+    }
+
+    @Test
     fun `Bots pray against their attacker, drink potions and summon clay familiars`() {
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_pk") }
