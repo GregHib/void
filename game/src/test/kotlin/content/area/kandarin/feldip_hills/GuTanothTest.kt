@@ -1,9 +1,13 @@
 package content.area.kandarin.feldip_hills
 
 import WorldTest
+import dialogueContinue
+import dialogueOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import skipDialogues
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
@@ -19,9 +23,12 @@ class GuTanothTest : WorldTest() {
         player.inventory.add("coins", 30)
 
         player.objectOption(GameObjects.find(Tile(2530, 3026), "gu_tanoth_gap_south"), "Jump-over")
+        tick(3)
+        offer(player)
         tick(10)
         assertEquals(Tile(2530, 3029), player.tile)
         assertEquals(10, player.inventory.count("coins"))
+        player.skipDialogues()
 
         player.objectOption(GameObjects.find(Tile(2531, 3029), "gu_tanoth_gap_north"), "Jump-over")
         tick(10)
@@ -37,8 +44,12 @@ class GuTanothTest : WorldTest() {
         player.levels.set(Skill.Agility, 25)
 
         player.objectOption(gap, "Jump-over")
+        tick(3)
+        offer(player)
         tick(10)
         assertEquals(19, player.inventory.count("coins"))
+        assertEquals(true, player.tile.y < 3029)
+        player.skipDialogues()
 
         player.inventory.add("coins", 1)
         player.levels.set(Skill.Agility, 24)
@@ -46,6 +57,12 @@ class GuTanothTest : WorldTest() {
         tick(10)
         assertEquals(20, player.inventory.count("coins"))
         assertEquals(true, player.tile.y < 3029)
+    }
+
+    private fun offer(player: Player) {
+        player.dialogueContinue(3)
+        player.dialogueOption(1)
+        player.dialogueContinue(2)
     }
 
     @Test
