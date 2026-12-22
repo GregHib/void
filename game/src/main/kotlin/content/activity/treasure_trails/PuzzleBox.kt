@@ -41,6 +41,10 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
     }
 
     private fun openPuzzle(player: Player, box: String) {
+        if (player["puzzle_box_open", box] != box) {
+            player.clear("puzzle_box_tiles")
+            player.clear("puzzle_box_solved")
+        }
         player["puzzle_box_open"] = box
         if (tiles(player).size != SIZE) {
             player["puzzle_box_tiles"] = shuffle()

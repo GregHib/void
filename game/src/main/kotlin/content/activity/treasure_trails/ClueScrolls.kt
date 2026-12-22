@@ -35,8 +35,9 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
             item.id
         }
 
-        destroyed("clue_scroll_*,*scroll_box_*") {
-            trail.reset(this, trail.tier(it.id))
+        // Another clue has its own guardian
+        dropped("clue_scroll_*") {
+            clear("clue_guardian_defeated")
         }
     }
 

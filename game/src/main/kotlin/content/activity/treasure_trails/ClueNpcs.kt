@@ -39,6 +39,7 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
 
         destroyed("puzzle_box*") {
             clear("puzzle_box_tiles")
+            clear("puzzle_box_solved")
         }
     }
 
@@ -86,11 +87,12 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
             }
             npc<Neutral>("You're not done yet! Do this for me!")
             clear("puzzle_box_tiles")
+            clear("puzzle_box_solved")
             inventory.add(box)
             item(box, "$giver has given you a puzzle box!")
             return false
         }
-        if (!get("puzzle_box_solved", false)) {
+        if (!get("puzzle_box_solved", false) || get("puzzle_box_open", "") != box) {
             npc<Neutral>("You haven't solved the puzzle I gave you yet.") // TODO proper message
             return false
         }
