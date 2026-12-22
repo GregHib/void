@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.sound
 
 class GnomeballReferee : Script {
@@ -25,16 +26,27 @@ class GnomeballReferee : Script {
                 npc<Neutral>("You've already got the ball, get on with it!") // TODO proper dialogue
                 return@npcOperate
             }
-            if (get("gnomeball_passed", false)) {
-                npc<Neutral>("The ball's still in play!") // TODO proper dialogue
+            if (!get("gnomeball_introduction", false)) {
+                introduction(target)
                 return@npcOperate
             }
-            if (get("gnomeball_introduction", false)) {
-                // TODO unsure if there's any dialogue when asking for the ball again
+            if (!get("gnomeball_in_play", false)) {
+                npc<Happy>("Have a new ball!")
                 throwIn(target)
                 return@npcOperate
             }
-            introduction(target)
+            npc<Happy>("You have a ball in play. Do you need to hear the rules again?")
+            choice {
+                option("Yes please.") {
+                    npc<Happy>("It's pretty simple really: You take the ball from me, charge at the gnome defence and try to throw the ball through the net using your ranged skill.")
+                    npc<Neutral>("It's a rough game but great fun. It's also great for improving agility.")
+                    rules()
+                    throwIn(target)
+                }
+                option<Neutral>("No thanks.") {
+                    npc<Neutral>("Okay, good luck.")
+                }
+            }
         }
     }
 
@@ -42,16 +54,22 @@ class GnomeballReferee : Script {
         npc<Happy>("Hi, welcome to Gnomeball. It's pretty simple really: You take the ball from me, charge at the gnome defence and try to throw the ball through the net using your ranged skill.")
         npc<Neutral>("It's a rough game but great fun. It's also great for improving agility. So do you fancy a game?")
         choice {
-            option<Neutral>("Looks too dangerous for me!") // TODO unsure of the referee's reply
+            option<Neutral>("Looks too dangerous for me!") {
+                npc<Neutral>("You may be right, we've seen humans die on this field.")
+            }
             option<Neutral>("Okay then, I'll have a go.") {
                 npc<Neutral>("Great stuff! There are few rules to Gnomeball, so it can get a bit rough.")
-                npc<Neutral>("You can pass to the green winger gnomes. Then you can make a run and they'll pass back. Otherwise, if you're feeling brave, you can just charge and dodge.")
-                player<Neutral>("Sounds easy enough.")
-                npc<Neutral>("The main aim is to leave with no broken limbs. I think you should be fine.")
+                rules()
                 set("gnomeball_introduction", true)
                 throwIn(referee)
             }
         }
+    }
+
+    private suspend fun Player.rules() {
+        npc<Neutral>("You can pass to the green winger gnomes. Then you can make a run and they'll pass back. Otherwise, if you're feeling brave, you can just charge and dodge.")
+        player<Neutral>("Sounds easy enough.")
+        npc<Neutral>("The main aim is to leave with no broken limbs. I think you should be fine.")
     }
 
     private suspend fun Player.throwIn(referee: NPC) {
@@ -62,9 +80,10 @@ class GnomeballReferee : Script {
         referee.shoot("gnomeball_travel", this, delay = 34, flightTime = 26, height = 36, endHeight = 41, curve = 60)
         sound("gnomeball_referee_throw")
         sound("gnomeball_referee_catch")
-        delay(1)
-        message("You jump up and catch it.")
         anim("human_gnomeball_catch", delay = 27)
+        delay(1)
+        message("You jump up and catch it.", ChatType.Filter)
+        delay(1)
         Gnomeball.giveBall(this)
     }
 }

@@ -26,3 +26,15 @@ examine = "A professional gnome baller."
 [gnome_winger_with_ball]
 id = 634
 examine = "A professional gnome baller."
+
+[gnome_baller_fallen]
+id = 624
+examine = "A professional gnome baller."
+
+[gnome_baller_fallen_2]
+id = 628
+examine = "A professional gnome baller."
+
+[gnome_baller_fallen_3]
+id = 632
+examine = "A professional gnome baller."

@@ -1,3 +1,10 @@
 [gnome_goal]
 id = 2393
 examine = "Score goals here."
+
+[gate_gnomeball_opened]
+id = 2395
+
+[gate_gnomeball_closed]
+id = 2394
+examine = "A gate to the Gnomeball pitch."

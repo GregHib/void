@@ -29,7 +29,7 @@ class GnomeballTest : WorldTest() {
     private val outside = Tile(2382, 3488)
     private val inside = Tile(2384, 3488)
 
-    private fun gate() = GameObjects.find(Tile(2383, 3488), "gate_52_closed")
+    private fun gate() = GameObjects.find(Tile(2383, 3488), "gate_gnomeball_closed")
 
     private fun goal() = GameObjects.find(Tile(2404, 3488), "gnome_goal")
 
@@ -117,7 +117,7 @@ class GnomeballTest : WorldTest() {
         assertEquals("gnome_baller_with_ball", baller.transform)
 
         player.npcOption(baller, "Tackle")
-        tick(2)
+        tick(5)
 
         assertEquals("gnomeball", player.weapon())
         assertEquals("gnome_baller_tackled", baller.transform)
@@ -131,7 +131,7 @@ class GnomeballTest : WorldTest() {
         repeat(5) {
             Gnomeball.giveBall(player)
             player.objectOption(goal(), "Shoot")
-            tick(6)
+            tick(14)
         }
         player.objectOption(gate(), "Open")
         tick(20)
@@ -152,6 +152,52 @@ class GnomeballTest : WorldTest() {
 
         assertEquals("", first.weapon())
         assertEquals("gnomeball", second.weapon())
+    }
+
+    @Test
+    fun `Referee offers the rules while a gnome has the ball`() {
+        val player = joined(Tile(2392, 3488))
+        player["gnomeball_introduction"] = true
+        createNPC("gnome_baller", Tile(2393, 3488))
+        Gnomeball.giveBall(player)
+        tick(4)
+        val referee = createNPC("gnome_ball_referee", Tile(2391, 3488))
+
+        player.npcOption(referee, "Talk-to")
+        tick(2)
+        player.dialogueContinue()
+        player.dialogueOption("line2")
+        player.dialogueContinue(2)
+        tick(2)
+
+        assertEquals("", player.weapon())
+    }
+
+    @Test
+    fun `Referee hands out a new ball`() {
+        val player = joined()
+        player["gnomeball_introduction"] = true
+        val referee = createNPC("gnome_ball_referee", inside.addX(1))
+
+        player.npcOption(referee, "Talk-to")
+        tick(2)
+        player.dialogueContinue()
+        tick(3)
+
+        assertEquals("gnomeball", player.weapon())
+    }
+
+    @Test
+    fun `Can't tackle while holding the ball`() {
+        val player = joined(Tile(2392, 3488))
+        val baller = createNPC("gnome_baller", Tile(2393, 3488))
+        Gnomeball.giveBall(player)
+
+        player.npcOption(baller, "Tackle")
+        tick(1)
+
+        assertTrue(player.containsMessage("You may not tackle when you have a ball."))
+        assertEquals("", baller.transform)
     }
 
     @Test

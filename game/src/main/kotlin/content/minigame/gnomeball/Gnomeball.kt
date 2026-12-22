@@ -3,6 +3,7 @@ package content.minigame.gnomeball
 import content.entity.obj.door.enterDoor
 import content.entity.proj.shoot
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
@@ -30,7 +31,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 class Gnomeball : Script {
 
     init {
-        objectOperate("Open", "gate_52_closed") { (target) ->
+        objectOperate("Open", "gate_gnomeball_closed") { (target) ->
             // The gate sits on the west edge of its tile
             if (tile.x < target.tile.x) {
                 if (!freeHands()) {
@@ -91,7 +92,7 @@ class Gnomeball : Script {
                 return@playerOperate
             }
             if (!hasBall(this)) {
-                message("You don't have the ball.") // TODO proper message
+                message(NO_BALL)
                 return@playerOperate
             }
             if (hasBall(target) || !target.equipped(EquipSlot.Weapon).isEmpty()) {
@@ -168,7 +169,8 @@ class Gnomeball : Script {
         }
         clear("gnomeball_playing")
         clear("gnomeball_score")
-        clear("gnomeball_passed")
+        clear("gnomeball_in_play")
+        clearCamera()
         clear("blocked_equip_slots")
         clear("blocked_equip_message")
         softTimers.stop("gnomeball_defence")
@@ -192,6 +194,7 @@ class Gnomeball : Script {
 
     companion object {
         const val BALL = "gnomeball"
+        const val NO_BALL = "You need a ball in your hand to throw."
         private const val PASS_SLOT = 1
 
         fun playing(player: Player): Boolean = player["gnomeball_playing", false]
@@ -199,7 +202,7 @@ class Gnomeball : Script {
         fun hasBall(player: Player): Boolean = player.equipped(EquipSlot.Weapon).id == BALL
 
         fun giveBall(player: Player): Boolean {
-            player.clear("gnomeball_passed")
+            player.clear("gnomeball_in_play")
             if (!player.equipment.transaction { set(EquipSlot.Weapon.index, Item(BALL)) }) {
                 return false
             }
@@ -212,13 +215,17 @@ class Gnomeball : Script {
 
         /**
          * A player throwing the ball at another character
+         * @return the client cycles until the ball arrives
          */
-        fun throwBall(source: Player, target: Character) {
+        fun throwBall(source: Player, target: Character): Int {
             source.face(target)
             source.anim("human_gnomeball_throw")
-            source.shoot("gnomeball_travel", target, delay = 41, flightTime = 45, height = 41, endHeight = 36, curve = 15)
+            val flight = 5 + 5 * source.tile.distanceTo(target.tile)
+            source.shoot("gnomeball_travel", target, delay = 41, flightTime = flight, height = 41, endHeight = 36, curve = 15)
+            val arrives = flight + 8
             areaSound("gnomeball_throw", source.tile)
-            areaSound("gnomeball_catch", target.tile, delay = 53)
+            areaSound("gnomeball_catch", target.tile, delay = arrives)
+            return arrives
         }
     }
 }
