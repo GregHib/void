@@ -8,6 +8,7 @@ import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -133,6 +134,19 @@ class EasyClueTest : WorldTest() {
 
     private fun Player.emote(name: String) {
         interfaceOption("emotes", name.lowercase(), name)
+    }
+
+    @Test
+    fun `Uri never appears behind a fence`() {
+        // Up against the south side of the monkey cage
+        val player = createPlayer(Tile(2604, 3275))
+        val trail = get<TreasureTrail>()
+        repeat(30) {
+            val uri = trail.spawn(player, "uri", ticks = 100)
+            assertTrue(uri.tile.y <= 3275)
+            assertNotEquals(player.tile, uri.tile)
+            NPCs.remove(uri)
+        }
     }
 
     @Test
