@@ -318,7 +318,7 @@ class WaterfallQuestTest : WorldTest() {
     }
 
     @Test
-    fun `Golrie knows when you have already found the key`() {
+    fun `Golrie takes the key you found when you talk to him`() {
         val player = createPlayer(Tile(2515, 9576))
         player["waterfall_quest"] = "started"
         player.inventory.add("a_key")
@@ -328,9 +328,10 @@ class WaterfallQuestTest : WorldTest() {
         every { interfaces.sendText(any(), any(), capture(lines)) } answers { callOriginal() }
         player.npcOption(NPCs.find(player.tile.regionLevel, "golrie"), "Talk-to")
         finishDialogue(player)
-        assertTrue(lines.any { it.contains("I found a key.") })
+        assertTrue(player.inventory.contains("glarials_pebble"))
         assertFalse(lines.any { it.contains("look for a key") })
-        assertTrue(player.inventory.contains("a_key"))
+        assertFalse(player.inventory.contains("a_key"))
+        assertTrue(player["waterfall_golrie_key_given", false])
     }
 
     @Test
