@@ -80,7 +80,7 @@ class ElementalWorkshopTest : WorldTest() {
         player.tele(2734, 9886)
         val bellowsLever = GameObjects.find(Tile(2734, 9887), "elemental_workshop_bellows_lever")
         player.objectOption(bellowsLever, "Pull")
-        tick(3)
+        tick(4)
         assertTrue(player["elemental_workshop_bellows", false])
 
         player.inventory.clear()

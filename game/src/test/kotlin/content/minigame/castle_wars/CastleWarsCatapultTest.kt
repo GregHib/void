@@ -2,6 +2,7 @@ package content.minigame.castle_wars
 
 import WorldTest
 import containsMessage
+import content.entity.combat.hit.hit
 import interfaceOption
 import itemOnObject
 import itemOption
@@ -364,6 +365,17 @@ internal class CastleWarsCatapultTest : WorldTest() {
 
         assertTrue(player.containsMessage("You don't want to damage your own catapult!"))
         assertTrue(GameObjects.contains(catapult))
+    }
+
+    @Test
+    fun `Being attacked closes the catapult controls`() {
+        val operator = operate("saradomin")
+        val enemy = players.getValue("zamorak").first()
+
+        enemy.hit(operator, offensiveType = "crush", damage = 10)
+        tick(2)
+
+        assertFalse(operator.hasOpen(ID))
     }
 
     private fun operate(team: String): Player {

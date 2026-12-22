@@ -1015,7 +1015,7 @@ class HouseTest : WorldTest() {
         player.tele(parlour.add(1, 3))
 
         player.objectOption(GameObjects.find(parlour.add(0, 3), "basic_wood_door_right_closed"), "Open")
-        tick(2)
+        tick(3)
 
         assertNull(GameObjects.findOrNull(parlour.add(0, 3), "basic_wood_door_right_closed"))
         assertNoHotspots(parlour)
@@ -1029,7 +1029,7 @@ class HouseTest : WorldTest() {
         val parlour = roomZone(player.instance()!!.tile.zone, roomPosition(4, 3, GROUND_LEVEL)).tile
         player.tele(parlour.add(1, 3))
         player.objectOption(GameObjects.find(parlour.add(0, 3), "basic_wood_door_right_closed"), "Open")
-        tick(2)
+        tick(3)
         val opened = (-1..1).flatMap { x -> (2..5).map { y -> parlour.add(x, y) } }
             .firstNotNullOf { GameObjects.findOrNull(it, "basic_wood_door_right_opened") }
 

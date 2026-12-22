@@ -1,3 +1,18 @@
+[orange_dye]
+remove = ["red_dye", "yellow_dye"]
+add = ["orange_dye"]
+message = "You mix the two dyes and make orange dye."
+
+[green_dye]
+remove = ["yellow_dye", "blue_dye"]
+add = ["green_dye"]
+message = "You mix the two dyes and make green dye."
+
+[purple_dye]
+remove = ["red_dye", "blue_dye"]
+add = ["purple_dye"]
+message = "You mix the two dyes and make purple dye."
+
 [blue_cape]
 skill = "crafting"
 xp = 2.5

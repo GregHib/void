@@ -280,12 +280,12 @@ class FamiliarCombatSpecials : Script {
                 if (clicked != follower) {
                     return@npcOperate
                 }
-                val enemy = (follower?.target ?: target) as? NPC
+                val enemy = follower?.target ?: target
                 if (enemy == null) {
                     message("Your familiar has no target to drain.")
                     return@npcOperate
                 }
-                castFamiliarSpecial { FamiliarSpecialMoves.npcTarget.getValue(familiar)(enemy) }
+                castFamiliarSpecial(FamiliarSpecialMoves.combat(this, familiar, enemy) ?: return@npcOperate)
             }
         }
 

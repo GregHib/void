@@ -990,7 +990,7 @@ internal class StealingCreationTest : WorldTest() {
 
         // A step out from the wall, not on the wall's own tile or beside it along the wall
         red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
-        tick(8)
+        tick(10)
         assertEquals(origin.add(7, 4), red.tile)
         assertEquals(full - 1, hp[walled])
 

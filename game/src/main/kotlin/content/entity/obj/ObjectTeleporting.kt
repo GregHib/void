@@ -14,7 +14,6 @@ class ObjectTeleporting(val teleports: ObjectTeleports) : Script {
                 if (!teleports.contains(id, target.tile, option)) {
                     return@objectOperate
                 }
-                delay()
                 teleports.teleport(this, target, option, def)
             }
         }

@@ -1,8 +1,10 @@
 package world.gregs.voidps.engine.client.update
 
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.client.update.iterator.TaskIterator
 import world.gregs.voidps.engine.entity.Entity
 import world.gregs.voidps.engine.entity.character.*
+import world.gregs.voidps.engine.suspend.Suspension
 import world.gregs.voidps.engine.suspend.resumeSuspension
 import world.gregs.voidps.type.Tile
 
@@ -38,10 +40,19 @@ abstract class CharacterTask<C : Character>(
     protected fun checkDelay(character: Character) {
         if (character.delay > 1) {
             character.delay--
-        } else {
+        } else if (character.delay != 1 || !resumesNextTick(character)) {
             character.delay = 0
             character.resumeSuspension()
         }
+    }
+
+    /**
+     * A delay started before this point in the tick (e.g. by an instruction) would otherwise end a tick before its
+     * suspension is resumed, letting the player's next click cancel the rest of the script.
+     */
+    private fun resumesNextTick(character: Character): Boolean {
+        val suspension = character.suspension
+        return suspension is Suspension.Delay && suspension.tick == GameLoop.tick + 1
     }
 
     companion object {

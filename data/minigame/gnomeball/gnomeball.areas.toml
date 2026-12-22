@@ -1,0 +1,4 @@
+# Bounds of the fenced pitch, the gate is on the west edge of x = 2383
+[gnomeball_pitch]
+x = [2383, 2406]
+y = [3481, 3496]

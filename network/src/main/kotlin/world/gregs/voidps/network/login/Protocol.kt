@@ -87,6 +87,7 @@ object Protocol {
     const val GRAND_EXCHANGE_SLOT = 101
     const val SYSTEM_UPDATE = 56
     const val HINT_ARROW = 69
+    const val PLAYER_PRIORITY = 87
 
     object Batch {
         const val FLOOR_ITEM_REMOVE = 0
@@ -135,7 +136,6 @@ object Protocol {
     const val UNKNOWN_36 = 107 // size 6
     const val UNKNOWN_37 = 23 // size 6
     const val UNKNOWN_38 = 2 // size 6
-    const val UNKNOWN_39 = 87 // size 1
     const val UNKNOWN_40 = 67 // size 3
     const val UNKNOWN_41 = 14 // size 2
     const val UNKNOWN_48 = 97 // size 0 - clear packet/ping?

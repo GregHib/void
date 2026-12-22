@@ -5,15 +5,19 @@ import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import interfaceOption
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.instruction.handle.interactNpc
+import world.gregs.voidps.engine.client.instruction.handle.interactObject
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.client.instruction.Walk
+import world.gregs.voidps.type.Tile
 
 internal class PlayerTest : WorldTest() {
 
@@ -117,5 +121,21 @@ internal class PlayerTest : WorldTest() {
         tick(5)
 
         assertEquals(MAX_RUN_ENERGY - 132 * 5, player.runEnergy)
+    }
+
+    @Test
+    fun `Interacting with an object stops facing the npc previously interacted with`() {
+        val player = createPlayer(Tile(3222, 3220))
+        val npc = createNPC("rat", Tile(3222, 3216))
+        npc["movement_delay"] = 100
+        val tree = createObject("tree", Tile(3222, 3224))
+        tick()
+
+        player.interactNpc(npc, "Talk-to")
+        assertTrue(player.watching(npc))
+        tick()
+        player.interactObject(tree, "Chop down")
+
+        assertFalse(player.watching(npc))
     }
 }

@@ -48,25 +48,25 @@ animation = "ancient_spell_multi"
 [.ice_rush]
 max_hit = 160
 xp = 340
-freeze_ticks = 3
+freeze_ticks = 8
 animation = "ancient_spell"
 
 [.ice_burst]
 max_hit = 220
 xp = 400
-freeze_ticks = 6
+freeze_ticks = 17
 animation = "ancient_spell_multi"
 
 [.ice_blitz]
 max_hit = 260
 xp = 460
-freeze_ticks = 9
+freeze_ticks = 25
 animation = "ancient_spell"
 
 [.ice_barrage]
 max_hit = 300
 xp = 520
-freeze_ticks = 12
+freeze_ticks = 33
 animation = "ancient_spell_multi"
 projectiles = ["spell_projectiles.ice_barrage"]
 

@@ -37,6 +37,9 @@ id = 4911
 [castle_wars_ballista_death]
 id = 4968
 
+[castle_wars_barricade_setup]
+id = 9648
+
 [castle_wars_attack_door]
 id = 9649
 

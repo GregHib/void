@@ -17,6 +17,10 @@ COPY ./build/pages/ /app/build/pages/
 # The local world is whichever server served the page, as its port or host may not be localhost:8080
 RUN sed -i 's|"web": "http://localhost:8080"|"web": "/"|' build/pages/worlds.json && grep -q '"web": "/"' build/pages/worlds.json
 
+# There's no browser in the container to open the webclient on
+COPY ./game/src/main/resources/game.properties /app/game.properties
+RUN sed -i 's|^web.client.open=true|web.client.open=false|' game.properties && grep -q '^web.client.open=false' game.properties
+
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
 
 CMD ["sh", "-c", "exec java $JAVA_OPTS -jar void-server.jar"]

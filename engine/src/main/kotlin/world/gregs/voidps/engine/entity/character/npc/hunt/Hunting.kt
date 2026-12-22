@@ -231,6 +231,9 @@ class Hunting(
         if (target is NPC && npc.index == target.index) {
             return false
         }
+        if (definition.checkClock.isNotEmpty() && !target.hasClock(definition.checkClock)) {
+            return false
+        }
         if (definition.checkNotCombat && target.hasClock("hunted")) {
             return false
         }

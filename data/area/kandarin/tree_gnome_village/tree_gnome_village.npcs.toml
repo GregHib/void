@@ -1,38 +1,47 @@
-[king_bolren_tree_gnome_village]
+[king_bolren]
 id = 469
+dialogue = "old"
 examine = "It's a gnome. He looks important."
 
-[bolkoy_tree_gnome_village]
+[bolkoy]
 id = 471
+dialogue = "old"
 examine = "It's a tree gnome."
 
-[remsai_tree_gnome_village]
+[remsai]
 id = 472
+dialogue = "old"
 examine = "It's a tree gnome."
 
-[elkoy_tree_gnome_village]
+[elkoy]
 id = 473
+dialogue = "old"
 
-[elkoy_tree_gnome_village_2]
+[elkoy_village]
 id = 474
+dialogue = "old"
 
-[local_gnome_tree_gnome_village]
+[elkoy_1op]
+id = 5179
+dialogue = "old"
+
+[elkoy_2ops]
+id = 5182
+dialogue = "old"
+
+[local_gnome]
 id = 485
+dialogue = "old"
 examine = "It's a young tree gnome."
 
-[kalron_tree_gnome_village]
+[kalron]
 id = 486
+dialogue = "old"
 examine = "He looks lost."
 
 [evil_creature_tree_gnome_village]
 id = 6333
 clone = "evil_creature_tree_gnome_village_3"
-
-[elkoy_tree_gnome_village_3]
-id = 5179
-
-[elkoy_tree_gnome_village_4]
-id = 5182
 
 [evil_creature]
 id = 4615

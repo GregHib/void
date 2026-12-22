@@ -73,16 +73,23 @@ class CraftingTest : WorldTest() {
     }
 
     @Test
-    fun `Dye a cape`() {
-        val player = createPlayer(Tile(3082, 3430))
-        player.inventory.add("cape_red")
-        player.inventory.add("blue_dye")
+    fun `Mix primary dyes into secondary colours`() {
+        val mixes = mapOf(
+            "orange_dye" to ("red_dye" to "yellow_dye"),
+            "green_dye" to ("blue_dye" to "yellow_dye"),
+            "purple_dye" to ("blue_dye" to "red_dye"),
+        )
+        for ((result, dyes) in mixes) {
+            val player = createPlayer(Tile(3082, 3430))
+            player.inventory.add(dyes.first)
+            player.inventory.add(dyes.second)
 
-        player.itemOnItem(0, 1)
-        tick(2)
+            player.itemOnItem(0, 1)
+            tick(3)
 
-        assertEquals(0, player.inventory.count("cape_red"))
-        assertEquals(0, player.inventory.count("blue_dye"))
-        assertEquals(1, player.inventory.count("cape_blue"))
+            assertEquals(1, player.inventory.count(result), result)
+            assertEquals(0, player.inventory.count(dyes.first), result)
+            assertEquals(0, player.inventory.count(dyes.second), result)
+        }
     }
 }

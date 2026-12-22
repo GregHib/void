@@ -60,17 +60,19 @@ object Target {
                     return false
                 }
             }
-            if (source is Player && target.isFamiliar) {
-                val team = CastleWars.playingTeam(source)
-                val owner = target.owner
+            // Familiars can't be sent at their team-mates' familiars either
+            val attacker = dueller(source)
+            if (attacker != null && target.isFamiliar) {
+                val team = CastleWars.playingTeam(attacker)
+                val owner = dueller(target)
                 if (team != null && owner != null && CastleWars.playingTeam(owner) == team) {
                     // https://youtu.be/yWkyD0WOJK8?t=254
-                    if (message) source.message("${team.toTitleCase()} wants you to kill your enemies' familiars instead!")
+                    if (message) attacker.message("${team.toTitleCase()} wants you to kill your enemies' familiars instead!")
                     return false
                 }
-                val creationTeam = StealingCreation.team(source)
+                val creationTeam = StealingCreation.team(attacker)
                 if (creationTeam != null && owner != null && StealingCreation.team(owner) == creationTeam) {
-                    if (message) source.message("This clay familiar is on your team! You can't attack it!")
+                    if (message) attacker.message("This clay familiar is on your team! You can't attack it!")
                     return false
                 }
             }
@@ -253,11 +255,7 @@ object Target {
         if (character is Player) {
             return character
         }
-        val owner = character["owner_index", -1]
-        if (owner < 0) {
-            return null
-        }
-        return Players.indexed(owner)
+        return Players.indexed((character as NPC).ownerIndex)
     }
 
     /**

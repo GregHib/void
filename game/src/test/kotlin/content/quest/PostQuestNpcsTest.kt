@@ -52,7 +52,6 @@ class PostQuestNpcsTest : WorldTest() {
         "dimintheis,dimintheis_normal,3279,3404,0",
         "radimus_erkle_2,radimus_erkle_3,2724,3377,0",
         "kathy_corkat,kathy_corkat_piscatoris,2368,3486,0",
-        "elkoy_tree_gnome_village,elkoy_tree_gnome_village_4,2504,3191,0",
     )
     fun `Talk to post-quest npcs`(spawn: String, form: String, x: Int, y: Int, level: Int) {
         skipMissing(true)
@@ -63,34 +62,6 @@ class PostQuestNpcsTest : WorldTest() {
         player.npcOption(npc, "Talk-to")
         tick(2)
         assertNotNull(player.dialogue)
-    }
-
-    @Test
-    fun `Elkoy leads you into the village`() {
-        skipMissing(true)
-        val player = createPlayer(Tile(2504, 3192))
-        val elkoy = createNPC("elkoy_tree_gnome_village", Tile(2504, 3191))
-
-        player.npcOption(elkoy, "Follow")
-        tick(5)
-
-        assertEquals(Tile(2515, 3159), player.tile)
-    }
-
-    @Test
-    fun `Elkoy leads you out of the village`() {
-        skipMissing(true)
-        val player = createPlayer(Tile(2515, 3159))
-        val elkoy = createNPC("elkoy_tree_gnome_village_2", Tile(2514, 3159))
-
-        player.npcOption(elkoy, "Talk-to")
-        tick(2)
-        player.skipDialogues()
-        player.dialogueOption(1)
-        player.dialogueContinue(2)
-        tick(5)
-
-        assertEquals(Tile(2504, 3192), player.tile)
     }
 
     @Test

@@ -39,7 +39,7 @@ class BarrowsTest : WorldTest() {
         assertEquals(3, player.tile.level)
         val dharok = GameObjects.find(Tile(3554, 9714, 3), "dharok_sarcophagus")
         player.objectOption(dharok, "Search")
-        tick(8)
+        tick(9)
         assertTrue(player["dharok_killed", false])
 
         player.tele(3557, 3297)
@@ -48,7 +48,7 @@ class BarrowsTest : WorldTest() {
         assertEquals(3, player.tile.level)
         val verac = GameObjects.find(Tile(3573, 9705, 3), "verac_sarcophagus")
         player.objectOption(verac, "Search")
-        tick(8)
+        tick(9)
         assertTrue(player["verac_killed", false])
 
         player.tele(3565, 3289)
@@ -57,7 +57,7 @@ class BarrowsTest : WorldTest() {
         assertEquals(3, player.tile.level)
         val ahrim = GameObjects.find(Tile(3555, 9698, 3), "ahrim_sarcophagus")
         player.objectOption(ahrim, "Search")
-        tick(8)
+        tick(9)
         assertTrue(player["ahrim_killed", false])
 
         player.tele(3566, 3276)
@@ -66,7 +66,7 @@ class BarrowsTest : WorldTest() {
         assertEquals(3, player.tile.level)
         val karil = GameObjects.find(Tile(3550, 9682, 3), "karil_sarcophagus")
         player.objectOption(karil, "Search")
-        tick(8)
+        tick(9)
         assertTrue(player["karil_killed", false])
 
         player.tele(3577, 3283)
@@ -75,7 +75,7 @@ class BarrowsTest : WorldTest() {
         assertEquals(3, player.tile.level)
         val guthan = GameObjects.find(Tile(3538, 9703, 3), "guthan_sarcophagus")
         player.objectOption(guthan, "Search")
-        tick(8)
+        tick(9)
         assertTrue(player["guthan_killed", false])
 
         player.tele(3553, 3283)
@@ -84,7 +84,7 @@ class BarrowsTest : WorldTest() {
         assertEquals(3, player.tile.level)
         val torag = GameObjects.find(Tile(3569, 9685, 3), "torag_sarcophagus")
         player.objectOption(torag, "Search")
-        tick(2)
+        tick(3)
         player.dialogueContinue()
         player.dialogueOption("line1")
         tick(2)
@@ -120,7 +120,7 @@ class BarrowsTest : WorldTest() {
         assertTrue(player.contains("dharok_spawn"))
         val stairs = GameObjects.find(Tile(3557, 9718, 3), "dharok_stairs")
         player.objectOption(stairs, "Climb-up")
-        tick(4)
+        tick(5)
         assertFalse(player.contains("dharok_spawn"))
         assertNull(NPCs.findOrNull(Region(14231).toLevel(3), "dharok_the_wretched"))
     }

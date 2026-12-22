@@ -1,4 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 plugins {
     id("tasks.metadata")
@@ -66,6 +69,41 @@ tasks {
             outputDirectory = preloadDirectory
         }
     main.output.dir(mapOf("builtBy" to classPreload), preloadDirectory)
+
+    // Build version shown on login: latest release tag and the last commit's date, e.g. "2.12.3 (13 Dec 2026)"
+    fun git(vararg args: String) =
+        providers
+            .exec {
+                commandLine("git", *args)
+                isIgnoreExitValue = true
+            }.standardOutput.asText
+            .map { it.trim() }
+    val fallbackVersion = project.version.toString()
+    val buildVersion =
+        git("describe", "--tags", "--abbrev=0", "--match", "[0-9]*.[0-9]*").zip(git("log", "-1", "--format=%cs")) { tag, date ->
+            val release = tag.ifEmpty { fallbackVersion }
+            if (date.isEmpty()) {
+                release
+            } else {
+                "$release (${LocalDate.parse(
+                    date,
+                ).format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))})"
+            }
+        }
+    val versionDirectory = layout.buildDirectory.dir("generated/version")
+    val buildVersionFile =
+        register("buildVersion") {
+            inputs.property("version", buildVersion)
+            outputs.dir(versionDirectory)
+            doLast {
+                versionDirectory
+                    .get()
+                    .file("version.txt")
+                    .asFile
+                    .writeText(buildVersion.get())
+            }
+        }
+    main.output.dir(mapOf("builtBy" to buildVersionFile), versionDirectory)
 
     register("scriptMetadata", ScriptMetadataTask::class.java) {
         val main = sourceSets.getByName("main")
@@ -184,6 +222,9 @@ distributions {
             tempDir.mkdirs()
             val resourcesDir = layout.projectDirectory.dir("src/main/resources")
             from(resourcesDir.file("game.properties"))
+            from(parent!!.rootDir.resolve("build/pages")) {
+                into("build/pages")
+            }
             val bat = resourcesDir.file("run-server.bat").asFile
             val tempBat = File(tempDir, "run-server.bat")
             tempBat.writeText(bat.readText().replace("-dev.jar", "-$version.jar"))

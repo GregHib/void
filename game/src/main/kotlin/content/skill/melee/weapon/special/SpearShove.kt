@@ -7,6 +7,8 @@ import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.map.collision.blocked
 import world.gregs.voidps.engine.timer.toTicks
@@ -33,10 +35,16 @@ class SpearShove : Script {
         specialAttack("shove") { target, id ->
             anim("${id}_special")
             gfx("${id}_special")
+            if (target is NPC && target.transformDef.blocksPlayers) {
+                // Barricades and similar can't be shoved, stunned or retaliate, and aren't attacked any further
+                mode = EmptyMode
+                return@specialAttack
+            }
             val duration = TimeUnit.SECONDS.toTicks(3)
             target.gfx("dragon_spear_stun")
             target.freeze(duration)
-            delay = duration
+            // The attacker stops attacking and is free to do something else straight away
+            mode = EmptyMode
             hit(target, damage = -1) // Hit with no damage so target can auto-retaliate
             val actual = tile
             val direction = target.tile.delta(actual).toDirection()

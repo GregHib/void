@@ -268,7 +268,8 @@ object Params {
     const val STUMP = 5272
     const val DEPLETED = 5273
     const val BOT_CAPACITY = 5274
-    const val SMART_PATHING = 5275
+    const val INTERACT_WHILE_REPLACED = 5275
+    const val SMART_PATHING = 5276
 
     private fun custom(name: String) = when (name) {
         "opened" -> OPENED
@@ -428,6 +429,7 @@ object Params {
         "fun_weapon" -> FUN_WEAPON
         "full" -> FULL
         "gate" -> GATE
+        "interact_while_replaced" -> INTERACT_WHILE_REPLACED
         "god" -> GOD
         "graphic" -> GRAPHIC
         "graphic_staff" -> GRAPHIC_STAFF

@@ -1,6 +1,7 @@
 package content.entity.player.equip
 
 import com.github.michaelbull.logging.InlineLogger
+import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
 import content.minigame.stealing_creation.StealingCreation
 import content.quest.miniquest.barbarian_training.BarbarianTraining
@@ -49,20 +50,13 @@ class Equipping : Script {
                 message("You can not take this object off during the minigame.")
                 return@itemOption
             }
-            if (item.id.startsWith("saradomin_team")) {
-                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
-                    message("You can't remove your team's colours.")
-                } else {
-                    equipment.clear(slot)
-                }
+            val cloak = item.id.endsWith("_cloak_castle_wars")
+            if ((cloak || item.id.startsWith("saradomin_team") || item.id.startsWith("zamorak_team")) && (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"])) {
+                message("You can't remove your team's colours.")
                 return@itemOption
             }
-            if (item.id.startsWith("zamorak_team")) {
-                if (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]) {
-                    message("You can't remove your team's colours.")
-                } else {
-                    equipment.clear(slot)
-                }
+            if (cloak) {
+                equipment.clear(slot)
                 return@itemOption
             }
             if (item.id == "rubber_chicken" || item.id == "easter_carrot") {
@@ -97,7 +91,7 @@ class Equipping : Script {
             player.message(player["blocked_equip_message", "You can't equip that here."])
             return
         }
-        if ((item.slot == EquipSlot.Hat || item.slot == EquipSlot.Cape) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
+        if ((item.slot == EquipSlot.Cape || (item.slot == EquipSlot.Hat && !CastleWars.allowHelmets)) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
             player.message("You can't remove your team's colours.")
             return
         }

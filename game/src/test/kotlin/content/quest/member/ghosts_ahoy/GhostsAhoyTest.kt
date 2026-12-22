@@ -89,7 +89,7 @@ class GhostsAhoyTest : WorldTest() {
         player.tele(3588, 3528)
         val waterpump = GameObjects.find(Tile(3588, 3529), "waterpump_morytania")
         player.itemOnObject(waterpump, player.inventory.indexOf("bowl"))
-        tick(1)
+        tick(2)
         assertEquals(0, player.inventory.count("bowl"))
         assertEquals(1, player.inventory.count("bowl_of_water"))
 

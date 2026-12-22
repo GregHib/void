@@ -23,6 +23,11 @@ class Steps(
     var movedFrom: Tile = Tile.EMPTY
     var last = 0
 
+    /**
+     * Whether the last attempted step couldn't be taken
+     */
+    var blocked = false
+
     override val size: Int
         get() = count
 

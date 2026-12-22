@@ -3,7 +3,7 @@ package content.skill.summoning
 import content.entity.combat.target
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItem
@@ -19,8 +19,8 @@ import world.gregs.voidps.engine.entity.obj.GameObject
  * identifies the familiar and therefore its special. The four maps mirror the engine's interaction
  * kinds; a familiar registers in exactly the one matching how its special is triggered:
  *  - [instant]         : self/AoE specials sent as a plain interface option
- *  - [npcTarget]       : combat specials where the player then clicks an npc
- *  - [playerTarget]    : combat specials where the player then clicks another player
+ *  - [npcTarget]       : combat specials where the player then clicks an npc, or another player
+ *  - [playerTarget]    : combat specials which behave differently when cast on another player
  *  - [objectTarget]    : specials where the player then clicks scenery (chop a tree, fill a bin, ...)
  *  - [itemTarget]      : specials where the player uses the cast button on an inventory item
  *  - [floorItemTarget] : specials where the player then clicks a ground item (phoenix's ashes)
@@ -34,7 +34,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
  */
 object FamiliarSpecialMoves : AutoCloseable {
     val instant = HashMap<String, Player.() -> Boolean>()
-    val npcTarget = HashMap<String, Player.(NPC) -> Boolean>()
+    val npcTarget = HashMap<String, Player.(Character) -> Boolean>()
     val playerTarget = HashMap<String, Player.(Player) -> Boolean>()
     val objectTarget = HashMap<String, Player.(GameObject) -> Boolean>()
     val itemTarget = HashMap<String, Player.(Item) -> Boolean>()
@@ -44,7 +44,7 @@ object FamiliarSpecialMoves : AutoCloseable {
         for (familiar in familiars) instant[familiar] = block
     }
 
-    fun npc(vararg familiars: String, block: Player.(NPC) -> Boolean) {
+    fun npc(vararg familiars: String, block: Player.(Character) -> Boolean) {
         for (familiar in familiars) npcTarget[familiar] = block
     }
 
@@ -62,6 +62,18 @@ object FamiliarSpecialMoves : AutoCloseable {
 
     fun floorItem(vararg familiars: String, block: Player.(FloorItem) -> Boolean) {
         for (familiar in familiars) floorItemTarget[familiar] = block
+    }
+
+    /** The combat special cast when [familiar] is sent at [target], whether that's an npc or a player. */
+    fun combat(player: Player, familiar: String, target: Character): (() -> Boolean)? {
+        if (target is Player) {
+            val block = playerTarget[familiar]
+            if (block != null) {
+                return { block(player, target) }
+            }
+        }
+        val block = npcTarget[familiar] ?: return null
+        return { block(player, target) }
     }
 
     override fun close() {
@@ -99,8 +111,7 @@ class FamiliarSpecialMovesDispatch : Script {
         onPlayerApproach("familiar_details:cast_*") { (target) ->
             approachRange(16, update = false)
             val id = follower?.id ?: return@onPlayerApproach
-            val block = FamiliarSpecialMoves.playerTarget[id] ?: return@onPlayerApproach
-            castFamiliarSpecial { block(target) }
+            castFamiliarSpecial(FamiliarSpecialMoves.combat(this, id, target) ?: return@onPlayerApproach)
         }
 
         onObjectApproach("familiar_details:cast_*", "*") { (target) ->
@@ -140,8 +151,7 @@ class FamiliarSpecialMovesDispatch : Script {
         onPlayerApproach("summoning_orb:cast_*") { (target) ->
             approachRange(16, update = false)
             val id = follower?.id ?: return@onPlayerApproach
-            val block = FamiliarSpecialMoves.playerTarget[id] ?: return@onPlayerApproach
-            castFamiliarSpecial { block(target) }
+            castFamiliarSpecial(FamiliarSpecialMoves.combat(this, id, target) ?: return@onPlayerApproach)
         }
 
         onObjectApproach("summoning_orb:cast_*", "*") { (target) ->
@@ -177,12 +187,14 @@ class FamiliarSpecialMovesDispatch : Script {
             castFamiliarSpecial { instant() }
             return
         }
-        val combat = FamiliarSpecialMoves.npcTarget[id] ?: return
-        val enemy = (follower?.target ?: target) as? NPC
+        if (id !in FamiliarSpecialMoves.npcTarget) {
+            return
+        }
+        val enemy = follower?.target ?: target
         if (enemy == null) {
             message("Your familiar has no target to attack.")
             return
         }
-        castFamiliarSpecial { combat(enemy) }
+        castFamiliarSpecial(FamiliarSpecialMoves.combat(this, id, enemy) ?: return)
     }
 }

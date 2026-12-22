@@ -269,9 +269,6 @@ fun Player.clearHint(type: Int, entityIndex: Int) {
     }
 }
 
-/**
- * Clear the [type] hint
- */
 fun Player.clearHint(type: Int) {
     val viewport = viewport ?: return
     val index = hintIndex(type) ?: return

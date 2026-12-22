@@ -112,6 +112,27 @@ class EctofuntusTest : WorldTest() {
     }
 
     @Test
+    fun `Winding by hand during automatic mode keeps the loaded bones`() {
+        val player = grinderPlayer {
+            set("bone_grinder_auto", true)
+            inventory.add("big_bones")
+            inventory.add("empty_pot")
+        }
+
+        player.objectOption(hopper(), "Fill")
+        tick(8)
+        assertEquals(0, player.inventory.count("big_bones"))
+
+        player.objectOption(mill(), "Wind")
+        tick(12)
+        player.objectOption(bin(), "Empty")
+        tick(12)
+
+        assertEquals(1, player.inventory.count("big_bonemeal"))
+        assertEquals(0, player.get("bone_grinder_stage", 0))
+    }
+
+    @Test
     fun `Walking away interrupts automatic mode`() {
         val player = grinderPlayer {
             set("bone_grinder_auto", true)

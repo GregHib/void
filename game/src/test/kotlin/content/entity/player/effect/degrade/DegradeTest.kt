@@ -1,11 +1,16 @@
 package content.entity.player.effect.degrade
 
 import WorldTest
+import containsMessage
+import content.skill.melee.weapon.attackRange
+import interfaceOption
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.instruction.handle.interactNpc
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.*
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
@@ -221,5 +226,26 @@ class DegradeTest : WorldTest() {
         npc.interactPlayer(player, "Attack")
         tick(2)
         assertEquals(2499, player.equipment.charges(player, EquipSlot.Shield.index))
+    }
+
+    @Test
+    fun `Degraded zaryte bow keeps its attack range`() {
+        val player = createPlayer()
+        player.equipment.set(EquipSlot.Weapon.index, "zaryte_bow_used", 60000)
+        tick()
+        assertEquals(7, player.attackRange)
+    }
+
+    @Test
+    fun `Check charges of an equipped weapon`() {
+        val player = createPlayer()
+        player.equipment.set(EquipSlot.Weapon.index, "chaotic_rapier", 15000)
+        val definition = ItemDefinitions.get("chaotic_rapier")
+        val option = (1..5).first { definition.getOrNull<String>("worn_option_$it") == "Check-charges" }
+
+        player.interfaceOption("worn_equipment", "weapon_slot", optionIndex = option, item = Item("chaotic_rapier"))
+        tick()
+
+        assertTrue(player.containsMessage("has 50.0% of its charges left."))
     }
 }

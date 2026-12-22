@@ -1,10 +1,8 @@
 import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
@@ -32,10 +30,12 @@ import world.gregs.voidps.network.login.protocol.decoders
 import world.gregs.voidps.network.login.registration.RegistrationLimiter
 import world.gregs.voidps.web.WebServer
 import world.gregs.voidps.web.account.AccountService
+import java.awt.Desktop
+import java.net.URI
 import java.nio.file.Paths
 import java.util.*
 import kotlin.concurrent.thread
-import kotlin.io.path.exists
+import kotlin.io.path.isRegularFile
 import kotlin.system.exitProcess
 
 /**
@@ -64,6 +64,7 @@ object Main {
         AuditLog.info("startup")
         val startTime = System.currentTimeMillis()
         val settings = settings()
+        val ci = isCi(System.getenv("CI"))
         if (!CacheDownloader.ensure(settings)) {
             return
         }
@@ -88,9 +89,15 @@ object Main {
         }
 
         // Web server
-        var site: Job? = null
-        if (Settings["web.server.enabled", false]) {
-            site = webServer(port, cache)
+        var site: WebServer? = null
+        if (!ci && Settings["web.server.enabled", true]) {
+            try {
+                site = webServer(port, cache)
+            } catch (ex: Exception) {
+                logger.error(ex) { "Error starting webserver." }
+                server.stop()
+                return
+            }
             if (site == null) {
                 server.stop()
                 return
@@ -113,16 +120,51 @@ object Main {
         server.registrationServer = registrationServer
         logger.info { "${Settings["server.name"]} loaded in ${System.currentTimeMillis() - startTime}ms" }
         AuditLog.info("game online")
+        if (!ci && site != null && Settings["web.client.open", true]) {
+            openWebClient()
+        }
         runBlocking {
             try {
                 job.join()
             } finally {
                 engine.cancel()
                 server.stop()
-                site?.cancel()
+                site?.stop()
                 AuditLog.info("game offline")
             }
         }
+    }
+
+    private fun openWebClient() {
+        val url = "http://localhost:${Settings["web.server.port"]}/play"
+        val client = Paths.get(Settings["web.client.path", ""])
+        if (!client.isRegularFile()) {
+            return
+        }
+        val page = Paths.get(Settings["web.server.pages"], "play.html")
+        if (!page.isRegularFile()) {
+            logger.warn { "No webclient page found at $page; run `gradle web:site:run` before opening $url manually." }
+            return
+        }
+        try {
+            if (!Desktop.isDesktopSupported()) {
+                logger.warn { "Desktop browsing is not supported; open the webclient at $url manually." }
+                return
+            }
+            val desktop = Desktop.getDesktop()
+            if (!desktop.isSupported(Desktop.Action.BROWSE)) {
+                logger.warn { "Desktop browsing is not supported; open the webclient at $url manually." }
+                return
+            }
+            desktop.browse(URI.create(url))
+        } catch (ex: Exception) {
+            logger.warn(ex) { "Failed to open the webclient at $url; open it manually." }
+        }
+    }
+
+    internal fun isCi(value: String?): Boolean = when (value?.trim()?.lowercase()) {
+        null, "", "false", "0", "no", "off" -> false
+        else -> true
     }
 
     private fun settings(): Properties = timed("properties") {
@@ -176,9 +218,9 @@ object Main {
     }
 
     @Suppress("HttpUrlsUsage")
-    private fun webServer(port: Int, cache: Cache): Job? {
+    private fun webServer(port: Int, cache: Cache): WebServer? {
         val path = Paths.get(Settings["web.client.path", ""])
-        val webclient = if (path.exists()) {
+        val webclient = if (path.isRegularFile()) {
             path
         } else {
             logger.warn { "No webclient file found at path: $path; webclient disabled." }
@@ -193,11 +235,9 @@ object Main {
         val webPort = Settings["web.server.port"].toInt()
         val address = "localhost"
         val webServer = WebServer(webclient, webPort, address, port, get<Storage>(), get<QuestDefinitions>(), cache, apiKey, accounts)
-        val scope = CoroutineScope(Dispatchers.IO)
-        return scope.launch {
-            logger.info { "Webserver online at http://$address:$webPort/" }
-            webServer.start()
-        }
+        webServer.start(wait = false)
+        logger.info { "Webserver online. Play at http://$address:$webPort/play" }
+        return webServer
     }
 
     private fun accountService(): AccountService {

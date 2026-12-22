@@ -21,6 +21,7 @@
 - [Overview](content-creation)
   - [Content Added](content-progress)
   - [Content Planned](roadmap)
+- [Reference Material](reference-material)
 - Setup
   - [IDE Setup](ide-setup)
   - Git Basics
@@ -90,6 +91,7 @@
   - [Database Storage](storage)
   - Delta's
   - [Drops and variables](drop-tables)
+  - [Web Server & API](web-server)
 - Contributing
   - [Guidelines](https://github.com/GregHib/void/blob/main/CONTRIBUTING.md)
 
