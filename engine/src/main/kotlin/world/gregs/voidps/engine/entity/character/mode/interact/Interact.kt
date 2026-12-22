@@ -142,11 +142,12 @@ open class Interact(
     }
 
     /**
-     * Target hasn't been removed or replaced before interacting
+     * Target hasn't been removed or replaced before interacting.
+     * Objects flagged "interact_while_replaced" remain valid while only temporarily replaced.
      */
     private fun exists(target: Entity): Boolean = when (target) {
         is NPC -> !target.hide
-        is GameObject -> GameObjects.contains(target)
+        is GameObject -> GameObjects.contains(target) || (target.def["interact_while_replaced", false] && GameObjects.timers.contains(target))
         else -> true
     }
 
