@@ -23,6 +23,9 @@ class Zanaris : Script {
         }
 
         objectOperate("Enter", "zanaris_crop_circle") {
+            if (!has(Skill.Hunter, 17, message = true)) {
+                return@objectOperate
+            }
             walkToDelay(Tile(2427, 4446))
             Teleport.teleport(this, Tile(2591, 4319), "puro_puro")
         }

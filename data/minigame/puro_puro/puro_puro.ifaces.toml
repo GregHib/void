@@ -1,0 +1,53 @@
+[elnock_exchange]
+id = 540
+type = "main_screen"
+
+[.imp_repellent]
+id = 20
+
+[.magic_butterfly_net]
+id = 22
+
+[.jar_generator]
+id = 24
+
+[.impling_jars]
+id = 26
+
+[.confirm]
+id = 69
+
+[.shop]
+id = 71
+
+[elnock_storage]
+id = 592
+type = "main_screen"
+
+[.impling_jar]
+id = 3
+
+[.butterfly_net]
+id = 5
+
+[.imp_repellent]
+id = 12
+
+[.store_all]
+id = 18
+
+[.withdraw_all]
+id = 19
+
+[elnock_storage_side]
+id = 527
+type = "inventory_tab"
+
+[.imp_repellent]
+id = 4
+
+[.butterfly_net]
+id = 6
+
+[.impling_jar]
+id = 9

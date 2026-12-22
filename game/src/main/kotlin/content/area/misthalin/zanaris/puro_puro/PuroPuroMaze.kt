@@ -1,0 +1,208 @@
+package content.area.misthalin.zanaris.puro_puro
+
+import org.rsmod.game.pathfinder.flag.CollisionFlag
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.engine.entity.obj.ObjectShape
+import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.check
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
+import kotlin.math.abs
+
+/**
+ * The wheat of the Puro-Puro maze; pushing through it and the sections which periodically grow and wilt.
+ * Timings are taken from OSRS packet recordings.
+ */
+class PuroPuroMaze : Script {
+
+    private class Wall(val tile: Tile, val vertical: Boolean, val gate: Boolean) {
+        var closed = false
+        var changing = false
+
+        /**
+         * Scenery removed from the end tiles while closed, to be restored on wilting
+         */
+        val originals = mutableListOf<GameObject>()
+
+        fun tile(index: Int): Tile = if (vertical) tile.addY(index) else tile.addX(index)
+
+        val rotation: Int
+            get() = if (vertical) 2 else 1
+
+        fun endRotation(index: Int): Int = when {
+            vertical -> if (index == 0) 2 else 0
+            else -> if (index == 0) 3 else 1
+        }
+    }
+
+    private val walls = mutableListOf<Wall>()
+
+    init {
+        worldSpawn {
+            resetWalls()
+        }
+
+        settingsReload {
+            resetWalls()
+        }
+
+        objectOperate("Push-through", "ii_maze_wheat_*") { (target) ->
+            push(target.tile)
+        }
+    }
+
+    private suspend fun Player.push(wheat: Tile) {
+        val delta = wheat.delta(tile)
+        if (abs(delta.x) + abs(delta.y) != 1) {
+            return
+        }
+        val destination = wheat.add(delta)
+        if (Collisions.check(destination.x, destination.y, destination.level, BLOCKED)) {
+            message("You can't push through the wheat there.") // TODO proper message
+            return
+        }
+        // TODO the odds of each speed aren't documented
+        // TODO Farmer's Affinity takes 3 ticks off, once temporary crop circles are added
+        val strength = levels.get(Skill.Strength)
+        val (ticks, anim, text) = when {
+            Level.success(strength, 20..150) -> Triple(6, "puro_puro_push_fast", "You use your strength to push through the wheat in the most efficient fashion.")
+            Level.success(strength, 60..220) -> Triple(8, "puro_puro_push", "You use your strength to push through the wheat.")
+            else -> Triple(10, "puro_puro_push_slow", "You push through the wheat. It's hard work, though.")
+        }
+        val direction = Direction.of(destination.x - tile.x, destination.y - tile.y)
+        face(direction)
+        message(text, ChatType.Filter)
+        anim(anim)
+        exactMoveDelay(destination, delay = ticks * 30, direction = direction)
+        clearAnim()
+        if (ticks < 10 && get("puro_puro_strength_xp", false)) {
+            exp(Skill.Strength, 4.0) // TODO amount isn't documented
+        }
+    }
+
+    private fun resetWalls() {
+        World.clearQueue(QUEUE)
+        walls.clear()
+        if (!World.members) {
+            return
+        }
+        for (row in Tables.get("puro_puro_walls").rows()) {
+            val wall = Wall(row.tile("tile"), row.bool("vertical"), row.bool("gate"))
+            walls.add(wall)
+            if (random.nextInt(2) == 0) {
+                close(wall)
+            } else {
+                for (i in 1..2) {
+                    set(wall.tile(i), "ii_wheat_ground", wall.rotation)
+                }
+            }
+        }
+        cycle(0)
+    }
+
+    /**
+     * Every 15 ticks two sections grow and two wilt
+     */
+    private fun cycle(step: Int) {
+        World.queue(QUEUE, STEPS[step]) {
+            if (step % 2 == 0) {
+                grow()
+            } else {
+                wilt()
+            }
+            cycle((step + 1) % STEPS.size)
+        }
+    }
+
+    private fun grow() {
+        val wall = walls.filter { !it.closed && !it.changing }.randomOrNull(random) ?: return
+        wall.changing = true
+        for (i in 1..2) {
+            set(wall.tile(i), "ii_maze_wheat_noblock_grow_anim", wall.rotation).anim("ii_wheat_grow")
+        }
+        World.queue("puro_puro_grow_${wall.tile.id}", GROW_TICKS) {
+            close(wall)
+            wall.changing = false
+        }
+    }
+
+    private fun wilt() {
+        val wall = walls.filter { it.closed && !it.changing }.randomOrNull(random) ?: return
+        wall.changing = true
+        wall.closed = false
+        for (index in listOf(0, 3)) {
+            val tile = wall.tile(index)
+            if (wall.gate) {
+                set(tile, "ii_maze_wheat_block1", wall.endRotation(index))
+            } else {
+                GameObjects.getLayer(tile, ObjectLayer.GROUND_DECORATION)?.let { GameObjects.remove(it) }
+            }
+        }
+        for (obj in wall.originals) {
+            GameObjects.add(obj)
+        }
+        wall.originals.clear()
+        for (i in 1..2) {
+            set(wall.tile(i), "ii_maze_wheat_noblock_wilt_anim", wall.rotation).anim("ii_wheat_wilt")
+        }
+        World.queue("puro_puro_wilt_${wall.tile.id}", WILT_TICKS) {
+            for (i in 1..2) {
+                set(wall.tile(i), "ii_wheat_ground", wall.rotation)
+            }
+            wall.changing = false
+        }
+    }
+
+    private fun close(wall: Wall) {
+        wall.closed = true
+        for (index in listOf(0, 3)) {
+            val tile = wall.tile(index)
+            if (wall.gate) {
+                set(tile, "ii_maze_wheat_surround_gate", wall.endRotation(index))
+                continue
+            }
+            // The centre ring has an extra push-through object on top of its wheat
+            val scenery = GameObjects.getLayer(tile, ObjectLayer.GROUND)
+            if (scenery != null) {
+                wall.originals.add(scenery)
+                GameObjects.remove(scenery)
+            }
+            val original = GameObjects.getLayer(tile, ObjectLayer.GROUND_DECORATION)
+            if (original != null) {
+                wall.originals.add(original)
+                GameObjects.remove(original)
+            }
+            set(tile, "ii_maze_wheat_surround_block", wall.endRotation(index))
+        }
+        for (i in 1..2) {
+            set(wall.tile(i), "ii_maze_wheat_block_moveable1", wall.rotation)
+        }
+    }
+
+    private fun set(tile: Tile, id: String, rotation: Int): GameObject {
+        val current = GameObjects.getLayer(tile, ObjectLayer.GROUND_DECORATION)
+            ?: return GameObjects.add(id, tile, ObjectShape.GROUND_DECOR, rotation)
+        return current.replace(id, rotation = rotation)
+    }
+
+    companion object {
+        private const val QUEUE = "puro_puro_walls"
+        private const val GROW_TICKS = 4
+        private const val WILT_TICKS = 11
+        private val STEPS = intArrayOf(1, 4, 6, 4)
+        private const val BLOCKED = CollisionFlag.FLOOR or CollisionFlag.FLOOR_DECORATION or CollisionFlag.OBJECT
+    }
+}

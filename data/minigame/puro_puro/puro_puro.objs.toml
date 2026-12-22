@@ -9,3 +9,34 @@ examine = "100% wholegrain."
 [ii_maze_wheat_no_block3]
 id = 25018
 examine = "100% wholegrain."
+
+[ii_wheat_ground]
+id = 25000
+
+[ii_maze_wheat_block1]
+id = 25019
+examine = "100% wholegrain."
+
+[ii_maze_wheat_block2]
+id = 25020
+examine = "100% wholegrain."
+
+[ii_maze_wheat_block_moveable1]
+id = 25021
+examine = "100% wholegrain."
+
+[ii_maze_wheat_noblock_grow_anim]
+id = 25022
+
+[ii_maze_wheat_noblock_wilt_anim]
+id = 25023
+
+[ii_maze_wheat_surround_block]
+id = 25027
+
+[ii_maze_wheat_surround_gate]
+id = 25028
+
+[ii_maze_wheat_centre_block]
+id = 25029
+examine = "100% wholegrain."

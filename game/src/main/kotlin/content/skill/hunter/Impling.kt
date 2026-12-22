@@ -5,6 +5,7 @@ import content.entity.player.inv.item.addOrDrop
 import content.quest.questCompleted
 import content.skill.melee.weapon.weapon
 import net.pearx.kasechange.toLowerSpaceCase
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
@@ -28,6 +29,8 @@ import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Tile
@@ -39,14 +42,17 @@ class Impling(val dropTables: DropTables) : Script {
     init {
         worldSpawn {
             respawnImplings()
+            spawnPuroPuroImplings()
         }
 
         settingsReload {
             respawnImplings()
+            spawnPuroPuroImplings()
         }
 
         npcOperate("Catch", "*_impling") { (target) ->
-            val row = Rows.getOrNull("implings.${target.id}") ?: return@npcOperate
+            val type = target.id.replace("_puro_puro", "")
+            val row = Rows.getOrNull("implings.$type") ?: return@npcOperate
             val net = weapon.id == "butterfly_net" || weapon.id == "magic_butterfly_net"
             val level = if (net) row.int("level") else row.int("level") + 10
             if (!has(Skill.Hunter, level, message = if (net) " to catch this impling" else " to catch this impling barehanded")) {
@@ -69,6 +75,9 @@ class Impling(val dropTables: DropTables) : Script {
             anim(if (net) "butterfly_catch" else "catch_impling_barehanded")
             target.anim(if (net) "impling_caught" else "caught_impling_barehanded")
             delay(2)
+            if (target.hide) {
+                return@npcOperate
+            }
             var chance = row.intRange("chance")
             if (weapon.id != "butterfly_net") { // Barehanded or magic net
                 chance = (chance.first + 20..chance.last + 20)
@@ -78,9 +87,7 @@ class Impling(val dropTables: DropTables) : Script {
                 // TODO proper message
                 return@npcOperate
             }
-            target.hide = true
-            target.tele(target.get<Tile>("spawn_tile")!!)
-            target.softTimers.start("reveal_impling")
+            respawn(target)
             if (target.id == "spirit_impling" && random.nextInt(3) != 0) {
                 // https://youtu.be/O5_IjnlYXrU?&t=129
                 val tables = dropTables.getValue("spirit_impling_charms")
@@ -104,13 +111,14 @@ class Impling(val dropTables: DropTables) : Script {
                 message("You manage to catch the impling and squeeze it into a jar.", ChatType.Filter)
             }
             if (puroPuro) {
+                inc("puro_puro_caught_$type")
                 exp(Skill.Hunter, row.int("xp_puro") / 10.0)
             } else {
                 exp(Skill.Hunter, row.int("xp") / 10.0)
             }
         }
 
-        npcTimerStart("reveal_impling") { TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2]) }
+        npcTimerStart("reveal_impling") { get("reveal_ticks", TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2])) }
 
         npcTimerTick("reveal_impling") { Timer.CANCEL }
 
@@ -155,6 +163,73 @@ class Impling(val dropTables: DropTables) : Script {
     }
 
     private val active = mutableListOf<NPC>()
+    private val roaming = mutableListOf<NPC>()
+
+    private fun respawn(impling: NPC) {
+        val tier: String? = impling["puro_puro_tier"]
+        if (tier != null) {
+            // A new impling starts roaming invisibly as soon as one is caught
+            roaming.remove(impling)
+            NPCs.remove(impling)
+            spawnRoaming(tier)
+            return
+        }
+        if (impling.contains("released")) {
+            impling.hide = true
+            NPCs.remove(impling)
+            return
+        }
+        if (impling.id.endsWith("_puro_puro_impling")) {
+            val slow = impling.id.startsWith("earth") || impling.id.startsWith("essence")
+            impling["reveal_ticks"] = if (slow) 50 else 7
+        }
+        impling.hide = true
+        impling.tele(impling.get<Tile>("spawn_tile")!!)
+        impling.softTimers.start("reveal_impling")
+    }
+
+    /**
+     * https://oldschool.runescape.wiki/w/Puro-Puro
+     */
+    private fun spawnPuroPuroImplings() {
+        for (npc in roaming) {
+            NPCs.remove(npc)
+        }
+        roaming.clear()
+        if (!World.members) {
+            return
+        }
+        World.queue("puro_puro_impling_spawning") {
+            repeat(21) { spawnRoaming("low") }
+            repeat(12) { spawnRoaming("mid") }
+            repeat(2) { spawnRoaming("high") }
+        }
+    }
+
+    private fun spawnRoaming(tier: String) {
+        val drop = dropTables.getValue("impling_${tier}_tier_puro_puro").roll().singleOrNull()
+        // Impling doesn't exist in this revision, the high tier table can miss
+        val id = drop?.id?.replace("_impling_jar", "_puro_puro_impling") ?: "nature_puro_puro_impling"
+        val npc = NPCs.add(id, randomMazeTile())
+        npc["puro_puro_tier"] = tier
+        npc.hide = true
+        npc.softTimers.start("reveal_impling")
+        roaming.add(npc)
+    }
+
+    /**
+     * A tile outside the centre of the maze which isn't wheat
+     * TODO find the real spawn points
+     */
+    private fun randomMazeTile(): Tile {
+        while (true) {
+            val tile = Tile(random.nextInt(2570, 2614), random.nextInt(4298, 4342))
+            val centre = tile.x in 2583..2600 && tile.y in 4310..4329
+            if (!centre && !Collisions.check(tile, CollisionFlag.FLOOR or CollisionFlag.FLOOR_DECORATION or CollisionFlag.OBJECT)) {
+                return tile
+            }
+        }
+    }
 
     private fun respawnImplings() {
         if (!World.members) {
