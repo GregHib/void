@@ -1309,6 +1309,7 @@ xp = "30,000 Firemaking XP<br>30,000 Hunter XP<br>30,000 Strength XP"
 
 [fremennik_isles]
 id = 118
+variables = ["frisb_rope_bridge"]
 name = "The Fremennik Isles"
 difficulty = 2
 length = 5

@@ -33,3 +33,9 @@ examine = "Don't look down."
 [frisb_rope_bridge]
 id = 21509
 examine = "Don't look down."
+
+[frisb_rope_bridge_south]
+id = 21314
+
+[frisb_rope_bridge_north]
+id = 21315

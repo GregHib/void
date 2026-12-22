@@ -1,4 +1,5 @@
 spawns = [
+    { id = "saba", x = 2269, y = 4758, members = true },
     { id = "ash", x = 2865, y = 3591, members = true },
     { id = "dung", x = 2865, y = 3591, members = true },
     { id = "kraka", x = 2875, y = 3598, members = true },

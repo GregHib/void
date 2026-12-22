@@ -4,3 +4,10 @@ persist = true
 format = "map"
 default = "unstarted"
 values = { unstarted = 0, started = 1, completed = 340 }
+
+[frisb_rope_bridge]
+id = 3315
+persist = true
+format = "map"
+default = "broken"
+values = { broken = 0, completed = 1 }
