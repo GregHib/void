@@ -35,6 +35,10 @@ class Tollgate : Script {
     init {
         objectOperate("Pay-toll(10gp)", "toll_gate_al_kharid*") { (target) ->
             val double = getDoubleGate(target) ?: return@objectOperate
+            if (questCompleted("prince_ali_rescue")) {
+                cross(target, double)
+                return@objectOperate
+            }
             if (!inventory.remove("coins", 10)) {
                 notEnough("coins")
                 dialogue()
