@@ -70,6 +70,7 @@ class ImpDefender : Script {
         // TODO success rates aren't documented
         val repelled = if (inventory.contains("imp_repellent")) 80 else 0
         if (Level.success(levels.get(Skill.Thieving), 40 + repelled..220 + repelled)) {
+            // https://youtu.be/O5_IjnlYXrU?&t=165
             message("The imp tried to steal one of your implings, but you stopped him!")
             return
         }

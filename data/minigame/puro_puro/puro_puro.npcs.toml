@@ -116,6 +116,7 @@ examine = "Insurance investigator extraordinaire."
 
 [immenizz]
 id = 6071
+dialogue = "old"
 examine = "An impling."
 
 [imp_defender_puro_puro]

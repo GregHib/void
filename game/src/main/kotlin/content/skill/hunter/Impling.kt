@@ -155,11 +155,6 @@ class Impling(val dropTables: DropTables) : Script {
                 message("You break the jar as you try to open it. You throw the shattered remains away.", ChatType.Filter)
             }
         }
-        // https://youtu.be/O5_IjnlYXrU?&t=165
-        // The imp tried to steal one of your implings, but you stopped him!
-        // You use your strength to push through the wheat in the most efficient fashion.
-        // You use your strength to push through the wheat.
-        // You push through the wheat. It's hard work, though.
     }
 
     private val active = mutableListOf<NPC>()

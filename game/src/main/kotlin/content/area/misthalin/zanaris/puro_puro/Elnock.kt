@@ -318,7 +318,7 @@ class Elnock : Script {
         val bought = if (get("elnock_jar_day", 0) == today) get("elnock_jars_bought", 0) else 0
         val available = JARS_PER_DAY - bought
         if (available <= 0) {
-            npc<Neutral>("I've no more jars for you today. Come back tomorrow.") // TODO proper message
+            npc<Neutral>("You've already purchased 10 jars today, that's enough. Please come back tomorrow if you'd like to buy more.")
             return
         }
         npc<Neutral>("I usually prefer trading these jars for implings, but if you desperately need them I'm willing to sell you up to 10 jars per day.")
@@ -383,7 +383,7 @@ class Elnock : Script {
                 close("elnock_exchange")
             }
             is TransactionError.Full -> message("You don't have enough inventory space.")
-            else -> message("You don't have the jarred implings required for that exchange.") // TODO proper message
+            else -> message("You don't have the required implings in jars to trade for this.")
         }
     }
 
