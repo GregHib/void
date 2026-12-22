@@ -171,6 +171,9 @@ class StealingCreation : Script {
         private const val DESERTER_MINUTES = 5L
         private const val TUTORIAL_FRAGMENTS = 5
 
+        // Estimated, enough time left to make something of the game
+        private const val LATE_MINUTES = 5
+
         /**
          * Where each plot of the training arena is, counted in plots from the base
          */
@@ -319,7 +322,7 @@ class StealingCreation : Script {
         /**
          * Builds a new arena and moves both teams into it
          */
-        fun start(blue: List<Player>, red: List<Player>) {
+        fun start(blue: List<Player>, red: List<Player>): NPC {
             val size = sizeFor(blue.size + red.size)
             val plots = MutableList(PLOTS) { if (it % GRID < size && it / GRID < size) "empty" else "outside" }
             val rotations = IntArray(PLOTS)
@@ -343,6 +346,21 @@ class StealingCreation : Script {
                 player.open("stealing_creation_overlay")
             }
             npc.softTimers.start("stealing_creation_game")
+            return npc
+        }
+
+        /**
+         * Whether there's enough of the game held by [npc] left to be worth joining
+         */
+        fun joinable(npc: NPC): Boolean = npc.index != -1 && !npc["stealing_creation_ended", false] &&
+            npc["stealing_creation_end_tick", gameTicks] - npc["stealing_creation_ticks", 0] > TimeUnit.MINUTES.toTicks(LATE_MINUTES)
+
+        /**
+         * Adds [player] to [team] in a game already being played
+         */
+        fun joinLate(npc: NPC, player: Player, team: String) {
+            join(npc, player, team)
+            player.open("stealing_creation_overlay")
         }
 
         /**

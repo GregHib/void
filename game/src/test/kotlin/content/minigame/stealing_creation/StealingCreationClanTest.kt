@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
@@ -145,6 +146,13 @@ internal class StealingCreationClanTest : WorldTest() {
         assertEquals(setOf(second, secondMember, third), StealingCreation.players(npc!!, "blue").toSet())
         assertEquals(listOf(first, firstMember), StealingCreation.players(npc, "red"))
         assertEquals("Attack", first.options.get(1))
+
+        // Clans play each other, nobody waiting in the pens is asked to join them
+        val player = createPlayer(Tile(3133, 3627))
+        StealingCreationLobby.assign(player)
+        tick(2)
+        assertTrue(player in StealingCreationLobby.waiting("blue"))
+        assertNull(player.dialogue)
     }
 
     @Test

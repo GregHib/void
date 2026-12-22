@@ -64,6 +64,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
@@ -1244,6 +1245,118 @@ internal class StealingCreationTest : WorldTest() {
 
             assertTrue(player in StealingCreationLobby.waiting("blue") || player in StealingCreationLobby.waiting("red")) { "$id left the player out" }
         }
+    }
+
+    @Test
+    fun `Someone waiting during a game is invited onto the smaller team whichever pen they're in`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        join(npc, "red")
+        npc["stealing_creation_ticks"] = 100
+        val player = arrive("red")
+
+        player.dialogueOption(1)
+
+        // What's left of the game, not all of it
+        assertEquals(TimeUnit.MINUTES.toTicks(20) - npc["stealing_creation_ticks", 0], player["stealing_creation_ticks_left", 0])
+        tick()
+        assertEquals(npc, StealingCreation.controller(player))
+        assertEquals("blue", StealingCreation.team(player))
+        assertTrue(player in StealingCreation.players(npc, "blue"))
+        assertEquals(StealingCreation.baseIndex(npc, "blue"), StealingCreation.plot(npc, player.tile))
+        assertEquals("cape_stealing_creation_blue", player.equipped(EquipSlot.Cape).id)
+        assertTrue(player.interfaces.contains("stealing_creation_overlay"))
+        assertFalse(player.interfaces.contains("stealing_creation"))
+        assertTrue(StealingCreationLobby.waiting("red").isEmpty())
+
+        // They're paid for what they score like everyone else
+        player["stealing_creation_gathered"] = 1000
+        StealingCreation.endGame(npc)
+        assertEquals(StealingCreation.rewardPoints(1100), player["stealing_creation_reward_points", 0])
+    }
+
+    @Test
+    fun `Teams of the same size get late players on the weaker one, then stay level`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        blue.levels.set(Skill.Mining, 99)
+        val first = arrive("blue")
+        val second = arrive("red")
+
+        first.dialogueOption(1)
+        second.dialogueOption(1)
+        tick()
+
+        assertEquals("red", StealingCreation.team(first))
+        assertEquals("blue", StealingCreation.team(second))
+        assertEquals(2, StealingCreation.players(npc, "blue").size)
+    }
+
+    @Test
+    fun `Turning an invitation down keeps the player waiting without asking again`() {
+        start()
+        val player = arrive("blue")
+
+        player.dialogueOption(2)
+        tick(10)
+
+        assertNull(StealingCreation.controller(player))
+        assertNull(player.dialogue)
+        assertEquals(listOf(player), StealingCreationLobby.waiting("blue"))
+    }
+
+    @Test
+    fun `Nobody is invited to a game that's nearly over`() {
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val early = arrive("blue")
+        npc["stealing_creation_ticks"] = TimeUnit.MINUTES.toTicks(15)
+
+        val late = arrive("red")
+        assertNull(late.dialogue)
+
+        // Too late by the time they answer
+        early.dialogueOption(1)
+        tick()
+        assertNull(StealingCreation.controller(early))
+        assertTrue(early in StealingCreationLobby.waiting("blue"))
+    }
+
+    @Test
+    fun `A finished game can't be joined`() {
+        val (blue, _) = start()
+        val player = arrive("blue")
+        StealingCreation.endGame(StealingCreation.controller(blue)!!)
+
+        player.dialogueOption(1)
+        tick()
+
+        assertNull(StealingCreation.controller(player))
+        assertTrue(player.tile in Areas["stealing_creation_blue_lobby"])
+        assertNull(arrive("red").dialogue)
+    }
+
+    @Test
+    fun `The camp's mystic invites players as well`() {
+        val (blue, _) = start()
+        val player = createPlayer(Tile(3133, 3627))
+
+        StealingCreationLobby.assign(player)
+        tick()
+        player.dialogueOption(1)
+        tick()
+
+        assertEquals(StealingCreation.controller(blue), StealingCreation.controller(player))
+    }
+
+    /**
+     * Climbs into a pen while a game is being played
+     */
+    private fun arrive(team: String): Player {
+        val player = createPlayer(Tile(3133, if (team == "blue") 3627 else 3620), name = "late_$team")
+        player.objectOption(GameObjects.find(if (team == "blue") blueStile else redStile, if (team == "blue") "stealing_creation_stile" else "stealing_creation_stile_2"), "Climb-over")
+        tick(6)
+        return player
     }
 
     @Test

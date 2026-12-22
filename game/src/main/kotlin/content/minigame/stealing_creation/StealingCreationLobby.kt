@@ -5,6 +5,7 @@ import content.bot.BotCommands
 import content.bot.BotManager
 import content.bot.isBot
 import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
@@ -25,6 +26,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.engine.timer.toTicks
@@ -55,6 +57,7 @@ class StealingCreationLobby : Script {
             // Joined before climbing so players clicking at the same time are balanced
             join(this, team)
             climb(this, target, inside = true)
+            invite(this)
         }
 
         exited("stealing_creation_blue_lobby") {
@@ -159,9 +162,7 @@ class StealingCreationLobby : Script {
          * Puts [player] in the waiting area of the smaller team, or the weaker one when they're the same size
          */
         fun assign(player: Player) {
-            val blue = waiting("blue").size
-            val red = waiting("red").size
-            val team = if (blue < red || (blue == red && strength("blue") <= strength("red"))) "blue" else "red"
+            val team = weaker(waiting("blue"), waiting("red"))
             if (!player.canJoin(team)) {
                 return
             }
@@ -175,7 +176,51 @@ class StealingCreationLobby : Script {
             }
             player.tele(tile)
             join(player, team)
+            invite(player)
         }
+
+        /**
+         * Offers [player] a place in the game being played from the pens rather than have them wait for the next one.
+         * An addition of ours, the wiki only describes waiting for the next game
+         */
+        private fun invite(player: Player) {
+            if (player.isBot || !player.isWaiting() || running() == null) {
+                return
+            }
+            player.queue("stealing_creation_invite") {
+                choice("There's a game in progress - do you want to join it?") {
+                    // TODO proper message
+                    option("Yes, please!") {
+                        // The game can finish or be left behind while they think about it
+                        val npc = running()
+                        if (npc == null) {
+                            message("It's too late to join that game.") // TODO proper message
+                            return@option
+                        }
+                        if (!isWaiting()) {
+                            return@option
+                        }
+                        leaveLobby("blue")
+                        leaveLobby("red")
+                        // Whichever pen they waited in, they even up the teams
+                        StealingCreation.joinLate(npc, this, weaker(StealingCreation.players(npc, "blue"), StealingCreation.players(npc, "red")))
+                    }
+                    option("No, thanks.")
+                }
+            }
+        }
+
+        private fun Player.isWaiting() = this in waiting("blue") || this in waiting("red")
+
+        /**
+         * The game last started from the pens, while it can still be joined
+         */
+        private fun running(): NPC? = headMystic().get<NPC>("stealing_creation_running")?.takeIf { StealingCreation.joinable(it) }
+
+        /**
+         * The smaller team, or the one with the lower levels when they're the same size
+         */
+        private fun weaker(blue: List<Player>, red: List<Player>) = if (blue.size < red.size || (blue.size == red.size && strength(blue) <= strength(red))) "blue" else "red"
 
         /**
          * Players must bring nothing with them and can't join the bigger team, or the stronger one when sizes are even
@@ -188,14 +233,14 @@ class StealingCreationLobby : Script {
             // Head count first so teams fill evenly, otherwise one strong player locks their team below the minimum
             val size = waiting(team).size
             val enemySize = waiting(enemy).size
-            if (size > enemySize || (size == enemySize && strength(team) > strength(enemy))) {
+            if (size > enemySize || (size == enemySize && strength(waiting(team)) > strength(waiting(enemy)))) {
                 message("This team is too strong for you to join at present.")
                 return false
             }
             return true
         }
 
-        private fun strength(team: String) = waiting(team).sumOf { skillTotal(it) + combatTotal(it) }
+        private fun strength(players: List<Player>) = players.sumOf { skillTotal(it) + combatTotal(it) }
 
         private fun skillTotal(player: Player) = skillingSkills.sumOf { player.levels.get(it) }
 
@@ -269,7 +314,7 @@ class StealingCreationLobby : Script {
                 player.close("stealing_creation")
                 player.clear("stealing_creation_lobby_countdown")
             }
-            StealingCreation.start(blue, red)
+            headMystic()["stealing_creation_running"] = StealingCreation.start(blue, red)
         }
 
         /**
