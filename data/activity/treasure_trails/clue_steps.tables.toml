@@ -649,79 +649,79 @@ equipment = [ "holy_symbol", "leather_vambraces", "iron_warhammer" ]
 [.clue_scroll_medium]
 tier = "medium"
 type = "coordinate"
-text = "02 degrees 48 minutes north 22 degrees 30 minutes east"
+text = "02 degrees 48 minutes north<br>22 degrees 30 minutes east"
 tiles = [ { x = 3160, y = 3251 } ]
 
 [.clue_scroll_medium_2]
 tier = "medium"
 type = "coordinate"
-text = "01 degrees 35 minutes south 07 degrees 28 minutes east"
+text = "01 degrees 35 minutes south<br>07 degrees 28 minutes east"
 tiles = [ { x = 2679, y = 3110 } ]
 
 [.clue_scroll_medium_3]
 tier = "medium"
 type = "coordinate"
-text = "01 degrees 26 minutes north 08 degrees 01 minutes east"
+text = "01 degrees 26 minutes north<br>08 degrees 01 minutes east"
 tiles = [ { x = 2697, y = 3207 } ]
 
 [.clue_scroll_medium_4]
 tier = "medium"
 type = "coordinate"
-text = "06 degrees 31 minutes north 01 degrees 46 minutes west"
+text = "06 degrees 31 minutes north<br>01 degrees 46 minutes west"
 tiles = [ { x = 2383, y = 3370 } ]
 
 [.clue_scroll_medium_5]
 tier = "medium"
 type = "coordinate"
-text = "00 degrees 05 minutes south 01 degrees 13 minutes east"
+text = "00 degrees 05 minutes south<br>01 degrees 13 minutes east"
 tiles = [ { x = 2479, y = 3158 } ]
 
 [.clue_scroll_medium_6]
 tier = "medium"
 type = "coordinate"
-text = "09 degrees 33 minutes north 02 degrees 15 minutes east"
+text = "09 degrees 33 minutes north<br>02 degrees 15 minutes east"
 tiles = [ { x = 2512, y = 3467 } ]
 
 [.clue_scroll_medium_7]
 tier = "medium"
 type = "coordinate"
-text = "02 degrees 50 minutes north 06 degrees 20 minutes east"
+text = "02 degrees 50 minutes north<br>06 degrees 20 minutes east"
 tiles = [ { x = 2643, y = 3252 } ]
 
 [.clue_scroll_medium_8]
 tier = "medium"
 type = "coordinate"
-text = "04 degrees 13 minutes north 12 degrees 45 minutes east"
+text = "04 degrees 13 minutes north<br>12 degrees 45 minutes east"
 tiles = [ { x = 2848, y = 3296 } ]
 
 [.clue_scroll_medium_9]
 tier = "medium"
 type = "coordinate"
-text = "04 degrees 00 minutes south 12 degrees 46 minutes east"
+text = "04 degrees 00 minutes south<br>12 degrees 46 minutes east"
 tiles = [ { x = 2849, y = 3033 } ]
 
 [.clue_scroll_medium_10]
 tier = "medium"
 type = "coordinate"
-text = "00 degrees 31 minutes south 17 degrees 43 minutes east"
+text = "00 degrees 31 minutes south<br>17 degrees 43 minutes east"
 tiles = [ { x = 3007, y = 3144 } ]
 
 [.clue_scroll_medium_11]
 tier = "medium"
 type = "coordinate"
-text = "07 degrees 33 minutes north 15 degrees 00 minutes east"
+text = "07 degrees 33 minutes north<br>15 degrees 00 minutes east"
 tiles = [ { x = 2920, y = 3403 } ]
 
 [.clue_scroll_medium_12]
 tier = "medium"
 type = "coordinate"
-text = "00 degrees 30 minutes north 24 degrees 16 minutes east"
+text = "00 degrees 30 minutes north<br>24 degrees 16 minutes east"
 tiles = [ { x = 3217, y = 3177 } ]
 
 [.clue_scroll_medium_13]
 tier = "medium"
 type = "coordinate"
-text = "05 degrees 43 minutes north 23 degrees 05 minutes east"
+text = "05 degrees 43 minutes north<br>23 degrees 05 minutes east"
 tiles = [ { x = 3179, y = 3344 } ]
 
 [.clue_scroll_medium_14]
@@ -858,44 +858,44 @@ challenge = "challenge_scroll_7"
 [.clue_scroll_medium_33]
 tier = "medium"
 type = "coordinate"
-text = "11 degrees 03 minutes north 31 degrees 20 minutes east"
+text = "11 degrees 03 minutes north<br>31 degrees 20 minutes east"
 tiles = [ { x = 3443, y = 3515 } ]
 
 [.clue_scroll_medium_34]
 tier = "medium"
 type = "coordinate"
-text = "07 degrees 05 minutes north 30 degrees 56 minutes east"
+text = "07 degrees 05 minutes north<br>30 degrees 56 minutes east"
 tiles = [ { x = 3430, y = 3388 } ]
 
 [.clue_scroll_medium_35]
 tier = "medium"
 type = "coordinate"
-text = "11 degrees 41 minutes north 14 degrees 58 minutes east"
+text = "11 degrees 41 minutes north<br>14 degrees 58 minutes east"
 tiles = [ { x = 2919, y = 3535 } ]
 
 [.clue_scroll_medium_36]
 tier = "medium"
 type = "coordinate"
-text = "00 degrees 13 minutes south 13 degrees 58 minutes east"
+text = "00 degrees 13 minutes south<br>13 degrees 58 minutes east"
 tiles = [ { x = 2887, y = 3154 } ]
 radius = 1
 
 [.clue_scroll_medium_37]
 tier = "medium"
 type = "coordinate"
-text = "00 degrees 18 minutes south 09 degrees 28 minutes east"
+text = "00 degrees 18 minutes south<br>09 degrees 28 minutes east"
 tiles = [ { x = 2743, y = 3151 } ]
 
 [.clue_scroll_medium_38]
 tier = "medium"
 type = "coordinate"
-text = "08 degrees 33 minutes north 01 degrees 39 minutes west"
+text = "08 degrees 33 minutes north<br>01 degrees 39 minutes west"
 tiles = [ { x = 2387, y = 3435 } ]
 
 [.clue_scroll_medium_39]
 tier = "medium"
 type = "coordinate"
-text = "11 degrees 05 minutes north 00 degrees 45 minutes west"
+text = "11 degrees 05 minutes north<br>00 degrees 45 minutes west"
 tiles = [ { x = 2416, y = 3516 } ]
 
 [.clue_scroll_medium_40]
@@ -1127,43 +1127,43 @@ tiles = [ { x = 2671, y = 3437 } ]
 [.clue_scroll_medium_75]
 tier = "medium"
 type = "coordinate"
-text = "22 degrees 30 minutes north 03 degrees 01 minutes east"
+text = "22 degrees 30 minutes north<br>03 degrees 01 minutes east"
 tiles = [ { x = 2537, y = 3881 } ]
 
 [.clue_scroll_medium_76]
 tier = "medium"
 type = "coordinate"
-text = "05 degrees 20 minutes south 04 degrees 28 minutes east"
+text = "05 degrees 20 minutes south<br>04 degrees 28 minutes east"
 tiles = [ { x = 2583, y = 2990 } ]
 
 [.clue_scroll_medium_77]
 tier = "medium"
 type = "coordinate"
-text = "01 degrees 18 minutes south 14 degrees 15 minutes east"
+text = "01 degrees 18 minutes south<br>14 degrees 15 minutes east"
 tiles = [ { x = 2896, y = 3119 } ]
 
 [.clue_scroll_medium_78]
 tier = "medium"
 type = "coordinate"
-text = "09 degrees 48 minutes north 17 degrees 39 minutes east"
+text = "09 degrees 48 minutes north<br>17 degrees 39 minutes east"
 tiles = [ { x = 3005, y = 3475 } ]
 
 [.clue_scroll_medium_79]
 tier = "medium"
 type = "coordinate"
-text = "00 degrees 20 minutes south 23 degrees 15 minutes east"
+text = "00 degrees 20 minutes south<br>23 degrees 15 minutes east"
 tiles = [ { x = 3184, y = 3150 } ]
 
 [.clue_scroll_medium_80]
 tier = "medium"
 type = "coordinate"
-text = "14 degrees 54 minutes north 09 degrees 13 minutes east"
+text = "14 degrees 54 minutes north<br>09 degrees 13 minutes east"
 tiles = [ { x = 2735, y = 3638 } ]
 
 [.clue_scroll_medium_81]
 tier = "medium"
 type = "coordinate"
-text = "03 degrees 35 minutes south 13 degrees 35 minutes east"
+text = "03 degrees 35 minutes south<br>13 degrees 35 minutes east"
 tiles = [ { x = 2875, y = 3046 } ]
 
 [.clue_scroll_medium_82]
@@ -1437,79 +1437,79 @@ tiles = [ { x = 3309, y = 3503 } ]
 [.clue_scroll_hard_2]
 tier = "hard"
 type = "coordinate"
-text = "22 degrees 35 minutes north 19 degrees 18 minutes east"
+text = "22 degrees 35 minutes north<br>19 degrees 18 minutes east"
 tiles = [ { x = 3058, y = 3884 } ]
 
 [.clue_scroll_hard_3]
 tier = "hard"
 type = "coordinate"
-text = "25 degrees 03 minutes north 17 degrees 05 minutes east"
+text = "25 degrees 03 minutes north<br>17 degrees 05 minutes east"
 tiles = [ { x = 2987, y = 3963 } ]
 
 [.clue_scroll_hard_4]
 tier = "hard"
 type = "coordinate"
-text = "24 degrees 56 minutes north 22 degrees 28 minutes east"
+text = "24 degrees 56 minutes north<br>22 degrees 28 minutes east"
 tiles = [ { x = 3159, y = 3959 } ]
 
 [.clue_scroll_hard_5]
 tier = "hard"
 type = "coordinate"
-text = "25 degrees 03 minutes north 23 degrees 24 minutes east"
+text = "25 degrees 03 minutes north<br>23 degrees 24 minutes east"
 tiles = [ { x = 3189, y = 3963 } ]
 
 [.clue_scroll_hard_6]
 tier = "hard"
 type = "coordinate"
-text = "22 degrees 45 minutes north 26 degrees 33 minutes east"
+text = "22 degrees 45 minutes north<br>26 degrees 33 minutes east"
 tiles = [ { x = 3290, y = 3889 } ]
 
 [.clue_scroll_hard_7]
 tier = "hard"
 type = "coordinate"
-text = "20 degrees 05 minutes north 21 degrees 52 minutes east"
+text = "20 degrees 05 minutes north<br>21 degrees 52 minutes east"
 tiles = [ { x = 3140, y = 3804 } ]
 
 [.clue_scroll_hard_8]
 tier = "hard"
 type = "coordinate"
-text = "20 degrees 33 minutes north 15 degrees 48 minutes east"
+text = "20 degrees 33 minutes north<br>15 degrees 48 minutes east"
 tiles = [ { x = 2946, y = 3819 } ]
 
 [.clue_scroll_hard_9]
 tier = "hard"
 type = "coordinate"
-text = "21 degrees 24 minutes north 17 degrees 54 minutes east"
+text = "21 degrees 24 minutes north<br>17 degrees 54 minutes east"
 tiles = [ { x = 3013, y = 3846 } ]
 
 [.clue_scroll_hard_10]
 tier = "hard"
 type = "coordinate"
-text = "24 degrees 58 minutes north 18 degrees 43 minutes east"
+text = "24 degrees 58 minutes north<br>18 degrees 43 minutes east"
 tiles = [ { x = 3039, y = 3960 } ]
 
 [.clue_scroll_hard_11]
 tier = "hard"
 type = "coordinate"
-text = "19 degrees 43 minutes north 25 degrees 07 minutes east"
+text = "19 degrees 43 minutes north<br>25 degrees 07 minutes east"
 tiles = [ { x = 3244, y = 3792 } ]
 
 [.clue_scroll_hard_12]
 tier = "hard"
 type = "coordinate"
-text = "12 degrees 48 minutes north 20 degrees 20 minutes east"
+text = "12 degrees 48 minutes north<br>20 degrees 20 minutes east"
 tiles = [ { x = 3091, y = 3571 } ]
 
 [.clue_scroll_hard_13]
 tier = "hard"
 type = "coordinate"
-text = "16 degrees 43 minutes north 19 degrees 13 minutes east"
+text = "16 degrees 43 minutes north<br>19 degrees 13 minutes east"
 tiles = [ { x = 3055, y = 3696 } ]
 
 [.clue_scroll_hard_14]
 tier = "hard"
 type = "coordinate"
-text = "18 degrees 03 minutes north 25 degrees 16 minutes east"
+text = "18 degrees 03 minutes north<br>25 degrees 16 minutes east"
 tiles = [ { x = 3249, y = 3739 } ]
 
 [.clue_scroll_hard_15]
@@ -1645,111 +1645,111 @@ tiles = [ { x = 3026, y = 3628 } ]
 [.clue_scroll_hard_36]
 tier = "hard"
 type = "coordinate"
-text = "16 degrees 03 minutes north 14 degrees 07 minutes east"
+text = "16 degrees 03 minutes north<br>14 degrees 07 minutes east"
 tiles = [ { x = 2892, y = 3675 } ]
 
 [.clue_scroll_hard_37]
 tier = "hard"
 type = "coordinate"
-text = "16 degrees 31 minutes north 12 degrees 54 minutes east"
+text = "16 degrees 31 minutes north<br>12 degrees 54 minutes east"
 tiles = [ { x = 2853, y = 3690 } ]
 
 [.clue_scroll_hard_38]
 tier = "hard"
 type = "coordinate"
-text = "05 degrees 50 minutes south 10 degrees 05 minutes east"
+text = "05 degrees 50 minutes south<br>10 degrees 05 minutes east"
 tiles = [ { x = 2763, y = 2974 } ]
 
 [.clue_scroll_hard_39]
 tier = "hard"
 type = "coordinate"
-text = "08 degrees 26 minutes south 10 degrees 28 minutes east"
+text = "08 degrees 26 minutes south<br>10 degrees 28 minutes east"
 tiles = [ { x = 2775, y = 2891 } ]
 
 [.clue_scroll_hard_40]
 tier = "hard"
 type = "coordinate"
-text = "07 degrees 43 minutes south 12 degrees 26 minutes east"
+text = "07 degrees 43 minutes south<br>12 degrees 26 minutes east"
 tiles = [ { x = 2838, y = 2914 } ]
 
 [.clue_scroll_hard_41]
 tier = "hard"
 type = "coordinate"
-text = "08 degrees 05 minutes south 15 degrees 56 minutes east"
+text = "08 degrees 05 minutes south<br>15 degrees 56 minutes east"
 tiles = [ { x = 2950, y = 2902 } ]
 unreachable = "The Kharazi Jungle has no way in"
 
 [.clue_scroll_hard_42]
 tier = "hard"
 type = "coordinate"
-text = "04 degrees 16 minutes south 16 degrees 16 minutes east"
+text = "04 degrees 16 minutes south<br>16 degrees 16 minutes east"
 tiles = [ { x = 2961, y = 3024 } ]
 
 [.clue_scroll_hard_43]
 tier = "hard"
 type = "coordinate"
-text = "06 degrees 11 minutes south 15 degrees 07 minutes east"
+text = "06 degrees 11 minutes south<br>15 degrees 07 minutes east"
 tiles = [ { x = 2924, y = 2963 } ]
 
 [.clue_scroll_hard_44]
 tier = "hard"
 type = "coordinate"
-text = "05 degrees 37 minutes north 31 degrees 15 minutes east"
+text = "05 degrees 37 minutes north<br>31 degrees 15 minutes east"
 tiles = [ { x = 3440, y = 3341 } ]
 
 [.clue_scroll_hard_45]
 tier = "hard"
 type = "coordinate"
-text = "08 degrees 03 minutes north 31 degrees 16 minutes east"
+text = "08 degrees 03 minutes north<br>31 degrees 16 minutes east"
 tiles = [ { x = 3441, y = 3419 } ]
 
 [.clue_scroll_hard_46]
 tier = "hard"
 type = "coordinate"
-text = "04 degrees 03 minutes south 03 degrees 11 minutes east"
+text = "04 degrees 03 minutes south<br>03 degrees 11 minutes east"
 tiles = [ { x = 2542, y = 3031 } ]
 unreachable = "Gu'Tanoth's southern island has no way across"
 
 [.clue_scroll_hard_47]
 tier = "hard"
 type = "coordinate"
-text = "04 degrees 05 minutes south 04 degrees 24 minutes east"
+text = "04 degrees 05 minutes south<br>04 degrees 24 minutes east"
 tiles = [ { x = 2581, y = 3030 } ]
 
 [.clue_scroll_hard_49]
 tier = "hard"
 type = "coordinate"
-text = "03 degrees 45 minutes south 22 degrees 45 minutes east"
+text = "03 degrees 45 minutes south<br>22 degrees 45 minutes east"
 tiles = [ { x = 3168, y = 3041 } ]
 
 [.clue_scroll_hard_50]
 tier = "hard"
 type = "coordinate"
-text = "02 degrees 46 minutes north 29 degrees 11 minutes east"
+text = "02 degrees 46 minutes north<br>29 degrees 11 minutes east"
 tiles = [ { x = 3374, y = 3250 } ]
 
 [.clue_scroll_hard_51]
 tier = "hard"
 type = "coordinate"
-text = "20 degrees 07 minutes north 18 degrees 33 minutes east"
+text = "20 degrees 07 minutes north<br>18 degrees 33 minutes east"
 tiles = [ { x = 3034, y = 3805 } ]
 
 [.clue_scroll_hard_52]
 tier = "hard"
 type = "coordinate"
-text = "24 degrees 24 minutes north 26 degrees 24 minutes east"
+text = "24 degrees 24 minutes north<br>26 degrees 24 minutes east"
 tiles = [ { x = 3285, y = 3942 } ]
 
 [.clue_scroll_hard_53]
 tier = "hard"
 type = "coordinate"
-text = "00 degrees 00 minutes north 07 degrees 13 minutes west"
+text = "00 degrees 00 minutes north<br>07 degrees 13 minutes west"
 tiles = [ { x = 2209, y = 3161 } ]
 
 [.clue_scroll_hard_54]
 tier = "hard"
 type = "coordinate"
-text = "01 degrees 24 minutes north 08 degrees 05 minutes west"
+text = "01 degrees 24 minutes north<br>08 degrees 05 minutes west"
 tiles = [ { x = 2181, y = 3206 } ]
 
 [.clue_scroll_hard_55]
@@ -1906,37 +1906,37 @@ unreachable = "The Digsite dungeon winches are missing"
 [.clue_scroll_hard_79]
 tier = "hard"
 type = "coordinate"
-text = "04 degrees 41 minutes north 03 degrees 09 minutes west"
+text = "04 degrees 41 minutes north<br>03 degrees 09 minutes west"
 tiles = [ { x = 2339, y = 3311 } ]
 
 [.clue_scroll_hard_80]
 tier = "hard"
 type = "coordinate"
-text = "06 degrees 00 minutes south 21 degrees 48 minutes east"
+text = "06 degrees 00 minutes south<br>21 degrees 48 minutes east"
 tiles = [ { x = 3138, y = 2969 } ]
 
 [.clue_scroll_hard_81]
 tier = "hard"
 type = "coordinate"
-text = "18 degrees 22 minutes north 16 degrees 33 minutes east"
+text = "18 degrees 22 minutes north<br>16 degrees 33 minutes east"
 tiles = [ { x = 2970, y = 3749 } ]
 
 [.clue_scroll_hard_82]
 tier = "hard"
 type = "coordinate"
-text = "13 degrees 46 minutes north 21 degrees 01 minutes east"
+text = "13 degrees 46 minutes north<br>21 degrees 01 minutes east"
 tiles = [ { x = 3113, y = 3602 } ]
 
 [.clue_scroll_hard_83]
 tier = "hard"
 type = "coordinate"
-text = "16 degrees 35 minutes north 27 degrees 01 minutes east"
+text = "16 degrees 35 minutes north<br>27 degrees 01 minutes east"
 tiles = [ { x = 3305, y = 3692 } ]
 
 [.clue_scroll_hard_84]
 tier = "hard"
 type = "coordinate"
-text = "17 degrees 50 minutes north 08 degrees 30 minutes east"
+text = "17 degrees 50 minutes north<br>08 degrees 30 minutes east"
 tiles = [ { x = 2712, y = 3732 } ]
 
 [.clue_scroll_hard_85]

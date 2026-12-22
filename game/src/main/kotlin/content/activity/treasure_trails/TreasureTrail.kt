@@ -17,7 +17,9 @@ import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.event.wildcardEquals
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.map.collision.blocked
 import world.gregs.voidps.network.login.protocol.encode.HintType
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
@@ -159,7 +161,9 @@ class TreasureTrail(private val drops: DropTables) {
     }
 
     fun spawn(player: Player, id: String, ticks: Int = GUARDIAN_TICKS): NPC {
-        val npc = NPCs.addRandom(id, player.tile.toCuboid(1), ticks = ticks, owner = player) ?: NPCs.add(id, player.tile, ticks = ticks, owner = player)
+        // Never the far side of a wall or fence, where the player couldn't get to them
+        val direction = Direction.all.filterNot { player.blocked(player.tile, it) }.randomOrNull(random) ?: Direction.NONE
+        val npc = NPCs.add(id, player.tile.add(direction), ticks = ticks, owner = player)
         npc.gfx("random_event_puff")
         return npc
     }

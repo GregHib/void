@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.sound
@@ -33,7 +34,11 @@ class ClueSearching(val trail: TreasureTrail) : Script {
             val player = killer as? Player ?: return@npcDeath
             val step = trail.step(player) { it.npcListOrNull("key_npcs")?.contains(id) == true } ?: return@npcDeath
             val key = step.item("key")
-            if (!player.ownsItem(key)) {
+            if (player.ownsItem(key)) {
+                return@npcDeath
+            }
+            val tile = tile
+            World.queue("clue_key_$index", DEATH_TICKS) {
                 FloorItems.add(tile, key, revealTicks = FloorItems.NEVER, disappearTicks = 200, owner = player)
             }
         }
@@ -49,11 +54,16 @@ class ClueSearching(val trail: TreasureTrail) : Script {
     private fun Player.unlock(step: RowDefinition, interact: PlayerOnObjectInteract): Boolean {
         val key = step.itemOrNull("key") ?: return true
         if (!inventory.remove(key)) {
-            message("The ${interact.target.def(this).name.lowercase()} is locked.")
+            message("The ${interact.target.def(this).name.lowercase().removeSuffix("s")} is locked.")
             return false
         }
         sound("unlock")
         message("You unlock it with your key.") // TODO proper message
         return true
+    }
+
+    private companion object {
+        // Keys land with the rest of the loot rather than under the still standing npc
+        private const val DEATH_TICKS = 5
     }
 }
