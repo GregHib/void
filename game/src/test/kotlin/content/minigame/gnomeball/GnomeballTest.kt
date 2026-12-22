@@ -6,9 +6,6 @@ import content.entity.effect.transform
 import dialogueContinue
 import dialogueOption
 import itemOption
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
@@ -31,6 +28,9 @@ import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class GnomeballTest : WorldTest() {
 
