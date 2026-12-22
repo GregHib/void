@@ -175,7 +175,9 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         repeat(multiplier) {
             table.roll(list = list, player = player)
         }
-        return list
+        // Clues already rolled aren't in the inventory yet to stop another
+        val clue = list.indexOfFirst { it.id.startsWith("clue_scroll_") }
+        return list.filterIndexed { index, drop -> index == clue || !drop.id.startsWith("clue_scroll_") }
     }
 
     fun canLoot(player: Player, drops: List<ItemDrop>): Boolean {

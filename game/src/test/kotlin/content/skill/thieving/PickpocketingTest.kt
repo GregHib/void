@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
@@ -77,5 +78,16 @@ internal class PickpocketingTest : WorldTest() {
         assertEquals(0, player.inventory.count("coins"))
         assertEquals(0.0, player.experience.get(Skill.Thieving))
         assertFalse(player.stunned)
+    }
+
+    @Test
+    fun `Multiple loot only has one clue scroll`() {
+        val player = createPlayer(emptyTile)
+        val member = createNPC("ham_member", emptyTile.addY(1))
+        setRandom(object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+        })
+        val loot = scripts.filterIsInstance<Pickpocketing>().single().getLoot(player, member, "ham_member", 4)!!
+        assertEquals(1, loot.count { it.id.startsWith("clue_scroll_") })
     }
 }

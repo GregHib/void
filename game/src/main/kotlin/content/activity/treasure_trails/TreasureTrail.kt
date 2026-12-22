@@ -95,7 +95,7 @@ class TreasureTrail(private val drops: DropTables) {
     fun tier(item: String): String = Tables.get("clue_tiers").rows().first { item.contains(it.rowId) }.rowId
 
     /**
-     * Forget everything about the current trail, for when it's finished or its clue is destroyed
+     * Forget everything about the current trail, for when a clue is solved
      */
     fun reset(player: Player, tier: String) {
         player.clear("${tier}_clue_steps_left")
@@ -168,15 +168,15 @@ class TreasureTrail(private val drops: DropTables) {
     }
 
     /**
-     * Where an elite [clue] leads, picked the first time it's needed
+     * Where an elite [clue] leads, picked the first time it's needed or when the last was for a clue since lost
      */
     fun spot(player: Player, clue: String): Tile {
+        val spots = EnumDefinitions.get(Tables.string("elite_clues.$clue.spots")).map!!.values.map { tile(it as Int) }
         val current: Int? = player["elite_clue_spot"]
-        if (current != null) {
+        if (current != null && Tile(current) in spots) {
             return Tile(current)
         }
-        val spots = EnumDefinitions.get(Tables.string("elite_clues.$clue.spots")).map!!.values
-        val spot = spots.map { tile(it as Int) }.random(random)
+        val spot = spots.random(random)
         player["elite_clue_spot"] = spot.id
         return spot
     }

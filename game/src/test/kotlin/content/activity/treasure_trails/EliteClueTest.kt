@@ -6,6 +6,7 @@ import interfaceOption
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.StepValidator
@@ -184,5 +185,43 @@ class EliteClueTest : WorldTest() {
         player.interfaceOption("clue_puzzle_box", "tiles", "Move", slot = 24)
         assertTrue(player.inventory.contains("scroll_box_elite"))
         assertFalse(player.contains("puzzle_box_tiles"))
+    }
+
+    @Test
+    fun `Dropping a clue doesn't send the next one to its spot`() {
+        val trail = get<TreasureTrail>()
+        val player = createPlayer(Tile(3221, 3218))
+        player.inventory.add("clue_scroll_elite")
+        val spot = trail.spot(player, "clue_scroll_elite")
+        player["clue_guardian_defeated"] = true
+        player.itemOption("Drop", "clue_scroll_elite")
+        tick()
+        assertFalse(player.inventory.contains("clue_scroll_elite"))
+        assertFalse(player["clue_guardian_defeated", false])
+        assertEquals(spot, trail.spot(player, "clue_scroll_elite"))
+
+        player.inventory.add("clue_scroll_elite_5")
+        val packed = trail.spot(player, "clue_scroll_elite_5").let { it.level shl 28 or (it.x shl 14) or it.y }
+        assertTrue(EnumDefinitions.get(Tables.string("elite_clues.clue_scroll_elite_5.spots")).map!!.containsValue(packed))
+    }
+
+    @Test
+    fun `Solving an old puzzle box doesn't affect the elite one`() {
+        val player = createPlayer(Tile(3221, 3218))
+        player.inventory.add("puzzle_box")
+        player.inventory.add("puzzle_casket_elite")
+        player["elite_clue_obstacle"] = "puzzle_box"
+        val solved = List(25) { it }
+        val nearly = solved.take(23) + listOf(24, 23)
+        player["puzzle_box_tiles"] = nearly
+        player.itemOption("Open", "puzzle_box")
+        player.interfaceOption("clue_puzzle_box", "tiles", "Move", slot = 24)
+        assertTrue(player["puzzle_box_solved", false])
+
+        player.itemOption("Open", "puzzle_casket_elite")
+        assertNotEquals(solved, player.get<List<Int>>("puzzle_box_tiles"))
+        player["puzzle_box_tiles"] = nearly
+        player.interfaceOption("clue_puzzle_box", "tiles", "Move", slot = 24)
+        assertTrue(player.inventory.contains("casket_elite"))
     }
 }
