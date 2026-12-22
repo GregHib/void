@@ -6,23 +6,31 @@ import content.entity.effect.transform
 import dialogueContinue
 import dialogueOption
 import itemOption
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
 import playerOption
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
+import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.queue.strongQueue
+import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class GnomeballTest : WorldTest() {
 
@@ -111,7 +119,7 @@ class GnomeballTest : WorldTest() {
         val baller = createNPC("gnome_baller", Tile(2393, 3488))
         Gnomeball.giveBall(player)
 
-        tick(4)
+        tick(6)
 
         assertEquals("", player.weapon())
         assertEquals("gnome_baller_with_ball", baller.transform)
@@ -133,11 +141,13 @@ class GnomeballTest : WorldTest() {
             player.objectOption(goal(), "Shoot")
             tick(14)
         }
-        player.objectOption(gate(), "Open")
-        tick(20)
-
         assertTrue(player.experience.get(Skill.Ranged) > 0.0)
-        assertTrue(player.inventory.contains("gnomeball"))
+        assertFalse(player.inventory.contains("gnomeball"))
+
+        player["gnomeball_introduction"] = true
+        collect(player, createNPC("gnome_ball_referee", Tile(2397, 3488)))
+
+        assertEquals(1, player.inventory.count("gnomeball"))
         assertEquals("", player.weapon())
     }
 
@@ -160,7 +170,7 @@ class GnomeballTest : WorldTest() {
         player["gnomeball_introduction"] = true
         createNPC("gnome_baller", Tile(2393, 3488))
         Gnomeball.giveBall(player)
-        tick(4)
+        tick(6)
         val referee = createNPC("gnome_ball_referee", Tile(2391, 3488))
 
         player.npcOption(referee, "Talk-to")
@@ -171,6 +181,91 @@ class GnomeballTest : WorldTest() {
         tick(2)
 
         assertEquals("", player.weapon())
+    }
+
+    @Test
+    fun `A second prize can be taken off the pitch with the first`() {
+        val player = joined()
+        player["gnomeball_introduction"] = true
+        val referee = createNPC("gnome_ball_referee", inside.addX(1))
+        player["gnomeball_prize"] = true
+        collect(player, referee)
+
+        // Asking for another game takes the first ball away
+        player.npcOption(referee, "Talk-to")
+        tick(2)
+        player.dialogueContinue()
+        tick(3)
+        assertEquals(0, player.inventory.count("gnomeball"))
+
+        Gnomeball.takeBall(player)
+        player["gnomeball_prize"] = true
+        collect(player, referee)
+        player.objectOption(gate(), "Open")
+        tick(5)
+
+        assertEquals(2, player.inventory.count("gnomeball"))
+    }
+
+    @Test
+    fun `Only one gnomeball is given back after leaving`() {
+        val player = createPlayer(outside)
+        player.inventory.add("gnomeball", 2)
+
+        player.objectOption(gate(), "Open")
+        tick(5)
+        assertEquals(0, player.inventory.count("gnomeball"))
+
+        player.objectOption(gate(), "Open")
+        tick(5)
+        assertEquals(1, player.inventory.count("gnomeball"))
+    }
+
+    private fun collect(player: Player, referee: NPC) {
+        player.npcOption(referee, "Talk-to")
+        tick(8)
+        player.dialogueContinue()
+        tick()
+    }
+
+    @Test
+    fun `Throw a won ball at a player off the pitch`() {
+        val player = createPlayer(outside, "thrower")
+        val other = createPlayer(outside.addX(-1), "catcher")
+        player.inventory.add("gnomeball")
+
+        useBall(player, other)
+
+        assertEquals(0, player.inventory.count("gnomeball"))
+        assertEquals("gnomeball", other.weapon())
+    }
+
+    @Test
+    fun `Can't throw a ball at someone teleporting`() {
+        val player = createPlayer(outside, "thrower")
+        val other = createPlayer(outside.addX(-1), "catcher")
+        player.inventory.add("gnomeball")
+        other.strongQueue("teleport") { delay(10) }
+
+        useBall(player, other)
+
+        assertEquals(1, player.inventory.count("gnomeball"))
+        assertEquals("", other.weapon())
+    }
+
+    private fun useBall(player: Player, target: Player) {
+        val definition = InterfaceDefinitions.getComponent("inventory", "inventory")!!
+        get<InstructionHandlers>().interactInterfacePlayer.validate(
+            player,
+            InteractInterfacePlayer(
+                playerIndex = target.index,
+                interfaceId = InterfaceDefinition.id(definition.id),
+                componentId = InterfaceDefinition.componentId(definition.id),
+                itemId = Item("gnomeball").def.id,
+                itemSlot = player.inventory.indexOf("gnomeball"),
+            ),
+        )
+        tick(3)
     }
 
     @Test

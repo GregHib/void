@@ -6,6 +6,7 @@ import content.entity.effect.transform
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
@@ -70,6 +71,8 @@ class GnomeballBallers : Script {
             val distance = npc.tile.distanceTo(player.tile)
             if (!attempted && distance <= 1) {
                 attempted = true
+                // Time between one gnome diving at the player and the next
+                player.start("gnomeball_grace", ATTEMPT_TICKS)
                 tryTackle(npc, player)
             } else if (chasing == null && distance <= SIGHT_RANGE) {
                 npc["gnomeball_chasing"] = player
@@ -160,7 +163,8 @@ class GnomeballBallers : Script {
         delay(1)
         if (recovered && Gnomeball.playing(this) && !Gnomeball.hasBall(this)) {
             npc.get<Player>("gnomeball_owner")?.clear("gnomeball_in_play")
-            Gnomeball.giveBall(this)
+            // The other gnomes need a moment to react
+            Gnomeball.giveBall(this, grace = RECOVERY_TICKS)
         }
     }
 
@@ -206,5 +210,7 @@ class GnomeballBallers : Script {
         private const val HOLD_TICKS = 100
         private const val TACKLED_TICKS = 11
         private const val FALLEN_TICKS = 6
+        private const val ATTEMPT_TICKS = 5
+        private const val RECOVERY_TICKS = 10
     }
 }

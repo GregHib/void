@@ -57,8 +57,7 @@ class GnomeballWingers : Script {
             delay(2)
             transform("gnome_winger_with_ball", collision = false)
             var ticks = 0
-            // The winger passes back once it has caught up with the player
-            while (Gnomeball.playing(player) && ticks < MAX_RUN && (ticks < MIN_RUN || tile.x < player.tile.x)) {
+            while (Gnomeball.playing(player) && ticks < RUN_TICKS) {
                 walkTo(Tile(player.tile.x.coerceIn(MIN_X, MAX_X), player.tile.y))
                 delay(1)
                 ticks++
@@ -92,8 +91,7 @@ class GnomeballWingers : Script {
     }
 
     companion object {
-        private const val MIN_RUN = 2
-        private const val MAX_RUN = 20
+        private const val RUN_TICKS = 8
         private const val MIN_X = 2386
         private const val MAX_X = 2401
     }

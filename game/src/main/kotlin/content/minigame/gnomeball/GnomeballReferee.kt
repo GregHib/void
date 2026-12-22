@@ -11,7 +11,10 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.sound
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
 
 class GnomeballReferee : Script {
 
@@ -20,6 +23,10 @@ class GnomeballReferee : Script {
             if (!Gnomeball.playing(this)) {
                 // TODO unsure what the referee says to someone who isn't playing
                 npc<Neutral>("Come onto the pitch if you want a game.")
+                return@npcOperate
+            }
+            if (get("gnomeball_prize", false)) {
+                prize()
                 return@npcOperate
             }
             if (Gnomeball.hasBall(this)) {
@@ -66,6 +73,17 @@ class GnomeballReferee : Script {
         }
     }
 
+    private suspend fun Player.prize() {
+        // A second ball while still carrying the first swaps it into the ref's care
+        Gnomeball.storeBalls(this)
+        if (!inventory.add(Gnomeball.BALL)) {
+            inventoryFull()
+            return
+        }
+        clear("gnomeball_prize")
+        npc<Happy>("Well played! Here's your gnomeball.") // TODO proper dialogue
+    }
+
     private suspend fun Player.rules() {
         npc<Neutral>("You can pass to the green winger gnomes. Then you can make a run and they'll pass back. Otherwise, if you're feeling brave, you can just charge and dodge.")
         player<Neutral>("Sounds easy enough.")
@@ -73,6 +91,8 @@ class GnomeballReferee : Script {
     }
 
     private suspend fun Player.throwIn(referee: NPC) {
+        // Playing another game means handing back a won ball
+        Gnomeball.storeBalls(this)
         message("The ref throws the ball into the air.")
         referee.say("Peeeeeeeeeep")
         referee.face(this)

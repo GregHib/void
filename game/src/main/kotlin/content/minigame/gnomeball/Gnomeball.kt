@@ -14,6 +14,8 @@ import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.male
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.add
@@ -68,7 +70,9 @@ class Gnomeball : Script {
                 }
                 return@itemOption
             }
+            // The ref looks after it until they leave the pitch
             if (inventory.remove(slot, item.id)) {
+                set("gnomeball_stored_ball", true)
                 message("The ball magically returns to the ref as you put it down.")
             }
         }
@@ -95,11 +99,7 @@ class Gnomeball : Script {
                 message(NO_BALL)
                 return@playerOperate
             }
-            if (hasBall(target) || !target.equipped(EquipSlot.Weapon).isEmpty()) {
-                message("They already have the ball.") // TODO proper message
-                return@playerOperate
-            }
-            if (!takeBall(this)) {
+            if (!canCatch(this, target) || !takeBall(this)) {
                 return@playerOperate
             }
             throwBall(this, target)
@@ -111,21 +111,32 @@ class Gnomeball : Script {
             }
         }
 
-        // Throwing a won gnomeball to someone outside of the pitch
+        // Throwing a won gnomeball from the inventory to someone outside of the pitch
         itemOnPlayerOperate(BALL) { (target, _, item, slot) ->
             if (playing(this) || playing(target)) {
                 return@itemOnPlayerOperate
             }
-            if (!target.equipped(EquipSlot.Weapon).isEmpty()) {
-                message("They need a free hand to catch that.") // TODO proper message
-                return@itemOnPlayerOperate
-            }
-            if (!inventory.remove(slot, item.id)) {
+            if (!canCatch(this, target) || !inventory.remove(slot, item.id)) {
                 return@itemOnPlayerOperate
             }
             throwBall(this, target)
-            target.equipment.add(BALL)
+            giveBall(target)
         }
+    }
+
+    private fun canCatch(source: Player, target: Player): Boolean {
+        if (target.queue.contains("teleport")) {
+            val him = if (target.male) "him" else "her"
+            val he = if (target.male) "he" else "she"
+            source.message("${target.name} won't thank you for chucking balls at $him while $he is trying to teleport.")
+            return false
+        }
+        if (!target.equipped(EquipSlot.Weapon).isEmpty()) {
+            val problem = if (hasBall(target)) "They already have a ball." else "They need a free hand to catch that."
+            source.message(problem) // TODO proper message
+            return false
+        }
+        return true
     }
 
     /**
@@ -138,7 +149,7 @@ class Gnomeball : Script {
                 continue
             }
             if (!equipment.move(slot.index, inventory)) {
-                message("You need more free inventory space to put your equipment away.") // TODO proper message
+                message("You do not have free inventory space for what you carry.")
                 return false
             }
         }
@@ -146,13 +157,10 @@ class Gnomeball : Script {
     }
 
     private fun Player.join() {
-        var stored = false
-        while (equipment.remove(BALL) || inventory.remove(BALL)) {
-            stored = true
-        }
-        if (stored) {
+        if (equipment.remove(BALL)) {
             set("gnomeball_stored_ball", true)
         }
+        storeBalls(this)
         set("gnomeball_playing", true)
         set("gnomeball_score", 0)
         set("blocked_equip_slots", setOf(EquipSlot.Weapon, EquipSlot.Shield))
@@ -174,9 +182,8 @@ class Gnomeball : Script {
         clear("blocked_equip_slots")
         clear("blocked_equip_message")
         softTimers.stop("gnomeball_defence")
-        while (equipment.remove(BALL) || inventory.remove(BALL)) {
-            // The game ball stays on the pitch
-        }
+        // The game ball stays on the pitch, a won ball in the inventory is the player's to keep
+        equipment.remove(BALL)
         options.remove("Pass")
         close("gnomeball_overlay")
         returnStoredBall()
@@ -196,22 +203,32 @@ class Gnomeball : Script {
         const val BALL = "gnomeball"
         const val NO_BALL = "You need a ball in your hand to throw."
         private const val PASS_SLOT = 1
+        private const val GRACE_TICKS = 4
 
         fun playing(player: Player): Boolean = player["gnomeball_playing", false]
 
         fun hasBall(player: Player): Boolean = player.equipped(EquipSlot.Weapon).id == BALL
 
-        fun giveBall(player: Player): Boolean {
+        fun giveBall(player: Player, grace: Int = GRACE_TICKS): Boolean {
             player.clear("gnomeball_in_play")
             if (!player.equipment.transaction { set(EquipSlot.Weapon.index, Item(BALL)) }) {
                 return false
             }
             // Time to get away before the gnomes can tackle
-            player.start("gnomeball_grace", 2)
+            player.start("gnomeball_grace", grace)
             return true
         }
 
         fun takeBall(player: Player): Boolean = hasBall(player) && player.equipment.remove(EquipSlot.Weapon.index, BALL)
+
+        /**
+         * The ref takes any gnomeballs being carried, giving only one back when the player leaves
+         */
+        fun storeBalls(player: Player) {
+            while (player.inventory.remove(BALL)) {
+                player["gnomeball_stored_ball"] = true
+            }
+        }
 
         /**
          * A player throwing the ball at another character

@@ -87,7 +87,7 @@ class GnomeballGoal : Script {
         exp(Skill.Agility, WIN_EXPERIENCE)
         exp(Skill.Ranged, WIN_EXPERIENCE)
         set("gnomeball_score", 0)
-        set("gnomeball_stored_ball", true)
+        set("gnomeball_prize", true)
         interfaces.sendText("gnomeball_overlay", "score", "0")
         message("You win!")
         cheer("$name Wins")
