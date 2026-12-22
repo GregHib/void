@@ -978,7 +978,7 @@ npc = "brimstail"
 tier = "medium"
 type = "npc"
 text = "This anagram reveals who to speak to next: A BAS"
-unreachable = "Saba is not in his cave"
+npc = "saba"
 
 [.clue_scroll_medium_53]
 tier = "medium"
@@ -1677,7 +1677,6 @@ tier = "hard"
 type = "coordinate"
 text = "08 degrees 05 minutes south<br>15 degrees 56 minutes east"
 tiles = [ { x = 2950, y = 2902 } ]
-unreachable = "The Kharazi Jungle has no way in"
 
 [.clue_scroll_hard_42]
 tier = "hard"
@@ -1708,7 +1707,6 @@ tier = "hard"
 type = "coordinate"
 text = "04 degrees 03 minutes south<br>03 degrees 11 minutes east"
 tiles = [ { x = 2542, y = 3031 } ]
-unreachable = "Gu'Tanoth's southern island has no way across"
 
 [.clue_scroll_hard_47]
 tier = "hard"
@@ -1901,7 +1899,6 @@ tier = "hard"
 type = "search"
 text = "You'll need to have Doug Deep into the distant past to get to these sacks."
 tiles = [ { x = 3348, y = 9758 } ]
-unreachable = "The Digsite dungeon winches are missing"
 
 [.clue_scroll_hard_79]
 tier = "hard"

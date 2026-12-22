@@ -109,7 +109,7 @@ drops = [
 ]
 
 [medium_clue_steps]
-roll = 115
+roll = 116
 drops = [
     { id = "clue_scroll_medium" },
     { id = "clue_scroll_medium_2" },
@@ -162,6 +162,7 @@ drops = [
     { id = "clue_scroll_medium_49" },
     { id = "clue_scroll_medium_50" },
     { id = "clue_scroll_medium_51" },
+    { id = "clue_scroll_medium_52" },
     { id = "clue_scroll_medium_53" },
     { id = "clue_scroll_medium_54" },
     { id = "clue_scroll_medium_55" },
@@ -234,7 +235,7 @@ drops = [
 ]
 
 [hard_clue_steps]
-roll = 114
+roll = 117
 drops = [
     { id = "clue_scroll_hard" },
     { id = "clue_scroll_hard_2" },
@@ -276,10 +277,12 @@ drops = [
     { id = "clue_scroll_hard_38" },
     { id = "clue_scroll_hard_39" },
     { id = "clue_scroll_hard_40" },
+    { id = "clue_scroll_hard_41" },
     { id = "clue_scroll_hard_42" },
     { id = "clue_scroll_hard_43" },
     { id = "clue_scroll_hard_44" },
     { id = "clue_scroll_hard_45" },
+    { id = "clue_scroll_hard_46" },
     { id = "clue_scroll_hard_47" },
     { id = "clue_scroll_hard_49" },
     { id = "clue_scroll_hard_50" },
@@ -310,6 +313,7 @@ drops = [
     { id = "clue_scroll_hard_75" },
     { id = "clue_scroll_hard_76" },
     { id = "clue_scroll_hard_77" },
+    { id = "clue_scroll_hard_78" },
     { id = "clue_scroll_hard_79" },
     { id = "clue_scroll_hard_80" },
     { id = "clue_scroll_hard_81" },
