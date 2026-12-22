@@ -1,0 +1,12 @@
+# TODO unsure these OSRS sound ids are the same sounds in this revision
+[gnomeball_catch]
+id = 1568
+
+[gnomeball_referee_throw]
+id = 1569
+
+[gnomeball_referee_catch]
+id = 1570
+
+[gnomeball_throw]
+id = 1576

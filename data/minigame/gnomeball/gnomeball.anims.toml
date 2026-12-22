@@ -1,0 +1,26 @@
+[gnome_catch]
+id = 200
+
+[gnome_throw]
+id = 201
+
+[gnome_tackled]
+id = 203
+
+[gnome_dodge_tackle]
+id = 204
+
+[gnome_getup]
+id = 206
+
+[gnome_human_tackle]
+id = 210
+
+[gnome_cheer]
+id = 217
+
+[human_gnomeball_catch]
+id = 782
+
+[human_gnomeball_throw]
+id = 783

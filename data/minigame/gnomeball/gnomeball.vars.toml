@@ -1,0 +1,7 @@
+[gnomeball_introduction]
+format = "boolean"
+persist = true
+
+[gnomeball_stored_ball]
+format = "boolean"
+persist = true
