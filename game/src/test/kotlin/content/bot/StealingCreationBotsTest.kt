@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
@@ -32,9 +33,11 @@ import world.gregs.voidps.engine.data.definition.MapDefinitions
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasMax
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.beastOfBurden
@@ -66,7 +69,8 @@ class StealingCreationBotsTest : WorldTest() {
                 maps.loadZone(zone, zone, 0)
             }
         }
-        Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.minTeamSize" to "2", "stealingCreation.botTeamSize" to "2"))
+        // No bots of their own, they spawn on the game dispatcher and would get in with those a test spawns
+        Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.minTeamSize" to "2", "stealingCreation.botTeamSize" to "0"))
         mystic = createNPC("head_mystic", Tile(3134, 3633))
         // Bots ask the camp's mystic for a team
         createNPC("mystic", Tile(3126, 3635))
@@ -84,25 +88,34 @@ class StealingCreationBotsTest : WorldTest() {
     }
 
     @Test
-    fun `A player joining asks for bots to fill both teams`() {
-        val player = createPlayer(Tile(3133, 3627))
-        player.objectOption(GameObjects.find(Tile(3131, 3627), "stealing_creation_stile"), "Climb-over")
-        tickIf(10) { player !in StealingCreationLobby.waiting("blue") }
+    fun `Bots to fill both teams are asked for before anyone comes`() {
+        Settings.load(mapOf("stealingCreation.botTeamSize" to "2"))
+        val before = BotCommands.requested("stealing_creation")
+        NPCs.remove(mystic)
+        tick()
 
-        assertEquals(listOf(player), StealingCreationLobby.waiting("blue"))
-        assertEquals(3, BotCommands.requested("stealing_creation"))
+        mystic = createNPC("head_mystic", Tile(3134, 3633))
+
+        assertEquals(before + 4, BotCommands.requested("stealing_creation"))
     }
 
     @Test
-    fun `Bots waiting with no player don't start a game, and leave after a while`() {
+    fun `Bots wait for a player however long it takes, then a game starts`() {
         val bots = List(4) { spawn("stealing_creation_skiller") }
         until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
 
-        // Both pens hold enough for a game, but nobody's there to play it
-        tick(TimeUnit.MINUTES.toTicks(1) + 10)
+        // Longer than any other bot's task is given, and both pens hold enough for a game all the while
+        tick(3100)
         assertTrue(bots.all { StealingCreation.controller(it) == null })
-        tickIf(120) { StealingCreationLobby.waiting("blue").isNotEmpty() || StealingCreationLobby.waiting("red").isNotEmpty() }
-        assertTrue(StealingCreationLobby.waiting("blue").isEmpty() && StealingCreationLobby.waiting("red").isEmpty())
+        assertEquals(4, StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size) { describe(bots) }
+        assertTrue(bots.none { it["logged_out", false] })
+        assertTrue(bots.all { it.praying("redemption") || it.praying("retribution") || !it.hasMax(Skill.Prayer, 46) }) { describe(bots) }
+
+        val player = createPlayer(Tile(3133, 3627))
+        StealingCreationLobby.assign(player)
+        tick(TimeUnit.MINUTES.toTicks(1) + 5)
+        assertNotNull(StealingCreation.controller(player))
+        assertTrue(bots.all { StealingCreation.controller(it) == StealingCreation.controller(player) }) { describe(bots) }
     }
 
     @Test
@@ -238,8 +251,7 @@ class StealingCreationBotsTest : WorldTest() {
     fun `Ranged and magic player-killers arm themselves and fight in their style`() {
         setRandom(Random(4))
         val bots = mutableListOf<Player>()
-        // Each in their own game, with somebody on the other team to shoot at once they're armed.
-        // The second only arrives for its own: a bot left waiting with nobody to play goes home
+        // Each in their own game, with somebody on the other team to shoot at once they're armed
         for ((role, weapon) in listOf("stealing_creation_pk_ranged" to "bow_class_", "stealing_creation_pk_magic" to "staff_class_")) {
             val bot = spawn(role)
             bots.add(bot)
@@ -841,18 +853,38 @@ class StealingCreationBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Bots leave the world after a game with something still queued`() {
+    fun `Bots go back to the pens after a game and play the next one`() {
+        Settings.load(mapOf("stealingCreation.botTeamSize" to "2"))
         setRandom(Random(4))
         val bots = List(4) { spawn("stealing_creation_pk") }
         val (npc, bot) = startAlone(bots)
+        bot["stealing_creation_bot_claim"] = 20
         tick(3)
 
         StealingCreation.endGame(npc)
         // Queued actions wait for the score screen to be closed
         bot.queue("test") {}
+        until(150, bots) { StealingCreationLobby.waiting("blue").size + StealingCreationLobby.waiting("red").size < 4 }
+
+        assertEquals(2, StealingCreationLobby.waiting("blue").size)
+        assertTrue(bots.none { it["logged_out", false] || it.contains("stealing_creation_bot_played") || it.contains("stealing_creation_bot_claim") || it.isCurses() }) { describe(bots) }
+
+        StealingCreationLobby.begin()
+        until(400, bots) { bots.none { it["stealing_creation_gathered", 0] > 0 } }
+    }
+
+    @Test
+    fun `Only as many bots as are wanted stay after a game`() {
+        Settings.load(mapOf("stealingCreation.botTeamSize" to "1"))
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_pk") }
+        val (npc, _) = startAlone(bots)
+        tick(3)
+
+        StealingCreation.endGame(npc)
         tick(10)
 
-        assertTrue(bot["logged_out", false]) { describe(listOf(bot)) }
+        assertEquals(listOf(false, false, true, true), bots.map { it["logged_out", false] })
     }
 
     @Test

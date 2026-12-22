@@ -552,7 +552,7 @@ class BotCommands(
         private val requests = mutableMapOf<String, Int>()
 
         /**
-         * Spawns [count] more bots into [allocation], one a second, for content which only wants bots when players are waiting
+         * Spawns [count] more bots into [allocation], one a second, for content which decides for itself how many it needs
          */
         fun request(allocation: String, count: Int) {
             if (count <= 0) {

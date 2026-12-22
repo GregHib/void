@@ -60,7 +60,7 @@ roles = [
     "bot_roles.clan_wars_dangerous_hybrid",
 ]
 
-# Only spawned on request when a player is waiting for Stealing Creation
+# Asked for by StealingCreationLobby to fill both teams, stealingCreation.botTeamSize sets how many
 [.stealing_creation]
 mode = "weighted"
 spawn_seconds = 1

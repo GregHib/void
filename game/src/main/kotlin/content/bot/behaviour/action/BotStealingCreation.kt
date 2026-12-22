@@ -29,6 +29,7 @@ import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.menu
+import world.gregs.voidps.engine.client.variable.PlayerVariables
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.AccountManager
@@ -75,7 +76,7 @@ import world.gregs.voidps.type.random
 import java.util.concurrent.TimeUnit
 
 /**
- * Plays a whole game of Stealing Creation, joining the waiting area with the fewest players and leaving the world once it's over.
+ * Plays a whole game of Stealing Creation, joining the waiting area with the fewest players and going back to it once it's over.
  *
  * Skillers gather the highest class of clay they can, upgrade their tools at the kiln, process the rest and deposit it at their base,
  * building a barrier around where they gather to keep the other team away from it and mending it with any barriers they carry.
@@ -103,7 +104,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         }
         val npc = StealingCreation.controller(player)
         if (npc == null) {
-            return outside(bot, world)
+            return outside(bot, world, frame)
         }
         if (!player["stealing_creation_bot_played", false]) {
             player["stealing_creation_bot_played"] = true
@@ -168,13 +169,18 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     }
 
     /**
-     * Joins a waiting area, or once its game is over leaves the world
+     * Joins a waiting area and stays until a game starts. Bots no longer needed after a game leave the world
      */
-    private fun outside(bot: Bot, world: BotWorld): BehaviourState {
+    private fun outside(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         val player = bot.player
+        // However long it takes for somebody to come
+        frame.timeout = 0
         if (player["stealing_creation_bot_played", false]) {
-            logout(bot)
-            return BehaviourState.Success
+            if (StealingCreationLobby.surplus(bot)) {
+                logout(bot)
+                return BehaviourState.Success
+            }
+            forget(player)
         }
         if (bot.mode !is EmptyMode) {
             return BehaviourState.Running
@@ -183,13 +189,6 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             val index = StealingCreationLobby.waiting(team).indexOf(player)
             if (index == -1) {
                 continue
-            }
-            // With nobody left to play against there's nothing to wait for
-            if (StealingCreationLobby.attended()) {
-                player.clear("stealing_creation_bot_alone")
-            } else if (player.inc("stealing_creation_bot_alone") >= ALONE_TICKS) {
-                logout(bot)
-                return BehaviourState.Success
             }
             // Spread out over every other tile, furthest from the stile first, rather than crowding where they climbed in
             if (!player["stealing_creation_bot_spread", false]) {
@@ -210,6 +209,21 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         val mystic = NPCs.findOrNull(CAMP.regionLevel, "mystic") ?: return BehaviourState.Running
         world.execute(player, InteractNPC(mystic.index, mystic.def(player).options.indexOf("Talk-to") + 1))
         return BehaviourState.Wait(2, BehaviourState.Running)
+    }
+
+    /**
+     * Clears everything kept from the last game so the next one is played afresh
+     */
+    private fun forget(player: Player) {
+        for (key in (player.variables as PlayerVariables).temp.keys.filter { it.startsWith("stealing_creation_bot_") }) {
+            player.clear(key)
+        }
+        player.clear("autocast")
+        player.clear("autocast_spell")
+        player[PrayerConfigs.PRAYERS] = "normal"
+        // They may have been sent somewhere in the arena just as the game ended
+        player.mode = EmptyMode
+        player.steps.clear()
     }
 
     private fun logout(bot: Bot) {
@@ -1352,7 +1366,6 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     companion object {
         // Where the camp's mystic stands, the camp itself lies across two regions
         private val CAMP = Tile(3126, 3635)
-        private const val ALONE_TICKS = 100
         private const val CLAY_TO_PROCESS = 20
         private const val PK_CLAY = 6
         private const val HUNT_RADIUS = 20

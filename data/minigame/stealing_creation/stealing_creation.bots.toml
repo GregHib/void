@@ -1,5 +1,5 @@
-# Stealing Creation bots: join the waiting area with the fewest players, play one game then leave the world.
-# Only spawned to fill both teams when a player is waiting, see StealingCreationLobby.
+# Stealing Creation bots: join the waiting area with the fewest players, play a game once a player joins too, then go back.
+# stealingCreation.botTeamSize sets how many wait, see StealingCreationLobby.
 # The stealing_creation action plays the game; the reactive rows keep the bot alive and boosted while it does.
 [stealing_creation_skiller]
 timeout = 3000

@@ -1,5 +1,6 @@
 package content.minigame.stealing_creation
 
+import content.bot.Bot
 import content.bot.BotCommands
 import content.bot.BotManager
 import content.bot.isBot
@@ -98,6 +99,11 @@ class StealingCreationLobby : Script {
                 return@teleportTakeOff false
             }
             true
+        }
+
+        // Bots wait for players from the start rather than turning up once someone does
+        npcSpawn("head_mystic") {
+            topUp()
         }
 
         npcTimerStart("stealing_creation_lobby") { 1 }
@@ -291,20 +297,29 @@ class StealingCreationLobby : Script {
         }
 
         /**
-         * Asks for enough bots to fill both teams when a player joins
+         * Asks for enough bots to fill both teams
          */
         private fun topUp() {
             val waiting = waiting("blue").size + waiting("red").size
             val arriving = get<BotManager>().bots.count { it.allocation == allocation && StealingCreation.controller(it.player) == null && it.player !in waiting("blue") && it.player !in waiting("red") }
-            // Bots can fill teams past the size a game needs to start
-            val fill = Settings["stealingCreation.botTeamSize", 16].coerceAtLeast(minimum) * 2
-            val limit = Settings["bots.minigame.stealing_creation.max", fill]
             // Bots already waiting or playing count towards the limit as much as those on their way
             val bots = get<BotManager>().bots.count { it.allocation == allocation }
             val requested = BotCommands.requested(allocation)
             val needed = (fill - waiting - arriving - requested).coerceAtMost(limit - bots - requested)
             BotCommands.request(allocation, needed)
         }
+
+        /**
+         * Whether [bot] isn't needed for another game, as the settings now ask for fewer bots or ones of another difficulty
+         */
+        fun surplus(bot: Bot) = get<BotManager>().bots.filter { it.allocation == allocation }.indexOf(bot) !in 0 until limit
+
+        // Teams can be filled past the size a game needs to start
+        private val fill: Int
+            get() = Settings["stealingCreation.botTeamSize", 16] * 2
+
+        private val limit: Int
+            get() = Settings["bots.minigame.stealing_creation.max", fill]
 
         /**
          * Hard games are filled with higher level bots
@@ -315,10 +330,7 @@ class StealingCreationLobby : Script {
         // Bots make up the numbers, they don't play a game on their own
         private fun enoughPlayers() = waiting("blue").size >= minimum && waiting("red").size >= minimum && attended()
 
-        /**
-         * Whether anyone but bots is waiting
-         */
-        fun attended() = (waiting("blue") + waiting("red")).any { !it.isBot }
+        private fun attended() = (waiting("blue") + waiting("red")).any { !it.isBot }
 
         private const val FENCE_X = 3131
         private const val FENCE_TRIES = 20
