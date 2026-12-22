@@ -1,0 +1,22 @@
+# arrows - the path each arrow turns; negative for clockwise
+# script - client script which draws the crossings, followed by one for turning each path clockwise then anticlockwise
+[celtic_knots]
+row_id = "string"
+arrows = "list<int>"
+script = "int"
+
+[.celtic_knot_1]
+arrows = [ -1, 1, 3, -3, -2, 2 ]
+script = 3551
+
+[.celtic_knot_2]
+arrows = [ -1, 1, 2, -2, -3, 3 ]
+script = 3635
+
+[.celtic_knot_3]
+arrows = [ -1, 1, -2, 2, -3, 3 ]
+script = 3594
+
+[.celtic_knot_4]
+arrows = [ -1, 1, 3, -3, -2, 2 ]
+script = 3502

@@ -4574,7 +4574,7 @@ tradeable = false
 examine = "These tasty biscuits have god symbols on them."
 kept = "Reclaim"
 
-[pollnivneach_teleport]
+[nardah_teleport]
 id = 19475
 price = 2535
 limit = 300

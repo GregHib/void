@@ -1,0 +1,193 @@
+[clue_puzzle_box]
+id = 363
+
+[.tiles]
+id = 4
+options = { Move = 0 }
+
+[.hint]
+id = 5
+
+[.close]
+id = 8
+options = { Close = 0 }
+
+[clue_reward]
+id = 364
+
+[.close]
+id = 3
+options = { Close = 0 }
+
+[clue_sextant]
+id = 365
+
+[.tilt_down]
+id = 3
+options = { "Tilt Down" = 0 }
+
+[.tilt_up]
+id = 4
+options = { "Tilt Up" = 0 }
+
+[.right]
+id = 7
+options = { Right = 0 }
+
+[.left]
+id = 8
+options = { Left = 0 }
+
+[.horizon]
+id = 2
+
+[.sun]
+id = 5
+
+[.frame]
+id = 9
+
+[.arm]
+id = 10
+
+[.location]
+id = 12
+options = { "Get Location" = 0 }
+
+[.close]
+id = 13
+options = { Close = 0 }
+
+[clue_compass]
+id = 996
+type = "overlay_tab"
+
+[.close]
+id = 2
+options = { Close = 0 }
+
+[.marker]
+id = 4
+
+[.needle]
+id = 5
+
+[.north]
+id = 6
+options = { Face-north = 0 }
+
+[celtic_knot_1]
+id = 1000
+
+[.close]
+id = 13
+options = { Close = 0 }
+
+[.unlock]
+id = 27
+options = { Unlock = 0 }
+
+[.rotate_1]
+id = 28
+
+[.rotate_2]
+id = 29
+
+[.rotate_3]
+id = 30
+
+[.rotate_4]
+id = 31
+
+[.rotate_5]
+id = 32
+
+[.rotate_6]
+id = 33
+
+[celtic_knot_2]
+id = 1001
+
+[.close]
+id = 13
+options = { Close = 0 }
+
+[.unlock]
+id = 27
+options = { Unlock = 0 }
+
+[.rotate_1]
+id = 28
+
+[.rotate_2]
+id = 29
+
+[.rotate_3]
+id = 30
+
+[.rotate_4]
+id = 31
+
+[.rotate_5]
+id = 32
+
+[.rotate_6]
+id = 33
+
+[celtic_knot_3]
+id = 1002
+
+[.close]
+id = 13
+options = { Close = 0 }
+
+[.unlock]
+id = 27
+options = { Unlock = 0 }
+
+[.rotate_1]
+id = 28
+
+[.rotate_2]
+id = 29
+
+[.rotate_3]
+id = 30
+
+[.rotate_4]
+id = 31
+
+[.rotate_5]
+id = 32
+
+[.rotate_6]
+id = 33
+
+[celtic_knot_4]
+id = 1003
+
+[.close]
+id = 13
+options = { Close = 0 }
+
+[.unlock]
+id = 27
+options = { Unlock = 0 }
+
+[.rotate_1]
+id = 28
+
+[.rotate_2]
+id = 29
+
+[.rotate_3]
+id = 30
+
+[.rotate_4]
+id = 31
+
+[.rotate_5]
+id = 32
+
+[.rotate_6]
+id = 33

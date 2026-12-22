@@ -1,0 +1,65 @@
+# https://runescape.wiki/w/Treasure_Trails/Guide/Challenge_scrolls
+[clue_challenges]
+row_id = "item"
+question = "string"
+answer = "int"
+
+[.challenge_scroll_3]
+question = "How many animals are in the Ardougne Zoo?"
+answer = 40
+
+[.challenge_scroll]
+question = "What is 19 to the power of 3?"
+answer = 6859
+
+[.challenge_scroll_2]
+question = "How many cannons does Lumbridge castle have?"
+answer = 9
+
+[.challenge_scroll_14]
+question = "I have 16 kebabs, I eat one myself and share the rest equally between 3 friends. How many do they have each?"
+answer = 5
+
+[.challenge_scroll_15]
+question = "If x is 15 and y is 3, what is 3x + y?"
+answer = 48
+
+[.challenge_scroll_4]
+question = "What is 57 x 89 + 23?"
+answer = 5096
+
+[.challenge_scroll_7]
+question = "How many banana trees are there in the plantation?"
+answer = 33
+
+[.challenge_scroll_8]
+question = "How many people are waiting for the next bard to perform?"
+answer = 4
+
+[.challenge_scroll_9]
+question = "How many buildings in the village?"
+answer = 11
+
+[.challenge_scroll_10]
+question = "How many houses have a cross on the door?"
+answer = 20
+
+[.challenge_scroll_11]
+question = "How many fishermen on the fishing platform?"
+answer = 11
+
+[.challenge_scroll_12]
+question = "How many pigeon cages are there around the back of Jerico's house?"
+answer = 3
+
+[.challenge_scroll_13]
+question = "How many bookcases are there in the Varrock palace library?"
+answer = 24
+
+[.challenge_scroll_5]
+question = "How many gnomes on the gnome ball field have red patches on their uniforms?"
+answer = 6
+
+[.challenge_scroll_6]
+question = "How many flowers are in the clearing below this platform?"
+answer = 13
