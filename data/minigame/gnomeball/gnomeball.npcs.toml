@@ -1,0 +1,40 @@
+# Variants of the gnome ballers and wingers. The base npcs are in tree_gnome_stronghold.npcs.toml
+[gnome_baller_with_ball]
+id = 622
+examine = "A professional gnome baller."
+
+[gnome_baller_tackled]
+id = 623
+examine = "A professional gnome baller."
+
+[gnome_baller_with_ball_2]
+id = 626
+examine = "A professional gnome baller."
+
+[gnome_baller_tackled_2]
+id = 627
+examine = "A professional gnome baller."
+
+[gnome_baller_with_ball_3]
+id = 630
+examine = "A professional gnome baller."
+
+[gnome_baller_tackled_3]
+id = 631
+examine = "A professional gnome baller."
+
+[gnome_winger_with_ball]
+id = 634
+examine = "A professional gnome baller."
+
+[gnome_baller_fallen]
+id = 624
+examine = "A professional gnome baller."
+
+[gnome_baller_fallen_2]
+id = 628
+examine = "A professional gnome baller."
+
+[gnome_baller_fallen_3]
+id = 632
+examine = "A professional gnome baller."

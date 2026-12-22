@@ -1,0 +1,23 @@
+[gnomeball_catch]
+id = 1568
+
+[gnomeball_referee_throw]
+id = 1569
+
+[gnomeball_referee_catch]
+id = 1570
+
+[gnomeball_throw]
+id = 1576
+
+[gnomeball_tackled_gnome]
+id = 1571
+
+[gnomeball_tackle_miss]
+id = 1572
+
+[gnomeball_tackled_player]
+id = 1574
+
+[gnomeball_score]
+id = 1575

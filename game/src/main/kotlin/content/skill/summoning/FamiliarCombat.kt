@@ -6,6 +6,8 @@ import content.entity.combat.Target
 import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
+import content.minigame.castle_wars.CastleWars
+import content.minigame.duel_arena.duel
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.CombatDefinitions
@@ -84,8 +86,9 @@ fun Player.assistFamiliar(target: Character) {
 
 /**
  * Transforms a combat familiar to its PvP variant (npc id + 1, the form carrying the "Attack"
- * option) while in the wilderness so enemy players can target it, and reverts otherwise. Safe to
- * call on summon, call, and on entering/leaving the wilderness.
+ * option) while in the wilderness, a Castle Wars game or a duel
+ * allowing familiars so enemy players can target it, and reverts
+ * otherwise. Safe to call on summon, call, and on entering/leaving either.
  */
 fun Player.updateFamiliarPvpForm() {
     val familiar = follower ?: return
@@ -93,7 +96,8 @@ fun Player.updateFamiliarPvpForm() {
         return
     }
     val variant = "${familiar.id}_combat"
-    if (inWilderness && NPCDefinitions.contains(variant)) {
+    val pvp = inWilderness || CastleWars.playingTeam(this) != null || duel?.hasRule("summoning") == true
+    if (pvp && NPCDefinitions.contains(variant)) {
         if (familiar.transform != variant) {
             familiar.transform(variant)
         }
@@ -147,6 +151,10 @@ class FamiliarCombat :
         combatAttack { assistFamiliar(it.target) }
 
         variableSet("in_wilderness") { _, _, _ ->
+            updateFamiliarPvpForm()
+        }
+
+        variableSet("castle_wars_playing") { _, _, _ ->
             updateFamiliarPvpForm()
         }
     }

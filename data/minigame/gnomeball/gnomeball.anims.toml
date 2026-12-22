@@ -1,0 +1,62 @@
+[gnome_catch]
+id = 200
+
+[gnome_throw]
+id = 201
+
+[gnome_tackled]
+id = 203
+
+[gnome_dodge_tackle]
+id = 204
+
+[gnome_getup]
+id = 206
+
+[gnome_human_tackle]
+id = 210
+
+[human_gnomeball_catch]
+id = 782
+
+[human_gnomeball_throw]
+id = 783
+
+[gnome_tackle_fail]
+id = 207
+
+[gnome_tackle_fail_getup]
+id = 209
+
+[gnome_cheer_1]
+id = 211
+
+[gnome_cheer_2]
+id = 212
+
+[gnome_cheer_3]
+id = 213
+
+[gnome_cheer_4]
+id = 214
+
+[gnome_cheer_5]
+id = 215
+
+[gnome_cheer_6]
+id = 216
+
+[gnome_cheer_7]
+id = 217
+
+[gnome_cheer_8]
+id = 218
+
+[human_gnomeball_tackle]
+id = 778
+
+[human_gnomeball_tackled]
+id = 779
+
+[human_gnomeball_tackle_fail]
+id = 780

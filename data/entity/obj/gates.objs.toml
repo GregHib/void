@@ -345,13 +345,6 @@ id = 2392
 gate = false
 examine = "A very solid looking gate."
 
-[gate_52_opened]
-id = 2395
-
-[gate_52_closed]
-id = 2394
-examine = "A gate to the Gnomeball pitch."
-
 [gate_57_opened]
 id = 2499
 examine = "A wooden gate."

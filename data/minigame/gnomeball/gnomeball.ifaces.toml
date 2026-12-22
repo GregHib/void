@@ -1,0 +1,6 @@
+[gnomeball_overlay]
+id = 139
+type = "overlay"
+
+[.score]
+id = 4
