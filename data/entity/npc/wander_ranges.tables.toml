@@ -991,14 +991,14 @@ max_range = 7
 wander_range = 1
 max_range = 1
 
-[.king_bolren_tree_gnome_village]
+[.king_bolren]
 wander_range = 1
 max_range = 1
 
-[.elkoy_tree_gnome_village]
+[.elkoy]
 wander_range = 3
 
-[.elkoy_tree_gnome_village_2]
+[.elkoy_village]
 wander_range = 3
 
 [.khazard_trooper_underground_pass]
@@ -1021,11 +1021,11 @@ max_range = 3
 #wander_range = 5
 #max_range = 10
 
-[.local_gnome_tree_gnome_village]
+[.local_gnome]
 wander_range = 1
 max_range = 1
 
-[.kalron_tree_gnome_village]
+[.kalron]
 wander_range = 5
 max_range = 10
 

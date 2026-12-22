@@ -105,16 +105,19 @@ max_hit_magic = 10
 hunt_mode = "cowardly"
 examine = "A battle mage of the gnomish variety."
 
-[lieutenant_schepbur_battlefield]
+[lieutenant_schepbur]
 id = 3817
+dialogue = "old"
 examine = "The battle tortoise commander. Sir!"
 
-[commander_montai_battlefield]
+[commander_montai]
 id = 470
+dialogue = "old"
 examine = "It's a tree gnome."
 
 [khazard_commander_battlefield]
 id = 478
+respawn_delay = 50
 drop_table = "khazard_commander"
 examine = "It's one of General Khazard's commanders."
 hitpoints = 220
@@ -124,16 +127,19 @@ def = 50
 max_hit_stab = 50
 combat_def = "khazard_commander"
 
-[tracker_gnome_1_battlefield]
+[tracker_gnome_1]
 id = 481
+dialogue = "old"
 examine = "It's a gnome who specialises in covert operations."
 
-[tracker_gnome_2_battlefield]
+[tracker_gnome_2]
 id = 482
+dialogue = "old"
 examine = "It's a gnome who specialises in covert operations."
 
-[tracker_gnome_3_battlefield]
+[tracker_gnome_3]
 id = 483
+dialogue = "old"
 examine = "It's a gnome who specialises in covert operations."
 
 [mounted_terrorbird_gnome_battlefield]

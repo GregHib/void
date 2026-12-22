@@ -2,6 +2,7 @@ package content.area.kandarin.tree_gnome_village
 
 import WorldTest
 import content.entity.player.command.TeleportCommands
+import dialogueContinue
 import dialogueOption
 import npcOption
 import objectOption
@@ -21,7 +22,7 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Inner Elkoy talks before village quest`() {
         val player = createPlayer(Tile(2515, 3159))
-        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_village"), "Talk-to")
         tick(2)
         player.skipDialogues()
     }
@@ -29,7 +30,7 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Loose railing allows passage in both directions`() {
         val player = createPlayer(Tile(2515, 3159))
-        val railing = GameObjects.find(Tile(2515, 3161), "tree_gnome_village_loose_railing")
+        val railing = GameObjects.find(Tile(2515, 3161), "tree_gnome_village_railing")
         for (start in listOf(Tile(2515, 3159), Tile(2515, 3160), Tile(2515, 3161), Tile(2515, 3162), Tile(2515, 3163))) {
             player.tele(start)
             player.objectOption(railing, "Squeeze-through")
@@ -41,7 +42,7 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Elkoy talks before and during Waterfall without granting maze travel`() {
         val player = createPlayer(Tile(2504, 3190))
-        val elkoy = NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village")
+        val elkoy = NPCs.find(player.tile.regionLevel, "elkoy")
         for (stage in listOf("unstarted", "read_book")) {
             player["waterfall_quest"] = stage
             player.npcOption(elkoy, "Talk-to")
@@ -56,25 +57,29 @@ class ElkoyTest : WorldTest() {
     fun `Elkoy guides through maze in both directions after village quest`() {
         val player = createPlayer(Tile(2504, 3190))
         player["tree_gnome_village"] = "completed"
-        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village"), "Talk-to")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
+        player.dialogueContinue(2) // "Yes please.", "Ok then, follow me."
+        tick(7)
         player.skipDialogues()
-        assertEquals(Tile(2515, 3160), player.tile)
-        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2"), "Talk-to")
+        assertEquals(Tile(2515, 3159), player.tile)
+        player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_village"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
+        player.dialogueContinue(2)
+        tick(7)
         player.skipDialogues()
-        assertEquals(Tile(2504, 3190), player.tile)
+        assertEquals(Tile(2504, 3192), player.tile)
     }
 
     @Test
     fun `Follow appears after starting village quest and guides in both directions`() {
         val player = createPlayer(Tile(2504, 3190))
-        val outer = NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village")
-        val inner = NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2")
+        val outer = NPCs.find(player.tile.regionLevel, "elkoy")
+        val inner = NPCs.find(player.tile.regionLevel, "elkoy_village")
         assertFalse(outer.def(player).options.contains("Follow"))
         assertFalse(inner.def(player).options.contains("Follow"))
         for (stage in listOf("started", "completed")) {
@@ -82,13 +87,11 @@ class ElkoyTest : WorldTest() {
             assertTrue(outer.def(player).options.contains("Follow"))
             assertTrue(inner.def(player).options.contains("Follow"))
             player.npcOption(outer, "Follow")
-            tick(2)
-            player.skipDialogues()
-            assertEquals(Tile(2515, 3160), player.tile)
+            tick(9)
+            assertEquals(Tile(2515, 3159), player.tile)
             player.npcOption(inner, "Follow")
-            tick(2)
-            player.skipDialogues()
-            assertEquals(Tile(2504, 3190), player.tile)
+            tick(9)
+            assertEquals(Tile(2504, 3192), player.tile)
         }
     }
 

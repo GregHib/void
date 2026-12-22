@@ -22,6 +22,7 @@ examine = "A gnome mage and hunter with a somewhat enthusiastic swagger."
 
 [gnome]
 id = 66
+dialogue = "old"
 hitpoints = 30
 style = "range"
 attack_bonus = -42

@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit
 class SpiritTree : Script {
 
     init {
-        objectOperate("Talk-to", "spirit_tree,spirit_tree_fullygrown,spirit_tree_gnome,spirit_tree_stronghold") {
-            if (!questCompleted("the_grand_tree")) {
+        objectOperate("Talk-to", "spirit_tree,spirit_tree_fullygrown,spirit_tree_gnome,spirit_tree_stronghold") { (target) ->
+            if (!canTravel(target.id)) {
                 statement("The tree doesn't feel like talking.")
                 return@objectOperate
             }
@@ -74,8 +74,9 @@ class SpiritTree : Script {
             }
         }
 
-        objectOperate("Teleport", "spirit_tree*") {
-            if (!questCompleted("the_grand_tree")) {
+        objectOperate("Teleport", "spirit_tree*") { (target) ->
+            if (!canTravel(target.id)) {
+                statement(if (questCompleted("tree_gnome_village")) "The tree doesn't feel like talking." else "You must have completed Tree Gnome Village to do this.")
                 return@objectOperate
             }
             updatePosition(this)
@@ -115,6 +116,8 @@ class SpiritTree : Script {
             message("You feel at one with the spirit tree.")
         }
     }
+
+    private fun Player.canTravel(tree: String): Boolean = questCompleted("tree_gnome_village") && (tree != "spirit_tree_stronghold" || questCompleted("the_grand_tree"))
 
     /**
      * How long until the next evil tree sprouts, in plain english.
