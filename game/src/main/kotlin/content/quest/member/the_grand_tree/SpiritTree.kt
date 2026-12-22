@@ -25,11 +25,8 @@ class SpiritTree : Script {
 
     init {
         objectOperate("Talk-to", "spirit_tree,spirit_tree_fullygrown,spirit_tree_gnome,spirit_tree_stronghold") { (target) ->
-            if (!canTravel(this, target.id)) {
+            if (!canTravel(target.id)) {
                 statement("The tree doesn't feel like talking.")
-                if (target.id == "spirit_tree_fullygrown") {
-                    statement("The tree won't transport you until you've completed the Tree Gnome Village quest.")
-                }
                 return@objectOperate
             }
             npc<Neutral>(
@@ -78,8 +75,8 @@ class SpiritTree : Script {
         }
 
         objectOperate("Teleport", "spirit_tree*") { (target) ->
-            if (!canTravel(this, target.id)) {
-                statement(if (target.id == "spirit_tree_fullygrown") "The tree won't transport you until you've completed the Tree Gnome Village quest." else "The tree doesn't feel like talking.")
+            if (!canTravel(target.id)) {
+                statement(if (questCompleted("tree_gnome_village")) "The tree doesn't feel like talking." else "You must have completed Tree Gnome Village to do this.")
                 return@objectOperate
             }
             updatePosition(this)
@@ -91,9 +88,6 @@ class SpiritTree : Script {
         }
 
         interfaceOption(id = "spirit_tree:text") { (_, itemSlot) ->
-            if (!questCompleted("tree_gnome_village") || !questCompleted(get("spirit_tree_required_quest", "tree_gnome_village"))) {
-                return@interfaceOption
-            }
             val enum = EnumDefinitions.get("spirit_tree_destination_tiles")
             val map = enum.map ?: return@interfaceOption
             var count = 0
@@ -123,11 +117,7 @@ class SpiritTree : Script {
         }
     }
 
-    private fun canTravel(player: Player, tree: String): Boolean {
-        val requiredQuest = if (tree == "spirit_tree_stronghold") "the_grand_tree" else "tree_gnome_village"
-        player["spirit_tree_required_quest"] = requiredQuest
-        return player.questCompleted("tree_gnome_village") && player.questCompleted(requiredQuest)
-    }
+    private fun Player.canTravel(tree: String): Boolean = questCompleted("tree_gnome_village") && (tree != "spirit_tree_stronghold" || questCompleted("the_grand_tree"))
 
     /**
      * How long until the next evil tree sprouts, in plain english.

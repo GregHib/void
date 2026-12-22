@@ -7,6 +7,7 @@ import content.entity.combat.target
 import content.entity.player.bank.bank
 import dialogueContinue
 import dialogueOption
+import interfaceOption
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
@@ -59,24 +60,26 @@ class TreeGnomeVillageTest : WorldTest() {
         assertEquals("door_39_closed", GameObjects.find(Tile(2502, 3250), "door_39_closed").id)
     }
 
-    @Test
-    fun `Quest starts after the player agrees before Bolren explains the battlefield`() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `Quest only starts if accepted on the quest interface`(accept: Boolean) {
         val location = Tile(2542, 3168)
         val player = createPlayer(location)
         val king = createNPC("king_bolren_tree_gnome_village", Tile(2542, 3169))
         player.npcOption(king, "Talk-to")
         tick(3)
         player.dialogueContinue(5)
-        player.dialogueOption("line1")
-        player.dialogueContinue(9) // Player's question, seven replies, and low-combat warning.
-        player.dialogueOption("line1")
+        player.dialogueOption("line2")
+        player.dialogueContinue(8) // Player's question and seven lines
         assertEquals("unstarted", player["tree_gnome_village", "unstarted"])
-        player.dialogueContinue()
-        assertEquals("started", player["tree_gnome_village", "unstarted"])
-        assertEquals(location, player.tile)
-        player.dialogueContinue(3)
-        assertEquals(Tile(2504, 3192), player.tile)
-        player.dialogueContinue()
+        player.interfaceOption("quest_intro", if (accept) "startyes_layer" else "startno_layer", if (accept) "Yes" else "No")
+        assertEquals(if (accept) "started" else "unstarted", player["tree_gnome_village", "unstarted"])
+        if (accept) {
+            assertTrue(player["tree_gnome_village_coordinate", 0] in 1..4)
+            player.dialogueContinue(4)
+            assertEquals(Tile(2504, 3191), player.tile)
+        }
+        player.skipDialogues()
         assertEquals(null, player.dialogue)
     }
 
@@ -244,8 +247,8 @@ class TreeGnomeVillageTest : WorldTest() {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun `Completed Elkoy dialogue escorts after continuing the chosen player line`(inside: Boolean) {
-        val tile = if (inside) Tile(2514, 3160) else Tile(2504, 3192)
+    fun `Completed Elkoy dialogue escorts through the maze`(inside: Boolean) {
+        val tile = if (inside) Tile(2515, 3159) else Tile(2504, 3192)
         val player = createPlayer(tile)
         player["tree_gnome_village"] = "completed"
         val elkoy = createNPC(if (inside) "elkoy_tree_gnome_village_2" else "elkoy_tree_gnome_village", tile.addY(-1))
@@ -253,9 +256,9 @@ class TreeGnomeVillageTest : WorldTest() {
         tick(3)
         player.dialogueContinue(2)
         player.dialogueOption("line1")
-        assertEquals(tile, player.tile)
-        player.dialogueContinue()
-        assertEquals(if (inside) Tile(2504, 3192) else Tile(2514, 3160), player.tile)
+        player.dialogueContinue(2)
+        tick(8)
+        assertEquals(if (inside) Tile(2504, 3192) else Tile(2515, 3159), player.tile)
         player.dialogueContinue()
         assertEquals(null, player.dialogue)
     }
@@ -263,7 +266,7 @@ class TreeGnomeVillageTest : WorldTest() {
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun `Completed Elkoy refusal stays at the chosen maze endpoint`(inside: Boolean) {
-        val tile = if (inside) Tile(2514, 3160) else Tile(2504, 3192)
+        val tile = if (inside) Tile(2515, 3159) else Tile(2504, 3192)
         val player = createPlayer(tile)
         player["tree_gnome_village"] = "completed"
         val elkoy = createNPC(if (inside) "elkoy_tree_gnome_village_2" else "elkoy_tree_gnome_village", tile.addY(-1))
@@ -271,7 +274,7 @@ class TreeGnomeVillageTest : WorldTest() {
         tick(3)
         player.dialogueContinue(2)
         player.dialogueOption("line2")
-        player.dialogueContinue(if (inside) 1 else 2)
+        player.dialogueContinue(2)
         assertEquals(null, player.dialogue)
         assertEquals(tile, player.tile)
     }
@@ -332,7 +335,7 @@ class TreeGnomeVillageTest : WorldTest() {
     }
 
     @Test
-    fun `Ceremony ends before a separate conversation awards the quest reward`() {
+    fun `Ceremony leads into the quest reward`() {
         val player = createPlayer(Tile(2542, 3168))
         val king = createNPC("king_bolren_tree_gnome_village", Tile(2542, 3169))
         val north = createNPC("local_gnome_tree_gnome_village", Tile(2541, 3171))
@@ -344,7 +347,7 @@ class TreeGnomeVillageTest : WorldTest() {
             player.npcOption(king, "Talk-to")
             tick(3)
             player.skipDialogues()
-            tick(20)
+            tick(25)
             player.skipDialogues()
             verifyOrder {
                 north.say("Su tana.")
@@ -356,77 +359,97 @@ class TreeGnomeVillageTest : WorldTest() {
             }
             verify(exactly = 2) { north.anim("tree_gnome_village_chant") }
             verify(exactly = 2) { south.anim("tree_gnome_village_chant") }
-            assertEquals(2, player["tree_gnome_village_ceremony", 0])
-            assertEquals("orbs_recovered", player["tree_gnome_village", ""])
-            assertEquals(0, player.inventory.count("gnome_amulet"))
-            assertTrue(player.treeGnomeVillageJournal().joinToString(" ").contains("hopefully he will reward me"))
-            player.npcOption(king, "Talk-to")
-            tick(3)
-            player.skipDialogues()
             assertEquals("completed", player["tree_gnome_village", ""])
             assertEquals(1, player.inventory.count("gnome_amulet"))
+            assertEquals(0, player.inventory.count("orbs_of_protection"))
         } finally {
             unmockkObject(north, south, king)
         }
     }
 
     @Test
-    fun `Progression consumes quest items and awards completion only once`() {
-        val player = createPlayer()
-        val progress = TreeGnomeVillageProgress
-        assertFalse(progress.complete(player))
-        assertTrue(progress.start(player))
-        val coordinate = player["tree_gnome_village_coordinate", 0]
-        assertTrue(coordinate in 1..4)
-        assertFalse(progress.start(player))
-        assertEquals(coordinate, player["tree_gnome_village_coordinate", 0])
+    fun `Montai only records an accepted request for wood and takes six logs`() {
+        val player = createPlayer(Tile(2523, 3208))
+        val montai = createNPC("commander_montai_battlefield", Tile(2523, 3209))
+        player["tree_gnome_village"] = "started"
+        player.npcOption(montai, "Talk-to")
+        tick(3)
+        player.dialogueContinue(7)
+        player.dialogueOption("line2")
+        player.skipDialogues()
+        assertFalse(player["tree_gnome_village_montai_met", false])
 
-        player.inventory.add("logs", 5)
-        assertFalse(progress.deliverLogs(player))
-        assertEquals(5, player.inventory.count("logs"))
-        player.inventory.add("logs")
-        player["tree_gnome_village_montai_met"] = true
-        assertTrue(progress.deliverLogs(player))
+        player.npcOption(montai, "Talk-to")
+        tick(3)
+        player.dialogueContinue(7)
+        player.dialogueOption("line1")
+        player.skipDialogues()
+        assertTrue(player["tree_gnome_village_montai_met", false])
+
+        player.inventory.add("logs", 6)
+        player.npcOption(montai, "Talk-to")
+        tick(3)
+        player.skipDialogues()
         assertEquals(0, player.inventory.count("logs"))
-        assertFalse(progress.deliverLogs(player))
-
-        assertFalse(progress.recordTracker(player, 3))
-        progress.brief(player)
-        progress.recordTracker(player, 3)
-        progress.recordTracker(player, 3)
-        progress.recordTracker(player, 1)
-        assertFalse(progress.fire(player, coordinate))
-        progress.recordTracker(player, 2)
-        assertFalse(progress.fire(player, 0))
-        assertTrue(progress.fire(player, coordinate))
-        assertFalse(progress.fire(player, coordinate))
-        assertTrue(progress.recoverOrb(player))
-        assertFalse(progress.recoverOrb(player))
-        assertTrue(progress.returnOrb(player))
-        assertFalse(progress.returnOrb(player))
-        assertFalse(progress.recoverOrb(player))
-        assertTrue(progress.defeatWarlord(player))
-        assertFalse(progress.defeatWarlord(player))
-        val experience = player.experience.get(Skill.Attack)
-        val points = player["quest_points", 0]
-        assertFalse(progress.complete(player))
-        assertTrue(progress.beginCeremony(player))
-        assertTrue(progress.beginCeremony(player)) // Resume without consuming a second set of orbs.
-        assertFalse(progress.defeatWarlord(player))
-        assertFalse(progress.complete(player))
-        progress.finishCeremony(player)
-        assertTrue(progress.complete(player))
-        assertFalse(progress.complete(player))
-        assertEquals("completed", player["tree_gnome_village", "unstarted"])
-        assertEquals(points + 2, player["quest_points", 0])
-        assertEquals(experience + 11450.0, player.experience.get(Skill.Attack))
-        assertEquals(1, player.inventory.count("gnome_amulet"))
-        assertEquals(0, player.inventory.count("orbs_of_protection"))
-        assertFalse(progress.defeatWarlord(player))
+        assertEquals("logs_delivered", player["tree_gnome_village", ""])
     }
 
     @Test
-    fun `Chest rejects early access duplicates and full inventories but replaces a lost orb`() {
+    fun `All three trackers are needed for the firing coordinates`() {
+        val player = createPlayer(Tile(2505, 3255))
+        player["tree_gnome_village"] = "logs_delivered"
+        player["tree_gnome_village_trackers"] = 3
+        assertEquals("logs_delivered", player["tree_gnome_village", ""])
+        player["tree_gnome_village_trackers"] = 7
+        assertEquals("coordinates_obtained", player["tree_gnome_village", ""])
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,4", "3,3")
+    fun `Ballista misses without every coordinate`(trackers: Int, messages: Int) {
+        val player = createPlayer(Tile(2508, 3209))
+        player["tree_gnome_village"] = "logs_delivered"
+        player["tree_gnome_village_trackers"] = trackers
+        val ballista = GameObjects.find(Tile(2508, 3210), "tree_gnome_village_ballista")
+        player.objectOption(ballista, "Fire")
+        tick(3)
+        player.dialogueContinue(messages)
+        assertEquals(null, player.dialogue)
+        assertEquals("logs_delivered", player["tree_gnome_village", ""])
+    }
+
+    @Test
+    fun `Crumbled wall can be climbed both ways once breached`() {
+        val player = createPlayer(Tile(2509, 3252))
+        player["tree_gnome_village"] = "stronghold_open"
+        player["tree_gnome_village_commander_met"] = true
+        val wall = GameObjects.find(Tile(2509, 3253), "tree_gnome_village_crumbled_wall")
+        player.objectOption(wall, "Climb-over")
+        tick(3)
+        player.skipDialogues()
+        tick(8)
+        assertEquals(Tile(2509, 3254), player.tile)
+        player.objectOption(wall, "Climb-over")
+        tick(3)
+        player.skipDialogues()
+        tick(8)
+        assertEquals(Tile(2509, 3253), player.tile)
+    }
+
+    @Test
+    fun `Loose railing is squeezed through north and south`() {
+        val player = createPlayer(Tile(2515, 3160))
+        val railing = GameObjects.find(Tile(2515, 3161), "tree_gnome_village_railing")
+        player.objectOption(railing, "Squeeze-through")
+        tick(8)
+        assertEquals(Tile(2515, 3161), player.tile)
+        player.objectOption(railing, "Squeeze-through")
+        tick(8)
+        assertEquals(Tile(2515, 3160), player.tile)
+    }
+
+    @Test
+    fun `Chest rejects early access and full inventories but replaces a lost orb`() {
         val player = createPlayer(Tile(2506, 3258, 1))
         val closed = GameObjects.find(Tile(2506, 3259, 1), "tree_gnome_village_chest")
         player.objectOption(closed, "Open")
@@ -443,37 +466,39 @@ class TreeGnomeVillageTest : WorldTest() {
         player.inventory.clear()
         player.objectOption(chest, "Search")
         tick(3)
+        player.skipDialogues()
         assertEquals(1, player.inventory.count("orb_of_protection"), player.messages.toString())
         player.inventory.remove("orb_of_protection")
         player.bank.add("orb_of_protection")
-        assertFalse(TreeGnomeVillageProgress.recoverOrb(player))
+        player.objectOption(chest, "Search")
+        tick(3)
+        assertEquals(0, player.inventory.count("orb_of_protection"))
         player.bank.clear()
-        assertTrue(TreeGnomeVillageProgress.recoverOrb(player))
+        player.objectOption(chest, "Search")
+        tick(3)
+        assertEquals(1, player.inventory.count("orb_of_protection"))
     }
 
-    @Test
-    fun `A warlord kill with a full inventory preserves recovery and cannot skip the first orb`() {
-        val player = createPlayer()
-        assertFalse(TreeGnomeVillageProgress.defeatWarlord(player))
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `Killing the warlord awards the orbs or remembers the kill`(full: Boolean) {
+        val player = createPlayer(Tile(2457, 3303))
+        val warlord = createNPC("khazard_warlord_underground_pass", Tile(2457, 3302))
         player["tree_gnome_village"] = "hunt_warlord"
-        player.inventory.add("logs", 28)
-        assertFalse(TreeGnomeVillageProgress.defeatWarlord(player))
-        assertEquals("warlord_defeated", player["tree_gnome_village", ""])
-        player.inventory.remove("logs")
-        assertTrue(TreeGnomeVillageProgress.recoverOrbs(player))
-        assertEquals("orbs_recovered", player["tree_gnome_village", ""])
-        player.inventory.remove("orbs_of_protection")
-        assertTrue(TreeGnomeVillageProgress.defeatWarlord(player))
+        if (full) {
+            player.inventory.add("logs", 28)
+        }
+        warlord.damageDealers[player] = 100
+        warlord.levels.set(Skill.Constitution, 0)
+        tick(20)
+        assertEquals(if (full) "warlord_defeated" else "orbs_recovered", player["tree_gnome_village", ""])
+        assertEquals(if (full) 0 else 1, player.inventory.count("orbs_of_protection"))
     }
 
     @Test
-    fun `Ballista success does not unlock another player's stronghold`() {
+    fun `Breached stronghold does not unlock the wall for another player`() {
         val player = createPlayer(Tile(2509, 3252))
-        val other = createPlayer()
-        TreeGnomeVillageProgress.start(other)
-        other["tree_gnome_village"] = "coordinates_obtained"
-        other["tree_gnome_village_trackers"] = 7
-        assertTrue(TreeGnomeVillageProgress.fire(other, other["tree_gnome_village_coordinate", 0]))
+        createPlayer()["tree_gnome_village"] = "stronghold_open"
         val wall = GameObjects.find(Tile(2509, 3253), "tree_gnome_village_crumbled_wall")
         player.objectOption(wall, "Climb-over")
         tick(5)
@@ -483,7 +508,7 @@ class TreeGnomeVillageTest : WorldTest() {
     @Test
     fun `Firing the actual ballista rejects a miss and accepts the stored coordinate`() {
         val player = createPlayer(Tile(2508, 3209))
-        TreeGnomeVillageProgress.start(player)
+        player["tree_gnome_village_coordinate"] = 2
         player["tree_gnome_village"] = "coordinates_obtained"
         player["tree_gnome_village_trackers"] = 7
         val ballista = GameObjects.find(Tile(2508, 3210), "tree_gnome_village_ballista")
@@ -507,15 +532,15 @@ class TreeGnomeVillageTest : WorldTest() {
     @Test
     fun `Started players can follow Elkoy from both maze endpoints`() {
         val player = createPlayer(Tile(2504, 3192))
-        TreeGnomeVillageProgress.start(player)
+        player["tree_gnome_village"] = "started"
         val outside = createNPC("elkoy_tree_gnome_village", Tile(2504, 3191))
         player.npcOption(outside, "Follow")
         tick(3)
         assertTrue(player.interfaces.contains("dialogue_message_np1"))
         tick(8)
-        assertEquals(Tile(2514, 3160), player.tile)
+        assertEquals(Tile(2515, 3159), player.tile)
         assertFalse(player.interfaces.contains("dialogue_message_np1"))
-        val inside = createNPC("elkoy_tree_gnome_village_2", Tile(2514, 3159))
+        val inside = createNPC("elkoy_tree_gnome_village_2", Tile(2515, 3158))
         player.npcOption(inside, "Follow")
         tick(11)
         assertEquals(Tile(2504, 3192), player.tile)

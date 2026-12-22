@@ -29,7 +29,7 @@ class ElkoyTest : WorldTest() {
     @Test
     fun `Loose railing allows passage in both directions`() {
         val player = createPlayer(Tile(2515, 3159))
-        val railing = GameObjects.find(Tile(2515, 3161), "tree_gnome_village_loose_railing")
+        val railing = GameObjects.find(Tile(2515, 3161), "tree_gnome_village_railing")
         for (start in listOf(Tile(2515, 3159), Tile(2515, 3160), Tile(2515, 3161), Tile(2515, 3162), Tile(2515, 3163))) {
             player.tele(start)
             player.objectOption(railing, "Squeeze-through")
@@ -61,13 +61,13 @@ class ElkoyTest : WorldTest() {
         player.skipDialogues()
         player.dialogueOption(1)
         player.skipDialogues()
-        assertEquals(Tile(2515, 3160), player.tile)
+        assertEquals(Tile(2515, 3159), player.tile)
         player.npcOption(NPCs.find(player.tile.regionLevel, "elkoy_tree_gnome_village_2"), "Talk-to")
         tick(2)
         player.skipDialogues()
         player.dialogueOption(1)
         player.skipDialogues()
-        assertEquals(Tile(2504, 3190), player.tile)
+        assertEquals(Tile(2504, 3192), player.tile)
     }
 
     @Test
@@ -84,11 +84,11 @@ class ElkoyTest : WorldTest() {
             player.npcOption(outer, "Follow")
             tick(2)
             player.skipDialogues()
-            assertEquals(Tile(2515, 3160), player.tile)
+            assertEquals(Tile(2515, 3159), player.tile)
             player.npcOption(inner, "Follow")
             tick(2)
             player.skipDialogues()
-            assertEquals(Tile(2504, 3190), player.tile)
+            assertEquals(Tile(2504, 3192), player.tile)
         }
     }
 
