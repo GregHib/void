@@ -234,7 +234,7 @@ drops = [
 ]
 
 [hard_clue_steps]
-roll = 113
+roll = 114
 drops = [
     { id = "clue_scroll_hard" },
     { id = "clue_scroll_hard_2" },
@@ -341,6 +341,7 @@ drops = [
     { id = "clue_scroll_hard_107" },
     { id = "clue_scroll_hard_108" },
     { id = "clue_scroll_hard_109" },
+    { id = "clue_scroll_hard_110" },
     { id = "clue_scroll_hard_111" },
     { id = "clue_scroll_hard_112" },
     { id = "clue_scroll_hard_113" },
