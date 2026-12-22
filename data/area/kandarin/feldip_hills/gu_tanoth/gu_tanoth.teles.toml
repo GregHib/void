@@ -1,0 +1,9 @@
+[cave_entrance_feldip_hills]
+option = "Enter"
+tile = { x = 2499, y = 2989 }
+to = { x = 2574, y = 3029 }
+
+[ladder_down_gu_tanoth]
+option = "Climb-down"
+tile = { x = 2575, y = 3029 }
+to = { x = 2501, y = 2989 }

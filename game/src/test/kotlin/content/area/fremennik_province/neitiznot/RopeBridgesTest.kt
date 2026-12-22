@@ -4,6 +4,7 @@ import WorldTest
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Tile
@@ -24,5 +25,24 @@ class RopeBridgesTest : WorldTest() {
             tick(15)
             assertEquals(end, player.tile)
         }
+    }
+
+    @Test
+    fun `Bridge to the northern isles is whole after The Fremennik Isles`() {
+        val player = createPlayer(Tile(2378, 3839))
+        val south = GameObjects.find(Tile(2378, 3840), "frisb_rope_bridge_south")
+
+        player.objectOption(south, "Cross-bridge")
+        tick(15)
+        assertEquals(Tile(2378, 3839), player.tile)
+
+        player["fremennik_isles"] = "completed"
+        player.objectOption(south, "Cross-bridge")
+        tick(15)
+        assertEquals(Tile(2378, 3848), player.tile)
+
+        player.objectOption(GameObjects.find(Tile(2378, 3847), "frisb_rope_bridge_north"), "Walk-across")
+        tick(15)
+        assertEquals(Tile(2378, 3839), player.tile)
     }
 }

@@ -2,3 +2,293 @@
 option = "Open"
 tile = { x = 2747, y = 5375 }
 to = { x = 3317, y = 9602 }
+
+[22934]
+option = "Climb-up"
+tile = { x = 2695, y = 5328 }
+to = { x = 2694, y = 5328, level = 1 }
+
+[22936]
+option = "Climb-down"
+tile = { x = 2695, y = 5328, level = 1 }
+to = { x = 2694, y = 5328 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2702, y = 5305 }
+to = { x = 2701, y = 5305, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2702, y = 5305, level = 1 }
+to = { x = 2705, y = 5305 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2702, y = 5327 }
+to = { x = 2701, y = 5327, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2702, y = 5327, level = 1 }
+to = { x = 2705, y = 5327 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2705, y = 5364 }
+to = { x = 2704, y = 5364, level = 1 }
+
+[22933]
+option = "Climb-down"
+tile = { x = 2705, y = 5364, level = 1 }
+to = { x = 2704, y = 5364 }
+
+[22934]
+option = "Climb-up"
+tile = { x = 2709, y = 5275 }
+to = { x = 2708, y = 5275, level = 1 }
+
+[22935]
+option = "Climb-down"
+tile = { x = 2709, y = 5275, level = 1 }
+to = { x = 2708, y = 5275 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2710, y = 5293 }
+to = { x = 2709, y = 5293, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2710, y = 5293, level = 1 }
+to = { x = 2713, y = 5293 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2713, y = 5278 }
+to = { x = 2713, y = 5281, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2713, y = 5279, level = 1 }
+to = { x = 2713, y = 5277 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2713, y = 5282 }
+to = { x = 2713, y = 5281, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2713, y = 5282, level = 1 }
+to = { x = 2713, y = 5285 }
+
+[22939]
+option = "Climb-up"
+tile = { x = 2720, y = 5359 }
+to = { x = 2720, y = 5361, level = 1 }
+
+[22940]
+option = "Climb-down"
+tile = { x = 2720, y = 5360, level = 1 }
+to = { x = 2720, y = 5358 }
+
+[22939]
+option = "Climb-up"
+tile = { x = 2722, y = 5257 }
+to = { x = 2722, y = 5257, level = 1 }
+
+[22940]
+option = "Climb-down"
+tile = { x = 2722, y = 5258, level = 1 }
+to = { x = 2722, y = 5260 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2722, y = 5269 }
+to = { x = 2722, y = 5272, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2722, y = 5270, level = 1 }
+to = { x = 2722, y = 5268 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2722, y = 5273 }
+to = { x = 2722, y = 5272, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2722, y = 5273, level = 1 }
+to = { x = 2722, y = 5276 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2722, y = 5292 }
+to = { x = 2725, y = 5292, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2723, y = 5292, level = 1 }
+to = { x = 2721, y = 5292 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2728, y = 5346 }
+to = { x = 2731, y = 5346, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2729, y = 5346, level = 1 }
+to = { x = 2727, y = 5346 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2729, y = 5301 }
+to = { x = 2729, y = 5300, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2729, y = 5301, level = 1 }
+to = { x = 2729, y = 5304 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2731, y = 5306 }
+to = { x = 2734, y = 5306, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2732, y = 5306, level = 1 }
+to = { x = 2730, y = 5306 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2733, y = 5276 }
+to = { x = 2732, y = 5276, level = 1 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2733, y = 5276, level = 1 }
+to = { x = 2732, y = 5276 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2734, y = 5351 }
+to = { x = 2733, y = 5351, level = 1 }
+
+[22933]
+option = "Climb-down"
+tile = { x = 2734, y = 5351, level = 1 }
+to = { x = 2733, y = 5351 }
+
+[22937]
+option = "Climb-up"
+tile = { x = 2738, y = 5278 }
+to = { x = 2738, y = 5281, level = 1 }
+
+[22938]
+option = "Climb-down"
+tile = { x = 2738, y = 5279, level = 1 }
+to = { x = 2738, y = 5277 }
+
+[22934]
+option = "Climb-up"
+tile = { x = 2739, y = 5325 }
+to = { x = 2738, y = 5325, level = 1 }
+
+[22936]
+option = "Climb-down"
+tile = { x = 2739, y = 5325, level = 1 }
+to = { x = 2738, y = 5325 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2696, y = 5292, level = 1 }
+to = { x = 2696, y = 5294, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2696, y = 5292, level = 2 }
+to = { x = 2695, y = 5292, level = 1 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2696, y = 5304, level = 1 }
+to = { x = 2695, y = 5304, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2696, y = 5304, level = 2 }
+to = { x = 2695, y = 5304, level = 1 }
+
+[22934]
+option = "Climb-up"
+tile = { x = 2702, y = 5363, level = 1 }
+to = { x = 2701, y = 5363, level = 2 }
+
+[22935]
+option = "Climb-down"
+tile = { x = 2702, y = 5363, level = 2 }
+to = { x = 2701, y = 5363, level = 1 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2736, y = 5366, level = 1 }
+to = { x = 2735, y = 5366, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2736, y = 5366, level = 2 }
+to = { x = 2735, y = 5366, level = 1 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2739, y = 5258, level = 1 }
+to = { x = 2739, y = 5257, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2739, y = 5258, level = 2 }
+to = { x = 2739, y = 5257, level = 1 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2740, y = 5296, level = 1 }
+to = { x = 2739, y = 5296, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2740, y = 5296, level = 2 }
+to = { x = 2739, y = 5296, level = 1 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2740, y = 5360, level = 1 }
+to = { x = 2740, y = 5362, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2740, y = 5360, level = 2 }
+to = { x = 2739, y = 5360, level = 1 }
+
+[22931]
+option = "Climb-up"
+tile = { x = 2743, y = 5287, level = 1 }
+to = { x = 2742, y = 5287, level = 2 }
+
+[22932]
+option = "Climb-down"
+tile = { x = 2743, y = 5287, level = 2 }
+to = { x = 2742, y = 5287, level = 1 }
+
+[22934]
+option = "Climb-up"
+tile = { x = 2745, y = 5354, level = 1 }
+to = { x = 2744, y = 5354, level = 2 }
+
+[22935]
+option = "Climb-down"
+tile = { x = 2745, y = 5354, level = 2 }
+to = { x = 2744, y = 5354, level = 1 }

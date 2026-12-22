@@ -40,3 +40,12 @@ examine = "A used cart seller will probably try and sell it later."
 [boxes_gu_tanoth]
 id = 359
 examine = "A pile of boxes for storage."
+
+[gu_tanoth_gap_south]
+id = 2830
+
+[gu_tanoth_gap_north]
+id = 2831
+
+[gu_tanoth_battlement]
+id = 2832

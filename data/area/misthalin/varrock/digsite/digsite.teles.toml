@@ -1,0 +1,10 @@
+# https://runescape.wiki/w/Doug_Deeping
+[digsite_winch_north_east]
+option = "Operate"
+tile = { x = 3370, y = 3428 }
+to = { x = 3352, y = 9753 }
+
+[digsite_rope_north_east]
+option = "Climb-up"
+tile = { x = 3352, y = 9752 }
+to = { x = 3370, y = 3427 }
