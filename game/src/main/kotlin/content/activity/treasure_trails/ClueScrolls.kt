@@ -39,6 +39,7 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
     private suspend fun Player.openBox(box: String, slot: Int) {
         val clue = trail.nextClue(this, trail.tier(box))
         if (inventory.replace(slot, box, clue)) {
+            set("clue_trail_scroll", clue)
             item(clue, "You've found another clue!")
         }
     }

@@ -74,6 +74,7 @@ class EliteClueTest : WorldTest() {
             player.inventory.add("clue_scroll_elite")
             player.inventory.add("spade")
             player["elite_clue_steps_left"] = 1
+            player["clue_trail_scroll"] = "clue_scroll_elite"
             player.levels.set(Skill.Constitution, 990)
             player.itemOption("Dig", "spade")
             tick(4)

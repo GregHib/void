@@ -38,6 +38,7 @@ class MediumClueTest : WorldTest() {
     private fun Player.start(row: RowDefinition, left: Int = 2) {
         inventory.add(row.rowId)
         set("medium_clue_steps_left", left)
+        set("clue_trail_scroll", row.rowId)
     }
 
     private fun row(condition: (RowDefinition) -> Boolean) = Tables.get("clue_steps").rows().first { it.string("tier") == "medium" && condition(it) }

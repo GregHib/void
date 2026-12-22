@@ -7,7 +7,6 @@ def = 24
 mage = 24
 style = "crush"
 max_hit_melee = 100
-hunt_mode = "cowardly"
 examine = "He's playing both sides!"
 
 [double_agent_level_108]
@@ -22,7 +21,6 @@ max_hit_melee = 150
 combat_def = "double_agent"
 attack_bonus = 40
 xp_bonus = 2.5
-hunt_mode = "cowardly"
 examine = "He's playing both sides!"
 
 [zamorak_wizard]
@@ -34,7 +32,6 @@ def = 24
 mage = 80
 style = "magic"
 max_hit_melee = 200
-hunt_mode = "cowardly"
 immune_poison = true
 drop_table = "zamorak_wizard"
 examine = "A servant of Zamorak."

@@ -49,7 +49,8 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
         if (!interact.option.startsWith("Talk", ignoreCase = true)) {
             return null
         }
-        return trail.step(this) { it.string("type") == "npc" && it.npcOrNull("npc") == interact.target.id }
+        val id = interact.target.id
+        return trail.step(this) { it.string("type") == "npc" && (it.npcOrNull("npc") == id || it.npcListOrNull("npc_copies")?.contains(id) == true) }
     }
 
     /**
