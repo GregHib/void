@@ -21,9 +21,13 @@ import kotlin.random.Random
 
 internal class MiningTest : WorldTest() {
 
+    private fun oreOnly() = object : FakeRandom() {
+        override fun nextInt(until: Int): Int = if (until == 256) 2 else super.nextInt(until)
+    }
+
     @Test
     fun `Mining gives ore and depletes`() {
-        setRandom(Random)
+        setRandom(oreOnly())
         val player = createPlayer(emptyTile)
         player.levels.set(Skill.Mining, 100)
         val tile = emptyTile.addY(1)
@@ -86,7 +90,7 @@ internal class MiningTest : WorldTest() {
 
     @Test
     fun `Tzhaar gold rock depletes to a visible rock`() {
-        setRandom(Random)
+        setRandom(oreOnly())
         val player = createPlayer(emptyTile)
         player.levels.set(Skill.Mining, 100)
         val tile = emptyTile.addY(1)
