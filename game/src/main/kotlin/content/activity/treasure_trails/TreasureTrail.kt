@@ -136,23 +136,24 @@ class TreasureTrail(private val drops: DropTables) {
         }
         val wizard = wizard(player, tier)
         val god = wizard.substringBefore("_").replaceFirstChar { it.uppercase() }
-        return !guarded(player, wizard, "For $god!")
+        return !guarded(player, clue, wizard, "For $god!")
     }
 
     /**
-     * Make sure the guardian of a clue has been defeated, sending [id] after the player if not.
+     * Make sure the guardian of [clue] has been defeated, sending [id] after the player if not.
      */
-    fun guarded(player: Player, id: String, shout: String): Boolean {
-        if (player["clue_guardian_defeated", false]) {
+    fun guarded(player: Player, clue: String, id: String, shout: String): Boolean {
+        if (player["clue_guardian_defeated", ""] == clue) {
             return false
         }
         val index: Int = player["clue_guardian_index", -1]
         val current = NPCs.indexed(index)
-        if (current != null && current.owner == player && current.id == id) {
+        if (current != null && current.owner == player && current.id == id && current["clue", ""] == clue) {
             current.interactPlayer(player, "Attack")
             return true
         }
         val guardian = spawn(player, id)
+        guardian["clue"] = clue
         player["clue_guardian_index"] = guardian.index
         guardian.say(shout)
         guardian.interactPlayer(player, "Attack")

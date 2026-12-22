@@ -24,7 +24,11 @@ import kotlin.math.abs
  */
 class Meerkats(val trail: TreasureTrail) : Script {
     init {
-        npcOperate("Interact", "meerkats_familiar") {
+        npcOperate("Interact", "meerkats_familiar") { (target) ->
+            if (target != follower) {
+                message("That's not your familiar.")
+                return@npcOperate
+            }
             choice {
                 option("Chat") {
                     chat()

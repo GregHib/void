@@ -84,7 +84,7 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
         if (!matches(step.string("emote"), emote) || !dressed(step)) {
             return
         }
-        if (step.string("tier") == "hard" && trail.guarded(this, agent(), "I expect you to die!")) {
+        if (step.string("tier") == "hard" && trail.guarded(this, step.rowId, agent(), "I expect you to die!")) {
             return
         }
         summon(this)

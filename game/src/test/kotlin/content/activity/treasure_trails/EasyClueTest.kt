@@ -89,6 +89,19 @@ class EasyClueTest : WorldTest() {
     }
 
     @Test
+    fun `People behind a counter have to be walked up to`() {
+        val player = createPlayer(Tile(3227, 3396))
+        player.start("clue_scroll_easy_10")
+        val bartender = createNPC("bartender_blue_moon_inn", Tile(3226, 3399))
+        player.npcOption(bartender, "Talk-to")
+        tick(2)
+        assertTrue(player.inventory.contains("clue_scroll_easy_10"))
+        tick(8)
+        assertFalse(player.inventory.contains("clue_scroll_easy_10"))
+        assertEquals(2, player.tile.distanceTo(bartender.tile))
+    }
+
+    @Test
     fun `Talking without the clue is unaffected`() {
         val player = createPlayer(Tile(3221, 3218))
         player.start("clue_scroll_easy")

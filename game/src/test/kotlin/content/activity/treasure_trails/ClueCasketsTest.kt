@@ -1,6 +1,8 @@
 package content.activity.treasure_trails
 
 import WorldTest
+import content.entity.player.inv.item.addOrDrop
+import floorItemOption
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -14,6 +16,7 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
 
 class ClueCasketsTest : WorldTest() {
@@ -91,6 +94,24 @@ class ClueCasketsTest : WorldTest() {
         tick()
         assertTrue(player.inventory.isFull())
         assertTrue(FloorItems.at(player.tile).isNotEmpty())
+    }
+
+    @Test
+    fun `Pouches which don't all fit stay on the floor`() {
+        val player = createPlayer(Tile(3221, 3218))
+        player.inventory.add("shark", 26)
+        player.addOrDrop("meerkats_pouch", 3)
+        val pouches = FloorItems.at(player.tile).single { it.id == "meerkats_pouch" }
+        player.floorItemOption(pouches, "Take")
+        tick(3)
+        assertEquals(0, player.inventory.count("meerkats_pouch"))
+        assertTrue(pouches in FloorItems.at(player.tile))
+
+        player.inventory.remove("shark")
+        player.floorItemOption(pouches, "Take")
+        tick(3)
+        assertEquals(3, player.inventory.count("meerkats_pouch"))
+        assertTrue(pouches !in FloorItems.at(player.tile))
     }
 
     @Test

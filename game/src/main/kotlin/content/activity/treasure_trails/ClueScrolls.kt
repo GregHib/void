@@ -34,11 +34,6 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
             }
             item.id
         }
-
-        // Another clue has its own guardian
-        dropped("clue_scroll_*") {
-            clear("clue_guardian_defeated")
-        }
     }
 
     private suspend fun Player.openBox(box: String, slot: Int) {

@@ -25,6 +25,8 @@ class ClueNpcs(val trail: TreasureTrail) : Script {
     init {
         npcIntercept({ step(it) != null }) { interact ->
             val step = step(interact) ?: return@npcIntercept
+            // Some stand behind a counter
+            approachRange(2)
             val name = interact.target.def(this).name
             val challenge = step.itemOrNull("challenge")
             val puzzle = step.itemOrNull("puzzle")
