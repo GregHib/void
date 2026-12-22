@@ -510,7 +510,7 @@ drops = [
 # Also given for the last reward when a casket would otherwise have no treasure trail items
 # Pages, firelighters and composite bows each share a slot
 [casket_shared]
-roll = 1680
+roll = 1800
 drops = [
     { id = "saradomin_page_1", chance = 5 },
     { id = "saradomin_page_2", chance = 5 },
@@ -557,4 +557,5 @@ drops = [
     { id = "willow_composite_bow", chance = 60 },
     { id = "yew_composite_bow", chance = 40 },
     { id = "magic_composite_bow", chance = 20 },
+    { id = "court_summons", chance = 120, lacks = "court_summons" },
 ]
