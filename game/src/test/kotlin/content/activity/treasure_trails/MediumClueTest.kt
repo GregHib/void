@@ -37,7 +37,7 @@ class MediumClueTest : WorldTest() {
         set("medium_clue_steps_left", left)
     }
 
-    private fun row(condition: (RowDefinition) -> Boolean) = Tables.get("clue_steps").rows().first { it.string("tier") == "medium" && it.stringOrNull("unreachable") == null && condition(it) }
+    private fun row(condition: (RowDefinition) -> Boolean) = Tables.get("clue_steps").rows().first { it.string("tier") == "medium" && condition(it) }
 
     @Test
     fun `Coordinates need the right tools`() {

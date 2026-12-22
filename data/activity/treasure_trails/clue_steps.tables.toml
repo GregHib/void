@@ -1,5 +1,4 @@
 # One row per clue scroll item, holding the clue it asks and where or who solves it.
-# Rows with an unreachable reason are never handed out.
 # https://runescape.wiki/w/Treasure_Trails/Guide
 [clue_steps]
 row_id = "item"
@@ -20,7 +19,6 @@ key = "item"
 key_npcs = "list<npc>"
 challenge = "item"
 puzzle = "item"
-unreachable = "string"
 
 [.clue_scroll_easy]
 tier = "easy"
@@ -2167,8 +2165,7 @@ radius = 2
 tier = "hard"
 type = "dig"
 text = "You don't need to go hopping mad - or take steps - to get to this treasure: just be totally shellfish."
-tiles = [ { x = 2513, y = 3594 } ]
-unreachable = "The exact tile is not recorded"
+tiles = [ { x = 2519, y = 3594 } ]
 
 [.clue_scroll_hard_117]
 tier = "hard"
@@ -2192,107 +2189,107 @@ tiles = [ { x = 2668, y = 3238, level = 1 } ]
 [.clue_scroll_elite]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in East and West Ardougne. Orb scan range: 22 paces."
+text = "This scroll will work in East and West Ardougne.<br>Orb scan range: 22 paces."
 
 [.clue_scroll_elite_2]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Varrock. Orb scan range: 22 paces."
+text = "This scroll will work in Varrock.<br>Orb scan range: 16 paces."
 
 [.clue_scroll_elite_3]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the lands of the elves. Orb scan range: 38 paces."
+text = "This scroll will work in the lands of the elves.<br>Orb scan range: 38 paces."
 
 [.clue_scroll_elite_4]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Falador. Orb scan range: 22 paces."
+text = "This scroll will work in Falador.<br>Orb scan range: 22 paces."
 
 [.clue_scroll_elite_5]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the Piscatoris Hunter area. Orb scan range: 14 paces."
+text = "This scroll will work in the Piscatoris Hunter area.<br>Orb scan range: 14 paces."
 
 [.clue_scroll_elite_6]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in White Wolf Mountain. Orb scan range: 38 paces."
+text = "This scroll will work in White Wolf Mountain.<br>Orb scan range: 38 paces."
 
 [.clue_scroll_elite_7]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the Haunted Woods. Orb scan range: 11 paces."
+text = "This scroll will work in the Haunted Woods.<br>Orb scan range: 11 paces."
 
 [.clue_scroll_elite_8]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the desert, east of the Elid and north of Nardah. Orb scan range: 27 paces."
+text = "This scroll will work in the desert, east of the Elid and north of Nardah.<br>Orb scan range: 27 paces."
 
 [.clue_scroll_elite_9]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the deep Wilderness. Orb scan range: 25 paces."
+text = "This scroll will work in the deep Wilderness.<br>Orb scan range: 25 paces."
 
 [.clue_scroll_elite_10]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the crater in the Wilderness. Orb scan range: 11 paces."
+text = "This scroll will work in the crater in the Wilderness.<br>Orb scan range: 11 paces."
 
 [.clue_scroll_elite_11]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the Kharazi Jungle. Orb scan range: 27 paces."
+text = "This scroll will work in the Kharazi Jungle.<br>Orb scan range: 27 paces."
 
 [.clue_scroll_elite_12]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Neitiznot and Jatizso. Orb scan range: 16 paces."
+text = "This scroll will work on the Fremennik Isles of Jatizso and Neitiznot.<br>Orb scan range: 16 paces."
 
 [.clue_scroll_elite_13]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Keldagrim. Orb scan range: 16 paces."
+text = "This scroll will work in Keldagrim.<br>Orb scan range: 11 paces."
 
 [.clue_scroll_elite_14]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Zanaris. Orb scan range: 16 paces."
+text = "This scroll will work in Zanaris.<br>Orb scan range: 16 paces."
 
 [.clue_scroll_elite_15]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the Fremennik Slayer Dungeon. Orb scan range: 16 paces."
+text = "This scroll will work in the Fremennik Slayer Dungeon.<br>Orb scan range: 16 paces."
 
 [.clue_scroll_elite_16]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the Lumbridge Swamp Caves. Orb scan range: 11 paces."
+text = "This scroll will work in the Lumbridge Swamp Caves.<br>Orb scan range: 11 paces."
 
 [.clue_scroll_elite_17]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Dorgesh-Kaan. Orb scan range: 16 paces."
+text = "This scroll will work in Dorgesh-Kaan.<br>Orb scan range: 16 paces."
 
 [.clue_scroll_elite_18]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Brimhaven Dungeon. Orb scan range: 14 paces."
+text = "This scroll will work in Brimhaven Dungeon.<br>Orb scan range: 14 paces."
 
 [.clue_scroll_elite_19]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Taverley Dungeon. Orb scan range: 22 paces."
+text = "This scroll will work in Taverley Dungeon.<br>Orb scan range: 22 paces."
 
 [.clue_scroll_elite_20]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in Mos Le'Harmless. Orb scan range: 27 paces."
+text = "This scroll will work on the faraway island of Mos Le'Harmless.<br>Orb scan range: 27 paces."
 
 [.clue_scroll_elite_21]
 tier = "elite"
 type = "scan"
-text = "This scroll will work in the Chaos Tunnels. Orb scan range: 22 paces."
+text = "This scroll will work in the Chaos Tunnels.<br>Orb scan range: 22 paces."
 
 [.clue_scroll_elite_22]
 tier = "elite"

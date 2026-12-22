@@ -33,14 +33,11 @@ class ClueStepsTest : WorldTest() {
     private val rows: List<RowDefinition>
         get() = Tables.get("clue_steps").rows()
 
-    private val reachable: List<RowDefinition>
-        get() = rows.filter { it.stringOrNull("unreachable") == null }
-
     private fun problems(block: MutableList<String>.() -> Unit) = assertEquals("", buildList(block).joinToString("\n"))
 
     @Test
     fun `Searches match a single object`() = problems {
-        for (row in reachable.filter { it.string("type") == "search" }) {
+        for (row in rows.filter { it.string("type") == "search" }) {
             for (tile in row.tileList("tiles")) {
                 val matches = GameObjects.at(tile).filter { obj -> obj.def.options?.any { it == "Search" || it == "Open" } == true && !obj.def.name.contains("door", true) }
                 if (matches.size != 1) {
@@ -53,7 +50,7 @@ class ClueStepsTest : WorldTest() {
     @Test
     fun `Searches can be reached`() = problems {
         val steps = get<StepValidator>()
-        for (row in reachable.filter { it.string("type") == "search" }) {
+        for (row in rows.filter { it.string("type") == "search" }) {
             val reached = row.tileList("tiles").any { tile ->
                 val target = GameObjects.at(tile).firstOrNull { obj -> obj.def.options?.any { it == "Search" || it == "Open" } == true } ?: return@any false
                 val strategy = ObjectTargetStrategy(target)
@@ -68,7 +65,7 @@ class ClueStepsTest : WorldTest() {
     @Test
     fun `Digs are on ground that can be stood on`() = problems {
         val steps = get<StepValidator>()
-        for (row in reachable.filter { it.string("type") in setOf("map", "dig", "coordinate") }) {
+        for (row in rows.filter { it.string("type") in setOf("map", "dig", "coordinate") }) {
             for (tile in row.tileList("tiles")) {
                 val radius = row.int("radius")
                 val fits = (-radius..radius).any { x -> (-radius..radius).any { y -> steps.canFit(tile.add(x, y), CollisionStrategies.Normal, 1, 0) } }
@@ -82,7 +79,7 @@ class ClueStepsTest : WorldTest() {
     @Test
     fun `People are in the world to talk to`() = problems {
         val spawned = NPCs.mapTo(mutableSetOf()) { it.id }
-        for (row in reachable.filter { it.string("type") == "npc" }) {
+        for (row in rows.filter { it.string("type") == "npc" }) {
             val npc = row.npc("npc")
             if (npc !in spawned) {
                 add("${row.rowId} $npc isn't spawned")
@@ -94,7 +91,7 @@ class ClueStepsTest : WorldTest() {
     fun `Emotes can be performed in the clothes asked for`() = problems {
         val emotes = InterfaceDefinitions.get("emotes").components!!.values.flatMap { it.options?.toList() ?: emptyList() }.mapNotNull { it?.toSnakeCase() }
         val items = (0 until ItemDefinitions.size).mapNotNull { ItemDefinitions.getOrNull(it)?.stringId }
-        for (row in reachable.filter { it.string("type") == "emote" }) {
+        for (row in rows.filter { it.string("type") == "emote" }) {
             if (Areas.getOrNull(row.string("area")) == null) {
                 add("${row.rowId} area ${row.string("area")}")
             }
@@ -134,7 +131,7 @@ class ClueStepsTest : WorldTest() {
 
     @Test
     fun `Locked searches have someone to drop the key`() = problems {
-        for (row in reachable.filter { it.itemOrNull("key") != null }) {
+        for (row in rows.filter { it.itemOrNull("key") != null }) {
             for (npc in row.npcList("key_npcs")) {
                 if (NPCDefinitions.getOrNull(npc)?.options?.contains("Attack") != true) {
                     add("${row.rowId} can't kill $npc")
@@ -144,11 +141,11 @@ class ClueStepsTest : WorldTest() {
     }
 
     @Test
-    fun `Every reachable step can be handed out`() {
+    fun `Every step can be handed out`() {
         val drops = get<DropTables>()
         for (tier in listOf("easy", "medium", "hard")) {
             val pool = drops.getValue("${tier}_clue_steps")
-            assertEquals(reachable.filter { it.string("tier") == tier }.map { it.rowId }.toSet(), pool.drops.map { (it as ItemDrop).id }.toSet())
+            assertEquals(rows.filter { it.string("tier") == tier }.map { it.rowId }.toSet(), pool.drops.map { (it as ItemDrop).id }.toSet())
             assertEquals(pool.roll, pool.drops.size)
         }
     }

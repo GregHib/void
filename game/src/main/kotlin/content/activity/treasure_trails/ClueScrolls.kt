@@ -1,5 +1,6 @@
 package content.activity.treasure_trails
 
+import content.entity.player.dialogue.type.item
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
@@ -39,10 +40,10 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
         }
     }
 
-    private fun Player.openBox(box: String, slot: Int) {
+    private suspend fun Player.openBox(box: String, slot: Int) {
         val clue = trail.nextClue(this, trail.tier(box))
         if (inventory.replace(slot, box, clue)) {
-            message("You open the scroll box and find another clue.") // TODO proper message
+            item(clue, "You've found another clue!")
         }
     }
 

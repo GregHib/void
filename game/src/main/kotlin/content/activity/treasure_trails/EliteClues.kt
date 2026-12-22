@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.turnCamera
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -42,16 +43,20 @@ class EliteClues(val trail: TreasureTrail) : Script {
      */
     private fun scan(player: Player, clue: String) {
         val spot = trail.spot(player, clue)
+        val range = Tables.int("elite_clues.$clue.range")
         player.clearHint(HintType.TILE)
-        if (player.tile.within(spot, Tables.int("elite_clues.$clue.range"))) {
+        if (player.tile.within(spot, range)) {
             player.markHint(spot)
+            player.message("The orb glows as you scan. You are in range of the coordinate!")
+            player.message("The coordinate is ${player.tile.distanceTo(spot)} ${"pace".plural(player.tile.distanceTo(spot))} away.")
             return
         }
-        if (player.tile.level != spot.level && player.tile.within(spot.copy(level = player.tile.level), Tables.int("elite_clues.$clue.range"))) {
+        if (player.tile.level != spot.level && player.tile.within(spot.copy(level = player.tile.level), range)) {
             player.message("The orb glows then flickers as you scan. Try scanning a different level.")
             return
         }
         player.message("You are too far away and nothing scans.")
+        player.message("Reminder: The scan range of this orb is $range paces.")
     }
 
     /**

@@ -1,10 +1,9 @@
 # Regions: https://runescape.wiki/w/Treasure_Trails/Guide/Scans
-# Where the treasure can be comes from the cache; unreachable spots are ones players have no way of getting to yet.
+# Where the treasure can be comes from the cache.
 [elite_clues]
 row_id = "item"
 spots = "string"
 range = "int"
-unreachable = "list<tile>"
 
 [.clue_scroll_elite]
 spots = "clue_scroll_elite_spots"
@@ -12,8 +11,7 @@ range = 22
 
 [.clue_scroll_elite_2]
 spots = "clue_scroll_elite_2_spots"
-# Range isn't recorded so matches similar regions
-range = 22
+range = 16
 
 [.clue_scroll_elite_3]
 spots = "clue_scroll_elite_3_spots"
@@ -57,8 +55,7 @@ range = 16
 
 [.clue_scroll_elite_13]
 spots = "clue_scroll_elite_13_spots"
-# Range isn't recorded so matches similar regions
-range = 16
+range = 11
 
 [.clue_scroll_elite_14]
 spots = "clue_scroll_elite_14_spots"
@@ -66,7 +63,6 @@ range = 16
 
 [.clue_scroll_elite_15]
 spots = "clue_scroll_elite_15_spots"
-# Range isn't recorded so matches similar regions
 range = 16
 
 [.clue_scroll_elite_16]
@@ -83,7 +79,6 @@ range = 14
 
 [.clue_scroll_elite_19]
 spots = "clue_scroll_elite_19_spots"
-# Range isn't recorded so matches similar regions
 range = 22
 
 [.clue_scroll_elite_20]
@@ -96,4 +91,3 @@ range = 22
 
 [.clue_scroll_elite_22]
 spots = "clue_scroll_elite_22_spots"
-unreachable = [ { x = 3394, y = 2801, level = 1 } ]
