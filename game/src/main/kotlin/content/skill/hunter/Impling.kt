@@ -111,7 +111,6 @@ class Impling(val dropTables: DropTables) : Script {
                 message("You manage to catch the impling and squeeze it into a jar.", ChatType.Filter)
             }
             if (puroPuro) {
-                inc("puro_puro_caught_$type")
                 exp(Skill.Hunter, row.int("xp_puro") / 10.0)
             } else {
                 exp(Skill.Hunter, row.int("xp") / 10.0)
@@ -125,7 +124,7 @@ class Impling(val dropTables: DropTables) : Script {
         npcTimerStop("reveal_impling") {
             anim("impling_spawn")
             if (tile in Areas["puro_puro"]) {
-                say("Tee hee!")
+                say(if (id.startsWith("zombie")) "Braiiiiins!" else "Tee hee!")
                 areaSound("impling_spawn", tile, radius = 3)
             } else {
                 areaSound("impling_spawn", tile) // TODO check radius
@@ -198,6 +197,7 @@ class Impling(val dropTables: DropTables) : Script {
             repeat(21) { spawnRoaming("low") }
             repeat(12) { spawnRoaming("mid") }
             repeat(2) { spawnRoaming("high") }
+            spawnRoaming("rare")
         }
     }
 

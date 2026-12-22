@@ -64,7 +64,7 @@ drops = [
     { id = "ninja_impling_jar", chance = 1 },
 ]
 
-# TODO spirit, pirate, zombie and kingly impling rates aren't documented
+# TODO pirate, zombie and kingly impling rates aren't documented
 [impling_high_tier_puro_puro]
 roll = 301
 drops = [
@@ -76,6 +76,15 @@ drops = [
     { id = "kingly_impling_jar", chance = 1 }, # Made-up
 ]
 
+# One extra spawn so there's always a spirit, zombie or kingly impling about
+# TODO OSRS doesn't have these in Puro-Puro, rates are made-up
+[impling_rare_tier_puro_puro]
+roll = 10
+drops = [
+    { id = "spirit_impling_jar", chance = 6 },
+    { id = "zombie_impling_jar", chance = 3 },
+    { id = "kingly_impling_jar", chance = 1 },
+]
 
 [baby_impling_jar_drop_table]
 type = "all"

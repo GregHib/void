@@ -15,63 +15,11 @@ persist = true
 format = "int"
 persist = true
 
-[puro_puro_caught_baby_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_young_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_gourmet_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_earth_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_essence_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_eclectic_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_spirit_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_nature_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_magpie_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_ninja_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_pirate_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_dragon_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_zombie_impling]
-format = "int"
-persist = true
-
-[puro_puro_caught_kingly_impling]
-format = "int"
-persist = true
-
 [jar_generator_charges]
 format = "int"
 default = 100
+persist = true
+
+[puro_puro_return_tile]
+format = "int"
 persist = true

@@ -14,6 +14,18 @@ id = 24
 [.impling_jars]
 id = 26
 
+[.imp_repellent_reward]
+id = 56
+
+[.magic_butterfly_net_reward]
+id = 57
+
+[.jar_generator_reward]
+id = 58
+
+[.impling_jars_reward]
+id = 59
+
 [.confirm]
 id = 69
 
@@ -51,3 +63,7 @@ id = 6
 
 [.impling_jar]
 id = 9
+
+[puro_puro_overlay]
+id = 169
+type = "overlay"

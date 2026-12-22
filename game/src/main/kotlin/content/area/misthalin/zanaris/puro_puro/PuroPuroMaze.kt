@@ -64,6 +64,8 @@ class PuroPuroMaze : Script {
         }
     }
 
+    private val hardWork = Triple(10, "puro_puro_push_slow", "You push through the wheat. It's hard work, though.")
+
     private suspend fun Player.push(wheat: Tile) {
         val delta = wheat.delta(tile)
         if (abs(delta.x) + abs(delta.y) != 1) {
@@ -75,12 +77,18 @@ class PuroPuroMaze : Script {
             return
         }
         // TODO the odds of each speed aren't documented
-        // TODO Farmer's Affinity takes 3 ticks off, once temporary crop circles are added
         val strength = levels.get(Skill.Strength)
-        val (ticks, anim, text) = when {
+        val affinity = get("farmers_affinity", 0) > 0
+        val failed = affinity && random.nextInt(10) == 0 // TODO how often the bonus fails isn't documented
+        var (ticks, anim, text) = when {
+            failed -> hardWork
             Level.success(strength, 20..150) -> Triple(6, "puro_puro_push_fast", "You use your strength to push through the wheat in the most efficient fashion.")
             Level.success(strength, 60..220) -> Triple(8, "puro_puro_push", "You use your strength to push through the wheat.")
-            else -> Triple(10, "puro_puro_push_slow", "You push through the wheat. It's hard work, though.")
+            else -> hardWork
+        }
+        val slow = ticks == hardWork.first
+        if (affinity && !failed) {
+            ticks -= 3
         }
         val direction = Direction.of(destination.x - tile.x, destination.y - tile.y)
         face(direction)
@@ -88,7 +96,7 @@ class PuroPuroMaze : Script {
         anim(anim)
         exactMoveDelay(destination, delay = ticks * 30, direction = direction)
         clearAnim()
-        if (ticks < 10 && get("puro_puro_strength_xp", false)) {
+        if (!slow && get("puro_puro_strength_xp", false)) {
             exp(Skill.Strength, 4.0) // TODO amount isn't documented
         }
     }

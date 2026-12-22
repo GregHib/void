@@ -40,3 +40,19 @@ id = 25028
 [ii_maze_wheat_centre_block]
 id = 25029
 examine = "100% wholegrain."
+
+[puro_puro_crop_circle]
+id = 24988
+examine = "The mysterious centre of a crop circle."
+
+[puro_puro_crop_circle_corner_1]
+id = 24984
+
+[puro_puro_crop_circle_side_1]
+id = 24985
+
+[puro_puro_crop_circle_corner_2]
+id = 24986
+
+[puro_puro_crop_circle_side_2]
+id = 24987

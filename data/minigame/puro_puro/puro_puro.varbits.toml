@@ -13,3 +13,9 @@ persist = true
 id = 7194
 format = "int"
 persist = true
+
+# Time left in units of 20 ticks, shown on the Puro-Puro overlay (clientscript 2909)
+[farmers_affinity]
+id = 7191
+format = "int"
+persist = true

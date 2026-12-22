@@ -10,8 +10,10 @@ import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -22,6 +24,8 @@ import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -41,7 +45,6 @@ class PuroPuroTest : WorldTest() {
 
         assertEquals(1, player.inventory.count("baby_impling_jar"))
         assertEquals(20.0, player.experience.get(Skill.Hunter))
-        assertEquals(1, player["puro_puro_caught_baby_impling", 0])
         assertTrue(impling.hide)
         tick(8)
         assertFalse(impling.hide)
@@ -59,13 +62,13 @@ class PuroPuroTest : WorldTest() {
         impling.hide = false
         impling.tele(player.tile.addY(1))
         val before = NPCs.at(player.tile.regionLevel).count { it.contains("puro_puro_tier") }
-        assertEquals(35, before)
+        assertEquals(36, before)
 
         player.npcOption(impling, "Catch")
         tick(4)
 
         assertEquals(0, player.inventory.count("impling_jar"))
-        assertEquals(35, NPCs.at(player.tile.regionLevel).count { it.contains("puro_puro_tier") })
+        assertEquals(36, NPCs.at(player.tile.regionLevel).count { it.contains("puro_puro_tier") })
         assertFalse(NPCs.at(player.tile.regionLevel).any { it === impling })
     }
 
@@ -125,7 +128,7 @@ class PuroPuroTest : WorldTest() {
         player.inventory.add("gourmet_impling_jar")
         val elnock = createNPC("elnock_inquisitor", player.tile.addY(1))
 
-        player.npcOption(elnock, "Exchange")
+        player.npcOption(elnock, "Trade")
         tick(2)
         player.interfaceOption("elnock_exchange", "imp_repellent", "Select")
         player.interfaceOption("elnock_exchange", "confirm", "Confirm")
@@ -175,6 +178,8 @@ class PuroPuroTest : WorldTest() {
 
         player.npcOption(elnock, "Trade")
         tick(2)
+        player.interfaceOption("elnock_exchange", "shop", "Go to shop")
+        tick()
         player.skipDialogues()
 
         assertTrue(player.inventory.count("impling_jar") == 0)
@@ -215,5 +220,112 @@ class PuroPuroTest : WorldTest() {
         tick(10)
 
         assertNotEquals(Tile(2591, 4319), player.tile)
+    }
+
+    @Test
+    fun `Elnock options open the store and withdraw equipment`() {
+        val player = createPlayer(Tile(2585, 4312))
+        player["puro_puro_starter_kit"] = true
+        player["elnock_stored_jars"] = 4
+        player["elnock_stored_net"] = 1
+        val elnock = createNPC("elnock_inquisitor", player.tile.addY(1))
+
+        player.npcOption(elnock, "Exchange")
+        tick(2)
+        assertTrue(player.hasOpen("elnock_storage"))
+        assertTrue(player.hasOpen("elnock_storage_side"))
+
+        player.npcOption(elnock, "Quick-start")
+        tick(2)
+
+        assertEquals(4, player.inventory.count("impling_jar"))
+        assertEquals(1, player.inventory.count("butterfly_net"))
+        assertEquals(0, player["elnock_stored_jars", 0])
+    }
+
+    @Test
+    fun `Magic boxes aren't allowed in Puro-Puro`() {
+        val player = createPlayer(Tile(2427, 4445))
+        player.levels.set(Skill.Hunter, 17)
+        player.inventory.add("magic_box")
+        val circle = GameObjects.find(Tile(2427, 4446), "zanaris_crop_circle")
+
+        player.objectOption(circle, "Enter")
+        tick(10)
+
+        assertNotEquals(Tile(2591, 4319), player.tile)
+        assertTrue(player.messages.any { it.startsWith("Something prevents you from entering.") })
+    }
+
+    @Test
+    fun `Temporary crop circle grants Farmer's Affinity and returns to the field`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+        SettingsReload.now()
+        val field = Tile(2953, 3444)
+        val player = createPlayer(field.addY(-2))
+        player.levels.set(Skill.Hunter, 17)
+        val circle = GameObjects.find(field, "puro_puro_crop_circle")
+
+        player.objectOption(circle, "Enter")
+        tick(30)
+
+        assertEquals(Tile(2591, 4319), player.tile)
+        assertTrue(player.hasOpen("puro_puro_overlay"))
+        val remaining = player["farmers_affinity", 0]
+        assertTrue(remaining in 148..150, "$remaining")
+        tick(20)
+        assertEquals(remaining - 1, player["farmers_affinity", 0])
+
+        val portal = GameObjects.at(Tile(2591, 4319)).firstOrNull { it.id == "puro_puro_exit" }
+            ?: createObject("puro_puro_exit", player.tile.addY(1))
+        player.objectOption(portal, "Quick-leave")
+        tick(5)
+
+        assertEquals(field, player.tile)
+        assertFalse(player.hasOpen("puro_puro_overlay"))
+    }
+
+    @Test
+    fun `Spirit, zombie and kingly implings can spawn`() {
+        SettingsReload.now()
+        tick(2)
+
+        val rare = NPCs.at(Tile(2592, 4320).regionLevel).filter { it.get<String>("puro_puro_tier") == "rare" }
+
+        assertEquals(1, rare.size)
+        assertTrue(rare.first().id.substringBefore('_') in listOf("spirit", "zombie", "kingly"))
+    }
+
+    @Test
+    fun `Grown wheat blocks every tile of a wall`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+        SettingsReload.now()
+
+        // Every wall starts closed
+        for (i in 0..3) {
+            val tile = Tile(2580 + i, 4290)
+            for (side in listOf(CollisionFlag.WALL_NORTH, CollisionFlag.WALL_EAST, CollisionFlag.WALL_SOUTH, CollisionFlag.WALL_WEST)) {
+                assertTrue(Collisions.check(tile, side), "$tile")
+            }
+        }
+    }
+
+    @Test
+    fun `Impling scroll toggles the overlay in the maze`() {
+        val player = createPlayer(Tile(2575, 4300))
+        player.inventory.add("impling_scroll")
+        player.open("puro_puro_overlay")
+
+        player.itemOption("Toggle-view", "impling_scroll")
+        tick()
+        assertFalse(player.hasOpen("puro_puro_overlay"))
+
+        player.itemOption("Toggle-view", "impling_scroll")
+        tick()
+        assertTrue(player.hasOpen("puro_puro_overlay"))
     }
 }

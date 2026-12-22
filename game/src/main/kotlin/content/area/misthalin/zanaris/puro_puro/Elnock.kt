@@ -10,6 +10,8 @@ import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.entity.player.modal.Tab
+import content.entity.player.modal.tab
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
@@ -17,6 +19,7 @@ import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
@@ -52,19 +55,30 @@ class Elnock : Script {
         }
 
         npcOperate("Quick-start", "elnock_inquisitor") {
-            if (get("puro_puro_starter_kit", false)) {
-                npc<Happy>("I have already given you some equipment.")
+            if (!get("puro_puro_starter_kit", false)) {
+                starterKit()
                 return@npcOperate
             }
-            starterKit()
+            if (get("elnock_stored_jars", 0) == 0 && get("elnock_stored_net", 0) == 0 && get("elnock_stored_repellent", 0) == 0) {
+                message("Elnock isn't storing any equipment for you.") // TODO proper message
+                return@npcOperate
+            }
+            withdrawAll()
         }
 
         npcOperate("Trade", "elnock_inquisitor") {
-            buy()
+            exchange()
         }
 
         npcOperate("Exchange", "elnock_inquisitor") {
-            exchange()
+            store()
+        }
+
+        interfaceOpened("elnock_exchange") {
+            for (reward in listOf("imp_repellent", "magic_butterfly_net", "jar_generator")) {
+                interfaces.sendItem("elnock_exchange", "${reward}_reward", Item(reward))
+            }
+            interfaces.sendItem("elnock_exchange", "impling_jars_reward", Item("impling_jar"))
         }
 
         interfaceOption("Select", "elnock_exchange:imp_repellent") {
@@ -120,9 +134,7 @@ class Elnock : Script {
         }
 
         interfaceOption(id = "elnock_storage:withdraw_all") {
-            withdrawJars(Int.MAX_VALUE)
-            withdrawNet()
-            withdrawRepellent()
+            withdrawAll()
         }
 
         interfaceOption(id = "elnock_storage_side:impling_jar") {
@@ -158,7 +170,7 @@ class Elnock : Script {
             }
             option<Quiz>("Could you store some equipment for me?") {
                 npc<Neutral>("I suppose I could keep hold of a net and a few empty jars for you. Just give me what you want me to hold.")
-                open("elnock_storage")
+                store()
             }
             spareEquipment()
             option("More...") {
@@ -390,6 +402,17 @@ class Elnock : Script {
     /*
         Storage
      */
+
+    private fun Player.store() {
+        open("elnock_storage")
+        tab(Tab.Inventory)
+    }
+
+    private fun Player.withdrawAll() {
+        withdrawJars(Int.MAX_VALUE)
+        withdrawNet()
+        withdrawRepellent()
+    }
 
     private fun Player.sendStorage() {
         for (variable in listOf("elnock_stored_jars", "elnock_stored_net", "elnock_stored_repellent")) {

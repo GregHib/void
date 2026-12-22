@@ -1,11 +1,12 @@
 package content.area.misthalin.zanaris.puro_puro
 
-import content.quest.questJournal
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
-import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.inv.add
@@ -25,12 +26,11 @@ class ImplingEquipment : Script {
                 message("You can only use this in the Puro Puro Maze.")
                 return@itemOption
             }
-            // TODO the 634 interface for the scroll is unknown
-            val lines = Tables.get("implings").rows().sortedBy { it.int("level") }.map {
-                val name = it.rowId.replace('_', ' ').replaceFirstChar(Char::uppercase)
-                "$name: ${get("puro_puro_caught_${it.rowId}", 0)}"
+            if (hasOpen("puro_puro_overlay")) {
+                close("puro_puro_overlay")
+            } else {
+                open("puro_puro_overlay")
             }
-            questJournal("Implings Caught", lines)
         }
 
         itemOption("Butterfly-jar", "jar_generator") {
