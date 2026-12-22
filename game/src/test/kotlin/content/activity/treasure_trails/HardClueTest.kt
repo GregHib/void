@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
+import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.config.RowDefinition
@@ -26,6 +27,7 @@ import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -58,6 +60,7 @@ class HardClueTest : WorldTest() {
             player.inventory.add(item)
         }
         player["hard_clue_steps_left"] = 1
+        player["clue_trail_scroll"] = row.rowId
         player.levels.set(Skill.Constitution, 990)
         player.itemOption("Dig", "spade")
         tick(4)
@@ -208,6 +211,61 @@ class HardClueTest : WorldTest() {
         }
     }
 
+    @Test
+    fun `A new trail doesn't carry on from a lost one`() {
+        val (lost, found) = Tables.get("clue_steps").rows().filter { it.string("tier") == "hard" && it.string("type") == "map" }
+        val player = createPlayer(found.tileList("tiles").first())
+        player["hard_clue_steps_left"] = 1
+        player["clue_trail_scroll"] = lost.rowId
+        player.inventory.add("spade")
+        player.inventory.add(found.rowId)
+        player.itemOption("Dig", "spade")
+        tick(4)
+        assertTrue(player.inventory.contains("scroll_box_hard"))
+        player.skipDialogues()
+
+        // Steps are counted for whichever clue comes out of the box
+        val left: Int = player["hard_clue_steps_left"]!!
+        assertTrue(left in 2..7)
+        player.itemOption("Open", "scroll_box_hard")
+        tick()
+        assertTrue(player.inventory.contains(player["clue_trail_scroll", ""]))
+        assertEquals(left, player["hard_clue_steps_left", 0])
+    }
+
+    @Test
+    fun `Guardians leave everyone else alone once their owner is gone`() {
+        // Outside of the safe area around Lumbridge
+        val tile = Tile(2979, 3240)
+        for (id in listOf("double_agent_level_65", "double_agent_level_108", "zamorak_wizard")) {
+            val owner = createPlayer(tile, "owner_$id")
+            val bystander = createPlayer(tile.addY(2), "bystander_$id")
+            val guardian = get<TreasureTrail>().spawn(owner, id)
+            owner.tele(Tile(3221, 3218))
+            repeat(15) {
+                tick()
+                assertFalse(guardian.mode is CombatMovement, id)
+            }
+            assertEquals(100, bystander.levels.get(Skill.Constitution))
+            NPCs.remove(guardian)
+        }
+    }
+
+    @Test
+    fun `Any of the people with the same name can be talked to`() {
+        for ((clue, puzzle) in mapOf("clue_scroll_hard_56" to "puzzle_box_5", "clue_scroll_medium_23" to "challenge_scroll_3")) {
+            val row = Tables.get("clue_steps").rows().first { it.rowId == clue }
+            for (id in row.npcList("npc_copies") + row.npc("npc")) {
+                val player = createPlayer(Tile(3221, 3218), "${clue}_$id")
+                player.inventory.add(clue)
+                player.npcOption(createNPC(id, Tile(3222, 3218)), "Talk-to")
+                tick(2)
+                player.skipDialogues()
+                assertTrue(player.inventory.contains(puzzle), id)
+            }
+        }
+    }
+
     private fun coordinates() = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" }
 
     private fun summonMeerkats(row: RowDefinition): Player {
@@ -216,6 +274,7 @@ class HardClueTest : WorldTest() {
         player.levels.set(Skill.Constitution, 990)
         player.inventory.add(row.rowId)
         player["hard_clue_steps_left"] = 3
+        player["clue_trail_scroll"] = row.rowId
         player.summonFamiliar(NPCDefinitions.get("meerkats_familiar"), restart = false)
         tick(2)
         return player

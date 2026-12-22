@@ -10,6 +10,8 @@ tiles = "list<tile>"
 radius = "int"
 radius_default = 0
 npc = "npc"
+# Others with the same name standing nearby
+npc_copies = "list<npc>"
 emote = "string"
 second_emote = "string"
 area = "string"
@@ -793,6 +795,7 @@ tier = "medium"
 type = "npc"
 text = "This anagram reveals who to speak to next: EEK ZERO OP"
 npc = "zookeeper"
+npc_copies = [ "zookeeper_2", "zookeeper_3" ]
 challenge = "challenge_scroll_3"
 
 [.clue_scroll_medium_24]
@@ -1760,6 +1763,7 @@ tier = "hard"
 type = "npc"
 text = "Often sought out by scholars of histories past, find me where words of wisdom speak volumes."
 npc = "examiner_exam_centre_3"
+npc_copies = [ "examiner_exam_centre", "examiner_exam_centre_2" ]
 puzzle = "puzzle_box_5"
 
 [.clue_scroll_hard_57]

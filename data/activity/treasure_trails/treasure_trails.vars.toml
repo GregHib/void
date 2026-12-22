@@ -14,6 +14,11 @@ persist = true
 format = "int"
 persist = true
 
+# Scroll the steps left are counted for, any other is the start of a new trail
+[clue_trail_scroll]
+format = "string"
+persist = true
+
 # Packed tile picked from the scroll's list of spots when it's first read
 [elite_clue_spot]
 format = "int"

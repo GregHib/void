@@ -56,7 +56,7 @@ class TreasureTrail(private val drops: DropTables) {
         val tier = tier(scroll)
         val seal = if (tier == "elite") obstacle(player).takeIf { it != WIZARD } else null
         val prefix = if (seal != null) "puzzle_" else ""
-        val left = stepsLeft(player, tier) - 1
+        val left = stepsLeft(player, tier, scroll) - 1
         val finished = left <= 0
         val next = when {
             finished -> "${prefix}casket_$tier"
@@ -69,6 +69,10 @@ class TreasureTrail(private val drops: DropTables) {
         reset(player, tier)
         if (!finished) {
             player["${tier}_clue_steps_left"] = left
+            // Scroll boxes don't have a clue until they're opened
+            if (giver != null) {
+                player["clue_trail_scroll"] = next
+            }
         }
         if (seal != null) {
             player["elite_clue_obstacle"] = seal
@@ -99,6 +103,7 @@ class TreasureTrail(private val drops: DropTables) {
      */
     fun reset(player: Player, tier: String) {
         player.clear("${tier}_clue_steps_left")
+        player.clear("clue_trail_scroll")
         if (player.contains("elite_clue_spot")) {
             player.clear("elite_clue_spot")
             player.clearHint(HintType.TILE)
@@ -215,7 +220,16 @@ class TreasureTrail(private val drops: DropTables) {
         else -> "saradomin_wizard"
     }
 
-    private fun stepsLeft(player: Player, tier: String): Int = player["${tier}_clue_steps_left"] ?: Tables.intRange("clue_tiers.$tier.length").random(random)
+    /**
+     * Steps left with [scroll], ignoring any left over from a trail which was lost
+     */
+    private fun stepsLeft(player: Player, tier: String, scroll: String): Int {
+        val left: Int? = player["${tier}_clue_steps_left"]
+        if (left != null && player["clue_trail_scroll", ""] == scroll) {
+            return left
+        }
+        return Tables.intRange("clue_tiers.$tier.length").random(random)
+    }
 
     private companion object {
         private const val WIZARD = "wizard"

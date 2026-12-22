@@ -36,6 +36,7 @@ class EasyClueTest : WorldTest() {
     private fun Player.start(clue: String, left: Int = 2) {
         inventory.add(clue)
         set("${Tables.string("clue_steps.$clue.tier")}_clue_steps_left", left)
+        set("clue_trail_scroll", clue)
     }
 
     @Test
