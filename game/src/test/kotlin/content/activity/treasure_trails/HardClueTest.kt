@@ -1,6 +1,7 @@
 package content.activity.treasure_trails
 
 import WorldTest
+import containsMessage
 import content.skill.summoning.FamiliarSpecialMoves
 import content.skill.summoning.castFamiliarSpecial
 import content.skill.summoning.follower
@@ -23,6 +24,7 @@ import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -48,7 +50,7 @@ class HardClueTest : WorldTest() {
 
     @Test
     fun `Wizard has to be defeated at coordinates`() {
-        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" && it.stringOrNull("unreachable") == null }
+        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" }
         val player = createPlayer(row.tileList("tiles").first())
         for (item in listOf(row.rowId, "spade", "sextant", "watch", "chart")) {
             player.inventory.add(item)
@@ -116,10 +118,23 @@ class HardClueTest : WorldTest() {
         val meerkats = player.follower!!
         player.npcOption(meerkats, "Interact")
         tick(2)
-        player.dialogueOption("line2")
+        player.dialogueOption("line3")
         tick(6)
         assertTrue(NPCs.any { it.owner == player && it.id.endsWith("_wizard") })
         assertTrue(player.inventory.contains(row.rowId))
+    }
+
+    @Test
+    fun `Meerkats plot coordinates`() {
+        val player = summonMeerkats(coordinates())
+        player.tele(Tile(3180, 3452))
+        tick(3)
+        player.npcOption(player.follower!!, "Interact")
+        tick(2)
+        player.dialogueOption("line2")
+        tick()
+        assertTrue(player.containsMessage("9 degrees, 5 minutes north"))
+        assertTrue(player.containsMessage("23 degrees, 7 minutes east"))
     }
 
     @Test
@@ -137,7 +152,7 @@ class HardClueTest : WorldTest() {
 
     @Test
     fun `Uri follows a double agent when still dressed`() {
-        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "emote" && it.stringOrNull("unreachable") == null && it.stringListOrNull("equipment") != null }
+        val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "emote" && it.stringListOrNull("equipment") != null }
         val steps = get<StepValidator>()
         val tile = Areas[row.string("area")].first { steps.canFit(it, CollisionStrategies.Normal, 1, 0) }
         for (dressed in listOf(true, false)) {
@@ -163,7 +178,7 @@ class HardClueTest : WorldTest() {
         }
     }
 
-    private fun coordinates() = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" && it.stringOrNull("unreachable") == null }
+    private fun coordinates() = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "coordinate" }
 
     private fun summonMeerkats(row: RowDefinition): Player {
         val player = createPlayer(row.tileList("tiles").first())

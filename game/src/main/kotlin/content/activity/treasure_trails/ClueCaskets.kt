@@ -55,7 +55,7 @@ class ClueCaskets(private val trail: TreasureTrail, private val drops: DropTable
             primary = false,
         )
         player.jingle("teasure_trail_complete")
-        player.message("Well done, you've completed the Treasure Trail!")
+        player.message("Well done! You've completed the Treasure Trail.")
     }
 
     /**

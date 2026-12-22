@@ -43,6 +43,7 @@ class CelticKnot(val trail: TreasureTrail) : Script {
             }
             clear("celtic_knot_pattern")
             closeMenu()
+            message("You succeed! The box opens.")
             trail.unseal(this)
         }
 

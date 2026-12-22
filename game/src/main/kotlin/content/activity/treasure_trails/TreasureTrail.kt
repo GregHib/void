@@ -5,7 +5,6 @@ import content.entity.player.bank.bank
 import content.entity.player.dialogue.type.item
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
-import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
@@ -79,7 +78,7 @@ class TreasureTrail(private val drops: DropTables) {
             when {
                 finished -> "You've found a casket!"
                 giver != null -> "$giver has given you another clue scroll!"
-                else -> "You've found another clue!"
+                else -> "You've found a scroll box!"
             },
         )
     }
@@ -176,9 +175,8 @@ class TreasureTrail(private val drops: DropTables) {
         if (current != null) {
             return Tile(current)
         }
-        val unreachable = Tables.tileListOrNull("elite_clues.$clue.unreachable") ?: emptyList()
         val spots = EnumDefinitions.get(Tables.string("elite_clues.$clue.spots")).map!!.values
-        val spot = spots.map { tile(it as Int) }.filter { it !in unreachable }.random(random)
+        val spot = spots.map { tile(it as Int) }.random(random)
         player["elite_clue_spot"] = spot.id
         return spot
     }
@@ -204,7 +202,6 @@ class TreasureTrail(private val drops: DropTables) {
         player.clear("elite_clue_obstacle")
         for (type in listOf("scroll_box_elite", "casket_elite")) {
             if (player.inventory.replace("puzzle_$type", type)) {
-                player.message("You've solved the puzzle and can now open the ${if (type == "casket_elite") "casket" else "scroll box"}.") // TODO proper message
                 return
             }
         }

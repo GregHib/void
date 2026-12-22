@@ -33,11 +33,10 @@ class EliteClueTest : WorldTest() {
         val steps = get<StepValidator>()
         val blocked = mutableListOf<String>()
         for (row in Tables.get("elite_clues").rows()) {
-            val unreachable = row.tileListOrNull("unreachable") ?: emptyList()
             for (packed in EnumDefinitions.get(row.string("spots")).map!!.values) {
                 val id = packed as Int
                 val tile = Tile(id shr 14 and 0x3fff, id and 0x3fff, id shr 28)
-                if (tile !in unreachable && !steps.canFit(tile, CollisionStrategies.Normal, 1, 0)) {
+                if (!steps.canFit(tile, CollisionStrategies.Normal, 1, 0)) {
                     blocked.add("${row.rowId} $tile")
                 }
             }
@@ -56,6 +55,12 @@ class EliteClueTest : WorldTest() {
         }
         player.itemOption("Scan", "clue_scroll_elite")
         assertTrue(player.containsMessage("You are too far away"))
+        assertTrue(player.containsMessage("Reminder: The scan range of this orb is 22 paces."))
+
+        player.tele(spot.addX(1))
+        tick()
+        player.itemOption("Scan", "clue_scroll_elite")
+        assertTrue(player.containsMessage("The coordinate is 1 pace away."))
     }
 
     @Test

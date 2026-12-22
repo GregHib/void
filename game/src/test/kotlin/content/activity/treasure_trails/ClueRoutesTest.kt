@@ -43,5 +43,28 @@ class ClueRoutesTest : WorldTest() {
         assertEquals(Tile(3370, 3427), player.tile)
     }
 
+    @Test
+    fun `Cross the swamp to Ullek and back`() {
+        val player = createPlayer(Tile(3416, 2770))
+        for ((obstacle, side) in listOf(
+            Tile(3416, 2771) to Tile(3416, 2772),
+            Tile(3421, 2783) to Tile(3421, 2784),
+            Tile(3429, 2795) to Tile(3429, 2796),
+            Tile(3418, 2797) to Tile(3418, 2798),
+            Tile(3419, 2802) to Tile(3419, 2803, 1),
+            Tile(3419, 2802, 1) to Tile(3419, 2801),
+            Tile(3418, 2797) to Tile(3418, 2796),
+            Tile(3429, 2795) to Tile(3429, 2794),
+            Tile(3421, 2783) to Tile(3421, 2782),
+            Tile(3413, 2776) to Tile(3412, 2776),
+        )) {
+            val target = GameObjects.at(obstacle).first { it.id.startsWith("ullek_") }
+            player.objectOption(target, target.def.options!!.first { it != null }!!)
+            tickIf(80) { player.tile != side }
+            assertEquals(side, player.tile)
+            tick(2)
+        }
+    }
+
     private data class Route(val name: String, val outside: Tile, val entrance: Tile, val enter: String, val inside: Tile, val exit: Tile, val leave: String)
 }

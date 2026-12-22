@@ -66,11 +66,10 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
         if (moved != SOLVED) {
             return
         }
-        player.message("Congratulations! You've solved the puzzle!")
         if (player["puzzle_box_open", ""].startsWith("puzzle_box")) {
+            player.message("Congratulations! You've solved the puzzle!")
             player["puzzle_box_solved"] = true
         } else {
-            player.closeMenu()
             player.clear("puzzle_box_tiles")
             trail.unseal(player)
         }
