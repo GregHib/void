@@ -25,7 +25,7 @@ class ClueCasketsTest : WorldTest() {
         val drops = get<DropTables>()
         val player = createPlayer(Tile(3221, 3218))
         for (tier in tiers) {
-            val ordinary = drops.getValue("${tier}_casket_common").drops.map { (it as ItemDrop).id }
+            val ordinary = drops.getValue("${tier}_casket_common").drops.filterIsInstance<ItemDrop>().map { it.id } + listOf("super_attack_4_noted", "super_strength_4_noted", "super_defence_4_noted")
             repeat(200) {
                 player.inventory.clear()
                 player.inventory.add("casket_$tier")
@@ -38,7 +38,7 @@ class ClueCasketsTest : WorldTest() {
     @Test
     fun `Reward tables don't have gaps`() {
         val drops = get<DropTables>()
-        for (table in tiers.flatMap { listOf("${it}_casket", "${it}_casket_unique", "${it}_casket_common") } + "casket_shared") {
+        for (table in tiers.flatMap { listOf("${it}_casket", "${it}_casket_unique", "${it}_casket_common", "${it}_casket_shared") } + "casket_shared") {
             val definition: DropTable = drops.getValue(table)
             assertEquals(definition.roll, definition.drops.sumOf { it.chance }, table)
         }
@@ -91,5 +91,33 @@ class ClueCasketsTest : WorldTest() {
         tick()
         assertTrue(player.inventory.isFull())
         assertTrue(FloorItems.at(player.tile).isNotEmpty())
+    }
+
+    @Test
+    fun `Caskets always open for players with a court summons`() {
+        val player = createPlayer(Tile(3221, 3218))
+        for (tier in tiers) {
+            repeat(500) {
+                player.inventory.clear()
+                player.inventory.add("court_summons")
+                player.inventory.add("casket_$tier")
+                player.itemOption("Open", "casket_$tier")
+                assertTrue(player.inventory.items.count { it.isNotEmpty() } >= 2, "$tier casket $it")
+                assertEquals(1, player.inventory.count("court_summons"))
+            }
+        }
+    }
+
+    @Test
+    fun `Elite combat potions are given together`() {
+        val potions = get<DropTables>().getValue("elite_casket_potions").roll().map { it.toItem() }
+        assertEquals(listOf("super_attack_4_noted", "super_strength_4_noted", "super_defence_4_noted"), potions.map { it.id })
+        assertTrue(potions.all { it.amount == 3 })
+    }
+
+    @Test
+    fun `Shared rewards grow with the difficulty`() {
+        val arrows = tiers.map { tier -> get<DropTables>().getValue("${tier}_casket_shared").drops.filterIsInstance<ItemDrop>().first { it.id == "guthix_arrows" }.amount }
+        assertEquals(listOf(20..40, 30..60, 40..80, 50..100), arrows)
     }
 }
