@@ -12,6 +12,7 @@ import content.entity.gfx.areaGfx
 import content.entity.proj.shoot
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -42,13 +43,13 @@ class PrisonFollowers : Script {
         huntPlayer("blood_reaver", "ancient_prison") { attackUnlessProtected(this, it, "magic_defence", 100) }
 
         // TODO how often the specials are used isn't known
-        npcAttack("ancient_ranger", "stun") { target ->
-            stun(target, 5, delay = false)
-        }
-
-        npcAttack("ancient_ranger", "disable_prayer") { target ->
-            if (target is Player) {
-                disablePrayers(target, 8)
+        // https://youtu.be/Kq5Gg7ZFqs8?t=226 and https://youtu.be/FfSLlmtWO3s?t=88
+        npcAttack("ancient_ranger", "binding_arrow") { target ->
+            queue("ancient_ranger_bind", 1) {
+                if (target is Player && stun(target, 5, delay = false, message = false, gfx = "snare_impact")) {
+                    target.message("The arrow binds you to the spot!")
+                    disablePrayers(target, 8)
+                }
             }
         }
 

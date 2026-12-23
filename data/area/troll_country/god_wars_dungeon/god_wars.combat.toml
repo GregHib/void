@@ -4,16 +4,14 @@ death_anim = "human_death"
 
 [ancient_ranger.range]
 range = 6
+projectile = { id = "rune_arrow" } # TODO only known that it's a plain arrow https://youtu.be/Kq5Gg7ZFqs8?t=229
 target_hit = { offense = "range", max = 650 }
 anim = "ancient_ranger_attack"
 chance = 6
 
-[ancient_ranger.stun]
-range = 6
-anim = "ancient_ranger_attack"
-
-[ancient_ranger.disable_prayer]
-clone = "ancient_ranger.stun"
+[ancient_ranger.binding_arrow]
+clone = "ancient_ranger.range"
+chance = 2
 
 [ancient_warrior]
 defend_anim = "human_defend"

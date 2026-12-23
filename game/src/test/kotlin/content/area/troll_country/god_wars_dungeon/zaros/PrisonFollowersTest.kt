@@ -2,6 +2,7 @@ package content.area.troll_country.god_wars_dungeon.zaros
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.effect.stunned
@@ -50,10 +51,11 @@ class PrisonFollowersTest : WorldTest() {
         val player = createPlayer(tile)
         val ranger = createNPC("ancient_ranger", tile.addX(3))
 
-        CombatApi.attack(ranger, player, "ancient_ranger:stun")
+        CombatApi.attack(ranger, player, "ancient_ranger:binding_arrow")
+        tick(2)
         assertTrue(player.stunned)
-
-        CombatApi.attack(ranger, player, "ancient_ranger:disable_prayer")
+        assertTrue(player.containsMessage("The arrow binds you to the spot!"))
+        assertFalse(player.containsMessage("You've been stunned!"))
         assertTrue(player.softTimers.contains("sever"))
     }
 
