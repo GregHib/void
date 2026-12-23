@@ -3,11 +3,18 @@ package content.skill.construction
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.skill.summoning.pet.pet
+import content.skill.summoning.pet.petRowForItem
+import content.skill.summoning.pet.summonPet
+import dialogueContinue
+import dialogueOption
 import itemOption
 import npcOption
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -81,5 +88,68 @@ class ClockworkToysTest : WorldTest() {
 
         assertTrue(thief.inventory.isEmpty())
         assertNotNull(toy("toy_doll"))
+    }
+
+    private fun Player.follower(item: String): NPC {
+        inventory.add(item)
+        assertTrue(summonPet(assertNotNull(petRowForItem(item)), item))
+        tick(3)
+        return assertNotNull(pet)
+    }
+
+    private fun chances(roll: Double) = setRandom(object : FakeRandom() {
+        override fun nextInt(until: Int) = 1
+        override fun nextDouble() = roll
+    })
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `Tell a cat to chase a toy mouse`(caught: Boolean) {
+        chances(if (caught) 0.0 else 0.9)
+        val player = createPlayer(emptyTile)
+        val cat = player.follower("pet_cat")
+        player.release("toy_mouse")
+
+        player.npcOption(cat, "Interact-with")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line2")
+        repeat(3) { player.dialogueContinue() }
+        tick(25)
+
+        assertEquals(caught, toy("toy_mouse") == null)
+        assertEquals(0, player["pet_rats_caught", 0])
+        assertEquals(player, (cat.mode as Follow).target)
+    }
+
+    @Test
+    fun `Rats caught by a cat are counted`() {
+        chances(0.0)
+        val player = createPlayer(emptyTile)
+        val cat = player.follower("pet_cat")
+        val rat = createNPC("rat_rat_pits", emptyTile.addX(5))
+
+        player.npcOption(cat, "Interact-with")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line2")
+        repeat(3) { player.dialogueContinue() }
+        tick(25)
+
+        assertEquals(1, player["pet_rats_caught", 0])
+        assertTrue(rat !in NPCs)
+        assertEquals(player, (cat.mode as Follow).target)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `Clockwork cats chase a toy mouse by themselves once`(caught: Boolean) {
+        chances(if (caught) 0.0 else 0.9)
+        val player = createPlayer(emptyTile)
+        val cat = player.follower("clockwork_cat")
+
+        player.release("toy_mouse")
+        tick(25)
+
+        assertEquals(caught, toy("toy_mouse") == null)
+        assertEquals(player, (cat.mode as Follow).target)
     }
 }

@@ -96,7 +96,8 @@ class HouseMenagerie : Script {
                     despawnHousePet(item.id)
                     sync()
                     // https://youtu.be/X0FDOfY6Kb4?t=77
-                    message("You take your pet out of the menagerie.")
+                    // https://runescape.wiki/w/Talk:Clockwork_cat
+                    message(if (item.id == "clockwork_cat") "Your clockwork cat whirrs and purrs out of the menagerie." else "You take your pet out of the menagerie.")
                 }
             }
         }
@@ -169,7 +170,8 @@ class HouseMenagerie : Script {
             spawnHousePet(item.id)
             sync()
             // https://youtu.be/7VRYU4UqbYo?t=519
-            message("Your pet clambers into the pet house.")
+            // https://runescape.wiki/w/Talk:Clockwork_cat
+            message(if (item.id == "clockwork_cat") "Your clockwork cat tick-tocks into the menagerie." else "Your pet clambers into the pet house.")
         }
     }
 

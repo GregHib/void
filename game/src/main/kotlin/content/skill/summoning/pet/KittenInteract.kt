@@ -14,8 +14,9 @@ import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.config.RowDefinition
-import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
+import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
+import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -26,6 +27,8 @@ import world.gregs.voidps.type.random
 
 private const val SCAN_RADIUS = 10
 private const val CHASE_RADIUS = 8
+private const val CHASE_TICKS = 15 // Guessed
+private const val POUNCE_RADIUS = 2 // As close as a cat gets to prey which is running away
 private const val CATCH_CHANCE = 0.33
 
 private fun NPC.isRat(): Boolean = id.startsWith("rat")
@@ -112,52 +115,35 @@ class KittenInteract : Script {
             player<Happy>("Take it easy sport, just don't hurt yourself.")
         }
 
-        say("Go on puss...kill that rat!")
-        val nearbyRat = NPCs.at(tile.regionLevel)
-            .filter { it.isRat() }
+        val prey = NPCs.at(tile.regionLevel)
+            .filter { it.isRat() || it.id == "toy_mouse" }
             .filter { it.tile.distanceTo(tile) <= SCAN_RADIUS }
             .minByOrNull { it.tile.distanceTo(cat.tile) }
-        if (nearbyRat == null) {
+        val name = if (prey?.id == "toy_mouse") "mouse" else "rat"
+        say("Go on puss...kill that $name!")
+        if (prey == null) {
             message("There aren't any vermin around.")
             return
         }
-        if (nearbyRat.tile.distanceTo(cat.tile) > CHASE_RADIUS) {
+        if (prey.tile.distanceTo(cat.tile) > CHASE_RADIUS) {
             message("Your cat cannot get to its prey.")
             return
         }
-        val caught = random.nextDouble() < CATCH_CHANCE
         cat.say("Meeeoooooowwww!")
-        nearbyRat.say("Eeek!")
-        cat.mode = EmptyMode
-        cat.walkTo(nearbyRat.tile)
-        val ratIndex = nearbyRat.index
-        queue("kitten_chase", 4) {
-            val current = pet
-            val ratStillThere = NPCs.indexed(ratIndex) === nearbyRat
-            if (current != null && current.index == cat.index && ratStillThere && nearbyRat.tile.distanceTo(current.tile) <= 1) {
-                current.face(nearbyRat)
-                current.anim("pet_pounce_kitten")
+        if (prey.isRat()) {
+            prey.say("Eeek!")
+        }
+        chase(cat, prey) { caught ->
+            if (!caught) {
+                message("The $name manages to get away!")
+                return@chase
             }
-            queue("kitten_chase_resolve", 1) {
-                val resolved = pet
-                if (resolved != null && resolved.index == cat.index) {
-                    resolved.mode = Follow(resolved, this)
-                }
-                // Guard against index reuse: if the rat died or despawned in
-                // the 5-tick window, NPCs.indexed at this slot could now be a
-                // freshly-spawned NPC that has nothing to do with this chase.
-                val ratAlive = NPCs.indexed(ratIndex) === nearbyRat
-                if (caught && ratAlive && nearbyRat.tile.distanceTo(resolved?.tile ?: nearbyRat.tile) <= 1) {
-                    NPCs.remove(nearbyRat)
-                    val count = inc("pet_rats_caught", 1)
-                    player<Happy>("Hey well done puss, you got it!")
-                    resolved?.say("MeeeoooooW!")
-                    if (count % 10 == 0) {
-                        player<Happy>("Well done puss! $count horrible rodents caught!")
-                    }
-                } else {
-                    message("The rat manages to get away!")
-                }
+            // Toys don't count towards Gertrude's medal
+            val count = if (prey.isRat()) inc("pet_rats_caught", 1) else 0
+            player<Happy>("Hey well done puss, you got it!")
+            cat.say("MeeeoooooW!")
+            if (count > 0 && count % 10 == 0) {
+                player<Happy>("Well done puss! $count horrible rodents caught!")
             }
         }
     }
@@ -179,6 +165,41 @@ class KittenInteract : Script {
 }
 
 fun isHellcat(cat: NPC): Boolean = petRowForNpc(cat.petNpc())?.rowId == "hellcat"
+
+/**
+ * Sends the player's [cat] running after its [prey] until it can pounce or [ticks] run out, then back to the player.
+ * Prey which is caught is gone for good.
+ */
+fun Player.chase(cat: NPC, prey: NPC, ticks: Int = CHASE_TICKS, finish: suspend Player.(caught: Boolean) -> Unit = {}) {
+    if ((cat.mode as? Follow)?.target !== prey) {
+        // Heads for the prey itself as an npc which has never moved has nothing to follow
+        cat.mode = Follow(cat, prey, TargetStrategy(cat, prey))
+        cat.running = true
+    }
+    queue("kitten_chase", 1) {
+        val found = pet?.index == cat.index && NPCs.indexed(prey.index) === prey
+        val reached = found && prey.tile.distanceTo(cat.tile) <= POUNCE_RADIUS
+        if (found && !reached && ticks > 1) {
+            chase(cat, prey, ticks - 1, finish)
+            return@queue
+        }
+        if (reached) {
+            cat.face(prey)
+            cat.anim("pet_pounce_kitten")
+        }
+        queue("kitten_chase_resolve", 1) {
+            cat.running = false
+            if (pet?.index == cat.index) {
+                cat.mode = Follow(cat, this)
+            }
+            val caught = reached && random.nextDouble() < CATCH_CHANCE && NPCs.indexed(prey.index) === prey
+            if (caught) {
+                NPCs.remove(prey)
+            }
+            finish(caught)
+        }
+    }
+}
 
 /** Adult-cat catspeak Talk-to: 4-option chathead tree that re-opens until the player picks the quit option. */
 suspend fun Player.talkToCatWithAmulet(cat: NPC) {

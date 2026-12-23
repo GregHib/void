@@ -1,10 +1,13 @@
 package content.skill.construction
 
 import content.skill.construction.House.Companion.inOwnHouse
+import content.skill.summoning.pet.chase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -24,6 +27,7 @@ import world.gregs.voidps.type.random
 /**
  * Toys made on crafting tables which walk around once wound up and released, until they run down or whoever released them catches them.
  * Soldiers march straight ahead and fall over at walls, dolls turn around and mice run all over the place.
+ * Cats can be told to chase mice, which are lost if they're caught.
  * https://runescape.wiki/w/Toy_doll?oldid=3617875
  * https://youtu.be/QSN5QBWeCQs?t=134
  * https://rsprox.net/download/2598
@@ -32,6 +36,8 @@ class ClockworkToys : Script {
     private val toys = "toy_soldier,toy_doll,toy_mouse"
     private val windTicks = 50 // Guessed
     private val fallenTicks = 5 // Guessed
+    private val chaseRadius = 8 // Guessed
+    private val headStart = 5 // Guessed
 
     init {
         itemOption("Wind", toys) { (item, slot) ->
@@ -65,6 +71,9 @@ class ClockworkToys : Script {
             }
             if (!contains("toy_fallen")) {
                 move(this)
+            }
+            if (id == "toy_mouse" && !contains("toy_chased") && get("toy_ticks", 0) < windTicks - headStart) {
+                chase(this)
             }
             Timer.CONTINUE
         }
@@ -114,6 +123,17 @@ class ClockworkToys : Script {
         }
         toy["toy_direction"] = direction
         toy.walkTo(toy.tile.add(direction))
+    }
+
+    /**
+     * Clockwork cats chase mice like other cats chase rats https://runescape.wiki/w/Toy_mouse?oldid=3844642
+     * They can't be told to, so go after each mouse near them once by themselves. Guessed
+     */
+    private fun chase(mouse: NPC) {
+        val cat = NPCs.at(mouse.tile.regionLevel).firstOrNull { it.id == "pet_clockwork_cat_baby" && it.tile.distanceTo(mouse.tile) <= chaseRadius } ?: return
+        val owner = (cat.mode as? Follow)?.target as? Player ?: return
+        mouse["toy_chased"] = true
+        owner.chase(cat, mouse)
     }
 
     /**
