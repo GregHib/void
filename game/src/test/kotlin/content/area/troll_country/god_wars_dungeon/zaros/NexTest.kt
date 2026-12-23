@@ -20,6 +20,7 @@ import objectOption
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import walk
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
@@ -519,6 +520,23 @@ class NexTest : WorldTest() {
     }
 
     @Test
+    fun `Breaking a corner lets the trapped player walk out`() {
+        val (player, nex) = fight("ice")
+        special(nex, player, "ice_prison")
+        tick(4)
+        val centre = player.tile
+        val friend = fighter(centre.add(2, 1))
+
+        friend.objectOption(GameObjects.getShape(centre.add(1, 1), 10)!!, "Attack")
+        tick(2)
+        player.walk(centre.add(1, 0))
+        tick(8)
+
+        assertNotEquals(centre, player.tile)
+        assertEquals(990, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
     fun `Final phase heals and cycles through curses`() {
         val (player, nex) = fight("ice")
         val glacies = NPCs.add("glacies", Tile(2913, 5191))
@@ -661,25 +679,35 @@ class NexTest : WorldTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("smoke,1", "zaros,2")
-    fun `Everyone takes the same roll until the final phase`(phase: String, rolls: Int) {
+    @CsvSource("smoke,1", "shadow,1", "ice,2", "blood,2", "zaros,2")
+    fun `Everyone takes the same roll in the first two phases`(phase: String, rolls: Int) {
         val (player, nex) = fight(phase)
-        val other = fighter(player.tile.addX(1))
-        var roll = 0
-        setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until - 1
-            override fun nextDouble(): Double {
-                roll = roll % 3 + 1
-                return roll / 10.0
-            }
-        })
+        val other = fighter(player.tile.addY(1))
+        nex.tele(player.tile.addX(3))
+        rollInTurn(300, 200)
 
         special(nex, player, phase)
         tick(6)
 
-        assertEquals(rolls, setOf(player.levels.get(Skill.Constitution), other.levels.get(Skill.Constitution)).size)
-        assertTrue(player.levels.get(Skill.Constitution) < 990)
-        assertTrue(other.levels.get(Skill.Constitution) < 990)
+        val levels = listOf(player, other).map { it.levels.get(Skill.Constitution) }
+        assertTrue(levels.all { it < 990 })
+        assertEquals(rolls, levels.toSet().size)
+    }
+
+    @Test
+    fun `Shadow damage is divided by distance`() {
+        val (player, nex) = fight("shadow")
+        nex.tele(2924, 5202, 0)
+        // Next to her, then two and three tiles away
+        val team = listOf(2923 to 5203, 2922 to 5203, 2921 to 5203).map { (x, y) -> fighter(Tile(x, y)) }
+        player.tele(2913, 5193, 0)
+        rollInTurn(274)
+
+        special(nex, player, "shadow")
+        tick(6)
+
+        assertEquals(listOf(274, 137, 91), team.map { 990 - it.levels.get(Skill.Constitution) })
+        assertEquals(990, player.levels.get(Skill.Constitution))
     }
 
     @Test
@@ -769,6 +797,17 @@ class NexTest : WorldTest() {
 
         assertFalse(player.stunned)
         assertTrue(player.hasClock("movement_delay"))
+    }
+
+    /**
+     * Always hits, dealing each of [damage] in turn
+     */
+    private fun rollInTurn(vararg damage: Int) {
+        var index = 0
+        setRandom(object : FakeRandom() {
+            override fun nextDouble() = 0.0
+            override fun nextInt(until: Int) = if (until == Nex.MAX_HIT + 1) damage[index++ % damage.size] else until - 1
+        })
     }
 
     private fun stalagmite(tile: Tile) = GameObjects.getShape(tile, 10)?.id?.contains("stalagmite") == true

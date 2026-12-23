@@ -30,7 +30,7 @@ class NexSmoke : Script {
 
     init {
         npcAttack("nex", "smoke") {
-            cast(this, "nex_smoke", "nex_smoke_travel", "nex_smoke_impact")
+            cast(this, "nex_smoke", "nex_smoke_travel", "nex_smoke_impact", sameRoll = true)
         }
 
         npcCombatAttack("nex") { (target, damage, _, _, spell) ->
@@ -143,7 +143,8 @@ class NexSmoke : Script {
         player.gfx("nex_drag")
         player.anim("nex_drag")
         player.exactMove(landing, delay = 60)
-        nex.stun(player, STUN_TICKS, delay = false)
+        // The chat box doesn't say they're stunned: https://youtu.be/K4wxNdm3NK8?t=53
+        nex.stun(player, STUN_TICKS, delay = false, message = false)
         disablePrayers(player, 8)
     }
 

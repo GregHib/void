@@ -20,8 +20,7 @@ class NexZaros : Script {
 
     init {
         npcAttack("nex", "zaros") {
-            // One cast hits for 9, 12, 24, 30, 48, 60 and 119: https://youtu.be/K4wxNdm3NK8?t=443
-            cast(this, "nex_zaros", "nex_smoke_travel", "nex_smoke_impact", sameRoll = false)
+            cast(this, "nex_zaros", "nex_smoke_travel", "nex_smoke_impact")
         }
 
         npcCombatPrepare("nex") {

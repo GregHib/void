@@ -71,6 +71,11 @@ class NexIce(val steps: StepValidator) : Script {
             for (player in players()) {
                 if (player.tile.within(target.tile, 1) && player["nex_imprisoned", false]) {
                     release(player)
+                    // There's no way past a corner by itself, so the ones beside it go too
+                    // TODO how corners were handled isn't known, only that breaking one is enough to escape
+                    for (tile in listOf(Tile(target.tile.x, player.tile.y), Tile(player.tile.x, target.tile.y))) {
+                        GameObjects.findOrNull(tile, "nex_prison_stalagmite")?.remove()
+                    }
                 }
             }
         }

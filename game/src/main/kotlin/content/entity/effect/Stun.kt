@@ -17,7 +17,7 @@ val Character.stunImmune: Boolean get() = this is NPC && def["immune_stun", fals
 /**
  * @param delay whether hits and other queued actions also wait until the stun ends
  */
-fun Character.stun(target: Character, ticks: Int, hit: Int = -1, delay: Boolean = true): Boolean {
+fun Character.stun(target: Character, ticks: Int, hit: Int = -1, delay: Boolean = true, message: Boolean = true): Boolean {
     if (target.stunned) {
         (this as? Player)?.message("This target is already stunned.") // TODO
         return false
@@ -30,7 +30,9 @@ fun Character.stun(target: Character, ticks: Int, hit: Int = -1, delay: Boolean 
     }
     target.gfx("stun_long")
     target.sound("stunned")
-    target.message("You've been stunned!")
+    if (message) {
+        target.message("You've been stunned!")
+    }
     if (delay) {
         target.delay = ticks
     }
