@@ -602,7 +602,7 @@ class HouseFurnitureTest : WorldTest() {
 
         player.objectOption(house, "Store")
         tickIf { !player.hasOpen("pet_house") }
-        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_cat"), slot = 0)
+        player.interfaceOption("pet_house_side", "inventory", "Store", item = Item("pet_cat"), slot = 0)
         tick()
 
         assertEquals(0, player.inventory.count("pet_cat"))
@@ -611,7 +611,6 @@ class HouseFurnitureTest : WorldTest() {
         player.closeMenu()
 
         assertFalse(player.hasOpen("pet_house_side"))
-        assertTrue(player.hasOpen("inventory"))
     }
 
     @Test
@@ -625,15 +624,15 @@ class HouseFurnitureTest : WorldTest() {
         player.objectOption(house, "Store")
         tickIf { !player.hasOpen("pet_house") }
 
-        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_kitten"), slot = 0)
+        player.interfaceOption("pet_house_side", "inventory", "Store", item = Item("pet_kitten"), slot = 0)
         tick()
         assertEquals(1, player.inventory.count("pet_kitten"))
-        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_cat_2"), slot = 1)
+        player.interfaceOption("pet_house_side", "inventory", "Store", item = Item("pet_cat_2"), slot = 1)
         tick()
         assertEquals(0, player.inventory.count("pet_cat_2"))
 
         player.inventory.add("pet_cat_2")
-        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_cat_2"), slot = 1)
+        player.interfaceOption("pet_house_side", "inventory", "Store", item = Item("pet_cat_2"), slot = 1)
         tick()
         assertEquals(1, player.inventory.count("pet_cat_2"))
         assertTrue(player.containsMessage("full"))

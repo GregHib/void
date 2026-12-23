@@ -653,6 +653,51 @@ id = 9305
 [poh_platypus_3]
 id = 9306
 
+[poh_saradomin_owl]
+id = 7816
+
+[poh_zamorak_hawk]
+id = 9186
+
+[poh_guthix_raptor]
+id = 9187
+
+[poh_broav]
+id = 9188
+
+[poh_phoenix_cute_eggling]
+id = 9189
+
+[poh_sneakerpeeper]
+id = 22
+
+[poh_dog_terrier_1]
+id = 9190
+
+[poh_dog_terrier_2]
+id = 9191
+
+[poh_dog_terrier_3]
+id = 9192
+
+[poh_dog_greyhound_1]
+id = 9193
+
+[poh_dog_greyhound_2]
+id = 9194
+
+[poh_dog_greyhound_3]
+id = 9195
+
+[poh_dog_labrador_1]
+id = 9196
+
+[poh_dog_labrador_2]
+id = 9197
+
+[poh_dog_labrador_3]
+id = 9198
+
 [poh_overgrowncat]
 id = 9288
 

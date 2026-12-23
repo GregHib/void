@@ -208,7 +208,7 @@ private suspend fun Player.talkToPet(row: RowDefinition, pet: NPC) {
     // Mapped pets (sneakerpeeper) resolve their chathead animation through
     // familiarChatheadAnimation like familiars do; the expression is only a
     // fallback for pets outside the varbit map.
-    val expression = familiarChatheadAnimation(pet.id)?.toString() ?: "neutral"
+    val expression = familiarChatheadAnimation(pet.petNpc())?.toString() ?: "neutral"
     for (line in chosen.stringList("lines")) {
         val rendered = substitutePlayerName(line, name)
         when {

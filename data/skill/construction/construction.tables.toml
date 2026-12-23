@@ -5080,6 +5080,51 @@ roaming = "poh_platypus_2"
 [.pet_platypus_2]
 roaming = "poh_platypus_3"
 
+[.pet_saradomin_owl_overgrown]
+roaming = "poh_saradomin_owl"
+
+[.pet_zamorak_hawk_overgrown]
+roaming = "poh_zamorak_hawk"
+
+[.pet_guthix_raptor_overgrown]
+roaming = "poh_guthix_raptor"
+
+[.pet_broav_baby]
+roaming = "poh_broav"
+
+[.pet_cute_phoenix_eggling_baby]
+roaming = "poh_phoenix_cute_eggling"
+
+[.pet_sneakerpeeper]
+roaming = "poh_sneakerpeeper"
+
+[.pet_terrier]
+roaming = "poh_dog_terrier_1"
+
+[.pet_terrier_1]
+roaming = "poh_dog_terrier_2"
+
+[.pet_terrier_2]
+roaming = "poh_dog_terrier_3"
+
+[.pet_greyhound]
+roaming = "poh_dog_greyhound_1"
+
+[.pet_greyhound_1]
+roaming = "poh_dog_greyhound_2"
+
+[.pet_greyhound_2]
+roaming = "poh_dog_greyhound_3"
+
+[.pet_labrador]
+roaming = "poh_dog_labrador_1"
+
+[.pet_labrador_1]
+roaming = "poh_dog_labrador_2"
+
+[.pet_labrador_2]
+roaming = "poh_dog_labrador_3"
+
 [.pet_mean_phoenix_eggling_baby]
 roaming = "poh_phoenix_evil_eggling"
 

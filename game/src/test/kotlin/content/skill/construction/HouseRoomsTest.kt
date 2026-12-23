@@ -32,6 +32,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -187,6 +189,14 @@ class HouseRoomsTest : WorldTest() {
             tickIf { player.dialogue == null }
 
             assertNotNull(player.dialogue)
+        }
+    }
+
+    @Test
+    fun `Every fully grown pet roams the menagerie`() {
+        for (pet in Tables.get("pets").rows()) {
+            val npc = pet.npcOrNull("overgrown_npc") ?: pet.npcOrNull("grown_npc") ?: pet.npc("baby_npc")
+            assertNotNull(Rows.getOrNull("menagerie_pets.$npc"), pet.rowId)
         }
     }
 

@@ -10,6 +10,7 @@ import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
 import content.skill.summoning.pet.getPetHunger
+import content.skill.summoning.pet.isFinalStage
 import content.skill.summoning.pet.itemFor
 import content.skill.summoning.pet.npcFor
 import content.skill.summoning.pet.pet
@@ -78,7 +79,6 @@ class HouseMenagerie : Script {
 
         interfaceClosed("pet_house") {
             close("pet_house_side")
-            open("inventory")
         }
 
         interfaceOption("Close", "pet_house:close") {
@@ -101,11 +101,10 @@ class HouseMenagerie : Script {
             }
         }
 
-        interfaceOption(id = "pet_house_side:inventory") { (item, _, option) ->
-            if (!hasOpen("pet_house") || !option.startsWith("Store")) {
-                return@interfaceOption
+        interfaceOption("Store", "pet_house_side:inventory") { (item) ->
+            if (hasOpen("pet_house")) {
+                storePet(item)
             }
-            storePet(item)
         }
 
         val pets = Tables.get("pets").rows().flatMap { row -> listOfNotNull(row.itemOrNull("baby_item"), row.itemOrNull("grown_item"), row.itemOrNull("overgrown_item")) }.toSet()
@@ -149,7 +148,8 @@ class HouseMenagerie : Script {
             message("You can only store pets in the pet house.") // TODO proper message
             return
         }
-        if (item.id == row.itemOrNull("baby_item") && row.itemOrNull("grown_item") != null) {
+        // https://runescape.wiki/w/Menagerie?oldid=3818276
+        if (!row.isFinalStage(item.id)) {
             message("Your pet needs to be fully grown to live in the pet house.") // TODO proper message
             return
         }
