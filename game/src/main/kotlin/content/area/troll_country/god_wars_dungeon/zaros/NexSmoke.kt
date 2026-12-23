@@ -13,7 +13,6 @@ import content.entity.effect.toxin.poison
 import content.skill.prayer.isCurses
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -45,13 +44,20 @@ class NexSmoke : Script {
             infect(target as Player)
         }
 
-        timerStart("nex_virus") { 8 }
+        timerStart("nex_virus") { 3 }
 
         timerTick("nex_virus") {
-            cough(this)
-            if (dec("nex_coughs") <= 0) {
+            if (inc("nex_virus_pulses") > 5) {
                 message("The smoke clouds around you dissipate.")
                 return@timerTick Timer.CANCEL
+            }
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            drainCombat(this)
+            levels.drain(Skill.Prayer, 2) // 20 out of 990 at the time
+            for (other in players()) {
+                if (other != this && other.tile.within(tile, 1)) {
+                    infect(other)
+                }
             }
             Timer.CONTINUE
         }
@@ -66,28 +72,17 @@ class NexSmoke : Script {
         }
     }
 
+    /**
+     * One cough, then drains and spreads every three ticks until it clears after eighteen. It doesn't deal any damage
+     * and can be caught again straight away: https://youtu.be/K4wxNdm3NK8?t=40 and https://youtu.be/K4wxNdm3NK8?t=403
+     */
     private fun infect(player: Player) {
-        if (player.hasClock("nex_virus_immunity")) {
+        if (player.softTimers.contains("nex_virus")) {
             return
         }
-        // Coughing lasts for around twenty seconds: https://youtu.be/K4wxNdm3NK8?t=31
-        player.start("nex_virus_immunity", 40)
-        player["nex_coughs"] = 4
-        player.softTimers.start("nex_virus")
-        cough(player)
-    }
-
-    private fun cough(player: Player) {
         player.say("*Cough*")
-        player.directHit(random.nextInt(10, 51)) // TODO amount of damage isn't known, only that it's "some"
-        // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
-        drainCombat(player)
-        player.levels.drain(Skill.Prayer, 2) // 20 out of 990 at the time
-        for (other in players()) {
-            if (other != player && other.tile.within(player.tile, 1)) {
-                infect(other)
-            }
-        }
+        player["nex_virus_pulses"] = 0
+        player.softTimers.start("nex_virus")
     }
 
     /**

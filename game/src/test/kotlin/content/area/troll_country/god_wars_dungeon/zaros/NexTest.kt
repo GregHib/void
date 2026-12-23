@@ -284,13 +284,34 @@ class NexTest : WorldTest() {
 
         special(nex, player, "virus")
 
-        assertTrue(player.softTimers.contains("nex_virus"))
+        assertEquals("*Cough*", player.visuals.say.text)
+        assertFalse(close.softTimers.contains("nex_virus"))
+        tick(4)
         assertTrue(close.softTimers.contains("nex_virus"))
         assertFalse(away.softTimers.contains("nex_virus"))
-        assertTrue(close.levels.get(Skill.Attack) < 99)
+        assertEquals(97, player.levels.get(Skill.Attack))
         assertEquals(88, player.levels.get(Skill.Prayer))
-        tick(33)
+
+        close.tele(2935, 5203, 0)
+        tick(12)
+        assertTrue(player.softTimers.contains("nex_virus"))
+        assertEquals(80, player.levels.get(Skill.Prayer))
+        tick(3)
         assertFalse(player.softTimers.contains("nex_virus"))
+        assertEquals(80, player.levels.get(Skill.Prayer))
+        assertEquals(990, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Virus can be caught again once it clears`() {
+        val (player, nex) = fight("smoke")
+
+        special(nex, player, "virus")
+        tick(20)
+        assertFalse(player.softTimers.contains("nex_virus"))
+        special(nex, player, "virus")
+
+        assertTrue(player.softTimers.contains("nex_virus"))
     }
 
     @Test
