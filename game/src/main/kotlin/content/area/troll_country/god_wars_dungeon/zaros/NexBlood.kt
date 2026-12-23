@@ -4,12 +4,13 @@ import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.busy
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.cast
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.voice
-import content.entity.combat.hit.directHit
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.colourOverlay
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -29,7 +30,8 @@ class NexBlood : Script {
 
         npcCombatAttack("nex") { (_, damage, _, _, spell) ->
             if ((spell == "nex_blood" || spell == "nex_sacrifice") && damage > 0) {
-                directHit(damage / 4, "healed") // TODO amount healed isn't known, this is the same as blood barrage
+                // No healing hitsplats: https://youtu.be/K4wxNdm3NK8?t=226
+                levels.restore(Skill.Constitution, damage / 4) // TODO amount healed isn't known, this is the same as blood barrage
             }
         }
 
@@ -56,11 +58,18 @@ class NexBlood : Script {
      */
     private fun siphon(nex: NPC) {
         busy(nex, 8)
-        // Life left in the last reavers returns to her
-        // https://runescape.wiki/w/Nex?oldid=4463733
+        // The last reavers collapse and what life they had left returns to her, only her health bar shows it
+        // https://youtu.be/K4wxNdm3NK8?t=251 and https://runescape.wiki/w/Nex?oldid=4463733
         for (reaver in NPCs.at(nex.tile.regionLevel).filter { it.id == "blood_reaver" && it["nex_summoned", false] && !it.dead }) {
-            nex.directHit(reaver.levels.get(Skill.Constitution), "healed")
-            NPCs.remove(reaver)
+            nex.levels.restore(Skill.Constitution, reaver.levels.get(Skill.Constitution))
+            reaver["nex_summoned"] = false
+            reaver.mode = EmptyMode
+            reaver.steps.clear()
+            reaver.start("movement_delay", 3)
+            reaver.anim("blood_reaver_death")
+            reaver.queue("nex_reaver_death", 2) {
+                NPCs.remove(reaver)
+            }
         }
         nex["nex_siphoning"] = true
         nex.queue("nex_siphon_end", 8) {

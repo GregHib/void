@@ -35,6 +35,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.map.Overlap
+import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -374,9 +375,48 @@ class NexTest : WorldTest() {
         assertEquals(0, player.hit(nex, offensiveType = "range", damage = 300))
         tick()
         assertEquals(15300, nex.levels.get(Skill.Constitution))
+        // Including those already in the air
+        nex.visuals.hits.reset()
+        nex.directHit(player, 200, "range")
+        nex.directHit(player, 0, "range")
+        nex.directHit(player, -1, "range")
+        assertEquals(15500, nex.levels.get(Skill.Constitution))
+        val splats = nex.visuals.hits.splats.filterNotNull()
+        assertEquals(listOf(200, 0, 0), splats.map { it.amount })
+        assertTrue(splats.all { it.mark == HitSplat.Mark.Healed && it.percentage == 131 })
 
         tick(9)
         assertEquals(300, player.hit(nex, offensiveType = "range", damage = 300))
+    }
+
+    @Test
+    fun `Siphon returns the life left in the last reavers`() {
+        val (player, nex) = fight("blood")
+        nex.levels.set(Skill.Constitution, 15000)
+        nex["nex_barrier"] = true // No new reavers
+        val reaver = NPCs.add("blood_reaver", nex.tile.addX(4))
+        reaver["nex_summoned"] = true
+        tick()
+        nex.visuals.hits.reset()
+
+        special(nex, player, "siphon")
+
+        assertEquals(16010, nex.levels.get(Skill.Constitution))
+        tick(3)
+        assertTrue(NPCs.at(far.regionLevel).none { it.id == "blood_reaver" })
+        assertFalse(nex.visuals.hits.needsReset())
+    }
+
+    @Test
+    fun `Blood attacks heal without a hitsplat`() {
+        val (player, nex) = fight("blood")
+        nex.levels.set(Skill.Constitution, 15000)
+        nex.visuals.hits.reset()
+
+        nex.hit(player, offensiveType = "magic", spell = "nex_blood", damage = 200)
+
+        assertEquals(15050, nex.levels.get(Skill.Constitution))
+        assertFalse(nex.visuals.hits.needsReset())
     }
 
     @ParameterizedTest
