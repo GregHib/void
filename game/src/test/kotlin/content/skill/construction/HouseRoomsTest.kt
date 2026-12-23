@@ -25,10 +25,14 @@ import dialogueOption
 import intEntry
 import interfaceOption
 import itemOption
+import npcOption
 import objectOption
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -150,6 +154,40 @@ class HouseRoomsTest : WorldTest() {
 
         assertEquals(0, pets().size)
         assertEquals(1, player.inventories.inventory("pet_house").count("pet_cat"))
+    }
+
+    @Test
+    fun `Talk to a clockwork cat roaming the menagerie`() {
+        val player = createOwner()
+        player.addHouseRoom("menagerie", room)
+        player.inventories.inventory("pet_house").add("clockwork_cat")
+        player.enterPortal(1)
+        tick(5)
+        val cat = NPCs.first { it.id == "poh_clockwork_cat" }
+        cat.mode = EmptyMode
+        player.tele(cat.tile)
+
+        player.npcOption(cat, "Interact")
+        tickIf { player.dialogue == null }
+
+        assertEquals("dialogue_message1", player.dialogue)
+    }
+
+    @TestFactory
+    fun `Talk to pets roaming the menagerie`() = listOf(
+        "pet_house_cat" to "poh_growncat",
+        "pet_house_dog" to "poh_dog_bulldog_1",
+        "pet_house_platypus" to "poh_platypus_2",
+    ).map { (name, id) ->
+        dynamicTest(name) {
+            val player = createPlayer(emptyTile)
+            val pet = createNPC(id, emptyTile.addY(1))
+
+            player.npcOption(pet, "Interact")
+            tickIf { player.dialogue == null }
+
+            assertNotNull(player.dialogue)
+        }
     }
 
     @Test

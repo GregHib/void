@@ -517,6 +517,24 @@ class HouseFurnitureTest : WorldTest() {
     }
 
     @Test
+    fun `Make a clockwork cat on the best crafting table`() {
+        val player = createPlayer(emptyTile)
+        player.levels.set(Skill.Crafting, 85)
+        player.inventory.add("clockwork")
+        player.inventory.add("plank")
+        val bench = createObject("crafting_table_4", emptyTile.addY(1))
+
+        player.objectOption(bench, "Craft")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line5") // More...
+        player.dialogueOption("line2") // Clockwork toy
+        player.dialogueOption("line4")
+
+        assertEquals(1, player.inventory.count("clockwork_cat"))
+        assertEquals(15.0, player.experience.get(Skill.Crafting))
+    }
+
+    @Test
     fun `Paint a family crest on a helmet`() {
         val player = createPlayer(emptyTile)
         player.levels.set(Skill.Crafting, 38)

@@ -4630,6 +4630,12 @@ level = 33
 xp = 150
 materials = ["clockwork", "plank"]
 
+[.clockwork_cat]
+bench = 4
+level = 85
+xp = 150
+materials = ["clockwork", "plank"]
+
 # Items painted with the players family crest, products are named by the item and crest. Better stands can make everything the stands before them can
 # https://runescape.wiki/w/Heraldry_stand?oldid=4298960
 [house_heraldry]
@@ -5061,6 +5067,18 @@ roaming = "poh_ex_ex_parrot"
 
 [.pet_cat_6]
 roaming = "poh_growncat_swept_purple"
+
+[.pet_clockwork_cat_baby]
+roaming = "poh_clockwork_cat"
+
+[.pet_platypus]
+roaming = "poh_platypus_1"
+
+[.pet_platypus_1]
+roaming = "poh_platypus_2"
+
+[.pet_platypus_2]
+roaming = "poh_platypus_3"
 
 [.pet_mean_phoenix_eggling_baby]
 roaming = "poh_phoenix_evil_eggling"

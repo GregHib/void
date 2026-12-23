@@ -13,11 +13,13 @@ import content.skill.summoning.pet.getPetHunger
 import content.skill.summoning.pet.itemFor
 import content.skill.summoning.pet.npcFor
 import content.skill.summoning.pet.pet
+import content.skill.summoning.pet.petNpc
 import content.skill.summoning.pet.petRowForItem
 import content.skill.summoning.pet.petRowForNpc
 import content.skill.summoning.pet.sendPetDetailsStats
 import content.skill.summoning.pet.stageForItem
 import content.skill.summoning.pet.stageForNpc
+import content.skill.summoning.pet.talkTo
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -56,6 +58,11 @@ class HouseMenagerie : Script {
             if (openable(target)) {
                 open("pet_house")
             }
+        }
+
+        // https://runescape.wiki/w/Menagerie?oldid=3818276
+        npcOperate("Interact", Tables.get("menagerie_pets").rows().joinToString(",") { it.npc("roaming") }) { (target) ->
+            talkTo(target)
         }
 
         interfaceOpened("pet_house") { id ->
@@ -222,9 +229,9 @@ class HouseMenagerie : Script {
      * The pet item a roaming pet came from, found by going back through the pet's menagerie version to its normal npc
      */
     private fun NPC.petItem(): String? {
-        val pet = Tables.get("menagerie_pets").rows().firstOrNull { it.npcOrNull("roaming") == id } ?: return null
-        val row = petRowForNpc(pet.rowId) ?: return null
-        return row.stageForNpc(pet.rowId)?.let { row.itemFor(it) }
+        val npc = petNpc()
+        val row = petRowForNpc(npc) ?: return null
+        return row.stageForNpc(npc)?.let { row.itemFor(it) }
     }
 
     companion object {

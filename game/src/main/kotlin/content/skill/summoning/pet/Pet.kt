@@ -182,8 +182,17 @@ fun Player.sendPetDetailsStats() {
 /** CS2 sentinel meaning "this metric does not apply" — pet panel renders it as "NA". */
 private const val NA_SENTINEL = 101
 
-suspend fun Player.talkToPet(row: RowDefinition, pet: NPC) {
-    val stageKey = row.stageForNpc(pet.id)?.name?.lowercase() ?: ""
+suspend fun Player.talkTo(pet: NPC) {
+    val row = petRowForNpc(pet.petNpc()) ?: return
+    when {
+        row.isCatLike() -> if (hasCatspeakAmulet() && isAdultCat(pet)) talkToCatWithAmulet(pet) else talkToCatPlain(pet)
+        row.dogBreed() != null -> talkToDog(row, pet)
+        else -> talkToPet(row, pet)
+    }
+}
+
+private suspend fun Player.talkToPet(row: RowDefinition, pet: NPC) {
+    val stageKey = row.stageForNpc(pet.petNpc())?.name?.lowercase() ?: ""
     val candidates = setOf(row.rowId, row.petTalksKey())
     val rows = Tables.get("pet_talks").rows().filter {
         val stages = it.stringList("stage")
@@ -350,20 +359,10 @@ class PetScripts : Script {
                 return@npcOperate
             }
             val row = petRowForNpc(interact.target.id) ?: return@npcOperate
-            when {
-                row.isCatLike() -> {
-                    if (row.stageForNpc(owner.id) == PetStage.Baby) {
-                        resetKittenLoneliness(row.rowId)
-                    }
-                    if (hasCatspeakAmulet() && isAdultCat(owner)) {
-                        talkToCatWithAmulet(owner)
-                    } else {
-                        talkToCatPlain(owner)
-                    }
-                }
-                row.dogBreed() != null -> talkToDog(row, owner)
-                else -> talkToPet(row, owner)
+            if (row.isCatLike() && row.stageForNpc(owner.id) == PetStage.Baby) {
+                resetKittenLoneliness(row.rowId)
             }
+            talkTo(owner)
         }
 
         playerSpawn {

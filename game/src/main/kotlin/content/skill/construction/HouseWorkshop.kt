@@ -47,7 +47,7 @@ class HouseWorkshop : Script {
      */
     private suspend fun Player.product(products: List<String>): String? {
         val horseys = products.filter { it.startsWith("toy_horsey_") }
-        val toys = products.filter { it.startsWith("toy_") } - horseys.toSet()
+        val toys = products.filter { it.startsWith("toy_") || it == "clockwork_cat" } - horseys.toSet()
         val kinds = listOf(
             "Sextant" to products.filter { it == "sextant" },
             "Watch" to products.filter { it == "watch" },
@@ -59,7 +59,7 @@ class HouseWorkshop : Script {
         val (_, items) = kinds.getOrNull(pick(kinds.map { it.first })) ?: return null
         return when (items) {
             horseys -> items.getOrNull(pick(items.map { it.removePrefix("toy_horsey_").toSentenceCase() }, title = "Select a horsey colour"))
-            toys -> items.getOrNull(pick(items.map { "Clockwork ${it.removePrefix("toy_")}" }, title = "Select a toy"))
+            toys -> items.getOrNull(pick(items.map { "Clockwork ${it.substringAfter("_")}" }, title = "Select a toy"))
             else -> items.first()
         }
     }

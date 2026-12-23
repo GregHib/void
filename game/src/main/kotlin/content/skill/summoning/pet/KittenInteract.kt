@@ -36,9 +36,10 @@ fun Player.hasCatspeakAmulet(): Boolean {
 }
 
 fun isAdultCat(npc: NPC): Boolean {
-    val row = petRowForNpc(npc.id) ?: return false
+    val id = npc.petNpc()
+    val row = petRowForNpc(id) ?: return false
     if (!row.isCatLike()) return false
-    val stage = row.stageForNpc(npc.id) ?: return false
+    val stage = row.stageForNpc(id) ?: return false
     return stage == PetStage.Grown || stage == PetStage.Overgrown
 }
 
@@ -177,7 +178,7 @@ class KittenInteract : Script {
     }
 }
 
-fun isHellcat(cat: NPC): Boolean = petRowForNpc(cat.id)?.rowId == "hellcat"
+fun isHellcat(cat: NPC): Boolean = petRowForNpc(cat.petNpc())?.rowId == "hellcat"
 
 /** Adult-cat catspeak Talk-to: 4-option chathead tree that re-opens until the player picks the quit option. */
 suspend fun Player.talkToCatWithAmulet(cat: NPC) {

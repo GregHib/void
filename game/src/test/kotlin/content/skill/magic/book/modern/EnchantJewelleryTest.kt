@@ -2,9 +2,11 @@ package content.skill.magic.book.modern
 
 import WorldTest
 import interfaceOnItem
+import itemOnItem
 import net.pearx.kasechange.toLowerSpaceCase
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
@@ -123,5 +125,44 @@ class EnchantJewelleryTest : WorldTest() {
             assertEquals(1, player.inventory.count(item.id))
             assertEquals(0.0, player.experience.get(Skill.Magic))
         }
+    }
+
+    @TestFactory
+    fun `Enchant jewellery with a tablet`() = data.map { (items, expected) ->
+        val item = items.first()
+        dynamicTest("Enchant ${item.id.toLowerSpaceCase()} with a tablet") {
+            val player = createPlayer()
+            val gem = item.id.substringBefore("_")
+            val tablet = if (gem.startsWith("dragon")) "enchant_dragonstn" else "enchant_$gem"
+            player.inventory.add(tablet, 2)
+            player.inventory.add(item.id)
+
+            player.itemOnItem(0, 1)
+            tick(1)
+
+            assertEquals(1, player.inventory.count(tablet))
+            assertEquals(0, player.inventory.count(item.id))
+            assertEquals(1, player.inventory.count(expected))
+            assertEquals(0.0, player.experience.get(Skill.Magic))
+        }
+    }
+
+    @Test
+    fun `Can't enchant jewellery of another gem`() {
+        val player = createPlayer()
+        player.levels.set(Skill.Magic, 99)
+        player.inventory.add("enchant_sapphire")
+        player.inventory.add("onyx_ring")
+        player.inventory.add("water_rune")
+        player.inventory.add("cosmic_rune")
+
+        player.itemOnItem(0, 1)
+        tick(1)
+        player.interfaceOnItem("modern_spellbook", "enchant_level_1", Item("onyx_ring"), 1)
+        tick(1)
+
+        assertEquals(1, player.inventory.count("onyx_ring"))
+        assertEquals(1, player.inventory.count("enchant_sapphire"))
+        assertEquals(1, player.inventory.count("cosmic_rune"))
     }
 }
