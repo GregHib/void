@@ -108,6 +108,7 @@ class House : Script {
             val owner = houseOwner() ?: return@playerDeath
             val base = houseBase() ?: return@playerDeath
             death.dropItems = false
+            freeFromCage()
             val ring: Tile? = get("house_ring_exit")
             if (ring != null) {
                 death.teleport = ring
@@ -311,9 +312,7 @@ class House : Script {
                 curePoison()
             }
             stopScrying()
-            if (remove<Int>("house_caged") != null) {
-                stop("movement_delay")
-            }
+            freeFromCage()
             updateDungeon()
             despawnHangman()
             removeHouseItems()
@@ -329,6 +328,15 @@ class House : Script {
                 exitInstance()
             } else {
                 clearInstance()
+            }
+        }
+
+        /**
+         * Lets the player move again after being trapped in a throne room cage
+         */
+        private fun Player.freeFromCage() {
+            if (remove<Int>("house_caged") != null) {
+                stop("movement_delay")
             }
         }
 

@@ -15,9 +15,11 @@ import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
 import content.skill.construction.HouseHotspots.houseFurniture
 import content.skill.construction.HouseHotspots.houseFurnitureIds
+import content.skill.construction.HouseHotspots.removeHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
 import content.skill.construction.HouseRooms.houseRoom
 import content.skill.construction.HouseRooms.houseRoomIds
+import content.skill.construction.HouseRooms.removeHouseRoom
 import dialogueContinue
 import dialogueOption
 import intEntry
@@ -479,5 +481,25 @@ class HouseRoomsTest : WorldTest() {
         assertNull(player.houseRoom(room))
         assertEquals(1, player.inventory.count("silverlight"))
         assertEquals(1, player.inventory.count("cape_of_legends"))
+    }
+
+    @Test
+    fun `Removing a study or its statue starts the statue again`() {
+        val player = createOwner()
+        player.addHouseRoom("study", room)
+        player.addHouseFurniture(room, "study_statue_space", "statue_2")
+        player.addHouseFurniture(room, "study_lectern_space", "oak_lectern")
+        player["dahmaroc_statue"] = 10
+
+        player.removeHouseFurniture(room, "study_lectern_space")
+        assertEquals(10, player["dahmaroc_statue", 0])
+        player.removeHouseRoom(room)
+        assertEquals(0, player["dahmaroc_statue", 0])
+
+        player.addHouseRoom("study", room)
+        player.addHouseFurniture(room, "study_statue_space", "statue_2")
+        player["dahmaroc_statue"] = 5
+        player.removeHouseFurniture(room, "study_statue_space")
+        assertEquals(0, player["dahmaroc_statue", 0])
     }
 }

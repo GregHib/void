@@ -230,10 +230,6 @@ class FurnitureCreation : Script {
                     }
                     else -> {
                         removeHouseFurniture(position, hotspot)
-                        // Statues which are removed have to be started again, https://runescape.wiki/w/Construction
-                        if (Tables.stringOrNull("house_furniture.$furniture.variant") == "dahmaroc_statue") {
-                            clear("dahmaroc_statue")
-                        }
                         if (hotspot == "oubliette_prison") {
                             removeHouseFurniture(position, "oubliette_floor")
                         }

@@ -497,4 +497,30 @@ class HouseDungeonTest : WorldTest() {
         assertEquals(owner.accountName, guest["house_owner", ""])
         assertFalse(owner.contains("house_caged"))
     }
+
+    @Test
+    fun `Dying in a cage lets the player move again`() {
+        val owner = createOwner("oubliette")
+        owner.addHouseRoom("throne_room", throne)
+        owner.addHouseFurniture(throne, "throne_room_lever_space", "oak_lever")
+        owner.addHouseFurniture(throne, "throne_room_floor_space", "steel_cage_2")
+        owner.enterPortal()
+        val guest = guest(owner, owner.zone(throne).tile.add(3, 3))
+        val lever = owner.objects(throne, "oak_lever").single()
+        owner.tele(lever.tile.addY(-1))
+        tick()
+        owner.objectOption(lever, "Pull")
+        tick(3)
+        assertTrue(guest.contains("house_caged"))
+
+        guest.levels.set(Skill.Constitution, 0)
+        tick(8)
+
+        assertFalse(guest.contains("house_caged"))
+        val spawn = guest.tile
+        assertEquals(owner.zone(START_ROOM), spawn.zone)
+        guest.walkTo(spawn.addY(-2))
+        tick(4)
+        assertNotEquals(spawn, guest.tile)
+    }
 }

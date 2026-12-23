@@ -67,6 +67,10 @@ object HouseHotspots {
         val hotspots = houseFurnitureHotspots
         val keep = rooms.indices.filter { rooms[it] != position || (hotspot != null && hotspots[it] != hotspot) }
         val ids = houseFurnitureIds
+        // Statues which are removed have to be started again, https://runescape.wiki/w/Construction
+        if ((rooms.indices - keep.toSet()).any { Tables.stringOrNull("house_furniture.${ids[it]}.variant") == "dahmaroc_statue" }) {
+            clear("dahmaroc_statue")
+        }
         set("house_furniture_rooms", keep.map { rooms[it] })
         set("house_furniture_hotspots", keep.map { hotspots[it] })
         set("house_furniture_ids", keep.map { ids[it] })
