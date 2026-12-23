@@ -81,7 +81,7 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 return@objectOperate
             }
             if (roomLevel(position) > GROUND_LEVEL && Tables.bool("house_rooms.${houseRoom(roomBelow(position))}.outdoor")) {
-                statement("You can't build a room above a garden.") // TODO proper message
+                statement("You can't build a room that would have no room to support it.")
                 return@objectOperate
             }
             set("house_preview_position", position)
@@ -113,22 +113,24 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
      */
     private suspend fun Player.moveRoom(room: String, position: Int): Boolean {
         val existing = existingRoom(room) ?: return false
+        // https://rsprox.net/download/2777
+        val menagerie = room == "menagerie"
+        val limit = if (menagerie) "You can only build one menagerie." else "You can only build one of those rooms."
         // https://runescape.wiki/w/Games_room?oldid=3611521
         if (!Tables.bool("house_rooms.$room.movable")) {
-            statement("You can only have one ${room.replace('_', ' ')} in your house.") // TODO proper message
+            statement(limit)
             return false
         }
         if (isSupporting(existing) || roomBelow(position) == existing) {
-            statement("You can't move a room that is supporting another room.") // TODO proper message
+            statement("That room is supporting something else, so it can't be moved.")
             return false
         }
-        statement("You can only have one ${room.replace('_', ' ')} in your house.") // TODO proper message
         var move = false
-        choice("Move your ${room.replace('_', ' ')} here?") {
-            option("Yes") {
+        choice(limit) {
+            option(if (menagerie) "Move your menagerie here." else "Move the room here.") {
                 move = true
             }
-            option("No")
+            option("Cancel.")
         }
         return move
     }
@@ -151,17 +153,18 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
         val position: Int = get("house_preview_position") ?: return
         val room: String = get("house_preview_room") ?: return
         dynamicZones.copy(roomTemplate(room, position), roomZone(base, position), get("house_preview_rotation", 0))
+        // https://youtu.be/9A33G_NfcuY?t=21
         choice {
-            option("Rotate clockwise") {
+            option("Rotate clockwise.") {
                 rotate(1)
             }
-            option("Rotate anticlockwise") {
+            option("Rotate anticlockwise.") {
                 rotate(3)
             }
-            option("Build") {
+            option("Build.") {
                 build()
             }
-            option("Cancel") {
+            option("Cancel.") {
                 clearPreview()
             }
         }
@@ -206,7 +209,7 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 return
             }
             if (isSupporting(position)) {
-                statement("You can't remove a room that is supporting another room.") // TODO proper message
+                statement("You can't remove a room that is supporting another room.")
                 return
             }
             if (room == "costume_room" && hasStoredCostumes()) {
@@ -252,8 +255,10 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
          */
         fun Player.hasRoomSpace(): Boolean {
             val level = if (freeBuild) 99 else levels.getMax(Skill.Construction)
-            if (houseRoomIds.size >= 20 + roomLevels.count { level >= it }) {
-                message("You need a higher Construction level to build any more rooms.") // TODO proper messages
+            val limit = 20 + roomLevels.count { level >= it }
+            if (houseRoomIds.size >= limit) {
+                // https://rsprox.net/download/2902
+                message("You can only build $limit rooms with your Construction level.")
                 return false
             }
             return true
@@ -274,7 +279,7 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
             }
             val dungeon = row.bool("dungeon")
             if (dungeon && roomLevel(position) != DUNGEON_LEVEL) {
-                message("That room can only be built underground.") // TODO proper messages
+                message("That room can only be built underground.")
                 return false
             }
             if (!dungeon && roomLevel(position) == DUNGEON_LEVEL) {
@@ -282,11 +287,12 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 return false
             }
             if (row.bool("outdoor") && roomLevel(position) > GROUND_LEVEL) {
-                message("That room can only be built on the ground floor.") // TODO proper messages
+                message("That room can only be built on ground level.")
                 return false
             }
             if (!freeBuild && inventory.count("coins") < row.int("cost")) {
-                message("You need ${row.int("cost")} coins to build this room.") // TODO proper messages
+                // https://rsprox.net/download/2549
+                message("You can't afford to build that room.")
                 return false
             }
             return true
@@ -305,7 +311,7 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                     connectStairs(position)
                 }
             } else {
-                message("You don't have enough coins to build this room.") // TODO proper message
+                message("You can't afford to build that room.")
             }
             loadHouse(base, buildMode = true)
         }

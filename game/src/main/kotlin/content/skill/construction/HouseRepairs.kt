@@ -2,9 +2,10 @@ package content.skill.construction
 
 import content.area.misthalin.lumbridge.Bob.Companion.repairPrice
 import content.entity.player.dialogue.type.choice
-import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
+import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -66,7 +67,9 @@ class HouseRepairs(val dropTables: DropTables) : Script {
         val repaired = dropTables.getValue("${item.id}_repair").roll().first().toItem()
         if (inventory.replace(slot, item.id, repaired.id)) {
             exp(row.skill("skill"), row.int("xp") / 10.0)
-            message("You repair the ${item.def.name.lowercase()}.") // TODO proper message
+            // https://rsprox.net/download/2601
+            val name = repaired.def.name.lowercase()
+            message("You repair the ${item.def.name.lowercase().substringAfterLast(" ")} and find it is${name.an()} $name.")
         }
     }
 
@@ -76,9 +79,9 @@ class HouseRepairs(val dropTables: DropTables) : Script {
     private suspend fun Player.restore(furniture: String, item: Item, slot: Int) {
         val repaired = Tables.itemOrNull("repairable_items.${item.id}.repaired") ?: return
         val cost = repairPrice(item, smithing = levels.get(Skill.Smithing))
-        statement("Repairing your ${item.def.name} will cost $cost coins.") // TODO proper message
-        choice("Repair it?") {
-            option("Yes") {
+        // https://rsprox.net/download/2601
+        choice("What would you like to do?") {
+            option("Repair that item: ${cost.toDigitGroupString()} coins.") {
                 if (inventory[slot] != item) {
                     return@option
                 }
@@ -93,7 +96,7 @@ class HouseRepairs(val dropTables: DropTables) : Script {
                     message("You don't have enough coins to repair that.") // TODO proper message
                 }
             }
-            option("No")
+            option("Cancel.")
         }
     }
 }

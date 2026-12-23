@@ -358,7 +358,7 @@ class FurnitureCreationTest : WorldTest() {
     private fun bendNails(count: Int) {
         var remaining = count
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = if (until == 100 && remaining-- > 0) 99 else 0
+            override fun nextInt(until: Int) = if (until == 256 && remaining-- > 0) 255 else 0
         })
     }
 
@@ -803,7 +803,7 @@ class FurnitureCreationTest : WorldTest() {
         player.build("menagerie_pet_house_space", "teak_pet_house")
         tick()
         assertNull(player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
-        assertTrue(player.containsMessage("oak pet house"))
+        assertTrue(player.containsMessage("upgrading the previous piece of furniture"))
 
         player.build("menagerie_pet_house_space", "oak_pet_house")
         tick()

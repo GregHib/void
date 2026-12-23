@@ -653,7 +653,7 @@ class HouseTest : WorldTest() {
 
         player.buildDoor(4, 4, Direction.EAST)
         assertFalse(player.hasOpen("room_creation"))
-        assertTrue(player.containsMessage("any more rooms"))
+        assertTrue(player.containsMessage("You can only build 20 rooms"))
 
         player.levels.boost(Skill.Construction, 50)
         player.buildDoor(4, 4, Direction.EAST)

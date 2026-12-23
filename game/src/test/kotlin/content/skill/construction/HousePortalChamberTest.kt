@@ -11,6 +11,7 @@ import content.skill.construction.HouseHotspots.portalDirection
 import content.skill.construction.HouseHotspots.removeHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
 import content.skill.construction.HouseRooms.removeHouseRoom
+import dialogueContinue
 import dialogueOption
 import objectOption
 import org.junit.jupiter.api.Test
@@ -65,6 +66,8 @@ class HousePortalChamberTest : WorldTest() {
 
         player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
         tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line1")
         player.dialogueOption("line1")
 
         assertEquals(1, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
@@ -82,6 +85,8 @@ class HousePortalChamberTest : WorldTest() {
 
         player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
         tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line1")
         player.dialogueOption("line1")
 
         assertEquals(0, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
@@ -97,6 +102,8 @@ class HousePortalChamberTest : WorldTest() {
 
         player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
         tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line1")
         player.dialogueOption("line5")
         player.dialogueOption("line1")
 

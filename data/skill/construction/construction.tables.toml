@@ -4060,32 +4060,33 @@ materials = ["magic_stone"]
 amounts = [1]
 objects = ["magic_treasure_room_chest"]
 
-# Percentage of nails which go in without bending, nails of better metals bend less often. Chances are guessed
+# Chances out of 256 at level 1 and 99 that a nail goes in without bending, nails of better metals bend less often
+# Bronze at level 99 is from 30 of 93 nails bending in https://rsprox.net/download/2594, the rest are guessed around it
 # https://runescape.wiki/w/Nails?oldid=3773181
 [house_nails]
 row_id = "item"
-chance = "int"
+chance = "range"
 
 [.bronze_nails]
-chance = 83
+chance = [128, 174]
 
 [.iron_nails]
-chance = 87
+chance = [142, 190]
 
 [.steel_nails]
-chance = 89
+chance = [156, 206]
 
 [.black_nails]
-chance = 91
+chance = [170, 222]
 
 [.mithril_nails]
-chance = 93
+chance = [184, 238]
 
 [.adamant_nails]
-chance = 94
+chance = [198, 247]
 
 [.rune_nails]
-chance = 95
+chance = [212, 255]
 
 # Items which can be taken from storage furniture
 [house_storage]
@@ -4705,7 +4706,7 @@ message = ""
 
 [.tea_leaves]
 option = "Tea"
-message = "You take some tea leaves." # TODO proper message
+message = "You take some tea leaves."
 
 [.bucket_of_milk]
 option = "Milk"
@@ -5159,27 +5160,55 @@ twice = 25
 damage = [1, 180]
 twice = 25
 
-# How hard oubliette cages and dungeon doors are to break out of or into, guessed
+# Chances out of 256 at level 1 and 99 to pick or force dungeon doors, lockpicks help with picking
+# https://oldschool.runescape.wiki/w/Oak_door
+# https://oldschool.runescape.wiki/w/Steel-plated_door
+# https://oldschool.runescape.wiki/w/Marble_door
+# Oubliette cages give https://oldschool.runescape.wiki/w/Bone_cage experience but their chances are guessed from the doors
 [house_locks]
-strength = "int"
+chance = "range"
+lockpick_chance = "range"
+xp = "int"
 
 [.oak]
-strength = 35
+chance = [10, 250]
+lockpick_chance = [60, 250]
+xp = 100
 
-[.oak_and_steel]
-strength = 50
+[.oak_cage]
+chance = [10, 250]
+lockpick_chance = [60, 250]
+xp = 100
+
+[.oak_and_steel_cage]
+chance = [10, 250]
+lockpick_chance = [60, 250]
+xp = 125
 
 [.steel]
-strength = 66
+chance = [5, 125]
+lockpick_chance = [55, 125]
+xp = 150
 
-[.spiked]
-strength = 73
+[.steel_cage]
+chance = [5, 125]
+lockpick_chance = [55, 125]
+xp = 175
+
+[.spiked_cage]
+chance = [5, 125]
+lockpick_chance = [55, 125]
+xp = 175
 
 [.marble]
-strength = 80
+chance = [2, 50]
+lockpick_chance = [52, 50]
+xp = 200
 
-[.bone]
-strength = 85
+[.bone_cage]
+chance = [2, 50]
+lockpick_chance = [52, 50]
+xp = 200
 
 # Most coins each treasure room chest holds, the magic chest has no limit
 # https://runescape.wiki/w/Treasure_room?oldid=3893378

@@ -1,8 +1,8 @@
 package content.skill.construction
 
-import content.entity.player.dialogue.type.makeAmount
 import content.entity.player.dialogue.type.statement
 import content.skill.construction.HouseFurniture.Companion.pick
+import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -17,7 +17,6 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
-import world.gregs.voidps.engine.queue.weakQueue
 
 /**
  * Workshop furniture: clockmaker's benches for crafting toys and clockwork, the helmet pluming stand and heraldry easels
@@ -25,13 +24,13 @@ import world.gregs.voidps.engine.queue.weakQueue
  */
 class HouseWorkshop : Script {
     private val stands = listOf("pluming_stand", "shield_easel", "banner_easel")
+    private val materialNames = mapOf("plank" to "a wood plank", "clockwork" to "a clockwork mechanism")
 
     init {
         objectOperate("Craft", "crafting_table_*") { (target) ->
             val bench = target.id.removePrefix("crafting_table_").toIntOrNull() ?: return@objectOperate
             val products = Tables.get("house_clockmaking").rows().filter { it.int("bench") <= bench }.map { it.rowId }
-            val (item, amount) = makeAmount(products, "Make", 28, "What would you like to make?")
-            craft(target, item, amount)
+            craft(target, product(products) ?: return@objectOperate)
         }
 
         objectOperate("Make-helmet", "pluming_stand") { (target) ->
@@ -43,10 +42,29 @@ class HouseWorkshop : Script {
         }
     }
 
-    private fun Player.craft(bench: GameObject, item: String, amount: Int) {
-        if (amount <= 0) {
-            return
+    /**
+     * https://youtu.be/QSN5QBWeCQs?t=10
+     */
+    private suspend fun Player.product(products: List<String>): String? {
+        val horseys = products.filter { it.startsWith("toy_horsey_") }
+        val toys = products.filter { it.startsWith("toy_") } - horseys.toSet()
+        val kinds = listOf(
+            "Sextant" to products.filter { it == "sextant" },
+            "Watch" to products.filter { it == "watch" },
+            "Clockwork mechanism" to products.filter { it == "clockwork" },
+            "Wooden cat" to products.filter { it == "wooden_cat" },
+            "Toy horsey" to horseys,
+            "Clockwork toy" to toys,
+        ).filter { it.second.isNotEmpty() }
+        val (_, items) = kinds.getOrNull(pick(kinds.map { it.first })) ?: return null
+        return when (items) {
+            horseys -> items.getOrNull(pick(items.map { it.removePrefix("toy_horsey_").toSentenceCase() }, title = "Select a horsey colour"))
+            toys -> items.getOrNull(pick(items.map { "Clockwork ${it.removePrefix("toy_")}" }, title = "Select a toy"))
+            else -> items.first()
         }
+    }
+
+    private suspend fun Player.craft(bench: GameObject, item: String) {
         val row = Rows.getOrNull("house_clockmaking.$item") ?: return
         if (!has(Skill.Crafting, row.int("level"), message = true)) {
             return
@@ -59,15 +77,13 @@ class HouseWorkshop : Script {
             add(item)
         }
         if (inventory.transaction.error != TransactionError.None) {
-            val materials = row.itemList("materials").joinToString(" and ") { ItemDefinitions.get(it).name.lowercase() }
-            message("You need $materials to make that.") // TODO proper message
+            // https://rsprox.net/download/2598
+            val materials = row.itemList("materials").asReversed().map { materialNames[it] ?: "a ${ItemDefinitions.get(it).name.lowercase()}" }
+            statement("To make that you need ${materials.joinToString(" and ")}.")
             return
         }
         anim("construction_build")
         exp(Skill.Crafting, row.int("xp") / 10.0)
-        weakQueue("clockmaking", 3) {
-            craft(bench, item, amount - 1)
-        }
     }
 
     /**

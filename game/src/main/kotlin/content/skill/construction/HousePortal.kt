@@ -114,8 +114,13 @@ class HousePortal : Script {
 
     private suspend fun Player.visitFriend(location: String) {
         val owner = Players.find(nameEntry("Enter name:"))
-        if (owner == null || !owner.inOwnHouse()) {
+        if (owner == null) {
             message("That player is offline, or has privacy mode enabled.")
+            return
+        }
+        if (!owner.inOwnHouse()) {
+            // https://youtu.be/elFU7Ksjcn0?t=3
+            message("They do not seem to be at home.")
             return
         }
         val actual = owner["house_location", ""]

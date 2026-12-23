@@ -22,6 +22,7 @@ import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
@@ -41,6 +42,7 @@ import world.gregs.voidps.type.Zone
  * Throne room levers trigger the trap built on the floor in front of the throne and let the owner turn on challenge mode.
  * Anybody can pull the lever, which either catches everyone stood on the middle of the floor or lets them back out.
  * https://runescape.wiki/w/Throne_room?oldid=3567199
+ * https://rsprox.net/download/2859
  */
 class HouseThroneRoom : Script {
     private val levers = "oak_lever,teak_lever,mahogany_lever"
@@ -87,24 +89,31 @@ class HouseThroneRoom : Script {
             }
             if (get("house_challenge_mode", false)) {
                 pull(target)
-                announce("Challenge mode is off.") // TODO proper message
+                // https://youtu.be/9A33G_NfcuY?t=57
+                announce("Challenge mode has ended.")
                 stopChallenge()
                 return@objectOperate
             }
-            choice("Which mode would you like?") {
-                // https://youtu.be/kLYcT26KFRE?t=73
+            // https://youtu.be/kLYcT26KFRE?t=73
+            choice {
                 option("Challenge mode") {
-                    pull(target)
-                    startChallenge(pvp = false)
-                    announce("Challenge mode is on.") // TODO proper message
+                    challenge(target, pvp = false)
                 }
                 option("PvP challenge mode") {
-                    pull(target)
-                    startChallenge(pvp = true)
-                    announce("PvP Challenge mode is on.")
+                    challenge(target, pvp = true)
                 }
-                option("Cancel")
             }
+        }
+    }
+
+    private fun Player.challenge(lever: GameObject, pvp: Boolean) {
+        pull(lever)
+        startChallenge(pvp)
+        announce(if (pvp) "PvP Challenge mode is on." else "Challenge mode is on.")
+        val treasure = get("house_treasure", 0)
+        if (treasure > 0) {
+            // https://rsprox.net/download/2904
+            announce("Treasure: Coins x ${treasure.toDigitGroupString()}")
         }
     }
 
@@ -150,9 +159,10 @@ class HouseThroneRoom : Script {
     private fun Player.drop(owner: Player, base: Zone, position: Int, victims: List<Player>) {
         val below = roomBelow(position)
         if (owner.houseRoom(below) != "oubliette") {
-            message("There is no oubliette below to drop anyone into.") // TODO proper message
+            message("You must build an oubliette below your throne room for the trapdoor to function.")
             return
         }
+        message("The trapdoor opens!")
         for (victim in victims) {
             victim.fallIntoOubliette(owner, base, below)
         }
@@ -162,18 +172,18 @@ class HouseThroneRoom : Script {
      * Pick what happens to the prisoners of a magic cage, greater cages can also send guests somewhere else.
      * They're kept inside until the lever is next pulled when nothing is picked.
      * https://runescape.wiki/w/Greater_magic_cage?oldid=4305446
+     * https://youtu.be/elFU7Ksjcn0
      */
     private suspend fun Player.judge(owner: Player, base: Zone, position: Int, greater: Boolean) {
         if (owner.prisoners(position).isEmpty()) {
             owner.release(position)
             return
         }
-        choice("What would you like to do with your prisoners?") {
-            // TODO proper message
+        choice {
             option("Release") {
                 owner.release(position)
             }
-            option("Drop into oubliette") {
+            option(if (greater) "Drop into oubliette" else "Teleport to oubliette") {
                 val prisoners = owner.prisoners(position)
                 owner.release(position)
                 drop(owner, base, position, prisoners)
@@ -187,6 +197,8 @@ class HouseThroneRoom : Script {
                 option("Teleport to...") {
                     teleport(owner, position)
                 }
+            } else {
+                option("Cancel")
             }
         }
     }
@@ -202,7 +214,7 @@ class HouseThroneRoom : Script {
             message("There are no portals in this house to send them through.") // TODO proper message
             return
         }
-        val index = pick(destinations.map { it.string("name") })
+        val index = pick(destinations.map { it.string("name") }, title = "Teleport to...")
         val spell = destinations.getOrNull(index)?.string("spell") ?: return
         val prisoners = owner.prisoners(position) - owner
         owner.release(position)

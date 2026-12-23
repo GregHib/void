@@ -124,7 +124,7 @@ class HouseStudy : Script {
     /**
      * Adds a pair of replica pieces to the statue, pairs are given out and added in order
      */
-    private fun Player.addStatuePieces(statue: GameObject, item: Item) {
+    private suspend fun Player.addStatuePieces(statue: GameObject, item: Item) {
         if (!inOwnHouse()) {
             message("You can only add pieces to your own statue.") // TODO proper message
             return
@@ -147,8 +147,11 @@ class HouseStudy : Script {
         anim("construction_build")
         set("dahmaroc_statue", pairs + 1)
         statue.replace("dahmaroc_statue_${pairs + 1}")
+        // https://youtu.be/NU0SQKrqsVQ?t=18
+        message("You add a section to the statue.")
         if (pairs + 1 == STATUE_PAIRS) {
-            message("Congratulations! You have completed your own Statue of Dahmaroc!")
+            statement("Congratulations! You have completed your own statue of Dahmaroc!")
+            statement("If you remove the statue from your study you will need to collect the pieces again, one by one, by completing the statue in Varrock Museum. Removing the study room from your house will not demolish the statue, though. To replace it, you will simply need to obtain a new plinth from the archaeologists.")
         }
     }
 
@@ -233,7 +236,8 @@ class HouseStudy : Script {
     private suspend fun Player.observe(telescope: GameObject) {
         val location = ShootingStarHandler.nextLocation
         if (location == null) {
-            message("You look through the telescope but can't see any shooting stars.") // TODO proper message
+            // https://rsprox.net/download/2804
+            statement("You look through the telescope, but you don't see anything interesting.")
             return
         }
         val window = when (telescope.id) {

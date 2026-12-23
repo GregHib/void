@@ -1,6 +1,7 @@
 package content.skill.construction
 
 import WorldTest
+import containsMessage
 import dialogueOption
 import itemOnItem
 import itemOnObject
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class HouseKitchenTest : WorldTest() {
 
@@ -32,8 +34,12 @@ class HouseKitchenTest : WorldTest() {
         tick(3)
         assertEquals(1, player.inventory.count("full_kettle"))
         player.itemOnObject(oven, 0)
-        tick(7)
+        tick(3)
         assertEquals(0, player.inventory.count("full_kettle"))
+        player.objectOption(GameObjects.find(oven.tile, "small_oven_kettle"), "Take-kettle")
+        tick(2)
+        assertTrue(player.containsMessage("The kettle has not boiled yet."))
+        tick(15)
         player.objectOption(GameObjects.find(oven.tile, "small_oven_kettle"), "Take-kettle")
         tick(2)
         assertEquals(1, player.inventory.count("hot_kettle"))

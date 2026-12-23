@@ -88,13 +88,15 @@ class HousePortalChamber : Script {
                 message("You need to build a portal frame first.") // TODO proper message
                 return@objectOperate
             }
-            // TODO proper portal names
-            val portal = if (portals.size == 1) 1 else choice(portals.indices.map { "Portal ${it + 1}" }, "Direct which portal?")
-            if (portal == -1) {
+            // https://youtu.be/mBbgDe9Ps3k?t=31
+            statement("To direct a portal you need enough runes for <col=800000>100</col> castings of that<br>teleport spell.<br><col=000000>(Combination runes and staffs cannot be used.)")
+            val destinations = Tables.get("house_portals").rows()
+            val names = portals.mapIndexed { index, space -> "${index + 1}: ${destinations.getOrNull(portalDirection(position, space) - 1)?.string("name") ?: "Nowhere"}" }
+            val portal = choice(names + "Cancel", "Redirect which portal?")
+            if (portal !in 1..portals.size) {
                 return@objectOperate
             }
-            val destinations = Tables.get("house_portals").rows() // TODO dest should be based on the portals setup
-            val index = pick(destinations.map { it.string("name") })
+            val index = pick(destinations.map { it.string("name") }, title = "Select a destination")
             if (index == -1) {
                 return@objectOperate
             }
@@ -159,7 +161,6 @@ class HousePortalChamber : Script {
         directPortal(position, hotspot, direction)
         GameObjects.reset(roomZone(base, position))
         furnishRoom(base, position, get("house_build_mode", false))
-        message("Your portal is now directed to ${destination.string("name")}.") // TODO proper message
     }
 
     companion object {

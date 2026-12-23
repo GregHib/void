@@ -6,6 +6,7 @@ import content.entity.player.bank.isNote
 import content.entity.player.bank.noted
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.npc
@@ -30,8 +31,10 @@ import content.skill.construction.HouseRooms.houseRoomPositions
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.FontDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -41,18 +44,20 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.male
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
-import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimit
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.inv.transact.operation.ShiftItem.shiftToFreeIndex
 import world.gregs.voidps.engine.queue.weakQueue
@@ -79,8 +84,11 @@ class HouseServant : Script {
                 showIn(target)
                 return@npcOperate
             }
-            servantSays("greeting")
             follow(target)
+            if (!handOver()) {
+                return@npcOperate
+            }
+            servantSays("greeting")
             choice {
                 option("Go to the bank${if (servant().bool("sawmill")) "/sawmill" else ""}...") {
                     errands()
@@ -117,6 +125,8 @@ class HouseServant : Script {
 
         objectOperate("Ring", "rope_bell_pull,bell_pull,posh_bell_pull") {
             anim("ring_bell_pull")
+            // https://youtu.be/7VRYU4UqbYo?t=60
+            message("You ring the bell.", ChatType.Filter)
             if (!inOwnHouse()) {
                 message("I'd better not do that.") // TODO proper message
                 return@objectOperate
@@ -127,9 +137,11 @@ class HouseServant : Script {
                 return@objectOperate
             }
             if (servant.hide) {
-                message("Your servant is busy at the moment.") // TODO proper message
+                // https://rsprox.net/download/2937
+                message("The servant is not back yet.")
                 return@objectOperate
             }
+            message("The servant is on the way.", ChatType.Filter)
             delay(2)
             servant.tele(tile)
             follow(servant)
@@ -162,7 +174,7 @@ class HouseServant : Script {
             }
             option<Neutral>("Tell me about your previous jobs.") {
                 for (line in row.stringList("jobs")) {
-                    npc<Neutral>(row.npc("npc"), address(row, line))
+                    say(row, line)
                 }
                 if (id == "rick") {
                     player<Neutral>("So you've been in West Ardougne?")
@@ -261,7 +273,7 @@ class HouseServant : Script {
         val options = items.map { it.string("name") }.toMutableList()
         val amount = get("house_servant_last_amount", 1)
         if (last != null) {
-            options.add(0, "Fetch another ${if (amount > 1) "$amount " else ""}${ItemDefinitions.get(last).name.lowercase()}.")
+            options.add(0, "Fetch another ${if (amount > 1) "$amount " else ""}${ItemDefinitions.get(last).name.lowercase().plural(amount)}.")
         }
         val index = pick(options, title = "What would you like from the bank?")
         when {
@@ -296,6 +308,7 @@ class HouseServant : Script {
                     val amount = intEntry("Enter amount:").coerceAtMost(inventory.count(item.id)).coerceAtMost(servant().int("capacity"))
                     val fee = amount * Tables.int("sawmill_prices.${item.id}.cost")
                     if (amount > 0) {
+                        speak(servant(), "cost", "[cost]" to fee.toDigitGroupString())
                         choice("Convert the planks for ${fee.toDigitGroupString()} coins?") {
                             option("Yes") {
                                 send("sawmill", item.id, amount)
@@ -317,7 +330,7 @@ class HouseServant : Script {
      * or banked if the owner has left the house by then.
      */
     private suspend fun Player.send(task: String, item: String, entered: Int) {
-        if (!deliver()) {
+        if (!handOver()) {
             return
         }
         val row = servant()
@@ -346,7 +359,7 @@ class HouseServant : Script {
                     remove(item, added)
                 }
                 if (inventory.transaction.error != TransactionError.None) {
-                    message("Your bank is too full to deposit any more.")
+                    servantSays("bank_full")
                     return
                 }
             }
@@ -364,13 +377,17 @@ class HouseServant : Script {
                     remove(item, amount)
                 }
                 if (inventory.transaction.error != TransactionError.None) {
-                    message("You don't have enough coins to pay for the planks.") // TODO proper message
+                    player<Sad>("Oh dear, I can't afford that.")
                     return
                 }
                 carry(planks, amount)
             }
         }
         leave(task, row.int("ticks"))
+        when (task) {
+            "bank" -> speak(row, "banking")
+            "sawmill" -> speak(row, "sawing")
+        }
     }
 
     /**
@@ -403,8 +420,9 @@ class HouseServant : Script {
         if (task == "fetch" && home) {
             val item: String = get("house_servant_last") ?: return
             val index = bank.indexOf(item)
-            bank.transaction { moveToLimit(item, get("house_servant_last_amount", 1), this@finish.inventory) }
+            val amount = bank.removeToLimit(item, get("house_servant_last_amount", 1))
             closeBankSlot(index)
+            carry(item, amount)
         }
         deliver(home)
         if (servant == null || !home) {
@@ -418,31 +436,42 @@ class HouseServant : Script {
                 "tea" -> serveTea()
                 "drinks" -> serveDrink()
                 "dinner" -> serveDinner()
-                else -> servantSays("returned")
+                else -> returned()
             }
         }
     }
 
     /**
-     * Hands over what the servant is carrying, or puts it in the bank when the owner isn't [home].
-     * Returns false if the servant is left holding some of it as there isn't enough space.
+     * The servant waits with anything there isn't space for
      */
-    private fun Player.deliver(home: Boolean = true): Boolean {
-        val item: String = get("house_servant_item") ?: return true
-        var amount = get("house_servant_amount", 0)
-        for (inventory in if (home) listOf(inventory, bank) else listOf(bank, inventory)) {
-            if (amount > 0) {
-                inventory.transaction { amount -= addToLimit(item, amount) }
+    private suspend fun Player.returned() {
+        val waiting = get("house_servant_amount", 0)
+        if (waiting == 0) {
+            servantSays("returned")
+        } else {
+            speak(servant(), "returned_full", "[count]" to waiting.toString())
+        }
+    }
+
+    /**
+     * Gives the player what the servant has been waiting with, returning false when they're not free for another job yet
+     */
+    private suspend fun Player.handOver(): Boolean {
+        if (!contains("house_servant_item")) {
+            return true
+        }
+        deliver(home = true)
+        returned()
+        if (!contains("house_servant_item")) {
+            return true
+        }
+        choice {
+            option<Neutral>("Take them back to the bank please.") {
+                deliver(home = false)
             }
+            option<Neutral>("Thanks.")
         }
-        if (amount > 0) {
-            set("house_servant_amount", amount)
-            message("Your servant is holding on to some of your items until you have space for them.") // TODO proper message
-            return false
-        }
-        clear("house_servant_item")
-        clear("house_servant_amount")
-        return true
+        return false
     }
 
     /**
@@ -474,7 +503,7 @@ class HouseServant : Script {
         }
         val wage = wage(row)
         var stay = false
-        speak(row, "wage_due")
+        speak(row, if (jobs == 6 && row.stringOrNull("wage_soon") != null) "wage_soon" else "wage_due")
         choice {
             if (inventory.contains("coins", wage)) {
                 option<Neutral>("Okay, here's ${wage.toDigitGroupString()} coins.") {
@@ -534,21 +563,23 @@ class HouseServant : Script {
                 if (kitchen("kitchen_larder_space", "kitchen_sink_space", "kitchen_stove_space") && cup() != null) {
                     chore("tea")
                 } else {
-                    unable("I can't make tea unless you have a kitchen with a stove, a sink, a larder and some shelves.")
+                    servantSays("no_kitchen")
+                    kitchenNeeds("sink")
                 }
             }
             option("Serve dinner") {
                 if (!built("dining_room", "dining_room_table_space")) {
-                    unable("I regret that I cannot make a meal unless [sir] has a dining table for me to serve it on.")
+                    servantSays("no_table")
                 } else if (kitchen("kitchen_larder_space", "kitchen_stove_space", "kitchen_table_space") && cup() != null) {
                     chore("dinner")
                 } else {
-                    unable("I can't make a meal unless you have a kitchen with a stove, a table, a larder and some shelves.")
+                    servantSays("no_kitchen")
+                    kitchenNeeds("table")
                 }
             }
             option<Neutral>("Serve drinks please.") {
                 if (barrel() == null) {
-                    unable("I cannot serve drinks unless you have a kitchen with an ale barrel, [sir].")
+                    servantSays("no_ale")
                 } else {
                     chore("drinks")
                 }
@@ -561,8 +592,8 @@ class HouseServant : Script {
         }
     }
 
-    // TODO proper messages for each servant
-    private suspend fun Player.unable(text: String) = npc<Neutral>(servant().npc("npc"), address(servant(), text))
+    // https://rsprox.net/download/2934
+    private suspend fun Player.kitchenNeeds(furniture: String) = statement("Your kitchen must contain:<br><col=800000>A larder<br><col=800000>A stove<br><col=800000>A $furniture<br><col=800000>Kitchen shelves")
 
     private suspend fun Player.chore(task: String) {
         val row = servant()
@@ -570,7 +601,8 @@ class HouseServant : Script {
             return
         }
         speak(row, task)
-        leave(task, 10) // Guessed
+        // https://rsprox.net/download/2946
+        leave(task, if (task == "drinks") 20 else 40)
     }
 
     private suspend fun Player.serveTea() {
@@ -593,6 +625,9 @@ class HouseServant : Script {
         choice {
             option<Neutral>("Yes please!") {
                 addOrDrop("${barrel.removeSuffix("_barrel")}_player_owned_house")
+                if (servant().stringOrNull("served") != null) {
+                    servantSays("served")
+                }
             }
             option<Neutral>("No thanks.")
         }
@@ -687,13 +722,29 @@ class HouseServant : Script {
 
     private suspend fun Player.servantSays(line: String) = speak(servant(), line)
 
-    private suspend fun Player.speak(row: RowDefinition, line: String) = npc<Neutral>(row.npc("npc"), address(row, row.string(line)))
+    private suspend fun Player.speak(row: RowDefinition, line: String, vararg values: Pair<String, String>) {
+        say(row, values.fold(row.string(line)) { result, (key, value) -> result.replace(key, value) })
+    }
+
+    /**
+     * Some servants speak in their own [colour], which has to be repeated for every line
+     */
+    private suspend fun Player.say(row: RowDefinition, line: String) {
+        val text = address(row, line)
+        val colour = row.stringOrNull("colour")
+        if (colour == null) {
+            npc<Neutral>(row.npc("npc"), text)
+            return
+        }
+        npc<Neutral>(row.npc("npc"), get<FontDefinitions>().get("q8_full").splitLines(text, 380).joinToString("\n") { "<col=$colour>$it" })
+    }
 
     private fun Player.address(row: RowDefinition, text: String) = text
         .replace("[sir]", title())
         .replace("[Sir]", title().toSentenceCase())
         .replace("[master]", if (male) "master" else "mistress")
         .replace("[wage]", wage(row).toDigitGroupString())
+        .replace("[level]", levels.get(Skill.Construction).toString())
 
     private fun Player.title() = if (male) "sir" else "madam"
 
@@ -709,6 +760,8 @@ class HouseServant : Script {
             removeServant()
             val row = Rows.getOrNull("house_servants.${get("house_servant", "none")}") ?: return
             if (beds() < 2) {
+                // https://youtu.be/kLYcT26KFRE?t=40
+                message("You have no secondary bedroom for your servant. Your servant will not return until you build one.")
                 return
             }
             val servant = NPCs.add(row.npc("npc"), tile)
@@ -717,11 +770,31 @@ class HouseServant : Script {
         }
 
         /**
+         * Hands over what the servant is carrying, or banks it when the owner isn't [home]. Anything there's no space for is kept
+         */
+        private fun Player.deliver(home: Boolean) {
+            val item: String = get("house_servant_item") ?: return
+            var amount = get("house_servant_amount", 0)
+            for (inventory in if (home) listOf(inventory) else listOf(bank, inventory)) {
+                if (amount > 0) {
+                    inventory.transaction { amount -= addToLimit(item, amount) }
+                }
+            }
+            if (amount > 0) {
+                set("house_servant_amount", amount)
+                return
+            }
+            clear("house_servant_item")
+            clear("house_servant_amount")
+        }
+
+        /**
          * Removes the servant from the house, finishing whatever they were doing
          */
         fun Player.removeServant() {
             val servant: NPC? = remove("house_servant_npc")
             softTimers.stop("house_servant")
+            deliver(home = false)
             if (servant != null && servant.index != -1) {
                 NPCs.remove(servant)
             }

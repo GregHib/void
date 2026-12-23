@@ -3,7 +3,6 @@ package content.skill.construction
 import FakeRandom
 import WorldTest
 import containsMessage
-import dialogueContinue
 import dialogueOption
 import itemOnObject
 import org.junit.jupiter.api.Test
@@ -92,7 +91,6 @@ class HouseRepairsTest : WorldTest() {
 
         player.itemOnObject(stand, 0)
         tickIf { player.dialogue == null }
-        player.dialogueContinue()
         player.dialogueOption("line1")
         tick()
 
@@ -109,7 +107,6 @@ class HouseRepairsTest : WorldTest() {
 
         player.itemOnObject(stand, 0)
         tickIf { player.dialogue == null }
-        player.dialogueContinue()
         player.dialogueOption("line1")
         tick()
 

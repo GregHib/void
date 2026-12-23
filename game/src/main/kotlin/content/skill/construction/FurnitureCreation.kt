@@ -46,6 +46,7 @@ import world.gregs.voidps.engine.entity.character.player.chat.buildingMode
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
@@ -61,7 +62,6 @@ import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.type.Zone
-import world.gregs.voidps.type.random
 
 /**
  * Furniture is built on hotspots in building mode and upgraded into better furniture on the same hotspot.
@@ -406,7 +406,7 @@ class FurnitureCreation : Script {
     }
 
     private suspend fun Player.missingMaterials(materials: List<Item>) {
-        val items = materials.joinToString { "<${if (inventory.contains(it.id, it.amount)) "black" else "red"}>${it.amount}x ${it.def.name}" }
+        val items = materials.joinToString { "<${if (inventory.contains(it.id, it.amount)) "black" else "red"}>${it.amount} x ${it.def.name}" }
         statement("You don't have the right materials:<br>$items")
     }
 
@@ -428,7 +428,8 @@ class FurnitureCreation : Script {
         val current = houseFurniture(position, hotspot)
         val required = row.itemOrNull("upgrade")
         if (required != null && current != required) {
-            missingFurniture(required)
+            // https://youtu.be/7VRYU4UqbYo?t=87
+            message("That can only be built by upgrading the previous piece of furniture.")
             return false
         }
         val rooms = houseFurnitureRooms
@@ -501,7 +502,8 @@ class FurnitureCreation : Script {
             }
             "watering_can" -> if (wateringCan() == -1) {
                 if (message) {
-                    message("You need a watering can with some water in it to build plants.") // TODO proper message
+                    // https://rsprox.net/download/2593
+                    message("You need a watering can with water in order to plant garden plants.")
                 }
                 return false
             }
@@ -534,11 +536,11 @@ class FurnitureCreation : Script {
             return true
         }
         val type = nails(nails)
-        val chance = Tables.int("house_nails.$type.chance")
+        val chance = Tables.intRange("house_nails.$type.chance")
         val spare = inventory.count(type) - nails
         var bent = 0
         repeat(nails) {
-            while (bent <= spare && random.nextInt(100) >= chance) {
+            while (bent <= spare && !Level.success(levels.get(Skill.Construction), chance)) {
                 bent++
             }
         }
@@ -546,20 +548,22 @@ class FurnitureCreation : Script {
             return true
         }
         inventory.remove(type, bent)
-        message("You accidentally bend ${if (bent == 1) "a nail" else "$bent nails"}.", ChatType.Filter) // TODO proper message
+        repeat(bent) {
+            message("You accidentally bend a nail.", ChatType.Filter)
+        }
         if (bent > spare) {
-            message("You don't have enough nails left to finish building.") // TODO proper message
+            message("You don't have enough nails left.")
             return false
         }
         return true
     }
 
     /**
-     * The first type of nails the player has [amount] of
+     * The best type of nails the player has [amount] of
      */
     private fun Player.nails(amount: Int): String {
         val types = Tables.get("house_nails").rows().map { it.rowId }
-        return types.firstOrNull { inventory.contains(it, amount) } ?: types.first()
+        return types.lastOrNull { inventory.contains(it, amount) } ?: types.first()
     }
 
     /**

@@ -25,6 +25,8 @@ import world.gregs.voidps.type.random
  * Toys made on crafting tables which walk around once wound up and released, until they run down or whoever released them catches them.
  * Soldiers march straight ahead and fall over at walls, dolls turn around and mice run all over the place.
  * https://runescape.wiki/w/Toy_doll?oldid=3617875
+ * https://youtu.be/QSN5QBWeCQs?t=134
+ * https://rsprox.net/download/2598
  */
 class ClockworkToys : Script {
     private val toys = "toy_soldier,toy_doll,toy_mouse"
@@ -35,12 +37,13 @@ class ClockworkToys : Script {
         itemOption("Wind", toys) { (item, slot) ->
             if (inventory.replace(slot, item.id, "${item.id}_wound")) {
                 sound("poh_clockwork")
+                message("You wind up the ${item.id.removePrefix("toy_")}.")
             }
         }
 
         itemOption("Release", "toy_soldier_wound,toy_doll_wound,toy_mouse_wound") { (item, slot) ->
             if (inOwnHouse() && get("house_build_mode", false)) {
-                message("You cannot drop items while in building mode.")
+                message("You cannot release clockwork toys while in building mode.")
                 return@itemOption
             }
             if (!inventory.remove(slot, item.id)) {
@@ -83,12 +86,13 @@ class ClockworkToys : Script {
                 else -> null
             }
             if (chance != null && !Level.success(levels.get(Skill.Agility), chance)) {
-                message("You fail to catch the ${target.def.name.lowercase()}.") // TODO proper message
+                message("You fail to catch the ${target.id.removePrefix("toy_")}.") // TODO proper message
                 return@npcOperate
             }
             inventory.add(target.id)
             NPCs.remove(target)
             if (chance != null) {
+                message("You catch the ${target.id.removePrefix("toy_")}.")
                 exp(Skill.Agility, 3.0)
             }
         }

@@ -20,9 +20,12 @@ import itemOnNpc
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -183,7 +186,9 @@ class HouseServantTest : WorldTest() {
         player.use("teak_logs")
         player.dialogueOption("line1")
         player.intEntry(10)
+        player.dialogueContinue()
         player.dialogueOption("line1")
+        player.dialogueContinue()
         tick(30)
 
         assertEquals(10, player.inventory.count("teak_plank"))
@@ -275,7 +280,7 @@ class HouseServantTest : WorldTest() {
         player.dialogueOption("line2")
         player.dialogueOption("line1")
         player.dialogueContinue()
-        tick(13)
+        tick(43)
         player.dialogueContinue()
         player.dialogueOption("line2")
         player.dialogueContinue()
@@ -297,7 +302,7 @@ class HouseServantTest : WorldTest() {
         player.dialogueOption("line2")
         player.dialogueOption("line2")
         player.dialogueContinue()
-        tick(13)
+        tick(43)
 
         val zone = roomZone(player.instance()!!.tile.zone, dining)
         assertEquals(8, zone.toCuboid().sumOf { tile -> FloorItems.at(tile).count { it.id == "chocolate_cake" } })
@@ -455,6 +460,62 @@ class HouseServantTest : WorldTest() {
         Spawn.player(player)
         assertEquals(10, player.inventory.count("oak_plank"))
         assertNull(player["house_servant_item"])
+    }
+
+    @Test
+    fun `Servant waits with what doesn't fit in the inventory`() {
+        val player = createOwner("demon_butler")
+        player.bank.add("oak_plank", 26)
+        player.inventory.add("shark", 20)
+        player.enterPortal()
+        player.npcOption(player.servant!!, "Fetch-from-bank")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line2")
+        player.intEntry(26)
+        tick(15)
+
+        assertEquals(8, player.inventory.count("oak_plank"))
+        assertEquals(18, player["house_servant_amount", 0])
+        assertEquals(0, player.bank.count("oak_plank"))
+
+        player.dialogueContinue()
+        player.inventory.remove("shark", 20)
+        player.npcOption(player.servant!!, "Talk-to")
+        tickIf { player.dialogue == null }
+
+        assertEquals(26, player.inventory.count("oak_plank"))
+        assertNull(player["house_servant_item"])
+    }
+
+    @Test
+    fun `Leaving the house banks what a servant is waiting with`() {
+        val player = createOwner("demon_butler")
+        player.bank.add("oak_plank", 26)
+        player.inventory.add("shark", 28)
+        player.enterPortal()
+        player.npcOption(player.servant!!, "Fetch-from-bank")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line2")
+        player.intEntry(26)
+        tick(15)
+
+        player.leaveHouse()
+
+        assertEquals(26, player.bank.count("oak_plank"))
+        assertNull(player["house_servant_item"])
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["rick", "maid", "cook", "butler", "demon_butler"])
+    fun `Every servant has something to say for everything`(id: String) {
+        val row = Rows.get("house_servants.$id")
+        val lines = listOf(
+            "offer", "skills", "hired", "low_level", "unpaid", "greeting", "rang", "bank", "missing", "returned", "returned_full", "bones", "tea", "milk", "dinner",
+            "drinks", "drink", "greet", "wage_due", "paid", "fired", "no_kitchen", "no_table", "no_ale", "banking", "bank_full",
+        )
+        for (line in if (row.bool("sawmill")) lines + listOf("logs", "cost", "sawing") else lines) {
+            assertTrue(row.string(line).isNotBlank(), line)
+        }
     }
 
     @Test

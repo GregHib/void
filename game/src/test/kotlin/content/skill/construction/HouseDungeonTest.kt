@@ -16,6 +16,7 @@ import content.skill.construction.HouseGrid.roomPosition
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
+import dialogueContinue
 import dialogueOption
 import intEntry
 import objectOption
@@ -306,8 +307,10 @@ class HouseDungeonTest : WorldTest() {
 
         owner.objectOption(chest, "Open")
         tickIf { owner.dialogue == null }
+        owner.dialogueContinue()
         owner.dialogueOption("line1")
         owner.intEntry(5000)
+        owner.dialogueContinue()
 
         assertEquals(1500, owner["house_treasure", 0])
         assertEquals(3500, owner.inventory.count("coins"))
@@ -430,30 +433,60 @@ class HouseDungeonTest : WorldTest() {
     }
 
     @Test
-    fun `Owner can't take coins a guest has already looted`() {
-        val owner = createOwner("treasure_room", "treasure_room_monster_space" to "demon", "treasure_room_treasure_space" to "oak_chest")
+    fun `Owners can only use their chest outside of challenge mode`() {
+        val owner = createOwner("treasure_room", "treasure_room_treasure_space" to "oak_chest")
         owner["house_treasure"] = 1000
         owner.enterPortal()
-        owner.startChallenge(pvp = false)
-        tick()
-        guards("poh_demon").single().levels.set(Skill.Constitution, 0)
-        tick(10)
         val chest = owner.objects(below, "oak_treasure_room_chest").single()
-        val guest = guest(owner, owner.zone(below).tile.add(4, 4))
-        owner.tele(owner.zone(below).tile.add(3, 3))
+        owner.tele(chest.tile.addY(-1))
+        owner.startChallenge(pvp = false)
         tick()
 
         owner.objectOption(chest, "Open")
-        tickIf { owner.dialogue == null }
-        owner.dialogueOption("line2")
-        guest.objectOption(chest, "Open")
-        tickIf { guest.inventory.isEmpty() }
-        owner.intEntry(1000)
-        tick()
+        tick(3)
+        assertNull(owner.dialogue)
+        assertTrue(owner.containsMessage("Only guests can open the chest"))
 
-        assertEquals(1000, guest.inventory.count("coins"))
-        assertEquals(0, owner.inventory.count("coins"))
+        owner.stopChallenge()
+        owner.objectOption(chest, "Open")
+        tickIf { owner.dialogue == null }
+        owner.dialogueContinue()
+        owner.dialogueOption("line2")
+
+        assertEquals(1000, owner.inventory.count("coins"))
         assertEquals(0, owner["house_treasure", 0])
+        assertTrue(owner.containsMessage("In the chest you find 1,000 coins!"))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "Pick-lock,Thieving,oak_door,,99,250,100,true",
+        "Pick-lock,Thieving,oak_door,,99,251,0,false",
+        "Force,Strength,marble_door,,1,2,200,true",
+        "Pick-lock,Thieving,marble_door,,1,52,0,false",
+        "Pick-lock,Thieving,marble_door,lockpick,1,52,200,true",
+    )
+    fun `Locked doors are opened by skill`(option: String, skill: String, door: String, tool: String?, level: Int, roll: Int, xp: Int, opened: Boolean) {
+        val owner = createOwner("dungeon_corridor", "dungeon_door" to door)
+        owner.enterPortal()
+        owner.startChallenge(pvp = false)
+        tick()
+        val material = door.removeSuffix("_door")
+        val closed = owner.objects(below, "poh_dungeon_ldoor_${material}_closed").first()
+        val guest = guest(owner, closed.tile)
+        guest.levels.set(Skill.of(skill)!!, level)
+        if (tool != null) {
+            guest.inventory.add(tool)
+        }
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = if (until == 256) roll else 0
+        })
+
+        guest.objectOption(closed, option)
+        tick(6)
+
+        assertEquals(opened, GameObjects.findOrNull(closed.tile, closed.id) == null)
+        assertEquals(xp / 10.0, guest.experience.get(Skill.of(skill)!!), 0.01)
     }
 
     @Test

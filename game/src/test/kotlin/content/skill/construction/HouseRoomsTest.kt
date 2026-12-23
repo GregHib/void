@@ -274,6 +274,7 @@ class HouseRoomsTest : WorldTest() {
         owner.tele(chest.tile.addY(-1))
         owner.objectOption(chest, "Open")
         tickIf { owner.dialogue == null }
+        owner.dialogueContinue()
         owner.dialogueOption("line1")
         owner.intEntry(600)
         tick()

@@ -144,8 +144,10 @@ class HouseMenagerie : Script {
             return
         }
         val pets = petHouse
-        if (pets.items.count { it.isNotEmpty() } >= get("house_pet_limit", 15)) {
-            message("Your pet house is full.") // TODO proper message
+        val limit = get("house_pet_limit", 15)
+        if (pets.items.count { it.isNotEmpty() } >= limit) {
+            // https://rsprox.net/download/2782
+            message("The pet house is full. Only $limit creatures can live in this kind of pet house.")
             return
         }
         if (inventory.remove(item.id)) {

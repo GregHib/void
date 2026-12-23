@@ -21,7 +21,6 @@ import itemOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
-import skillCreation
 import walk
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.client.ui.dialogue
@@ -425,7 +424,8 @@ class HouseFurnitureTest : WorldTest() {
         player.itemOnObject(GameObjects.find(emptyTile.addY(1), "dahmaroc_statue_1"), 1)
         tick(2)
         assertNotNull(GameObjects.findOrNull(emptyTile.addY(1), "dahmaroc_statue_15"))
-        assertTrue(player.containsMessage("completed your own Statue"))
+        assertTrue(player.containsMessage("You add a section to the statue."))
+        assertTrue(player.dialogue!!.startsWith("dialogue_message"))
     }
 
     @Test
@@ -509,12 +509,11 @@ class HouseFurnitureTest : WorldTest() {
         val bench = createObject("crafting_table_2", emptyTile.addY(1))
 
         player.objectOption(bench, "Craft")
-        tickIf { !player.hasOpen("dialogue_skill_creation") }
-        player.skillCreation("Clockwork", 2)
-        tick(5)
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
 
-        assertEquals(2, player.inventory.count("clockwork"))
-        assertEquals(30.0, player.experience.get(Skill.Crafting))
+        assertEquals(1, player.inventory.count("clockwork"))
+        assertEquals(15.0, player.experience.get(Skill.Crafting))
     }
 
     @Test

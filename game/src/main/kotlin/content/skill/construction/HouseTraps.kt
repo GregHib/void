@@ -9,14 +9,12 @@ import content.skill.construction.HouseOubliette.Companion.fallIntoOubliette
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
 import world.gregs.voidps.engine.Script
-import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Interpolation.interpolate
@@ -31,7 +29,9 @@ import world.gregs.voidps.type.random
 /**
  * Dungeon traps are hidden until somebody steps on them while challenge mode is on. Agile players can dodge the traps in corridors and junctions,
  * traps in dungeon pits always go off.
+ * Nothing is said when they go off or are dodged.
  * https://runescape.wiki/w/Dungeon_(player-owned_house)?oldid=3926141
+ * https://rsprox.net/download/2885
  */
 class HouseTraps : Script {
     // 12% chance at level 1, 82% at level 99 - https://oldschool.runescape.wiki/w/Spike_trap
@@ -91,8 +91,8 @@ class HouseTraps : Script {
                 areaSound("poh_tanglevine", tile)
                 anim("human_plant_trap_hit_start")
                 delay(1)
-                // About five seconds, less with a higher Agility level. The exact times are guessed
-                repeat(interpolate(levels.get(Skill.Agility).coerceIn(1, 99), 8, 3, 1, 99)) {
+                // Less with a higher Agility level, the recording averages four and a half at an unknown level. The range is guessed
+                repeat(interpolate(levels.get(Skill.Agility).coerceIn(1, 99), 8, 4, 1, 99)) {
                     areaGfx("poh_plant_trap_loop", tile)
                     anim("human_plant_trap_hit_loop")
                     delay(1)
@@ -126,7 +126,6 @@ class HouseTraps : Script {
             "man_trap" -> areaSound("poh_man_trap_avoid", tile)
         }
         anim("human_spike_trap_miss")
-        message("You manage to avoid the trap.", ChatType.Filter) // TODO proper message
     }
 
     /**

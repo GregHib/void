@@ -1,8 +1,9 @@
+# Messages are from https://rsprox.net/download/269
 # https://runescape.wiki/w/Cup_of_tea?oldid=3844829
 [teapot_with_leaves_clay]
 remove = ["tea_leaves", "teapot_clay"]
 add = ["teapot_with_leaves_clay"]
-message = "You add the leaves to the teapot." # TODO proper message
+message = "You add the leaves to the teapot."
 
 # https://runescape.wiki/w/Hot_kettle?oldid=4335766
 [pot_of_tea_clay]
@@ -11,7 +12,7 @@ level = 20
 xp = 52.0
 remove = ["hot_kettle", "teapot_with_leaves_clay"]
 add = ["kettle", "pot_of_tea_clay_4"]
-message = "You pour the water into the teapot." # TODO proper message
+message = "You pour the water into the teapot."
 
 [cup_of_tea_clay_milky]
 remove = ["cup_of_tea_clay", "bucket_of_milk"]
@@ -21,7 +22,7 @@ message = "You add some milk to the tea." # TODO proper message
 [teapot_with_leaves_white]
 remove = ["tea_leaves", "teapot_white"]
 add = ["teapot_with_leaves_white"]
-message = "You add the leaves to the teapot." # TODO proper message
+message = "You add the leaves to the teapot."
 
 # https://runescape.wiki/w/Hot_kettle?oldid=4335766
 [pot_of_tea_white]
@@ -30,7 +31,7 @@ level = 20
 xp = 52.0
 remove = ["hot_kettle", "teapot_with_leaves_white"]
 add = ["kettle", "pot_of_tea_white_4"]
-message = "You pour the water into the teapot." # TODO proper message
+message = "You pour the water into the teapot."
 
 [cup_of_tea_white_milky]
 remove = ["cup_of_tea_white", "bucket_of_milk"]
@@ -40,7 +41,7 @@ message = "You add some milk to the tea." # TODO proper message
 [teapot_with_leaves_gold]
 remove = ["tea_leaves", "teapot_gold"]
 add = ["teapot_with_leaves_gold"]
-message = "You add the leaves to the teapot." # TODO proper message
+message = "You add the leaves to the teapot."
 
 # https://runescape.wiki/w/Hot_kettle?oldid=4335766
 [pot_of_tea_gold]
@@ -49,7 +50,7 @@ level = 20
 xp = 52.0
 remove = ["hot_kettle", "teapot_with_leaves_gold"]
 add = ["kettle", "pot_of_tea_gold_4"]
-message = "You pour the water into the teapot." # TODO proper message
+message = "You pour the water into the teapot."
 
 [cup_of_tea_gold_milky]
 remove = ["cup_of_tea_gold", "bucket_of_milk"]
