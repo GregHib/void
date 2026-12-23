@@ -25,6 +25,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -126,7 +127,8 @@ class ClockworkToysTest : WorldTest() {
         chances(0.0)
         val player = createPlayer(emptyTile)
         val cat = player.follower("pet_cat")
-        val rat = createNPC("rat_rat_pits", emptyTile.addX(5))
+        val rat = createNPC("rat", emptyTile.addX(5))
+        rat["respawn_delay"] = 30
 
         player.npcOption(cat, "Interact-with")
         tickIf { player.dialogue == null }
@@ -135,8 +137,33 @@ class ClockworkToysTest : WorldTest() {
         tick(25)
 
         assertEquals(1, player["pet_rats_caught", 0])
-        assertTrue(rat !in NPCs)
+        assertTrue(rat.hide)
         assertEquals(player, (cat.mode as Follow).target)
+
+        tick(30)
+        assertFalse(rat.hide)
+        assertEquals(rat, NPCs.indexed(rat.index))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["pet_cat", "clockwork_cat"])
+    fun `Cats leave other players toy mice alone`(pet: String) {
+        chances(0.0)
+        val player = createPlayer(emptyTile, "player")
+        val other = createPlayer(emptyTile.addY(1), "other")
+        val cat = player.follower(pet)
+        other.release("toy_mouse")
+
+        if (pet == "pet_cat") {
+            player.npcOption(cat, "Interact-with")
+            tickIf { player.dialogue == null }
+            player.dialogueOption("line2")
+            repeat(3) { player.dialogueContinue() }
+            assertTrue(player.containsMessage("There aren't any vermin around."))
+        }
+        tick(25)
+
+        assertNotNull(toy("toy_mouse"))
     }
 
     @ParameterizedTest

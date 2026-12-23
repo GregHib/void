@@ -60,7 +60,7 @@ import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.inv.transact.operation.ShiftItem.shiftToFreeIndex
-import world.gregs.voidps.engine.queue.weakQueue
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 
@@ -431,7 +431,11 @@ class HouseServant : Script {
         servant.hide = false
         servant.tele(tile)
         follow(servant)
-        weakQueue("house_servant") {
+        // The owner could be busy, so chores wait for them unless they leave the house
+        queue("house_servant") {
+            if (get<NPC>("house_servant_npc") !== servant) {
+                return@queue
+            }
             when (task) {
                 "tea" -> serveTea()
                 "drinks" -> serveDrink()

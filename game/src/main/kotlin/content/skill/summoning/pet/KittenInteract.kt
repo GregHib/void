@@ -1,5 +1,7 @@
 package content.skill.summoning.pet
 
+import content.entity.combat.attackers
+import content.entity.combat.damageDealers
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.Sad
@@ -116,7 +118,8 @@ class KittenInteract : Script {
         }
 
         val prey = NPCs.at(tile.regionLevel)
-            .filter { it.isRat() || it.id == "toy_mouse" }
+            .filter { it.isRat() || (it.id == "toy_mouse" && it["owner", ""] == accountName) }
+            .filter { !it.hide && !it.dead }
             .filter { it.tile.distanceTo(tile) <= SCAN_RADIUS }
             .minByOrNull { it.tile.distanceTo(cat.tile) }
         val name = if (prey?.id == "toy_mouse") "mouse" else "rat"
@@ -168,7 +171,7 @@ fun isHellcat(cat: NPC): Boolean = petRowForNpc(cat.petNpc())?.rowId == "hellcat
 
 /**
  * Sends the player's [cat] running after its [prey] until it can pounce or [ticks] run out, then back to the player.
- * Prey which is caught is gone for good.
+ * Prey which is caught comes back if it respawns, otherwise it's gone for good.
  */
 fun Player.chase(cat: NPC, prey: NPC, ticks: Int = CHASE_TICKS, finish: suspend Player.(caught: Boolean) -> Unit = {}) {
     if ((cat.mode as? Follow)?.target !== prey) {
@@ -177,7 +180,7 @@ fun Player.chase(cat: NPC, prey: NPC, ticks: Int = CHASE_TICKS, finish: suspend 
         cat.running = true
     }
     queue("kitten_chase", 1) {
-        val found = pet?.index == cat.index && NPCs.indexed(prey.index) === prey
+        val found = pet?.index == cat.index && prey.catchable()
         val reached = found && prey.tile.distanceTo(cat.tile) <= POUNCE_RADIUS
         if (found && !reached && ticks > 1) {
             chase(cat, prey, ticks - 1, finish)
@@ -192,13 +195,26 @@ fun Player.chase(cat: NPC, prey: NPC, ticks: Int = CHASE_TICKS, finish: suspend 
             if (pet?.index == cat.index) {
                 cat.mode = Follow(cat, this)
             }
-            val caught = reached && random.nextDouble() < CATCH_CHANCE && NPCs.indexed(prey.index) === prey
+            val caught = reached && random.nextDouble() < CATCH_CHANCE && prey.catchable()
             if (caught) {
-                NPCs.remove(prey)
+                eat(prey)
             }
             finish(caught)
         }
     }
+}
+
+private fun NPC.catchable() = NPCs.indexed(index) === this && !hide && !dead
+
+private fun eat(prey: NPC) {
+    if (!prey.contains("respawn_tile")) {
+        NPCs.remove(prey)
+        return
+    }
+    prey.steps.clear()
+    prey.attackers.clear()
+    prey.damageDealers.clear()
+    prey.respawn(prey["respawn_delay", 60])
 }
 
 /** Adult-cat catspeak Talk-to: 4-option chathead tree that re-opens until the player picks the quit option. */

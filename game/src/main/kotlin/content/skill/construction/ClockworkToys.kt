@@ -2,12 +2,12 @@ package content.skill.construction
 
 import content.skill.construction.House.Companion.inOwnHouse
 import content.skill.summoning.pet.chase
+import content.skill.summoning.pet.pet
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
-import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -127,11 +127,14 @@ class ClockworkToys : Script {
 
     /**
      * Clockwork cats chase mice like other cats chase rats https://runescape.wiki/w/Toy_mouse?oldid=3844642
-     * They can't be told to, so go after each mouse near them once by themselves. Guessed
+     * They can't be told to, so go after each of their owner's mice near them once by themselves. Guessed
      */
     private fun chase(mouse: NPC) {
-        val cat = NPCs.at(mouse.tile.regionLevel).firstOrNull { it.id == "pet_clockwork_cat_baby" && it.tile.distanceTo(mouse.tile) <= chaseRadius } ?: return
-        val owner = (cat.mode as? Follow)?.target as? Player ?: return
+        val owner = mouse.owner ?: return
+        val cat = owner.pet ?: return
+        if (cat.id != "pet_clockwork_cat_baby" || (cat.mode as? Follow)?.target != owner || cat.tile.distanceTo(mouse.tile) > chaseRadius) {
+            return
+        }
         mouse["toy_chased"] = true
         owner.chase(cat, mouse)
     }

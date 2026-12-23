@@ -22,8 +22,10 @@ import objectOption
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
@@ -306,6 +308,52 @@ class HouseServantTest : WorldTest() {
 
         val zone = roomZone(player.instance()!!.tile.zone, dining)
         assertEquals(8, zone.toCuboid().sumOf { tile -> FloorItems.at(tile).count { it.id == "chocolate_cake" } })
+    }
+
+    @Test
+    fun `Dinner is still served after closing a menu`() {
+        val player = createOwner("butler")
+        player.addKitchen("kitchen_larder_space" to "wooden_larder", "kitchen_table_space" to "oak_kitchen_table", "kitchen_stove_space" to "small_oven", "kitchen_shelf_space" to "wooden_shelves_1")
+        player.addHouseRoom("dining_room", dining)
+        player.addHouseFurniture(dining, "dining_room_table_space", "oak_dining_table")
+        player.enterPortal()
+        player.npcOption(player.servant!!, "Talk-to")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line2")
+        player.dialogueOption("line2")
+        player.dialogueContinue()
+        player.open("pet_house")
+        tick(43)
+        val zone = roomZone(player.instance()!!.tile.zone, dining)
+        val served = { zone.toCuboid().sumOf { tile -> FloorItems.at(tile).count { it.id == "chocolate_cake" } } }
+        assertEquals(0, served())
+
+        player.closeMenu()
+        tick(2)
+
+        assertEquals(8, served())
+    }
+
+    @Test
+    fun `Tea isn't served after leaving the house`() {
+        val player = createOwner("butler")
+        player.addKitchen("kitchen_larder_space" to "wooden_larder", "kitchen_sink_space" to "sink", "kitchen_stove_space" to "small_oven", "kitchen_shelf_space" to "teak_shelves_2")
+        player.enterPortal()
+        player.npcOption(player.servant!!, "Talk-to")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line2")
+        player.dialogueOption("line1")
+        player.dialogueContinue()
+        player.open("pet_house")
+        tick(43)
+
+        player.leaveHouse()
+        player.closeMenu()
+        tick(3)
+
+        assertNull(player.dialogue)
     }
 
     @Test
