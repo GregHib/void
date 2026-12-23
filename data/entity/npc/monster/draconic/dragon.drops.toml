@@ -5,6 +5,7 @@ drops = [
     { table = "bronze_dragon_secondary" },
     { table = "hard_clue_scroll", roll = 128 },
     { table = "bronze_dragon_tertiary" },
+    { table = "bronze_dragon_charms", members = true },
 ]
 
 [bronze_dragon_primary]
@@ -56,6 +57,7 @@ drops = [
   { table = "iron_dragon_primary" },
   { table = "iron_dragon_secondary" },
   { table = "iron_dragon_tertiary" },
+  { table = "iron_dragon_charms", members = true },
 ]
 
 [iron_dragon_primary]
@@ -113,6 +115,15 @@ drops = [
   { id = "ferocious_ring_5", chance = 83 },
   { id = "starved_ancient_effigy", chance = 58 },
   { table = "elite_clue_scroll", chance = 20 },
+]
+
+[iron_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", amount = 2, chance = 132 },
+  { id = "green_charm", amount = 2, chance = 330 },
+  { id = "crimson_charm", amount = 2, chance = 132 },
+  { id = "blue_charm", amount = 2, chance = 26 },
 ]
 
 [black_dragon_drop_table]
@@ -193,6 +204,7 @@ drops = [
   { table = "hard_clue_scroll", roll = 128 },
   { table = "blue_dragon_pet_egg", members = true },
   { table = "blue_dragon_tertiary" },
+  { table = "blue_dragon_charms", members = true },
 ]
 
 [blue_dragon_primary]
@@ -237,6 +249,7 @@ drops = [
   { table = "green_dragon_secondary" },
   { table = "green_dragon_pet_egg", members = true },
   { table = "green_dragon_tertiary" },
+  { table = "green_dragon_charms", members = true },
 ]
 
 [green_dragon_primary]
@@ -287,6 +300,7 @@ drops = [
   { table = "steel_dragon_primary" },
   { table = "steel_dragon_secondary" },
   { table = "steel_dragon_tertiary" },
+  { table = "steel_dragon_charms", members = true },
 ]
 
 [steel_dragon_primary]
@@ -336,6 +350,15 @@ drops = [
   { table = "elite_clue_scroll", chance = 58 },
 ]
 
+[steel_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", amount = 3, chance = 144 },
+  { id = "green_charm", amount = 3, chance = 360 },
+  { id = "crimson_charm", amount = 3, chance = 144 },
+  { id = "blue_charm", amount = 3, chance = 29 },
+]
+
 [red_dragon_drop_table]
 type = "all"
 drops = [
@@ -344,6 +367,7 @@ drops = [
   { table = "hard_clue_scroll", roll = 128 },
   { table = "red_dragon_pet_egg", members = true },
   { table = "red_dragon_tertiary" },
+  { table = "red_dragon_charms", members = true },
 ]
 
 [red_dragon_primary]
@@ -413,6 +437,7 @@ drops = [
   { table = "frost_dragon_secondary" },
   { table = "frost_dragon_tertiary" },
   { table = "hard_clue_scroll", chance = 128 },
+  { table = "frost_dragon_charms", members = true },
 ]
 [frost_dragon_secondary]
 roll = 1040
@@ -461,12 +486,30 @@ drops = [
   { id = "starved_ancient_effigy", chance = 2 },
 ]
 
+[frost_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", chance = 181 },
+  { id = "green_charm", chance = 452 },
+  { id = "crimson_charm", chance = 181 },
+  { id = "blue_charm", chance = 36 },
+]
+
 [blue_dragon_tertiary]
 roll = 5000
 drops = [
   { id = "blue_dragon_tail_bone", chance = 1250 },
   { id = "ferocious_ring_5", chance = 25 },
   { id = "starved_ancient_effigy", chance = 10 },
+]
+
+[blue_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", chance = 113 },
+  { id = "green_charm", chance = 282 },
+  { id = "crimson_charm", chance = 113 },
+  { id = "blue_charm", chance = 23 },
 ]
 
 [bronze_dragon_tertiary]
@@ -479,6 +522,15 @@ drops = [
   { table = "elite_clue_scroll", chance = 10 },
 ]
 
+[bronze_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", chance = 131 },
+  { id = "green_charm", chance = 327 },
+  { id = "crimson_charm", chance = 131 },
+  { id = "blue_charm", chance = 26 },
+]
+
 [green_dragon_tertiary]
 roll = 5000
 drops = [
@@ -487,9 +539,27 @@ drops = [
   { table = "hard_clue_scroll", chance = 29 },
 ]
 
+[green_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", chance = 66 },
+  { id = "green_charm", chance = 166 },
+  { id = "crimson_charm", chance = 66 },
+  { id = "blue_charm", chance = 13 },
+]
+
 [red_dragon_tertiary]
 roll = 5000
 drops = [
   { id = "red_dragon_tail_bone", chance = 1250 },
   { id = "starved_ancient_effigy", chance = 29 },
+]
+
+[red_dragon_charms]
+roll = 1000
+drops = [
+  { id = "gold_charm", chance = 181 },
+  { id = "green_charm", chance = 452 },
+  { id = "crimson_charm", chance = 181 },
+  { id = "blue_charm", chance = 36 },
 ]
