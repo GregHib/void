@@ -81,8 +81,9 @@ class HouseRepairsTest : WorldTest() {
         "dharoks_platelegs,broken,99,40400",
         "dharoks_greataxe,broken,1,99500",
         "dharoks_greataxe,50,1,49750",
+        "torva_platebody,broken,99,1010000",
     )
-    fun `Smithing lowers the price of repairing barrows equipment`(item: String, state: String, level: Int, cost: Int) {
+    fun `Smithing lowers the price of repairing degraded equipment`(item: String, state: String, level: Int, cost: Int) {
         val player = createPlayer(emptyTile)
         player.levels.set(Skill.Smithing, level)
         player.inventory.transaction { set(0, Item("${item}_$state", if (state == "broken") 1 else 22500)) }

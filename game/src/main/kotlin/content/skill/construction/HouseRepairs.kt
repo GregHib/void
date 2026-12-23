@@ -1,5 +1,6 @@
 package content.skill.construction
 
+import content.area.misthalin.lumbridge.Bob.Companion.repairPrice
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
@@ -13,8 +14,6 @@ import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.drop.DropTables
-import world.gregs.voidps.engine.entity.item.slot
-import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
@@ -22,11 +21,10 @@ import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
-import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 /**
  * Workshop repair furniture which anyone in the house can use to fix broken items, or break them beyond repair.
- * Armour stands also repair barrows equipment for less than Bob in Lumbridge charges.
+ * Armour stands also repair degraded equipment for less than Bob in Lumbridge charges.
  * https://runescape.wiki/w/Template:Barrows_repair?oldid=2783645
  */
 class HouseRepairs(val dropTables: DropTables) : Script {
@@ -36,8 +34,6 @@ class HouseRepairs(val dropTables: DropTables) : Script {
         "armour_stand" to "human_use_armour_stand",
     )
     private val repairTicks = 3 // Guessed
-    private val brothers = setOf("ahrims", "dharoks", "guthans", "karils", "torags", "veracs")
-    private val prices = mapOf(EquipSlot.Hat to 60000, EquipSlot.Chest to 90000, EquipSlot.Legs to 80000, EquipSlot.Weapon to 100000)
 
     init {
         val broken = Tables.get("house_repairs").rows().joinToString(",") { it.rowId }
@@ -46,9 +42,9 @@ class HouseRepairs(val dropTables: DropTables) : Script {
             repair(target.id, item, slot)
         }
 
-        val barrows = Tables.get("repairable_items").rows().map { it.rowId }.filter { it.substringBefore("_") in brothers }
+        val degraded = Tables.get("repairable_items").rows().joinToString(",") { it.rowId }
 
-        itemOnObjectOperate(barrows.joinToString(","), "armour_stand") { (target, item, slot) ->
+        itemOnObjectOperate(degraded, "armour_stand") { (target, item, slot) ->
             restore(target.id, item, slot)
         }
     }
@@ -75,18 +71,11 @@ class HouseRepairs(val dropTables: DropTables) : Script {
     }
 
     /**
-     * Fully repairs barrows equipment for a price based on how far it has degraded, each Smithing level takes half a percent off.
-     * https://runescape.wiki/w/Barrows_equipment?oldid=3807554
+     * Fully repairs degraded equipment for less than Bob the higher the players Smithing level
      */
     private suspend fun Player.restore(furniture: String, item: Item, slot: Int) {
         val repaired = Tables.itemOrNull("repairable_items.${item.id}.repaired") ?: return
-        val full = prices[item.slot] ?: return
-        // Equipment degrades in quarters named by the condition they start at, each with its own charges
-        val quarters = (item.id.substringAfterLast("_").toIntOrNull() ?: 0) / 25
-        val charges = item.def["charges", 1]
-        val condition = if (quarters == 0) 0 else item.charges(this) + charges * (quarters - 1)
-        val price = full * (charges * 4L - condition) / (charges * 4)
-        val cost = (price * (200 - levels.get(Skill.Smithing)) / 200).toInt()
+        val cost = repairPrice(item, smithing = levels.get(Skill.Smithing))
         statement("Repairing your ${item.def.name} will cost $cost coins.") // TODO proper message
         choice("Repair it?") {
             option("Yes") {
