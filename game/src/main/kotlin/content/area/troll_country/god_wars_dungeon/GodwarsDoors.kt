@@ -8,7 +8,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 class GodwarsDoors : Script {
 
     init {
-        objectOperate("Open", "big_door_saradomin_closed,big_door_bandos_closed,big_door_armadyl_closed,big_door_zamorak_closed") { (target) ->
+        objectOperate("Open", "big_door_saradomin_closed,big_door_bandos_closed,big_door_armadyl_closed,big_door_zamorak_closed,big_door_zaros_closed") { (target) ->
             val god = target.id.removePrefix("big_door_").removeSuffix("_closed")
             if (tile in Areas["${god}_chamber"]) {
                 enterDoor(target)

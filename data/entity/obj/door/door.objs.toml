@@ -3400,11 +3400,11 @@ examine = "A door."
 id = 57137
 examine = "A door."
 
-[big_door_11_opened]
+[big_door_zaros_opened]
 id = 57257
 examine = "Looks foreboding!"
 
-[big_door_11_closed]
+[big_door_zaros_closed]
 id = 57258
 examine = "Looks foreboding!"
 
