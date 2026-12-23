@@ -2,6 +2,7 @@ package content.area.troll_country.god_wars_dungeon.zaros
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import content.entity.combat.Target
 import content.entity.combat.attacking
 import content.entity.combat.hit.Hit
@@ -266,12 +267,12 @@ class NexTest : WorldTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("shadow,range,86", "shadow,slash,86", "shadow,damage,90", "smoke,slash,90")
-    fun `Shadow phase attacks drain prayer`(phase: String, type: String, prayer: Int) {
+    @CsvSource("shadow,range,200,87", "shadow,range,10,87", "shadow,slash,200,87", "shadow,damage,200,90", "smoke,slash,200,90")
+    fun `Shadow phase attacks drain prayer`(phase: String, type: String, damage: Int, prayer: Int) {
         val (player, nex) = fight(phase)
         player.levels.set(Skill.Prayer, 90)
 
-        nex.hit(player, offensiveType = type, damage = 200)
+        nex.hit(player, offensiveType = type, damage = damage)
 
         assertEquals(prayer, player.levels.get(Skill.Prayer))
     }
@@ -457,6 +458,7 @@ class NexTest : WorldTest() {
 
         assertEquals(if (escapes) 80 else 40, player.levels.get(Skill.Prayer))
         assertEquals(if (escapes) 60 else 30, target.levels.get(Skill.Prayer))
+        assertEquals(!escapes, target.containsMessage("You didn't make it far enough in time - Nex fires a punishing attack!"))
     }
 
     @Test
@@ -464,11 +466,14 @@ class NexTest : WorldTest() {
         val (player, nex) = fight("ice")
         val close = fighter(nex.tile.add(3, 1))
         val outside = fighter(nex.tile.add(4, 1))
+        hitEveryTime()
 
         special(nex, player, "containment")
         tick(6)
 
-        assertTrue(close.levels.get(Skill.Constitution) <= 790)
+        // 350 less what's restored naturally since
+        assertTrue(close.levels.get(Skill.Constitution) in 640..690)
+        assertTrue(close.containsMessage("The icicles spike you to the spot!"))
         assertTrue(close.softTimers.contains("sever"))
         assertTrue(close.stunned)
         assertEquals(990, outside.levels.get(Skill.Constitution))
@@ -496,6 +501,7 @@ class NexTest : WorldTest() {
         tick(10)
 
         assertTrue(player.levels.get(Skill.Constitution) <= 520)
+        assertTrue(player.containsMessage("The centre of the ice prison freezes you to the bone!"))
         assertFalse(stalagmite(player.tile.addY(1)))
     }
 
@@ -511,6 +517,9 @@ class NexTest : WorldTest() {
         friend.objectOption(GameObjects.getShape(player.tile.addX(1), 10)!!, "Attack")
         tick(2)
         assertFalse(stalagmite(player.tile.addX(1)))
+        assertTrue(stalagmite(player.tile.addY(1)))
+        assertTrue(stalagmite(player.tile.add(1, 1)))
+        assertTrue(friend.containsMessage("You managed to destroy the icicle!"))
         assertFalse(player.stunned)
         assertFalse(player.delayed)
         player.tele(player.tile.addX(1))
@@ -735,6 +744,21 @@ class NexTest : WorldTest() {
         nex.transform("nex_soul_split")
         assertEquals(200, player.hit(nex, offensiveType = "slash", delay = 0, damage = 200))
         assertEquals(970, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Darkness and traps take turns every four attacks`() {
+        val (player, nex) = fight("shadow")
+        val specials = mutableListOf<String?>()
+        repeat(9) {
+            nex.stop("nex_busy")
+            CombatApi.prepare(nex, player)
+            specials.add(nex["next_attack"])
+            nex.start("nex_busy", 1000)
+            tick(4)
+        }
+
+        assertEquals(listOf("embrace_darkness", null, null, null, "shadow_traps", null, null, null, "embrace_darkness"), specials)
     }
 
     @Test

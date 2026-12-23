@@ -69,11 +69,13 @@ class NexIce(val steps: StepValidator) : Script {
             anim("human_punch")
             delay(1)
             target.remove()
+            // https://youtu.be/jR3ADttmSwM?t=188
+            message("You managed to destroy the icicle!")
             for (player in players()) {
                 if (player.tile.within(target.tile, 1) && player["nex_imprisoned", false]) {
                     release(player)
                     // There's no way past a corner by itself, so the ones beside it go too
-                    // TODO how corners were handled isn't known, only that breaking one is enough to escape
+                    // TODO only a side was seen being broken, how corners were handled isn't known
                     for (tile in listOf(Tile(target.tile.x, player.tile.y), Tile(player.tile.x, target.tile.y))) {
                         GameObjects.findOrNull(tile, "nex_prison_stalagmite")?.remove()
                     }
@@ -95,11 +97,13 @@ class NexIce(val steps: StepValidator) : Script {
                     continue
                 }
                 // Not a regular hit as the client won't play this over a block
-                player.directHit(nex, random.nextInt(200, 401))
+                // e.g. 28, 158 and 342: https://youtu.be/vpDWORQvtDE?t=231
+                // https://runescape.wiki/w/Nex?oldid=4463733
+                player.directHit(nex, random.nextInt(351))
                 player.anim("nex_spiked", override = true)
                 player.steps.clear()
-                player.message("The icicle spikes you to the spot!")
-                nex.stun(player, STUN_TICKS, delay = false)
+                player.message("The icicles spike you to the spot!")
+                nex.stun(player, STUN_TICKS, delay = false, message = false)
                 disablePrayers(player, 8)
             }
             for (tile in ring) {
@@ -123,7 +127,7 @@ class NexIce(val steps: StepValidator) : Script {
             // https://runescape.wiki/w/Nex?oldid=3832207
             for (player in players()) {
                 if (player.tile != centre && player.tile.within(centre, 1)) {
-                    player.directHit(nex, random.nextInt(200, 401)) // TODO amount isn't known, this is the same as containment
+                    player.directHit(nex, random.nextInt(351)) // TODO amount isn't known, this is the same as containment
                 }
             }
             for (tile in centre.toCuboid(1)) {
@@ -132,13 +136,15 @@ class NexIce(val steps: StepValidator) : Script {
                 }
             }
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
-            nex.stun(target, 8, delay = false)
+            nex.stun(target, 8, delay = false, message = false)
             disablePrayers(target, 8)
             target["nex_imprisoned"] = true
             nex.queue("nex_ice_prison_end", 8) {
                 target.clear("nex_imprisoned")
                 if (target.tile == centre) {
+                    // e.g. 620 and 624: https://youtu.be/vpDWORQvtDE?t=233
                     // https://runescape.wiki/w/Nex?oldid=3832207
+                    target.message("The centre of the ice prison freezes you to the bone!")
                     nex.hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(500, 851))
                 }
             }

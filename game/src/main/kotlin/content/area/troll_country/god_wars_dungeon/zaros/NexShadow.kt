@@ -31,7 +31,8 @@ class NexShadow : Script {
             // Everything but the traps
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
             if (get("nex_phase", "") == "shadow" && type != "damage" && damage > 0) {
-                target.levels.drain(Skill.Prayer, damage / 50) // TODO amount isn't known, this is the same as in her ice phase
+                // The same for hits of 9 and 209: https://youtu.be/YeXvDRnvqTw?t=56
+                target.levels.drain(Skill.Prayer, 3)
             }
         }
 
@@ -72,7 +73,8 @@ class NexShadow : Script {
             val distance = player.tile.distanceTo(nex.tile.add(1, 1))
             player["godwars_brightness"] = if (dark) (60 + distance * 10).coerceAtMost(255) else 255
             if (dark && distance <= CLOSE) {
-                player.directHit(nex, random.nextInt(10, 51)) // TODO amount of damage isn't known
+                // e.g. 2, 26 and 49: https://youtu.be/vpDWORQvtDE?t=98
+                player.directHit(nex, random.nextInt(1, 51))
             }
         }
         if (dark) {

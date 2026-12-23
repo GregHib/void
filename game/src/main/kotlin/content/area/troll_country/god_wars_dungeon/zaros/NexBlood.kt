@@ -95,8 +95,8 @@ class NexBlood : Script {
      * https://youtu.be/K4wxNdm3NK8?t=234
      */
     private fun sacrifice(nex: NPC, target: Player) {
-        // https://github.com/roe69/osrs-boss-simulator/blob/main/docs/bosses/nex.md
-        target.message("Nex has marked you for a blood sacrifice! RUN!")
+        // https://youtu.be/vpDWORQvtDE?t=222
+        target.message("<dark_red>Nex has marked you for sacrifice, RUN!")
         target.colourOverlay(RED, 0, 180)
         target.softTimers.start("colour_overlay")
         nex.queue("nex_blood_sacrifice", 5) {
@@ -105,6 +105,7 @@ class NexBlood : Script {
             if (target.dead || target.tile !in Areas["nex_chamber"] || !target.tile.within(nex.tile.add(1, 1), 8)) {
                 return@queue
             }
+            target.message("You didn't make it far enough in time - Nex fires a punishing attack!")
             nex.anim("nex_cast_multi")
             // e.g. 18, 9 and 1: https://youtu.be/K4wxNdm3NK8?t=239
             cast(nex, target, "nex_sacrifice", "nex_blood_travel", "blood_barrage_impact", falloff = 0.5)

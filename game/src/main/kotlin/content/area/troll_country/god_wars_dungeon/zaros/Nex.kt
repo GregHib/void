@@ -86,8 +86,9 @@ class Nex : Script {
                 NPCs.remove(npc)
             }
             if (dead) {
-                // TODO how long she takes to return isn't known
-                wake(50)
+                // Two kills in a row were both two minutes apart, although a year after release
+                // https://youtu.be/1BXeQORK6pg?t=210
+                wake(200)
             }
         }
 
@@ -286,8 +287,9 @@ class Nex : Script {
             } else {
                 "drag" to 26
             }
-            // TODO unclear when she darkens the room again, sometimes it's before every trap and sometimes not for a minute
-            "shadow" -> if (last == "" || last == "shadow_traps" && random.nextBoolean()) "embrace_darkness" to 0 else "shadow_traps" to 26
+            // One every four attacks, taking turns
+            // https://youtu.be/gel29lC0ngg?t=161
+            "shadow" -> if (last != "embrace_darkness") "embrace_darkness" to 14 else "shadow_traps" to 14
             "blood" -> if (last != "siphon") "siphon" to 26 else "blood_sacrifice" to 26
             "ice" -> if (last != "containment") "containment" to 14 else "ice_prison" to 34
             else -> null to 0
@@ -380,7 +382,9 @@ class Nex : Script {
                 // https://runescape.wiki/w/Nex/Strategies?oldid=37233491
                 val blocked = target["protected_damage", 0].coerceAtMost(500)
                 if (blocked > 0) {
-                    source.directHit(blocked / 10, "deflect", source = target) // TODO amount isn't known, this is the same as a player's curse
+                    // https://runescape.wiki/w/Deflect_Melee?oldid=3844956
+                    // https://github.com/roe69/osrs-boss-simulator/blob/main/docs/bosses/nex.md
+                    source.directHit(blocked / 10, "deflect", source = target)
                 }
                 return 0
             }
