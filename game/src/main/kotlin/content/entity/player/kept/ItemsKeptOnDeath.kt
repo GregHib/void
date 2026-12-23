@@ -14,8 +14,7 @@ import java.util.*
 
 object ItemsKeptOnDeath {
 
-    fun getAllOrdered(player: Player): List<Item> = player.inventory.items
-        .union(player.equipment.items.toList())
+    fun getAllOrdered(player: Player): List<Item> = (player.inventory.items + player.equipment.items)
         .filter { it.isNotEmpty() }
         .sortedByDescending { it.def.cost }
 
