@@ -17,7 +17,7 @@ class GodwarsDoors : Script {
             }
 
             if (get("${god}_killcount", 0) < 40) {
-                // https://youtu.be/Kq5Gg7ZFqs8?t=176
+                // TODO messages were only seen for Zaros https://youtu.be/Kq5Gg7ZFqs8?t=176
                 message("This door is locked by the power of ${god.toTitleCase()}. You will need to kill at least 40 of his followers before the door will open.")
                 return@objectOperate
             }

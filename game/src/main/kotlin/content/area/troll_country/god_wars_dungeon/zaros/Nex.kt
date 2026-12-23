@@ -191,6 +191,7 @@ class Nex : Script {
     }
 
     /**
+     * TODO how strong hers is isn't known
      * The same as a player's, the share taken from her target's levels is added in [Prayer]
      * https://runescape.wiki/w/Turmoil?oldid=3909040
      */
