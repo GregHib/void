@@ -70,12 +70,15 @@ class HouseMenagerie : Script {
             tab(Tab.Inventory)
             interfaceOptions.send(id, "items")
             interfaceOptions.unlockAll(id, "items", 0 until 15)
+            interfaceOptions.send("pet_house_side", "inventory")
+            interfaceOptions.unlockAll("pet_house_side", "inventory", 0 until 28)
             sendInventory(petHouse)
             sendInventory(inventory)
         }
 
         interfaceClosed("pet_house") {
             close("pet_house_side")
+            open("inventory")
         }
 
         interfaceOption("Close", "pet_house:close") {

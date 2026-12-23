@@ -23,6 +23,7 @@ import objectOption
 import org.junit.jupiter.api.Test
 import walk
 import world.gregs.voidps.engine.GameLoop
+import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
@@ -606,6 +607,11 @@ class HouseFurnitureTest : WorldTest() {
 
         assertEquals(0, player.inventory.count("pet_cat"))
         assertEquals(1, player.inventories.inventory("pet_house").count("pet_cat"))
+
+        player.closeMenu()
+
+        assertFalse(player.hasOpen("pet_house_side"))
+        assertTrue(player.hasOpen("inventory"))
     }
 
     @Test
