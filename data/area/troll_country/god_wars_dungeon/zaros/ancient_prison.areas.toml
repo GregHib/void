@@ -2,7 +2,7 @@
 x = [2848, 2943]
 y = [5184, 5247]
 level = 0
-tags = ["multi_combat", "no_random_events", "no_cannon"]
+tags = ["multi_combat", "no_random_events", "no_cannon", "no_cannon_zaros"]
 
 # Bank room between the big door and Nex
 [zaros_chamber]

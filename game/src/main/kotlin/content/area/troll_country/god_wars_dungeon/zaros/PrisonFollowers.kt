@@ -8,6 +8,7 @@ import content.entity.combat.target
 import content.entity.effect.freeze
 import content.entity.effect.stun
 import content.entity.effect.toxin.poison
+import content.entity.gfx.areaGfx
 import content.entity.proj.shoot
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
@@ -18,6 +19,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
 /**
@@ -50,11 +52,16 @@ class PrisonFollowers : Script {
         }
 
         npcAttack("ancient_warrior", "dust") { target ->
-            // TODO graphic of the dust closing in isn't known
+            // TODO graphic isn't known, only that it's "little black clouds" which close in on them in an X
             val tile = target.tile
-            queue("ancient_warrior_dust", 4) {
-                if (target.tile.within(tile, 1)) {
-                    hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(300, 403))
+            dust(tile, 2)
+            queue("ancient_warrior_dust", 2) {
+                dust(tile, 1)
+                queue("ancient_warrior_dust", 2) {
+                    dust(tile, 0)
+                    if (target.tile.within(tile, 1)) {
+                        hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(300, 403))
+                    }
                 }
             }
         }
@@ -87,6 +94,12 @@ class PrisonFollowers : Script {
                 "blood" -> directHit(damage / 4, "healed")
                 "ice" -> freeze(target, 8)
             }
+        }
+    }
+
+    private fun dust(tile: Tile, distance: Int) {
+        for (corner in setOf(tile.add(distance, distance), tile.add(distance, -distance), tile.add(-distance, distance), tile.add(-distance, -distance))) {
+            areaGfx("burrow_dust", corner)
         }
     }
 

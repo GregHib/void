@@ -364,6 +364,7 @@ class DwarfMulticannon(private val lineValidator: LineValidator) : Script {
             "no_cannon_temple" to "This temple is ancient and would probably collapse if you started firing a cannon.",
             "no_cannon_dark_forces" to "Dark forces are preventing the dwarven construction from working.",
             "no_cannon_damp" to "The ground is too damp.",
+            "no_cannon_zaros" to "The power of Zaros prevents you from setting a cannon up here.",
         )
 
         private val BLOCKED = CollisionFlag.FLOOR or

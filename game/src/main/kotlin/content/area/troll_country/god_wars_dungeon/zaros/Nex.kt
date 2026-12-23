@@ -19,11 +19,14 @@ import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.midi
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.engine.queue.queue
@@ -185,6 +188,8 @@ class Nex : Script {
         nex.start("action_delay", 4)
     }
 
+    private fun fighting(npc: NPC) = npc.mode is CombatMovement || npc.mode is Interact
+
     /**
      * The mage she called on attacks anyone close by
      */
@@ -193,7 +198,7 @@ class Nex : Script {
             return
         }
         val mage = NPCs.findOrNull(nex.tile.regionLevel, mages[phases.indexOf(nex["nex_phase", ""])]) ?: return
-        if (mage.dead || mage.mode !is EmptyMode) {
+        if (mage.dead || fighting(mage)) {
             return
         }
         val target = players().filter { it.tile.within(mage.tile, 12) }.randomOrNull(random) ?: return
@@ -208,8 +213,8 @@ class Nex : Script {
             return
         }
         var target = nex.target as? Player
-        if (target == null || target.dead || target.tile !in Areas["nex_chamber"] || nex.mode is PauseMode || nex.mode is EmptyMode) {
-            target = players().random(random)
+        if (target == null || target.dead || target.tile !in Areas["nex_chamber"] || !fighting(nex)) {
+            target = furthest(nex)
             nex.interactPlayer(target, "Attack")
         }
         if (nex.tile.distanceTo(target.tile) <= 8 || nex.hasClock("nex_fly_delay")) {
@@ -222,7 +227,16 @@ class Nex : Script {
         nex.exactMove(tile, delay = 30)
     }
 
-    private fun canLand(tile: Tile) = tile in Areas["nex_chamber"] && tile.toCuboid(3, 3).none { Collisions.check(it, BLOCKED) }
+    /**
+     * She goes for whoever is furthest away, then whoever has the least magic defence
+     * https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+     */
+    private fun furthest(nex: NPC) = players().maxWith(
+        compareBy<Player> { it.tile.distanceTo(nex.tile.add(1, 1)) }
+            .thenByDescending { Hit.rating(nex, it, "magic", Item.EMPTY, special = false, offense = false) },
+    )
+
+    private fun canLand(tile: Tile) = tile in Areas["nex_chamber"] && tile.toCuboid(3, 3).all { clear(it) }
 
     /**
      * Specials are used about every seven attacks and mostly alternate
@@ -247,18 +261,29 @@ class Nex : Script {
 
     companion object {
         private val centre = Tile(2924, 5202)
+        private val combatSkills = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)
         private const val BLOCKED = CollisionFlag.FLOOR or CollisionFlag.OBJECT or CollisionFlag.BLOCK_PLAYERS
         private val phases = listOf("smoke", "shadow", "blood", "ice", "zaros")
         private val phaseShouts = listOf("Fill my soul with smoke!", "Darken my shadow!", "Flood my lungs with blood!", "Infuse me with the power of ice!", "NOW, THE POWER OF ZAROS!")
         private val phaseVoices = listOf("nex_fill_smoke", "nex_darken", "nex_flood_blood", "nex_infuse_me_ice", "nex_power_of_zaros")
         private val mages = listOf("fumus", "umbra", "cruor", "glacies")
-        private val corners = listOf(Tile(2913, 5215), Tile(2937, 5215), Tile(2937, 5191), Tile(2913, 5191))
+
+        // The only tile which can be stood on in the middle of each alcove
+        private val corners = listOf(Tile(2913, 5216), Tile(2937, 5216), Tile(2937, 5191), Tile(2913, 5191))
 
         private fun voiceId(mage: String) = if (mage == "cruor") "crour" else mage
 
         fun players(): List<Player> {
             val area = Areas["nex_chamber"]
             return area.toZones(0).flatMap { Players.at(it) }.filter { it.tile in area && !it.dead }
+        }
+
+        fun clear(tile: Tile) = !Collisions.check(tile, BLOCKED)
+
+        fun drainCombat(player: Player) {
+            for (skill in combatSkills) {
+                player.levels.drain(skill, 2)
+            }
         }
 
         fun shout(nex: NPC, text: String, voice: String) {

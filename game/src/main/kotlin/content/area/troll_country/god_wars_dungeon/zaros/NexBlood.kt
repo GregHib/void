@@ -22,7 +22,9 @@ class NexBlood : Script {
 
     init {
         npcAttack("nex", "blood") { target ->
-            cast(this, "nex_blood", "nex_blood_travel", "blood_barrage_impact", listOf(target as Player))
+            // Splashes onto those standing next to the target
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            cast(this, "nex_blood", "nex_blood_travel", "blood_barrage_impact", players().filter { it.tile.within(target.tile, 1) })
         }
 
         npcCombatAttack("nex") { (_, damage, _, _, spell) ->
@@ -64,9 +66,10 @@ class NexBlood : Script {
         nex.queue("nex_siphon_end", 8) {
             nex["nex_siphoning"] = false
         }
-        // They come in pairs away from her, on a rare occasion not at all
+        // They come in pairs away from her, on a rare occasion not at all and never once she has called on Cruor
         // https://runescape.wiki/w/Nex?oldid=3832207
-        if (random.nextInt(10) == 0) {
+        // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+        if (nex["nex_barrier", false] || random.nextInt(10) == 0) {
             return
         }
         val tile = Areas["nex_chamber"].random(size = 2) ?: return
@@ -87,8 +90,9 @@ class NexBlood : Script {
         target.colourOverlay(RED, 0, 180)
         target.softTimers.start("colour_overlay")
         nex.queue("nex_blood_sacrifice", 5) {
-            // TODO distance needed isn't known
-            if (target.dead || target.tile !in Areas["nex_chamber"] || !target.tile.within(nex.tile.add(1, 1), 7)) {
+            // Escaped by getting out of reach of her spells
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            if (target.dead || target.tile !in Areas["nex_chamber"] || !target.tile.within(nex.tile.add(1, 1), 8)) {
                 return@queue
             }
             nex.anim("nex_cast_multi")

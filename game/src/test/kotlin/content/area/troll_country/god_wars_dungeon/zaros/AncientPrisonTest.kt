@@ -62,7 +62,18 @@ class AncientPrisonTest : WorldTest() {
         player.objectOption(frozenDoor, "Open")
         tick(3)
 
+        assertTrue(player.containsMessage("doesn't seem to budge"))
         assertEquals(Tile(2885, 5279, 2), player.tile)
+    }
+
+    @Test
+    fun `Skeleton behind the door has a spare rope`() {
+        val player = createPlayer(Tile(2888, 5274, 2))
+
+        player.objectOption(GameObjects.find(Tile(2889, 5274, 2), "godwars_prison_skeleton"), "Investigate")
+        tick(3)
+
+        assertEquals(1, player.inventory.count("rope"))
     }
 
     @Test

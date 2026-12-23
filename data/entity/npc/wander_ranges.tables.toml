@@ -52175,6 +52175,12 @@ wander_range = 0
 [.nex]
 max_range = 40
 
+[.nex_soul_split]
+max_range = 40
+
+[.nex_deflect_melee]
+max_range = 40
+
 [.fumus]
 max_range = 14
 wander_range = 0

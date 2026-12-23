@@ -2,6 +2,8 @@ package content.area.troll_country.god_wars_dungeon.zaros
 
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.busy
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.cast
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.clear
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.drainCombat
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.shout
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.voice
@@ -26,7 +28,6 @@ import world.gregs.voidps.type.random
 class NexSmoke : Script {
 
     private val centre = Tile(2924, 5202)
-    private val combatSkills = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)
 
     init {
         npcAttack("nex", "smoke") {
@@ -78,11 +79,10 @@ class NexSmoke : Script {
 
     private fun cough(player: Player) {
         player.say("*Cough*")
-        // TODO damage and amount of levels drained isn't known, only that it's "some" and "drastic"
-        player.directHit(random.nextInt(10, 51))
-        for (skill in combatSkills) {
-            player.levels.drain(skill, 2)
-        }
+        player.directHit(random.nextInt(10, 51)) // TODO amount of damage isn't known, only that it's "some"
+        // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+        drainCombat(player)
+        player.levels.drain(Skill.Prayer, 20)
         for (other in players()) {
             if (other != player && other.tile.within(player.tile, 1)) {
                 infect(other)
@@ -137,20 +137,25 @@ class NexSmoke : Script {
     }
 
     /**
-     * Pulls in whoever is furthest away
+     * Pulls whoever is furthest away in to land next to her
+     * https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
      */
     private fun drag(nex: NPC) {
         val player = players().maxByOrNull { it.tile.distanceTo(nex.tile) } ?: return
+        val landing = nex.tile.add(-1, -1).toCuboid(5, 5).filter { it !in nex.tile.toCuboid(3, 3) && clear(it) }.minByOrNull { it.distanceTo(player.tile) } ?: return
         player.message("Nex draws you in...")
         player.steps.clear()
         player.gfx("nex_drag")
         player.anim("nex_drag")
-        player.exactMove(nex.tile.add(1, 1), delay = 60)
-        nex.stun(player, 3)
+        player.exactMove(landing, delay = 60)
+        nex.stun(player, STUN_TICKS)
         disablePrayers(player, 8)
     }
 
     companion object {
+        // https://runescape.wiki/w/Stun?oldid=37016437
+        const val STUN_TICKS = 6
+
         fun disablePrayers(player: Player, ticks: Int) {
             player["sever_ticks"] = ticks
             player.softTimers.start("sever")

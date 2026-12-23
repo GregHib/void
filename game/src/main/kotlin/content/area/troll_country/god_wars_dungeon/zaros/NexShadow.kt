@@ -43,7 +43,8 @@ class NexShadow : Script {
     }
 
     /**
-     * Darker the closer to Nex, standing right next to her as it falls hurts until you move away
+     * Darker the closer to Nex, standing right next to her hurts constantly until you move away
+     * https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
      */
     private fun embrace(nex: NPC) {
         for (player in players()) {
@@ -62,7 +63,7 @@ class NexShadow : Script {
         for (player in players()) {
             val distance = player.tile.distanceTo(nex.tile.add(1, 1))
             player["godwars_brightness"] = if (dark) (60 + distance * 10).coerceAtMost(255) else 255
-            if (dark && distance <= CLOSE && GameLoop.tick % 2 == 0) {
+            if (dark && distance <= CLOSE) {
                 player.directHit(nex, random.nextInt(10, 51)) // TODO amount of damage isn't known
             }
         }
@@ -96,7 +97,7 @@ class NexShadow : Script {
     }
 
     private companion object {
-        private const val CLOSE = 3
+        private const val CLOSE = 2
 
         // The room lightens again after around 17 seconds
         private const val DARK_TICKS = 28

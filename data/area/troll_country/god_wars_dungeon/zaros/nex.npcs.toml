@@ -13,6 +13,7 @@ attack_speed = 4
 attack_range = 8
 combat_def = "nex"
 drop_table = "nex"
+categories = ["boss"]
 immune_poison = true
 immune_stun = true
 

@@ -8,9 +8,10 @@ drops = [
 ]
 
 # Jagex wouldn't share the drop rates: https://runescape.wiki/w/Update:Game_update_FAQ_(10_January_2011)
+# Ancient ceremonial robes only come from the mages: https://web.archive.org/web/20110110214012/http://www.runescape.com/kbase/guid/ancient_prison
 # TODO chances are estimated from the wiki's common, uncommon and rare
 [nex_secondary]
-roll = 1096
+roll = 1066
 drops = [
     { id = "onyx_bolts_e", amount = 250, chance = 64 },
     { id = "coins", min = 19940, max = 20000, chance = 64 },
@@ -46,11 +47,6 @@ drops = [
     { id = "virtus_robe_top", chance = 6 },
     { id = "virtus_robe_legs", chance = 6 },
     { id = "zaryte_bow", chance = 6 },
-    { id = "ancient_ceremonial_mask", chance = 6 },
-    { id = "ancient_ceremonial_top", chance = 6 },
-    { id = "ancient_ceremonial_legs", chance = 6 },
-    { id = "ancient_ceremonial_gloves", chance = 6 },
-    { id = "ancient_ceremonial_boots", chance = 6 },
     { id = "onyx", chance = 2 },
     { table = "rare_drop_table", chance = 12 },
 ]

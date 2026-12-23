@@ -5,15 +5,21 @@ import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.midi
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.discharge
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 
 class AncientPrison : Script {
+
+    private val threats = listOf("nex_oppose_us", "nex_revenge", "nex_imprison", "nex_power_of_shadow", "nex_mortals", "nex_know_despair")
 
     init {
         objectOperate("Open", "godwars_frozen_door") { (target) ->
@@ -23,7 +29,8 @@ class AncientPrison : Script {
             }
             val slot = inventory.indexOf("frozen_key")
             if (slot == -1) {
-                message("You need a frozen key to open the door.") // TODO proper message
+                midi(threats.random(random))
+                message("The door doesn't seem to budge.")
                 return@objectOperate
             }
             // The fifth use destroys the key
@@ -31,7 +38,17 @@ class AncientPrison : Script {
             if (!inventory.discharge(this, slot)) {
                 return@objectOperate
             }
+            message("Your key loses a charge as you go through the door.")
             tele(target.tile.add(1, -1))
+        }
+
+        objectOperate("Investigate", "godwars_prison_skeleton") {
+            // https://web.archive.org/web/20110110214012/http://www.runescape.com/kbase/guid/ancient_prison
+            if (inventory.add("rope")) {
+                message("You find a rope.") // TODO proper message
+            } else {
+                inventoryFull()
+            }
         }
 
         objectOperate("Tie-rope", "godwars_prison_hole") {

@@ -1,6 +1,7 @@
 package content.area.troll_country.god_wars_dungeon.zaros
 
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.cast
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.drainCombat
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.shout
 import content.entity.combat.hit.directHit
@@ -9,10 +10,10 @@ import content.entity.effect.transform
 import content.entity.gfx.areaGfx
 import content.entity.proj.shoot
 import world.gregs.voidps.engine.Script
-import world.gregs.voidps.engine.client.variable.hasClock
-import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.type.random
 
 class NexZaros : Script {
@@ -23,16 +24,25 @@ class NexZaros : Script {
         }
 
         npcCombatPrepare("nex") {
-            if (get("nex_phase", "") == "zaros" && !hasClock("nex_curse")) {
+            if (get("nex_phase", "") == "zaros" && inc("nex_curse_attacks") % 3 == 1) {
                 switchCurse(this)
             }
             true
         }
 
         npcCombatAttack("nex") { (target, damage) ->
-            if (transform != "nex_soul_split" || damage <= 0) {
+            if (get("nex_phase", "") != "zaros" || damage <= 0 || target !is Player) {
                 return@npcCombatAttack
             }
+            // Leeches while there's nothing over her head
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            if (transform == "") {
+                drainCombat(target)
+            }
+            if (transform != "nex_soul_split") {
+                return@npcCombatAttack
+            }
+            target.levels.drain(Skill.Prayer, damage / 50)
             shoot("soul_split", target, height = 10, endHeight = 10)
             target.gfx("soul_split_impact", 60)
             // TODO amount healed isn't known, this is the same as a player against another player
@@ -46,12 +56,10 @@ class NexZaros : Script {
     }
 
     /**
-     * Always Soul Split, Deflect Melee then nothing, each lasting 11 to 23 ticks
-     * https://youtu.be/K4wxNdm3NK8?t=405
+     * Always Soul Split, Deflect Melee then nothing, for three attacks each
+     * https://youtu.be/K4wxNdm3NK8?t=405 and https://runescape.wiki/w/Nex/Strategies?oldid=37233491
      */
     private fun switchCurse(nex: NPC) {
-        // TODO what decides how long each lasts isn't known
-        nex.start("nex_curse", random.nextInt(11, 24))
         when (nex.transform) {
             "" -> nex.transform("nex_soul_split")
             "nex_soul_split" -> nex.transform("nex_deflect_melee")

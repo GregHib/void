@@ -4,14 +4,18 @@ import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.busy
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.cast
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
 import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.voice
+import content.area.troll_country.god_wars_dungeon.zaros.NexSmoke.Companion.STUN_TICKS
 import content.area.troll_country.god_wars_dungeon.zaros.NexSmoke.Companion.disablePrayers
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.effect.freeze
+import content.entity.effect.stun
+import content.skill.prayer.protectMagic
 import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -36,10 +40,11 @@ class NexIce(val steps: StepValidator) : Script {
             }
             // https://runescape.wiki/w/Nex?oldid=4463733
             target.levels.drain(Skill.Prayer, damage / 50)
-            // TODO chance and duration aren't known, only some of those hit are frozen
-            if (random.nextInt(3) == 0) {
+            // Protecting from magic stops it, otherwise it lasts for "over 15 seconds"
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            if (!target.protectMagic()) {
                 target.gfx("ice_barrage_impact", 60)
-                freeze(target, 8)
+                freeze(target, 26)
             }
         }
 
@@ -54,10 +59,16 @@ class NexIce(val steps: StepValidator) : Script {
         }
 
         objectOperate("Attack", "nex_prison_stalagmite") { (target) ->
-            // TODO whether it takes more than one hit isn't known
+            // One is enough to free whoever is trapped, they still have to leave before the rest shatter
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
             anim("human_punch")
             delay(1)
             target.remove()
+            for (player in players()) {
+                if (player.tile.within(target.tile, 1) && player["nex_imprisoned", false]) {
+                    release(player)
+                }
+            }
         }
     }
 
@@ -78,6 +89,7 @@ class NexIce(val steps: StepValidator) : Script {
                 player.anim("nex_spiked", override = true)
                 player.steps.clear()
                 player.message("The icicle spikes you to the spot!")
+                nex.stun(player, STUN_TICKS)
                 disablePrayers(player, 8)
             }
             for (tile in ring) {
@@ -92,7 +104,7 @@ class NexIce(val steps: StepValidator) : Script {
      */
     private fun imprison(nex: NPC, target: Player) {
         nex.queue("nex_ice_prison", 3) {
-            if (target.tile !in Areas["nex_chamber"]) {
+            if (target.dead || target.tile !in Areas["nex_chamber"]) {
                 return@queue
             }
             val centre = target.tile
@@ -102,13 +114,26 @@ class NexIce(val steps: StepValidator) : Script {
                     grow("nex_prison_stalagmite", tile, 9)
                 }
             }
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            nex.stun(target, 8)
+            disablePrayers(target, 8)
+            target["nex_imprisoned"] = true
             nex.queue("nex_ice_prison_end", 8) {
+                target.clear("nex_imprisoned")
                 if (target.tile == centre) {
                     // https://runescape.wiki/w/Nex?oldid=3832207
                     nex.hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(500, 851))
                 }
             }
         }
+    }
+
+    private fun release(player: Player) {
+        player.clear("nex_imprisoned")
+        player.stop("stunned")
+        player.stop("frozen")
+        player.stop("movement_delay")
+        player.delay = 0
     }
 
     private fun grow(id: String, tile: Tile, ticks: Int) {

@@ -57,7 +57,7 @@ class FrozenKey : Script {
 
         itemOption("Check-uses", "frozen_key") { (_, slot) ->
             val uses = inventory.charges(this, slot)
-            message("Your frozen key has $uses ${if (uses == 1) "use" else "uses"} left.") // TODO proper message
+            message("Your key has $uses ${if (uses == 1) "use" else "uses"} left.")
         }
 
         itemOnNPCOperate("frozen_key", "bob") { (_, item, slot) ->

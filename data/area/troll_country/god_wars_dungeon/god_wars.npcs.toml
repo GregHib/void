@@ -26,6 +26,7 @@ id = 13457
 god = "zaros"
 examine = "A dangerous ranger."
 drop_table = "ancient_ranger"
+immune_poison = true
 hitpoints = 1300
 att = 1
 str = 1
@@ -59,6 +60,7 @@ str = 1
 def = 183
 mage = 183
 max_hit_magic = 207
+attack_speed = 5
 combat_def = "ancient_mage"
 hunt_mode = "ancient_prison"
 

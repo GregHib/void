@@ -7,6 +7,7 @@ import content.entity.combat.attacking
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.combat.target
+import content.entity.effect.frozen
 import content.entity.effect.stun
 import content.entity.effect.stunned
 import content.entity.effect.toxin.poison
@@ -18,7 +19,10 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.Wander
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatApi
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -27,8 +31,10 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -52,9 +58,10 @@ class NexTest : WorldTest() {
         tick(24)
 
         assertEquals("smoke", nex["nex_phase", ""])
-        for (mage in listOf("fumus", "umbra", "cruor", "glacies")) {
-            assertNotNull(mage(mage))
-        }
+        assertEquals(Tile(2913, 5216), mage("fumus")?.tile)
+        assertEquals(Tile(2937, 5216), mage("umbra")?.tile)
+        assertEquals(Tile(2937, 5191), mage("cruor")?.tile)
+        assertEquals(Tile(2913, 5191), mage("glacies")?.tile)
     }
 
     @Test
@@ -120,6 +127,25 @@ class NexTest : WorldTest() {
         tick(20)
 
         assertTrue(nex.tile.distanceTo(player.tile) <= 8)
+    }
+
+    @ParameterizedTest
+    @CsvSource("nex", "nex_soul_split", "nex_deflect_melee")
+    fun `Nex doesn't wander off from those in the corners`(form: String) {
+        val (player, nex) = fight("zaros")
+        nex["nex_curse_attacks"] = 1
+        if (form != "nex") {
+            nex.transform(form)
+        }
+        player.tele(2913, 5215, 0)
+        nex.tele(2918, 5212, 0)
+        nex.mode = Wander(nex)
+
+        nex.stop("nex_busy")
+        tick(2)
+
+        assertIs<CombatMovement>(nex.mode)
+        assertEquals(player, nex.target)
     }
 
     @Test
@@ -192,6 +218,7 @@ class NexTest : WorldTest() {
         val (player, nex) = fight("smoke")
         val close = fighter(player.tile.addX(1))
         val away = fighter(player.tile.addX(3))
+        player.levels.set(Skill.Prayer, 500)
 
         special(nex, player, "virus")
 
@@ -199,6 +226,7 @@ class NexTest : WorldTest() {
         assertTrue(close.softTimers.contains("nex_virus"))
         assertFalse(away.softTimers.contains("nex_virus"))
         assertTrue(close.levels.get(Skill.Attack) < 99)
+        assertEquals(480, player.levels.get(Skill.Prayer))
         tick(33)
         assertFalse(player.softTimers.contains("nex_virus"))
     }
@@ -225,7 +253,7 @@ class NexTest : WorldTest() {
         special(nex, player, "drag")
         tick(1)
 
-        assertEquals(nex.tile.add(1, 1), player.tile)
+        assertEquals(nex.tile.add(-1, -1), player.tile)
         assertEquals(nex.tile.add(4, 1), close.tile)
         assertTrue(player.softTimers.contains("sever"))
         assertTrue(player.get<List<String>>(PrayerConfigs.ACTIVE_PRAYERS).isNullOrEmpty())
@@ -318,6 +346,7 @@ class NexTest : WorldTest() {
 
         assertTrue(close.levels.get(Skill.Constitution) <= 790)
         assertTrue(close.softTimers.contains("sever"))
+        assertTrue(close.stunned)
         assertEquals(990, outside.levels.get(Skill.Constitution))
         assertTrue(stalagmite(nex.tile.add(3, 0)))
         assertFalse(stalagmite(nex.tile.add(4, 0)))
@@ -343,11 +372,15 @@ class NexTest : WorldTest() {
         val (player, nex) = fight("ice")
         special(nex, player, "ice_prison")
         tick(4)
+        assertTrue(player.stunned)
+        assertTrue(player.softTimers.contains("sever"))
         val friend = fighter(player.tile.addX(2))
 
         friend.objectOption(GameObjects.getShape(player.tile.addX(1), 10)!!, "Attack")
         tick(2)
         assertFalse(stalagmite(player.tile.addX(1)))
+        assertFalse(player.stunned)
+        assertFalse(player.delayed)
         player.tele(player.tile.addX(1))
         tick(8)
 
@@ -366,14 +399,13 @@ class NexTest : WorldTest() {
         assertEquals(12000, nex.levels.get(Skill.Constitution))
 
         val forms = mutableListOf<String>()
-        repeat(4) {
+        repeat(10) {
             nex.stop("nex_busy")
-            nex.stop("nex_curse")
             CombatApi.prepare(nex, player)
             forms.add(nex.transform)
         }
 
-        assertEquals(listOf("nex_soul_split", "nex_deflect_melee", "", "nex_soul_split"), forms)
+        assertEquals(List(3) { "nex_soul_split" } + List(3) { "nex_deflect_melee" } + List(3) { "" } + "nex_soul_split", forms)
     }
 
     @Test
@@ -392,6 +424,113 @@ class NexTest : WorldTest() {
 
         assertEquals(430, close.levels.get(Skill.Constitution))
         assertEquals(990, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Nex goes for the furthest player then the least magic defence`() {
+        val (player, nex) = fight("smoke")
+        nex.start("nex_special_delay", 100)
+        player.tele(2929, 5203, 0)
+        val furthest = fighter(Tile(2930, 5203))
+        val weakest = fighter(Tile(2930, 5204))
+        weakest.levels.set(Skill.Magic, 1)
+
+        nex.stop("nex_busy")
+        tick(1)
+        assertEquals(weakest, nex.target)
+
+        weakest.tele(2927, 5203, 0)
+        nex.mode = EmptyMode
+        tick(1)
+        assertEquals(furthest, nex.target)
+    }
+
+    @Test
+    fun `Blood attacks splash onto those next to the target`() {
+        val (player, nex) = fight("blood")
+        hitEveryTime()
+        val close = fighter(player.tile.addX(1))
+        val away = fighter(player.tile.addX(3))
+
+        special(nex, player, "blood")
+        tick(6)
+
+        assertTrue(player.levels.get(Skill.Constitution) < 990)
+        assertTrue(close.levels.get(Skill.Constitution) < 990)
+        assertEquals(990, away.levels.get(Skill.Constitution))
+    }
+
+    @ParameterizedTest
+    @CsvSource("true", "false")
+    fun `Siphon only summons reavers until Cruor is called`(called: Boolean) {
+        val (player, nex) = fight("blood")
+        // Skip the rare chance of none
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = if (until == 10) 9 else Random.Default.nextInt(until)
+            override fun nextInt(from: Int, until: Int) = Random.Default.nextInt(from, until)
+        })
+        nex["nex_barrier"] = called
+
+        special(nex, player, "siphon")
+        tick(2)
+
+        assertEquals(if (called) 0 else 2, NPCs.at(far.regionLevel).count { it["nex_summoned", false] })
+    }
+
+    @ParameterizedTest
+    @CsvSource("true", "false")
+    fun `Protecting from magic stops ice freezing`(protect: Boolean) {
+        val (player, nex) = fight("ice")
+        hitEveryTime()
+        if (protect) {
+            player.addVarbit(PrayerConfigs.ACTIVE_PRAYERS, "protect_from_magic")
+        }
+
+        special(nex, player, "ice")
+        tick(6)
+
+        assertTrue(player.levels.get(Skill.Constitution) < 990)
+        assertEquals(!protect, player.frozen)
+    }
+
+    @ParameterizedTest
+    @CsvSource("nex,97,500", "nex_soul_split,99,496", "nex_deflect_melee,99,500")
+    fun `Final phase drains depend on her curse`(form: String, attack: Int, prayer: Int) {
+        val (player, nex) = fight("zaros")
+        player.levels.set(Skill.Prayer, 500)
+        if (form != "nex") {
+            nex.transform(form)
+        }
+
+        nex.hit(player, offensiveType = "damage", delay = 0, damage = 200)
+        tick(2)
+
+        assertEquals(attack, player.levels.get(Skill.Attack))
+        assertEquals(prayer, player.levels.get(Skill.Prayer))
+    }
+
+    @Test
+    fun `Darkness only hurts those next to Nex`() {
+        val (_, nex) = fight("shadow")
+        val close = fighter(nex.tile.add(3, 1))
+        val away = fighter(nex.tile.add(4, 1))
+
+        special(nex, close, "embrace_darkness")
+        tick(4)
+
+        assertTrue(close.levels.get(Skill.Constitution) < 990)
+        assertEquals(990, away.levels.get(Skill.Constitution))
+    }
+
+    /**
+     * Attacks always land and nothing rare happens
+     */
+    private fun hitEveryTime() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
+            override fun nextDouble() = 0.3
+        })
     }
 
     private fun stalagmite(tile: Tile) = GameObjects.getShape(tile, 10)?.id?.contains("stalagmite") == true
