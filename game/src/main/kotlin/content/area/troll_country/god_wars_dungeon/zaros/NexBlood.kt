@@ -95,7 +95,8 @@ class NexBlood : Script {
      * https://youtu.be/K4wxNdm3NK8?t=234
      */
     private fun sacrifice(nex: NPC, target: Player) {
-        target.message("Nex has marked you for a blood sacrifice! RUN!") // TODO proper message
+        // https://github.com/roe69/osrs-boss-simulator/blob/main/docs/bosses/nex.md
+        target.message("Nex has marked you for a blood sacrifice! RUN!")
         target.colourOverlay(RED, 0, 180)
         target.softTimers.start("colour_overlay")
         nex.queue("nex_blood_sacrifice", 5) {

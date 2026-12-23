@@ -98,7 +98,8 @@ class FrozenKey : Script {
             val slot = add("frozen_key")
             charge(player, slot, 5)
         }
-        player.message(if (assembled) "You assemble the pieces into a frozen key." else "You need all four parts to assemble the key.") // TODO proper message
+        // https://runescape.wiki/w/Transcript:Frozen_key_piece_(Bandos)?oldid=36507367
+        player.message(if (assembled) "You line up all four parts of the key and they magically snap together." else "You need all four parts of the key to assemble it.")
     }
 
     private suspend fun Player.repair(slot: Int, missing: Int) {
