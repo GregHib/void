@@ -345,16 +345,19 @@ class Nex : Script {
         }
 
         /**
-         * Everyone hit by the same cast takes the same roll, those praying take three quarters of it
+         * Everyone hit by the same cast takes the [sameRoll], those praying take three quarters of it
          * e.g. 332 and 249: https://youtu.be/K4wxNdm3NK8?t=82
          */
-        fun cast(nex: NPC, spell: String, projectile: String, impact: String, targets: List<Player> = players(), type: String = "magic", max: (Player) -> Int = { MAX_HIT }) {
-            val roll = random.nextDouble()
+        fun cast(nex: NPC, spell: String, projectile: String, impact: String, targets: List<Player> = players(), type: String = "magic", sameRoll: Boolean = true, max: (Player) -> Int = { MAX_HIT }) {
+            var roll = random.nextDouble()
             for (target in targets) {
                 val damage = (max(target) * roll).toInt()
                 val delay = nex.shoot(projectile, target)
                 target.gfx(impact, delay)
                 nex.hit(target, offensiveType = type, delay = delay, spell = spell, damage = Damage.roll(nex, target, type, range = damage..damage))
+                if (!sameRoll) {
+                    roll = random.nextDouble()
+                }
             }
             nex["max_hit"] = MAX_HIT
         }

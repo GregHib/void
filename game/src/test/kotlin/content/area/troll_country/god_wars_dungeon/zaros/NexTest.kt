@@ -627,6 +627,41 @@ class NexTest : WorldTest() {
     }
 
     @Test
+    fun `Soul split heals without a hitsplat`() {
+        val (player, nex) = fight("zaros")
+        nex.levels.set(Skill.Constitution, 5000)
+        nex.transform("nex_soul_split")
+        nex.visuals.hits.reset()
+
+        nex.hit(player, offensiveType = "magic", damage = 200)
+
+        assertEquals(5080, nex.levels.get(Skill.Constitution))
+        assertFalse(nex.visuals.hits.needsReset())
+    }
+
+    @ParameterizedTest
+    @CsvSource("smoke,1", "zaros,2")
+    fun `Everyone takes the same roll until the final phase`(phase: String, rolls: Int) {
+        val (player, nex) = fight(phase)
+        val other = fighter(player.tile.addX(1))
+        var roll = 0
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+            override fun nextDouble(): Double {
+                roll = roll % 3 + 1
+                return roll / 10.0
+            }
+        })
+
+        special(nex, player, phase)
+        tick(6)
+
+        assertEquals(rolls, setOf(player.levels.get(Skill.Constitution), other.levels.get(Skill.Constitution)).size)
+        assertTrue(player.levels.get(Skill.Constitution) < 990)
+        assertTrue(other.levels.get(Skill.Constitution) < 990)
+    }
+
+    @Test
     fun `Deflect melee blocks melee and deals some of it back`() {
         val (player, nex) = fight("zaros")
         nex.transform("nex_deflect_melee")

@@ -20,7 +20,8 @@ class NexZaros : Script {
 
     init {
         npcAttack("nex", "zaros") {
-            cast(this, "nex_zaros", "nex_smoke_travel", "nex_smoke_impact")
+            // One cast hits for 9, 12, 24, 30, 48, 60 and 119: https://youtu.be/K4wxNdm3NK8?t=443
+            cast(this, "nex_zaros", "nex_smoke_travel", "nex_smoke_impact", sameRoll = false)
         }
 
         npcCombatPrepare("nex") {
@@ -45,8 +46,9 @@ class NexZaros : Script {
             target.levels.drain(Skill.Prayer, damage / 50)
             shoot("soul_split", target, height = 10, endHeight = 10)
             target.gfx("soul_split_impact", 60)
+            // No healing hitsplats: https://youtu.be/K4wxNdm3NK8?t=442
             // TODO amount healed isn't known, this is the same as a player against another player
-            directHit((damage * 0.4).toInt(), "healed")
+            levels.restore(Skill.Constitution, (damage * 0.4).toInt())
         }
 
         npcDeath("nex") {
