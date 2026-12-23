@@ -5,6 +5,7 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.item
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -84,7 +85,30 @@ class HouseBedroom : Script {
                 return true
             }
             message("You need better furniture to change to that.") // TODO proper message
+            resetPreview(style)
             return false
+        }
+
+        /**
+         * The client previews styles as soon as they're clicked, so ones which are refused have to be changed back
+         */
+        private fun Player.resetPreview(style: String) {
+            val part = if (male) 2 else 9
+            when (style) {
+                "hair" -> sendScript("makeover_preview_hair", 1, get("makeover_hair", 0), if (male) 0 else 7)
+                "beard" -> sendScript("makeover_preview_hair", 1, get("makeover_beard", 0), 1)
+                "colour_hair" -> sendScript("makeover_preview_hair_colour", 1, get("makeover_colour_hair", 0))
+                "colour_top" -> sendScript("makeover_preview_clothes_colour", 1, get("makeover_colour_top", 0), 1)
+                "colour_legs" -> sendScript("makeover_preview_clothes_colour", 1, get("makeover_colour_legs", 0), 2)
+                "shoes" -> sendScript("makeover_preview_shoes", 1, get("makeover_shoes", 0))
+                "legs" -> sendScript("makeover_preview_clothes", 1, get("makeover_legs", 0), part + 3)
+                else -> {
+                    // Tops can change the arms and wrists too
+                    sendScript("makeover_preview_clothes", 1, get("makeover_top", 0), part)
+                    sendScript("makeover_preview_clothes", 1, get("makeover_arms", 0), part + 1)
+                    sendScript("makeover_preview_clothes", 1, get("makeover_wrists", 0), part + 2)
+                }
+            }
         }
     }
 }

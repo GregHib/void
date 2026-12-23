@@ -68,7 +68,7 @@ class Hairdresser : Script {
         }
 
         interfaceOption(id = "hairdressers_salon:colours") { (_, itemSlot) ->
-            if (!canRestyle("hair_colour", itemSlot / 2)) {
+            if (!canRestyle("colour_hair", itemSlot / 2)) {
                 return@interfaceOption
             }
             set("makeover_colour_hair", EnumDefinitions.get("colour_hair").int(itemSlot / 2))

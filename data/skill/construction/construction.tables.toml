@@ -5380,32 +5380,32 @@ limits = [8, 9]
 female_limits = [0, 9]
 
 [.mahogany_dresser]
-styles = ["beard", "hair", "hair_colour"]
+styles = ["beard", "hair", "colour_hair"]
 limits = [8, 9, 7]
 female_limits = [0, 9, 7]
 
 [.gilded_dresser]
-styles = ["beard", "hair", "hair_colour"]
+styles = ["beard", "hair", "colour_hair"]
 limits = [8, 9, 12]
 female_limits = [0, 10, 13]
 
 [.shoe_box]
-styles = ["shoes_colour"]
+styles = ["colour_shoes"]
 
 [.oak_drawers]
-styles = ["shoes_colour", "wrists"]
+styles = ["colour_shoes", "wrists"]
 
 [.oak_wardrobe]
-styles = ["shoes_colour", "wrists", "arms"]
+styles = ["colour_shoes", "wrists", "arms"]
 
 [.teak_drawers]
 clone = "oak_wardrobe"
 
 [.teak_wardrobe]
-styles = ["shoes_colour", "wrists", "arms", "top", "top_colour"]
+styles = ["colour_shoes", "wrists", "arms", "top", "colour_top"]
 
 [.mahogany_wardrobe]
-styles = ["shoes_colour", "wrists", "arms", "top", "top_colour", "legs"]
+styles = ["colour_shoes", "wrists", "arms", "top", "colour_top", "legs"]
 
 [.gilded_wardrobe]
-styles = ["shoes_colour", "wrists", "arms", "top", "top_colour", "legs", "legs_colour"]
+styles = ["colour_shoes", "wrists", "arms", "top", "colour_top", "legs", "colour_legs"]

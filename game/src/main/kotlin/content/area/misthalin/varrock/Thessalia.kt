@@ -104,7 +104,7 @@ class Thessalia : Script {
                 "legs" -> "makeover_colour_legs"
                 else -> return@interfaceOption
             }
-            if (!canRestyle(if (part == "legs") "legs_colour" else "top_colour")) {
+            if (!canRestyle(if (part == "legs") "colour_legs" else "colour_top")) {
                 return@interfaceOption
             }
             set(colour, EnumDefinitions.get("colour_$part").int(itemSlot / 2))

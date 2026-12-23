@@ -5,6 +5,7 @@ import WorldTest
 import containsMessage
 import content.activity.shooting_star.ShootingStarHandler
 import content.activity.shooting_star.StarLocationData
+import content.skill.construction.HouseBedroom.Companion.canRestyle
 import content.skill.construction.HouseFurniture.Companion.clockTime
 import content.skill.summoning.follower
 import content.skill.summoning.pet.pet
@@ -12,6 +13,9 @@ import dialogueContinue
 import dialogueOption
 import intEntry
 import interfaceOption
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.verifyOrder
 import itemOnObject
 import itemOption
 import npcOption
@@ -40,6 +44,8 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.contains
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.Client
+import world.gregs.voidps.network.login.protocol.encode.sendScript
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -1317,6 +1323,28 @@ class HouseFurnitureTest : WorldTest() {
 
         player.interfaceOption("hairdressers_salon", "styles", slot = 6, optionIndex = 0)
         assertEquals(3, player["makeover_hair", 0])
+    }
+
+    @Test
+    fun `Refused clothes are taken off of the preview`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player["house_dresser"] = "oak_drawers"
+        player["makeover_top"] = 18
+        player["makeover_arms"] = 26
+        player["makeover_wrists"] = 33
+        val client = mockk<Client>(relaxed = true)
+        player.client = client
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt") {
+            assertTrue(player.canRestyle("wrists"))
+            assertFalse(player.canRestyle("top"))
+
+            verifyOrder {
+                client.sendScript(1514, listOf(1, 18, 2))
+                client.sendScript(1514, listOf(1, 26, 3))
+                client.sendScript(1514, listOf(1, 33, 4))
+            }
+        }
     }
 
     @Test
