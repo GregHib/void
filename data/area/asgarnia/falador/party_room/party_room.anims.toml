@@ -1,2 +1,8 @@
 [partyroom_dance]
 id = 784
+
+[party_room_pull_lever]
+id = 6933
+
+[party_room_lever_pull]
+id = 9386

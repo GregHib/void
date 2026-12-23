@@ -1,6 +1,42 @@
 [party_room_side]
 id = 648
+type = "inventory_tab"
+
+[.inventory]
+id = 0
+inventory = "inventory"
+options = { Deposit-1 = 0, Deposit-5 = 1, Deposit-10 = 2, Deposit-All = 3, Deposit-X = 4, Examine = 9 }
 
 [party_room_dropping]
 id = 647
+type = "main_screen"
 
+[.close]
+id = 7
+
+[.time]
+id = 24
+
+[.accept]
+id = 25
+
+[.chest]
+id = 27
+inventory = "partyroom_chestinv"
+width = 6
+height = 36
+options = { Examine = 9 }
+
+[.dropping]
+id = 28
+inventory = "partyroom_dropinv"
+width = 6
+height = 36
+options = { Examine = 9 }
+
+[.offered]
+id = 29
+inventory = "partyroom_tempinv"
+width = 8
+height = 1
+options = { Withdraw-1 = 0, Withdraw-5 = 1, Withdraw-10 = 2, Withdraw-All = 3, Withdraw-X = 4, Examine = 9 }

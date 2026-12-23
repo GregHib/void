@@ -1,8 +1,11 @@
 package content.entity.npc
 
+import content.area.asgarnia.falador.party_room.PartyRoomDrop
 import content.area.misthalin.tutorial_island.advanceTutorial
+import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.pin.openBank
 import content.entity.player.bank.pin.openCollection
+import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
@@ -14,6 +17,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Teleport
 
 class Banker : Script {
 
@@ -32,7 +36,11 @@ class Banker : Script {
             } else if (collection) {
                 npc<Neutral>("Before we go any further, I should inform you that you have items ready for collection from the Grand Exchange.")
             }
-            menu()
+            if (PartyRoomDrop.teleports && !inTutorial) {
+                partyRoom()
+            } else {
+                menu()
+            }
         }
 
         objectOperate("Use", "bank_chest_*") {
@@ -59,6 +67,19 @@ class Banker : Script {
         npcApproach("Collect", "banker*,fremennik_banker,sirsal_banker,birds_eye_jack_2_2") {
             approachRange(2)
             openCollection()
+        }
+    }
+
+    private suspend fun Player.partyRoom() {
+        // TODO proper message
+        npc<Happy>("There's a big drop party about to start in Falador. Would you like a free teleport to the Party Room?")
+        choice {
+            option("Yes please.") {
+                Teleport.teleport(this, "falador_party_room_teleport", "modern")
+            }
+            option("No thanks.") {
+                menu()
+            }
         }
     }
 

@@ -1,0 +1,52 @@
+package content.area.asgarnia.falador.party_room
+
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.timer.Timer
+
+/**
+ * Six knights dance on the table while one of them leads the song.
+ * https://runescape.wiki/w/Knight_(Party_Room)
+ */
+class PartyRoomKnight : Script {
+
+    init {
+        npcOperate("Talk-to", "party_room_knight") {
+            message("He's too busy dancing to talk!")
+        }
+
+        npcTimerStart("party_room_dance") { VERSE_TICKS }
+
+        npcTimerTick("party_room_dance") { sing() }
+    }
+
+    private fun NPC.sing(): Int {
+        val verse = inc("verse") - 1
+        if (verse < SONG.size) {
+            say(SONG[verse])
+            return Timer.CONTINUE
+        }
+        for (knight in NPCs.at(tile.regionLevel).filter { it.id == id }) {
+            NPCs.remove(knight)
+        }
+        return Timer.CANCEL
+    }
+
+    companion object {
+        // Guessed
+        private const val VERSE_TICKS = 3
+
+        private val SONG = listOf(
+            "We're knights of the party room",
+            "We dance round and round like a loon",
+            "Quite often we like to sing",
+            "Unfortunately we make a din",
+            "We're knights of the party room",
+            "Do you like our helmet plumes?",
+            "Everyone's happy now we can move",
+            "Like a party animal in the groove",
+        )
+    }
+}

@@ -1,0 +1,29 @@
+# How long the balloons take to drop and who advertises them, by the value of the items in the drop.
+# https://runescape.wiki/w/Update:Party_Room_Changes
+[party_room_drop]
+value = "int"
+ticks = "int"
+announcers = "list<npc>"
+all_bankers = "boolean"
+all_bankers_default = false
+
+[.unannounced]
+value = 0
+ticks = 17
+announcers = []
+
+[.barmaids]
+value = 50001
+ticks = 100
+announcers = ["banker_falador", "megan_falador", "lucy"]
+
+[.falador]
+value = 150001
+ticks = 500
+announcers = ["banker_falador", "megan_falador", "lucy", "man_falador", "woman_falador"]
+
+[.everywhere]
+value = 1000000
+ticks = 1000
+announcers = ["banker_falador", "megan_falador", "lucy", "man_falador", "woman_falador"]
+all_bankers = true
