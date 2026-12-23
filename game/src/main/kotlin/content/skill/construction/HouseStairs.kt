@@ -29,7 +29,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.chat.notImplemented
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 
@@ -52,8 +52,21 @@ class HouseStairs : Script {
         }
 
         objectOperate("Open", "oak_trapdoor,teak_trapdoor,mahogany_trapdoor") { (target) ->
-            notImplemented()
-            return@objectOperate
+            if (houseBase() == null) {
+                return@objectOperate
+            }
+            if (!inOwnHouse()) {
+                message("Only the owner of the house can use the trapdoor.") // TODO proper message
+                return@objectOperate
+            }
+            target.replace("${target.id}_opened")
+        }
+
+        objectOperate("Close", "oak_trapdoor_opened,teak_trapdoor_opened,mahogany_trapdoor_opened") { (target) ->
+            target.replace(target.id.removeSuffix("_opened"))
+        }
+
+        objectOperate("Go-down", "oak_trapdoor_opened,teak_trapdoor_opened,mahogany_trapdoor_opened") { (target) ->
             val base = houseBase() ?: return@objectOperate
             val owner = houseOwner() ?: return@objectOperate
             if (!inOwnHouse()) {
@@ -69,6 +82,10 @@ class HouseStairs : Script {
         objectOperate("Climb", "oak_ladder,teak_ladder,mahogany_ladder") { (target) ->
             val base = houseBase() ?: return@objectOperate
             val owner = houseOwner() ?: return@objectOperate
+            if (!inOwnHouse() && owner["house_challenge_mode", false]) {
+                message("Only the owner of the house can use the ladder in challenge mode.") // TODO proper message
+                return@objectOperate
+            }
             val position = roomPosition(base, target.tile.zone) ?: return@objectOperate
             val above = roomAbove(position)
             anim("climb_up")
@@ -93,7 +110,7 @@ class HouseStairs : Script {
             climb(base, position, up = !target.id.endsWith("_down"))
         }
 
-        objectOperate("Remove-room", "$staircases,dungeon_entrance,oak_trapdoor,teak_trapdoor,mahogany_trapdoor,oak_ladder,teak_ladder,mahogany_ladder") { (target) ->
+        objectOperate("Remove-room", "$staircases,dungeon_entrance,oak_trapdoor,teak_trapdoor,mahogany_trapdoor,oak_trapdoor_opened,teak_trapdoor_opened,mahogany_trapdoor_opened,oak_ladder,teak_ladder,mahogany_ladder") { (target) ->
             val base = houseBase()
             if (base == null || !inOwnHouse()) {
                 return@objectOperate

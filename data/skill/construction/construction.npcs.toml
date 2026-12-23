@@ -4,9 +4,10 @@ hitpoints = 900
 att = 59
 str = 70
 def = 69
-style = "crush"
-max_hit_melee = 80
-hunt_mode = "cowardly"
+combat_def = "huge_spider"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "No spider could grow that big! It's unrealistic!"
 
 [rocnar]
@@ -17,10 +18,10 @@ str = 80
 def = 80
 mage = 0
 range = 0
-style = "crush"
-max_hit_melee = 120
-attack_bonus = 22
-hunt_mode = "cowardly"
+combat_def = "rocnar"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "It's full of pent-up aggression."
 
 [tok_xil_construction]
@@ -31,10 +32,10 @@ str = 180
 def = 90
 mage = 90
 range = 180
-combat_def = "tok_xil"
-max_hit_range = 190
-max_hit_crush = 190
-hunt_mode = "cowardly"
+combat_def = "poh_tok_xil"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "I don't like the look of those spines..."
 
 [poh_ogre]
@@ -51,6 +52,10 @@ hitpoints = 290
 att = 15
 str = 18
 def = 17
+combat_def = "poh_skeleton"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "He guards the dungeon with the faithfulness of the undead."
 
 [poh_guard_dog]
@@ -59,6 +64,10 @@ hitpoints = 490
 att = 35
 str = 36
 def = 37
+combat_def = "poh_guard_dog"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "He doesn't seem pleased to see me."
 
 [poh_troll]
@@ -67,6 +76,10 @@ hitpoints = 1200
 att = 50
 str = 100
 def = 50
+combat_def = "poh_troll"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "A pet Troll."
 
 [poh_hellhound]
@@ -75,6 +88,10 @@ hitpoints = 1160
 att = 105
 str = 104
 def = 102
+combat_def = "poh_hellhound"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "Hello, nice doggy..."
 
 [poh_baby_red_dragon]
@@ -83,6 +100,10 @@ hitpoints = 650
 att = 55
 str = 55
 def = 55
+combat_def = "poh_baby_red_dragon"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "Young, but still dangerous."
 
 [poh_kalphite_soldier]
@@ -91,6 +112,10 @@ hitpoints = 900
 att = 70
 str = 70
 def = 70
+combat_def = "poh_kalphite_soldier"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "I don't think insect repellent will work..."
 
 [poh_steel_dragon]
@@ -100,6 +125,10 @@ att = 215
 str = 215
 def = 215
 mage = 100
+combat_def = "steel_dragon"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "Its scales seem to be made of steel."
 
 [poh_dagannoth]
@@ -108,6 +137,10 @@ hitpoints = 1420
 att = 114
 str = 117
 def = 98
+combat_def = "poh_dagannoth"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "A darkened horror from the ocean depths."
 
 [poh_demon]
@@ -116,6 +149,10 @@ hitpoints = 790
 att = 68
 str = 70
 def = 71
+combat_def = "poh_demon"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "Arrgh! Look at its pointy teeth!"
 
 [poh_mounted_crawling_hand]
@@ -624,3 +661,95 @@ id = 9293
 
 [poh_overgrowncat_hell]
 id = 9294
+
+# Oubliette pool tentacles can't be attacked back
+# https://runescape.wiki/w/Tentacle_pool?oldid=4299066
+[poh_tentacle]
+id = 3580
+
+# Life points from https://runescape.wiki/w/Dungeon_pit?oldid=3881946, other levels are guessed
+[poh_pit_dog]
+id = 11585
+hitpoints = 500
+att = 42
+str = 43
+def = 44
+combat_def = "poh_pit_dog"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
+
+[poh_pit_ogre]
+id = 11587
+hitpoints = 610
+att = 45
+str = 45
+def = 45
+combat_def = "poh_pit_ogre"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
+
+[poh_pit_rock_protector]
+id = 11589
+hitpoints = 2000
+att = 80
+str = 80
+def = 80
+combat_def = "poh_pit_rock_protector"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
+
+[poh_pit_scabarite]
+id = 11591
+hitpoints = 950
+att = 130
+str = 130
+def = 120
+combat_def = "poh_pit_scabarite"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
+
+[poh_pit_black_demon]
+id = 11593
+hitpoints = 1570
+att = 145
+str = 148
+def = 152
+combat_def = "poh_pit_black_demon"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
+
+[poh_pit_iron_dragon]
+id = 11595
+hitpoints = 1550
+att = 185
+str = 185
+def = 185
+combat_def = "poh_pit_iron_dragon"
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
+
+[poh_rick]
+id = 4235
+examine = "He wears a hat to hide the fact that he's bald."
+
+[poh_maid]
+id = 4237
+examine = "Very neat."
+
+[poh_cook]
+id = 4239
+examine = "I hope she can find all the ingredients!"
+
+[poh_butler]
+id = 4241
+examine = "He knows how to buttle."
+
+[poh_demon_butler]
+id = 4243
+examine = "Blimey, a Demon Butler!"

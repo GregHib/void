@@ -11,6 +11,7 @@ stairs_down = "obj"
 dungeon = "boolean"
 outdoor = "boolean"
 unique = "boolean"
+quest = "string"
 
 [.parlour]
 level = 1
@@ -75,6 +76,7 @@ level = 37
 cost = 30000
 template = { x = 1912, y = 5072 }
 outdoor = true
+unique = true
 
 [.study]
 level = 40
@@ -85,6 +87,7 @@ template = { x = 1888, y = 5096 }
 level = 42
 cost = 50000
 template = { x = 1904, y = 5064 }
+unique = true
 
 [.chapel]
 level = 45
@@ -135,6 +138,7 @@ dungeon = true
 [.dungeon_pit]
 level = 70
 cost = 10000
+quest = "love_story"
 template = { x = 1896, y = 5072 }
 dungeon = true
 
@@ -170,6 +174,8 @@ offset = "tile"
 wall = "obj"
 window = "obj"
 doors = "list<obj>"
+jingle = "string"
+quest = "string"
 
 [.basic_wood]
 name = "Basic wood"
@@ -178,6 +184,7 @@ cost = 5000
 wall = "basic_wood_wall"
 window = "basic_wood_window"
 doors = ["basic_wood_door_right_closed", "basic_wood_door_left_closed"]
+jingle = "enter_house_basic_wood"
 
 [.basic_stone]
 name = "Basic stone"
@@ -187,6 +194,7 @@ offset = { level = 1 }
 wall = "basic_stone_wall"
 window = "basic_stone_window"
 doors = ["large_door_47_closed", "large_door_45_closed"]
+jingle = "enter_house_basic_stone"
 
 [.whitewashed_stone]
 name = "Whitewashed stone"
@@ -196,6 +204,7 @@ offset = { level = 2 }
 wall = "whitewashed_stone_wall"
 window = "whitewashed_stone_window"
 doors = ["whitewashed_stone_door_right_closed", "whitewashed_stone_door_left_closed"]
+jingle = "enter_house_whitewashed_stone"
 
 [.fremennik_wood]
 name = "Fremennik-style wood"
@@ -205,6 +214,7 @@ offset = { level = 3 }
 wall = "fremennik_wood_wall"
 window = "fremennik_wood_window"
 doors = ["fremennik_wood_door_left_closed", "fremennik_wood_door_right_closed"]
+jingle = "enter_house_fremennik_style_wood"
 
 [.tropical_wood]
 name = "Tropical wood"
@@ -214,6 +224,7 @@ offset = { x = 64 }
 wall = "tropical_wood_wall"
 window = "tropical_wood_window"
 doors = ["tropical_wood_door_right_closed", "tropical_wood_door_left_closed"]
+jingle = "enter_house_tropical_wood"
 
 [.fancy_stone]
 name = "Fancy stone"
@@ -223,6 +234,18 @@ offset = { x = 64, level = 1 }
 wall = "fancy_stone_wall"
 window = "fancy_stone_window"
 doors = ["fancy_stone_door_left_closed", "fancy_stone_door_right_closed"]
+jingle = "enter_house_fancy_stone"
+
+# https://runescape.wiki/w/Love_Story
+[.dark_stone]
+name = "Dark stone"
+level = 68
+offset = { x = 64, level = 2 }
+wall = "dark_stone_wall"
+window = "dark_stone_window"
+doors = ["door_621_closed", "door_622_closed"]
+jingle = "enter_house_fancy_stone" # Guessed, there isn't one for this style
+quest = "love_story"
 
 [house_locations]
 level = "int"
@@ -693,6 +716,10 @@ piece = 4
 clone = "chapel_window_space"
 piece = 5
 
+[.chapel_window_space_7]
+clone = "chapel_window_space"
+piece = 6
+
 [.portal_chamber_portal_space]
 furniture = ["teak_portal", "mahogany_portal", "marble_portal"]
 variant = "house_portal"
@@ -782,6 +809,34 @@ piece = 4
 [.throne_room_floor_space_6]
 clone = "throne_room_floor_space"
 piece = 5
+
+[.oubliette_floor_space]
+furniture = ["spikes", "tentacle_pool", "flame_pit", "rocnar"]
+group = "oubliette_floor"
+
+[.oubliette_floor_space_2]
+clone = "oubliette_floor_space"
+piece = 1
+
+[.oubliette_floor_space_3]
+clone = "oubliette_floor_space"
+piece = 2
+
+[.oubliette_floor_space_4]
+clone = "oubliette_floor_space"
+piece = 3
+
+[.oubliette_floor_space_5]
+clone = "oubliette_floor_space"
+piece = 4
+
+[.oubliette_prison_space]
+furniture = ["oak_cage", "oak_and_steel_cage", "steel_cage", "spiked_cage", "bone_cage"]
+group = "oubliette_prison"
+
+[.oubliette_prison_space_2]
+clone = "oubliette_prison_space"
+piece = 1
 
 [.oubliette_guard_space]
 furniture = ["skeleton_guard", "guard_dog", "hobgoblin_guard", "baby_red_dragon", "huge_spider", "troll_guard", "hellhound"]
@@ -876,6 +931,11 @@ variant = "string"
 flatpack = "item"
 # Furniture which has to already be built to upgrade into this
 upgrade = "item"
+# "saw" needs a hammer and saw, "watering_can" is for plants and "none" for monsters
+# https://runescape.wiki/w/Garden?oldid=3713252
+# https://runescape.wiki/w/Crystal_saw?oldid=3732412
+tool = "string"
+tool_default = "saw"
 
 [.exit_portal]
 level = 1
@@ -912,10 +972,11 @@ materials = ["marble_block"]
 amounts = [1]
 objects = ["dungeon_entrance"]
 
+# https://runescape.wiki/w/Parlour?oldid=4288877
 [.crude_wooden_chair]
 flatpack = "crude_wooden_chair_flatpack"
 level = 1
-xp = 580
+xp = 660
 materials = ["plank"]
 amounts = [2]
 nails = 2
@@ -924,7 +985,7 @@ objects = ["crude_wooden_chair"]
 [.wooden_chair]
 flatpack = "wooden_chair_flatpack"
 level = 8
-xp = 870
+xp = 960
 materials = ["plank"]
 amounts = [3]
 nails = 3
@@ -933,7 +994,7 @@ objects = ["wooden_chair"]
 [.rocking_chair]
 flatpack = "rocking_chair_flatpack"
 level = 14
-xp = 870
+xp = 960
 materials = ["plank"]
 amounts = [3]
 nails = 3
@@ -1061,6 +1122,7 @@ amounts = [3, 3]
 objects = ["opulent_curtains"]
 
 [.tree]
+tool = "watering_can"
 level = 5
 xp = 310
 materials = ["bagged_dead_tree"]
@@ -1068,6 +1130,7 @@ amounts = [1]
 objects = ["dead_tree_20", "dead_tree_21"]
 
 [.nice_tree]
+tool = "watering_can"
 level = 10
 xp = 440
 materials = ["bagged_nice_tree"]
@@ -1075,6 +1138,7 @@ amounts = [1]
 objects = ["big_nice_tree", "nice_tree"]
 
 [.oak_tree]
+tool = "watering_can"
 level = 15
 xp = 700
 materials = ["bagged_oak_tree"]
@@ -1082,6 +1146,7 @@ amounts = [1]
 objects = ["big_oak_tree", "oak_tree"]
 
 [.willow_tree]
+tool = "watering_can"
 level = 30
 xp = 1000
 materials = ["bagged_willow_tree"]
@@ -1089,6 +1154,7 @@ amounts = [1]
 objects = ["big_willow_tree", "willow_tree"]
 
 [.maple_tree]
+tool = "watering_can"
 level = 45
 xp = 1220
 materials = ["bagged_maple_tree"]
@@ -1096,6 +1162,7 @@ amounts = [1]
 objects = ["big_maple_tree", "house_maple_tree"]
 
 [.yew_tree]
+tool = "watering_can"
 level = 60
 xp = 1410
 materials = ["bagged_yew_tree"]
@@ -1103,6 +1170,7 @@ amounts = [1]
 objects = ["big_yew_tree", "yew_tree"]
 
 [.magic_tree]
+tool = "watering_can"
 level = 75
 xp = 2230
 materials = ["bagged_magic_tree"]
@@ -1110,6 +1178,7 @@ amounts = [1]
 objects = ["big_magic_tree", "house_magic_tree"]
 
 [.fern_2]
+tool = "watering_can"
 level = 1
 xp = 310
 materials = ["bagged_plant_1"]
@@ -1117,6 +1186,7 @@ amounts = [1]
 objects = ["fern_4"]
 
 [.bush]
+tool = "watering_can"
 level = 6
 xp = 700
 materials = ["bagged_plant_2"]
@@ -1124,6 +1194,7 @@ amounts = [1]
 objects = ["house_bush"]
 
 [.tall_plant]
+tool = "watering_can"
 level = 12
 xp = 1000
 materials = ["bagged_plant_3"]
@@ -1131,6 +1202,7 @@ amounts = [1]
 objects = ["tall_plant"]
 
 [.short_plant]
+tool = "watering_can"
 level = 1
 xp = 310
 materials = ["bagged_plant_1"]
@@ -1138,6 +1210,7 @@ amounts = [1]
 objects = ["short_plant"]
 
 [.large_leaf_plant]
+tool = "watering_can"
 level = 6
 xp = 700
 materials = ["bagged_plant_2"]
@@ -1145,6 +1218,7 @@ amounts = [1]
 objects = ["large_leaf_plant"]
 
 [.huge_plant]
+tool = "watering_can"
 level = 12
 xp = 1000
 materials = ["bagged_plant_3"]
@@ -1152,6 +1226,7 @@ amounts = [1]
 objects = ["huge_plant"]
 
 [.plant]
+tool = "watering_can"
 level = 1
 xp = 310
 materials = ["bagged_plant_1"]
@@ -1159,6 +1234,7 @@ amounts = [1]
 objects = ["plant"]
 
 [.small_fern]
+tool = "watering_can"
 level = 6
 xp = 700
 materials = ["bagged_plant_2"]
@@ -1166,6 +1242,7 @@ amounts = [1]
 objects = ["small_fern_2"]
 
 [.fern]
+tool = "watering_can"
 level = 12
 xp = 1000
 materials = ["bagged_plant_3"]
@@ -1173,6 +1250,7 @@ amounts = [1]
 objects = ["fern_5"]
 
 [.dock_leaf]
+tool = "watering_can"
 level = 1
 xp = 310
 materials = ["bagged_plant_1"]
@@ -1180,6 +1258,7 @@ amounts = [1]
 objects = ["dock_leaf"]
 
 [.thistle]
+tool = "watering_can"
 level = 6
 xp = 700
 materials = ["bagged_plant_2"]
@@ -1187,6 +1266,7 @@ amounts = [1]
 objects = ["house_thistle"]
 
 [.reeds]
+tool = "watering_can"
 level = 12
 xp = 1000
 materials = ["bagged_plant_3"]
@@ -1351,18 +1431,22 @@ materials = ["bolt_of_cloth"]
 amounts = [1]
 objects = ["cat_blanket"]
 
+# https://runescape.wiki/w/Cat_basket?oldid=4287565
 [.cat_basket]
 level = 19
 xp = 580
-materials = ["plank", "bolt_of_cloth"]
-amounts = [2, 1]
+materials = ["plank"]
+amounts = [2]
+nails = 2
 objects = ["cat_basket"]
 
+# https://runescape.wiki/w/Cushioned_basket?oldid=4287566
 [.cushioned_basket]
 level = 33
 xp = 580
-materials = ["plank", "bolt_of_cloth", "wool"]
-amounts = [2, 2, 2]
+materials = ["plank", "wool"]
+amounts = [2, 2]
+nails = 2
 objects = ["cushioned_basket"]
 
 [.wooden_larder]
@@ -1547,26 +1631,31 @@ materials = ["mahogany_plank", "gold_leaf"]
 amounts = [4, 4]
 objects = ["gilded_bench", "gilded_bench_throne_room"]
 
+# Plain without a family crest
+# https://runescape.wiki/w/Oak_decoration?oldid=4288852
 [.oak_decoration]
 level = 16
 xp = 1200
 materials = ["oak_plank"]
 amounts = [2]
-objects = ["oak_decoration"]
+objects = ["oak_decoration", "oak_decoration_0", "oak_decoration_1", "oak_decoration_2", "oak_decoration_3", "oak_decoration_4", "oak_decoration_5", "oak_decoration_6", "oak_decoration_7", "oak_decoration_8", "oak_decoration_9", "oak_decoration_10", "oak_decoration_11", "oak_decoration_12", "oak_decoration_13", "oak_decoration_14", "oak_decoration_15"]
+variant = "heraldry_crest"
 
 [.teak_decoration]
 level = 36
 xp = 1800
 materials = ["teak_plank"]
 amounts = [2]
-objects = ["teak_decoration"]
+objects = ["teak_decoration", "teak_decoration_0", "teak_decoration_1", "teak_decoration_2", "teak_decoration_3", "teak_decoration_4", "teak_decoration_5", "teak_decoration_6", "teak_decoration_7", "teak_decoration_8", "teak_decoration_9", "teak_decoration_10", "teak_decoration_11", "teak_decoration_12", "teak_decoration_13", "teak_decoration_14", "teak_decoration_15"]
+variant = "heraldry_crest"
 
 [.gilded_decoration]
 level = 56
 xp = 10200
 materials = ["mahogany_plank", "gold_leaf"]
 amounts = [3, 2]
-objects = ["gilded_decoration"]
+objects = ["gilded_decoration", "gilded_decoration_0", "gilded_decoration_1", "gilded_decoration_2", "gilded_decoration_3", "gilded_decoration_4", "gilded_decoration_5", "gilded_decoration_6", "gilded_decoration_7", "gilded_decoration_8", "gilded_decoration_9", "gilded_decoration_10", "gilded_decoration_11", "gilded_decoration_12", "gilded_decoration_13", "gilded_decoration_14", "gilded_decoration_15"]
+variant = "heraldry_crest"
 
 [.rope_bell_pull]
 level = 26
@@ -1589,9 +1678,10 @@ materials = ["teak_plank", "bolt_of_cloth", "gold_leaf"]
 amounts = [1, 2, 1]
 objects = ["posh_bell_pull"]
 
+# https://runescape.wiki/w/Workshop?oldid=4288894
 [.wooden_workbench]
 level = 17
-xp = 1450
+xp = 1430
 materials = ["plank"]
 amounts = [5]
 nails = 5
@@ -1614,7 +1704,7 @@ objects = ["steel_framed_bench"]
 [.bench_with_vice]
 upgrade = "steel_framed_bench"
 level = 62
-xp = 7500
+xp = 1400
 materials = ["oak_plank", "steel_bar"]
 amounts = [2, 1]
 objects = ["bench_with_vice"]
@@ -1622,7 +1712,7 @@ objects = ["bench_with_vice"]
 [.bench_with_lathe]
 upgrade = "bench_with_vice"
 level = 77
-xp = 10000
+xp = 1400
 materials = ["oak_plank", "steel_bar"]
 amounts = [2, 1]
 objects = ["bench_with_lathe"]
@@ -1637,7 +1727,7 @@ objects = ["crafting_table_1"]
 [.crafting_table_2]
 upgrade = "crafting_table_1"
 level = 25
-xp = 1000
+xp = 10
 materials = ["molten_glass"]
 amounts = [1]
 objects = ["crafting_table_2"]
@@ -1645,7 +1735,7 @@ objects = ["crafting_table_2"]
 [.crafting_table_3]
 upgrade = "crafting_table_2"
 level = 34
-xp = 1750
+xp = 20
 materials = ["molten_glass"]
 amounts = [2]
 objects = ["crafting_table_3"]
@@ -1653,7 +1743,7 @@ objects = ["crafting_table_3"]
 [.crafting_table_4]
 upgrade = "crafting_table_3"
 level = 42
-xp = 2400
+xp = 1200
 materials = ["oak_plank"]
 amounts = [2]
 objects = ["crafting_table_4"]
@@ -2207,9 +2297,10 @@ materials = ["teak_plank", "steel_bar"]
 amounts = [6, 3]
 objects = ["house_archery_target"]
 
+# https://runescape.wiki/w/Combat_room?oldid=4287573
 [.boxing_ring]
 level = 32
-xp = 5700
+xp = 4200
 materials = ["oak_plank", "bolt_of_cloth"]
 amounts = [6, 4]
 objects = ["boxing_ring", "boxing_ring", "boxing_ring", "boxing_mat_corner", "boxing_mat_corner", "boxing_mat_side", "boxing_mat_middle"]
@@ -2589,11 +2680,12 @@ materials = ["mahogany_plank", "gold_leaf"]
 amounts = [3, 3]
 objects = ["small_orrery"]
 
+# https://runescape.wiki/w/Study?oldid=3619023
 [.large_orrery]
 level = 95
 xp = 14200
-materials = ["mahogany_plank", "marble_block"]
-amounts = [3, 2]
+materials = ["mahogany_plank", "gold_leaf"]
+amounts = [3, 5]
 objects = ["large_orrery"]
 
 [.crystal_ball]
@@ -2652,10 +2744,11 @@ materials = ["teak_plank", "molten_glass"]
 amounts = [2, 1]
 objects = ["teak_telescope"]
 
+# https://oldschool.runescape.wiki/w/Mahogany_telescope
 [.mahogany_scope]
 level = 84
 xp = 2810
-materials = ["mahogany_plank", "gold_leaf"]
+materials = ["mahogany_plank", "molten_glass"]
 amounts = [2, 1]
 objects = ["mahogany_telescope"]
 
@@ -2664,7 +2757,25 @@ level = 1
 xp = 15
 materials = ["statue_plinth"]
 amounts = [1]
-objects = ["dahmaroc_statue_plinth"]
+variant = "dahmaroc_statue"
+objects = [
+    "dahmaroc_statue_plinth",
+    "dahmaroc_statue_1",
+    "dahmaroc_statue_2",
+    "dahmaroc_statue_3",
+    "dahmaroc_statue_4",
+    "dahmaroc_statue_5",
+    "dahmaroc_statue_6",
+    "dahmaroc_statue_7",
+    "dahmaroc_statue_8",
+    "dahmaroc_statue_9",
+    "dahmaroc_statue_10",
+    "dahmaroc_statue_11",
+    "dahmaroc_statue_12",
+    "dahmaroc_statue_13",
+    "dahmaroc_statue_14",
+    "dahmaroc_statue_15",
+]
 
 [.oak_cape_rack]
 flatpack = "oak_cape_rack_flatpack"
@@ -2746,10 +2857,11 @@ materials = ["teak_plank"]
 amounts = [6]
 objects = ["carved_teak_magic_wardrobe"]
 
+# https://oldschool.runescape.wiki/w/Mahogany_magic_wardrobe
 [.mahogany_magic_wardrobe]
 flatpack = "mahogany_magic_wardrobe_flatpack"
 level = 78
-xp = 5400
+xp = 5600
 materials = ["mahogany_plank"]
 amounts = [4]
 objects = ["mahogany_magic_wardrobe"]
@@ -3063,21 +3175,21 @@ xp = 2280
 materials = ["plank"]
 amounts = [8]
 nails = 8
-objects = ["shuttered_window_basic_wood", "shuttered_window_basic_stone", "shuttered_window_whitewashed_stone", "shuttered_window_fremennik_wood", "shuttered_window_tropical_wood", "shuttered_window_fancy_stone"]
+objects = ["shuttered_window_basic_wood", "shuttered_window_basic_stone", "shuttered_window_whitewashed_stone", "shuttered_window_fremennik_wood", "shuttered_window_tropical_wood", "shuttered_window_fancy_stone", "shuttered_window_dark_stone"]
 
 [.decorative_window]
 level = 69
 xp = 40
 materials = ["molten_glass"]
 amounts = [8]
-objects = ["decorative_window_basic_wood", "decorative_window_basic_stone", "decorative_window_whitewashed_stone", "decorative_window_fremennik_wood", "decorative_window_tropical_wood", "decorative_window_fancy_stone"]
+objects = ["decorative_window_basic_wood", "decorative_window_basic_stone", "decorative_window_whitewashed_stone", "decorative_window_fremennik_wood", "decorative_window_tropical_wood", "decorative_window_fancy_stone", "decorative_window_dark_stone"]
 
 [.stained_glass]
 level = 89
 xp = 50
 materials = ["molten_glass"]
 amounts = [16]
-objects = ["stained_glass_basic_wood", "stained_glass_basic_stone", "stained_glass_whitewashed_stone", "stained_glass_fremennik_wood", "stained_glass_tropical_wood", "stained_glass_fancy_stone"]
+objects = ["stained_glass_basic_wood", "stained_glass_basic_stone", "stained_glass_whitewashed_stone", "stained_glass_fremennik_wood", "stained_glass_tropical_wood", "stained_glass_fancy_stone", "stained_glass_dark_stone"]
 
 [.teak_portal]
 level = 50
@@ -3199,6 +3311,7 @@ amounts = [8]
 objects = ["marble_wall"]
 
 [.thorny_hedge]
+tool = "watering_can"
 level = 56
 xp = 700
 materials = ["thorny_hedge_bagged"]
@@ -3206,6 +3319,7 @@ amounts = [1]
 objects = ["thorny_hedge", "thorny_hedge_2", "thorny_hedge_3"]
 
 [.nice_hedge]
+tool = "watering_can"
 level = 60
 xp = 1000
 materials = ["nice_hedge_bagged"]
@@ -3213,6 +3327,7 @@ amounts = [1]
 objects = ["nice_hedge", "nice_hedge_2", "nice_hedge_3"]
 
 [.small_box_hedge]
+tool = "watering_can"
 level = 64
 xp = 1220
 materials = ["small_box_hedge_bagged"]
@@ -3220,6 +3335,7 @@ amounts = [1]
 objects = ["small_box_hedge", "small_box_hedge_2", "small_box_hedge_3"]
 
 [.topiary_hedge]
+tool = "watering_can"
 level = 68
 xp = 1410
 materials = ["topiary_hedge_bagged"]
@@ -3227,6 +3343,7 @@ amounts = [1]
 objects = ["topiary_hedge", "topiary_hedge_2", "topiary_hedge_3"]
 
 [.fancy_hedge]
+tool = "watering_can"
 level = 72
 xp = 1580
 materials = ["fancy_hedge_bagged"]
@@ -3234,6 +3351,7 @@ amounts = [1]
 objects = ["fancy_hedge", "fancy_hedge_2", "fancy_hedge_3"]
 
 [.tall_fancy_hedge]
+tool = "watering_can"
 level = 76
 xp = 2230
 materials = ["tall_fancy_hedge_bagged"]
@@ -3241,6 +3359,7 @@ amounts = [1]
 objects = ["tall_fancy_hedge", "tall_fancy_hedge_2", "tall_fancy_hedge_3"]
 
 [.tall_box_hedge]
+tool = "watering_can"
 level = 80
 xp = 3160
 materials = ["tall_box_hedge_bagged"]
@@ -3248,6 +3367,7 @@ amounts = [1]
 objects = ["tall_box_hedge", "tall_box_hedge_2", "tall_box_hedge_3"]
 
 [.sunflower]
+tool = "watering_can"
 level = 66
 xp = 700
 materials = ["bagged_sunflower"]
@@ -3255,6 +3375,7 @@ amounts = [1]
 objects = ["sunflower", "big_sunflower"]
 
 [.marigolds_2]
+tool = "watering_can"
 level = 71
 xp = 1000
 materials = ["bagged_marigolds"]
@@ -3262,6 +3383,7 @@ amounts = [1]
 objects = ["marigolds", "big_marigolds"]
 
 [.roses]
+tool = "watering_can"
 level = 76
 xp = 1220
 materials = ["bagged_roses"]
@@ -3269,6 +3391,7 @@ amounts = [1]
 objects = ["roses", "big_roses"]
 
 [.rosemary_2]
+tool = "watering_can"
 level = 66
 xp = 700
 materials = ["bagged_rosemary"]
@@ -3276,6 +3399,7 @@ amounts = [1]
 objects = ["rosemary", "big_rosemary"]
 
 [.daffodils]
+tool = "watering_can"
 level = 71
 xp = 1000
 materials = ["bagged_daffodils"]
@@ -3283,6 +3407,7 @@ amounts = [1]
 objects = ["daffodils", "big_daffodils"]
 
 [.bluebells]
+tool = "watering_can"
 level = 76
 xp = 1220
 materials = ["bagged_bluebells"]
@@ -3385,7 +3510,7 @@ level = 66
 xp = 1200
 materials = ["oak_plank"]
 amounts = [2]
-objects = ["round_shield_0", "round_shield_1", "round_shield_2", "round_shield_3", "round_shield_4", "round_shield_5", "round_shield_6", "round_shield_7", "round_shield_8", "round_shield_9", "round_shield_10", "round_shield_11", "round_shield_12", "round_shield_13", "round_shield_14", "round_shield_15"]  # guessed
+objects = ["round_shield_0", "round_shield_0", "round_shield_1", "round_shield_2", "round_shield_3", "round_shield_4", "round_shield_5", "round_shield_6", "round_shield_7", "round_shield_8", "round_shield_9", "round_shield_10", "round_shield_11", "round_shield_12", "round_shield_13", "round_shield_14", "round_shield_15"]  # guessed
 variant = "heraldry_crest"
 
 [.square_shield]
@@ -3393,7 +3518,7 @@ level = 76
 xp = 3600
 materials = ["teak_plank"]
 amounts = [4]
-objects = ["square_shield_0", "square_shield_1", "square_shield_2", "square_shield_3", "square_shield_4", "square_shield_5", "square_shield_6", "square_shield_7", "square_shield_8", "square_shield_9", "square_shield_10", "square_shield_11", "square_shield_12", "square_shield_13", "square_shield_14", "square_shield_15"]  # guessed
+objects = ["square_shield_0", "square_shield_0", "square_shield_1", "square_shield_2", "square_shield_3", "square_shield_4", "square_shield_5", "square_shield_6", "square_shield_7", "square_shield_8", "square_shield_9", "square_shield_10", "square_shield_11", "square_shield_12", "square_shield_13", "square_shield_14", "square_shield_15"]  # guessed
 variant = "heraldry_crest"
 
 [.kite_shield]
@@ -3401,7 +3526,7 @@ level = 86
 xp = 4200
 materials = ["mahogany_plank"]
 amounts = [3]
-objects = ["kite_shield_0", "kite_shield_1", "kite_shield_2", "kite_shield_3", "kite_shield_4", "kite_shield_5", "kite_shield_6", "kite_shield_7", "kite_shield_8", "kite_shield_9", "kite_shield_10", "kite_shield_11", "kite_shield_12", "kite_shield_13", "kite_shield_14", "kite_shield_15"]  # guessed
+objects = ["kite_shield_0", "kite_shield_0", "kite_shield_1", "kite_shield_2", "kite_shield_3", "kite_shield_4", "kite_shield_5", "kite_shield_6", "kite_shield_7", "kite_shield_8", "kite_shield_9", "kite_shield_10", "kite_shield_11", "kite_shield_12", "kite_shield_13", "kite_shield_14", "kite_shield_15"]  # guessed
 variant = "heraldry_crest"
 
 [.floor_decoration]
@@ -3439,7 +3564,76 @@ materials = ["mahogany_plank", "magic_stone"]
 amounts = [5, 4]
 objects = ["floor_decoration_basic_wood", "floor_decoration_basic_stone", "floor_decoration_whitewashed_stone", "floor_decoration_fremennik_wood", "floor_decoration_tropical_wood", "floor_decoration_fancy_stone"]
 
+# https://runescape.wiki/w/Oubliette?oldid=3920857
+[.oak_cage]
+level = 65
+xp = 6400
+materials = ["oak_plank", "steel_bar"]
+amounts = [10, 2]
+objects = ["oak_cage", "oak_cage_door_closed"]
+
+[.oak_and_steel_cage]
+level = 70
+xp = 8000
+materials = ["oak_plank", "steel_bar"]
+amounts = [10, 10]
+objects = ["oak_and_steel_cage", "oak_and_steel_cage_door_closed"]
+
+[.steel_cage]
+level = 75
+xp = 4000
+materials = ["steel_bar"]
+amounts = [20]
+objects = ["steel_cage", "steel_cage_door_closed"]
+
+[.spiked_cage]
+level = 80
+xp = 5000
+materials = ["steel_bar"]
+amounts = [25]
+objects = ["spiked_cage", "spiked_cage_door_closed"]
+
+[.bone_cage]
+level = 85
+xp = 6030
+materials = ["oak_plank", "bones"]
+amounts = [10, 10]
+objects = ["bone_cage", "bone_cage_door_closed"]
+
+# https://runescape.wiki/w/Spikes_(construction)?oldid=4299045
+[.spikes]
+level = 65
+xp = 6230
+materials = ["coins", "steel_bar"]
+amounts = [50000, 20]
+objects = ["spikes_middle", "spikes_side", "spikes_corner"]
+
+[.tentacle_pool]
+level = 71
+xp = 3260
+materials = ["coins", "bucket_of_water"]
+amounts = [100000, 20]
+objects = ["tentacle_pool_middle", "tentacle_pool_side", "tentacle_pool_corner"]
+
+[.flame_pit]
+level = 77
+xp = 3570
+materials = ["coins", "tinderbox"]
+amounts = [125000, 20]
+objects = ["flame_pit", "flame_pit"]
+pieces = [3, 4]
+
+[.rocnar]
+tool = "none"
+level = 83
+xp = 3870
+materials = ["coins"]
+amounts = [150000]
+objects = ["rocnar_guard"]
+pieces = [4]
+
 [.skeleton_guard]
+tool = "none"
 level = 70
 xp = 2230
 materials = ["coins"]
@@ -3447,6 +3641,7 @@ amounts = [50000]
 objects = ["skeleton_guard"]
 
 [.guard_dog]
+tool = "none"
 level = 74
 xp = 2730
 materials = ["coins"]
@@ -3454,6 +3649,7 @@ amounts = [75000]
 objects = ["guard_dog"]
 
 [.hobgoblin_guard]
+tool = "none"
 level = 78
 xp = 3160
 materials = ["coins"]
@@ -3461,6 +3657,7 @@ amounts = [100000]
 objects = ["hobgoblin_guard"]
 
 [.baby_red_dragon]
+tool = "none"
 level = 82
 xp = 3870
 materials = ["coins"]
@@ -3468,6 +3665,7 @@ amounts = [150000]
 objects = ["baby_red_dragon"]
 
 [.huge_spider]
+tool = "none"
 level = 86
 xp = 4470
 materials = ["coins"]
@@ -3475,6 +3673,7 @@ amounts = [200000]
 objects = ["huge_spider"]
 
 [.troll_guard]
+tool = "none"
 level = 90
 xp = 10000
 materials = ["coins"]
@@ -3482,6 +3681,7 @@ amounts = [1000000]
 objects = ["troll_guard"]
 
 [.hellhound]
+tool = "none"
 level = 94
 xp = 22360
 materials = ["coins"]
@@ -3608,6 +3808,7 @@ amounts = [2, 6]
 objects = ["hanging_skeleton"]
 
 [.pit_dog]
+tool = "none"
 level = 70
 xp = 2000
 materials = ["coins"]
@@ -3615,6 +3816,7 @@ amounts = [40000]
 objects = ["pit_dog"]
 
 [.pit_ogre]
+tool = "none"
 level = 73
 xp = 2340
 materials = ["coins"]
@@ -3622,6 +3824,7 @@ amounts = [55000]
 objects = ["pit_ogre"]
 
 [.pit_rock_protector]
+tool = "none"
 level = 79
 xp = 3000
 materials = ["coins"]
@@ -3629,6 +3832,7 @@ amounts = [90000]
 objects = ["pit_rock_protector"]
 
 [.pit_scabarite]
+tool = "none"
 level = 84
 xp = 3870
 materials = ["coins"]
@@ -3636,6 +3840,7 @@ amounts = [150000]
 objects = ["pit_scabarite"]
 
 [.pit_black_demon]
+tool = "none"
 level = 89
 xp = 5470
 materials = ["coins"]
@@ -3643,6 +3848,7 @@ amounts = [300000]
 objects = ["pit_black_demon"]
 
 [.pit_iron_dragon]
+tool = "none"
 level = 97
 xp = 27380
 materials = ["coins"]
@@ -3671,6 +3877,7 @@ amounts = [850000, 4500]
 objects = ["superior_pit_trap"]
 
 [.demon]
+tool = "none"
 level = 75
 xp = 7070
 materials = ["coins"]
@@ -3678,6 +3885,7 @@ amounts = [500000]
 objects = ["demon_guardian"]
 
 [.kalphite_soldier]
+tool = "none"
 level = 80
 xp = 8660
 materials = ["coins"]
@@ -3685,6 +3893,7 @@ amounts = [750000]
 objects = ["kalphite_soldier_guardian"]
 
 [.tok_xil]
+tool = "none"
 level = 85
 xp = 22360
 materials = ["coins"]
@@ -3692,6 +3901,7 @@ amounts = [5000000]
 objects = ["tok_xil_guardian"]
 
 [.dagannoth]
+tool = "none"
 level = 90
 xp = 27380
 materials = ["coins"]
@@ -3699,6 +3909,7 @@ amounts = [7500000]
 objects = ["dagannoth_guardian"]
 
 [.steel_dragon]
+tool = "none"
 level = 95
 xp = 31620
 materials = ["coins"]
@@ -3741,6 +3952,33 @@ materials = ["magic_stone"]
 amounts = [1]
 objects = ["magic_treasure_room_chest"]
 
+# Percentage of nails which go in without bending, nails of better metals bend less often. Chances are guessed
+# https://runescape.wiki/w/Nails?oldid=3773181
+[house_nails]
+row_id = "item"
+chance = "int"
+
+[.bronze_nails]
+chance = 83
+
+[.iron_nails]
+chance = 87
+
+[.steel_nails]
+chance = 89
+
+[.black_nails]
+chance = 91
+
+[.mithril_nails]
+chance = 93
+
+[.adamant_nails]
+chance = 94
+
+[.rune_nails]
+chance = 95
+
 # Items which can be taken from storage furniture
 [house_storage]
 row_id = "obj"
@@ -3749,13 +3987,13 @@ title = "string"
 
 # https://oldschool.runescape.wiki/w/Larder
 [.wooden_larder]
-items = ["cup_of_tea", "bucket_of_milk"]
+items = ["tea_leaves", "bucket_of_milk"]
 
 [.oak_larder]
-items = ["cup_of_tea", "bucket_of_milk", "egg", "pot_of_flour"]
+items = ["tea_leaves", "bucket_of_milk", "egg", "pot_of_flour"]
 
 [.teak_larder]
-items = ["cup_of_tea", "bucket_of_milk", "egg", "pot_of_flour", "raw_potato", "garlic", "onion", "cheese"]
+items = ["tea_leaves", "bucket_of_milk", "egg", "pot_of_flour", "raw_potato", "garlic", "onion", "cheese"]
 
 # https://oldschool.runescape.wiki/w/Wooden_shelves_1
 [.wooden_shelves_1]
@@ -3993,6 +4231,7 @@ clone = "prayer_altar_gilded_saradomin"
 name = "string"
 spell = "string"
 spellbook = "string"
+quest = "string"
 
 [.varrock]
 name = "Varrock"
@@ -4018,16 +4257,19 @@ spellbook = "modern_spellbook"
 name = "Ardougne"
 spell = "ardougne_teleport"
 spellbook = "modern_spellbook"
+quest = "plague_city"
 
 [.yanille]
 name = "Yanille"
 spell = "watchtower_teleport"
 spellbook = "modern_spellbook"
+quest = "watchtower"
 
 [.kharyrll]
 name = "Kharyrll"
 spell = "kharyrll_teleport"
 spellbook = "ancient_spellbook"
+quest = "desert_treasure"
 
 # Tablets each lectern can make and the ticks each one takes
 # https://runescape.wiki/w/Lectern
@@ -4279,28 +4521,37 @@ level = 33
 xp = 150
 materials = ["clockwork", "plank"]
 
-# Items workshop stands paint the players family crest on, products are named by the prefix and crest
-# https://oldschool.runescape.wiki/w/Steel_heraldic_helm
+# Items painted with the players family crest, products are named by the item and crest. Better stands can make everything the stands before them can
+# https://runescape.wiki/w/Heraldry_stand?oldid=4298960
 [house_heraldry]
-row_id = "obj"
+stand = "int"
 materials = "list<item>"
 level = "int"
-product = "string"
 
-[.pluming_stand]
-materials = ["steel_full_helm"]
+[.steel_heraldic_helm]
+stand = 1
 level = 38
-product = "steel_heraldic_helm"
+materials = ["steel_full_helm"]
 
-[.shield_easel]
+[.rune_heraldic_helm]
+stand = 1
+level = 38
+materials = ["rune_full_helm"]
+
+[.steel_kiteshield]
+stand = 2
+level = 43
+materials = ["steel_kiteshield"]
+
+[.rune_kiteshield]
+stand = 2
+level = 43
 materials = ["rune_kiteshield"]
-level = 38 # guessed
-product = "rune_kiteshield"
 
-[.banner_easel]
+[.banner]
+stand = 3
+level = 48
 materials = ["plank", "bolt_of_cloth"]
-level = 38 # guessed
-product = "banner"
 
 # Most coins each games room prize chest can hold
 # https://oldschool.runescape.wiki/w/Games_room
@@ -4344,9 +4595,9 @@ message = ""
 option = "Pugel stick"
 message = ""
 
-[.cup_of_tea]
+[.tea_leaves]
 option = "Tea"
-message = "You take a cup of tea."
+message = "You take some tea leaves." # TODO proper message
 
 [.bucket_of_milk]
 option = "Milk"
@@ -4719,3 +4970,224 @@ roaming = "poh_pet_kurask"
 
 [.pet_abyssal_minion_baby]
 roaming = "poh_pet_abbyd"
+
+# Monsters which take the place of guard furniture while challenge mode is on
+[house_guards]
+row_id = "item"
+npc = "npc"
+
+[.skeleton_guard]
+npc = "poh_skeleton"
+
+[.guard_dog]
+npc = "poh_guard_dog"
+
+[.hobgoblin_guard]
+npc = "poh_hobgoblin"
+
+[.baby_red_dragon]
+npc = "poh_baby_red_dragon"
+
+[.huge_spider]
+npc = "huge_spider"
+
+[.troll_guard]
+npc = "poh_troll"
+
+[.hellhound]
+npc = "poh_hellhound"
+
+[.rocnar]
+npc = "rocnar"
+
+[.demon]
+npc = "poh_demon"
+
+[.kalphite_soldier]
+npc = "poh_kalphite_soldier"
+
+[.tok_xil]
+npc = "tok_xil_construction"
+
+[.dagannoth]
+npc = "poh_dagannoth"
+
+[.steel_dragon]
+npc = "poh_steel_dragon"
+
+[.pit_dog]
+npc = "poh_pit_dog"
+
+[.pit_ogre]
+npc = "poh_pit_ogre"
+
+[.pit_rock_protector]
+npc = "poh_pit_rock_protector"
+
+[.pit_scabarite]
+npc = "poh_pit_scabarite"
+
+[.pit_black_demon]
+npc = "poh_pit_black_demon"
+
+[.pit_iron_dragon]
+npc = "poh_pit_iron_dragon"
+
+# Damage of pit traps, better traps have a chance of hitting twice
+# https://runescape.wiki/w/Dungeon_pit?oldid=3881946
+[house_pit_traps]
+row_id = "obj"
+damage = "range"
+twice = "int" # percentage, guessed
+
+[.minor_pit_trap]
+damage = [1, 80]
+
+[.major_pit_trap]
+damage = [100, 120]
+twice = 25
+
+[.superior_pit_trap]
+damage = [1, 180]
+twice = 25
+
+# How hard oubliette cages and dungeon doors are to break out of or into, guessed
+[house_locks]
+strength = "int"
+
+[.oak]
+strength = 35
+
+[.oak_and_steel]
+strength = 50
+
+[.steel]
+strength = 66
+
+[.spiked]
+strength = 73
+
+[.marble]
+strength = 80
+
+[.bone]
+strength = 85
+
+# Most coins each treasure room chest holds, the magic chest has no limit
+# https://runescape.wiki/w/Treasure_room?oldid=3893378
+[house_treasure_chests]
+row_id = "obj"
+capacity = "int"
+
+[.wooden_treasure_crate]
+capacity = 1500
+
+[.oak_treasure_room_chest]
+capacity = 10000
+
+[.teak_treasure_room_chest]
+capacity = 100000
+
+[.mahogany_treasure_room_chest]
+capacity = 1000000
+
+[.magic_treasure_room_chest]
+capacity = 2147483647
+
+# How much each piece of storage furniture holds, those which aren't listed hold everything
+# Pet houses are limited by pets, treasure chests by the level of trail rewards, cape racks by capes of accomplishment and the rest by sets
+# https://runescape.wiki/w/Menagerie
+# https://runescape.wiki/w/Costume_Room
+[house_storage_limits]
+row_id = "obj"
+limit = "int"
+
+[.oak_pet_house]
+limit = 3
+
+[.teak_pet_house]
+limit = 6
+
+[.mahogany_pet_house]
+limit = 10
+
+[.oak_treasure_chest]
+limit = 1
+
+[.teak_treasure_chest]
+limit = 2
+
+[.oak_armour_case]
+limit = 2
+
+[.teak_armour_case]
+limit = 4
+
+[.oak_fancy_dress_box]
+limit = 2
+
+[.teak_fancy_dress_box]
+limit = 4
+
+[.oak_magic_wardrobe]
+limit = 1
+
+[.carved_oak_magic_wardrobe]
+limit = 2
+
+[.teak_magic_wardrobe]
+limit = 3
+
+[.carved_teak_magic_wardrobe]
+limit = 4
+
+[.mahogany_magic_wardrobe]
+limit = 5
+
+[.gilded_magic_wardrobe]
+limit = 6
+
+[.oak_cape_rack]
+limit = 0
+
+[.teak_cape_rack]
+limit = 1
+
+[.mahogany_cape_rack]
+limit = 5
+
+[.gilded_cape_rack]
+limit = 10
+
+[house_accomplishment_capes]
+items = "list<item>"
+
+[.capes]
+items = [
+    "attack_cape_poh",
+    "defence_cape_poh",
+    "strength_cape_poh",
+    "constitution_cape_poh",
+    "agility_cape_poh",
+    "cooking_cape_poh",
+    "crafting_cape_poh",
+    "farming_cape_poh",
+    "firemaking_cape_poh",
+    "fishing_cape_poh",
+    "fletching_cape_poh",
+    "herblore_cape_poh",
+    "magic_cape_poh",
+    "mining_cape_poh",
+    "prayer_cape_poh",
+    "slayer_cape_poh",
+    "smithing_cape_poh",
+    "thieving_cape_poh",
+    "woodcutting_cape_poh",
+    "hunter_cape_poh",
+    "summoning_cape_poh",
+    "dungeoneering_cape_poh",
+    "construct_cape",
+    "ranging_cape",
+    "runecraft_cape",
+    "dungeoneering_master_cape_poh",
+]

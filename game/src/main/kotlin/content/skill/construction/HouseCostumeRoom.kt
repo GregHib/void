@@ -57,8 +57,14 @@ class HouseCostumeRoom : Script {
                 "oak_fancy_dress_box,teak_fancy_dress_box,mahogany_fancy_dress_box,oak_armour_case,teak_armour_case,mahogany_armour_case",
         ) { (target) ->
             if (target.id.endsWith("treasure_chest")) {
+                // Rewards which are already stored can always be taken out
+                val levels = (1..4).filter { it <= (limit(target.id) ?: 4) || stored("treasure_trail_$it").isNotEmpty() }
+                if (levels.size == 1) {
+                    openStorage(target.id, "treasure_trail_${levels.first()}")
+                    return@objectOperate
+                }
                 choice("Take which level of Treasure Trail reward?") {
-                    for (level in 1..4) {
+                    for (level in levels) {
                         option("Level $level") {
                             openStorage(target.id, "treasure_trail_$level")
                         }
@@ -84,6 +90,7 @@ class HouseCostumeRoom : Script {
         interfaceClosed("poh_costume_room") {
             clear("house_costume_furniture")
             clear("house_costume_storage")
+            clear("house_costume_limit")
             clear("house_costume_page")
         }
 
@@ -116,6 +123,9 @@ class HouseCostumeRoom : Script {
                     return@interfaceOption
                 }
                 removeVarbit(slot.source, item)
+            } else if (isFull(item)) {
+                message("Your ${get("house_costume_furniture", "").lowercase()} can't hold any more of those.") // TODO proper message
+                return@interfaceOption
             } else if (inventory.remove(*pieces.toTypedArray())) {
                 addVarbit(slot.source, item)
             } else {
@@ -133,9 +143,35 @@ class HouseCostumeRoom : Script {
         }
         set("house_costume_furniture", ObjectDefinitions.get(furniture).name)
         set("house_costume_storage", key)
+        set("house_costume_limit", limit(furniture) ?: Int.MAX_VALUE)
         set("house_costume_page", 0)
         open("poh_costume_room")
     }
+
+    private fun limit(furniture: String): Int? = Tables.intOrNull("house_storage_limits.$furniture.limit")
+
+    /**
+     * Whether the storage already holds as much as it can of the same kind as [item].
+     * Cape racks only limit capes of accomplishment and treasure chests which levels of trail can be added to.
+     */
+    private fun Player.isFull(item: String): Boolean {
+        val storage: String = get("house_costume_storage") ?: return true
+        val limit = get("house_costume_limit", Int.MAX_VALUE)
+        if (storage.startsWith("treasure_trail")) {
+            return storage.removePrefix("treasure_trail_").toInt() > limit
+        }
+        var items = stored(storage)
+        if (storage == "cape_rack") {
+            val capes = Tables.itemList("house_accomplishment_capes.capes.items")
+            if (item !in capes) {
+                return false
+            }
+            items = items.filter { it in capes }
+        }
+        return items.size >= limit
+    }
+
+    private fun Player.stored(storage: String): List<String> = slots(storage).filter { containsVarbit(it.source, it.item) }.map { it.item }
 
     /**
      * An item shown on the interface, [real] is the matching item in the treasure trail check inventories.
@@ -229,5 +265,29 @@ class HouseCostumeRoom : Script {
             interfaces.sendText("poh_costume_room", "name_$index", text)
             interfaces.sendVisibility("poh_costume_room", "overlay_$index", slot != null && !containsVarbit(slot.source, slot.item))
         }
+    }
+
+    companion object {
+        private val storage = listOf(
+            "poh_costume_room_capes_inv",
+            "poh_costume_room_capes_inv_page2",
+            "poh_costume_room_magic_wardrobe_inv",
+            "poh_costume_room_ame_inv",
+            "poh_costume_room_armour_inv",
+            "poh_costume_room_armour_inv_page2",
+            "poh_costume_room_treasure_trail_1_inv",
+            "poh_costume_room_treasure_trail_1a_inv",
+            "poh_costume_room_treasure_trail_2_inv",
+            "poh_costume_room_treasure_trail_3_inv",
+            "poh_costume_room_treasure_trail_3a_inv",
+            "poh_costume_room_treasure_trail_4_inv",
+            "poh_toy_box",
+            "poh_toy_box_page2",
+        )
+
+        /**
+         * Whether anything is stored in the furniture of the costume room
+         */
+        fun Player.hasStoredCostumes() = storage.any { get<List<Any>>(it)?.isNotEmpty() == true }
     }
 }

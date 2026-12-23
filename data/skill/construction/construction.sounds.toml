@@ -60,3 +60,54 @@ id = 970
 
 [poh_wrong]
 id = 990
+
+[poh_man_trap]
+id = 931
+
+[poh_man_trap_avoid]
+id = 954
+
+[poh_oub_monster_attack]
+id = 936
+
+[poh_oub_monster_death]
+id = 960
+
+[poh_oub_monster_hit]
+id = 961
+
+[poh_dropcage]
+id = 945
+
+[poh_forcedoor]
+id = 947
+
+[poh_marbles]
+id = 956
+
+[poh_marbles_avoid]
+id = 957
+
+[poh_pitfall_land_spikes]
+id = 959
+
+[poh_pitfall_land_fire]
+id = 962
+
+[poh_pitfall_land_floor]
+id = 963
+
+[poh_pitfall_land_water]
+id = 966
+
+[poh_tanglevine]
+id = 981
+
+[poh_tanglevine_dissappear]
+id = 980
+
+[poh_teleport]
+id = 984
+
+[poh_tentacle_hit]
+id = 987

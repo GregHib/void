@@ -5,6 +5,8 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.statement
 import content.quest.questCompleted
+import content.skill.construction.House.Companion.houseOwner
+import content.skill.construction.House.Companion.inOwnHouse
 import content.skill.magic.spell.SpellRunes
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.GameLoop
@@ -20,7 +22,9 @@ import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
@@ -106,9 +110,45 @@ class HouseStudy : Script {
             observe(target)
         }
 
-        objectOperate("Check", "dahmaroc_statue_plinth") {
-            // TODO replica statue pieces from Shattered Heart
-            message("You haven't added any replica statue pieces to the plinth.") // TODO proper message
+        // Replica pieces are rewards from Shattered Heart
+        objectOperate("Check", "dahmaroc_statue_*") {
+            val pairs = (houseOwner() ?: return@objectOperate)["dahmaroc_statue", 0]
+            message(if (pairs == 0) "No replica statue pieces have been added to the plinth." else "$pairs of $STATUE_PAIRS pairs of replica statue pieces have been added to the statue.") // TODO proper messages
+        }
+
+        itemOnObjectOperate("replica_statue_piece*", "dahmaroc_statue_*") { (target, item) ->
+            addStatuePieces(target, item)
+        }
+    }
+
+    /**
+     * Adds a pair of replica pieces to the statue, pairs are given out and added in order
+     */
+    private fun Player.addStatuePieces(statue: GameObject, item: Item) {
+        if (!inOwnHouse()) {
+            message("You can only add pieces to your own statue.") // TODO proper message
+            return
+        }
+        val pairs = get("dahmaroc_statue", 0)
+        val first = ItemDefinitions.get("replica_statue_piece_agility").id
+        val pair = (item.def.id - first) / 2
+        if (pair != pairs) {
+            message(if (pair < pairs) "You've already added those pieces to the statue." else "You need to add the other pieces first.") // TODO proper messages
+            return
+        }
+        inventory.transaction {
+            remove(ItemDefinitions.get(first + pair * 2).stringId)
+            remove(ItemDefinitions.get(first + pair * 2 + 1).stringId)
+        }
+        if (inventory.transaction.error != TransactionError.None) {
+            message("You need both halves of a pair to add them to the statue.") // TODO proper message
+            return
+        }
+        anim("construction_build")
+        set("dahmaroc_statue", pairs + 1)
+        statue.replace("dahmaroc_statue_${pairs + 1}")
+        if (pairs + 1 == STATUE_PAIRS) {
+            message("Congratulations! You have completed your own Statue of Dahmaroc!")
         }
     }
 
@@ -208,6 +248,10 @@ class HouseStudy : Script {
         open("star_telescope_meteor")
         statement("You see a shooting star! The star looks like it will land in ${location.region} in the next $earliest to ${earliest + window} minutes.")
         close("star_telescope_meteor")
+    }
+
+    companion object {
+        private const val STATUE_PAIRS = 15
     }
 
     private enum class StaffType(val cost: Int, val id: (String) -> String) {

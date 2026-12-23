@@ -2,6 +2,7 @@ package content.skill.construction
 
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.quest.questCompleted
 import content.skill.construction.House.Companion.houseBase
 import content.skill.construction.House.Companion.houseOwner
 import content.skill.construction.House.Companion.inOwnHouse
@@ -13,6 +14,7 @@ import content.skill.construction.HouseHotspots.houseFurniture
 import content.skill.construction.HouseLoader.furnishRoom
 import content.skill.magic.spell.SpellRunes
 import content.skill.summoning.follower
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -125,7 +127,6 @@ class HousePortalChamber : Script {
 
     /**
      * Directs the portal on [hotspot] in the room at [position] to [destination]
-     * TODO quest requirements for Ardougne (Plague City), Yanille (Watchtower) and Kharyrll (Desert Treasure)
      */
     private fun Player.direct(base: Zone, position: Int, hotspot: String, destination: RowDefinition, direction: Int) {
         if (houseBase() != base || houseFurniture(position, hotspot) == null) {
@@ -134,6 +135,11 @@ class HousePortalChamber : Script {
         val variant = Tables.string("house_hotspots.$hotspot.variant")
         if (get(variant, 0) == direction) {
             message("That portal is already directed there.") // TODO proper message
+            return
+        }
+        val quest = destination.stringOrNull("quest")
+        if (quest != null && !questCompleted(quest)) {
+            message("You need to have completed the ${quest.toTitleCase()} quest to direct a portal there.") // TODO proper message
             return
         }
         // You see one adventurer in the area.

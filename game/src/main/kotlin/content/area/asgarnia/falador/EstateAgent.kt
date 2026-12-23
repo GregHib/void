@@ -9,6 +9,7 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.inv.item.addOrDrop
+import content.quest.questCompleted
 import content.skill.construction.HouseRooms.newHouse
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
@@ -131,8 +132,13 @@ class EstateAgent : Script {
             npc<Sad>("I'm afraid you need a Construction level of $level for that.") // TODO proper messages
             return false
         }
+        val quest = row.stringOrNull("quest")
+        if (quest != null && !questCompleted(quest)) {
+            npc<Sad>("I'm afraid you need to complete ${quest.toSentenceCase()} for that.") // TODO proper messages
+            return false
+        }
         val cost = row.int("cost")
-        if (!inventory.remove("coins", cost)) {
+        if (cost > 0 && !inventory.remove("coins", cost)) {
             player<Sad>("I haven't got ${cost.toDigitGroupString()} coins on me.")
             npc<Neutral>("Well come back when you have it then.")
             return false

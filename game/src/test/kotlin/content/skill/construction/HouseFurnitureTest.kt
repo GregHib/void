@@ -397,6 +397,32 @@ class HouseFurnitureTest : WorldTest() {
     }
 
     @Test
+    fun `Build up the statue of Dahmaroc with pairs of replica pieces`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        val plinth = createObject("dahmaroc_statue_plinth", emptyTile.addY(1))
+        player.inventory.add("replica_statue_piece_agility")
+
+        player.itemOnObject(plinth, 0)
+        tick(2)
+        assertEquals(0, player["dahmaroc_statue", 0])
+
+        player.inventory.add("replica_statue_piece")
+        player.itemOnObject(plinth, 0)
+        tick(2)
+        assertEquals(1, player["dahmaroc_statue", 0])
+        assertTrue(player.inventory.isEmpty())
+
+        player["dahmaroc_statue"] = 14
+        player.inventory.add("replica_statue_piece_hunter")
+        player.inventory.add("replica_statue_piece_15")
+        player.itemOnObject(GameObjects.find(emptyTile.addY(1), "dahmaroc_statue_1"), 1)
+        tick(2)
+        assertNotNull(GameObjects.findOrNull(emptyTile.addY(1), "dahmaroc_statue_15"))
+        assertTrue(player.containsMessage("completed your own Statue"))
+    }
+
+    @Test
     fun `Make teleport tablets at a lectern`() {
         val player = createPlayer(emptyTile)
         player.levels.set(Skill.Magic, 25)
@@ -489,7 +515,7 @@ class HouseFurnitureTest : WorldTest() {
     fun `Paint a family crest on a helmet`() {
         val player = createPlayer(emptyTile)
         player.levels.set(Skill.Crafting, 38)
-        player["heraldry_crest"] = 15
+        player["heraldry_crest"] = 16
         player.inventory.add("steel_full_helm")
         val stand = createObject("pluming_stand", emptyTile.addY(1))
 
@@ -497,6 +523,37 @@ class HouseFurnitureTest : WorldTest() {
         tickIf { !player.inventory.contains("steel_heraldic_helm_zamorak") }
 
         assertEquals(0, player.inventory.count("steel_full_helm"))
+    }
+
+    @Test
+    fun `Pick which item to paint on a better heraldry stand`() {
+        val player = createPlayer(emptyTile)
+        player.levels.set(Skill.Crafting, 43)
+        player["heraldry_crest"] = 1
+        player.inventory.add("rune_full_helm")
+        player.inventory.add("steel_kiteshield")
+        val easel = createObject("banner_easel", emptyTile.addY(1))
+
+        player.objectOption(easel, "Use")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line2")
+
+        assertEquals(1, player.inventory.count("steel_kiteshield_arrav"))
+        assertEquals(1, player.inventory.count("rune_full_helm"))
+    }
+
+    @Test
+    fun `Can't paint shields on a pluming stand`() {
+        val player = createPlayer(emptyTile)
+        player.levels.set(Skill.Crafting, 99)
+        player["heraldry_crest"] = 1
+        player.inventory.add("steel_kiteshield")
+        val stand = createObject("pluming_stand", emptyTile.addY(1))
+
+        player.objectOption(stand, "Make-helmet")
+        tick(2)
+
+        assertEquals(1, player.inventory.count("steel_kiteshield"))
     }
 
     @Test
@@ -516,16 +573,63 @@ class HouseFurnitureTest : WorldTest() {
     fun `Store a pet in a pet house`() {
         val player = createPlayer(emptyTile)
         player["house_owner"] = player.accountName
-        player.inventory.add("pet_kitten")
+        player.inventory.add("pet_cat")
         val house = createObject("oak_pet_house", emptyTile.addY(1))
 
         player.objectOption(house, "Store")
         tickIf { !player.hasOpen("pet_house") }
-        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_kitten"), slot = 0)
+        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_cat"), slot = 0)
         tick()
 
-        assertEquals(0, player.inventory.count("pet_kitten"))
-        assertEquals(1, player.inventories.inventory("pet_house").count("pet_kitten"))
+        assertEquals(0, player.inventory.count("pet_cat"))
+        assertEquals(1, player.inventories.inventory("pet_house").count("pet_cat"))
+    }
+
+    @Test
+    fun `Pet houses only hold so many grown pets`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player.inventory.add("pet_kitten")
+        player.inventory.add("pet_cat_2")
+        player.inventories.inventory("pet_house").add("pet_cat", 2)
+        val house = createObject("oak_pet_house", emptyTile.addY(1))
+        player.objectOption(house, "Store")
+        tickIf { !player.hasOpen("pet_house") }
+
+        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_kitten"), slot = 0)
+        tick()
+        assertEquals(1, player.inventory.count("pet_kitten"))
+        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_cat_2"), slot = 1)
+        tick()
+        assertEquals(0, player.inventory.count("pet_cat_2"))
+
+        player.inventory.add("pet_cat_2")
+        player.interfaceOption("pet_house_side", "inventory", "Store-1", item = Item("pet_cat_2"), slot = 1)
+        tick()
+        assertEquals(1, player.inventory.count("pet_cat_2"))
+        assertTrue(player.containsMessage("full"))
+    }
+
+    @Test
+    fun `Oak cape racks don't hold capes of accomplishment`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player.inventory.add("attack_cape")
+        player.inventory.add("fire_cape")
+        val rack = createObject("oak_cape_rack", emptyTile.addX(1))
+
+        player.objectOption(rack, "Search")
+        tickIf {
+            player["house_owner"] = player.accountName // Walking up to the furniture leaves the house
+            !player.hasOpen("poh_costume_room")
+        }
+        player.interfaceOption("poh_costume_room", "select_3", "Select")
+        player.interfaceOption("poh_costume_room", "select_6", "Select")
+        tick()
+
+        assertEquals(1, player.inventory.count("attack_cape"))
+        assertEquals(0, player.inventory.count("fire_cape"))
+        assertTrue(player.containsMessage("can't hold any more"))
     }
 
     @Test
@@ -770,20 +874,44 @@ class HouseFurnitureTest : WorldTest() {
     }
 
     @Test
+    fun `Trail rewards stored in a better chest can still be taken but not added to`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player.addVarbit("poh_costume_room_treasure_trail_3_inv", "robin_hood_hat_poh")
+        player.inventory.add("robin_hood_hat")
+        val chest = createObject("oak_treasure_chest", emptyTile.addX(1))
+        player.objectOption(chest, "Open")
+        tickIf {
+            player["house_owner"] = player.accountName // Walking up to the furniture leaves the house
+            player.dialogue == null
+        }
+        player.dialogueOption("line2")
+        tickIf { !player.hasOpen("poh_costume_room") }
+        assertEquals("treasure_trail_3", player.get<String>("house_costume_storage"))
+
+        player.interfaceOption("poh_costume_room", "select_9", "Select")
+        tick()
+        assertEquals(2, player.inventory.count("robin_hood_hat"))
+        player.interfaceOption("poh_costume_room", "select_9", "Select")
+        tick()
+        assertEquals(2, player.inventory.count("robin_hood_hat"))
+    }
+
+    @Test
     fun `Treasure chest asks which level of treasure trail reward to take`() {
         val player = createPlayer(emptyTile)
         player["house_owner"] = player.accountName
-        val chest = createObject("oak_treasure_chest", emptyTile.addX(1))
+        val chest = createObject("teak_treasure_chest", emptyTile.addX(1))
 
         player.objectOption(chest, "Open")
         tickIf {
             player["house_owner"] = player.accountName // Walking up to the furniture leaves the house
             player.dialogue == null
         }
-        player.dialogueOption("line1")
+        player.dialogueOption("line2")
         tickIf { !player.hasOpen("poh_costume_room") }
 
-        assertEquals("treasure_trail_1", player.get<String>("house_costume_storage"))
+        assertEquals("treasure_trail_2", player.get<String>("house_costume_storage"))
     }
 
     @Test
@@ -791,7 +919,7 @@ class HouseFurnitureTest : WorldTest() {
         val player = createPlayer(emptyTile)
         player["house_owner"] = player.accountName
         player.inventory.add("summoning_cape")
-        val rack = createObject("oak_cape_rack", emptyTile.addX(1))
+        val rack = createObject("marble_cape_rack", emptyTile.addX(1))
 
         player.objectOption(rack, "Search")
         tickIf {

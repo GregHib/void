@@ -994,6 +994,24 @@ class HouseTest : WorldTest() {
     }
 
     @Test
+    fun `Dark stone houses have dark walls and doors`() {
+        val player = createOwner()
+        player["house_style"] = "dark_stone"
+        player.addHouseRoom("parlour", roomPosition(4, 3, GROUND_LEVEL))
+
+        player.enterPortal(1)
+
+        val parlour = roomZone(player.instance()!!.tile.zone, roomPosition(4, 3, GROUND_LEVEL)).tile
+        assertNotNull(GameObjects.findOrNull(parlour.add(0, 3), "door_621_closed"))
+        assertNotNull(GameObjects.findOrNull(parlour.add(0, 4), "door_622_closed"))
+        val objects = parlour.zone.toCuboid().flatMap { GameObjects.at(it) }.map { it.id }
+        assertTrue("dark_stone_wall" in objects)
+        assertTrue("dark_stone_window" in objects)
+        assertFalse("house_window_space" in objects)
+        assertFalse(objects.any { it.startsWith("door_hotspot") })
+    }
+
+    @Test
     fun `Doors match the house style`() {
         val player = createOwner()
         player["house_style"] = "fancy_stone"
@@ -1095,6 +1113,7 @@ class HouseTest : WorldTest() {
         player.enterPortal(1)
         player.inventory.add("wooden_sword")
         player.inventory.add("prize_key")
+        player.inventory.add("cup_of_tea_gold")
         player.inventory.add("bones")
         player.equipment.set(EquipSlot.Weapon.index, "boxing_gloves_red")
 
@@ -1102,6 +1121,7 @@ class HouseTest : WorldTest() {
 
         assertFalse(player.inventory.contains("wooden_sword"))
         assertFalse(player.inventory.contains("prize_key"))
+        assertFalse(player.inventory.contains("cup_of_tea_gold"))
         assertFalse(player.equipment.contains("boxing_gloves_red"))
         assertTrue(player.inventory.contains("bones"))
     }

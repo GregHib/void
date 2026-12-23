@@ -8,12 +8,17 @@ import content.skill.construction.House.Companion.leaveHouse
 import content.skill.construction.HouseGrid.DUNGEON_LEVEL
 import content.skill.construction.HouseGrid.GROUND_LEVEL
 import content.skill.construction.HouseGrid.START_ROOM
+import content.skill.construction.HouseGrid.roomAbove
 import content.skill.construction.HouseGrid.roomPosition
+import content.skill.construction.HouseGrid.roomSide
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
+import content.skill.construction.HouseHotspots.houseFurniture
 import content.skill.construction.HouseHotspots.houseFurnitureIds
 import content.skill.construction.HouseRooms.addHouseRoom
-import content.skill.construction.RoomCreation.Companion.canBuildRoom
+import content.skill.construction.HouseRooms.houseRoom
+import content.skill.construction.HouseRooms.houseRoomIds
+import dialogueContinue
 import dialogueOption
 import intEntry
 import interfaceOption
@@ -206,36 +211,6 @@ class HouseRoomsTest : WorldTest() {
     }
 
     @Test
-    fun `Throne room levers are not implemented`() {
-        val owner = createOwner()
-        owner.addHouseRoom("throne_room", room)
-        owner.addHouseFurniture(room, "throne_room_lever_space", "oak_lever")
-        owner.enterPortal(1)
-        val lever = owner.objects(room, "oak_lever").first()
-
-        owner.tele(lever.tile.addY(-1))
-        owner.objectOption(lever, "Pull")
-        tick(3)
-
-        assertTrue(owner.containsMessage("Not yet implemented"))
-    }
-
-    @Test
-    fun `Throne room trapdoors are not implemented`() {
-        val owner = createOwner()
-        owner.addHouseRoom("throne_room", room)
-        owner.addHouseFurniture(room, "throne_room_trapdoor_space", "trapdoor")
-        owner.enterPortal(2)
-        val trapdoor = owner.objects(room, "oak_trapdoor").first()
-
-        owner.tele(trapdoor.tile.addY(-1))
-        owner.objectOption(trapdoor, "Open")
-        tick(3)
-
-        assertTrue(owner.containsMessage("Not yet implemented"))
-    }
-
-    @Test
     fun `Climb the oubliette ladder up to the throne room`() {
         val owner = createOwner()
         owner.addHouseRoom("throne_room", room)
@@ -382,15 +357,67 @@ class HouseRoomsTest : WorldTest() {
     }
 
     @Test
-    fun `Can only have one games room`() {
+    fun `Building a second costume room moves the first with its furniture`() {
         val player = createOwner()
-        player.addHouseRoom("games_room", room)
-        val other = roomPosition(5, 3, GROUND_LEVEL)
-        player.inventory.add("coins", 100000)
+        player.levels.set(Skill.Construction, 99)
+        player.addHouseRoom("costume_room", room)
+        player.addHouseFurniture(room, "costume_room_cape_rack_space", "oak_cape_rack")
+        player.inventory.add("coins", 50000)
+        player.enterPortal(2)
+        val start = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = start.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) != Direction.EAST }
+        val target = roomPosition(player.instance()!!.tile.zone, start.add(roomSide(door.tile)))!!
 
-        assertFalse(player.canBuildRoom("games_room", other))
-        assertTrue(player.containsMessage("only have one games room"))
-        assertTrue(player.canBuildRoom("combat_room", other))
+        player.objectOption(door, "Build")
+        tickIf { !player.hasOpen("room_creation") }
+        player.interfaceOption("room_creation", "costume_room", "Build")
+        tick()
+        player.dialogueContinue()
+        player.dialogueOption("line1")
+        player.dialogueOption("line3")
+        tick()
+
+        assertEquals(1, player.houseRoomIds.count { it == "costume_room" })
+        assertEquals("costume_room", player.houseRoom(target))
+        assertNull(player.houseRoom(room))
+        assertEquals("oak_cape_rack", player.houseFurniture(target, "costume_room_cape_rack_space"))
+        assertEquals(0, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Can't remove a room from under another`() {
+        val player = createOwner()
+        player.addHouseRoom("parlour", room)
+        player.addHouseRoom("bedroom", roomAbove(room))
+        player.enterPortal(2)
+        val zone = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = zone.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) == Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        tick()
+
+        assertNull(player.dialogue)
+        assertEquals("parlour", player.houseRoom(room))
+    }
+
+    @Test
+    fun `Can't remove a costume room with costumes in`() {
+        val player = createOwner()
+        player.addHouseRoom("costume_room", room)
+        player.addVarbit("poh_toy_box", "snow_globe")
+        player.enterPortal(2)
+        val zone = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = zone.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) == Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        tick()
+
+        assertNull(player.dialogue)
+        assertEquals("costume_room", player.houseRoom(room))
     }
 
     @Test

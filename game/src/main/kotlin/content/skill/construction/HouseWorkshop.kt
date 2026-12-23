@@ -2,6 +2,7 @@ package content.skill.construction
 
 import content.entity.player.dialogue.type.makeAmount
 import content.entity.player.dialogue.type.statement
+import content.skill.construction.HouseFurniture.Companion.pick
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -23,7 +24,7 @@ import world.gregs.voidps.engine.queue.weakQueue
  * which paint the players family crest. Workbenches and upgrading are part of [FurnitureCreation].
  */
 class HouseWorkshop : Script {
-    private val crests = listOf("arrav", "asgarnia", "dorgeshuun", "dragon", "fairy", "guthix", "ham", "horse", "jogre", "kandarin", "misthalin", "money", "saradomin", "skull", "varrock", "zamorak")
+    private val stands = listOf("pluming_stand", "shield_easel", "banner_easel")
 
     init {
         objectOperate("Craft", "crafting_table_*") { (target) ->
@@ -70,28 +71,32 @@ class HouseWorkshop : Script {
     }
 
     /**
-     * Paints the players family crest onto the item made by the heraldry [stand]
+     * Paints the players family crest onto one of the items the heraldry [stand] can make
      */
     private suspend fun Player.paint(stand: GameObject) {
-        val row = Rows.getOrNull("house_heraldry.${stand.id}") ?: return
-        val crest: Int? = get("heraldry_crest")
+        val crest = Tables.get("family_crests").rows().getOrNull(get("heraldry_crest", 0) - 1)
         if (crest == null) {
             statement("You must speak to the chief herald of Falador before you can make heraldic items.")
             return
         }
+        val rows = Tables.get("house_heraldry").rows().filter { it.int("stand") <= stands.indexOf(stand.id) + 1 }
+        val available = rows.filter { row -> row.itemList("materials").all { inventory.contains(it) } }
+        if (available.isEmpty()) {
+            val materials = rows.joinToString(" or ") { row -> row.itemList("materials").joinToString(" and ") { ItemDefinitions.get(it).name.lowercase() } }
+            message("You need $materials to make a heraldic item.") // TODO proper message
+            return
+        }
+        val row = available.getOrNull(pick(available.map { ItemDefinitions.get("${it.rowId}_${crest.rowId}").name })) ?: return
         if (!has(Skill.Crafting, row.int("level"), message = true)) {
             return
         }
-        val materials = row.itemList("materials")
-        val product = "${row.string("product")}_${crests[crest]}"
         inventory.transaction {
-            for (material in materials) {
+            for (material in row.itemList("materials")) {
                 remove(material)
             }
-            add(product)
+            add("${row.rowId}_${crest.rowId}")
         }
         if (inventory.transaction.error != TransactionError.None) {
-            message("You need ${materials.joinToString(" and ") { ItemDefinitions.get(it).name.lowercase() }} to make that.") // TODO proper message
             return
         }
         face(stand)

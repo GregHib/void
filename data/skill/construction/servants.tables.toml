@@ -1,0 +1,183 @@
+# Servants for hire in the Servants' Guild. Wages are paid when hiring them and after every eight jobs, ticks is how long each job takes
+# [sir] and [Sir] are replaced with sir or madam and [wage] with their wage. Defaults are guessed, the rest of the dialogue is from:
+# https://runescape.wiki/w/Servant?oldid=3565577
+# https://runescape.wiki/w/Transcript:Demon_butler
+# https://oldschool.runescape.wiki/w/Transcript:Butler
+# TODO proper messages for the defaults
+[house_servants]
+npc = "npc"
+level = "int"
+wage = "int"
+capacity = "int"
+ticks = "int"
+sawmill = "boolean"
+food = "item"
+offer = "string"
+skills = "string"
+jobs = "list<string>"
+hired = "string"
+low_level = "string"
+low_level_default = "Sorry, I only work for more experienced builders."
+unpaid = "string"
+unpaid_default = "Sorry, I need to be paid up front."
+greeting = "string"
+greeting_default = "Yes, [sir]?"
+rang = "string"
+rang_default = "You rang, [sir]?"
+bank = "string"
+bank_default = "Give me what you want taken to the bank."
+logs = "string"
+logs_default = "Give me the logs you want made into planks."
+missing = "string"
+missing_default = "You don't have any of those in your bank, [sir]."
+returned = "string"
+returned_default = "Here's what you asked for, [sir]."
+bones = "string"
+bones_default = "I have too much respect for the dead to transport these bones."
+tea = "string"
+tea_default = "I'll put the kettle on."
+milk = "string"
+milk_default = "Here's your tea, [sir]. Would you like milk in it?"
+dinner = "string"
+dinner_default = "Dinner will be ready shortly, [sir]."
+drinks = "string"
+drinks_default = "I'll get the drinks, [sir]."
+drink = "string"
+drink_default = "Would you like a drink, [sir]?"
+greet = "string"
+greet_default = "Very good, [sir]."
+wage_due = "string"
+wage_due_default = "If you don't pay me I'll have to give you my notice, [sir]. My fee is [wage] coins."
+paid = "string"
+paid_default = "Thank you, [sir]."
+fired = "string"
+fired_default = "Very well, [sir]."
+
+[.rick]
+npc = "poh_rick"
+level = 20
+wage = 500
+capacity = 6
+ticks = 100
+food = "shrimps"
+offer = "'Allo mate! Got a job going? Only [wage] coins!"
+skills = "I'm a great cook, me! I used to work with a rat-catcher, I used to cook for him. There's a dozen different ways you can cook a rat!"
+jobs = ["Well, city warder Bravek once threw a chair at me and yelled at me to get him a hangover cure. So I made it and I think it worked, 'cause then he threw another chair at me and that one hit!"]
+hired = "Cheers, mate! Look forward to working with you!"
+
+[.maid]
+npc = "poh_maid"
+level = 25
+wage = 1000
+capacity = 10
+ticks = 50
+food = "stew"
+offer = "Oh! Please hire me, [sir]! I won't tell anyone. I'm very good - well, I'm not bad - and my fee's only [wage] coins."
+skills = "Well, I can, um. I can cook meals and make tea and everything, and I can even take things to and from the bank for you. I won't make any mistakes this time and everything will be fine!"
+jobs = ["Oh! Oh! I, well, I, er. It wasn't really my fault, I mean, it was, but not really. I mean, how was I to know that that plate was so valuable? It was just lying around and I don't know art, it just looked like a pretty pattern and I just had to use it because there weren't enough plates.", "And no one had told me that Dennis was off sick and hadn't fed the dogs so I wasn't expecting them to jump up at me when I was carrying the food and it, it went all over the place, gravy and potatoes and bits of fine porcelain and I'm so sorry. It won't happen again, I promise."]
+hired = "Oh! Oh, thank you [sir], thank you!"
+
+[.cook]
+npc = "poh_cook"
+level = 30
+wage = 3000
+capacity = 16
+ticks = 28
+sawmill = true
+food = "pineapple_pizza"
+offer = "You're not aristocracy, but I suppose you'd do. Do you want a good cook for [wage] coins?"
+skills = "I, sir, am the finest cook in all Gielinor! I can also make good time going to the bank or the sawmill."
+jobs = ["I used to be the cook for the old Duke of Lumbridge. Visiting dignitaries praised me for my fine banquets! But then someone found a rule that said that only one family could hold that post. Overnight I was fired and replaced by some fool who can't even bake a cake without help!"]
+hired = "Thank you, [sir]. I can start work immediately." # TODO proper message
+tea = "A cup of tea?! IS THAT ALL??"
+
+[.butler]
+npc = "poh_butler"
+level = 40
+wage = 5000
+capacity = 20
+ticks = 20
+sawmill = true
+food = "chocolate_cake"
+offer = "Good day, [sir]. Would [sir] care to hire a good butler for [wage] coins?"
+skills = "I can fulfill all [sir]'s domestic service needs with efficiency and impeccable manners. I hate to boast, but I can say with confidence that no mortal can make trips to the bank or sawmill faster than I!"
+jobs = ["From a humble beginning as a dish-washer I have worked my way up through the ranks of domestic service in the households of nobles from Varrock and Ardougne. As a life-long servant I have naturally suppressed any personality of my own and trained myself never to use the second person when talking to a superior.", "I have usually worked in the large households of the aristocracy, but now that such a large number of private persons are building their own houses I decided to offer them my services."]
+hired = "Thank you, [sir]. I can start work immediately."
+low_level = "I must respectfully decline, [sir]. I offer a very exclusive service and will only work for people with over level 40 Construction."
+unpaid = "I regret that I cannot agree to begin my duties until I have been paid."
+bank = "Certainly, [sir]. If [sir] would simply give me the items?"
+logs = "Certainly, [sir]. If [sir] would care to give me the logs?"
+returned = "Your goods, [sir]."
+tea = "Very good, [sir]. [Sir]'s tea will be ready shortly."
+milk = "Your tea, [sir]. Does [sir] take milk?"
+dinner = "Very good, [sir]."
+wage_due = "If you do not pay me I will have to give you my notice, [sir]. My fee is [wage] coins."
+
+[.demon_butler]
+npc = "poh_demon_butler"
+level = 50
+wage = 10000
+capacity = 26
+ticks = 12
+sawmill = true
+food = "curry"
+offer = "Greetings! I am Alathazdrar, butler to the Demon Lords, and I offer thee my services for a mere [wage] coins!"
+skills = "I have learned my trade under the leash of some of the harshest masters of the Demon Dimensions. I can cook to satisfy the most infernal stomachs, and fly on wings of flame to deposit thine items in the bank or bring planks from the sawmill in seconds."
+jobs = ["For millennia I have served and waited on the mighty Demon Lords of the Infernal Dimensions. I began as a humble footman in the household of Lord Thammaron, and for several centuries I was the private valet to Delrith. I have also worked in the Grim Underworld, escorting the souls of the dead to their final abodes.", "But the incessant shadows and hellfire weary me, so I have come to serve mortal masters in the realms of light."]
+hired = "I shall devote my every art to thy service, my Master."
+low_level = "You, a mere mortal, wish to employ ME, butler to Great Ones of the Outer Darkness? Ha ha ha! I refuse to work for anyone below level 50 Construction."
+unpaid = "I regret, Master, that I must insist on payment up front."
+greeting = "I am at thy command, my master."
+rang = "What is thy bidding, my [master]?"
+bank = "Give any item to me, and I shall take it swiftly to the bank where it will be safe from thieves and harm."
+logs = "Give me some logs and I will bound to the sawmill in mighty demonic strides!"
+missing = "My Lord, I cannot conjure items out of the air. You do not have any of those items in your bank!"
+returned = "Master, I have returned with what you asked me to retrieve."
+bones = "Bones are a tool of prayer, and demonic magic prevents me from touching them, my Lord."
+tea = "Thou shalt taste the very tea of the Demon Lords themselves!"
+milk = "Behold, thy beverage is complete. Dost thou wish its dark heart softened by the milk of the cow?"
+dinner = "I shall prepare thee a banquet fit for the lords of Pandemonium!"
+drinks = "I shall keep the drink flowing, Master!"
+drink = "Desire'st thou a beverage, my Lord?"
+greet = "Yes, Master. I shall spread the aura of thy hospitality to all visitors!"
+wage_due = "Master, if thou desirest my continued service, thou must render unto me the [wage] coins that are due me!"
+paid = "Thank you, Master. Thou hast my unfailing service."
+fired = "If thou hast no further need of my service, I shall find some mortal more deserving!"
+
+# Building materials servants fetch from the bank when asked
+[servant_items]
+row_id = "item"
+name = "string"
+
+[.plank]
+name = "Wooden planks"
+
+[.oak_plank]
+name = "Oak planks"
+
+[.teak_plank]
+name = "Teak planks"
+
+[.mahogany_plank]
+name = "Mahogany planks"
+
+[.soft_clay]
+name = "Soft clay"
+
+[.limestone_brick]
+name = "Limestone brick"
+
+[.steel_bar]
+name = "Steel bar"
+
+[.bolt_of_cloth]
+name = "Cloth"
+
+[.gold_leaf]
+name = "Gold leaf"
+
+[.marble_block]
+name = "Marble block"
+
+[.magic_stone]
+name = "Magic housing stone"

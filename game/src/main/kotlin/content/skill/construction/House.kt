@@ -9,6 +9,8 @@ import content.quest.exitInstance
 import content.quest.instance
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
+import content.skill.construction.HouseChallenge.Companion.stopChallenge
+import content.skill.construction.HouseChallenge.Companion.updateDungeon
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHangman.Companion.despawnHangman
 import content.skill.construction.HouseHotspots.houseFurnitureIds
@@ -21,14 +23,19 @@ import content.skill.construction.HouseRooms.hasHouse
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
 import content.skill.construction.HouseRooms.newHouse
+import content.skill.construction.HouseServant.Companion.removeServant
+import content.skill.construction.HouseServant.Companion.spawnServant
+import content.skill.construction.HouseThroneRoom.Companion.releaseCages
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -74,7 +81,7 @@ class House : Script {
 
         val doors = "basic_wood_door_left_closed,basic_wood_door_right_closed,large_door_45_closed,large_door_47_closed," +
             "whitewashed_stone_door_left_closed,whitewashed_stone_door_right_closed,fremennik_wood_door_left_closed,fremennik_wood_door_right_closed," +
-            "tropical_wood_door_left_closed,tropical_wood_door_right_closed,fancy_stone_door_left_closed,fancy_stone_door_right_closed"
+            "tropical_wood_door_left_closed,tropical_wood_door_right_closed,fancy_stone_door_left_closed,fancy_stone_door_right_closed,door_621_closed,door_622_closed"
 
         objectOperate("Open", doors) { (target) ->
             openHouseDoor(target)
@@ -86,6 +93,9 @@ class House : Script {
 
         playerDespawn {
             if (inOwnHouse()) {
+                stopChallenge()
+                releaseCages()
+                removeServant()
                 despawnHousePets()
                 expelGuests()
             }
@@ -114,7 +124,23 @@ class House : Script {
             "hoop",
             "dart",
             "bow_and_arrow",
-        )
+            "kettle",
+            "full_kettle",
+            "hot_kettle",
+            "tea_leaves",
+            "empty_cup_player_owned_house",
+            "porcelain_cup_white",
+            "porcelain_cup_gold",
+            "beer_player_owned_house",
+            "beer_glass_player_owned_house",
+            "asgarnian_ale_player_owned_house",
+            "greenmans_ale_player_owned_house",
+            "dragon_bitter_player_owned_house",
+            "cider_player_owned_house",
+            "chefs_delight_player_owned_house",
+        ) + listOf("clay", "white", "gold").flatMap { type ->
+            listOf("teapot_$type", "teapot_with_leaves_$type", "cup_of_tea_$type", "cup_of_tea_${type}_milky") + (1..4).map { "pot_of_tea_${type}_$it" }
+        }
 
         /**
          * Whether furniture and rooms can be built without levels, tools, materials or coins
@@ -224,6 +250,7 @@ class House : Script {
             loadHouse(instance.tile.zone, buildMode)
             val tile = arrival(this, instance)
             spawnHousePets(instance.tile.zone)
+            spawnServant(tile)
             return tile
         }
 
@@ -233,6 +260,7 @@ class House : Script {
         fun Player.arrival(owner: Player, instance: Region): Tile {
             setInstanceLogout(Tables.tile("house_locations.${owner["house_location", ""]}.exit"))
             set("house_owner", owner.accountName)
+            jingle(Tables.string("house_styles.${owner["house_style", "basic_wood"]}.jingle"))
             return owner.houseSpawn(instance.tile.zone)
         }
 
@@ -243,14 +271,23 @@ class House : Script {
         }
 
         fun Player.leaveHouse(teleport: Boolean = true) {
+            if (inOwnHouse()) {
+                stopChallenge()
+                releaseCages()
+            }
             val owner: String = remove("house_owner") ?: return
             stopScrying()
+            if (remove<Int>("house_caged") != null) {
+                stop("movement_delay")
+            }
+            updateDungeon()
             despawnHangman()
             removeHouseItems()
             if (hasOpen("house_options")) {
                 open("options")
             }
             if (owner == accountName) {
+                removeServant()
                 despawnHousePets()
                 expelGuests()
             }

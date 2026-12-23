@@ -496,7 +496,7 @@ class HouseStairsTest : WorldTest() {
         player.addHalls()
         player.enterPortal(2)
 
-        player.use(player.find(upperHall, "oak_staircase_down"), "Remove-room")
+        player.use(player.find(hall, "oak_staircase"), "Remove-room")
         player.skipDialogues()
         player.dialogueOption("line2")
 

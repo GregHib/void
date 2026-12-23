@@ -29,8 +29,13 @@ format = "string"
 persist = true
 default = "basic_wood"
 
-# Family crest picked by heraldry, shown on built shields
+# Index of the family_crests row + 1 shown on heraldic items and decorations, 0 without one
 [heraldry_crest]
+format = "int"
+persist = true
+
+# Pairs of replica pieces added to the statue of Dahmaroc in the study
+[dahmaroc_statue]
 format = "int"
 persist = true
 
@@ -44,6 +49,20 @@ format = "int"
 persist = true
 
 [house_portal_3]
+format = "int"
+persist = true
+
+# Jobs the servant has done since their wage was last due, below zero when it was paid early
+[house_servant_jobs]
+format = "int"
+persist = true
+
+# What the servant is carrying for the player
+[house_servant_item]
+format = "string"
+persist = true
+
+[house_servant_amount]
 format = "int"
 persist = true
 

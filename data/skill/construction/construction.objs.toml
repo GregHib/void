@@ -56,6 +56,12 @@ id = 15316
 id = 15317
 examine = "You can make this into a room."
 
+[door_hotspot_14]
+id = 36664
+
+[door_hotspot_15]
+id = 36667
+
 [garden_centrepiece_space]
 id = 15361
 
@@ -199,6 +205,12 @@ id = 13614
 [house_window_space]
 id = 13830
 examine = "Lets you see through walls."
+
+[dark_stone_wall]
+id = 14354
+
+[dark_stone_window]
+id = 36589
 
 [basic_wood_wall]
 id = 13098
@@ -667,6 +679,9 @@ id = 13733
 [chapel_window_space_6]
 id = 13731
 
+[chapel_window_space_7]
+id = 7101
+
 [portal_chamber_portal_space]
 id = 15406
 
@@ -1019,11 +1034,155 @@ id = 13696
 [oak_decoration]
 id = 13606
 
+[oak_decoration_0]
+id = 13798
+
+[oak_decoration_1]
+id = 13799
+
+[oak_decoration_2]
+id = 13800
+
+[oak_decoration_3]
+id = 13801
+
+[oak_decoration_4]
+id = 13802
+
+[oak_decoration_5]
+id = 13803
+
+[oak_decoration_6]
+id = 13804
+
+[oak_decoration_7]
+id = 13805
+
+[oak_decoration_8]
+id = 13806
+
+[oak_decoration_9]
+id = 13807
+
+[oak_decoration_10]
+id = 13808
+
+[oak_decoration_11]
+id = 13809
+
+[oak_decoration_12]
+id = 13810
+
+[oak_decoration_13]
+id = 13811
+
+[oak_decoration_14]
+id = 13812
+
+[oak_decoration_15]
+id = 13813
+
 [teak_decoration]
 id = 13607
 
+[teak_decoration_0]
+id = 13814
+
+[teak_decoration_1]
+id = 13815
+
+[teak_decoration_2]
+id = 13816
+
+[teak_decoration_3]
+id = 13817
+
+[teak_decoration_4]
+id = 13818
+
+[teak_decoration_5]
+id = 13819
+
+[teak_decoration_6]
+id = 13820
+
+[teak_decoration_7]
+id = 13821
+
+[teak_decoration_8]
+id = 13822
+
+[teak_decoration_9]
+id = 13823
+
+[teak_decoration_10]
+id = 13824
+
+[teak_decoration_11]
+id = 13825
+
+[teak_decoration_12]
+id = 13826
+
+[teak_decoration_13]
+id = 13827
+
+[teak_decoration_14]
+id = 13828
+
+[teak_decoration_15]
+id = 13829
+
 [gilded_decoration]
 id = 13608
+
+[gilded_decoration_0]
+id = 13782
+
+[gilded_decoration_1]
+id = 13783
+
+[gilded_decoration_2]
+id = 13784
+
+[gilded_decoration_3]
+id = 13785
+
+[gilded_decoration_4]
+id = 13786
+
+[gilded_decoration_5]
+id = 13787
+
+[gilded_decoration_6]
+id = 13788
+
+[gilded_decoration_7]
+id = 13789
+
+[gilded_decoration_8]
+id = 13790
+
+[gilded_decoration_9]
+id = 13791
+
+[gilded_decoration_10]
+id = 13792
+
+[gilded_decoration_11]
+id = 13793
+
+[gilded_decoration_12]
+id = 13794
+
+[gilded_decoration_13]
+id = 13795
+
+[gilded_decoration_14]
+id = 13796
+
+[gilded_decoration_15]
+id = 13797
 
 [rope_bell_pull]
 id = 13307
@@ -1561,6 +1720,67 @@ id = 13658
 
 [dahmaroc_statue_plinth]
 id = 48644
+examine = "An empty plinth for a statue."
+
+[dahmaroc_statue_1]
+id = 48645
+examine = "A few bits"
+
+[dahmaroc_statue_2]
+id = 48646
+examine = "A few bits, but growing."
+
+[dahmaroc_statue_3]
+id = 48647
+examine = "A statue starting to take shape."
+
+[dahmaroc_statue_4]
+id = 48648
+examine = "A statue starting to take shape."
+
+[dahmaroc_statue_5]
+id = 48649
+examine = "A statue starting to take shape."
+
+[dahmaroc_statue_6]
+id = 48650
+examine = "A statue starting to take shape."
+
+[dahmaroc_statue_7]
+id = 48651
+examine = "A partially completed statue."
+
+[dahmaroc_statue_8]
+id = 48652
+examine = "A partially completed statue."
+
+[dahmaroc_statue_9]
+id = 48653
+examine = "A partially completed statue."
+
+[dahmaroc_statue_10]
+id = 48654
+examine = "A partially completed statue."
+
+[dahmaroc_statue_11]
+id = 48655
+examine = "An almost completed statue."
+
+[dahmaroc_statue_12]
+id = 48656
+examine = "An almost completed statue."
+
+[dahmaroc_statue_13]
+id = 48657
+examine = "An almost completed statue."
+
+[dahmaroc_statue_14]
+id = 48658
+examine = "An almost completed statue."
+
+[dahmaroc_statue_15]
+id = 48659
+examine = "A completed replica statue of a cursed Second Age mage."
 
 [oak_cape_rack]
 id = 18766
@@ -1736,6 +1956,9 @@ id = 13217
 [shuttered_window_fancy_stone]
 id = 13262
 
+[shuttered_window_dark_stone]
+id = 39232
+
 [decorative_window_basic_wood]
 id = 13254
 
@@ -1754,6 +1977,9 @@ id = 13218
 [decorative_window_fancy_stone]
 id = 13263
 
+[decorative_window_dark_stone]
+id = 39252
+
 [stained_glass_basic_wood]
 id = 13255
 
@@ -1771,6 +1997,9 @@ id = 13219
 
 [stained_glass_fancy_stone]
 id = 13264
+
+[stained_glass_dark_stone]
+id = 39253
 
 [teak_portal]
 id = 13636
@@ -2341,3 +2570,157 @@ examine = "Could anyone get through a solid marble door?"
 [poh_dungeon_rdoor_marble_closed]
 id = 13349
 examine = "Could anyone get through a solid marble door?"
+
+[oubliette_floor_space]
+id = 15347
+
+[oubliette_floor_space_2]
+id = 15348
+
+[oubliette_floor_space_3]
+id = 15349
+
+[oubliette_floor_space_4]
+id = 15350
+
+[oubliette_floor_space_5]
+id = 15351
+
+[oubliette_prison_space]
+id = 15352
+
+[oubliette_prison_space_2]
+id = 15353
+
+[oak_cage]
+id = 13313
+
+[oak_cage_door_closed]
+id = 13314
+examine = "Sturdy oak bars to keep prisoners in."
+
+[oak_cage_door_opened]
+id = 13315
+examine = "Sturdy oak bars to keep prisoners in."
+
+[oak_and_steel_cage]
+id = 13316
+
+[oak_and_steel_cage_door_closed]
+id = 13317
+examine = "Oak and steel bars to keep prisoners in."
+
+[oak_and_steel_cage_door_opened]
+id = 13318
+examine = "Oak and steel bars to keep prisoners in."
+
+[steel_cage]
+id = 13319
+
+[steel_cage_door_closed]
+id = 13320
+examine = "Steel bars to keep prisoners in."
+
+[steel_cage_door_opened]
+id = 13321
+examine = "teel bars to keep prisoners in."
+
+[spiked_cage]
+id = 13322
+
+[spiked_cage_door_closed]
+id = 13323
+examine = "Steel bars with spikes!"
+
+[spiked_cage_door_opened]
+id = 13324
+examine = "Steel bars with spikes!"
+
+[bone_cage]
+id = 13325
+
+[bone_cage_door_closed]
+id = 13326
+examine = "A cage of bones. How delightfully macabre."
+
+[bone_cage_door_opened]
+id = 13327
+examine = "A cage of bones. How delightfully macabre."
+
+[tentacle_pool_middle]
+id = 13331
+
+[tentacle_pool_side]
+id = 13332
+
+[tentacle_pool_corner]
+id = 13333
+
+[spikes_middle]
+id = 13334
+
+[spikes_side]
+id = 13335
+
+[spikes_corner]
+id = 13336
+
+[flame_pit]
+id = 13337
+
+[rocnar_guard]
+id = 13373
+
+[spike_trap_hidden]
+id = 13361
+
+[man_trap_hidden]
+id = 13362
+
+[tangle_vine_hidden]
+id = 13363
+
+[marble_trap_hidden]
+id = 13364
+
+[teleport_trap_hidden]
+id = 13365
+
+[oak_trapdoor_opened]
+id = 13678
+
+[teak_trapdoor_opened]
+id = 13679
+
+[mahogany_trapdoor_opened]
+id = 13680
+
+[throne_room_steel_cage]
+id = 13681
+
+[throne_room_magic_circle]
+id = 13682
+
+[throne_room_greater_magic_circle]
+id = 13683
+
+[wooden_treasure_crate_opened]
+id = 13284
+
+[oak_treasure_room_chest_opened]
+id = 13286
+
+[teak_treasure_room_chest_opened]
+id = 13288
+
+[mahogany_treasure_room_chest_opened]
+id = 13290
+
+[magic_treasure_room_chest_opened]
+id = 13292
+
+[dungeon_pit_door_space_left]
+id = 36672
+
+[dungeon_pit_door_space_right]
+id = 36675

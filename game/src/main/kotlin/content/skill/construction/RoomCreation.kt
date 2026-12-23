@@ -2,14 +2,17 @@ package content.skill.construction
 
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.quest.questCompleted
 import content.skill.construction.House.Companion.buildLevel
 import content.skill.construction.House.Companion.freeBuild
 import content.skill.construction.House.Companion.houseBase
 import content.skill.construction.House.Companion.inOwnHouse
 import content.skill.construction.HouseConnections.connectStairs
+import content.skill.construction.HouseCostumeRoom.Companion.hasStoredCostumes
 import content.skill.construction.HouseGrid.DUNGEON_LEVEL
 import content.skill.construction.HouseGrid.GROUND_LEVEL
 import content.skill.construction.HouseGrid.HOUSE_CENTRE
+import content.skill.construction.HouseGrid.roomAbove
 import content.skill.construction.HouseGrid.roomBelow
 import content.skill.construction.HouseGrid.roomLevel
 import content.skill.construction.HouseGrid.roomPosition
@@ -22,7 +25,9 @@ import content.skill.construction.HouseRooms.addHouseRoom
 import content.skill.construction.HouseRooms.houseRoom
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
+import content.skill.construction.HouseRooms.moveHouseRoom
 import content.skill.construction.HouseRooms.removeHouseRoom
+import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -64,7 +69,8 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 message("Your house is already at the maximum height.")
                 return@objectOperate
             }
-            if (position == null || !hasRoomSpace()) {
+            // Rooms can still be moved when there isn't space for any more
+            if (position == null || (houseRoomIds.none { Tables.bool("house_rooms.$it.unique") } && !hasRoomSpace())) {
                 return@objectOperate
             }
             if (roomLevel(position) > GROUND_LEVEL && roomBelow(position) !in houseRoomPositions) {
@@ -85,11 +91,38 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
             if (!canBuildRoom(it.component, position)) {
                 return@interfaceOption
             }
+            if (existingRoom(it.component) == null) {
+                if (!hasRoomSpace()) {
+                    return@interfaceOption
+                }
+            } else if (!moveRoom(it.component, position)) {
+                return@interfaceOption
+            }
             set("house_preview_room", it.component)
             set("house_preview_rotation", 0)
             walkTrigger { clearPreview() }
             preview()
         }
+    }
+
+    /**
+     * Asks to move the only [room] of its type to [position], its furniture moves along with it
+     */
+    private suspend fun Player.moveRoom(room: String, position: Int): Boolean {
+        val existing = existingRoom(room) ?: return false
+        if (isSupporting(existing) || roomBelow(position) == existing) {
+            statement("You can't move a room that is supporting another room.") // TODO proper message
+            return false
+        }
+        statement("You can only have one ${room.replace('_', ' ')} in your house.") // TODO proper message
+        var move = false
+        choice("Move your ${room.replace('_', ' ')} here?") {
+            option("Yes") {
+                move = true
+            }
+            option("No")
+        }
+        return move
     }
 
     /**
@@ -164,6 +197,14 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 statement("Your house must have at least one exit portal.")
                 return
             }
+            if (isSupporting(position)) {
+                statement("You can't remove a room that is supporting another room.") // TODO proper message
+                return
+            }
+            if (room == "costume_room" && hasStoredCostumes()) {
+                statement("You need to take everything out of your costume room before removing it.") // TODO proper message
+                return
+            }
             choice("Remove the ${room.replace('_', ' ')}?") {
                 option("Yes") {
                     val base = houseBase()
@@ -177,6 +218,21 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 }
                 option("No")
             }
+        }
+
+        /**
+         * Rooms on the ground floor can't be taken away from under the rooms above them
+         */
+        private fun Player.isSupporting(position: Int) = roomLevel(position) == GROUND_LEVEL && houseRoom(roomAbove(position)) != null
+
+        /**
+         * Position of the players [room] when they can only have one
+         */
+        private fun Player.existingRoom(room: String): Int? {
+            if (!Tables.bool("house_rooms.$room.unique")) {
+                return null
+            }
+            return houseRoomPositions.getOrNull(houseRoomIds.indexOf(room))
         }
 
         /**
@@ -198,8 +254,9 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
             if (!freeBuild && !has(Skill.Construction, row.int("level"), message = true)) {
                 return false
             }
-            if (row.bool("unique") && room in houseRoomIds) {
-                message("You can only have one ${room.replace('_', ' ')}, remove the existing one to build it somewhere else.") // TODO proper message
+            val quest = row.stringOrNull("quest")
+            if (!freeBuild && quest != null && !questCompleted(quest)) {
+                message("You need to complete ${quest.toSentenceCase()} to build that room.") // TODO proper message
                 return false
             }
             val dungeon = row.bool("dungeon")
@@ -227,8 +284,13 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
          */
         fun Player.buildRoom(base: Zone, room: String, position: Int, rotation: Int) {
             if (freeBuild || inventory.remove("coins", Rows.get("house_rooms.$room").int("cost"))) {
-                addHouseRoom(room, position, rotation)
-                connectStairs(position)
+                val existing = existingRoom(room)
+                if (existing != null) {
+                    moveHouseRoom(existing, position, rotation)
+                } else {
+                    addHouseRoom(room, position, rotation)
+                    connectStairs(position)
+                }
             } else {
                 message("You don't have enough coins to build this room.") // TODO proper message
             }

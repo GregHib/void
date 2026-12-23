@@ -173,6 +173,23 @@ object HouseLoader {
                 }
             },
         )
+        if (!buildMode && houseRoom(position) == "dungeon_pit") {
+            clearPitDoors(zone, position)
+        }
+    }
+
+    /**
+     * Doors can't be built in dungeon pits, their spaces are kept for the doors which shut players inside during challenge mode
+     */
+    private fun Player.clearPitDoors(zone: Zone, position: Int) {
+        val doors = zone.toCuboid().flatMap { GameObjects.at(it) }.filter { it.id.startsWith("dungeon_pit_door_space") }
+        if (doors.isEmpty()) {
+            return
+        }
+        for (door in doors) {
+            door.remove(collision = false)
+        }
+        set("house_pit_doors_$position", doors)
     }
 
     /**

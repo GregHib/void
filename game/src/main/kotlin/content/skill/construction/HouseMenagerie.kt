@@ -59,6 +59,7 @@ class HouseMenagerie : Script {
                 return@objectOperate
             }
             movePets()
+            set("house_pet_limit", Tables.intOrNull("house_storage_limits.${it.target.id}.limit") ?: 15)
             open("pet_house")
         }
 
@@ -99,20 +100,24 @@ class HouseMenagerie : Script {
             if (!hasOpen("pet_house") || !option.startsWith("Store")) {
                 return@interfaceOption
             }
-            if (petRowForItem(item.id) == null) {
+            val row = petRowForItem(item.id)
+            if (row == null) {
                 message("You can only store pets in the pet house.") // TODO proper message
                 return@interfaceOption
             }
+            if (item.id == row.itemOrNull("baby_item") && row.itemOrNull("grown_item") != null) {
+                message("Your pet needs to be fully grown to live in the pet house.") // TODO proper message
+                return@interfaceOption
+            }
             val pets = petHouse
-            if (pets.items.count { it.isNotEmpty() } >= 15) {
+            if (pets.items.count { it.isNotEmpty() } >= get("house_pet_limit", 15)) {
                 message("Your pet house is full.") // TODO proper message
                 return@interfaceOption
             }
             if (inventory.remove(item.id)) {
                 pets.add(item.id)
                 // The feeder keeps stored pets fed
-                val row = petRowForItem(item.id)
-                if (row != null && get("pet_active_item", "") != item.id) {
+                if (get("pet_active_item", "") != item.id) {
                     feed(row.rowId)
                 }
                 spawnHousePet(item.id)

@@ -314,3 +314,57 @@ id = 4065
 
 [crystal_ball2_fire_mystic]
 id = 4066
+
+[cage_throneroom_fall]
+id = 3613
+
+[cage_throneroom_raise]
+id = 3614
+
+[tentacle_monster_attack]
+id = 3618
+
+[human_spike_trap_hit]
+id = 3626
+
+[human_spike_trap_miss]
+id = 3627
+
+[human_man_trap_hit]
+id = 3630
+
+[human_plant_trap_hit_start]
+id = 3634
+
+[human_plant_trap_hit_end]
+id = 3635
+
+[human_plant_trap_hit_loop]
+id = 3636
+
+[human_marble_trap_hit]
+id = 3639
+
+[human_fall_from_sky]
+id = 3640
+
+[human_fall_from_sky_water]
+id = 3641
+
+[pick_lock_in_water]
+id = 3694
+
+[force_lock_in_water]
+id = 3695
+
+[oub_monster_attack]
+id = 3709
+
+[oub_monster_block]
+id = 3710
+
+[oub_monster_death]
+id = 3711
+
+[dungeon_pit_trap_trigger]
+id = 14225

@@ -1,6 +1,7 @@
 package content.skill.construction
 
 import WorldTest
+import containsMessage
 import content.quest.instance
 import content.skill.construction.HouseGrid.START_ROOM
 import content.skill.construction.HouseGrid.roomZone
@@ -83,6 +84,22 @@ class HousePortalChamberTest : WorldTest() {
         assertEquals(0, player["house_portal", 0])
         assertEquals(300, player.inventory.count("air_rune"))
         assertEquals(1, player.objects("teak_portal").size)
+    }
+
+    @Test
+    fun `Can't direct a portal to Ardougne without completing Plague City`() {
+        val player = createOwner()
+        player.inventory.add("water_rune", 200)
+        player.inventory.add("law_rune", 200)
+
+        player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line5")
+        player.dialogueOption("line1")
+
+        assertEquals(0, player["house_portal", 0])
+        assertEquals(200, player.inventory.count("law_rune"))
+        assertTrue(player.containsMessage("Plague City"))
     }
 
     @Test

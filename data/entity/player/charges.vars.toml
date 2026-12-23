@@ -9,6 +9,7 @@ persist = true
 [crystal_saw_charges]
 format = "int"
 persist = true
+default = 28
 
 [ring_of_recoil_charges]
 format = "int"
