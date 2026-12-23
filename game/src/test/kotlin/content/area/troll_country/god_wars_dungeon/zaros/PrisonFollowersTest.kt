@@ -68,10 +68,13 @@ class PrisonFollowersTest : WorldTest() {
         CombatApi.attack(warrior, player, "ancient_warrior:dust")
         CombatApi.attack(createNPC("ancient_warrior", tile.addX(9)), still, "ancient_warrior:dust")
         player.walkTo(tile.addX(-3))
+        // Two ticks for each step, the last lands on them before it hurts
         tick(5)
+        assertEquals(990, still.levels.get(Skill.Constitution))
+        tick(2)
 
         assertEquals(990, player.levels.get(Skill.Constitution))
-        assertTrue(still.levels.get(Skill.Constitution) <= 700)
+        assertTrue(still.levels.get(Skill.Constitution) in 588..790)
     }
 
     @Test

@@ -19,6 +19,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
@@ -52,15 +53,18 @@ class PrisonFollowers : Script {
         }
 
         npcAttack("ancient_warrior", "dust") { target ->
-            // TODO graphic isn't known, only that it's "little black clouds" which close in on them in an X
+            // Closes in on them in an X every two ticks and hits another two after: https://youtu.be/gtPDvQBBVRg?t=125
             val tile = target.tile
             dust(tile, 2)
             queue("ancient_warrior_dust", 2) {
                 dust(tile, 1)
                 queue("ancient_warrior_dust", 2) {
                     dust(tile, 0)
-                    if (target.tile.within(tile, 1)) {
-                        hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(300, 403))
+                    queue("ancient_warrior_dust", 2) {
+                        if (target.tile.within(tile, 1)) {
+                            // Commonly over 300: https://runescape.wiki/w/Ancient_warrior?oldid=3825944
+                            hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(200, 403)) // TODO lowest isn't known, 222 was recorded
+                        }
                     }
                 }
             }
@@ -99,7 +103,7 @@ class PrisonFollowers : Script {
 
     private fun dust(tile: Tile, distance: Int) {
         for (corner in setOf(tile.add(distance, distance), tile.add(distance, -distance), tile.add(-distance, distance), tile.add(-distance, -distance))) {
-            areaGfx("burrow_dust", corner)
+            areaGfx("descent_of_darkness_impact", corner, rotation = Direction.NORTH_WEST)
         }
     }
 
