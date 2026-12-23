@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.type.random
@@ -24,6 +25,14 @@ class NexShadow : Script {
             val source = tile.add(1, 1)
             cast(this, "nex_shadow", "nex_shadow_travel", "nex_smoke_impact", players().filter { it.tile.within(source, 10) }, type = "range") { target ->
                 MAX_HIT * (11 - target.tile.distanceTo(source).coerceAtLeast(1)) / 10
+            }
+        }
+
+        npcCombatAttack("nex") { (target, damage, type) ->
+            // Everything but the traps
+            // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+            if (get("nex_phase", "") == "shadow" && type != "damage" && damage > 0) {
+                target.levels.drain(Skill.Prayer, damage / 50) // TODO amount isn't known, this is the same as in her ice phase
             }
         }
 

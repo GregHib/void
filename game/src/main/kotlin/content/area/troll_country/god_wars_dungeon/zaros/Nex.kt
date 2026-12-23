@@ -6,6 +6,7 @@ import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.effect.transform
 import content.entity.proj.shoot
+import content.skill.prayer.Prayer
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
@@ -26,6 +27,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.map.Overlap
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.engine.queue.queue
@@ -180,11 +182,23 @@ class Nex : Script {
             nex.anim("nex_power_of_zaros")
             nex.gfx("nex_power_of_zaros")
             nex.levels.restore(Skill.Constitution, 6000)
+            turmoil(nex)
             // She doesn't use specials in her final phase
             return
         }
         NPCs.findOrNull(nex.tile.regionLevel, mages[index])?.shoot("proj_leech_defence", nex)
         nex.start("action_delay", 4)
+    }
+
+    /**
+     * The same as a player's, the share taken from her target's levels is added in [Prayer]
+     * https://runescape.wiki/w/Turmoil?oldid=3909040
+     */
+    private fun turmoil(nex: NPC) {
+        nex["turmoil"] = true
+        nex.levels.boost(Skill.Attack, multiplier = 0.15, maximum = 100)
+        nex.levels.boost(Skill.Strength, multiplier = 0.23, maximum = 100)
+        nex.levels.boost(Skill.Defence, multiplier = 0.15, maximum = 100)
     }
 
     private fun fighting(npc: NPC) = npc.mode is CombatMovement || npc.mode is Interact
@@ -205,7 +219,7 @@ class Nex : Script {
     }
 
     /**
-     * Keeps her on a target in the chamber, flying to it if it's far away
+     * Keeps her on a target in the chamber, flying to it if it's far away or under her
      */
     private fun fight(nex: NPC) {
         if (nex.hasClock("nex_busy")) {
@@ -216,10 +230,17 @@ class Nex : Script {
             target = furthest(nex)
             nex.interactPlayer(target, "Attack")
         }
-        if (nex.tile.distanceTo(target.tile) <= 8 || nex.hasClock("nex_fly_delay")) {
+        // She doesn't step off anyone stood under her who's busy fighting a mage, so fly instead
+        // https://oldschool.runescape.wiki/w/Nex/Strategies
+        if (under(nex.tile, target)) {
+            nex.inc("nex_stuck")
+        } else {
+            nex.clear("nex_stuck")
+        }
+        if (nex.tile.distanceTo(target.tile) <= 8 && nex["nex_stuck", 0] < 8 || nex.hasClock("nex_fly_delay")) {
             return
         }
-        val tile = target.tile.toCuboid(3).filter { canLand(it) }.randomOrNull(random) ?: return
+        val tile = target.tile.toCuboid(3).filter { canLand(it) && !under(it, target) }.randomOrNull(random) ?: return
         nex.start("nex_fly_delay", 4)
         nex.steps.clear()
         nex.anim("nex_fly")
@@ -245,6 +266,8 @@ class Nex : Script {
         compareBy<Player> { it.tile.distanceTo(nex.tile.add(1, 1)) }
             .thenByDescending { Hit.rating(nex, it, "magic", Item.EMPTY, special = false, offense = false) },
     )
+
+    private fun under(tile: Tile, target: Player) = Overlap.isUnder(tile, 3, target.tile, target.size)
 
     private fun canLand(tile: Tile) = tile in Areas["nex_chamber"] && tile.toCuboid(3, 3).all { clear(it) }
 

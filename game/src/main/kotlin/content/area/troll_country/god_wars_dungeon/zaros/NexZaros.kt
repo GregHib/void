@@ -79,7 +79,7 @@ class NexZaros : Script {
             for (y in -4..4 step 2) {
                 val tile = centre.add(x, y)
                 if (tile != centre) {
-                    areaGfx("wrath_splash", tile, delay = nex.shoot("wrath_shoot", tile))
+                    areaGfx("wrath_splash", tile, delay = nex.shoot("wrath_shoot", tile, delay = 30))
                 }
             }
         }

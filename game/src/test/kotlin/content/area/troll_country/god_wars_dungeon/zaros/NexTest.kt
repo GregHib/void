@@ -4,6 +4,7 @@ import FakeRandom
 import WorldTest
 import content.entity.combat.Target
 import content.entity.combat.attacking
+import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.combat.target
@@ -14,6 +15,7 @@ import content.entity.effect.stunned
 import content.entity.effect.toxin.poison
 import content.entity.effect.transform
 import content.skill.prayer.PrayerConfigs
+import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -30,7 +32,9 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.map.Overlap
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -131,6 +135,26 @@ class NexTest : WorldTest() {
         assertTrue(nex.tile.distanceTo(player.tile) <= 8)
     }
 
+    @Test
+    fun `Nex doesn't stay above someone attacking a mage`() {
+        val (player, nex) = fight("smoke")
+        val glacies = NPCs.add("glacies", Tile(2922, 5193))
+        nex.start("nex_special_delay", 100)
+        player.tele(2921, 5193, 0)
+        tick()
+        player.npcOption(glacies, "Attack")
+        tick()
+        nex.tele(2919, 5191, 0)
+        nex.mode = CombatMovement(nex, player)
+        nex.stop("nex_busy")
+
+        tick(12)
+
+        assertEquals(Tile(2921, 5193), player.tile)
+        assertEquals(glacies, player.target)
+        assertFalse(Overlap.isUnder(nex.tile, 3, player.tile, 1))
+    }
+
     @ParameterizedTest
     @CsvSource("nex", "nex_soul_split", "nex_deflect_melee")
     fun `Nex doesn't wander off from those in the corners`(form: String) {
@@ -213,6 +237,26 @@ class NexTest : WorldTest() {
         player.addVarbit(PrayerConfigs.ACTIVE_PRAYERS, "protect_from_magic")
 
         assertEquals(249, nex.hit(player, offensiveType = "magic", damage = 332))
+    }
+
+    @ParameterizedTest
+    @CsvSource("smoke,60", "ice,60", "zaros,225")
+    fun `Protect from melee blocks most until the final phase`(phase: String, damage: Int) {
+        val (player, nex) = fight(phase)
+        player.addVarbit(PrayerConfigs.ACTIVE_PRAYERS, "protect_from_melee")
+
+        assertEquals(damage, nex.hit(player, offensiveType = "slash", damage = 300))
+    }
+
+    @ParameterizedTest
+    @CsvSource("shadow,range,86", "shadow,slash,86", "shadow,damage,90", "smoke,slash,90")
+    fun `Shadow phase attacks drain prayer`(phase: String, type: String, prayer: Int) {
+        val (player, nex) = fight(phase)
+        player.levels.set(Skill.Prayer, 90)
+
+        nex.hit(player, offensiveType = type, damage = 200)
+
+        assertEquals(prayer, player.levels.get(Skill.Prayer))
     }
 
     @Test
@@ -359,9 +403,17 @@ class NexTest : WorldTest() {
     @Test
     fun `Ice prison hurts the trapped player`() {
         val (player, nex) = fight("ice")
+        val bystander = fighter(player.tile.addX(1))
+        val outside = fighter(player.tile.addX(2))
+        setRandom(object : FakeRandom() {
+            // The first to have entered is imprisoned
+            override fun nextInt(until: Int) = until - 1
+        })
 
         special(nex, player, "ice_prison")
         tick(4)
+        assertTrue(bystander.levels.get(Skill.Constitution) < 990)
+        assertEquals(990, outside.levels.get(Skill.Constitution))
         assertTrue(stalagmite(player.tile.addY(1)))
         tick(10)
 
@@ -399,6 +451,13 @@ class NexTest : WorldTest() {
         glacies.directHit(player, 10)
         tick(2)
         assertEquals(12000, nex.levels.get(Skill.Constitution))
+        // Turmoil
+        assertEquals(460, nex.levels.get(Skill.Attack))
+        assertEquals(319, nex.levels.get(Skill.Strength))
+        assertEquals(299, nex.levels.get(Skill.Defence))
+        player.levels.set(Skill.Attack, 80)
+        Hit.rating(nex, player, "slash", Item.EMPTY, special = false, offense = true)
+        assertEquals(12, nex["turmoil_attack_bonus", 0])
 
         val forms = mutableListOf<String>()
         repeat(10) {

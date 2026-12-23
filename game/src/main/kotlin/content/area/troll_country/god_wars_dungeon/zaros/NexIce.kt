@@ -113,6 +113,13 @@ class NexIce(val steps: StepValidator) : Script {
             }
             val centre = target.tile
             target.steps.clear()
+            // Anyone else standing where they form is hurt
+            // https://runescape.wiki/w/Nex?oldid=3832207
+            for (player in players()) {
+                if (player.tile != centre && player.tile.within(centre, 1)) {
+                    player.directHit(nex, random.nextInt(200, 401)) // TODO amount isn't known, this is the same as containment
+                }
+            }
             for (tile in centre.toCuboid(1)) {
                 if (tile != centre) {
                     grow("nex_prison_stalagmite", tile, 9)

@@ -73,9 +73,15 @@ object Prayer {
                     return damage - reduced
                 }
                 if (source.id == "nex" || source.id == "blood_reaver") {
-                    // Nex: https://youtu.be/K4wxNdm3NK8?t=82
-                    // Most of a reaver's damage is blocked: https://runescape.wiki/w/Blood_reaver?oldid=3843198
-                    val reduced = if (source.id == "nex") damage / 4 else damage * 3 / 4
+                    val reduced = when {
+                        // Most of a reaver's damage is blocked: https://runescape.wiki/w/Blood_reaver?oldid=3843198
+                        source.id == "blood_reaver" -> damage * 3 / 4
+                        // Melee from over 300 to below 60, only slightly in her final phase
+                        // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
+                        Hit.meleeType(type) && source["nex_phase", ""] != "zaros" -> damage * 4 / 5
+                        // https://youtu.be/K4wxNdm3NK8?t=82
+                        else -> damage / 4
+                    }
                     target["protected_damage"] = reduced
                     return damage - reduced
                 }
