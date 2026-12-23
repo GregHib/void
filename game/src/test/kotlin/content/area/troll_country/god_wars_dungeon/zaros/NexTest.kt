@@ -692,6 +692,20 @@ class NexTest : WorldTest() {
         assertEquals(listOf(first, second), listOf(player, other).map { 990 - it.levels.get(Skill.Constitution) })
     }
 
+    @ParameterizedTest
+    @CsvSource("ice", "zaros")
+    fun `Magic runs out if enough players are hit`(phase: String) {
+        val (player, nex) = fight(phase)
+        val other = fighter(player.tile.addY(1))
+        nex.tele(player.tile.addX(3))
+        rollInTurn(1)
+
+        special(nex, player, phase)
+        tick(6)
+
+        assertEquals(listOf(989, 990), listOf(player, other).map { it.levels.get(Skill.Constitution) })
+    }
+
     @Test
     fun `Shadow damage is divided by distance`() {
         val (player, nex) = fight("shadow")

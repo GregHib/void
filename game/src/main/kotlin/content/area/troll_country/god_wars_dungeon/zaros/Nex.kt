@@ -34,7 +34,6 @@ import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
-import kotlin.math.roundToInt
 
 /**
  * Nex as she was released in January 2011, before the drop changes of the 21st of February.
@@ -357,7 +356,7 @@ class Nex : Script {
                 val delay = nex.shoot(projectile, target)
                 target.gfx(impact, delay)
                 nex.hit(target, offensiveType = type, delay = delay, spell = spell, damage = Damage.roll(nex, target, type, range = damage..damage))
-                roll = (roll * falloff).roundToInt()
+                roll = (roll * falloff).toInt()
             }
             nex["max_hit"] = MAX_HIT
         }
