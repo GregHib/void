@@ -95,7 +95,7 @@ class GodwarsAggression : Script {
         if (player["logged_out", false] || inDungeon(player.tile)) {
             return
         }
-        player["godwars_darkness"] = 255
+        player["godwars_brightness"] = 255
         for (god in listOf("armadyl", "bandos", "saradomin", "zamorak", "zaros")) {
             player.clear("${god}_killcount")
         }

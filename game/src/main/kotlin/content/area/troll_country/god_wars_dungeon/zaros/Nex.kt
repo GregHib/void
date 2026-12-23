@@ -26,6 +26,7 @@ import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -55,15 +56,25 @@ class Nex : Script {
 
         npcTimerTick("nex_fight") {
             if (players().isEmpty()) {
-                World.queue("nex_leave") { NPCs.remove(this) }
-                return@npcTimerTick Timer.CANCEL
+                leave(this)
+                return@npcTimerTick Timer.CONTINUE
             }
             if (get("nex_phase", "") == "intro") {
                 intro(this)
             } else if (!dead) {
+                engageMage(this)
                 fight(this)
             }
             Timer.CONTINUE
+        }
+
+        npcTimerStop("nex_fight") { death ->
+            // An npc only has one timer, take it back from anything else which starts such as a javelin's bleed
+            if (!death && !dead) {
+                queue("nex_fight", 1) {
+                    softTimers.start("nex_fight")
+                }
+            }
         }
 
         npcDespawn("nex") {
@@ -126,6 +137,15 @@ class Nex : Script {
         }
     }
 
+    private fun leave(nex: NPC) {
+        World.queue("nex_leave") {
+            // Someone could have entered since
+            if (players().isEmpty()) {
+                NPCs.remove(nex)
+            }
+        }
+    }
+
     private fun intro(nex: NPC) {
         val tick = nex.inc("nex_intro")
         when (tick) {
@@ -163,6 +183,21 @@ class Nex : Script {
         }
         NPCs.findOrNull(nex.tile.regionLevel, mages[index])?.shoot("proj_leech_defence", nex)
         nex.start("action_delay", 4)
+    }
+
+    /**
+     * The mage she called on attacks anyone close by
+     */
+    private fun engageMage(nex: NPC) {
+        if (!nex["nex_barrier", false]) {
+            return
+        }
+        val mage = NPCs.findOrNull(nex.tile.regionLevel, mages[phases.indexOf(nex["nex_phase", ""])]) ?: return
+        if (mage.dead || mage.mode !is EmptyMode) {
+            return
+        }
+        val target = players().filter { it.tile.within(mage.tile, 12) }.randomOrNull(random) ?: return
+        mage.interactPlayer(target, "Attack")
     }
 
     /**

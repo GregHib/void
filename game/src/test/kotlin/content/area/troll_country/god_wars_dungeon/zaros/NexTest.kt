@@ -6,6 +6,10 @@ import content.entity.combat.Target
 import content.entity.combat.attacking
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
+import content.entity.combat.target
+import content.entity.effect.stun
+import content.entity.effect.stunned
+import content.entity.effect.toxin.poison
 import content.entity.effect.transform
 import content.skill.prayer.PrayerConfigs
 import objectOption
@@ -116,6 +120,56 @@ class NexTest : WorldTest() {
         tick(20)
 
         assertTrue(nex.tile.distanceTo(player.tile) <= 8)
+    }
+
+    @Test
+    fun `Entering as the last player leaves keeps Nex around`() {
+        val (player, _) = fight("smoke")
+        val next = fighter(Tile(3200, 3200))
+
+        player.tele(3200, 3200, 0)
+        tick()
+        next.tele(far)
+        tick(4)
+
+        assertEquals("smoke", nex()["nex_phase", ""])
+    }
+
+    @Test
+    fun `Other effects don't stop the fight`() {
+        val (player, nex) = fight("smoke")
+
+        nex.softTimers.start("phantom_strike")
+        tick(3)
+        assertTrue(nex.softTimers.contains("nex_fight"))
+
+        player.tele(3200, 3200, 0)
+        tick(4)
+        assertTrue(NPCs.at(far.regionLevel).none { it.id == "nex" })
+    }
+
+    @Test
+    fun `Mages fight once called even when poisoned`() {
+        val (player, nex) = fight("ice")
+        val glacies = NPCs.add("glacies", Tile(2913, 5191))
+        tick()
+        player.poison(glacies, 60)
+        tick(4)
+        assertNull(glacies.target)
+
+        nex.levels.set(Skill.Constitution, 6010)
+        nex.directHit(player, 10)
+        tick(4)
+
+        assertEquals(player, glacies.target)
+    }
+
+    @Test
+    fun `Nex can't be stunned`() {
+        val (player, nex) = fight("smoke")
+
+        assertFalse(player.stun(nex, 5))
+        assertFalse(nex.stunned)
     }
 
     @Test

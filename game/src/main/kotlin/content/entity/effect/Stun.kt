@@ -5,12 +5,13 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.Character
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.sound
 
 val Character.stunned: Boolean get() = hasClock("stunned")
 
-val Character.stunImmune: Boolean get() = this["immune_stun", false]
+val Character.stunImmune: Boolean get() = this is NPC && def["immune_stun", false]
 
 fun Character.stun(target: Character, ticks: Int, hit: Int = -1): Boolean {
     if (target.stunned) {

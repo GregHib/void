@@ -1,6 +1,7 @@
 package content.area.troll_country.god_wars_dungeon.zaros
 
 import content.area.troll_country.god_wars_dungeon.zaros.NexSmoke.Companion.disablePrayers
+import content.entity.combat.hit.Damage
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.combat.target
@@ -63,7 +64,7 @@ class PrisonFollowers : Script {
             for (tile in target.tile.toCuboid(1)) {
                 for (player in Players.at(tile)) {
                     if (player != target) {
-                        hit(player, offensiveType = "magic", damage = random.nextInt(147))
+                        hit(player, offensiveType = "magic", damage = Damage.roll(this, player, "magic", range = 0..146))
                     }
                 }
             }
@@ -72,9 +73,10 @@ class PrisonFollowers : Script {
         npcAttack("ancient_mage", "magic") { target ->
             val spell = listOf("smoke", "shadow", "blood", "ice").random(random)
             val delay = shoot("nex_${spell}_travel", target)
-            val damage = hit(target, offensiveType = "magic", delay = delay, damage = random.nextInt(208))
+            val roll = Damage.roll(this, target, "magic", range = 0..207)
+            val damage = hit(target, offensiveType = "magic", delay = delay, damage = roll)
             // The effects go through prayer
-            if (damage < 0) {
+            if (roll < 0) {
                 return@npcAttack
             }
             target.gfx("${spell}_barrage_impact", delay)

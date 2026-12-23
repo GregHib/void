@@ -1,5 +1,6 @@
 # Brightness of the screen, 255 is fully lit
-[godwars_darkness]
+# Accounts can still have the older "godwars_darkness" saved as a boolean, don't reuse that name
+[godwars_brightness]
 id = 1435
 persist = true
 format = "int"

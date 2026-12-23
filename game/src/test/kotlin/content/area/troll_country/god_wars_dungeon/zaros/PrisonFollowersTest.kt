@@ -1,9 +1,11 @@
 package content.area.troll_country.god_wars_dungeon.zaros
 
+import FakeRandom
 import WorldTest
 import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.effect.stunned
+import content.entity.effect.toxin.poisoned
 import content.skill.prayer.PrayerConfigs
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -12,7 +14,9 @@ import world.gregs.voidps.engine.entity.character.mode.combat.CombatApi
 import world.gregs.voidps.engine.entity.character.npc.hunt.Hunt
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PrisonFollowersTest : WorldTest() {
@@ -78,5 +82,26 @@ class PrisonFollowersTest : WorldTest() {
         val reaver = createNPC("blood_reaver", tile.addX(3))
 
         assertEquals(25, reaver.hit(player, offensiveType = "magic", damage = 100))
+    }
+
+    @ParameterizedTest
+    @CsvSource("ancient_mage_god_wars_dungeon,ancient_mage", "glacies,nex_mage")
+    fun `Mages can miss`(id: String, definition: String) {
+        val player = createPlayer(tile)
+        player.levels.set(Skill.Constitution, 990)
+        player.levels.set(Skill.Prayer, 500)
+        player["magic_defence"] = 249
+        val mage = createNPC(id, tile.addX(3))
+        setRandom(object : FakeRandom() {
+            override fun nextDouble() = 0.999999
+            override fun nextInt(until: Int) = until - 1
+        })
+
+        CombatApi.attack(mage, player, "$definition:magic")
+        tick(5)
+
+        assertEquals(990, player.levels.get(Skill.Constitution))
+        assertEquals(500, player.levels.get(Skill.Prayer))
+        assertFalse(player.poisoned)
     }
 }

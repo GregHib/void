@@ -38,7 +38,7 @@ class NexShadow : Script {
         }
 
         exited("nex_chamber") {
-            set("godwars_darkness", 255)
+            set("godwars_brightness", 255)
         }
     }
 
@@ -61,7 +61,7 @@ class NexShadow : Script {
         val dark = nex["nex_phase", ""] == "shadow" && GameLoop.tick < nex["nex_dark_until", 0]
         for (player in players()) {
             val distance = player.tile.distanceTo(nex.tile.add(1, 1))
-            player["godwars_darkness"] = if (dark) (60 + distance * 10).coerceAtMost(255) else 255
+            player["godwars_brightness"] = if (dark) (60 + distance * 10).coerceAtMost(255) else 255
             if (dark && distance <= CLOSE && GameLoop.tick % 2 == 0) {
                 player.directHit(nex, random.nextInt(10, 51)) // TODO amount of damage isn't known
             }
