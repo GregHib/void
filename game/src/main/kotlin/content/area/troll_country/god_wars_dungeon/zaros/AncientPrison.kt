@@ -103,12 +103,13 @@ class AncientPrison : Script {
                 <maroon>Only those who can endure dangerous encounters should proceed.
                 """,
             )
-            val fighting = when (val count = players().size) {
-                0 -> "There is no one currently fighting."
-                1 -> "There is 1 person currently fighting." // TODO proper message
-                else -> "There are $count people currently fighting." // TODO proper message
+            // https://youtu.be/z3Xhwkjxc9A?t=13 and https://youtu.be/FfSLlmtWO3s?t=191
+            val title = when (val count = players().size) {
+                0 -> "There is no one currently fighting.<br>Do you wish to climb down?"
+                1 -> "There is currently 1 person fighting.<br>Do you wish to join them?" // TODO proper message
+                else -> "There are currently $count people fighting.<br>Do you wish to join them?"
             }
-            choice("$fighting<br>Do you wish to climb down?") {
+            choice(title) {
                 option("Climb down.") {
                     tele(Tile(2911, 5204))
                 }
