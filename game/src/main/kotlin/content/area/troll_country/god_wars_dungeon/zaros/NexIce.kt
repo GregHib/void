@@ -31,8 +31,9 @@ import world.gregs.voidps.type.random
 class NexIce(val steps: StepValidator) : Script {
 
     init {
-        npcAttack("nex", "ice") {
-            cast(this, "nex_ice", "nex_ice_travel", "ice_burst_impact")
+        npcAttack("nex", "ice") { target ->
+            // e.g. 30, 7 and 1: https://youtu.be/K4wxNdm3NK8?t=374
+            cast(this, target, "nex_ice", "nex_ice_travel", "ice_burst_impact", falloff = 0.5)
         }
 
         npcCombatAttack("nex") { (target, damage, _, _, spell) ->

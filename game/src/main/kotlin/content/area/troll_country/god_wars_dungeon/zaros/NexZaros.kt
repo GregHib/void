@@ -19,8 +19,9 @@ import world.gregs.voidps.type.random
 class NexZaros : Script {
 
     init {
-        npcAttack("nex", "zaros") {
-            cast(this, "nex_zaros", "nex_smoke_travel", "nex_smoke_impact")
+        npcAttack("nex", "zaros") { target ->
+            // e.g. 149, 119, 95, 76, 60, 48 and 38: https://youtu.be/gel29lC0ngg?t=1090
+            cast(this, target, "nex_zaros", "nex_smoke_travel", "nex_smoke_impact", falloff = 0.8)
         }
 
         npcCombatPrepare("nex") {
@@ -46,8 +47,9 @@ class NexZaros : Script {
             shoot("soul_split", target, height = 10, endHeight = 10)
             target.gfx("soul_split_impact", 60)
             // No healing hitsplats: https://youtu.be/K4wxNdm3NK8?t=442
-            // TODO amount healed isn't known, this is the same as a player against another player
-            levels.restore(Skill.Constitution, (damage * 0.4).toInt())
+            // Heals at least as much as she hits e.g. over 600 from 398: https://youtu.be/gel29lC0ngg?t=1093
+            // https://runescape.wiki/w/Nex?oldid=3909232
+            levels.restore(Skill.Constitution, damage)
         }
 
         npcDeath("nex") {

@@ -29,8 +29,8 @@ class NexSmoke : Script {
     private val centre = Tile(2924, 5202)
 
     init {
-        npcAttack("nex", "smoke") {
-            cast(this, "nex_smoke", "nex_smoke_travel", "nex_smoke_impact", sameRoll = true)
+        npcAttack("nex", "smoke") { target ->
+            cast(this, target, "nex_smoke", "nex_smoke_travel", "nex_smoke_impact")
         }
 
         npcCombatAttack("nex") { (target, damage, _, _, spell) ->

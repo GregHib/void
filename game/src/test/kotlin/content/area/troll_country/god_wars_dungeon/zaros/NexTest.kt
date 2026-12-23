@@ -674,24 +674,22 @@ class NexTest : WorldTest() {
 
         nex.hit(player, offensiveType = "magic", damage = 200)
 
-        assertEquals(5080, nex.levels.get(Skill.Constitution))
+        assertEquals(5200, nex.levels.get(Skill.Constitution))
         assertFalse(nex.visuals.hits.needsReset())
     }
 
     @ParameterizedTest
-    @CsvSource("smoke,1", "shadow,1", "ice,2", "blood,2", "zaros,2")
-    fun `Everyone takes the same roll in the first two phases`(phase: String, rolls: Int) {
+    @CsvSource("smoke,200,200", "shadow,66,66", "ice,200,100", "blood,200,100", "zaros,200,160")
+    fun `Players hit after the target take less in the later phases`(phase: String, first: Int, second: Int) {
         val (player, nex) = fight(phase)
         val other = fighter(player.tile.addY(1))
         nex.tele(player.tile.addX(3))
-        rollInTurn(300, 200)
+        rollInTurn(200)
 
         special(nex, player, phase)
         tick(6)
 
-        val levels = listOf(player, other).map { it.levels.get(Skill.Constitution) }
-        assertTrue(levels.all { it < 990 })
-        assertEquals(rolls, levels.toSet().size)
+        assertEquals(listOf(first, second), listOf(player, other).map { 990 - it.levels.get(Skill.Constitution) })
     }
 
     @Test

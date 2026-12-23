@@ -18,12 +18,12 @@ import world.gregs.voidps.type.random
 class NexShadow : Script {
 
     init {
-        npcAttack("nex", "shadow") {
+        npcAttack("nex", "shadow") { target ->
             // Divided by how far away you are e.g. 274, 137, 91, 68, 54, 39 and 30: https://youtu.be/K4wxNdm3NK8?t=151
             // Nothing past ten tiles: https://runescape.wiki/w/Nex?oldid=4463733
             val source = tile.add(1, 1)
-            cast(this, "nex_shadow", "nex_shadow_travel", "nex_smoke_impact", players().filter { it.tile.within(source, 10) }, type = "range", sameRoll = true) { target ->
-                (target.tile.distanceTo(source) - 1).coerceAtLeast(1)
+            cast(this, target, "nex_shadow", "nex_shadow_travel", "nex_smoke_impact", players().filter { it.tile.within(source, 10) }, type = "range") {
+                (it.tile.distanceTo(source) - 1).coerceAtLeast(1)
             }
         }
 

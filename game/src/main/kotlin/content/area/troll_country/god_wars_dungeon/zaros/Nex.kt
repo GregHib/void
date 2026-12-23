@@ -34,6 +34,7 @@ import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
+import kotlin.math.roundToInt
 
 /**
  * Nex as she was released in January 2011, before the drop changes of the 21st of February.
@@ -345,20 +346,18 @@ class Nex : Script {
         }
 
         /**
-         * Those praying take three quarters, everyone hit takes the [sameRoll] in the smoke and shadow phases
-         * e.g. 171 and 128: https://youtu.be/K4wxNdm3NK8?t=37
-         * After those it's rolled for each player e.g. 1, 7 and 30: https://youtu.be/K4wxNdm3NK8?t=374
+         * One roll for everyone, those praying take three quarters e.g. 171 and 128: https://youtu.be/K4wxNdm3NK8?t=37
+         * The [primary] target is hit first and whoever is hit after them takes [falloff] of the hit before
          */
-        fun cast(nex: NPC, spell: String, projectile: String, impact: String, targets: List<Player> = players(), type: String = "magic", sameRoll: Boolean = false, divide: (Player) -> Int = { 1 }) {
+        fun cast(nex: NPC, primary: Character, spell: String, projectile: String, impact: String, targets: List<Player> = players(), type: String = "magic", falloff: Double = 1.0, divide: (Player) -> Int = { 1 }) {
             var roll = random.nextInt(MAX_HIT + 1)
-            for (target in targets) {
+            // TODO order of the others isn't known, only that it isn't how close they are
+            for (target in targets.sortedBy { it != primary }) {
                 val damage = roll / divide(target)
                 val delay = nex.shoot(projectile, target)
                 target.gfx(impact, delay)
                 nex.hit(target, offensiveType = type, delay = delay, spell = spell, damage = Damage.roll(nex, target, type, range = damage..damage))
-                if (!sameRoll) {
-                    roll = random.nextInt(MAX_HIT + 1)
-                }
+                roll = (roll * falloff).roundToInt()
             }
             nex["max_hit"] = MAX_HIT
         }

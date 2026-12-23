@@ -25,7 +25,7 @@ class NexBlood : Script {
         npcAttack("nex", "blood") { target ->
             // Splashes onto those standing next to the target
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
-            cast(this, "nex_blood", "nex_blood_travel", "blood_barrage_impact", players().filter { it.tile.within(target.tile, 1) })
+            cast(this, target, "nex_blood", "nex_blood_travel", "blood_barrage_impact", players().filter { it.tile.within(target.tile, 1) }, falloff = 0.5)
         }
 
         npcCombatAttack("nex") { (_, damage, _, _, spell) ->
@@ -106,7 +106,8 @@ class NexBlood : Script {
                 return@queue
             }
             nex.anim("nex_cast_multi")
-            cast(nex, "nex_sacrifice", "nex_blood_travel", "blood_barrage_impact")
+            // e.g. 18, 9 and 1: https://youtu.be/K4wxNdm3NK8?t=239
+            cast(nex, target, "nex_sacrifice", "nex_blood_travel", "blood_barrage_impact", falloff = 0.5)
             for (player in players()) {
                 player.levels.set(Skill.Prayer, player.levels.get(Skill.Prayer) / 2)
             }
