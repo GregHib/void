@@ -753,3 +753,15 @@ examine = "He knows how to buttle."
 [poh_demon_butler]
 id = 4243
 examine = "Blimey, a Demon Butler!"
+
+[toy_soldier]
+id = 3595
+examine = "Nice bit of crafting!"
+
+[toy_doll]
+id = 3596
+examine = "Nice bit of crafting!"
+
+[toy_mouse]
+id = 3597
+examine = "Nice bit of crafting!"

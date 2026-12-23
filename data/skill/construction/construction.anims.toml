@@ -368,3 +368,12 @@ id = 3711
 
 [dungeon_pit_trap_trigger]
 id = 14225
+
+[human_use_armour_stand]
+id = 3654
+
+[human_use_whetstone]
+id = 3657
+
+[toy_soldier_fall]
+id = 3714

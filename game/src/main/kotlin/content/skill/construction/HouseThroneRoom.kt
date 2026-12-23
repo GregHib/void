@@ -13,6 +13,9 @@ import content.skill.construction.HouseGrid.roomBelow
 import content.skill.construction.HouseGrid.roomPosition
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.houseFurniture
+import content.skill.construction.HouseHotspots.houseFurnitureHotspots
+import content.skill.construction.HouseHotspots.houseFurnitureRooms
+import content.skill.construction.HouseHotspots.portalDirection
 import content.skill.construction.HouseOubliette.Companion.fallIntoOubliette
 import content.skill.construction.HouseRooms.houseRoom
 import content.skill.construction.HouseRooms.houseRoomIds
@@ -193,7 +196,8 @@ class HouseThroneRoom : Script {
      */
     private suspend fun Player.teleport(owner: Player, position: Int) {
         val rows = Tables.get("house_portals").rows()
-        val destinations = listOf("house_portal", "house_portal_2", "house_portal_3").mapNotNull { rows.getOrNull(owner[it, 0] - 1) }.distinct()
+        val rooms = owner.houseFurnitureRooms
+        val destinations = owner.houseFurnitureHotspots.mapIndexedNotNull { index, hotspot -> rows.getOrNull(owner.portalDirection(rooms[index], hotspot) - 1) }.distinct()
         if (destinations.isEmpty()) {
             message("There are no portals in this house to send them through.") // TODO proper message
             return

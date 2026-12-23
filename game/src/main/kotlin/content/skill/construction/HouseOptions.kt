@@ -5,6 +5,7 @@ import content.skill.construction.House.Companion.houseBase
 import content.skill.construction.House.Companion.houseLoading
 import content.skill.construction.House.Companion.inOwnHouse
 import content.skill.construction.House.Companion.leaveHouse
+import content.skill.construction.House.Companion.setBuildMode
 import content.skill.construction.HouseChallenge.Companion.stopChallenge
 import content.skill.construction.HouseLoader.loadHouse
 import content.skill.construction.HouseRooms.houseRoomIds
@@ -73,7 +74,7 @@ class HouseOptions : Script {
         if (get("house_build_mode", false) == enabled) {
             return
         }
-        set("house_build_mode", enabled)
+        setBuildMode(enabled)
         message("Building mode is now ${if (enabled) "on" else "off"}.")
         val base = houseBase()
         if (base == null || !inOwnHouse()) {

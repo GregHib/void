@@ -677,7 +677,7 @@ class HouseFurnitureTest : WorldTest() {
         tick(2)
 
         assertEquals(5000, player["pet_cat_hunger", 0])
-        assertTrue(player.containsMessage("no pet following"))
+        assertTrue(player.containsMessage("no pets with you"))
     }
 
     @Test
@@ -1299,5 +1299,85 @@ class HouseFurnitureTest : WorldTest() {
         tickIf { !third.containsMessage("Only the house owner") }
 
         assertNotNull(owner.get<NPC>("house_jester"))
+    }
+
+    @Test
+    fun `Dressers only offer some hairstyles`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        val dresser = createObject("teak_dresser", emptyTile.addY(1))
+        player.objectOption(dresser, "Preen")
+        tick(3)
+        player["house_owner"] = player.accountName
+        val hair = player["makeover_hair", 0]
+
+        player.interfaceOption("hairdressers_salon", "styles", slot = 8, optionIndex = 0)
+        assertEquals(hair, player["makeover_hair", 0])
+        assertTrue(player.containsMessage("better furniture"))
+
+        player.interfaceOption("hairdressers_salon", "styles", slot = 6, optionIndex = 0)
+        assertEquals(3, player["makeover_hair", 0])
+    }
+
+    @Test
+    fun `Guests can view the costume room but not take from it`() {
+        val owner = createPlayer(emptyTile, "owner")
+        owner["house_owner"] = owner.accountName
+        owner.addVarbit("poh_costume_room_capes_inv", "fire_cape_poh")
+        val guest = createPlayer(emptyTile, "guest")
+        guest["house_owner"] = owner.accountName
+        val rack = createObject("oak_cape_rack", emptyTile.addY(1))
+
+        guest.objectOption(rack, "Search")
+        tick(2)
+        assertTrue(guest.hasOpen("poh_costume_room"))
+        guest.interfaceOption("poh_costume_room", "select_3", "Select")
+        tick()
+
+        assertTrue(guest.inventory.isEmpty())
+        assertTrue(guest.containsMessage("your own house"))
+        assertTrue(owner.containsVarbit("poh_costume_room_capes_inv", "fire_cape_poh"))
+    }
+
+    @Test
+    fun `Costume rooms need a bank pin`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player["bank_pin"] = "1234"
+        val rack = createObject("oak_cape_rack", emptyTile.addY(1))
+
+        player.objectOption(rack, "Search")
+        tick(2)
+
+        assertFalse(player.hasOpen("poh_costume_room"))
+        assertTrue(player.hasOpen("bank_pin"))
+    }
+
+    @Test
+    fun `Use a pet on a pet house to store it`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player.inventory.add("pet_cat")
+        val house = createObject("oak_pet_house", emptyTile.addY(1))
+
+        player.itemOnObject(house, 0)
+        tick(2)
+
+        assertTrue(player.inventory.isEmpty())
+        assertEquals(1, player.inventories.inventory("pet_house").count("pet_cat"))
+    }
+
+    @Test
+    fun `Feed all feeds pets in the inventory`() {
+        val player = createPlayer(emptyTile)
+        player["house_owner"] = player.accountName
+        player.inventory.add("pet_kitten")
+        player["pet_cat_hunger"] = 5000
+        val feeder = createObject("oak_pet_feeder", emptyTile.addY(1))
+
+        player.objectOption(feeder, "Feed-all")
+        tick(2)
+
+        assertEquals(0, player["pet_cat_hunger", 0])
     }
 }

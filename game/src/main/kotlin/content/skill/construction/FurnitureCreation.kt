@@ -22,13 +22,17 @@ import content.skill.construction.HouseHotspots.addHouseFurniture
 import content.skill.construction.HouseHotspots.exitPortals
 import content.skill.construction.HouseHotspots.hotspot
 import content.skill.construction.HouseHotspots.houseFurniture
+import content.skill.construction.HouseHotspots.houseFurnitureIds
+import content.skill.construction.HouseHotspots.houseFurnitureRooms
 import content.skill.construction.HouseHotspots.removeHouseFurniture
+import content.skill.construction.HouseHotspots.returnedItems
 import content.skill.construction.HouseLoader.furnishRoom
 import content.skill.construction.HouseLoader.loadHouse
 import content.skill.construction.HouseLoader.placeFurniture
 import content.skill.construction.HouseRooms.houseRoom
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
@@ -39,6 +43,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.buildingMode
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
@@ -46,6 +51,7 @@ import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectShape
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.contains
 import world.gregs.voidps.engine.inv.discharge
 import world.gregs.voidps.engine.inv.inventory
@@ -207,6 +213,10 @@ class FurnitureCreation : Script {
                 if (!GameObjects.contains(target) || furniture == null) {
                     return@option
                 }
+                if (!freeBuild && !inventory.add(*returnedItems(position, hotspot).toTypedArray())) {
+                    inventoryFull()
+                    return@option
+                }
                 when (furniture) {
                     houseStairs(position) -> {
                         removeHouseStairs(if (stairsDown(position)) roomBelow(position) else roomAbove(position))
@@ -316,11 +326,6 @@ class FurnitureCreation : Script {
         if ((!flatpack && !canBuild(row)) || !canUpgrade(position, hotspot, row)) {
             return
         }
-        // https://runescape.wiki/w/Oubliette?oldid=3920857
-        if (furniture == "tentacle_pool" && houseFurniture(position, "oubliette_prison") == null) {
-            message("You need to build a cage before adding a tentacle pool.") // TODO proper message
-            return
-        }
         val down = Tables.objOrNull("house_rooms.${houseRoom(position)}.stairs_down")
         if (roomLevel(position) == GROUND_LEVEL && down != null && hotspot == Tables.objOrNull("house_rooms.${houseRoom(position)}.stairs")) {
             choice("Build stairs in which direction") {
@@ -368,7 +373,8 @@ class FurnitureCreation : Script {
             removeHouseFurniture(position, hotspot)
         }
         addHouseFurniture(position, hotspot, furniture)
-        if (upgrade) {
+        // The rest of the chapel changes to match its icon
+        if (upgrade || hotspot == "chapel_icon_space") {
             GameObjects.reset(target.tile.zone)
             furnishRoom(base, position, buildMode = true)
         } else if (furniture == houseStairs(position)) {
@@ -377,7 +383,7 @@ class FurnitureCreation : Script {
         } else if ((furniture == "dungeon_entrance" || furniture in trapdoors) && connectStairs(roomBelow(position))) {
             loadHouse(base, buildMode = true)
         } else {
-            placeFurniture(target.tile.zone, hotspot, furniture)
+            placeFurniture(target.tile.zone, position, hotspot, furniture)
         }
         val plant = row.string("tool") == "watering_can"
         anim(
@@ -396,6 +402,9 @@ class FurnitureCreation : Script {
             exp(Skill.Construction, xp)
             if (plant) {
                 exp(Skill.Farming, xp)
+            }
+            for (skill in row.intListOrNull("xp_skills") ?: emptyList()) {
+                exp(Skill.all[skill], row.int("skill_xp") / 10.0)
             }
         }
     }
@@ -417,11 +426,19 @@ class FurnitureCreation : Script {
     /**
      * Whether [row] can be built on [hotspot] in the room at [position], furniture already built can only be replaced
      * by better furniture, and furniture which upgrades another can only be built on top of it.
+     * Some furniture also needs others in the same room first.
      */
     private fun Player.canUpgrade(position: Int, hotspot: String, row: RowDefinition): Boolean {
         val current = houseFurniture(position, hotspot)
         val required = row.itemOrNull("upgrade")
         if (required != null && current != required) {
+            missingFurniture(required)
+            return false
+        }
+        val rooms = houseFurnitureRooms
+        val requires = Tables.itemListOrNull("house_furniture.${row.rowId}.requires")
+        if (requires != null && houseFurnitureIds.withIndex().none { rooms[it.index] == position && it.value in requires }) {
+            missingFurniture(requires.first())
             return false
         }
         if (current == null) {
@@ -429,6 +446,11 @@ class FurnitureCreation : Script {
         }
         val furniture = Tables.get("house_hotspots").rows().firstOrNull { (it.stringOrNull("group") ?: it.rowId) == hotspot }?.itemList("furniture") ?: return false
         return furniture.indexOf(row.rowId) > furniture.indexOf(current)
+    }
+
+    private fun Player.missingFurniture(furniture: String) {
+        val name = ItemDefinitions.get(furniture).name.lowercase()
+        message("You need to build${name.an()} $name first.") // TODO proper message
     }
 
     private suspend fun Player.canBuild(row: RowDefinition): Boolean {
@@ -464,6 +486,10 @@ class FurnitureCreation : Script {
      * Whether the player has the level to build [row], crystal saws let furniture made with a saw be built three levels early
      */
     private fun Player.hasLevel(row: RowDefinition, message: Boolean = false): Boolean {
+        val skill = row.skillOrNull("skill")
+        if (skill != null && !has(skill, row.int("skill_level"), message)) {
+            return false
+        }
         val level = row.int("level")
         val boosted = row.string("tool") == "saw" && inventory.contains("crystal_saw") && levels.get(Skill.Construction) + crystalSawBoost >= level
         return boosted || has(Skill.Construction, level, message)

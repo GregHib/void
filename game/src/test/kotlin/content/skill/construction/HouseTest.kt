@@ -2,6 +2,9 @@ package content.skill.construction
 
 import WorldTest
 import containsMessage
+import content.entity.effect.toxin.antiPoison
+import content.entity.effect.toxin.poison
+import content.entity.effect.toxin.poisoned
 import content.quest.instance
 import content.skill.construction.House.Companion.leaveHouse
 import content.skill.construction.HouseGrid.DUNGEON_LEVEL
@@ -18,6 +21,7 @@ import content.skill.construction.HouseRooms.addHouseRoom
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
 import content.skill.construction.HouseRooms.houseRoomRotations
+import content.skill.summoning.follower
 import dialogueOption
 import interfaceOption
 import itemOption
@@ -38,6 +42,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -639,7 +644,7 @@ class HouseTest : WorldTest() {
         val player = createOwner()
         for (x in 0 until 7) {
             for (y in 0 until 7) {
-                if (player.houseRoomIds.size < 21) {
+                if (player.houseRoomIds.size < 20) {
                     player.addHouseRoom("parlour", roomPosition(x, y, DUNGEON_LEVEL))
                 }
             }
@@ -650,7 +655,11 @@ class HouseTest : WorldTest() {
         assertFalse(player.hasOpen("room_creation"))
         assertTrue(player.containsMessage("any more rooms"))
 
-        player.levels.set(Skill.Construction, 38)
+        player.levels.boost(Skill.Construction, 50)
+        player.buildDoor(4, 4, Direction.EAST)
+        assertFalse(player.hasOpen("room_creation"))
+
+        player.experience.set(Skill.Construction, Level.experience(Skill.Construction, 38))
         player.buildDoor(4, 4, Direction.EAST)
         assertTrue(player.hasOpen("room_creation"))
     }
@@ -1162,4 +1171,66 @@ class HouseTest : WorldTest() {
         .filter { it.def.name == "Habitat space" }
         .map { it.tile }
         .distinct()
+
+    private fun Player.die() {
+        levels.set(Skill.Constitution, 0)
+        tick(8)
+    }
+
+    @Test
+    fun `First few deaths respawn in the house and later ones outside`() {
+        val player = createOwner()
+        player.enterPortal(1)
+        repeat(3) {
+            player.die()
+            assertTrue(player.inHouseOf(player))
+        }
+
+        player.die()
+
+        assertNull(player.instance())
+        assertEquals(exit, player.tile)
+        assertFalse(player.contains("house_owner"))
+        player.enterPortal(1)
+        player.die()
+        assertTrue(player.inHouseOf(player))
+    }
+
+    @Test
+    fun `Leaving the house cures poison but not immunity`() {
+        val player = createOwner()
+        player.enterPortal(1)
+        player.poison(player, 50)
+        assertTrue(player.poisoned)
+
+        player.leaveHouse()
+        tick(2)
+
+        assertFalse(player.poisoned)
+        player.enterPortal(1)
+        player.antiPoison(5)
+        player.leaveHouse()
+        tick(2)
+        assertTrue(player.antiPoison)
+    }
+
+    @Test
+    fun `Can't summon familiars in building mode`() {
+        val player = createOwner()
+        player.levels.set(Skill.Summoning, 99)
+        player.experience.set(Skill.Summoning, Level.experience(Skill.Summoning, 99))
+        player.enterPortal(2)
+        player.inventory.add("spirit_wolf_pouch")
+
+        player.itemOption("Summon", "spirit_wolf_pouch")
+        tick(3)
+
+        assertNull(player.follower)
+        assertEquals(1, player.inventory.count("spirit_wolf_pouch"))
+        player.leaveHouse()
+        tick(2)
+        player.itemOption("Summon", "spirit_wolf_pouch")
+        tick(3)
+        assertNotNull(player.follower)
+    }
 }

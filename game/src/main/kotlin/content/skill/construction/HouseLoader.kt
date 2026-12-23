@@ -15,6 +15,7 @@ import content.skill.construction.HouseHotspots.houseFurniture
 import content.skill.construction.HouseHotspots.houseFurnitureHotspots
 import content.skill.construction.HouseHotspots.houseFurnitureIds
 import content.skill.construction.HouseHotspots.houseFurnitureRooms
+import content.skill.construction.HouseHotspots.portalDirection
 import content.skill.construction.HouseRooms.houseRoom
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
@@ -37,6 +38,7 @@ import world.gregs.voidps.type.Zone
  */
 object HouseLoader {
     private val curtains = setOf("torn_curtains", "curtains", "opulent_curtains")
+    private val gods = listOf("saradomin", "zamorak", "guthix", "bob")
     private const val HABITAT_FLOOR = "Habitat space"
     private const val HABITAT_SPACE_FLOOR = 44843
     private val habitatFloors = mapOf(
@@ -140,7 +142,7 @@ object HouseLoader {
         val hotspots = houseFurnitureHotspots
         for ((index, room) in houseFurnitureRooms.withIndex()) {
             if (room == position) {
-                placeFurniture(zone, hotspots[index], furniture[index])
+                placeFurniture(zone, position, hotspots[index], furniture[index])
             }
         }
         val style = get("house_style", "basic_wood")
@@ -266,20 +268,26 @@ object HouseLoader {
      * Replaces each piece of [hotspot] in [zone] with the matching piece of [furniture], pieces without one are removed.
      * Furniture objects are listed by piece unless [furniture] lists which pieces they're placed on,
      * only placed on tiles with one of its anchor pieces when it has any, and turned by its rotations.
-     * Furniture or hotspots with a variant use the object picked by that player variable instead.
+     * Furniture with a variant uses the object picked by that player variable instead, and portals the one for where they're directed.
      */
-    fun Player.placeFurniture(zone: Zone, hotspot: String, furniture: String) {
+    fun Player.placeFurniture(zone: Zone, position: Int, hotspot: String, furniture: String) {
         val objects = Tables.objList("house_furniture.$furniture.objects")
         val pieces = Tables.intListOrNull("house_furniture.$furniture.pieces")
         val anchors = Tables.intListOrNull("house_furniture.$furniture.anchors")
         val rotations = Tables.intListOrNull("house_furniture.$furniture.rotations")
-        val variant = Tables.stringOrNull("house_furniture.$furniture.variant") ?: Tables.stringOrNull("house_hotspots.$hotspot.variant")
+        val variant = Tables.stringOrNull("house_furniture.$furniture.variant")
+        val portal = hotspot.startsWith("portal_chamber_portal_space")
+        val god = if (Tables.bool("house_furniture.$furniture.icon")) objects.size / gods.size * chapelGod(position) else 0
         for (tile in zone.toCuboid()) {
             val spaces = GameObjects.at(tile).filter { hotspot(it) == hotspot }
             val anchored = anchors == null || spaces.any { piece(it) in anchors }
             for (obj in spaces) {
                 val piece = piece(obj)
-                val index = if (variant != null) get(variant, 0) else pieces?.indexOf(piece) ?: piece
+                val index = when {
+                    variant != null -> get(variant, 0)
+                    portal -> portalDirection(position, hotspot)
+                    else -> pieces?.indexOf(piece) ?: (piece + god)
+                }
                 val id = if (anchored) objects.getOrNull(index) else null
                 if (id == null) {
                     obj.remove()
@@ -292,6 +300,15 @@ object HouseLoader {
         if (floor != null) {
             layHabitatFloor(zone, floor)
         }
+    }
+
+    /**
+     * Index of the god the chapel at [position] is aligned to by its icon, or Saradomin without one
+     * https://runescape.wiki/w/Chapel_(player-owned_house)?oldid=3738269
+     */
+    private fun Player.chapelGod(position: Int): Int {
+        val icon = houseFurniture(position, "chapel_icon_space") ?: return 0
+        return gods.indexOfFirst { icon.contains(it) }
     }
 
     private fun piece(obj: GameObject) = Tables.int("house_hotspots.${obj.id}.piece")

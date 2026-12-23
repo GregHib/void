@@ -10,9 +10,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 class HouseKitchenTest : WorldTest() {
 
@@ -31,7 +33,11 @@ class HouseKitchenTest : WorldTest() {
         assertEquals(1, player.inventory.count("full_kettle"))
         player.itemOnObject(oven, 0)
         tick(7)
+        assertEquals(0, player.inventory.count("full_kettle"))
+        player.objectOption(GameObjects.find(oven.tile, "small_oven_kettle"), "Take-kettle")
+        tick(2)
         assertEquals(1, player.inventory.count("hot_kettle"))
+        assertNotNull(GameObjects.findOrNull(oven.tile, "small_oven"))
         player.objectOption(larder, "Search")
         tick(2)
         player.dialogueOption("line1")

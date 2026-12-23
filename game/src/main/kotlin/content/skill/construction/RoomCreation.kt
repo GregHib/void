@@ -19,6 +19,7 @@ import content.skill.construction.HouseGrid.roomPosition
 import content.skill.construction.HouseGrid.roomSide
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.exitPortals
+import content.skill.construction.HouseHotspots.returnedItems
 import content.skill.construction.HouseLoader.loadHouse
 import content.skill.construction.HouseLoader.roomTemplate
 import content.skill.construction.HouseRooms.addHouseRoom
@@ -35,8 +36,10 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.zone.DynamicZones
@@ -70,7 +73,7 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 return@objectOperate
             }
             // Rooms can still be moved when there isn't space for any more
-            if (position == null || (houseRoomIds.none { Tables.bool("house_rooms.$it.unique") } && !hasRoomSpace())) {
+            if (position == null || (houseRoomIds.none { Tables.bool("house_rooms.$it.movable") } && !hasRoomSpace())) {
                 return@objectOperate
             }
             if (roomLevel(position) > GROUND_LEVEL && roomBelow(position) !in houseRoomPositions) {
@@ -110,6 +113,11 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
      */
     private suspend fun Player.moveRoom(room: String, position: Int): Boolean {
         val existing = existingRoom(room) ?: return false
+        // https://runescape.wiki/w/Games_room?oldid=3611521
+        if (!Tables.bool("house_rooms.$room.movable")) {
+            statement("You can only have one ${room.replace('_', ' ')} in your house.") // TODO proper message
+            return false
+        }
         if (isSupporting(existing) || roomBelow(position) == existing) {
             statement("You can't move a room that is supporting another room.") // TODO proper message
             return false
@@ -186,8 +194,8 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
     }
 
     companion object {
-        // Levels at which the maximum number of rooms increases from 21 up to 33
-        private val roomLevels = intArrayOf(1, 38, 44, 50, 56, 62, 68, 74, 80, 86, 92, 96, 99)
+        // Levels at which the maximum number of rooms increases from 20 up to 32, boosts don't count
+        private val roomLevels = intArrayOf(38, 44, 50, 56, 62, 68, 74, 80, 86, 92, 96, 99)
 
         /**
          * Asks to remove [room] at [position] and its furniture, calling [onRemove] before the house is reloaded
@@ -209,6 +217,10 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
                 option("Yes") {
                     val base = houseBase()
                     if (base == null || !inOwnHouse() || position !in houseRoomPositions) {
+                        return@option
+                    }
+                    if (!freeBuild && !inventory.add(*returnedItems(position).toTypedArray())) {
+                        inventoryFull()
                         return@option
                     }
                     removeHouseRoom(position)
@@ -239,7 +251,8 @@ class RoomCreation(val dynamicZones: DynamicZones) : Script {
          * Whether the players level allows building another room
          */
         fun Player.hasRoomSpace(): Boolean {
-            if (houseRoomIds.size >= 20 + roomLevels.count { buildLevel >= it }) {
+            val level = if (freeBuild) 99 else levels.getMax(Skill.Construction)
+            if (houseRoomIds.size >= 20 + roomLevels.count { level >= it }) {
                 message("You need a higher Construction level to build any more rooms.") // TODO proper messages
                 return false
             }

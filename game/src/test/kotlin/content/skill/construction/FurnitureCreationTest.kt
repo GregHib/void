@@ -8,6 +8,7 @@ import content.skill.construction.HouseGrid.GROUND_LEVEL
 import content.skill.construction.HouseGrid.START_ROOM
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
+import content.skill.construction.HouseHotspots.houseFurniture
 import content.skill.construction.HouseHotspots.houseFurnitureHotspots
 import content.skill.construction.HouseHotspots.houseFurnitureIds
 import content.skill.construction.HouseHotspots.houseFurnitureRooms
@@ -20,6 +21,8 @@ import interfaceOption
 import itemOnObject
 import objectOption
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
@@ -720,5 +723,115 @@ class FurnitureCreationTest : WorldTest() {
 
         assertTrue(player.objects("bench_with_vice").isEmpty())
         assertTrue(player.houseFurnitureIds.isEmpty())
+    }
+
+    @Test
+    fun `Skill hall armour needs Smithing, gives Smithing xp and is returned when removed`() {
+        val player = createBuilder("skill_hall")
+        player.levels.set(Skill.Construction, 28)
+        val armour = listOf("mithril_platebody", "mithril_plateskirt", "mithril_full_helm")
+        player.inventory.add("oak_plank", 2)
+        player.inventory.add(*armour.toTypedArray())
+        player.enterPortal(2)
+
+        player.build("skill_hall_armour_space", "mithril_armour")
+        tick()
+        assertTrue(armour.all { player.inventory.contains(it) })
+
+        player.levels.set(Skill.Smithing, 68)
+        player.build("skill_hall_armour_space", "mithril_armour")
+        tick()
+        assertTrue(armour.none { player.inventory.contains(it) })
+        assertEquals(25.0, player.experience.get(Skill.Smithing))
+        assertEquals(135.0, player.experience.get(Skill.Construction))
+
+        player.objectOption(player.objects("mithril_armour").first(), "Remove")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
+        tick()
+        assertTrue(armour.all { player.inventory.contains(it) })
+        assertEquals(0, player.inventory.count("oak_plank"))
+    }
+
+    @Test
+    fun `Displayed items aren't lost when there's no space for them`() {
+        val player = createBuilder("quest_hall")
+        player.addHouseFurniture(START_ROOM, "quest_hall_sword_space", "excalibur_2")
+        player.inventory.add("shark", 26)
+        player.enterPortal(2)
+
+        player.objectOption(player.objects("excalibur_mounted").first(), "Remove")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
+        tick()
+
+        assertEquals("excalibur_2", player.houseFurniture(START_ROOM, "quest_hall_sword_space"))
+        assertTrue(player.containsMessage("inventory space"))
+    }
+
+    @Test
+    fun `Boss heads give combat xp`() {
+        val player = createBuilder("skill_hall")
+        player.levels.set(Skill.Construction, 78)
+        player.inventory.add("mahogany_plank", 2)
+        player.inventory.add("gold_leaf", 2)
+        player.inventory.add("king_black_dragon_head_stuffed")
+        player.enterPortal(2)
+
+        player.build("skill_hall_head_trophy_space", "kbd_heads")
+        tick()
+
+        for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)) {
+            assertEquals(200.0, player.experience.get(skill))
+        }
+    }
+
+    @Test
+    fun `Pet houses need the equivalent feeder and previous house`() {
+        val player = createBuilder("menagerie")
+        player.levels.set(Skill.Construction, 99)
+        player.inventory.add("oak_plank", 4)
+        player.inventory.add("teak_plank", 4)
+        player.enterPortal(2)
+
+        player.build("menagerie_pet_house_space", "oak_pet_house")
+        tick()
+        assertNull(player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
+        assertTrue(player.containsMessage("oak pet feeder"))
+
+        player.addHouseFurniture(START_ROOM, "menagerie_pet_feeder_space", "teak_pet_feeder")
+        player.build("menagerie_pet_house_space", "teak_pet_house")
+        tick()
+        assertNull(player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
+        assertTrue(player.containsMessage("oak pet house"))
+
+        player.build("menagerie_pet_house_space", "oak_pet_house")
+        tick()
+        assertEquals("oak_pet_house", player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
+    }
+
+    @ParameterizedTest
+    @CsvSource("zamorak_symbol,zamorak,zamorak", "guthix_icon,guthix,guthix", "icon_of_bob,saradomin,bob")
+    fun `Chapel furniture follows the icon`(icon: String, altar: String, god: String) {
+        val player = createBuilder("chapel")
+        player.levels.set(Skill.Construction, 99)
+        player.addHouseFurniture(START_ROOM, "chapel_altar_space", "oak_altar")
+        player.addHouseFurniture(START_ROOM, "chapel_window_space", "stained_glass")
+        player.addHouseFurniture(START_ROOM, "chapel_statue_space", "large_statues")
+        player.inventory.add("oak_plank", 2)
+        player.inventory.add("teak_plank", 4)
+        player.inventory.add("mahogany_plank", 4)
+        player.inventory.add("gold_leaf", 2)
+        player.enterPortal(2)
+        assertEquals(1, player.objects("prayer_altar_oak_saradomin").size)
+        assertTrue(player.objects("stained_glass_basic_wood_saradomin").isNotEmpty())
+        assertEquals(2, player.objects("large_statue_saradomin").size)
+
+        player.build("chapel_icon_space", icon)
+        tick()
+
+        assertEquals(1, player.objects("prayer_altar_oak_$altar").size)
+        assertTrue(player.objects("stained_glass_basic_wood_$god").isNotEmpty())
+        assertEquals(2, player.objects("large_statue_$god").size)
     }
 }

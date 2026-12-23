@@ -2,15 +2,21 @@ package content.skill.construction
 
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.transact.operation.ReplaceItem.replace
+import world.gregs.voidps.engine.queue.queue
 
 /**
- * Kitchen tea: water boiled in a kettle makes a pot of four cups, better cups boost Construction more.
+ * Kitchen tea: water boiled in a kettle left on the stove makes a pot of four cups, better cups boost Construction more.
  * Leaves, water and milk are added with recipes.
  * https://runescape.wiki/w/Cup_of_tea?oldid=3844829
  */
@@ -18,13 +24,26 @@ class HouseKitchen : Script {
     private val boilTicks = 4 // Guessed
 
     init {
-        itemOnObjectOperate("full_kettle", "firepit_with_hook,firepit_with_pot,small_oven,large_oven,steel_range,fancy_range") { (_, item, slot) ->
+        itemOnObjectOperate("full_kettle", "firepit_with_hook,firepit_with_pot,small_oven,large_oven,steel_range,fancy_range") { (target, item, slot) ->
+            if (!inventory.remove(slot, item.id)) {
+                return@itemOnObjectOperate
+            }
             anim("cook_range")
-            delay(boilTicks)
-            if (inventory.replace(slot, item.id, "hot_kettle")) {
+            target.replace("${target.id}_kettle")
+            start("kettle_boiling", boilTicks)
+            queue("kettle_boiled", boilTicks) {
                 // https://runescape.wiki/w/Kettle?oldid=3608408
                 message("The kettle boils.", ChatType.Filter)
             }
+        }
+
+        objectOperate("Take-kettle") { (target) ->
+            if (!inventory.add(if (hasClock("kettle_boiling")) "full_kettle" else "hot_kettle")) {
+                inventoryFull()
+                return@objectOperate
+            }
+            anim("cook_range")
+            target.replace(target.id.removeSuffix("_kettle"))
         }
 
         // There's nothing to hang a kettle from

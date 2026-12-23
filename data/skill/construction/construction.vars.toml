@@ -39,7 +39,18 @@ persist = true
 format = "int"
 persist = true
 
-# Index of the house_portals destination + 1 each portal chamber portal is directed to, 0 when undirected
+# Destinations of the portal chamber portals, stored as parallel lists of the room, hotspot and index of the house_portals destination + 1.
+# Kept when a frame is removed so the portal returns with the next one.
+[house_portal_rooms]
+persist = true
+
+[house_portal_hotspots]
+persist = true
+
+[house_portal_directions]
+persist = true
+
+# Directions from when every portal chamber shared them, moved into the lists above on entering the house
 [house_portal]
 format = "int"
 persist = true

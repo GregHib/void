@@ -5,6 +5,7 @@ import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.skill.construction.HouseBedroom.Companion.canRestyle
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.closeMenu
@@ -53,6 +54,9 @@ class Yrsa : Script {
         }
 
         interfaceOption(id = "yrsas_shoe_store:styles") { (_, itemSlot) ->
+            if (!canRestyle("shoes")) {
+                return@interfaceOption
+            }
             val value = EnumDefinitions.get("look_shoes_$sex").int(itemSlot / 2)
             set("makeover_shoes", value)
         }

@@ -1929,13 +1929,40 @@ id = 13215
 [organ]
 id = 13216
 
-[small_statue]
+[small_statue_saradomin]
 id = 13271
 
-[medium_statue]
+[small_statue_zamorak]
+id = 13277
+
+[small_statue_guthix]
+id = 13274
+
+[small_statue_bob]
+id = 13280
+
+[medium_statue_saradomin]
 id = 13272
 
-[large_statue]
+[medium_statue_zamorak]
+id = 13278
+
+[medium_statue_guthix]
+id = 13275
+
+[medium_statue_bob]
+id = 13281
+
+[large_statue_saradomin]
+id = 13273
+
+[large_statue_zamorak]
+id = 13279
+
+[large_statue_guthix]
+id = 13276
+
+[large_statue_bob]
 id = 13282
 
 [shuttered_window_basic_wood]
@@ -1959,46 +1986,172 @@ id = 13262
 [shuttered_window_dark_stone]
 id = 39232
 
-[decorative_window_basic_wood]
+[decorative_window_basic_wood_saradomin]
+id = 13258
+
+[decorative_window_basic_wood_zamorak]
+id = 13260
+
+[decorative_window_basic_wood_guthix]
+id = 13256
+
+[decorative_window_basic_wood_bob]
 id = 13254
 
-[decorative_window_basic_stone]
+[decorative_window_basic_stone_saradomin]
+id = 13231
+
+[decorative_window_basic_stone_zamorak]
+id = 13233
+
+[decorative_window_basic_stone_guthix]
+id = 13229
+
+[decorative_window_basic_stone_bob]
 id = 13227
 
-[decorative_window_whitewashed_stone]
+[decorative_window_whitewashed_stone_saradomin]
+id = 13240
+
+[decorative_window_whitewashed_stone_zamorak]
+id = 13242
+
+[decorative_window_whitewashed_stone_guthix]
+id = 13238
+
+[decorative_window_whitewashed_stone_bob]
 id = 13236
 
-[decorative_window_fremennik_wood]
+[decorative_window_fremennik_wood_saradomin]
+id = 13249
+
+[decorative_window_fremennik_wood_zamorak]
+id = 13251
+
+[decorative_window_fremennik_wood_guthix]
+id = 13247
+
+[decorative_window_fremennik_wood_bob]
 id = 13245
 
-[decorative_window_tropical_wood]
+[decorative_window_tropical_wood_saradomin]
+id = 13222
+
+[decorative_window_tropical_wood_zamorak]
+id = 13224
+
+[decorative_window_tropical_wood_guthix]
+id = 13220
+
+[decorative_window_tropical_wood_bob]
 id = 13218
 
-[decorative_window_fancy_stone]
+[decorative_window_fancy_stone_saradomin]
+id = 13267
+
+[decorative_window_fancy_stone_zamorak]
+id = 13269
+
+[decorative_window_fancy_stone_guthix]
+id = 13265
+
+[decorative_window_fancy_stone_bob]
 id = 13263
 
-[decorative_window_dark_stone]
+[decorative_window_dark_stone_saradomin]
+id = 39256
+
+[decorative_window_dark_stone_zamorak]
+id = 39258
+
+[decorative_window_dark_stone_guthix]
+id = 39254
+
+[decorative_window_dark_stone_bob]
 id = 39252
 
-[stained_glass_basic_wood]
+[stained_glass_basic_wood_saradomin]
+id = 13259
+
+[stained_glass_basic_wood_zamorak]
+id = 13261
+
+[stained_glass_basic_wood_guthix]
+id = 13257
+
+[stained_glass_basic_wood_bob]
 id = 13255
 
-[stained_glass_basic_stone]
+[stained_glass_basic_stone_saradomin]
+id = 13232
+
+[stained_glass_basic_stone_zamorak]
+id = 13234
+
+[stained_glass_basic_stone_guthix]
+id = 13230
+
+[stained_glass_basic_stone_bob]
 id = 13228
 
-[stained_glass_whitewashed_stone]
+[stained_glass_whitewashed_stone_saradomin]
+id = 13241
+
+[stained_glass_whitewashed_stone_zamorak]
+id = 13243
+
+[stained_glass_whitewashed_stone_guthix]
+id = 13239
+
+[stained_glass_whitewashed_stone_bob]
 id = 13237
 
-[stained_glass_fremennik_wood]
+[stained_glass_fremennik_wood_saradomin]
+id = 13250
+
+[stained_glass_fremennik_wood_zamorak]
+id = 13252
+
+[stained_glass_fremennik_wood_guthix]
+id = 13248
+
+[stained_glass_fremennik_wood_bob]
 id = 13246
 
-[stained_glass_tropical_wood]
+[stained_glass_tropical_wood_saradomin]
+id = 13223
+
+[stained_glass_tropical_wood_zamorak]
+id = 13225
+
+[stained_glass_tropical_wood_guthix]
+id = 13221
+
+[stained_glass_tropical_wood_bob]
 id = 13219
 
-[stained_glass_fancy_stone]
+[stained_glass_fancy_stone_saradomin]
+id = 13268
+
+[stained_glass_fancy_stone_zamorak]
+id = 13270
+
+[stained_glass_fancy_stone_guthix]
+id = 13266
+
+[stained_glass_fancy_stone_bob]
 id = 13264
 
-[stained_glass_dark_stone]
+[stained_glass_dark_stone_saradomin]
+id = 39257
+
+[stained_glass_dark_stone_zamorak]
+id = 39259
+
+[stained_glass_dark_stone_guthix]
+id = 39255
+
+[stained_glass_dark_stone_bob]
 id = 39253
 
 [teak_portal]
@@ -2724,3 +2877,21 @@ id = 36672
 
 [dungeon_pit_door_space_right]
 id = 36675
+
+[firepit_with_hook_kettle]
+id = 13530
+
+[firepit_with_pot_kettle]
+id = 13532
+
+[small_oven_kettle]
+id = 13535
+
+[large_oven_kettle]
+id = 13538
+
+[steel_range_kettle]
+id = 13540
+
+[fancy_range_kettle]
+id = 13543

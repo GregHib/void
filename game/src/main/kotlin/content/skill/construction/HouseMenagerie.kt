@@ -31,6 +31,8 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.Inventory
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -41,26 +43,19 @@ import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimi
 import world.gregs.voidps.type.Zone
 
 /**
- * Menagerie pet houses store pets so they don't need to be carried around and feeders keep every stored pet fed and refill the hunger of the pet following the player.
+ * Menagerie pet houses store pets so they don't need to be carried around and feeders keep every stored pet fed and refill the hunger of those with the player.
  * Pets are moved between the pet house and the inventory like any other storage interface.
  * The small obelisk renews summoning points like any other obelisk.
  * Stored pets roam the menagerie, using versions without the pick-up option.
  */
 class HouseMenagerie : Script {
+    private val petHouses = "oak_pet_house,teak_pet_house,mahogany_pet_house,consecrated_pet_house,desecrated_pet_house,natural_pet_house"
+
     init {
-        objectOperate("Store", "oak_pet_house,teak_pet_house,mahogany_pet_house,consecrated_pet_house,desecrated_pet_house,natural_pet_house") {
-            if (!inOwnHouse()) {
-                message("You can only do that in your own house.")
-                return@objectOperate
+        objectOperate("Store", petHouses) { (target) ->
+            if (openable(target)) {
+                open("pet_house")
             }
-            if (get("house_build_mode", false)) {
-                // https://youtu.be/7VRYU4UqbYo?t=400
-                statement("You cannot do that in building mode.")
-                return@objectOperate
-            }
-            movePets()
-            set("house_pet_limit", Tables.intOrNull("house_storage_limits.${it.target.id}.limit") ?: 15)
-            open("pet_house")
         }
 
         interfaceOpened("pet_house") { id ->
@@ -100,30 +95,14 @@ class HouseMenagerie : Script {
             if (!hasOpen("pet_house") || !option.startsWith("Store")) {
                 return@interfaceOption
             }
-            val row = petRowForItem(item.id)
-            if (row == null) {
-                message("You can only store pets in the pet house.") // TODO proper message
-                return@interfaceOption
-            }
-            if (item.id == row.itemOrNull("baby_item") && row.itemOrNull("grown_item") != null) {
-                message("Your pet needs to be fully grown to live in the pet house.") // TODO proper message
-                return@interfaceOption
-            }
-            val pets = petHouse
-            if (pets.items.count { it.isNotEmpty() } >= get("house_pet_limit", 15)) {
-                message("Your pet house is full.") // TODO proper message
-                return@interfaceOption
-            }
-            if (inventory.remove(item.id)) {
-                pets.add(item.id)
-                // The feeder keeps stored pets fed
-                if (get("pet_active_item", "") != item.id) {
-                    feed(row.rowId)
-                }
-                spawnHousePet(item.id)
-                sync()
-                // https://youtu.be/7VRYU4UqbYo?t=519
-                message("Your pet clambers into the pet house.")
+            storePet(item)
+        }
+
+        val pets = Tables.get("pets").rows().flatMap { row -> listOfNotNull(row.itemOrNull("baby_item"), row.itemOrNull("grown_item"), row.itemOrNull("overgrown_item")) }.toSet()
+
+        itemOnObjectOperate(pets.joinToString(","), petHouses) { (target, item) ->
+            if (openable(target)) {
+                storePet(item)
             }
         }
 
@@ -133,6 +112,52 @@ class HouseMenagerie : Script {
                 return@objectOperate
             }
             feedAll()
+        }
+    }
+
+    /**
+     * Whether the player can use their [house], limiting it to the number of pets it can hold
+     */
+    private suspend fun Player.openable(house: GameObject): Boolean {
+        if (!inOwnHouse()) {
+            message("You can only do that in your own house.")
+            return false
+        }
+        if (get("house_build_mode", false)) {
+            // https://youtu.be/7VRYU4UqbYo?t=400
+            statement("You cannot do that in building mode.")
+            return false
+        }
+        movePets()
+        set("house_pet_limit", Tables.intOrNull("house_storage_limits.${house.id}.limit") ?: 15)
+        return true
+    }
+
+    private fun Player.storePet(item: Item) {
+        val row = petRowForItem(item.id)
+        if (row == null) {
+            message("You can only store pets in the pet house.") // TODO proper message
+            return
+        }
+        if (item.id == row.itemOrNull("baby_item") && row.itemOrNull("grown_item") != null) {
+            message("Your pet needs to be fully grown to live in the pet house.") // TODO proper message
+            return
+        }
+        val pets = petHouse
+        if (pets.items.count { it.isNotEmpty() } >= get("house_pet_limit", 15)) {
+            message("Your pet house is full.") // TODO proper message
+            return
+        }
+        if (inventory.remove(item.id)) {
+            pets.add(item.id)
+            // The feeder keeps stored pets fed
+            if (get("pet_active_item", "") != item.id) {
+                feed(row.rowId)
+            }
+            spawnHousePet(item.id)
+            sync()
+            // https://youtu.be/7VRYU4UqbYo?t=519
+            message("Your pet clambers into the pet house.")
         }
     }
 
@@ -157,24 +182,29 @@ class HouseMenagerie : Script {
     }
 
     /**
-     * Fills the hunger of the pet currently following the player.
+     * Fills the hunger of the pet following the player and any in their inventory.
      * Stored pets don't get hungry so there is nothing to do for them.
+     * https://runescape.wiki/w/Menagerie?oldid=3818276
      */
     private fun Player.feedAll() {
-        val item = get("pet_active_item", "")
-        val row = if (item.isBlank()) null else petRowForItem(item)
-        if (row == null || pet == null) {
-            message("You have no pet following you.") // TODO proper message
+        val pets = (inventory.items.map { it.id } + get("pet_active_item", "")).filter { it.isNotBlank() }.mapNotNull { petRowForItem(it)?.rowId }.toSet()
+        if (pets.isEmpty()) {
+            message("You have no pets with you.") // TODO proper message
             return
         }
-        if (getPetHunger(row.rowId) <= 0) {
-            message("Your pet isn't hungry.") // TODO proper message
+        val hungry = pets.filter { getPetHunger(it) > 0 }
+        if (hungry.isEmpty()) {
+            message("Your pets aren't hungry.") // TODO proper message
             return
         }
-        feed(row.rowId)
-        sendPetDetailsStats()
+        for (pet in hungry) {
+            feed(pet)
+        }
+        if (pet != null) {
+            sendPetDetailsStats()
+        }
         anim("climb_down")
-        message("You fill the feeder and your pet happily eats.") // TODO proper message
+        message("You fill the feeder and your pets happily eat.") // TODO proper message
     }
 
     private fun Player.despawnHousePet(item: String) {

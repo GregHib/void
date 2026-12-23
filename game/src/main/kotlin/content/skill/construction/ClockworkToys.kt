@@ -1,0 +1,123 @@
+package content.skill.construction
+
+import content.skill.construction.House.Companion.inOwnHouse
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.character.sound
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.map.collision.blocked
+import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.random
+
+/**
+ * Toys made on crafting tables which walk around once wound up and released, until they run down or whoever released them catches them.
+ * Soldiers march straight ahead and fall over at walls, dolls turn around and mice run all over the place.
+ * https://runescape.wiki/w/Toy_doll?oldid=3617875
+ */
+class ClockworkToys : Script {
+    private val toys = "toy_soldier,toy_doll,toy_mouse"
+    private val windTicks = 50 // Guessed
+    private val fallenTicks = 5 // Guessed
+
+    init {
+        itemOption("Wind", toys) { (item, slot) ->
+            if (inventory.replace(slot, item.id, "${item.id}_wound")) {
+                sound("poh_clockwork")
+            }
+        }
+
+        itemOption("Release", "toy_soldier_wound,toy_doll_wound,toy_mouse_wound") { (item, slot) ->
+            if (inOwnHouse() && get("house_build_mode", false)) {
+                message("You cannot drop items while in building mode.")
+                return@itemOption
+            }
+            if (!inventory.remove(slot, item.id)) {
+                return@itemOption
+            }
+            val facing = if (direction == Direction.NONE) Direction.SOUTH else direction
+            val toy = NPCs.add(item.id.removeSuffix("_wound"), tile, facing, ticks = -1, owner = this)
+            toy["toy_direction"] = facing
+            toy["toy_ticks"] = windTicks
+            toy.softTimers.start("clockwork_toy")
+        }
+
+        npcTimerStart("clockwork_toy") { 1 }
+
+        npcTimerTick("clockwork_toy") {
+            if (dec("toy_ticks") <= 0) {
+                runDown(this)
+                return@npcTimerTick Timer.CANCEL
+            }
+            if (!contains("toy_fallen")) {
+                move(this)
+            }
+            Timer.CONTINUE
+        }
+
+        npcOperate("Pick-up", toys) { (target) ->
+            if (target["owner", ""] != accountName) {
+                message("That isn't your toy.") // TODO proper message
+                return@npcOperate
+            }
+            if (inventory.isFull()) {
+                inventoryFull()
+                return@npcOperate
+            }
+            anim("climb_down")
+            // Catch chances from https://oldschool.runescape.wiki/w/Toy_mouse
+            val chance = when (target.id) {
+                "toy_mouse" -> 60..250
+                "toy_doll" -> 180..250
+                else -> null
+            }
+            if (chance != null && !Level.success(levels.get(Skill.Agility), chance)) {
+                message("You fail to catch the ${target.def.name.lowercase()}.") // TODO proper message
+                return@npcOperate
+            }
+            inventory.add(target.id)
+            NPCs.remove(target)
+            if (chance != null) {
+                exp(Skill.Agility, 3.0)
+            }
+        }
+    }
+
+    private fun move(toy: NPC) {
+        var direction: Direction = toy["toy_direction"] ?: return
+        if (toy.id == "toy_mouse" && random.nextInt(3) == 0) {
+            direction = Direction.all.random(random)
+        }
+        if (toy.blocked(toy.tile, direction)) {
+            if (toy.id == "toy_soldier") {
+                toy["toy_fallen"] = true
+                toy["toy_ticks"] = fallenTicks
+                toy.anim("toy_soldier_fall")
+                return
+            }
+            direction = Direction.all.filter { !toy.blocked(toy.tile, it) }.randomOrNull(random) ?: return
+        }
+        toy["toy_direction"] = direction
+        toy.walkTo(toy.tile.add(direction))
+    }
+
+    /**
+     * Toys which weren't caught are left on the ground for their owner
+     */
+    private fun runDown(toy: NPC) {
+        val owner = Players.findByAccount(toy["owner", ""])
+        FloorItems.add(toy.tile, toy.id, revealTicks = 100, disappearTicks = 200, owner = owner)
+        NPCs.remove(toy)
+    }
+}

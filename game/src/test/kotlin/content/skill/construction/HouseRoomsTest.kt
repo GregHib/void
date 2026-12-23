@@ -438,4 +438,46 @@ class HouseRoomsTest : WorldTest() {
 
         assertTrue(junction.toCuboid().none { tile -> GameObjects.at(tile).any { it.id.startsWith("dungeon_door_space") } })
     }
+
+    @Test
+    fun `Games rooms can't be moved`() {
+        val player = createOwner()
+        player.levels.set(Skill.Construction, 99)
+        player.addHouseRoom("games_room", room)
+        player.inventory.add("coins", 50000)
+        player.enterPortal(2)
+        val start = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = start.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) != Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { !player.hasOpen("room_creation") }
+        player.interfaceOption("room_creation", "games_room", "Build")
+        tick()
+        player.dialogueContinue()
+        tick()
+
+        assertNull(player.dialogue)
+        assertEquals("games_room", player.houseRoom(room))
+        assertEquals(50000, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Removing a room returns displayed items`() {
+        val player = createOwner()
+        player.addHouseRoom("quest_hall", room)
+        player.addHouseFurniture(room, "quest_hall_sword_space", "silverlight_2")
+        player.addHouseFurniture(room, "quest_hall_guild_trophy_space", "cape_of_legends_2")
+        player.enterPortal(2)
+        val zone = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = zone.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) == Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
+        tick()
+
+        assertNull(player.houseRoom(room))
+        assertEquals(1, player.inventory.count("silverlight"))
+        assertEquals(1, player.inventory.count("cape_of_legends"))
+    }
 }

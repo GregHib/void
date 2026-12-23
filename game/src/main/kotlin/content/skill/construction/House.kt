@@ -1,5 +1,7 @@
 package content.skill.construction
 
+import content.entity.effect.toxin.curePoison
+import content.entity.effect.toxin.poisoned
 import content.entity.obj.door.Door
 import content.entity.obj.door.DoubleDoor
 import content.entity.obj.door.closeDoor
@@ -18,6 +20,7 @@ import content.skill.construction.HouseHotspots.houseFurnitureRooms
 import content.skill.construction.HouseLoader.loadHouse
 import content.skill.construction.HouseMenagerie.Companion.despawnHousePets
 import content.skill.construction.HouseMenagerie.Companion.spawnHousePets
+import content.skill.construction.HousePortalChamber.Companion.movePortals
 import content.skill.construction.HousePortalChamber.Companion.stopScrying
 import content.skill.construction.HouseRooms.hasHouse
 import content.skill.construction.HouseRooms.houseRoomIds
@@ -105,12 +108,24 @@ class House : Script {
             val owner = houseOwner() ?: return@playerDeath
             val base = houseBase() ?: return@playerDeath
             death.dropItems = false
-            death.teleport = get("house_ring_exit") ?: owner.houseSpawn(base)
+            val ring: Tile? = get("house_ring_exit")
+            if (ring != null) {
+                death.teleport = ring
+                return@playerDeath
+            }
+            death.teleport = if (inc("house_deaths") > INDOOR_DEATHS) {
+                Tables.tile("house_locations.${owner["house_location", ""]}.exit")
+            } else {
+                owner.houseSpawn(base)
+            }
         }
     }
 
     companion object {
         private const val BLOCKED = CollisionFlag.FLOOR or CollisionFlag.FLOOR_DECORATION or CollisionFlag.OBJECT
+
+        // Deaths in one visit which are respawned from inside the house, after which players are sent outside. Guessed
+        private const val INDOOR_DEATHS = 3
 
         // Items which can't leave the house
         private val houseItems = listOf(
@@ -242,10 +257,11 @@ class House : Script {
          */
         fun Player.createHouse(buildMode: Boolean): Tile {
             leaveHouse(teleport = false)
-            set("house_build_mode", buildMode)
+            setBuildMode(buildMode)
             if (!hasHouse()) {
                 newHouse()
             }
+            movePortals()
             val instance = smallInstance()
             loadHouse(instance.tile.zone, buildMode)
             val tile = arrival(this, instance)
@@ -264,6 +280,18 @@ class House : Script {
             return owner.houseSpawn(instance.tile.zone)
         }
 
+        /**
+         * Familiars can't be summoned in building mode, but ones already following the player stay
+         */
+        fun Player.setBuildMode(enabled: Boolean) {
+            set("house_build_mode", enabled)
+            if (enabled) {
+                set("no_summoning_message", "You can't summon familiars while in building mode.") // TODO proper message
+            } else {
+                clear("no_summoning_message")
+            }
+        }
+
         suspend fun Player.houseLoading() {
             open("house_loading")
             delay(3)
@@ -276,6 +304,12 @@ class House : Script {
                 releaseCages()
             }
             val owner: String = remove("house_owner") ?: return
+            clear("house_deaths")
+            clear("no_summoning_message")
+            // https://runescape.wiki/w/Portal_chamber?oldid=3562999
+            if (poisoned) {
+                curePoison()
+            }
             stopScrying()
             if (remove<Int>("house_caged") != null) {
                 stop("movement_delay")

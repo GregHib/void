@@ -3,6 +3,7 @@ package content.area.asgarnia.falador
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.skill.construction.HouseBedroom.Companion.canRestyle
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.closeMenu
@@ -54,6 +55,9 @@ class Hairdresser : Script {
         interfaceOption(id = "hairdressers_salon:styles") { (_, itemSlot) ->
             val beard = get("makeover_facial_hair", false)
             val type = if (beard) "beard" else "hair"
+            if (!canRestyle(type, itemSlot / 2)) {
+                return@interfaceOption
+            }
             val key = "look_${type}_$sex"
             val value = if (beard) {
                 EnumDefinitions.get(key).int(itemSlot / 2)
@@ -64,6 +68,9 @@ class Hairdresser : Script {
         }
 
         interfaceOption(id = "hairdressers_salon:colours") { (_, itemSlot) ->
+            if (!canRestyle("hair_colour", itemSlot / 2)) {
+                return@interfaceOption
+            }
             set("makeover_colour_hair", EnumDefinitions.get("colour_hair").int(itemSlot / 2))
         }
 

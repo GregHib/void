@@ -11,6 +11,7 @@ stairs_down = "obj"
 dungeon = "boolean"
 outdoor = "boolean"
 unique = "boolean"
+movable = "boolean"
 quest = "string"
 
 [.parlour]
@@ -77,6 +78,7 @@ cost = 30000
 template = { x = 1912, y = 5072 }
 outdoor = true
 unique = true
+movable = true
 
 [.study]
 level = 40
@@ -88,6 +90,7 @@ level = 42
 cost = 50000
 template = { x = 1904, y = 5064 }
 unique = true
+movable = true
 
 [.chapel]
 level = 45
@@ -289,7 +292,6 @@ row_id = "obj"
 furniture = "list<item>"
 group = "string"
 piece = "int"
-variant = "string"
 clone = "clone"
 
 [.garden_centrepiece_space]
@@ -722,15 +724,12 @@ piece = 6
 
 [.portal_chamber_portal_space]
 furniture = ["teak_portal", "mahogany_portal", "marble_portal"]
-variant = "house_portal"
 
 [.portal_chamber_portal_space_2]
 clone = "portal_chamber_portal_space"
-variant = "house_portal_2"
 
 [.portal_chamber_portal_space_3]
 clone = "portal_chamber_portal_space"
-variant = "house_portal_3"
 
 [.portal_chamber_centrepiece_space]
 furniture = ["teleport_focus", "greater_focus", "scrying_pool"]
@@ -931,6 +930,17 @@ variant = "string"
 flatpack = "item"
 # Furniture which has to already be built to upgrade into this
 upgrade = "item"
+# Furniture of which one has to already be built in the same room
+requires = "list<item>"
+# Materials given back when the furniture is removed
+returns = "list<item>"
+# Objects are listed once for each god in the order Saradomin, Zamorak, Guthix, Bob and follow the chapels icon
+icon = "boolean"
+# Level needed in another skill, and the xp given in others
+skill = "skill"
+skill_level = "int"
+xp_skills = "list<skill>"
+skill_xp = "int"
 # "saw" needs a hammer and saw, "watering_can" is for plants and "none" for monsters
 # https://runescape.wiki/w/Garden?oldid=3713252
 # https://runescape.wiki/w/Crystal_saw?oldid=3732412
@@ -1382,6 +1392,8 @@ materials = ["plank"]
 amounts = [3]
 nails = 3
 objects = ["beer_barrel"]
+skill = "cooking"
+skill_level = 5
 
 [.cider_barrel]
 flatpack = "cider_barrel_flatpack"
@@ -1391,6 +1403,8 @@ materials = ["plank", "cider"]
 amounts = [3, 8]
 nails = 3
 objects = ["cider_barrel"]
+skill = "cooking"
+skill_level = 14
 
 [.asgarnian_ale_barrel]
 flatpack = "asgarnian_ale_barrel_flatpack"
@@ -1399,6 +1413,8 @@ xp = 1840
 materials = ["oak_plank", "asgarnian_ale"]
 amounts = [3, 8]
 objects = ["asgarnian_ale_barrel"]
+skill = "cooking"
+skill_level = 24
 
 [.greenmans_ale_barrel]
 flatpack = "greenmans_ale_barrel_flatpack"
@@ -1407,6 +1423,8 @@ xp = 1840
 materials = ["oak_plank", "greenmans_ale"]
 amounts = [3, 8]
 objects = ["greenmans_ale_barrel"]
+skill = "cooking"
+skill_level = 29
 
 [.dragon_bitter_barrel]
 flatpack = "dragon_bitter_barrel_flatpack"
@@ -1415,6 +1433,8 @@ xp = 2240
 materials = ["oak_plank", "steel_bar", "dragon_bitter"]
 amounts = [3, 2, 8]
 objects = ["dragon_bitter_barrel"]
+skill = "cooking"
+skill_level = 39
 
 [.chefs_delight_barrel]
 flatpack = "chefs_delight_barrel_flatpack"
@@ -1423,6 +1443,8 @@ xp = 2240
 materials = ["oak_plank", "steel_bar", "chefs_delight"]
 amounts = [3, 2, 8]
 objects = ["chefs_delight_barrel"]
+skill = "cooking"
+skill_level = 54
 
 [.cat_blanket]
 level = 5
@@ -2065,6 +2087,8 @@ xp = 2110
 materials = ["teak_plank", "crawling_hand_stuffed"]
 amounts = [2, 1]
 objects = ["crawling_hand_trophy"]
+xp_skills = ["slayer"]
+skill_xp = 2610
 
 [.cockatrice_head_2]
 level = 38
@@ -2072,6 +2096,8 @@ xp = 2240
 materials = ["teak_plank", "cockatrice_head_stuffed"]
 amounts = [2, 1]
 objects = ["cockatrice_head_trophy"]
+xp_skills = ["slayer"]
+skill_xp = 2940
 
 [.basilisk_head_2]
 level = 38
@@ -2079,6 +2105,8 @@ xp = 2430
 materials = ["teak_plank", "basilisk_head_stuffed"]
 amounts = [2, 1]
 objects = ["basilisk_head_trophy"]
+xp_skills = ["slayer"]
+skill_xp = 3430
 
 [.kurask_head_2]
 level = 58
@@ -2086,6 +2114,8 @@ xp = 3570
 materials = ["mahogany_plank", "kurask_head_stuffed"]
 amounts = [2, 1]
 objects = ["kurask_head_trophy"]
+xp_skills = ["slayer"]
+skill_xp = 6570
 
 [.abyssal_head_2]
 level = 58
@@ -2093,6 +2123,8 @@ xp = 3890
 materials = ["mahogany_plank", "abyssal_head_stuffed"]
 amounts = [2, 1]
 objects = ["abyssal_head_trophy"]
+xp_skills = ["slayer"]
+skill_xp = 8890
 
 [.kbd_heads]
 level = 78
@@ -2100,6 +2132,8 @@ xp = 11030
 materials = ["mahogany_plank", "gold_leaf", "king_black_dragon_head_stuffed"]
 amounts = [2, 2, 1]
 objects = ["kbd_heads_trophy"]
+xp_skills = ["attack", "strength", "defence", "ranged", "magic"]
+skill_xp = 2000
 
 [.kq_head]
 level = 78
@@ -2107,6 +2141,8 @@ xp = 11030
 materials = ["mahogany_plank", "gold_leaf", "kalphite_queen_head_stuffed"]
 amounts = [2, 2, 1]
 objects = ["kq_head_trophy"]
+xp_skills = ["attack", "strength", "defence", "ranged", "magic"]
+skill_xp = 2000
 
 [.mounted_bass]
 level = 36
@@ -2114,6 +2150,8 @@ xp = 1510
 materials = ["oak_plank", "big_bass_stuffed"]
 amounts = [2, 1]
 objects = ["mounted_bass"]
+xp_skills = ["fishing"]
+skill_xp = 1510
 
 [.mounted_swordfish]
 level = 56
@@ -2121,6 +2159,8 @@ xp = 2300
 materials = ["teak_plank", "big_swordfish_stuffed"]
 amounts = [2, 1]
 objects = ["mounted_swordfish"]
+xp_skills = ["fishing"]
+skill_xp = 2300
 
 [.mounted_shark]
 level = 76
@@ -2128,6 +2168,8 @@ xp = 3500
 materials = ["mahogany_plank", "big_shark_stuffed"]
 amounts = [2, 1]
 objects = ["mounted_shark"]
+xp_skills = ["fishing"]
+skill_xp = 3500
 
 [.basic_decorative_armour]
 level = 28
@@ -2135,6 +2177,7 @@ xp = 1350
 materials = ["oak_plank", "basic_decorative_platebody", "basic_decorative_shield", "basic_decorative_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["basic_decorative_armour"]
+returns = ["basic_decorative_platebody", "basic_decorative_shield", "basic_decorative_helm"]
 
 [.detailed_decorative_armour]
 level = 28
@@ -2142,6 +2185,7 @@ xp = 1500
 materials = ["oak_plank", "detailed_decorative_platebody", "detailed_decorative_shield", "detailed_decorative_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["detailed_decorative_armour"]
+returns = ["detailed_decorative_platebody", "detailed_decorative_shield", "detailed_decorative_helm"]
 
 [.intricate_decorative_armour]
 level = 28
@@ -2149,6 +2193,7 @@ xp = 1650
 materials = ["oak_plank", "intricate_decorative_platebody", "intricate_decorative_shield", "intricate_decorative_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["intricate_decorative_armour"]
+returns = ["intricate_decorative_platebody", "intricate_decorative_shield", "intricate_decorative_helm"]
 
 [.profound_decorative_armour]
 level = 28
@@ -2156,6 +2201,7 @@ xp = 1800
 materials = ["oak_plank", "profound_decorative_platebody", "profound_decorative_shield", "profound_decorative_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["profound_decorative_armour"]
+returns = ["profound_decorative_platebody", "profound_decorative_shield", "profound_decorative_helm"]
 
 [.mithril_armour]
 level = 28
@@ -2163,6 +2209,11 @@ xp = 1350
 materials = ["oak_plank", "mithril_platebody", "mithril_plateskirt", "mithril_full_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["mithril_armour"]
+returns = ["mithril_platebody", "mithril_plateskirt", "mithril_full_helm"]
+skill = "smithing"
+skill_level = 68
+xp_skills = ["smithing"]
+skill_xp = 250
 
 [.adamant_armour]
 level = 28
@@ -2170,6 +2221,11 @@ xp = 1500
 materials = ["oak_plank", "adamant_platebody", "adamant_plateskirt", "adamant_full_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["adamant_armour"]
+returns = ["adamant_platebody", "adamant_plateskirt", "adamant_full_helm"]
+skill = "smithing"
+skill_level = 88
+xp_skills = ["smithing"]
+skill_xp = 250
 
 [.rune_armour]
 level = 28
@@ -2177,6 +2233,11 @@ xp = 1650
 materials = ["oak_plank", "rune_platebody", "rune_plateskirt", "rune_full_helm"]
 amounts = [2, 1, 1, 1]
 objects = ["rune_armour"]
+returns = ["rune_platebody", "rune_plateskirt", "rune_full_helm"]
+skill = "smithing"
+skill_level = 99
+xp_skills = ["smithing"]
+skill_xp = 250
 
 [.rune_case_1]
 level = 41
@@ -2184,6 +2245,10 @@ xp = 1900
 materials = ["teak_plank", "molten_glass", "air_rune", "water_rune", "earth_rune", "fire_rune"]
 amounts = [2, 2, 1, 1, 1, 1]
 objects = ["rune_case_1"]
+skill = "runecrafting"
+skill_level = 14
+xp_skills = ["runecrafting"]
+skill_xp = 250
 
 [.rune_case_2]
 level = 41
@@ -2191,6 +2256,10 @@ xp = 2120
 materials = ["teak_plank", "molten_glass", "body_rune", "cosmic_rune", "chaos_rune", "nature_rune"]
 amounts = [2, 2, 1, 1, 1, 1]
 objects = ["rune_case_2"]
+skill = "runecrafting"
+skill_level = 44
+xp_skills = ["runecrafting"]
+skill_xp = 440
 
 [.jester]
 level = 39
@@ -2427,6 +2496,7 @@ xp = 2800
 materials = ["teak_plank", "anti_dragon_shield"]
 amounts = [3, 1]
 objects = ["anti_dragon_shield_mounted"]
+returns = ["anti_dragon_shield"]
 
 [.amulet_of_glory_mounted]
 level = 47
@@ -2434,6 +2504,7 @@ xp = 2900
 materials = ["teak_plank", "amulet_of_glory"]
 amounts = [3, 1]
 objects = ["amulet_of_glory_mounted"]
+returns = ["amulet_of_glory"]
 
 [.cape_of_legends_2]
 level = 47
@@ -2441,6 +2512,7 @@ xp = 3000
 materials = ["teak_plank", "cape_of_legends"]
 amounts = [3, 1]
 objects = ["cape_of_legends_mounted"]
+returns = ["cape_of_legends"]
 
 [.silverlight_2]
 level = 42
@@ -2448,6 +2520,7 @@ xp = 1870
 materials = ["teak_plank", "silverlight"]
 amounts = [2, 1]
 objects = ["silverlight_mounted"]
+returns = ["silverlight"]
 
 [.excalibur_2]
 level = 42
@@ -2455,6 +2528,7 @@ xp = 1940
 materials = ["teak_plank", "excalibur"]
 amounts = [2, 1]
 objects = ["excalibur_mounted"]
+returns = ["excalibur"]
 
 [.darklight_2]
 level = 42
@@ -2462,6 +2536,7 @@ xp = 2020
 materials = ["teak_plank", "darklight"]
 amounts = [2, 1]
 objects = ["darklight_mounted"]
+returns = ["darklight"]
 
 [.small_map_2]
 level = 38
@@ -2525,6 +2600,7 @@ xp = 2400
 materials = ["oak_plank"]
 amounts = [4]
 objects = ["oak_pet_house"]
+requires = ["oak_pet_feeder", "teak_pet_feeder", "mahogany_pet_feeder"]
 
 [.teak_pet_house]
 level = 52
@@ -2532,6 +2608,8 @@ xp = 3800
 materials = ["teak_plank"]
 amounts = [4]
 objects = ["teak_pet_house"]
+requires = ["teak_pet_feeder", "mahogany_pet_feeder"]
+upgrade = "oak_pet_house"
 
 [.mahogany_pet_house]
 level = 67
@@ -2539,6 +2617,8 @@ xp = 5800
 materials = ["mahogany_plank"]
 amounts = [4]
 objects = ["mahogany_pet_house"]
+requires = ["mahogany_pet_feeder"]
+upgrade = "teak_pet_house"
 
 [.consecrated_pet_house]
 level = 92
@@ -2546,6 +2626,7 @@ xp = 15800
 materials = ["mahogany_plank", "magic_stone"]
 amounts = [4, 1]
 objects = ["consecrated_pet_house"]
+upgrade = "mahogany_pet_house"
 
 [.desecrated_pet_house]
 level = 92
@@ -2553,6 +2634,7 @@ xp = 15800
 materials = ["mahogany_plank", "magic_stone"]
 amounts = [4, 1]
 objects = ["desecrated_pet_house"]
+upgrade = "mahogany_pet_house"
 
 [.natural_pet_house]
 level = 92
@@ -2560,6 +2642,7 @@ xp = 15800
 materials = ["mahogany_plank", "magic_stone"]
 amounts = [4, 1]
 objects = ["natural_pet_house"]
+upgrade = "mahogany_pet_house"
 
 [.oak_pet_feeder]
 level = 37
@@ -2574,6 +2657,7 @@ xp = 3800
 materials = ["teak_plank"]
 amounts = [4]
 objects = ["teak_pet_feeder"]
+upgrade = "oak_pet_feeder"
 
 [.mahogany_pet_feeder]
 level = 67
@@ -2581,6 +2665,7 @@ xp = 8800
 materials = ["mahogany_plank", "gold_leaf"]
 amounts = [4, 1]
 objects = ["mahogany_pet_feeder"]
+upgrade = "teak_pet_feeder"
 
 [.mini_obelisk]
 level = 41
@@ -2983,49 +3068,56 @@ level = 45
 xp = 2400
 materials = ["oak_plank"]
 amounts = [4]
-objects = ["prayer_altar_oak_saradomin"]
+objects = ["prayer_altar_oak_saradomin", "prayer_altar_oak_zamorak", "prayer_altar_oak_guthix", "prayer_altar_oak_saradomin"]
+icon = true
 
 [.teak_altar]
 level = 50
 xp = 3600
 materials = ["teak_plank"]
 amounts = [4]
-objects = ["prayer_altar_teak_saradomin"]
+objects = ["prayer_altar_teak_saradomin", "prayer_altar_teak_zamorak", "prayer_altar_teak_guthix", "prayer_altar_teak_saradomin"]
+icon = true
 
 [.cloth_coverd_altar]
 level = 56
 xp = 3900
 materials = ["teak_plank", "bolt_of_cloth"]
 amounts = [4, 2]
-objects = ["prayer_altar_cloth_saradomin"]
+objects = ["prayer_altar_cloth_saradomin", "prayer_altar_cloth_zamorak", "prayer_altar_cloth_guthix", "prayer_altar_cloth_saradomin"]
+icon = true
 
 [.mahogany_altar]
 level = 60
 xp = 5900
 materials = ["mahogany_plank", "bolt_of_cloth"]
 amounts = [4, 2]
-objects = ["prayer_altar_mahogany_saradomin"]
+objects = ["prayer_altar_mahogany_saradomin", "prayer_altar_mahogany_zamorak", "prayer_altar_mahogany_guthix", "prayer_altar_mahogany_saradomin"]
+icon = true
 
 [.limestone_altar]
 level = 64
 xp = 9100
 materials = ["mahogany_plank", "limestone_brick", "bolt_of_cloth"]
 amounts = [6, 2, 2]
-objects = ["prayer_altar_limestone_saradomin"]
+objects = ["prayer_altar_limestone_saradomin", "prayer_altar_limestone_zamorak", "prayer_altar_limestone_guthix", "prayer_altar_limestone_saradomin"]
+icon = true
 
 [.marble_altar]
 level = 70
 xp = 10300
 materials = ["marble_block", "bolt_of_cloth"]
 amounts = [2, 2]
-objects = ["prayer_altar_marble_saradomin"]
+objects = ["prayer_altar_marble_saradomin", "prayer_altar_marble_zamorak", "prayer_altar_marble_guthix", "prayer_altar_marble_saradomin"]
+icon = true
 
 [.gilded_altar]
 level = 75
 xp = 22300
 materials = ["marble_block", "gold_leaf", "bolt_of_cloth"]
 amounts = [2, 4, 2]
-objects = ["prayer_altar_gilded_saradomin"]
+objects = ["prayer_altar_gilded_saradomin", "prayer_altar_gilded_zamorak", "prayer_altar_gilded_guthix", "prayer_altar_gilded_saradomin"]
+icon = true
 
 [.steel_torches]
 level = 45
@@ -3153,21 +3245,24 @@ level = 49
 xp = 400
 materials = ["limestone_brick"]
 amounts = [2]
-objects = ["small_statue"]  # guessed
+objects = ["small_statue_saradomin", "small_statue_zamorak", "small_statue_guthix", "small_statue_bob"]
+icon = true
 
 [.medium_statues]
 level = 69
 xp = 5000
 materials = ["marble_block"]
 amounts = [1]
-objects = ["medium_statue"]  # guessed
+objects = ["medium_statue_saradomin", "medium_statue_zamorak", "medium_statue_guthix", "medium_statue_bob"]
+icon = true
 
 [.large_statues]
 level = 89
 xp = 15000
 materials = ["marble_block"]
 amounts = [3]
-objects = ["large_statue"]  # guessed
+objects = ["large_statue_saradomin", "large_statue_zamorak", "large_statue_guthix", "large_statue_bob"]
+icon = true
 
 [.shuttered_window]
 level = 49
@@ -3182,14 +3277,26 @@ level = 69
 xp = 40
 materials = ["molten_glass"]
 amounts = [8]
-objects = ["decorative_window_basic_wood", "decorative_window_basic_stone", "decorative_window_whitewashed_stone", "decorative_window_fremennik_wood", "decorative_window_tropical_wood", "decorative_window_fancy_stone", "decorative_window_dark_stone"]
+objects = [
+    "decorative_window_basic_wood_saradomin", "decorative_window_basic_stone_saradomin", "decorative_window_whitewashed_stone_saradomin", "decorative_window_fremennik_wood_saradomin", "decorative_window_tropical_wood_saradomin", "decorative_window_fancy_stone_saradomin", "decorative_window_dark_stone_saradomin",
+    "decorative_window_basic_wood_zamorak", "decorative_window_basic_stone_zamorak", "decorative_window_whitewashed_stone_zamorak", "decorative_window_fremennik_wood_zamorak", "decorative_window_tropical_wood_zamorak", "decorative_window_fancy_stone_zamorak", "decorative_window_dark_stone_zamorak",
+    "decorative_window_basic_wood_guthix", "decorative_window_basic_stone_guthix", "decorative_window_whitewashed_stone_guthix", "decorative_window_fremennik_wood_guthix", "decorative_window_tropical_wood_guthix", "decorative_window_fancy_stone_guthix", "decorative_window_dark_stone_guthix",
+    "decorative_window_basic_wood_bob", "decorative_window_basic_stone_bob", "decorative_window_whitewashed_stone_bob", "decorative_window_fremennik_wood_bob", "decorative_window_tropical_wood_bob", "decorative_window_fancy_stone_bob", "decorative_window_dark_stone_bob",
+]
+icon = true
 
 [.stained_glass]
 level = 89
 xp = 50
 materials = ["molten_glass"]
 amounts = [16]
-objects = ["stained_glass_basic_wood", "stained_glass_basic_stone", "stained_glass_whitewashed_stone", "stained_glass_fremennik_wood", "stained_glass_tropical_wood", "stained_glass_fancy_stone", "stained_glass_dark_stone"]
+objects = [
+    "stained_glass_basic_wood_saradomin", "stained_glass_basic_stone_saradomin", "stained_glass_whitewashed_stone_saradomin", "stained_glass_fremennik_wood_saradomin", "stained_glass_tropical_wood_saradomin", "stained_glass_fancy_stone_saradomin", "stained_glass_dark_stone_saradomin",
+    "stained_glass_basic_wood_zamorak", "stained_glass_basic_stone_zamorak", "stained_glass_whitewashed_stone_zamorak", "stained_glass_fremennik_wood_zamorak", "stained_glass_tropical_wood_zamorak", "stained_glass_fancy_stone_zamorak", "stained_glass_dark_stone_zamorak",
+    "stained_glass_basic_wood_guthix", "stained_glass_basic_stone_guthix", "stained_glass_whitewashed_stone_guthix", "stained_glass_fremennik_wood_guthix", "stained_glass_tropical_wood_guthix", "stained_glass_fancy_stone_guthix", "stained_glass_dark_stone_guthix",
+    "stained_glass_basic_wood_bob", "stained_glass_basic_stone_bob", "stained_glass_whitewashed_stone_bob", "stained_glass_fremennik_wood_bob", "stained_glass_tropical_wood_bob", "stained_glass_fancy_stone_bob", "stained_glass_dark_stone_bob",
+]
+icon = true
 
 [.teak_portal]
 level = 50
@@ -3614,6 +3721,7 @@ xp = 3260
 materials = ["coins", "bucket_of_water"]
 amounts = [100000, 20]
 objects = ["tentacle_pool_middle", "tentacle_pool_side", "tentacle_pool_corner"]
+requires = ["oak_cage", "oak_and_steel_cage", "steel_cage", "spiked_cage", "bone_cage"]
 
 [.flame_pit]
 level = 77
@@ -5191,3 +5299,113 @@ items = [
     "runecraft_cape",
     "dungeoneering_master_cape_poh",
 ]
+
+# Broken items which can be repaired in the workshop, what they turn into is rolled from the "<item>_repair" drop table
+# https://runescape.wiki/w/Rusty_sword?oldid=3564361
+# https://runescape.wiki/w/Damaged_armour?oldid=3825930
+# https://runescape.wiki/w/Broken_staff?oldid=3549456
+# Chances from https://oldschool.runescape.wiki/w/Rusty_sword
+[house_repairs]
+row_id = "item"
+furniture = "list<obj>"
+skill = "skill"
+xp = "int"
+chance = "range"
+
+[.broken_arrow]
+furniture = ["repair_bench", "whetstone", "armour_stand"]
+skill = "fletching"
+xp = 80
+chance = [180, 240]
+
+[.broken_staff]
+furniture = ["repair_bench", "whetstone", "armour_stand"]
+skill = "crafting"
+xp = 140
+chance = [150, 240]
+
+[.rusty_sword]
+furniture = ["whetstone", "armour_stand"]
+skill = "smithing"
+xp = 250
+chance = [100, 240]
+
+[.damaged_armour]
+furniture = ["armour_stand"]
+skill = "smithing"
+xp = 250
+chance = [75, 240]
+
+[.broken_armour]
+furniture = ["armour_stand"]
+skill = "smithing"
+xp = 250
+chance = [70, 240]
+
+# What bedroom furniture can change, limits are how many of the first styles are offered and everything is without them
+# https://runescape.wiki/w/Gilded_dresser?oldid=3558395
+# https://runescape.wiki/w/Fancy_teak_dresser?oldid=3443276
+# https://runescape.wiki/w/Oak_shaving_stand?oldid=3443269
+# https://oldschool.runescape.wiki/w/Bedroom
+[house_dressing]
+row_id = "obj"
+styles = "list<string>"
+limits = "list<int>"
+female_limits = "list<int>"
+clone = "clone"
+
+[.shaving_stand]
+styles = ["beard"]
+limits = [1]
+female_limits = [0]
+
+[.oak_shaving_stand]
+styles = ["beard", "hair"]
+limits = [4, 0]
+female_limits = [0, 5]
+
+[.oak_dresser]
+styles = ["beard", "hair"]
+limits = [8, 0]
+female_limits = [0, 7]
+
+[.teak_dresser]
+styles = ["beard", "hair"]
+limits = [8, 4]
+female_limits = [0, 9]
+
+[.fancy_teak_dresser]
+styles = ["beard", "hair"]
+limits = [8, 9]
+female_limits = [0, 9]
+
+[.mahogany_dresser]
+styles = ["beard", "hair", "hair_colour"]
+limits = [8, 9, 7]
+female_limits = [0, 9, 7]
+
+[.gilded_dresser]
+styles = ["beard", "hair", "hair_colour"]
+limits = [8, 9, 12]
+female_limits = [0, 10, 13]
+
+[.shoe_box]
+styles = ["shoes_colour"]
+
+[.oak_drawers]
+styles = ["shoes_colour", "wrists"]
+
+[.oak_wardrobe]
+styles = ["shoes_colour", "wrists", "arms"]
+
+[.teak_drawers]
+clone = "oak_wardrobe"
+
+[.teak_wardrobe]
+styles = ["shoes_colour", "wrists", "arms", "top", "top_colour"]
+
+[.mahogany_wardrobe]
+styles = ["shoes_colour", "wrists", "arms", "top", "top_colour", "legs"]
+
+[.gilded_wardrobe]
+styles = ["shoes_colour", "wrists", "arms", "top", "top_colour", "legs", "legs_colour"]
