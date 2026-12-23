@@ -5,9 +5,7 @@ import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.effect.toxin.curePoison
 import content.entity.effect.toxin.poisonDamage
-import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
-import content.entity.player.dialogue.type.npc
 import content.entity.player.inv.item.addOrDrop
 import content.quest.instance
 import content.skill.summoning.follower
@@ -82,9 +80,6 @@ class PestControl : Script {
             objectOperate("Climb", difficulty.ladder) {
                 if (queued[this] == difficulty || difficulty.onBoat(tile)) leaveQueue(this)
             }
-            npcOperate("Talk-to", difficulty.squire) {
-                npc<Neutral>("The ${difficulty.id} lander requires combat level ${difficulty.combatLevel}. Protect the Void Knight and destroy the four portals. A victory with enough contribution earns ${difficulty.points} commendations. You keep your equipment if you die.")
-            }
         }
         npcOperate("Leave", "squire_instance_pest_control") { (target) ->
             val match = pestMatch() ?: return@npcOperate
@@ -99,17 +94,9 @@ class PestControl : Script {
                 option("No, I'll stay.")
             }
         }
-        npcOperate("Travel", "squire_port_sarim") { tele(2659, 2676) }
         npcOperate("Talk-to", "squire_port_sarim") {
             choice("Sail to the Void Knights' Outpost?") {
                 option("Yes, please.") { tele(2659, 2676) }
-                option("Not now.")
-            }
-        }
-        npcOperate("Travel", "squire_ship_island_pest_control") { tele(3041, 3202) }
-        npcOperate("Talk-to", "squire_ship_island_pest_control") {
-            choice("Sail to Port Sarim?") {
-                option("Yes, please.") { tele(3041, 3202) }
                 option("Not now.")
             }
         }

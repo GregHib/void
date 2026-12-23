@@ -23,7 +23,6 @@ internal enum class PestDifficulty(
 
     val gangplank = "pest_${id}_gangplank"
     val ladder = "pest_${id}_ladder"
-    val squire = "squire_${id}_pest_control"
 
     fun onBoat(tile: Tile) = tile.level == 0 && tile.x in boatX && tile.y in boatY
 

@@ -120,15 +120,13 @@ internal fun Player.buyPestReward(component: Int): Boolean {
 
 class PestRewards : Script {
     init {
-        for (option in listOf("Exchange", "Talk-to")) {
-            npcOperate(option, pestRewardKnights) { (target) ->
-                if (dead || pestMatch() != null || !tile.within(target.tile, 5)) return@npcOperate
-                set("pest_reward_npc", target)
-                clear("pest_reward_selection")
-                open("pest_control_rewards")
-                interfaces.sendText("pest_control_rewards", "title", "Void Knight Rewards - ${get("pest_control_points", 0)} points")
-                interfaces.sendText("pest_control_rewards", "selection", "Choose a reward above, then confirm.")
-            }
+        npcOperate("Exchange", pestRewardKnights) { (target) ->
+            if (dead || pestMatch() != null || !tile.within(target.tile, 5)) return@npcOperate
+            set("pest_reward_npc", target)
+            clear("pest_reward_selection")
+            open("pest_control_rewards")
+            interfaces.sendText("pest_control_rewards", "title", "Void Knight Rewards - ${get("pest_control_points", 0)} points")
+            interfaces.sendText("pest_control_rewards", "selection", "Choose a reward above, then confirm.")
         }
         interfaceOption("*", "pest_control_rewards:reward_*") {
             if (!pestShopAvailable()) return@interfaceOption
