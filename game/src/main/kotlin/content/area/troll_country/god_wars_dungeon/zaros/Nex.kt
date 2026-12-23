@@ -219,7 +219,7 @@ class Nex : Script {
     }
 
     /**
-     * Keeps her on a target in the chamber, flying to it if it's far away or under her
+     * Keeps her on a target in the chamber, flying to it if it's far away or she can't attack it
      */
     private fun fight(nex: NPC) {
         if (nex.hasClock("nex_busy")) {
@@ -230,18 +230,19 @@ class Nex : Script {
             target = furthest(nex)
             nex.interactPlayer(target, "Attack")
         }
-        // She doesn't step off anyone stood under her who's busy fighting a mage, so fly instead
+        // Flies if she's stood over or can't see who she's after for eight ticks
         // https://oldschool.runescape.wiki/w/Nex/Strategies
-        if (under(nex.tile, target)) {
-            nex.inc("nex_stuck")
-        } else {
+        if ((nex.mode as? CombatMovement)?.inAttackRange() == true) {
             nex.clear("nex_stuck")
+        } else {
+            nex.inc("nex_stuck")
         }
         if (nex.tile.distanceTo(target.tile) <= 8 && nex["nex_stuck", 0] < 8 || nex.hasClock("nex_fly_delay")) {
             return
         }
         val tile = target.tile.toCuboid(3).filter { canLand(it) && !under(it, target) }.randomOrNull(random) ?: return
         nex.start("nex_fly_delay", 4)
+        nex.clear("nex_stuck")
         nex.steps.clear()
         nex.anim("nex_fly")
         nex.exactMove(tile, delay = 30)
@@ -296,6 +297,9 @@ class Nex : Script {
         private val centre = Tile(2924, 5202)
         private val combatSkills = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)
         private const val BLOCKED = CollisionFlag.FLOOR or CollisionFlag.OBJECT or CollisionFlag.BLOCK_PLAYERS
+
+        // The ice statues have a wall on every side
+        private const val WALLS = CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST
         private val phases = listOf("smoke", "shadow", "blood", "ice", "zaros")
         private val phaseShouts = listOf("Fill my soul with smoke!", "Darken my shadow!", "Flood my lungs with blood!", "Infuse me with the power of ice!", "NOW, THE POWER OF ZAROS!")
         private val phaseVoices = listOf("nex_fill_smoke", "nex_darken", "nex_flood_blood", "nex_infuse_me_ice", "nex_power_of_zaros")
@@ -311,7 +315,7 @@ class Nex : Script {
             return area.toZones(0).flatMap { Players.at(it) }.filter { it.tile in area && !it.dead }
         }
 
-        fun clear(tile: Tile) = !Collisions.check(tile, BLOCKED)
+        fun clear(tile: Tile) = !Collisions.check(tile, BLOCKED) && Collisions[tile.x, tile.y, tile.level] and WALLS != WALLS
 
         fun drainCombat(player: Player) {
             for (skill in combatSkills) {

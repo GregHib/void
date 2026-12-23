@@ -41,6 +41,7 @@ import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -133,6 +134,20 @@ class NexTest : WorldTest() {
         tick(20)
 
         assertTrue(nex.tile.distanceTo(player.tile) <= 8)
+    }
+
+    @Test
+    fun `Nex flies when she can't see her target`() {
+        val (player, nex) = fight("smoke")
+        nex.start("nex_special_delay", 100)
+        player.tele(2923, 5201, 0)
+        nex.tele(2923, 5202, 0)
+        nex.mode = CombatMovement(nex, player)
+        nex.stop("nex_busy")
+
+        tick(12)
+
+        assertNotEquals(Tile(2923, 5202), nex.tile)
     }
 
     @Test
@@ -299,7 +314,8 @@ class NexTest : WorldTest() {
         special(nex, player, "drag")
         tick(1)
 
-        assertEquals(nex.tile.add(-1, -1), player.tile)
+        // The corners by the middle are inside of the ice statues
+        assertEquals(nex.tile.add(-1, 0), player.tile)
         assertEquals(nex.tile.add(4, 1), close.tile)
         assertTrue(player.softTimers.contains("sever"))
         assertTrue(player.get<List<String>>(PrayerConfigs.ACTIVE_PRAYERS).isNullOrEmpty())
