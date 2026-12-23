@@ -148,7 +148,7 @@ class NexSmoke : Script {
         player.gfx("nex_drag")
         player.anim("nex_drag")
         player.exactMove(landing, delay = 60)
-        nex.stun(player, STUN_TICKS)
+        nex.stun(player, STUN_TICKS, delay = false)
         disablePrayers(player, 8)
     }
 

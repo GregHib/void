@@ -42,7 +42,7 @@ class PrisonFollowers : Script {
 
         // TODO how often the specials are used isn't known
         npcAttack("ancient_ranger", "stun") { target ->
-            stun(target, 5)
+            stun(target, 5, delay = false)
         }
 
         npcAttack("ancient_ranger", "disable_prayer") { target ->

@@ -15,6 +15,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.inventory
@@ -34,8 +35,11 @@ class FrozenKey : Script {
 
     init {
         npcDeath {
-            val player = killer as? Player ?: return@npcDeath
-            dropPiece(this, player)
+            var killer = killer
+            if (killer is NPC && killer.ownerIndex != -1) {
+                killer = Players.indexed(killer.ownerIndex)
+            }
+            dropPiece(this, killer as? Player ?: return@npcDeath)
         }
 
         takeable("frozen_key_piece_*") { item, _ ->

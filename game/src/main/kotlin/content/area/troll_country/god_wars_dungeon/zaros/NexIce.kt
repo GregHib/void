@@ -10,6 +10,7 @@ import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.effect.freeze
 import content.entity.effect.stun
+import content.entity.effect.stunned
 import content.skill.prayer.protectMagic
 import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
@@ -59,6 +60,9 @@ class NexIce(val steps: StepValidator) : Script {
         }
 
         objectOperate("Attack", "nex_prison_stalagmite") { (target) ->
+            if (stunned) {
+                return@objectOperate
+            }
             // One is enough to free whoever is trapped, they still have to leave before the rest shatter
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
             anim("human_punch")
@@ -89,7 +93,7 @@ class NexIce(val steps: StepValidator) : Script {
                 player.anim("nex_spiked", override = true)
                 player.steps.clear()
                 player.message("The icicle spikes you to the spot!")
-                nex.stun(player, STUN_TICKS)
+                nex.stun(player, STUN_TICKS, delay = false)
                 disablePrayers(player, 8)
             }
             for (tile in ring) {
@@ -115,7 +119,7 @@ class NexIce(val steps: StepValidator) : Script {
                 }
             }
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
-            nex.stun(target, 8)
+            nex.stun(target, 8, delay = false)
             disablePrayers(target, 8)
             target["nex_imprisoned"] = true
             nex.queue("nex_ice_prison_end", 8) {
@@ -133,7 +137,6 @@ class NexIce(val steps: StepValidator) : Script {
         player.stop("stunned")
         player.stop("frozen")
         player.stop("movement_delay")
-        player.delay = 0
     }
 
     private fun grow(id: String, tile: Tile, ticks: Int) {

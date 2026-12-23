@@ -13,8 +13,8 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import set
 import skipDialogues
+import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.npc.NPC
-import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.add
@@ -81,26 +81,43 @@ class FrozenKeyTest : WorldTest() {
         assertTrue(dropped(tile.addX(1), "frozen_key_piece_$god"))
     }
 
-    @Test
-    fun `Followers outside their stronghold don't drop pieces`() {
-        val tile = Tile(2865, 5313, 2)
+    @ParameterizedTest
+    @CsvSource("ork_god_wars,bandos,2865,5313", "aviansie_god_wars,armadyl,2859,5310")
+    fun `Followers outside their stronghold don't drop pieces`(id: String, god: String, x: Int, y: Int) {
+        val tile = Tile(x, y, 2)
         val player = createPlayer(tile)
 
-        kill(player, createNPC("ork_god_wars", tile.addX(1)))
+        kill(player, createNPC(id, tile.addX(1)))
 
-        assertFalse(dropped(tile.addX(1), "frozen_key_piece_bandos"))
+        assertFalse(dropped(tile.addX(1), "frozen_key_piece_$god"))
     }
 
     @ParameterizedTest
-    @CsvSource("frozen_key", "frozen_key_piece_bandos")
-    fun `Followers don't drop pieces already owned`(owned: String) {
-        val tile = Tile(2838, 5351, 2)
+    @CsvSource(
+        "frozen_key,ork_god_wars,bandos,2838,5351",
+        "frozen_key_piece_bandos,ork_god_wars,bandos,2838,5351",
+        "frozen_key,aviansie_god_wars,armadyl,2840,5290",
+    )
+    fun `Followers don't drop pieces already owned`(owned: String, id: String, god: String, x: Int, y: Int) {
+        val tile = Tile(x, y, 2)
         val player = createPlayer(tile)
         player.inventory.add(owned)
 
-        kill(player, createNPC("ork_god_wars", tile.addX(1)))
+        kill(player, createNPC(id, tile.addX(1)))
 
-        assertFalse(dropped(tile.addX(1), "frozen_key_piece_bandos"))
+        assertFalse(dropped(tile.addX(1), "frozen_key_piece_$god"))
+    }
+
+    @Test
+    fun `Pieces drop for the owner when their familiar gets the kill`() {
+        val tile = Tile(2838, 5351, 2)
+        val player = createPlayer(tile)
+        val familiar = createNPC("spirit_wolf_familiar", tile.addY(1))
+        familiar.ownerIndex = player.index
+
+        kill(familiar, createNPC("ork_god_wars", tile.addX(1)))
+
+        assertTrue(dropped(tile.addX(1), "frozen_key_piece_bandos"))
     }
 
     @Test
@@ -132,13 +149,13 @@ class FrozenKeyTest : WorldTest() {
         assertTrue(player.containsMessage("5 uses"))
     }
 
-    private fun kill(player: Player, npc: NPC) {
+    private fun kill(killer: Character, npc: NPC) {
         setRandom(object : FakeRandom() {
             override fun nextInt(until: Int) = 0
             override fun nextInt(from: Int, until: Int) = from
         })
         npc.levels.set(Skill.Constitution, 10)
-        npc.directHit(player, 10)
+        npc.directHit(killer, 10)
         tick(8)
     }
 

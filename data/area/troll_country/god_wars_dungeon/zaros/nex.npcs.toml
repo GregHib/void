@@ -16,6 +16,8 @@ drop_table = "nex"
 categories = ["boss"]
 immune_poison = true
 immune_stun = true
+# She picks her own targets
+retaliates = false
 
 [nex_soul_split]
 clone = "nex"

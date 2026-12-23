@@ -7,6 +7,7 @@ import content.entity.combat.attacking
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.combat.target
+import content.entity.effect.freeze
 import content.entity.effect.frozen
 import content.entity.effect.stun
 import content.entity.effect.stunned
@@ -17,6 +18,7 @@ import objectOption
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
@@ -531,6 +533,56 @@ class NexTest : WorldTest() {
             override fun nextInt(from: Int, until: Int) = until - 1
             override fun nextDouble() = 0.3
         })
+    }
+
+    // She retaliates in between so the length decides what she's doing as she's free again
+    @ParameterizedTest
+    @CsvSource("4", "5", "6", "7")
+    fun `Nex goes for the furthest player after a special even while being hit`(busy: Int) {
+        val (player, nex) = fight("smoke")
+        nex.start("nex_special_delay", 100)
+        player.tele(nex.tile.add(3, 0))
+        val tank = fighter(nex.tile.add(3, 1))
+        val furthest = fighter(Tile(2936, 5215))
+        nex.mode = EmptyMode
+        nex.start("nex_busy", busy)
+        repeat(busy + 2) {
+            tank.hit(nex, offensiveType = "slash", delay = 0, damage = 10)
+            tick()
+        }
+        hitEveryTime()
+        // Stays with them rather than turning back to those who are now further away
+        tick(8)
+
+        assertEquals(furthest, nex.target)
+        assertTrue(furthest.levels.get(Skill.Constitution) < 990)
+    }
+
+    @Test
+    fun `Trapped players are hurt straight away and can't free themselves`() {
+        val (player, nex) = fight("ice")
+        special(nex, player, "ice_prison")
+        tick(4)
+
+        nex.hit(player, offensiveType = "damage", delay = 0, damage = 100)
+        player.objectOption(GameObjects.getShape(player.tile.addX(1), 10)!!, "Attack")
+        tick(2)
+
+        assertEquals(890, player.levels.get(Skill.Constitution))
+        assertTrue(stalagmite(player.tile.addX(1)))
+        assertTrue(player.stunned)
+    }
+
+    @Test
+    fun `Being stunned doesn't shorten a freeze`() {
+        val (player, nex) = fight("ice")
+        nex.freeze(player, 26)
+
+        nex.stun(player, 6, delay = false)
+        tick(10)
+
+        assertFalse(player.stunned)
+        assertTrue(player.hasClock("movement_delay"))
     }
 
     private fun stalagmite(tile: Tile) = GameObjects.getShape(tile, 10)?.id?.contains("stalagmite") == true

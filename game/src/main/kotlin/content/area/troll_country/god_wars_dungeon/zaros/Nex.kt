@@ -4,7 +4,6 @@ import content.entity.combat.hit.Damage
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
-import content.entity.combat.target
 import content.entity.effect.transform
 import content.entity.proj.shoot
 import org.rsmod.game.pathfinder.flag.CollisionFlag
@@ -212,8 +211,8 @@ class Nex : Script {
         if (nex.hasClock("nex_busy")) {
             return
         }
-        var target = nex.target as? Player
-        if (target == null || target.dead || target.tile !in Areas["nex_chamber"] || !fighting(nex)) {
+        var target = target(nex)
+        if (target == null || target.dead || target.tile !in Areas["nex_chamber"]) {
             target = furthest(nex)
             nex.interactPlayer(target, "Attack")
         }
@@ -225,7 +224,18 @@ class Nex : Script {
         nex.steps.clear()
         nex.anim("nex_fly")
         nex.exactMove(tile, delay = 30)
+        // Moving clears who she was after
+        nex.interactPlayer(target, "Attack")
     }
+
+    /**
+     * Who she's attacking or on her way to
+     */
+    private fun target(nex: NPC) = when (val mode = nex.mode) {
+        is CombatMovement -> mode.target
+        is Interact -> mode.target
+        else -> null
+    } as? Player
 
     /**
      * She goes for whoever is furthest away, then whoever has the least magic defence
