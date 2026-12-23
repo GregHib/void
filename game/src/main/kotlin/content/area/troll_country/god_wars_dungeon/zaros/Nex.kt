@@ -345,6 +345,15 @@ class Nex : Script {
                 target.gfx("surok_shield")
                 return 0
             }
+            if (target.transform == "nex_deflect_melee" && Hit.meleeType(type)) {
+                // Nothing gets through as she's protecting from melee, part of it is dealt back instead
+                // https://runescape.wiki/w/Nex/Strategies?oldid=37233491
+                val blocked = target["protected_damage", 0].coerceAtMost(500)
+                if (blocked > 0) {
+                    source.directHit(blocked / 10, "deflect", source = target) // TODO amount isn't known, this is the same as a player's curse
+                }
+                return 0
+            }
             if (target["nex_phase", "intro"] == "intro" || target["nex_barrier", false] || damage <= 0) {
                 return damage.coerceAtMost(0)
             }
@@ -352,11 +361,6 @@ class Nex : Script {
             if (target["nex_siphoning", false]) {
                 target.directHit(source, capped, "healed")
                 return 0
-            }
-            if (target.transform == "nex_deflect_melee" && Hit.meleeType(type)) {
-                // TODO how much she blocks and deflects isn't known, this is the same as a player's curse
-                source.directHit(capped / 10, "deflect", source = target)
-                return (capped * 0.6).toInt()
             }
             return capped
         }

@@ -512,6 +512,21 @@ class NexTest : WorldTest() {
     }
 
     @Test
+    fun `Deflect melee blocks melee and deals some of it back`() {
+        val (player, nex) = fight("zaros")
+        nex.transform("nex_deflect_melee")
+
+        assertEquals(0, player.hit(nex, offensiveType = "slash", delay = 0, damage = 200))
+        assertEquals(970, player.levels.get(Skill.Constitution))
+        assertEquals(200, player.hit(nex, offensiveType = "range", delay = 0, damage = 200))
+        assertEquals(970, player.levels.get(Skill.Constitution))
+
+        nex.transform("nex_soul_split")
+        assertEquals(200, player.hit(nex, offensiveType = "slash", delay = 0, damage = 200))
+        assertEquals(970, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
     fun `Darkness only hurts those next to Nex`() {
         val (_, nex) = fight("shadow")
         val close = fighter(nex.tile.add(3, 1))
