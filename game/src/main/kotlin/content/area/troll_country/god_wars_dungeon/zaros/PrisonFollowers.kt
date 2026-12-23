@@ -1,0 +1,103 @@
+package content.area.troll_country.god_wars_dungeon.zaros
+
+import content.area.troll_country.god_wars_dungeon.zaros.NexSmoke.Companion.disablePrayers
+import content.entity.combat.hit.directHit
+import content.entity.combat.hit.hit
+import content.entity.combat.target
+import content.entity.effect.freeze
+import content.entity.effect.stun
+import content.entity.effect.toxin.poison
+import content.entity.proj.shoot
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
+import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.type.random
+
+/**
+ * https://runescape.wiki/w/Ancient_warrior?oldid=3848522
+ * https://runescape.wiki/w/Ancient_ranger?oldid=3816585
+ * https://runescape.wiki/w/Ancient_mage?oldid=3805942
+ * https://runescape.wiki/w/Blood_reaver?oldid=3843198
+ */
+class PrisonFollowers : Script {
+
+    init {
+        huntPlayer("ancient_warrior", "ancient_prison") { attackUnlessProtected(this, it, "crush_defence", 240) }
+
+        huntPlayer("ancient_ranger", "ancient_prison") { attackUnlessProtected(this, it, "range_defence", 230) }
+
+        // https://runescape.wiki/w/God_Wars_Dungeon?oldid=3902487
+        huntPlayer("ancient_mage_god_wars_dungeon", "ancient_prison") { attackUnlessProtected(this, it, "magic_defence", 250) }
+
+        huntPlayer("blood_reaver", "ancient_prison") { attackUnlessProtected(this, it, "magic_defence", 100) }
+
+        // TODO how often the specials are used isn't known
+        npcAttack("ancient_ranger", "stun") { target ->
+            stun(target, 5)
+        }
+
+        npcAttack("ancient_ranger", "disable_prayer") { target ->
+            if (target is Player) {
+                disablePrayers(target, 8)
+            }
+        }
+
+        npcAttack("ancient_warrior", "dust") { target ->
+            // TODO graphic of the dust closing in isn't known
+            val tile = target.tile
+            queue("ancient_warrior_dust", 4) {
+                if (target.tile.within(tile, 1)) {
+                    hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(300, 403))
+                }
+            }
+        }
+
+        npcAttack("blood_reaver", "magic") { target ->
+            // Splashes onto those standing next to the target
+            for (tile in target.tile.toCuboid(1)) {
+                for (player in Players.at(tile)) {
+                    if (player != target) {
+                        hit(player, offensiveType = "magic", damage = random.nextInt(147))
+                    }
+                }
+            }
+        }
+
+        npcAttack("ancient_mage", "magic") { target ->
+            val spell = listOf("smoke", "shadow", "blood", "ice").random(random)
+            val delay = shoot("nex_${spell}_travel", target)
+            val damage = hit(target, offensiveType = "magic", delay = delay, damage = random.nextInt(208))
+            // The effects go through prayer
+            if (damage < 0) {
+                return@npcAttack
+            }
+            target.gfx("${spell}_barrage_impact", delay)
+            target.levels.drain(Skill.Prayer, 10)
+            when (spell) {
+                "smoke" -> poison(target, 88)
+                "shadow" -> target.levels.drain(Skill.Attack, multiplier = 0.15)
+                "blood" -> directHit(damage / 4, "healed")
+                "ice" -> freeze(target, 8)
+            }
+        }
+    }
+
+    /**
+     * They ignore those wearing enough armour against their own style of combat
+     */
+    private fun attackUnlessProtected(npc: NPC, player: Player, bonus: String, required: Int) {
+        if (!Settings["world.npcs.aggression", true] || player[bonus, 0] >= required) {
+            return
+        }
+        if (npc.mode is CombatMovement && npc.target == player) {
+            return
+        }
+        npc.interactPlayer(player, "Attack")
+    }
+}

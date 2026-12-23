@@ -6,6 +6,28 @@ death_anim = "human_death"
 range = 6
 target_hit = { offense = "range", max = 650 }
 anim = "ancient_ranger_attack"
+chance = 6
+
+[ancient_ranger.stun]
+range = 6
+anim = "ancient_ranger_attack"
+
+[ancient_ranger.disable_prayer]
+clone = "ancient_ranger.stun"
+
+[ancient_warrior]
+defend_anim = "human_defend"
+death_anim = "human_death"
+
+[ancient_warrior.melee]
+range = 1
+chance = 7
+anim = "sword_lunge"
+target_hit = { offense = "crush", max = 402 }
+
+[ancient_warrior.dust]
+range = 1
+anim = "sword_lunge"
 
 [blood_reaver]
 death_anim = "blood_reaver_death"
@@ -21,6 +43,4 @@ death_anim = "human_death"
 
 [ancient_mage.magic]
 range = 6
-target_hit = { offense = "magic", max = 207 }
-impact_poison = 88
 anim = "ancient_mage_attack"
