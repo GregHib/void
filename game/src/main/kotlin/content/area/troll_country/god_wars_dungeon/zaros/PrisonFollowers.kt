@@ -87,7 +87,7 @@ class PrisonFollowers : Script {
                 return@npcAttack
             }
             target.gfx("${spell}_barrage_impact", delay)
-            target.levels.drain(Skill.Prayer, 10)
+            target.levels.drain(Skill.Prayer, 1) // TODO amount isn't known, only that it's "small"
             when (spell) {
                 "smoke" -> poison(target, 88)
                 "shadow" -> target.levels.drain(Skill.Attack, multiplier = 0.15)

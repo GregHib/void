@@ -220,7 +220,7 @@ class NexTest : WorldTest() {
         val (player, nex) = fight("smoke")
         val close = fighter(player.tile.addX(1))
         val away = fighter(player.tile.addX(3))
-        player.levels.set(Skill.Prayer, 500)
+        player.levels.set(Skill.Prayer, 90)
 
         special(nex, player, "virus")
 
@@ -228,7 +228,7 @@ class NexTest : WorldTest() {
         assertTrue(close.softTimers.contains("nex_virus"))
         assertFalse(away.softTimers.contains("nex_virus"))
         assertTrue(close.levels.get(Skill.Attack) < 99)
-        assertEquals(480, player.levels.get(Skill.Prayer))
+        assertEquals(88, player.levels.get(Skill.Prayer))
         tick(33)
         assertFalse(player.softTimers.contains("nex_virus"))
     }
@@ -324,8 +324,8 @@ class NexTest : WorldTest() {
     fun `Blood sacrifice halves prayer unless the target gets away`(escapes: Boolean) {
         val (player, nex) = fight("blood")
         val target = fighter(nex.tile.add(4, 1))
-        player.levels.set(Skill.Prayer, 800)
-        target.levels.set(Skill.Prayer, 600)
+        player.levels.set(Skill.Prayer, 80)
+        target.levels.set(Skill.Prayer, 60)
 
         special(nex, target, "blood_sacrifice")
         if (escapes) {
@@ -333,8 +333,8 @@ class NexTest : WorldTest() {
         }
         tick(8)
 
-        assertEquals(if (escapes) 800 else 400, player.levels.get(Skill.Prayer))
-        assertEquals(if (escapes) 600 else 300, target.levels.get(Skill.Prayer))
+        assertEquals(if (escapes) 80 else 40, player.levels.get(Skill.Prayer))
+        assertEquals(if (escapes) 60 else 30, target.levels.get(Skill.Prayer))
     }
 
     @Test
@@ -496,10 +496,10 @@ class NexTest : WorldTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("nex,97,500", "nex_soul_split,99,496", "nex_deflect_melee,99,500")
+    @CsvSource("nex,97,90", "nex_soul_split,99,86", "nex_deflect_melee,99,90")
     fun `Final phase drains depend on her curse`(form: String, attack: Int, prayer: Int) {
         val (player, nex) = fight("zaros")
-        player.levels.set(Skill.Prayer, 500)
+        player.levels.set(Skill.Prayer, 90)
         if (form != "nex") {
             nex.transform(form)
         }

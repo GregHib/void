@@ -89,7 +89,7 @@ class PrisonFollowersTest : WorldTest() {
     fun `Mages can miss`(id: String, definition: String) {
         val player = createPlayer(tile)
         player.levels.set(Skill.Constitution, 990)
-        player.levels.set(Skill.Prayer, 500)
+        player.levels.set(Skill.Prayer, 90)
         player["magic_defence"] = 249
         val mage = createNPC(id, tile.addX(3))
         setRandom(object : FakeRandom() {
@@ -101,7 +101,7 @@ class PrisonFollowersTest : WorldTest() {
         tick(5)
 
         assertEquals(990, player.levels.get(Skill.Constitution))
-        assertEquals(500, player.levels.get(Skill.Prayer))
+        assertEquals(90, player.levels.get(Skill.Prayer))
         assertFalse(player.poisoned)
     }
 }

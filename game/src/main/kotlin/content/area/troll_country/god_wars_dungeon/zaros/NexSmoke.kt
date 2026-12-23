@@ -82,7 +82,7 @@ class NexSmoke : Script {
         player.directHit(random.nextInt(10, 51)) // TODO amount of damage isn't known, only that it's "some"
         // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
         drainCombat(player)
-        player.levels.drain(Skill.Prayer, 20)
+        player.levels.drain(Skill.Prayer, 2) // 20 out of 990 at the time
         for (other in players()) {
             if (other != player && other.tile.within(player.tile, 1)) {
                 infect(other)
