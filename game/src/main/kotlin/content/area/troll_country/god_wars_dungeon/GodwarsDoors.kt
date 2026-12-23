@@ -1,6 +1,7 @@
 package content.area.troll_country.god_wars_dungeon
 
 import content.entity.obj.door.enterDoor
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
@@ -16,10 +17,13 @@ class GodwarsDoors : Script {
             }
 
             if (get("${god}_killcount", 0) < 40) {
-                message("You don't have enough kills to enter the lair of the gods.")
+                // https://youtu.be/Kq5Gg7ZFqs8?t=176
+                message("This door is locked by the power of ${god.toTitleCase()}. You will need to kill at least 40 of his followers before the door will open.")
                 return@objectOperate
             }
             dec("${god}_killcount", 40)
+            // https://youtu.be/FfSLlmtWO3s?t=96
+            message("The door devours the life force of 40 followers of ${god.toTitleCase()} that you have slain.")
             enterDoor(target)
         }
     }

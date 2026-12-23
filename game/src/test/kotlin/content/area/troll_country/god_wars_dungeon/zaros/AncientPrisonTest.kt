@@ -72,7 +72,14 @@ class AncientPrisonTest : WorldTest() {
 
         player.objectOption(GameObjects.find(Tile(2889, 5274, 2), "godwars_prison_skeleton"), "Investigate")
         tick(3)
+        player.dialogueOption(1)
+        tick(1)
+        player.skipDialogues()
+        assertEquals(1, player.inventory.count("rope"))
 
+        player.objectOption(GameObjects.find(Tile(2889, 5274, 2), "godwars_prison_skeleton"), "Investigate")
+        tick(3)
+        assertTrue(player.containsMessage("There's nothing of interest here."))
         assertEquals(1, player.inventory.count("rope"))
     }
 
@@ -85,9 +92,11 @@ class AncientPrisonTest : WorldTest() {
         player.objectOption(hole, optionIndex = 0)
         tick(3)
         assertFalse(player.inventory.contains("rope"))
+        assertTrue(player.containsMessage("You attach a rope to the broken pillar"))
         player.objectOption(hole, optionIndex = 0)
         tick(5)
         assertEquals(Tile(2855, 5221), player.tile)
+        assertTrue(player.containsMessage("You climb down the tunnel..."))
 
         player.objectOption(GameObjects.find(Tile(2855, 5222), "godwars_prison_rope"), "Climb")
         tick(5)
@@ -100,6 +109,14 @@ class AncientPrisonTest : WorldTest() {
         val pipe = GameObjects.find(Tile(2860, 5219), "godwars_prison_pipe")
 
         player.objectOption(pipe, "Squeeze-through")
+        tick(2)
+        player.dialogueOption(2)
+        tick(8)
+        assertEquals(Tile(2859, 5219), player.tile)
+
+        player.objectOption(pipe, "Squeeze-through")
+        tick(2)
+        player.dialogueOption(1)
         tick(8)
         assertEquals(Tile(2862, 5219), player.tile)
 
@@ -131,13 +148,14 @@ class AncientPrisonTest : WorldTest() {
 
         player.objectOption(door, "Open")
         tick(5)
-        assertTrue(player.containsMessage("You don't have enough kills"))
+        assertTrue(player.containsMessage("You will need to kill at least 40 of his followers"))
         assertEquals(Tile(2899, 5204), player.tile)
 
         player["zaros_killcount"] = 40
         player.objectOption(door, "Open")
         tick(5)
         assertTrue(player.tile in Areas["zaros_chamber"])
+        assertTrue(player.containsMessage("The door devours the life force of 40 followers of Zaros that you have slain."))
         assertEquals(0, player["zaros_killcount", 0])
     }
 

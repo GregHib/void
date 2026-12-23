@@ -1,6 +1,8 @@
 package content.area.troll_country.god_wars_dungeon.zaros
 
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
 import content.entity.player.dialogue.type.choice
+import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -38,16 +40,28 @@ class AncientPrison : Script {
             if (!inventory.discharge(this, slot)) {
                 return@objectOperate
             }
-            message("Your key loses a charge as you go through the door.")
+            // https://youtu.be/gtPDvQBBVRg?t=8
+            message("Your key loses a use as you go through the door.")
             tele(target.tile.add(1, -1))
         }
 
         objectOperate("Investigate", "godwars_prison_skeleton") {
             // https://web.archive.org/web/20110110214012/http://www.runescape.com/kbase/guid/ancient_prison
-            if (inventory.add("rope")) {
-                message("You find a rope.") // TODO proper message
-            } else {
-                inventoryFull()
+            // https://youtu.be/ub-YP6YW1RE?t=19
+            if (inventory.contains("rope")) {
+                message("There's nothing of interest here.")
+                return@objectOperate
+            }
+            // https://youtu.be/gtPDvQBBVRg?t=16
+            choice("There is a rope here...") {
+                option("Take the rope.") {
+                    if (inventory.add("rope")) {
+                        item("rope", "You take the rope. Who said robbing the dead was a bad thing?")
+                    } else {
+                        inventoryFull()
+                    }
+                }
+                option("Leave the rope.")
             }
         }
 
@@ -59,8 +73,16 @@ class AncientPrison : Script {
             tieRope(this)
         }
 
+        objTeleportLand("Climb-down", "godwars_prison_hole_base") { _, _ ->
+            // https://youtu.be/gtPDvQBBVRg?t=31
+            message("You climb down the tunnel...")
+        }
+
         objectOperate("Squeeze-through", "godwars_prison_pipe") { (target) ->
             val east = tile.x < target.tile.x
+            if (east && !enterPrison(this)) {
+                return@objectOperate
+            }
             val direction = if (east) Direction.EAST else Direction.WEST
             walkToDelay(target.tile.addX(if (east) -1 else 2))
             face(direction)
@@ -73,13 +95,24 @@ class AncientPrison : Script {
                 message("There is no way back.") // TODO proper message
                 return@objectOperate
             }
-            // TODO proper message
-            statement("The only way out of the chamber beyond is to teleport, or to die. Are you sure you want to enter?")
-            choice {
-                option("Yes.") {
+            // https://youtu.be/jBprMq4d7vc?t=209
+            statement(
+                """
+                <maroon>The room beyond this point is a prison!
+                <maroon>There is no way out other than death or teleport.
+                <maroon>Only those who can endure dangerous encounters should proceed.
+                """,
+            )
+            val fighting = when (val count = players().size) {
+                0 -> "There is no one currently fighting."
+                1 -> "There is 1 person currently fighting." // TODO proper message
+                else -> "There are $count people currently fighting." // TODO proper message
+            }
+            choice("$fighting<br>Do you wish to climb down?") {
+                option("Climb down.") {
                     tele(Tile(2911, 5204))
                 }
-                option("No.")
+                option("Stay here.")
             }
         }
 
@@ -102,5 +135,21 @@ class AncientPrison : Script {
         }
         player.anim("climb_up")
         player["godwars_prison_hole_rope"] = true
+        // https://youtu.be/gtPDvQBBVRg?t=27
+        player.message("You attach a rope to the broken pillar and it coils down the tunnel out of sight.")
+    }
+
+    /**
+     * https://youtu.be/gtPDvQBBVRg?t=43
+     */
+    private suspend fun enterPrison(player: Player): Boolean {
+        var enter = false
+        player.choice("The following area is very dangerous.<br>Are you sure you wish to enter?") {
+            option("Yes.") {
+                enter = true
+            }
+            option("No.")
+        }
+        return enter
     }
 }

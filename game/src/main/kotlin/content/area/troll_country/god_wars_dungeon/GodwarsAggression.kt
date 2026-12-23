@@ -99,6 +99,8 @@ class GodwarsAggression : Script {
         for (god in listOf("armadyl", "bandos", "saradomin", "zamorak", "zaros")) {
             player.clear("${god}_killcount")
         }
+        // Even without any kills: https://youtu.be/Kq5Gg7ZFqs8?t=237
+        player.message("The power of all those you slew in the dungeon drains from your body.")
     }
 
     /**
