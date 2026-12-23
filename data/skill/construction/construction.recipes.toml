@@ -17,7 +17,7 @@ message = "You pour the water into the teapot."
 [cup_of_tea_clay_milky]
 remove = ["cup_of_tea_clay", "bucket_of_milk"]
 add = ["cup_of_tea_clay_milky", "bucket"]
-message = "You add some milk to the tea." # TODO proper message
+message = "" # https://rsprox.net/download/269
 
 [teapot_with_leaves_white]
 remove = ["tea_leaves", "teapot_white"]
@@ -36,7 +36,7 @@ message = "You pour the water into the teapot."
 [cup_of_tea_white_milky]
 remove = ["cup_of_tea_white", "bucket_of_milk"]
 add = ["cup_of_tea_white_milky", "bucket"]
-message = "You add some milk to the tea." # TODO proper message
+message = "" # https://rsprox.net/download/269
 
 [teapot_with_leaves_gold]
 remove = ["tea_leaves", "teapot_gold"]
@@ -55,4 +55,4 @@ message = "You pour the water into the teapot."
 [cup_of_tea_gold_milky]
 remove = ["cup_of_tea_gold", "bucket_of_milk"]
 add = ["cup_of_tea_gold_milky", "bucket"]
-message = "You add some milk to the tea." # TODO proper message
+message = "" # https://rsprox.net/download/269

@@ -84,7 +84,8 @@ class HouseThroneRoom : Script {
                 return@objectOperate
             }
             if (get("house_build_mode", false)) {
-                message("You can't do that in building mode.") // TODO proper message
+                // https://rsprox.net/download/2858
+                message("You can't turn challenge mode on when in building mode.")
                 return@objectOperate
             }
             if (get("house_challenge_mode", false)) {
@@ -165,6 +166,8 @@ class HouseThroneRoom : Script {
         message("The trapdoor opens!")
         for (victim in victims) {
             victim.fallIntoOubliette(owner, base, below)
+            // https://rsprox.net/download/2530
+            victim.message("You fall through the trapdoor!")
         }
     }
 

@@ -730,7 +730,7 @@ class HouseTest : WorldTest() {
         guest.visit(owner)
 
         assertFalse(guest.inHouseOf(owner))
-        assertTrue(guest.containsMessage("build mode"))
+        assertTrue(guest.containsMessage("is in building mode at the moment"))
     }
 
     @Test

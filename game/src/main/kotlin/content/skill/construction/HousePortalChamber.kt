@@ -85,7 +85,8 @@ class HousePortalChamber : Script {
             val position = roomPosition(base, target.tile.zone) ?: return@objectOperate
             val portals = portalSpaces.filter { houseFurniture(position, it) != null }
             if (portals.isEmpty()) {
-                message("You need to build a portal frame first.") // TODO proper message
+                // https://rsprox.net/download/2853
+                statement("You should build a portal frame first.")
                 return@objectOperate
             }
             // https://youtu.be/mBbgDe9Ps3k?t=31
@@ -132,12 +133,13 @@ class HousePortalChamber : Script {
     /**
      * Directs the portal on [hotspot] in the room at [position] to [destination]
      */
-    private fun Player.direct(base: Zone, position: Int, hotspot: String, destination: RowDefinition, direction: Int) {
+    private suspend fun Player.direct(base: Zone, position: Int, hotspot: String, destination: RowDefinition, direction: Int) {
         if (houseBase() != base || houseFurniture(position, hotspot) == null) {
             return
         }
         if (portalDirection(position, hotspot) == direction) {
-            message("That portal is already directed there.") // TODO proper message
+            // https://rsprox.net/download/2852
+            statement("That portal already leads there.")
             return
         }
         val quest = destination.stringOrNull("quest")
@@ -155,7 +157,7 @@ class HousePortalChamber : Script {
         }
         val runes = SpellRunes.requiredItems(book, spell)?.map { (id, amount) -> Item(id, amount * runeMultiplier) } ?: return
         if (!inventory.remove(runes)) {
-            message("You need ${runes.joinToString { "${it.amount} ${it.def.name.lowercase()}s" }} to direct the portal there.") // TODO proper message
+            statement("You do not have enough runes. To create a portal you need enough<br>runes for <col=800000>$runeMultiplier</col> castings of that teleport spell.<br><col=000000>(Combination runes and staffs cannot be used.)")
             return
         }
         directPortal(position, hotspot, direction)

@@ -1,6 +1,7 @@
 package content.skill.magic.book.modern
 
 import content.skill.magic.spell.SpellRunes.removeItems
+import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -83,7 +84,8 @@ class EnchantJewellery : Script {
             }
 
             itemOption("Break", tablet) {
-                message("You need to use this tablet on $type jewellery.") // TODO proper message
+                // https://rsprox.net/download/2801
+                message("You should use that tablet on a piece of ${type.toSentenceCase()} jewellery.")
             }
         }
     }

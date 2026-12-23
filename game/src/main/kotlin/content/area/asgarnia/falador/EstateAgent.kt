@@ -75,14 +75,16 @@ class EstateAgent : Script {
         chooseRow("house_locations") { row ->
             val name = row.rowId.toSentenceCase()
             if (get("house_location", "") == row.rowId) {
-                npc<Neutral>("Your house is already in $name!") // TODO proper messages
+                // https://rsprox.net/download/2545
+                npc<Neutral>("Your house is already there!")
                 return@chooseRow
             }
             if (!pay(row)) {
                 return@chooseRow
             }
             set("house_location", row.rowId)
-            npc<Happy>("Your house has been moved to $name.") // TODO proper messages
+            // https://rsprox.net/download/2541
+            npc<Happy>("Your house has been moved to $name.")
         }
     }
 
@@ -90,14 +92,15 @@ class EstateAgent : Script {
         npc<Neutral>("Certainly. My magic can rebuild the house in a completely new style! What style would you like?")
         chooseRow("house_styles") { row ->
             if (get("house_style", "basic_wood") == row.rowId) {
-                npc<Neutral>("Your house is already built in that style!") // TODO proper messages
+                // https://rsprox.net/download/2541
+                npc<Neutral>("Your house is already in that style!")
                 return@chooseRow
             }
             if (!pay(row)) {
                 return@chooseRow
             }
             set("house_style", row.rowId)
-            npc<Happy>("Your house has been redecorated.") // TODO proper messages
+            npc<Happy>("Your house has been redecorated.")
         }
     }
 

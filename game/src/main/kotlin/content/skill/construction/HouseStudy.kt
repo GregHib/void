@@ -190,7 +190,7 @@ class HouseStudy : Script {
                 delay(1)
                 anim("crystal_ball2_${element(new)}$type")
             }
-            is TransactionError.Deficient -> message("You need $cost ${ItemDefinitions.get(rune).name.lowercase()}s to change that staff.") // TODO proper message
+            is TransactionError.Deficient -> message("You need $cost ${ItemDefinitions.get(rune).name}s.") // https://rsprox.net/download/2794
             else -> {}
         }
     }
