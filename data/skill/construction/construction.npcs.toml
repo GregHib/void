@@ -752,6 +752,7 @@ examine = "He knows how to buttle."
 
 [poh_demon_butler]
 id = 4243
+large_head = true
 examine = "Blimey, a Demon Butler!"
 
 [toy_soldier]
