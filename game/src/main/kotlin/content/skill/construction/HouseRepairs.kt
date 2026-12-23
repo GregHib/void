@@ -15,10 +15,13 @@ import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.drop.DropTables
+import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.inv.transact.Transaction
 import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.inv.transact.charge
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
@@ -35,6 +38,7 @@ class HouseRepairs(val dropTables: DropTables) : Script {
         "armour_stand" to "human_use_armour_stand",
     )
     private val repairTicks = 3 // Guessed
+    private val keyPrice = 50_000
 
     init {
         val broken = Tables.get("house_repairs").rows().joinToString(",") { it.rowId }
@@ -47,6 +51,10 @@ class HouseRepairs(val dropTables: DropTables) : Script {
 
         itemOnObjectOperate(degraded, "armour_stand") { (target, item, slot) ->
             restore(target.id, item, slot)
+        }
+
+        itemOnObjectOperate("frozen_key", "armour_stand") { (target, item, slot) ->
+            recharge(target.id, item, slot)
         }
     }
 
@@ -79,6 +87,33 @@ class HouseRepairs(val dropTables: DropTables) : Script {
     private suspend fun Player.restore(furniture: String, item: Item, slot: Int) {
         val repaired = Tables.itemOrNull("repairable_items.${item.id}.repaired") ?: return
         val cost = repairPrice(item, smithing = levels.get(Skill.Smithing))
+        payFor(furniture, cost, item, slot) {
+            clear(slot)
+            add(repaired)
+        }
+    }
+
+    /**
+     * Each charge missing from a frozen key costs what Bob asks, less with a higher Smithing level.
+     * How much less is guessed to be the same as other equipment
+     * https://runescape.wiki/w/Frozen_key?oldid=4064243
+     */
+    private suspend fun Player.recharge(furniture: String, item: Item, slot: Int) {
+        val missing = item.def["charges", 0] - inventory.charges(this, slot)
+        if (missing <= 0) {
+            // https://rsprox.net/download/2601
+            message("That can't be repaired.")
+            return
+        }
+        payFor(furniture, keyPrice * missing * (200 - levels.get(Skill.Smithing)) / 200, item, slot) {
+            charge(this@recharge, slot, missing)
+        }
+    }
+
+    /**
+     * Offers to repair the [item] in [slot] for [cost] coins
+     */
+    private suspend fun Player.payFor(furniture: String, cost: Int, item: Item, slot: Int, repair: Transaction.() -> Unit) {
         // https://rsprox.net/download/2601
         choice("What would you like to do?") {
             option("Repair that item: ${cost.toDigitGroupString()} coins.") {
@@ -87,8 +122,7 @@ class HouseRepairs(val dropTables: DropTables) : Script {
                 }
                 inventory.transaction {
                     remove("coins", cost)
-                    clear(slot)
-                    add(repaired)
+                    repair()
                 }
                 if (inventory.transaction.error == TransactionError.None) {
                     anim(anims.getValue(furniture))

@@ -9,12 +9,15 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HouseRepairsTest : WorldTest() {
@@ -96,6 +99,47 @@ class HouseRepairsTest : WorldTest() {
 
         assertEquals(1, player.inventory.count(item))
         assertEquals(0, player.inventory.count("coins"))
+    }
+
+    @ParameterizedTest
+    @CsvSource("1,49750", "99,25250")
+    fun `Recharge a frozen key`(level: Int, price: Int) {
+        val player = createPlayer(emptyTile)
+        player.levels.set(Skill.Smithing, level)
+        val full = ItemDefinitions.get("frozen_key")["charges", 0]
+        player.inventory.transaction { set(0, Item("frozen_key", full - 2)) }
+        player.inventory.add("coins", price * 2)
+        val stand = createObject("armour_stand", emptyTile.addY(1))
+
+        player.itemOnObject(stand, 0)
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
+        tick()
+
+        assertEquals(full, player.inventory.charges(player, 0))
+        assertEquals(0, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Can't recharge a full frozen key or without enough coins`() {
+        val player = createPlayer(emptyTile)
+        val full = ItemDefinitions.get("frozen_key")["charges", 0]
+        player.inventory.transaction { set(0, Item("frozen_key", full)) }
+        player.inventory.add("coins", 1000)
+        val stand = createObject("armour_stand", emptyTile.addY(1))
+
+        player.itemOnObject(stand, 0)
+        tickIf { !player.containsMessage("can't be repaired") }
+        assertNull(player.dialogue)
+
+        player.inventory.transaction { set(0, Item("frozen_key", 1)) }
+        player.itemOnObject(stand, 0)
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
+        tick()
+
+        assertEquals(1, player.inventory.charges(player, 0))
+        assertEquals(1000, player.inventory.count("coins"))
     }
 
     @Test
