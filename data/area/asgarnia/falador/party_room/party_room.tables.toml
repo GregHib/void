@@ -17,13 +17,14 @@ value = 50001
 ticks = 100
 announcers = ["banker_falador", "megan_falador", "lucy"]
 
+# Guards on the city walls https://youtu.be/daVaGFTakDM?t=203
 [.falador]
 value = 150001
 ticks = 500
-announcers = ["banker_falador", "megan_falador", "lucy", "man_falador", "woman_falador"]
+announcers = ["banker_falador", "megan_falador", "lucy", "man_falador", "woman_falador", "guard_falador", "guard_falador_2", "guard_falador_3", "guard_falador_4", "guard_falador_5", "guard_falador_6", "guard_falador_8"]
 
 [.everywhere]
 value = 1000000
 ticks = 1000
-announcers = ["banker_falador", "megan_falador", "lucy", "man_falador", "woman_falador"]
+announcers = ["banker_falador", "megan_falador", "lucy", "man_falador", "woman_falador", "guard_falador", "guard_falador_2", "guard_falador_3", "guard_falador_4", "guard_falador_5", "guard_falador_6", "guard_falador_8"]
 all_bankers = true

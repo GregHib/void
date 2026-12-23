@@ -10,14 +10,16 @@ import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
 import content.social.trade.lend.Loan.getSecondsRemaining
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Teleport
 
 class Banker : Script {
 
@@ -36,11 +38,7 @@ class Banker : Script {
             } else if (collection) {
                 npc<Neutral>("Before we go any further, I should inform you that you have items ready for collection from the Grand Exchange.")
             }
-            if (PartyRoomDrop.teleports && !inTutorial) {
-                partyRoom()
-            } else {
-                menu()
-            }
+            menu()
         }
 
         objectOperate("Use", "bank_chest_*") {
@@ -70,16 +68,19 @@ class Banker : Script {
         }
     }
 
+    /**
+     * https://youtu.be/MpuOZmgyER4?t=60
+     */
     private suspend fun Player.partyRoom() {
-        // TODO proper message
-        npc<Happy>("There's a big drop party about to start in Falador. Would you like a free teleport to the Party Room?")
+        player<Quiz>("What's this about the party room?")
+        npc<Happy>("Someone's having a high-value drop party in the Falador party room! The items being dropped are worth ${PartyRoomDrop.value} coins!")
+        npc<Happy>("Would you like a free teleport straight to the party room? It could be your lucky day!")
         choice {
-            option("Yes please.") {
-                Teleport.teleport(this, "falador_party_room_teleport", "modern")
+            option<Happy>("Yes please!") {
+                tele(Areas["falador_party_room_teleport"])
+                npc<Happy>("Enjoy the party!")
             }
-            option("No thanks.") {
-                menu()
-            }
+            option<Neutral>("No thanks.")
         }
     }
 
@@ -87,7 +88,12 @@ class Banker : Script {
         choice {
             option("I'd like to access my bank account, please.", block = { openBank() })
             option("I'd like to check my PIN settings.", block = { open("bank_pin_settings") })
-            option("I'd like to see my collection box.", block = { openCollection() })
+            if (PartyRoomDrop.teleports && !inTutorial) {
+                // Takes the place of the collection box, which bankers also have an option for, as only five options fit
+                option("What's this about the Party Room?", block = { partyRoom() })
+            } else {
+                option("I'd like to see my collection box.", block = { openCollection() })
+            }
             option("I'd like to see my Returned Items box.", block = { open("returned_items") })
             option("What is this place?") {
                 npc<Neutral>("This is a branch of the Bank of ${Settings["server.name"]}. We have branches in many towns.")

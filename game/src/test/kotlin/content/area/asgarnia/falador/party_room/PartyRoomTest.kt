@@ -26,6 +26,7 @@ import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.Spawn
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -92,7 +93,7 @@ internal class PartyRoomTest : WorldTest() {
         player.inventory.add("rune_scimitar", 2)
 
         player.offer("coins", "Deposit-All")
-        player.offer("rune_scimitar", "Deposit-1")
+        player.offer("rune_scimitar", "Deposit")
         assertEquals(0, chest.count)
         player.interfaceOption("party_room_dropping", "accept", "Accept")
         tick()
@@ -135,7 +136,7 @@ internal class PartyRoomTest : WorldTest() {
         val player = viewer()
         player.inventory.add("fire_cape")
 
-        player.offer("fire_cape", "Deposit-1")
+        player.offer("fire_cape", "Deposit")
 
         assertEquals(1, player.inventory.count("fire_cape"))
         assertTrue(player.inventories.inventory("partyroom_tempinv").isEmpty())
@@ -264,14 +265,54 @@ internal class PartyRoomTest : WorldTest() {
         player.npcOption(banker, "Talk-to")
         tickIf { player.dialogue == null }
         player.skipDialogues()
-        player.dialogueOption("line2")
         assertEquals("dialogue_multi5", player.dialogue)
-
-        player.npcOption(banker, "Talk-to")
-        tickIf { player.dialogue == null || player.dialogue == "dialogue_multi5" }
+        player.dialogueOption("line3")
         player.skipDialogues()
         player.dialogueOption("line1")
-        tickIf { player.tile !in Areas["falador_party_room_teleport"] }
+        player.dialogueContinue()
+        tick()
+
+        assertTrue(player.tile in Areas["falador_party_room_teleport"])
+        assertTrue(player.dialogue!!.startsWith("dialogue_npc_chat"))
+    }
+
+    @ParameterizedTest
+    @CsvSource("830,8 minutes", "200,2 minutes", "199,1 minute", "51,1 minute", "50,50", "3,3")
+    fun `Time left is rounded down until the end`(ticks: Int, time: String) {
+        chest.add("coins", 1_000_000)
+        pete.softTimers.start("party_room_drop")
+
+        tick(1000 - ticks)
+
+        assertEquals(ticks, PartyRoomDrop.countdown)
+        assertEquals(time, PartyRoomDrop.time())
+    }
+
+    @Test
+    fun `Adverts say what's left once the balloons drop`() {
+        val lucy = createNPC("lucy", Tile(3046, 3383, 1))
+        chest.add("coins", 658_000)
+        pete.softTimers.start("party_room_drop")
+        tick()
+        assertEquals("658K drop in the party room in 5 minutes!", lucy.visuals.say.text)
+
+        tickIf(limit = 600) { PartyRoomDrop.countdown > 0 }
+        dropping.clear()
+        dropping.add("coins", 74_500)
+        tick(2)
+
+        assertEquals("74K drop in the party room happening now!", lucy.visuals.say.text)
+    }
+
+    @Test
+    fun `Familiars can't be summoned in the party room`() {
+        val player = createPlayer(Tile(3046, 3376))
+        assertTrue(player.contains("no_summoning_message"))
+
+        player.tele(Tile(3046, 3360))
+        tick(2)
+
+        assertFalse(player.contains("no_summoning_message"))
     }
 
     @Test
@@ -297,11 +338,12 @@ internal class PartyRoomTest : WorldTest() {
         tick(17)
         assertEquals(0, balloons().size)
 
-        tickIf { pete.softTimers.contains("party_room_drop") }
-
+        tick(45)
         assertTrue(balloons().size > 150) { "${balloons().size} balloons" }
-        tick(300)
+
+        tick(205)
         assertEquals(0, balloons().size)
+        assertFalse(pete.softTimers.contains("party_room_drop"))
     }
 
     @Test

@@ -6,7 +6,6 @@ import content.social.trade.exchange.history.ExchangeHistory
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.hasOpen
-import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -28,7 +27,8 @@ import world.gregs.voidps.type.random
  */
 class PartyRoomDrop(private val history: ExchangeHistory) : Script {
 
-    private var waves = 0
+    private var elapsed = 0
+    private var announcers: List<NPC> = emptyList()
 
     init {
         npcTimerStart("party_room_drop") {
@@ -36,17 +36,7 @@ class PartyRoomDrop(private val history: ExchangeHistory) : Script {
             1
         }
 
-        npcTimerTick("party_room_drop") {
-            if (countdown > 0) {
-                count()
-                Timer.CONTINUE
-            } else if (waves++ < WAVES) {
-                drop()
-                WAVE_TICKS
-            } else {
-                Timer.CANCEL
-            }
-        }
+        npcTimerTick("party_room_drop") { tick() }
     }
 
     private fun start() {
@@ -54,68 +44,95 @@ class PartyRoomDrop(private val history: ExchangeHistory) : Script {
             moveAllToLimit(PartyRoomChest.dropping)
         }
         PartyRoomChest.refresh()
-        value = PartyRoomChest.dropping.items.sumOf { item ->
-            if (item.isEmpty()) 0L else history.marketPrice((if (item.isNote) item.noted else null)?.id ?: item.id).toLong() * item.amount
-        }
-        advert = Tables.get("party_room_drop").rows().last { value >= it.int("value") }
-        countdown = advert!!.int("ticks")
-        waves = 0
+        value = value()
+        val advert = Tables.get("party_room_drop").rows().last { value >= it.int("value") }
+        val ids = advert.npcList("announcers")
+        highValue = advert.bool("all_bankers")
+        announcers = NPCs.filter { it.id in ids || (highValue && it.id.startsWith("banker") && it.id != "banker_tutorial_island") }
+        countdown = advert.int("ticks")
+        elapsed = 0
     }
 
-    private fun NPC.count() {
-        say(countdown.toString())
-        if (countdown % ADVERT_TICKS == 0) {
+    private fun value(): Long = PartyRoomChest.dropping.items.filter { it.isNotEmpty() }.sumOf { item ->
+        history.marketPrice((if (item.isNote) item.noted else null)?.id ?: item.id).toLong() * item.amount
+    }
+
+    private fun NPC.tick(): Int {
+        if (countdown > 0) {
+            say(countdown.toString())
             advertise()
-        }
-        countdown--
-        for (player in Players) {
-            if (player.hasOpen("party_room_dropping")) {
-                player.interfaces.sendText("party_room_dropping", "time", countdown.toString())
+            countdown--
+            for (player in Players) {
+                if (player.hasOpen("party_room_dropping")) {
+                    player.interfaces.sendText("party_room_dropping", "time", countdown.toString())
+                }
             }
+            return Timer.CONTINUE
         }
+        if (elapsed == 0) {
+            // https://youtu.be/giofl1mTP_M?t=135
+            say("Dropping now!")
+        }
+        if (elapsed < DROP_TICKS && elapsed % 2 == 0) {
+            drop()
+        }
+        value = value()
+        advertise()
+        return if (elapsed++ < DROP_TICKS + BALLOON_TICKS) Timer.CONTINUE else Timer.CANCEL
     }
 
     /**
-     * The wording is from https://runescape.wiki/w/File:Party_room_bank_advertise.png
-     * and the value and ticks to a minute from https://runescape.wiki/w/Party_Pete
+     * Everyone shouts in their own time, how often is measured from https://youtu.be/daVaGFTakDM?t=84
+     * The wording was the same in January 2011 https://youtu.be/t7SQiFYcwxI?t=33
      */
     private fun advertise() {
-        val advert = advert ?: return
-        val message = "${worth()} drop at the Falador party room in ${(countdown + 99) / 100} minutes!"
-        val announcers = advert.npcList("announcers")
-        val bankers = advert.bool("all_bankers")
-        for (npc in NPCs) {
-            if (npc.id in announcers || (bankers && npc.id.startsWith("banker") && npc.id != "banker_tutorial_island")) {
-                npc.say(message)
+        if (value == 0L) {
+            return
+        }
+        val worth = if (value >= 1_000_000) "${value / 1_000_000}M" else "${value / 1000}K"
+        val time = if (countdown > 0) "in ${time()}" else "happening now"
+        val chance = when (countdown) {
+            0 -> 20
+            in 1..FINAL_TICKS -> 3
+            else -> 8
+        }
+        for (npc in announcers) {
+            if (random.nextInt(chance) == 0) {
+                npc.say("$worth drop in the party room $time!")
             }
         }
     }
 
-    private fun worth() = if (value >= 1_000_000) "${value / 1_000_000} million" else "${value / 1000}k" // Guessed below a million
-
     private fun drop() {
         for (tile in Areas["falador_party_room"].filter(::free).shuffled(random).take(BALLOONS_PER_WAVE)) {
-            GameObjects.add("party_balloon_${BALLOONS.random(random)}", tile, ticks = random.nextInt(200, 300), collision = false) // Lifetime is guessed
+            GameObjects.add("party_balloon_${BALLOONS.random(random)}", tile, ticks = BALLOON_TICKS, collision = false)
         }
     }
 
     private fun free(tile: Tile) = GameObjects.getLayer(tile, ObjectLayer.GROUND) == null && !Collisions.check(tile, CollisionFlag.FLOOR or CollisionFlag.OBJECT)
 
     companion object {
-        // 200 balloons are dropped according to Party Pete, the spread of them is guessed
-        private const val WAVES = 10
-        private const val WAVE_TICKS = 2
-        private const val BALLOONS_PER_WAVE = 20
+        // Party Pete says 200 balloons are dropped, they take about 25 seconds to fill the room https://youtu.be/giofl1mTP_M?t=134
+        private const val DROP_TICKS = 40
+        private const val BALLOONS_PER_WAVE = 10
 
-        // Guessed
-        private const val ADVERT_TICKS = 25
+        // Two minutes https://oldschool.runescape.wiki/w/Party_Balloon
+        private const val BALLOON_TICKS = 200
+
+        // Minutes are no longer rounded near the end https://youtu.be/daVaGFTakDM?t=224
+        private const val FINAL_TICKS = 50
 
         private val ROOM = Tile(3046, 3378).regionLevel
 
         private val BALLOONS = listOf("yellow", "red", "blue", "green", "purple", "white", "pair", "trio")
 
-        private var value = 0L
-        private var advert: RowDefinition? = null
+        private var highValue = false
+
+        /**
+         * Total worth of the items in the drop
+         */
+        var value = 0L
+            private set
 
         /**
          * Ticks until the balloons drop, stops with Party Pete's timer if he's removed
@@ -128,6 +145,15 @@ class PartyRoomDrop(private val history: ExchangeHistory) : Script {
          * Whether bankers are offering teleports to an upcoming drop
          */
         val teleports: Boolean
-            get() = countdown > 0 && advert?.bool("all_bankers") == true
+            get() = countdown > 0 && highValue
+
+        /**
+         * Time left until the drop, where 100 ticks are called a minute
+         */
+        fun time(): String = when {
+            countdown <= FINAL_TICKS -> countdown.toString()
+            countdown < 200 -> "1 minute"
+            else -> "${countdown / 100} minutes"
+        }
     }
 }

@@ -33,11 +33,13 @@ class PartyRoomLever : Script {
     private suspend fun Player.balloonBonanza(lever: GameObject) {
         val pete = NPCs.findOrNull(lever.tile.regionLevel, "party_pete") ?: return
         if (pete.softTimers.contains("party_room_drop")) {
-            statement("A count down has already begun.") // TODO proper message
+            // TODO proper messages
+            statement(if (PartyRoomDrop.countdown > 0) "A count down has already begun." else "The floor is too cluttered at the moment.")
             return
         }
         if (!inventory.remove("coins", 1000)) {
-            statement("Balloon Bonanza costs 1000 coins.") // TODO proper message
+            // https://youtu.be/U-9USWLFInM?t=73
+            statement("Balloon Bonanza costs 1000 coins.")
             return
         }
         pete.softTimers.start("party_room_drop")
@@ -50,7 +52,7 @@ class PartyRoomLever : Script {
             return
         }
         if (!inventory.remove("coins", 500)) {
-            statement("Nightly Dance costs 500 coins.") // TODO proper message
+            statement("Nightly Dance costs 500 coins.")
             return
         }
         val knights = (0 until KNIGHTS).map { NPCs.add("party_room_knight", TABLE.addX(it)) }

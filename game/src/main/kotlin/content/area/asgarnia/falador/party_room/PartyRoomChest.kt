@@ -50,6 +50,15 @@ class PartyRoomChest : Script {
             load()
         }
 
+        // https://runescape.wiki/w/Update:Patch_Notes_(17_March_2009)
+        entered("falador_party_room") {
+            set("no_summoning_message", "The Party Room is a familiar-free area.") // TODO proper message
+        }
+
+        exited("falador_party_room") {
+            clear("no_summoning_message")
+        }
+
         playerSpawn {
             // Offers are still in the chest interface if the player disconnected with it open
             returnOffers()
@@ -69,9 +78,14 @@ class PartyRoomChest : Script {
 
         objectOperate("Deposit", "party_room_chest_open") {
             // https://runescape.wiki/w/Update:Patch_Notes_(17_March_2009)
-            if (verifyBankAccess()) {
-                open("party_room_dropping")
+            if (!verifyBankAccess()) {
+                return@objectOperate
             }
+            if (PartyRoomDrop.countdown > 0) {
+                // https://youtu.be/_QhME-5e_nQ
+                message("The balloons will drop in ${PartyRoomDrop.time()}.")
+            }
+            open("party_room_dropping")
         }
 
         interfaceOpened("party_room_dropping") { id ->
@@ -119,7 +133,7 @@ class PartyRoomChest : Script {
     }
 
     private suspend fun Player.amount(option: String, all: Int): Int = when (option.substringAfter("-")) {
-        "1" -> 1
+        "1", "Deposit" -> 1
         "5" -> 5
         "10" -> 10
         "All" -> all

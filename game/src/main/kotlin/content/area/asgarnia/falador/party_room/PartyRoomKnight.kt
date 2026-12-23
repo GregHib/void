@@ -35,15 +35,15 @@ class PartyRoomKnight : Script {
     }
 
     companion object {
-        // Guessed
-        private const val VERSE_TICKS = 3
+        // https://youtu.be/CSx51lhWddA?t=47
+        private const val VERSE_TICKS = 4
 
         private val SONG = listOf(
-            "We're knights of the party room",
+            "We're Knights of the Party Room",
             "We dance round and round like a loon",
             "Quite often we like to sing",
             "Unfortunately we make a din",
-            "We're knights of the party room",
+            "We're Knights of the Party Room",
             "Do you like our helmet plumes?",
             "Everyone's happy now we can move",
             "Like a party animal in the groove",

@@ -5,7 +5,7 @@ type = "inventory_tab"
 [.inventory]
 id = 0
 inventory = "inventory"
-options = { Deposit-1 = 0, Deposit-5 = 1, Deposit-10 = 2, Deposit-All = 3, Deposit-X = 4, Examine = 9 }
+options = { Deposit = 0, Deposit-5 = 1, Deposit-10 = 2, Deposit-All = 3, Deposit-X = 4, Examine = 9 }
 
 [party_room_dropping]
 id = 647

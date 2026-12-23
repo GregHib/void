@@ -3,8 +3,8 @@ x = [3037, 3054]
 y = [3372, 3384]
 level = 0
 
-# Guessed, just inside the front door
+# North of the table, https://youtu.be/MpuOZmgyER4?t=69
 [falador_party_room_teleport]
-x = [3044, 3047]
-y = [3373, 3375]
+x = [3043, 3046]
+y = [3379, 3381]
 level = 0
