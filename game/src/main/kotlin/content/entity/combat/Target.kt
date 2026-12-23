@@ -1,6 +1,7 @@
 package content.entity.combat
 
 import content.area.kandarin.yanille.SalarinTheTwisted
+import content.area.troll_country.god_wars_dungeon.zaros.Nex
 import content.area.wilderness.Wilderness
 import content.area.wilderness.inPvp
 import content.area.wilderness.inSingleCombat
@@ -285,6 +286,7 @@ object Target {
      * Limits maximum amount of damage on NPCs (while still allowing Guthans to work)
      */
     fun damageLimitModifiers(source: Character, target: Character, damage: Int, type: String = "", weapon: Item = Item.EMPTY, spell: String = ""): Int = when (target) {
+        is NPC if (target.id == "nex" || target.def["combat_def", ""] == "nex_mage") -> Nex.damage(source, target, damage, type)
         is NPC if target.id == "salarin_the_twisted" -> SalarinTheTwisted.damage(damage, type, weapon, spell)
         is NPC if (target.id.startsWith("turoth") || target.id.startsWith("kurask")) -> when {
             type == "magic" && spell != "magic_dart" -> 0

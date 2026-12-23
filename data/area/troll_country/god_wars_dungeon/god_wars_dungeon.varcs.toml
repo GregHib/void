@@ -1,6 +1,6 @@
+# Brightness of the screen, 255 is fully lit
 [godwars_darkness]
 id = 1435
 persist = true
-format = "map"
-default = "false"
-values = { "true" = 100, "false" = 255 }
+format = "int"
+default = 255

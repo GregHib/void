@@ -1,0 +1,294 @@
+package content.area.troll_country.god_wars_dungeon.zaros
+
+import content.entity.combat.hit.Damage
+import content.entity.combat.hit.Hit
+import content.entity.combat.hit.directHit
+import content.entity.combat.hit.hit
+import content.entity.combat.target
+import content.entity.effect.transform
+import content.entity.proj.shoot
+import org.rsmod.game.pathfinder.flag.CollisionFlag
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.Character
+import world.gregs.voidps.engine.entity.character.midi
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.PauseMode
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.check
+import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
+
+/**
+ * Nex as she was released in January 2011, before the drop changes of the 21st of February.
+ * Order and timing of everything she does is measured from recordings of her release week:
+ * https://youtu.be/K4wxNdm3NK8 (10th of January, unedited) and https://youtu.be/xPP02AVuXxM (14th)
+ * https://runescape.wiki/w/Nex?oldid=3832207
+ */
+class Nex : Script {
+
+    init {
+        entered("nex_chamber") {
+            if (!World.containsQueue("nex_wake")) {
+                wake(0)
+            }
+        }
+
+        npcSpawn("nex") {
+            mode = PauseMode
+            this["nex_phase"] = "intro"
+            softTimers.start("nex_fight")
+        }
+
+        npcTimerStart("nex_fight") { 1 }
+
+        npcTimerTick("nex_fight") {
+            if (players().isEmpty()) {
+                World.queue("nex_leave") { NPCs.remove(this) }
+                return@npcTimerTick Timer.CANCEL
+            }
+            if (get("nex_phase", "") == "intro") {
+                intro(this)
+            } else if (!dead) {
+                fight(this)
+            }
+            Timer.CONTINUE
+        }
+
+        npcDespawn("nex") {
+            for (npc in NPCs.at(tile.regionLevel).filter { it.id in mages || it["nex_summoned", false] }) {
+                NPCs.remove(npc)
+            }
+            if (dead) {
+                // TODO how long she takes to return isn't known
+                wake(50)
+            }
+        }
+
+        for (phase in phases) {
+            npcCondition("nex_$phase") { get("nex_phase", "") == phase }
+        }
+
+        npcCondition("nex_special") { contains("next_attack") }
+
+        npcCombatPrepare("nex") {
+            if (get("nex_phase", "") == "intro" || hasClock("nex_busy")) {
+                return@npcCombatPrepare false
+            }
+            clear("next_attack")
+            if (!hasClock("nex_special_delay")) {
+                val (special, delay) = nextSpecial(this)
+                if (special != null) {
+                    set("next_attack", special)
+                    set("nex_last_special", special)
+                    start("nex_special_delay", delay)
+                }
+            }
+            true
+        }
+
+        npcLevelChanged(Skill.Constitution, "nex") { _, _, to ->
+            val index = phases.indexOf(get("nex_phase", ""))
+            if (index == -1 || index > 3 || get("nex_barrier", false) || to > 24000 - index * 6000) {
+                return@npcLevelChanged
+            }
+            set("nex_barrier", true)
+            val mage = mages[index]
+            shout(this, "${mage.replaceFirstChar { it.uppercase() }}, don't fail me!", "nex_${voiceId(mage)}_dont_fail")
+            NPCs.findOrNull(tile.regionLevel, mage)?.set("nex_exposed", true)
+        }
+
+        npcDeath("fumus,umbra,cruor,glacies") {
+            it.respawn = false
+            val nex = NPCs.findOrNull(tile.regionLevel, "nex") ?: return@npcDeath
+            if (!nex.dead) {
+                startPhase(nex, phases[mages.indexOf(id) + 1])
+            }
+        }
+    }
+
+    private fun wake(ticks: Int) {
+        World.queue("nex_wake", ticks) {
+            if (players().isNotEmpty() && NPCs.findOrNull(centre.regionLevel, "nex") == null) {
+                NPCs.add("nex", centre)
+            }
+        }
+    }
+
+    private fun intro(nex: NPC) {
+        val tick = nex.inc("nex_intro")
+        when (tick) {
+            1 -> {
+                nex.anim("nex_awaken")
+                nex.gfx("nex_awaken")
+                shout(nex, "AT LAST!", "nex_at_last")
+            }
+            6, 11, 16, 21 -> {
+                val index = (tick - 6) / 5
+                val mage = NPCs.add(mages[index], corners[index])
+                nex.face(mage)
+                nex.anim("nex_cast_multi")
+                shout(nex, "${mages[index].replaceFirstChar { it.uppercase() }}!", "nex_${voiceId(mages[index])}")
+                mage.face(nex)
+                mage.shoot("proj_leech_defence", nex)
+            }
+            24 -> startPhase(nex, "smoke")
+        }
+    }
+
+    private fun startPhase(nex: NPC, phase: String) {
+        nex["nex_phase"] = phase
+        nex["nex_barrier"] = false
+        nex.clear("nex_last_special")
+        nex.stop("nex_special_delay")
+        val index = phases.indexOf(phase)
+        shout(nex, phaseShouts[index], phaseVoices[index])
+        if (phase == "zaros") {
+            nex.anim("nex_power_of_zaros")
+            nex.gfx("nex_power_of_zaros")
+            nex.levels.restore(Skill.Constitution, 6000)
+            // She doesn't use specials in her final phase
+            return
+        }
+        NPCs.findOrNull(nex.tile.regionLevel, mages[index])?.shoot("proj_leech_defence", nex)
+        nex.start("action_delay", 4)
+    }
+
+    /**
+     * Keeps her on a target in the chamber, flying to it if it's far away
+     */
+    private fun fight(nex: NPC) {
+        if (nex.hasClock("nex_busy")) {
+            return
+        }
+        var target = nex.target as? Player
+        if (target == null || target.dead || target.tile !in Areas["nex_chamber"] || nex.mode is PauseMode || nex.mode is EmptyMode) {
+            target = players().random(random)
+            nex.interactPlayer(target, "Attack")
+        }
+        if (nex.tile.distanceTo(target.tile) <= 8 || nex.hasClock("nex_fly_delay")) {
+            return
+        }
+        val tile = target.tile.toCuboid(3).filter { canLand(it) }.randomOrNull(random) ?: return
+        nex.start("nex_fly_delay", 4)
+        nex.steps.clear()
+        nex.anim("nex_fly")
+        nex.exactMove(tile, delay = 30)
+    }
+
+    private fun canLand(tile: Tile) = tile in Areas["nex_chamber"] && tile.toCuboid(3, 3).none { Collisions.check(it, BLOCKED) }
+
+    /**
+     * Specials are used about every seven attacks and mostly alternate
+     */
+    private fun nextSpecial(nex: NPC): Pair<String?, Int> {
+        val last = nex["nex_last_special", ""]
+        return when (nex["nex_phase", ""]) {
+            "smoke" -> if (last != "virus") {
+                "virus" to 26
+            } else if (random.nextBoolean()) {
+                "no_escape" to 26
+            } else {
+                "drag" to 26
+            }
+            // TODO unclear when she darkens the room again, sometimes it's before every trap and sometimes not for a minute
+            "shadow" -> if (last == "" || last == "shadow_traps" && random.nextBoolean()) "embrace_darkness" to 0 else "shadow_traps" to 26
+            "blood" -> if (last != "siphon") "siphon" to 26 else "blood_sacrifice" to 26
+            "ice" -> if (last != "containment") "containment" to 14 else "ice_prison" to 34
+            else -> null to 0
+        }
+    }
+
+    companion object {
+        private val centre = Tile(2924, 5202)
+        private const val BLOCKED = CollisionFlag.FLOOR or CollisionFlag.OBJECT or CollisionFlag.BLOCK_PLAYERS
+        private val phases = listOf("smoke", "shadow", "blood", "ice", "zaros")
+        private val phaseShouts = listOf("Fill my soul with smoke!", "Darken my shadow!", "Flood my lungs with blood!", "Infuse me with the power of ice!", "NOW, THE POWER OF ZAROS!")
+        private val phaseVoices = listOf("nex_fill_smoke", "nex_darken", "nex_flood_blood", "nex_infuse_me_ice", "nex_power_of_zaros")
+        private val mages = listOf("fumus", "umbra", "cruor", "glacies")
+        private val corners = listOf(Tile(2913, 5215), Tile(2937, 5215), Tile(2937, 5191), Tile(2913, 5191))
+
+        private fun voiceId(mage: String) = if (mage == "cruor") "crour" else mage
+
+        fun players(): List<Player> {
+            val area = Areas["nex_chamber"]
+            return area.toZones(0).flatMap { Players.at(it) }.filter { it.tile in area && !it.dead }
+        }
+
+        fun shout(nex: NPC, text: String, voice: String) {
+            nex.say(text)
+            voice(voice)
+        }
+
+        fun voice(voice: String) {
+            for (player in players()) {
+                player.midi(voice)
+            }
+        }
+
+        /**
+         * Stop attacking and moving for a number of [ticks], she can still be attacked
+         */
+        fun busy(nex: NPC, ticks: Int) {
+            nex.mode = EmptyMode
+            nex.steps.clear()
+            nex.start("movement_delay", ticks)
+            nex.start("nex_busy", ticks)
+        }
+
+        /**
+         * Everyone hit by the same cast takes the same roll, those praying take three quarters of it
+         * e.g. 332 and 249: https://youtu.be/K4wxNdm3NK8?t=82
+         */
+        fun cast(nex: NPC, spell: String, projectile: String, impact: String, targets: List<Player> = players(), type: String = "magic", max: (Player) -> Int = { MAX_HIT }) {
+            val roll = random.nextDouble()
+            for (target in targets) {
+                val damage = (max(target) * roll).toInt()
+                val delay = nex.shoot(projectile, target)
+                target.gfx(impact, delay)
+                nex.hit(target, offensiveType = type, delay = delay, spell = spell, damage = Damage.roll(nex, target, type, range = damage..damage))
+            }
+            nex["max_hit"] = MAX_HIT
+        }
+
+        const val MAX_HIT = 333
+
+        /**
+         * Limits [damage] from [source] to Nex or one of her mages
+         */
+        fun damage(source: Character, target: NPC, damage: Int, type: String): Int {
+            if (target.id != "nex") {
+                if (target["nex_exposed", false]) {
+                    return damage
+                }
+                target.gfx("surok_shield")
+                return 0
+            }
+            if (target["nex_phase", "intro"] == "intro" || target["nex_barrier", false] || damage <= 0) {
+                return damage.coerceAtMost(0)
+            }
+            val capped = damage.coerceAtMost(500)
+            if (target["nex_siphoning", false]) {
+                target.directHit(source, capped, "healed")
+                return 0
+            }
+            if (target.transform == "nex_deflect_melee" && Hit.meleeType(type)) {
+                // TODO how much she blocks and deflects isn't known, this is the same as a player's curse
+                source.directHit(capped / 10, "deflect", source = target)
+                return (capped * 0.6).toInt()
+            }
+            return capped
+        }
+    }
+}

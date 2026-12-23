@@ -18,7 +18,7 @@ class ZamorakBridge : Script {
                 return@objectOperate
             }
             val direction = if (tile.y <= target.tile.y) Direction.NORTH else Direction.SOUTH
-            set("godwars_darkness", direction == Direction.NORTH)
+            set("godwars_darkness", if (direction == Direction.NORTH) 100 else 255)
             face(direction)
             walkToDelay(target.tile)
             delay()

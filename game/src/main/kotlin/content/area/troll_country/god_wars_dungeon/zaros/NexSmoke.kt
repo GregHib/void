@@ -1,0 +1,160 @@
+package content.area.troll_country.god_wars_dungeon.zaros
+
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.busy
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.cast
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.shout
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.voice
+import content.entity.combat.hit.directHit
+import content.entity.effect.stun
+import content.entity.effect.toxin.poison
+import content.skill.prayer.isCurses
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
+
+class NexSmoke : Script {
+
+    private val centre = Tile(2924, 5202)
+    private val combatSkills = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)
+
+    init {
+        npcAttack("nex", "smoke") {
+            cast(this, "nex_smoke", "nex_smoke_travel", "nex_smoke_impact")
+        }
+
+        npcCombatAttack("nex") { (target, damage, _, _, spell) ->
+            if (spell == "nex_smoke" && damage > 0) {
+                poison(target, 88)
+            }
+        }
+
+        npcAttack("nex", "virus") { target ->
+            voice("nex_virus")
+            infect(target as Player)
+        }
+
+        timerStart("nex_virus") { 8 }
+
+        timerTick("nex_virus") {
+            cough(this)
+            if (dec("nex_coughs") <= 0) {
+                message("The smoke clouds around you dissipate.")
+                return@timerTick Timer.CANCEL
+            }
+            Timer.CONTINUE
+        }
+
+        npcAttack("nex", "no_escape") {
+            voice("nex_there_is")
+            noEscape(this)
+        }
+
+        npcAttack("nex", "drag") {
+            drag(this)
+        }
+    }
+
+    private fun infect(player: Player) {
+        if (player.hasClock("nex_virus_immunity")) {
+            return
+        }
+        // Coughing lasts for around twenty seconds: https://youtu.be/K4wxNdm3NK8?t=31
+        player.start("nex_virus_immunity", 40)
+        player["nex_coughs"] = 4
+        player.softTimers.start("nex_virus")
+        cough(player)
+    }
+
+    private fun cough(player: Player) {
+        player.say("*Cough*")
+        // TODO damage and amount of levels drained isn't known, only that it's "some" and "drastic"
+        player.directHit(random.nextInt(10, 51))
+        for (skill in combatSkills) {
+            player.levels.drain(skill, 2)
+        }
+        for (other in players()) {
+            if (other != player && other.tile.within(player.tile, 1)) {
+                infect(other)
+            }
+        }
+    }
+
+    /**
+     * Crouches for five ticks, disappears and flies back in down one of the four walkways
+     * https://youtu.be/K4wxNdm3NK8?t=82
+     */
+    private fun noEscape(nex: NPC) {
+        busy(nex, 8)
+        val direction = Direction.cardinal.random(random)
+        nex.queue("nex_vanish", 5) {
+            nex.tele(centre.add(direction.delta.x * 10, direction.delta.y * 10))
+            shout(nex, "NO ESCAPE!", "nex_no_escape")
+            nex.queue("nex_no_escape", 1) {
+                nex.anim("nex_fly")
+                nex.exactMove(centre, delay = 30, direction = direction.inverse())
+                for (player in players()) {
+                    if (onWalkway(player.tile, direction)) {
+                        throwBack(nex, player, direction)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onWalkway(tile: Tile, direction: Direction): Boolean {
+        val x = tile.x - centre.x - 1
+        val y = tile.y - centre.y - 1
+        val along = x * direction.delta.x + y * direction.delta.y
+        val across = if (direction.isHorizontal()) y else x
+        return along in -1..12 && across in -1..1
+    }
+
+    private fun throwBack(nex: NPC, player: Player, direction: Direction) {
+        // Hits of 394 to 686 were taken from one dash
+        player.directHit(nex, random.nextInt(300, 701))
+        val sideways = if (direction.isHorizontal()) player.tile.y - centre.y else player.tile.x - centre.x
+        val landing = when (direction) {
+            Direction.NORTH -> centre.add(sideways, -2)
+            Direction.SOUTH -> centre.add(sideways, 4)
+            Direction.EAST -> centre.add(-2, sideways)
+            else -> centre.add(4, sideways)
+        }
+        player.steps.clear()
+        player.anim("nex_thrown_back", override = true)
+        player.exactMove(landing, delay = 45, direction = direction)
+        disablePrayers(player, 8)
+    }
+
+    /**
+     * Pulls in whoever is furthest away
+     */
+    private fun drag(nex: NPC) {
+        val player = players().maxByOrNull { it.tile.distanceTo(nex.tile) } ?: return
+        player.message("Nex draws you in...")
+        player.steps.clear()
+        player.gfx("nex_drag")
+        player.anim("nex_drag")
+        player.exactMove(nex.tile.add(1, 1), delay = 60)
+        nex.stun(player, 3)
+        disablePrayers(player, 8)
+    }
+
+    companion object {
+        fun disablePrayers(player: Player, ticks: Int) {
+            player["sever_ticks"] = ticks
+            player.softTimers.start("sever")
+            player.message("You've been injured and can't use ${if (player.isCurses()) "deflect curses" else "protection prayers"}!")
+        }
+    }
+}

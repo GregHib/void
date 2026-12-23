@@ -1,0 +1,32 @@
+[godwars_frozen_door]
+id = 57211
+
+[godwars_prison_hole_base]
+id = 57254
+
+[godwars_prison_hole]
+id = 57255
+
+[godwars_prison_hole_rope]
+id = 57256
+
+[godwars_prison_rope]
+id = 57260
+
+[godwars_prison_pipe]
+id = 57234
+
+[godwars_prison_landslide]
+id = 57225
+
+[godwars_prison_frozen_wall]
+id = 57264
+
+[nex_shadow_trap]
+id = 57261
+
+[nex_containment_stalagmite]
+id = 57262
+
+[nex_prison_stalagmite]
+id = 57263

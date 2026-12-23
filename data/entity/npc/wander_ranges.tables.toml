@@ -52171,3 +52171,22 @@ wander_range = 0
 
 [.leprechaun_panic]
 wander_range = 0
+
+[.nex]
+max_range = 40
+
+[.fumus]
+max_range = 14
+wander_range = 0
+
+[.umbra]
+max_range = 14
+wander_range = 0
+
+[.cruor]
+max_range = 14
+wander_range = 0
+
+[.glacies]
+max_range = 14
+wander_range = 0

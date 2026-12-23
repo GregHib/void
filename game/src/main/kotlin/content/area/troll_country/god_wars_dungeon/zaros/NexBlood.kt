@@ -1,0 +1,106 @@
+package content.area.troll_country.god_wars_dungeon.zaros
+
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.busy
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.cast
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.players
+import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.voice
+import content.entity.combat.hit.directHit
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.colourOverlay
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.map.collision.random
+import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.type.random
+
+class NexBlood : Script {
+
+    init {
+        npcAttack("nex", "blood") { target ->
+            cast(this, "nex_blood", "nex_blood_travel", "blood_barrage_impact", listOf(target as Player))
+        }
+
+        npcCombatAttack("nex") { (_, damage, _, _, spell) ->
+            if ((spell == "nex_blood" || spell == "nex_sacrifice") && damage > 0) {
+                directHit(damage / 4, "healed") // TODO amount healed isn't known, this is the same as blood barrage
+            }
+        }
+
+        npcAttack("nex", "siphon") {
+            voice("nex_siphon")
+            siphon(this)
+        }
+
+        npcDeath("blood_reaver") {
+            if (get("nex_summoned", false)) {
+                it.respawn = false
+            }
+        }
+
+        npcAttack("nex", "blood_sacrifice") { target ->
+            voice("nex_blood_sacrifice")
+            sacrifice(this, target as Player)
+        }
+    }
+
+    /**
+     * Any damage heals her for the next eight ticks
+     * https://youtu.be/K4wxNdm3NK8?t=220
+     */
+    private fun siphon(nex: NPC) {
+        busy(nex, 8)
+        // Life left in the last reavers returns to her
+        // https://runescape.wiki/w/Nex?oldid=4463733
+        for (reaver in NPCs.at(nex.tile.regionLevel).filter { it.id == "blood_reaver" && it["nex_summoned", false] && !it.dead }) {
+            nex.directHit(reaver.levels.get(Skill.Constitution), "healed")
+            NPCs.remove(reaver)
+        }
+        nex["nex_siphoning"] = true
+        nex.queue("nex_siphon_end", 8) {
+            nex["nex_siphoning"] = false
+        }
+        // They come in pairs away from her, on a rare occasion not at all
+        // https://runescape.wiki/w/Nex?oldid=3832207
+        if (random.nextInt(10) == 0) {
+            return
+        }
+        val tile = Areas["nex_chamber"].random(size = 2) ?: return
+        repeat(2) {
+            val reaver = NPCs.add("blood_reaver", tile.toCuboid(2).random(size = 2) ?: tile)
+            reaver["nex_summoned"] = true
+            reaver.gfx("summon_familiar_size_2")
+            reaver.interactPlayer(players().random(random), "Attack")
+        }
+    }
+
+    /**
+     * The target glows for as long as they have to get away
+     * https://youtu.be/K4wxNdm3NK8?t=234
+     */
+    private fun sacrifice(nex: NPC, target: Player) {
+        target.message("Nex has marked you for a blood sacrifice! RUN!") // TODO proper message
+        target.colourOverlay(RED, 0, 180)
+        target.softTimers.start("colour_overlay")
+        nex.queue("nex_blood_sacrifice", 5) {
+            // TODO distance needed isn't known
+            if (target.dead || target.tile !in Areas["nex_chamber"] || !target.tile.within(nex.tile.add(1, 1), 7)) {
+                return@queue
+            }
+            nex.anim("nex_cast_multi")
+            cast(nex, "nex_sacrifice", "nex_blood_travel", "blood_barrage_impact")
+            for (player in players()) {
+                player.levels.set(Skill.Prayer, player.levels.get(Skill.Prayer) / 2)
+            }
+        }
+    }
+
+    private companion object {
+        // Strength 100, lightness 60, saturation 7, hue 0
+        private const val RED = 0x643C0700
+    }
+}

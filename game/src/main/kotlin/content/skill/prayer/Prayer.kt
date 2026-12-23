@@ -72,6 +72,13 @@ object Prayer {
                     target["protected_damage"] = reduced
                     return damage - reduced
                 }
+                if (source.id == "nex" || source.id == "blood_reaver") {
+                    // Nex: https://youtu.be/K4wxNdm3NK8?t=82
+                    // Most of a reaver's damage is blocked: https://runescape.wiki/w/Blood_reaver?oldid=3843198
+                    val reduced = if (source.id == "nex") damage / 4 else damage * 3 / 4
+                    target["protected_damage"] = reduced
+                    return damage - reduced
+                }
                 target["protected_damage"] = damage
                 return 0
             }
