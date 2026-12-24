@@ -57,11 +57,13 @@ class ServantsGuild : Script {
             return
         }
         if (get("house_servant", "none") != "none") {
-            statement("You already have a servant.") // TODO proper message
+            // https://oldschool.runescape.wiki/w/Transcript:Rick
+            statement("You already have a servant.")
             return
         }
         if (beds() < 2) {
-            statement("You need a second bedroom with a bed for your servant to sleep in.") // TODO proper message
+            // https://oldschool.runescape.wiki/w/Transcript:Rick
+            statement("You need a second bedroom with a bed for your servant to sleep in.")
             return
         }
         if (!inventory.remove("coins", wage(row))) {
