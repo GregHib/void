@@ -19,6 +19,7 @@ import content.skill.construction.HouseHotspots.removeHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
 import content.skill.construction.HouseRooms.houseRoom
 import content.skill.construction.HouseRooms.houseRoomIds
+import content.skill.construction.HouseRooms.moveHouseRoom
 import content.skill.construction.HouseRooms.removeHouseRoom
 import dialogueContinue
 import dialogueOption
@@ -156,6 +157,27 @@ class HouseRoomsTest : WorldTest() {
 
         assertEquals(0, pets().size)
         assertEquals(1, player.inventories.inventory("pet_house").count("pet_cat"))
+    }
+
+    @Test
+    fun `Pets stay in their house while a menagerie is moved and roam its new room afterwards`() {
+        val player = createOwner()
+        player.addHouseRoom("menagerie", room)
+        player.inventories.inventory("pet_house").add("pet_cat")
+        val pets = { NPCs.filter { it.id == "poh_growncat" } }
+        player.enterPortal(2)
+        tick(5)
+        assertEquals(0, pets().size)
+
+        val moved = roomPosition(1, 6, GROUND_LEVEL)
+        player.moveHouseRoom(room, moved, 0)
+        player.leaveHouse()
+        player.tele(exit)
+        player.enterPortal(1)
+
+        // Pets wander up to five tiles from where they came out
+        val centre = roomZone(player.instance()!!.tile.zone, moved).tile.add(4, 4)
+        assertTrue(pets().single().tile.distanceTo(centre) <= 9)
     }
 
     @Test
