@@ -38,6 +38,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
@@ -268,6 +269,13 @@ class NexBotsTest : WorldTest() {
         }
         assertEquals(1, admin.bank.count("chaotic_crossbow"))
         assertEquals(1, admin.inventory.count("pack_yak_pouch"))
+
+        // Only what's missing is topped up
+        admin.beastOfBurden.remove("saradomin_brew_4", 5)
+        runTest { Commands.call(admin, "nex_loadout") }
+        tick(5)
+        assertEquals(21, admin.beastOfBurden.count("saradomin_brew_4"))
+        assertEquals(9, admin.beastOfBurden.count("super_restore_4"))
     }
 
     @Test

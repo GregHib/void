@@ -189,7 +189,10 @@ data class Loadout(
         player.beastOfBurden.transaction {
             for (slot in this@Loadout.inventory) {
                 val id = slot.ids.first()
-                addToLimit(id, (slot.min ?: 1) - inventory.count(id))
+                val missing = (slot.min ?: 1) - inventory.count(id)
+                if (missing > 0) {
+                    addToLimit(id, missing)
+                }
             }
         }
     }
