@@ -225,7 +225,7 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 CombatApi.swing(character, target, character.fightStyle)
             } else if (character is Player) {
                 val style = character.fightStyle
-                if (style == "magic" || style == "blaze") {
+                if (style == "magic") {
                     if (Magic.castSpell(character, target)) {
                         CombatApi.swing(character, target, character.weapon.id, style)
                     }

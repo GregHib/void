@@ -22,15 +22,6 @@ object Magic {
             return false
         }
         val spell = source.spell
-        val salamander = source.weapon.def["weapon_type", ""] == "salamander" && spell.isBlank()
-
-        if (salamander) {
-            source.anim("salamander_scorch")
-            source.gfx("salamander_blaze")
-            source.hit(target, delay = 0)
-            return true
-        }
-
         val row = Rows.get("spells.$spell")
         val time = time(source, target, row)
         source.anim(animation(source, row))
@@ -55,9 +46,6 @@ object Magic {
     }
 
     fun animation(source: Character, row: RowDefinition): String {
-        if (source.weapon.def["weapon_type", ""] == "salamander" && source.spell.isBlank()) {
-            return "salamander_scorch"
-        }
         val staff = source.weapon.def["category", ""] == "staff"
         val anim = row.anim("animation")
         return if (staff) {
@@ -68,9 +56,6 @@ object Magic {
     }
 
     fun graphic(source: Character, row: RowDefinition): String {
-        if (source.weapon.def["weapon_type", ""] == "salamander" && source.spell.isBlank()) {
-            return "salamander_blaze"
-        }
         if (source is Player || source is NPC && source.categories.contains("human")) {
             val staff = source.weapon.def["category", ""] == "staff"
             val anim = row.gfx("graphic")
@@ -86,9 +71,6 @@ object Magic {
     }
 
     fun time(source: Character, target: Character, row: RowDefinition): Int {
-        if (source.weapon.def["weapon_type", ""] == "salamander" && source.spell.isBlank()) {
-            return 0
-        }
         val projectiles = row.rowList("projectiles")
         if (projectiles.isEmpty()) {
             return source.shoot(id = row.rowId, target = target)
