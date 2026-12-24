@@ -5,11 +5,16 @@ import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
 import content.entity.combat.hit.directHit
 import content.entity.combat.killer
+import content.entity.player.bank.bank
+import content.skill.summoning.follower
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.command.Commands
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.MapDefinitions
 import world.gregs.voidps.engine.entity.character.colourOverlay
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
@@ -20,14 +25,20 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.beastOfBurden
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 import kotlin.test.assertEquals
@@ -214,6 +225,44 @@ class NexBotsTest : WorldTest() {
         nex.levels.set(Skill.Constitution, 1000)
         tick(5)
         assertTrue(bot.tile.distanceTo(nex.tile.add(1, 1)) > 5)
+    }
+
+    @Test
+    fun `Loadout command banks items and gives gear with a full pack yak`() {
+        val admin = createPlayer(bank)
+        admin.rights = PlayerRights.Admin
+        runTest { Commands.call(admin, "master") }
+        admin.inventory.add("coins", 5)
+        admin.equipment.set(EquipSlot.Weapon.index, "abyssal_whip")
+
+        // Same again when there's already a yak
+        repeat(2) {
+            runTest { Commands.call(admin, "nex_loadout") }
+            tick(5)
+
+            assertEquals(5, admin.bank.count("coins"))
+            assertEquals(1, admin.bank.count("abyssal_whip"))
+            assertEquals("chaotic_crossbow", admin.equipped(EquipSlot.Weapon).id)
+            assertEquals(14, admin.inventory.count("saradomin_brew_4"))
+            assertEquals("pack_yak_familiar", admin.follower?.id)
+            assertEquals(30, admin.beastOfBurden.count)
+        }
+        assertEquals(1, admin.bank.count("chaotic_crossbow"))
+        assertEquals(1, admin.inventory.count("pack_yak_pouch"))
+    }
+
+    @Test
+    fun `Loadout command keeps items which can't be banked`() {
+        val admin = createPlayer(bank)
+        admin.rights = PlayerRights.Admin
+        val item = ItemDefinitions.definitions.first { it.stringId.isNotEmpty() && it["unbankable", 0] == 1 }.stringId
+        admin.inventory.add(item)
+
+        runTest { Commands.call(admin, "nex_loadout") }
+        tick(5)
+
+        assertEquals(1, admin.inventory.count(item))
+        assertTrue(admin.equipment.isEmpty())
     }
 
     private fun reload(enabled: String) {

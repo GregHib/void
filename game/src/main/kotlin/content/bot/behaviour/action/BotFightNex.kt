@@ -13,7 +13,6 @@ import content.entity.effect.stunned
 import content.skill.magic.jewellery.teleport
 import content.skill.melee.weapon.attackRange
 import content.skill.summoning.dismissFamiliar
-import content.skill.summoning.ensureBeastOfBurdenInventory
 import content.skill.summoning.follower
 import content.skill.summoning.hasBeastOfBurden
 import org.rsmod.game.pathfinder.LineValidator
@@ -37,7 +36,6 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
 import world.gregs.voidps.network.client.instruction.InteractDialogue
 import world.gregs.voidps.network.client.instruction.InteractNPC
 import world.gregs.voidps.network.client.instruction.InteractObject
@@ -98,14 +96,7 @@ data object BotFightNex : BotAction {
             return
         }
         if (player.hasBeastOfBurden()) {
-            player.ensureBeastOfBurdenInventory()
-            val supplies = LoadoutDefinitions.get("nex_pack_yak").inventory
-            player.beastOfBurden.transaction {
-                for (slot in supplies) {
-                    val id = slot.ids.first()
-                    addToLimit(id, (slot.min ?: 1) - inventory.count(id))
-                }
-            }
+            LoadoutDefinitions.get("nex_pack_yak").fillFamiliar(player)
         }
         val click = when {
             player.interfaces.contains("dialogue_message3") -> "dialogue_message3" to "continue"
