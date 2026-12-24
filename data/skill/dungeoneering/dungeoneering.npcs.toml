@@ -23,20 +23,25 @@ examine = "Pretty active for a dead guy."
 
 [pondskater_dungeoneering]
 id = 12089
+collision = "sea"
 examine = "One of these things has the key. Could it be this one?"
 
 [pondskater_dungeoneering_nokey]
 id = 12090
+collision = "sea"
 
 [pondskater_dungeoneering_2]
 id = 12091
+collision = "sea"
 examine = "One of these things has the key. Could it be this one?"
 
 [pondskater_dungeoneering_3]
 id = 12092
+collision = "sea"
 
 [pondskater_dungeoneering_4]
 id = 12093
+collision = "sea"
 
 [rand_sliding_block_puzzle_tile_01_frozen]
 id = 12125

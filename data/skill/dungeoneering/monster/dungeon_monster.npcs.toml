@@ -7998,6 +7998,7 @@ id = 10980
 
 [rand_runt_weak_1]
 id = 10981
+combat_def = "rand_ghost_weak_1"
 hitpoints = 50 # Guess
 att = 5 # Guess
 str = 5 # Guess
@@ -8005,6 +8006,7 @@ def = 5 # Guess
 
 [rand_runt_strong_1]
 id = 10982
+combat_def = "rand_ghost_strong_1"
 hitpoints = 50 # Guess
 att = 5 # Guess
 str = 5 # Guess
@@ -8012,6 +8014,7 @@ def = 5 # Guess
 
 [rand_runt_weak_2]
 id = 10983
+combat_def = "rand_ghost_weak_2"
 hitpoints = 150 # Guess
 att = 12 # Guess
 str = 12 # Guess
@@ -8019,6 +8022,7 @@ def = 13 # Guess
 
 [rand_runt_strong_2]
 id = 10984
+combat_def = "rand_ghost_strong_2"
 hitpoints = 150 # Guess
 att = 12 # Guess
 str = 12 # Guess
@@ -8026,6 +8030,7 @@ def = 13 # Guess
 
 [rand_runt_weak_3]
 id = 10985
+combat_def = "rand_ghost_weak_3"
 hitpoints = 200
 att = 23
 str = 20
@@ -8033,6 +8038,7 @@ def = 23
 
 [rand_runt_strong_3]
 id = 10986
+combat_def = "rand_ghost_strong_3"
 hitpoints = 200
 att = 23
 str = 20
@@ -8040,6 +8046,7 @@ def = 23
 
 [rand_runt_weak_4]
 id = 10987
+combat_def = "rand_ghost_weak_4"
 hitpoints = 360 # Guess
 att = 30 # Guess
 str = 30 # Guess
@@ -8047,6 +8054,7 @@ def = 33 # Guess
 
 [rand_runt_strong_4]
 id = 10988
+combat_def = "rand_ghost_strong_4"
 hitpoints = 360 # Guess
 att = 30 # Guess
 str = 30 # Guess
@@ -8054,6 +8062,7 @@ def = 33 # Guess
 
 [rand_runt_weak_5]
 id = 10989
+combat_def = "rand_ghost_weak_5"
 hitpoints = 550 # Guess
 att = 47 # Guess
 str = 47 # Guess
@@ -8061,6 +8070,7 @@ def = 50 # Guess
 
 [rand_runt_strong_5]
 id = 10990
+combat_def = "rand_ghost_strong_5"
 hitpoints = 550 # Guess
 att = 47 # Guess
 str = 47 # Guess
@@ -8068,6 +8078,7 @@ def = 50 # Guess
 
 [rand_runt_weak_6]
 id = 10991
+combat_def = "rand_ghost_weak_6"
 hitpoints = 780 # Guess
 att = 65 # Guess
 str = 65 # Guess
@@ -8075,6 +8086,7 @@ def = 71 # Guess
 
 [rand_runt_strong_6]
 id = 10992
+combat_def = "rand_ghost_strong_6"
 hitpoints = 780 # Guess
 att = 65 # Guess
 str = 65 # Guess
@@ -8082,6 +8094,7 @@ def = 71 # Guess
 
 [rand_runt_weak_7]
 id = 10993
+combat_def = "rand_ghost_weak_7"
 hitpoints = 1050 # Guess
 att = 88 # Guess
 str = 88 # Guess
@@ -8089,6 +8102,7 @@ def = 96 # Guess
 
 [rand_runt_strong_7]
 id = 10994
+combat_def = "rand_ghost_strong_7"
 hitpoints = 1050 # Guess
 att = 88 # Guess
 str = 88 # Guess
@@ -8096,6 +8110,7 @@ def = 96 # Guess
 
 [rand_runt_weak_8]
 id = 10995
+combat_def = "rand_ghost_weak_8"
 hitpoints = 1340 # Guess
 att = 112 # Guess
 str = 112 # Guess
@@ -8103,6 +8118,7 @@ def = 121 # Guess
 
 [rand_runt_strong_8]
 id = 10996
+combat_def = "rand_ghost_strong_8"
 hitpoints = 1340 # Guess
 att = 112 # Guess
 str = 112 # Guess
@@ -8110,6 +8126,7 @@ def = 121 # Guess
 
 [rand_runt_weak_9]
 id = 10997
+combat_def = "rand_ghost_weak_9"
 hitpoints = 1340 # Guess
 att = 112 # Guess
 str = 112 # Guess
@@ -8117,6 +8134,7 @@ def = 121 # Guess
 
 [rand_runt_strong_9]
 id = 10998
+combat_def = "rand_ghost_strong_9"
 hitpoints = 1660 # Guess
 att = 139 # Guess
 str = 139 # Guess
@@ -8124,6 +8142,7 @@ def = 151 # Guess
 
 [rand_runt_weak_10]
 id = 10999
+combat_def = "rand_ghost_weak_10"
 hitpoints = 1960 # Guess
 att = 164 # Guess
 str = 164 # Guess
@@ -8131,6 +8150,7 @@ def = 177 # Guess
 
 [rand_runt_strong_10]
 id = 11000
+combat_def = "rand_ghost_strong_10"
 hitpoints = 1960 # Guess
 att = 164 # Guess
 str = 164 # Guess
@@ -10726,6 +10746,7 @@ id = 12972
 
 [rand_kill_leader_leader_01]
 id = 12973
+combat_def = "forgotten_mage_1" # TODO
 hitpoints = 100 # Guess
 att = 8 # Guess
 str = 8 # Guess
@@ -10734,6 +10755,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_02]
 id = 12974
+combat_def = "forgotten_mage_2" # TODO
 hitpoints = 270 # Guess
 att = 23 # Guess
 str = 22 # Guess
@@ -10742,6 +10764,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_03]
 id = 12975
+combat_def = "forgotten_mage_3" # TODO
 hitpoints = 430 # Guess
 att = 38 # Guess
 str = 37 # Guess
@@ -10750,6 +10773,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_04]
 id = 12976
+combat_def = "forgotten_mage_4" # TODO
 hitpoints = 630 # Guess
 att = 55 # Guess
 str = 54 # Guess
@@ -10758,6 +10782,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_05]
 id = 12977
+combat_def = "forgotten_mage_5" # TODO
 hitpoints = 780 # Guess
 def = 70 # Guess
 mage = 92 # Guess
@@ -10765,6 +10790,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_06]
 id = 12978
+combat_def = "forgotten_mage_6" # TODO
 hitpoints = 950 # Guess
 def = 85 # Guess
 mage = 111 # Guess
@@ -10772,6 +10798,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_07]
 id = 12979
+combat_def = "forgotten_mage_7" # TODO
 hitpoints = 1090 # Guess
 def = 98 # Guess
 mage = 127 # Guess
@@ -10779,6 +10806,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_08]
 id = 12980
+combat_def = "forgotten_mage_8" # TODO
 hitpoints = 1300 # Guess
 def = 116 # Guess
 mage = 151 # Guess
@@ -10786,6 +10814,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_09]
 id = 12981
+combat_def = "forgotten_mage_9" # TODO
 hitpoints = 1430 # Guess
 def = 128 # Guess
 mage = 166 # Guess
@@ -10793,6 +10822,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_10]
 id = 12982
+combat_def = "forgotten_mage_10" # TODO
 hitpoints = 1590 # Guess
 def = 143 # Guess
 mage = 185 # Guess
@@ -10800,6 +10830,7 @@ examine = "The leader of a long-forgotten band of mercenaries."
 
 [rand_kill_leader_leader_11]
 id = 12983
+combat_def = "forgotten_mage_11" # TODO
 hitpoints = 1960 # Guess
 def = 175 # Guess
 mage = 228 # Guess

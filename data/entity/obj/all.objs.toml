@@ -1347,18 +1347,6 @@ examine = "Someone's been chopping logs."
 id = 37007
 examine = "A burning candle."
 
-[pillar_73]
-id = 37204
-examine = "A stone pillar."
-
-[pillar_74]
-id = 37207
-examine = "A stone pillar."
-
-[pillar_75]
-id = 37219
-examine = "A stone pillar."
-
 [corpse_56]
 id = 37296
 examine = "He looks very relaxed."
@@ -1478,18 +1466,6 @@ examine = "A candle."
 [charms_6]
 id = 40075
 examine = "Trinkets and stuff."
-
-[coffin_37]
-id = 40172
-examine = "It's been blessed."
-
-[coffin_38]
-id = 40175
-examine = "It's been blessed."
-
-[coffin_39]
-id = 40181
-examine = "It's sealed shut."
 
 [fountain_22]
 id = 41448
@@ -1658,54 +1634,6 @@ examine = "A plant."
 id = 52800
 examine = "Two little fishes forever spew water into the pond."
 
-[pillar_112]
-id = 54118
-examine = "A stone pillar."
-
-[pillar_11]
-id = 54119
-examine = "A stone pillar."
-
-[pillar_114]
-id = 54120
-examine = "A stone pillar."
-
-[pillar_115]
-id = 54121
-examine = "A stone pillar."
-
-[pillar_116]
-id = 54122
-examine = "A stone pillar."
-
-[pillar_117]
-id = 54123
-examine = "A stone pillar."
-
-[pillar_118]
-id = 54124
-examine = "A stone pillar."
-
-[pillar_119]
-id = 54125
-examine = "A stone pillar."
-
-[pillar_120]
-id = 54126
-examine = "A stone pillar."
-
-[pillar_121]
-id = 54127
-examine = "A stone pillar."
-
-[pillar_122]
-id = 54128
-examine = "A stone pillar."
-
-[pillar_123]
-id = 54129
-examine = "A stone pillar."
-
 [fountain_32]
 id = 54410
 examine = "A strange hole in the wall."
@@ -1786,30 +1714,6 @@ examine = "Her..lies .od B.nny.."
 id = 54456
 examine = "Her..lies .od B.nny.."
 
-[coffin_40]
-id = 54571
-examine = "It's sealed shut."
-
-[coffin_41]
-id = 54572
-examine = "It's open."
-
-[coffin_42]
-id = 54582
-examine = "It's sealed shut."
-
-[coffin_43]
-id = 54583
-examine = "It's open."
-
-[coffin_44]
-id = 54593
-examine = "It's sealed shut."
-
-[coffin_45]
-id = 54594
-examine = "It's open."
-
 [candle_19]
 id = 54959
 examine = "A candle."
@@ -1833,30 +1737,6 @@ examine = "A candle."
 [candle_24]
 id = 54964
 examine = "A candle."
-
-[coffin_46]
-id = 55451
-examine = "It's open."
-
-[coffin_47]
-id = 55452
-examine = "It's been blessed."
-
-[coffin_48]
-id = 55463
-examine = "It's been blessed."
-
-[coffin_49]
-id = 55465
-examine = "It's sealed shut."
-
-[coffin_50]
-id = 55466
-examine = "It's open."
-
-[coffin_51]
-id = 55467
-examine = "It's been blessed."
 
 [corpse_59]
 id = 56877
