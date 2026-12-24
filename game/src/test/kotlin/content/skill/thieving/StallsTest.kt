@@ -37,6 +37,23 @@ internal class StallsTest : WorldTest() {
     }
 
     @Test
+    fun `Steal from the Draynor seed stalls`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+        for (tile in listOf(Tile(3075, 3249), Tile(3079, 3253))) {
+            val player = createPlayer(tile.addY(-1), "thief_${tile.x}")
+            player.levels.set(Skill.Thieving, 27)
+            val stall = GameObjects.find(tile, "seed_stall")
+
+            player.objectOption(stall, "Steal from")
+            tick(5)
+
+            assertEquals(10.0, player.experience.get(Skill.Thieving))
+        }
+    }
+
+    @Test
     fun `Guard attacks a thief when a knight ignores the theft`() {
         val (player, stall) = thief()
         createNPC("knight_of_ardougne", Tile(2665, 3311))
