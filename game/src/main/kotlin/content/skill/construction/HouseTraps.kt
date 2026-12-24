@@ -2,6 +2,7 @@ package content.skill.construction
 
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
+import content.skill.construction.House.Companion.changeFloor
 import content.skill.construction.House.Companion.houseBase
 import content.skill.construction.House.Companion.houseOwner
 import content.skill.construction.HouseGrid.roomZone
@@ -142,21 +143,15 @@ class HouseTraps : Script {
         }
         val stairs = ids.indexOf("dungeon_stairs")
         if (stairs != -1) {
-            with(House) { changeFloor(roomZone(base, owner.houseRoomPositions[stairs]).tile.add(2, 2)) }
+            changeFloor(roomZone(base, owner.houseRoomPositions[stairs]).tile.add(2, 2))
         }
     }
 
     /**
      * The trap covering [tile] in a dungeon pit, each is two tiles wide
      */
-    private fun pitTrap(tile: Tile): GameObject? {
-        for (x in 0..1) {
-            for (y in 0..1) {
-                return GameObjects.at(tile.add(-x, -y)).firstOrNull { it.id.endsWith("_pit_trap") } ?: continue
-            }
-        }
-        return null
-    }
+    private fun pitTrap(tile: Tile): GameObject? = listOf(tile, tile.addY(-1), tile.addX(-1), tile.add(-1, -1))
+        .firstNotNullOfOrNull { corner -> GameObjects.at(corner).firstOrNull { it.id.endsWith("_pit_trap") } }
 
     private fun Player.springPit(trap: GameObject) {
         val row = Rows.getOrNull("house_pit_traps.${trap.id}") ?: return

@@ -165,57 +165,59 @@ class KittenInteract : Script {
             }
         }
     }
+
+    companion object {
+        /**
+         * Sends the player's [cat] running after its [prey] until it can pounce or [ticks] run out, then back to the player.
+         * Prey which is caught comes back if it respawns, otherwise it's gone for good.
+         */
+        fun Player.chase(cat: NPC, prey: NPC, ticks: Int = CHASE_TICKS, finish: suspend Player.(caught: Boolean) -> Unit = {}) {
+            if ((cat.mode as? Follow)?.target !== prey) {
+                // Heads for the prey itself as an npc which has never moved has nothing to follow
+                cat.mode = Follow(cat, prey, TargetStrategy(cat, prey))
+                cat.running = true
+            }
+            queue("kitten_chase", 1) {
+                val found = pet?.index == cat.index && prey.catchable()
+                val reached = found && prey.tile.distanceTo(cat.tile) <= POUNCE_RADIUS
+                if (found && !reached && ticks > 1) {
+                    chase(cat, prey, ticks - 1, finish)
+                    return@queue
+                }
+                if (reached) {
+                    cat.face(prey)
+                    cat.anim("pet_pounce_kitten")
+                }
+                queue("kitten_chase_resolve", 1) {
+                    cat.running = false
+                    if (pet?.index == cat.index) {
+                        cat.mode = Follow(cat, this)
+                    }
+                    val caught = reached && random.nextDouble() < CATCH_CHANCE && prey.catchable()
+                    if (caught) {
+                        eat(prey)
+                    }
+                    finish(caught)
+                }
+            }
+        }
+
+        private fun NPC.catchable() = NPCs.indexed(index) === this && !hide && !dead
+
+        private fun eat(prey: NPC) {
+            if (!prey.contains("respawn_tile")) {
+                NPCs.remove(prey)
+                return
+            }
+            prey.steps.clear()
+            prey.attackers.clear()
+            prey.damageDealers.clear()
+            prey.respawn(prey["respawn_delay", 60])
+        }
+    }
 }
 
 fun isHellcat(cat: NPC): Boolean = petRowForNpc(cat.petNpc())?.rowId == "hellcat"
-
-/**
- * Sends the player's [cat] running after its [prey] until it can pounce or [ticks] run out, then back to the player.
- * Prey which is caught comes back if it respawns, otherwise it's gone for good.
- */
-fun Player.chase(cat: NPC, prey: NPC, ticks: Int = CHASE_TICKS, finish: suspend Player.(caught: Boolean) -> Unit = {}) {
-    if ((cat.mode as? Follow)?.target !== prey) {
-        // Heads for the prey itself as an npc which has never moved has nothing to follow
-        cat.mode = Follow(cat, prey, TargetStrategy(cat, prey))
-        cat.running = true
-    }
-    queue("kitten_chase", 1) {
-        val found = pet?.index == cat.index && prey.catchable()
-        val reached = found && prey.tile.distanceTo(cat.tile) <= POUNCE_RADIUS
-        if (found && !reached && ticks > 1) {
-            chase(cat, prey, ticks - 1, finish)
-            return@queue
-        }
-        if (reached) {
-            cat.face(prey)
-            cat.anim("pet_pounce_kitten")
-        }
-        queue("kitten_chase_resolve", 1) {
-            cat.running = false
-            if (pet?.index == cat.index) {
-                cat.mode = Follow(cat, this)
-            }
-            val caught = reached && random.nextDouble() < CATCH_CHANCE && prey.catchable()
-            if (caught) {
-                eat(prey)
-            }
-            finish(caught)
-        }
-    }
-}
-
-private fun NPC.catchable() = NPCs.indexed(index) === this && !hide && !dead
-
-private fun eat(prey: NPC) {
-    if (!prey.contains("respawn_tile")) {
-        NPCs.remove(prey)
-        return
-    }
-    prey.steps.clear()
-    prey.attackers.clear()
-    prey.damageDealers.clear()
-    prey.respawn(prey["respawn_delay", 60])
-}
 
 /** Adult-cat catspeak Talk-to: 4-option chathead tree that re-opens until the player picks the quit option. */
 suspend fun Player.talkToCatWithAmulet(cat: NPC) {

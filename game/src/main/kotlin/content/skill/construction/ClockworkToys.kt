@@ -1,13 +1,14 @@
 package content.skill.construction
 
 import content.skill.construction.House.Companion.inOwnHouse
-import content.skill.summoning.pet.chase
+import content.skill.summoning.pet.KittenInteract.Companion.chase
 import content.skill.summoning.pet.pet
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -48,18 +49,7 @@ class ClockworkToys : Script {
         }
 
         itemOption("Release", "toy_soldier_wound,toy_doll_wound,toy_mouse_wound") { (item, slot) ->
-            if (inOwnHouse() && get("house_build_mode", false)) {
-                message("You cannot release clockwork toys while in building mode.")
-                return@itemOption
-            }
-            if (!inventory.remove(slot, item.id)) {
-                return@itemOption
-            }
-            val facing = if (direction == Direction.NONE) Direction.SOUTH else direction
-            val toy = NPCs.add(item.id.removeSuffix("_wound"), tile, facing, ticks = -1, owner = this)
-            toy["toy_direction"] = facing
-            toy["toy_ticks"] = windTicks
-            toy.softTimers.start("clockwork_toy")
+            release(item.id, slot)
         }
 
         npcTimerStart("clockwork_toy") { 1 }
@@ -79,31 +69,50 @@ class ClockworkToys : Script {
         }
 
         npcOperate("Pick-up", toys) { (target) ->
-            if (target["owner", ""] != accountName) {
-                message("That isn't your toy.") // TODO proper message
-                return@npcOperate
-            }
-            if (inventory.isFull()) {
-                inventoryFull()
-                return@npcOperate
-            }
-            anim("climb_down")
-            // Catch chances from https://oldschool.runescape.wiki/w/Toy_mouse
-            val chance = when (target.id) {
-                "toy_mouse" -> 60..250
-                "toy_doll" -> 180..250
-                else -> null
-            }
-            if (chance != null && !Level.success(levels.get(Skill.Agility), chance)) {
-                message("You fail to catch the ${target.id.removePrefix("toy_")}.") // TODO proper message
-                return@npcOperate
-            }
-            inventory.add(target.id)
-            NPCs.remove(target)
-            if (chance != null) {
-                message("You catch the ${target.id.removePrefix("toy_")}.")
-                exp(Skill.Agility, 3.0)
-            }
+            pickUp(target)
+        }
+    }
+
+    private fun Player.release(item: String, slot: Int) {
+        if (inOwnHouse() && get("house_build_mode", false)) {
+            message("You cannot release clockwork toys while in building mode.")
+            return
+        }
+        if (!inventory.remove(slot, item)) {
+            return
+        }
+        val facing = if (direction == Direction.NONE) Direction.SOUTH else direction
+        val toy = NPCs.add(item.removeSuffix("_wound"), tile, facing, ticks = -1, owner = this)
+        toy["toy_direction"] = facing
+        toy["toy_ticks"] = windTicks
+        toy.softTimers.start("clockwork_toy")
+    }
+
+    private fun Player.pickUp(toy: NPC) {
+        if (toy["owner", ""] != accountName) {
+            message("That isn't your toy.") // TODO proper message
+            return
+        }
+        if (inventory.isFull()) {
+            inventoryFull()
+            return
+        }
+        anim("climb_down")
+        // Catch chances from https://oldschool.runescape.wiki/w/Toy_mouse
+        val chance = when (toy.id) {
+            "toy_mouse" -> 60..250
+            "toy_doll" -> 180..250
+            else -> null
+        }
+        if (chance != null && !Level.success(levels.get(Skill.Agility), chance)) {
+            message("You fail to catch the ${toy.id.removePrefix("toy_")}.") // TODO proper message
+            return
+        }
+        inventory.add(toy.id)
+        NPCs.remove(toy)
+        if (chance != null) {
+            message("You catch the ${toy.id.removePrefix("toy_")}.")
+            exp(Skill.Agility, 3.0)
         }
     }
 
