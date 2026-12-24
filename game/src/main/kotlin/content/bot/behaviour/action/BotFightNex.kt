@@ -1,7 +1,6 @@
 package content.bot.behaviour.action
 
 import content.area.troll_country.god_wars_dungeon.zaros.Nex
-import content.area.troll_country.god_wars_dungeon.zaros.NexBots
 import content.bot.Bot
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
@@ -133,7 +132,6 @@ data object BotFightNex : BotAction {
             // Nothing should land on her while she siphons
             player.mode = EmptyMode
         }
-        NexBots.record(player, nex, "${target?.id} ${player.mode::class.simpleName}")
         if (player.stunned) {
             return
         }

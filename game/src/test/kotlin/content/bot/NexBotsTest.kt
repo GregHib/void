@@ -32,7 +32,6 @@ import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
-import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.beastOfBurden
@@ -149,7 +148,7 @@ class NexBotsTest : WorldTest() {
         player["god_mode"] = true
         bot["god_mode"] = false
         bot.directHit(nex, 2000)
-        assertTrue(AuditLog.logs.any { it.contains("NEX_BOT_DEATH\tsmoke") })
+        assertTrue(bot["nex_bot_sit_out", false])
         tick(40)
 
         assertTrue(bot.tile in Areas["zaros_chamber"])
@@ -177,7 +176,6 @@ class NexBotsTest : WorldTest() {
             tick(5)
             assertNotEquals(trap, bot.tile)
         }
-        assertFalse(hits(nex).containsKey("trap"))
     }
 
     @Test
@@ -306,8 +304,6 @@ class NexBotsTest : WorldTest() {
     }
 
     private fun bots() = Players.count { it.isBot }
-
-    private fun hits(nex: NPC): Map<String, Int> = nex["nex_bot_hits"] ?: emptyMap()
 
     private fun fight(phase: String, tile: Tile = Tile(2914, 5208)): Pair<Player, NPC> {
         val bot = bot(tile)
