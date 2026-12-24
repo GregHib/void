@@ -138,12 +138,8 @@ class PuroPuroMaze : Script {
     private fun grow() {
         val wall = walls.filter { !it.closed && !it.changing }.randomOrNull(random) ?: return
         wall.changing = true
-        for (i in 1..2) {
-            set(wall.tile(i), "ii_maze_wheat_noblock_grow_anim", wall.rotation).anim("ii_wheat_grow")
-        }
-        World.queue("puro_puro_grow_${wall.tile.id}", GROW_TICKS) {
+        animate(wall, "ii_maze_wheat_noblock_grow_anim", "ii_wheat_grow", GROW_TICKS) {
             close(wall)
-            wall.changing = false
         }
     }
 
@@ -163,14 +159,26 @@ class PuroPuroMaze : Script {
             GameObjects.add(obj)
         }
         wall.originals.clear()
-        for (i in 1..2) {
-            set(wall.tile(i), "ii_maze_wheat_noblock_wilt_anim", wall.rotation).anim("ii_wheat_wilt")
-        }
-        World.queue("puro_puro_wilt_${wall.tile.id}", WILT_TICKS) {
+        animate(wall, "ii_maze_wheat_noblock_wilt_anim", "ii_wheat_wilt", WILT_TICKS) {
             for (i in 1..2) {
                 set(wall.tile(i), "ii_wheat_ground", wall.rotation)
             }
-            wall.changing = false
+        }
+    }
+
+    /**
+     * The client can't animate an object in the same tick it's placed, so [anim] is sent a tick later
+     */
+    private fun animate(wall: Wall, id: String, anim: String, ticks: Int, finished: () -> Unit) {
+        val objects = (1..2).map { set(wall.tile(it), id, wall.rotation) }
+        World.queue("puro_puro_anim_${wall.tile.id}") {
+            for (obj in objects) {
+                obj.anim(anim)
+            }
+            World.queue("puro_puro_finish_${wall.tile.id}", ticks) {
+                finished()
+                wall.changing = false
+            }
         }
     }
 

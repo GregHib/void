@@ -88,7 +88,7 @@ class Impling(val dropTables: DropTables) : Script {
                 return@npcOperate
             }
             respawn(target)
-            if (target.id == "spirit_impling" && random.nextInt(3) != 0) {
+            if (type == "spirit_impling" && random.nextInt(3) != 0) {
                 // https://youtu.be/O5_IjnlYXrU?&t=129
                 val tables = dropTables.getValue("spirit_impling_charms")
                 val item = tables.roll(player = this).single().toItem()
@@ -194,20 +194,25 @@ class Impling(val dropTables: DropTables) : Script {
             return
         }
         World.queue("puro_puro_impling_spawning") {
-            repeat(21) { spawnRoaming("low") }
-            repeat(12) { spawnRoaming("mid") }
-            repeat(2) { spawnRoaming("high") }
-            spawnRoaming("rare")
+            // Stagger the first appearances so they don't all manifest at once
+            val delay = TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2])
+            repeat(21) { spawnRoaming("low", random.nextInt(1..delay)) }
+            repeat(12) { spawnRoaming("mid", random.nextInt(1..delay)) }
+            repeat(2) { spawnRoaming("high", random.nextInt(1..delay)) }
+            spawnRoaming("rare", random.nextInt(1..delay))
         }
     }
 
-    private fun spawnRoaming(tier: String) {
+    private fun spawnRoaming(tier: String, revealTicks: Int? = null) {
         val drop = dropTables.getValue("impling_${tier}_tier_puro_puro").roll().singleOrNull()
         // Impling doesn't exist in this revision, the high tier table can miss
         val id = drop?.id?.replace("_impling_jar", "_puro_puro_impling") ?: "nature_puro_puro_impling"
         val npc = NPCs.add(id, randomMazeTile())
         npc["puro_puro_tier"] = tier
         npc.hide = true
+        if (revealTicks != null) {
+            npc["reveal_ticks"] = revealTicks
+        }
         npc.softTimers.start("reveal_impling")
         roaming.add(npc)
     }

@@ -66,4 +66,4 @@ id = 9
 
 [puro_puro_overlay]
 id = 169
-type = "overlay"
+type = "game_screen_overlay"

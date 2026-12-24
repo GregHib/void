@@ -121,6 +121,43 @@ class PuroPuroTest : WorldTest() {
     }
 
     @Test
+    fun `Spirit impling charms are looted without using a jar`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = if (until == 3) 1 else 0
+
+            override fun nextInt(from: Int, until: Int) = from
+        })
+        val player = createPlayer(Tile(2575, 4300))
+        player.levels.set(Skill.Hunter, 99)
+        player.inventory.add("impling_jar")
+        player.equipment.set(EquipSlot.Weapon.index, "magic_butterfly_net")
+        val impling = createNPC("spirit_puro_puro_impling", player.tile.addY(1))
+
+        player.npcOption(impling, "Catch")
+        tick(4)
+
+        assertTrue(player.messages.any { it.contains("It drops charms") }, player.messages.toString())
+        assertEquals(1, player.inventory.count("impling_jar"))
+        assertEquals(0, player.inventory.count("spirit_impling_jar"))
+    }
+
+    @Test
+    fun `Imps leave a player alone for a while after an attempt`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+        val player = createPlayer(Tile(2575, 4300))
+        player.inventory.add("baby_impling_jar", 2)
+        createNPC("imp_defender_puro_puro", player.tile.addY(1))
+        createNPC("imp_defender_puro_puro", player.tile.addY(-1))
+        player.softTimers.start("imp_defenders")
+
+        tick(50)
+
+        assertEquals(1, player.inventory.count("baby_impling_jar"))
+    }
+
+    @Test
     fun `Exchange jarred implings for a repellent`() {
         val player = createPlayer(Tile(2585, 4312))
         player.inventory.add("baby_impling_jar", 3)

@@ -26,7 +26,7 @@ import world.gregs.voidps.type.random
 
 /**
  * Imps which free jarred implings from hunters who get too close
- * https://oldschool.runescape.wiki/w/Imp_defender
+ * https://runescape.wiki/w/Imp_defender
  */
 class ImpDefender : Script {
     init {
@@ -51,8 +51,8 @@ class ImpDefender : Script {
             if (tile !in Areas["puro_puro"]) {
                 return@timerTick Timer.CANCEL
             }
-            val imp = NPCs.at(tile.regionLevel).firstOrNull { it.id == "imp_defender_puro_puro" && it.tile.distanceTo(tile) <= 1 && !it.hasClock("imp_release") }
-            if (imp != null) {
+            val imp = NPCs.at(tile.regionLevel).firstOrNull { it.id == "imp_defender_puro_puro" && it.tile.distanceTo(tile) <= 1 }
+            if (imp != null && !hasClock("imp_defender_immunity")) {
                 steal(imp)
             }
             Timer.CONTINUE
@@ -66,10 +66,13 @@ class ImpDefender : Script {
 
     private fun Player.steal(imp: NPC) {
         val jar = lowestJar() ?: return
-        imp.start("imp_release", 20) // TODO how often imps try isn't documented
+        // No further attempts for 2 minutes, or 1 minute when repellent is carried and works
         // TODO success rates aren't documented
-        val repelled = if (inventory.contains("imp_repellent")) 80 else 0
-        if (Level.success(levels.get(Skill.Thieving), 40 + repelled..220 + repelled)) {
+        val repellent = inventory.contains("imp_repellent")
+        val repelled = if (repellent) 80 else 0
+        val failed = Level.success(levels.get(Skill.Thieving), 40 + repelled..220 + repelled)
+        start("imp_defender_immunity", if (failed && repellent) 100 else 200)
+        if (failed) {
             // https://youtu.be/O5_IjnlYXrU?&t=165
             message("The imp tried to steal one of your implings, but you stopped him!")
             return
