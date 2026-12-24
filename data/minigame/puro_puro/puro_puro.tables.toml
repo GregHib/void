@@ -272,3 +272,105 @@ hint = "south of Varrock"
 [.miscellania]
 tile = { x = 2543, y = 3845 }
 hint = "on Miscellania"
+
+# Where the roaming implings spawn, by tier
+# https://oldschool.runescape.wiki/w/Impling#Puro-Puro
+[puro_puro_impling_spawns]
+tile = "tile"
+tier = "string"
+
+[.low_1]
+tile = { x = 2570, y = 4332 }
+tier = "low"
+
+[.low_2]
+tile = { x = 2585, y = 4340 }
+tier = "low"
+
+[.low_3]
+tile = { x = 2603, y = 4340 }
+tier = "low"
+
+[.low_4]
+tile = { x = 2615, y = 4333 }
+tier = "low"
+
+[.low_5]
+tile = { x = 2574, y = 4322 }
+tier = "low"
+
+[.low_6]
+tile = { x = 2609, y = 4322 }
+tier = "low"
+
+[.low_7]
+tile = { x = 2578, y = 4299 }
+tier = "low"
+
+[.low_8]
+tile = { x = 2589, y = 4299 }
+tier = "low"
+
+[.low_9]
+tile = { x = 2598, y = 4302 }
+tier = "low"
+
+[.low_10]
+tile = { x = 2614, y = 4308 }
+tier = "low"
+
+[.mid_1]
+tile = { x = 2569, y = 4342 }
+tier = "mid"
+
+[.mid_2]
+tile = { x = 2591, y = 4339 }
+tier = "mid"
+
+[.mid_3]
+tile = { x = 2616, y = 4343 }
+tier = "mid"
+
+[.mid_4]
+tile = { x = 2578, y = 4334 }
+tier = "mid"
+
+[.mid_5]
+tile = { x = 2605, y = 4334 }
+tier = "mid"
+
+[.mid_6]
+tile = { x = 2572, y = 4321 }
+tier = "mid"
+
+[.mid_7]
+tile = { x = 2610, y = 4320 }
+tier = "mid"
+
+[.mid_8]
+tile = { x = 2575, y = 4306 }
+tier = "mid"
+
+[.mid_9]
+tile = { x = 2591, y = 4301 }
+tier = "mid"
+
+[.mid_10]
+tile = { x = 2605, y = 4306 }
+tier = "mid"
+
+[.mid_11]
+tile = { x = 2570, y = 4297 }
+tier = "mid"
+
+[.mid_12]
+tile = { x = 2617, y = 4295 }
+tier = "mid"
+
+[.high_1]
+tile = { x = 2576, y = 4336 }
+tier = "high"
+
+[.high_2]
+tile = { x = 2610, y = 4301 }
+tier = "high"

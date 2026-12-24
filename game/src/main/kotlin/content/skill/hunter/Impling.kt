@@ -5,7 +5,6 @@ import content.entity.player.inv.item.addOrDrop
 import content.quest.questCompleted
 import content.skill.melee.weapon.weapon
 import net.pearx.kasechange.toLowerSpaceCase
-import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
@@ -29,8 +28,6 @@ import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
-import world.gregs.voidps.engine.map.collision.Collisions
-import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Tile
@@ -168,7 +165,7 @@ class Impling(val dropTables: DropTables) : Script {
             // A new impling starts roaming invisibly as soon as one is caught
             roaming.remove(impling)
             NPCs.remove(impling)
-            spawnRoaming(tier)
+            spawnRoaming(tier, impling["puro_puro_spawn"]!!)
             return
         }
         if (impling.contains("released")) {
@@ -200,39 +197,35 @@ class Impling(val dropTables: DropTables) : Script {
             return
         }
         // Visible from startup, only their replacements start out invisible
-        repeat(21) { spawnRoaming("low", hidden = false) }
-        repeat(12) { spawnRoaming("mid", hidden = false) }
-        repeat(2) { spawnRoaming("high", hidden = false) }
-        spawnRoaming("rare", hidden = false)
+        spawnTier("low", 21)
+        spawnTier("mid", 12)
+        spawnTier("high", 2)
+        // TODO OSRS doesn't have these in Puro-Puro, so they share the high-tier points
+        spawnTier("rare", 1, points = "high")
     }
 
-    private fun spawnRoaming(tier: String, hidden: Boolean = true) {
+    /**
+     * Spawns [count] implings of [tier], doubling up when there are fewer spawn points
+     */
+    private fun spawnTier(tier: String, count: Int, points: String = tier) {
+        val tiles = Tables.get("puro_puro_impling_spawns").rows().filter { it.string("tier") == points }.map { it.tile("tile") }
+        for (i in 0 until count) {
+            spawnRoaming(tier, tiles[i % tiles.size], hidden = false)
+        }
+    }
+
+    private fun spawnRoaming(tier: String, tile: Tile, hidden: Boolean = true) {
         val drop = dropTables.getValue("impling_${tier}_tier_puro_puro").roll().singleOrNull()
         // Impling doesn't exist in this revision, the high tier table can miss
         val id = drop?.id?.replace("_impling_jar", "_puro_puro_impling") ?: "nature_puro_puro_impling"
-        val npc = NPCs.add(id, randomMazeTile())
+        val npc = NPCs.add(id, tile)
         npc["puro_puro_tier"] = tier
+        npc["puro_puro_spawn"] = tile
         if (hidden) {
             npc.hide = true
             npc.softTimers.start("reveal_impling")
         }
         roaming.add(npc)
-    }
-
-    /**
-     * A tile outside the centre of the maze which isn't wheat
-     * TODO find the real spawn points
-     */
-    private fun randomMazeTile(): Tile {
-        var i = 0
-        while (i++ < 1000) {
-            val tile = Tile(random.nextInt(2570, 2614), random.nextInt(4298, 4342))
-            val centre = tile.x in 2583..2600 && tile.y in 4310..4329
-            if (!centre && !Collisions.check(tile, CollisionFlag.FLOOR or CollisionFlag.FLOOR_DECORATION or CollisionFlag.OBJECT)) {
-                return tile
-            }
-        }
-        throw IllegalStateException("Unable to find valid puro-puro spawn tile.")
     }
 
     private fun respawnImplings() {

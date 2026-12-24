@@ -71,6 +71,9 @@ class PuroPuroTest : WorldTest() {
         assertEquals(0, player.inventory.count("impling_jar"))
         assertEquals(36, NPCs.at(player.tile.regionLevel).count { it.contains("puro_puro_tier") })
         assertFalse(NPCs.at(player.tile.regionLevel).any { it === impling })
+        // The replacement waits invisibly at the same spawn point
+        val spawn: Tile = impling["puro_puro_spawn"]!!
+        assertTrue(NPCs.at(player.tile.regionLevel).any { it.hide && it.tile == spawn && it.contains("puro_puro_tier") })
     }
 
     @Test
