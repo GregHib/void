@@ -95,7 +95,6 @@ class DungeonEntrance : Script {
                     }
                 }
             }
-//            item("ring_of_kinship", 300, "You have unlocked more features and opportunities within Daemonheim. You can now reach complexity level 2.")
         }
 
         adminCommand("start_dungeon", intArg("floor", optional = true), stringArg("size", autofill = setOf("small", "medium", "large"), optional = true), intArg("complexity", optional = true)) { args ->
@@ -324,7 +323,7 @@ class DungeonEntrance : Script {
                 message("<red>Floor $floor dungeons are not currently implemented.")
                 return false
             }
-            if (complexity != 1) {
+            if (complexity > 2) {
                 message("<red>Complexity $complexity dungeons are not currently implemented.")
                 return false
             }

@@ -289,8 +289,10 @@ class DungeonComplete : Script {
                     }
                 }
                 // FIXME these dialogues should have a different font. https://youtu.be/lICWj9Ors6w?t=416
-                if (get("dungeoneering_guide_mode", false)) {
-                    item(3032, "You have now unlocked high complexity within Daemonheim. The complete Dungeoneering experience awaits you on the next floor!") // FIXME c2?
+                // TODO unlock complexity 3 and above once implemented
+                if (complexity == 1 && get("dungeoneering_complexity", 1) == 1) {
+                    set("dungeoneering_complexity", 2)
+                    item(3032, "You have unlocked more features and opportunities within Daemonheim. You can now reach complexity level 2.")
                 }
                 if (floor + 1 > DungeonFloor.floorAtLevel(this)) {
                     if (get("dungeoneering_guide_mode", false)) {
