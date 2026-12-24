@@ -14,7 +14,6 @@ import org.rsmod.game.pathfinder.flag.CollisionFlag
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
-import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -53,7 +52,7 @@ class PuroPuroTest : WorldTest() {
 
     @Test
     fun `Roaming impling is replaced by an invisible one`() {
-        SettingsReload.now()
+        createNPC("elnock_inquisitor", Tile(2586, 4314))
         tick(2)
         val player = createPlayer(Tile(2575, 4300))
         player.levels.set(Skill.Hunter, 99)
@@ -95,7 +94,7 @@ class PuroPuroTest : WorldTest() {
         setRandom(object : FakeRandom() {
             override fun nextInt(until: Int) = 0
         })
-        SettingsReload.now()
+        createNPC("elnock_inquisitor", Tile(2586, 4314))
         val gate = Tile(2580, 4290)
 
         assertEquals("ii_maze_wheat_surround_gate", GameObjects.getLayer(gate, ObjectLayer.GROUND_DECORATION)?.id)
@@ -304,7 +303,7 @@ class PuroPuroTest : WorldTest() {
         setRandom(object : FakeRandom() {
             override fun nextInt(until: Int) = 0
         })
-        SettingsReload.now()
+        createNPC("elnock_inquisitor", Tile(2586, 4314))
         val field = Tile(2953, 3444)
         val player = createPlayer(field.addY(-2))
         player.levels.set(Skill.Hunter, 17)
@@ -331,7 +330,7 @@ class PuroPuroTest : WorldTest() {
 
     @Test
     fun `Spirit, zombie and kingly implings can spawn`() {
-        SettingsReload.now()
+        createNPC("elnock_inquisitor", Tile(2586, 4314))
         tick(2)
 
         val rare = NPCs.at(Tile(2592, 4320).regionLevel).filter { it.get<String>("puro_puro_tier") == "rare" }
@@ -345,7 +344,7 @@ class PuroPuroTest : WorldTest() {
         setRandom(object : FakeRandom() {
             override fun nextInt(until: Int) = 0
         })
-        SettingsReload.now()
+        createNPC("elnock_inquisitor", Tile(2586, 4314))
 
         // Every wall starts closed
         for (i in 0..3) {

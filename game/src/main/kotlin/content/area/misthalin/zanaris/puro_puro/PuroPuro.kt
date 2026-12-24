@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -20,6 +21,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 
@@ -35,11 +37,7 @@ class PuroPuro : Script {
     private val circle = mutableListOf<GameObject>()
 
     init {
-        worldSpawn {
-            resetCircle()
-        }
-
-        settingsReload {
+        npcSpawn("elnock_inquisitor") {
             resetCircle()
         }
 
@@ -135,8 +133,7 @@ class PuroPuro : Script {
         return Tile(id)
     }
 
-    private fun resetCircle() {
-        World.clearQueue("puro_puro_crop_circle")
+    private fun NPC.resetCircle() {
         removeCircle()
         if (!World.members) {
             return
@@ -145,7 +142,7 @@ class PuroPuro : Script {
         spawnCircle()
     }
 
-    private fun spawnCircle() {
+    private fun NPC.spawnCircle() {
         val centre = Tables.get("puro_puro_crop_circles").rows()[field].tile("tile")
         add("puro_puro_crop_circle", centre, 0)
         add("puro_puro_crop_circle_corner_1", centre.add(-1, -1), 0)
@@ -156,7 +153,7 @@ class PuroPuro : Script {
         add("puro_puro_crop_circle_corner_2", centre.add(1, -1), 0)
         add("puro_puro_crop_circle_side_2", centre.add(-1, 0), 2)
         add("puro_puro_crop_circle_side_2", centre.add(1, 0), 0)
-        World.queue("puro_puro_crop_circle", circleDuration) {
+        queue("puro_puro_crop_circle", circleDuration) {
             removeCircle()
             field = (field + 1) % Tables.get("puro_puro_crop_circles").rows().size
             spawnCircle()

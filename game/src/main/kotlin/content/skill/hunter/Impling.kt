@@ -42,11 +42,14 @@ class Impling(val dropTables: DropTables) : Script {
     init {
         worldSpawn {
             respawnImplings()
-            spawnPuroPuroImplings()
         }
 
         settingsReload {
             respawnImplings()
+        }
+
+        // Elnock manages the Puro-Puro implings
+        npcSpawn("elnock_inquisitor") {
             spawnPuroPuroImplings()
         }
 
@@ -187,19 +190,20 @@ class Impling(val dropTables: DropTables) : Script {
      */
     private fun spawnPuroPuroImplings() {
         for (npc in roaming) {
-            NPCs.remove(npc)
+            // Indexes are reused after the world's npcs are reloaded
+            if (NPCs.indexed(npc.index) === npc) {
+                NPCs.remove(npc)
+            }
         }
         roaming.clear()
         if (!World.members) {
             return
         }
-        World.queue("puro_puro_impling_spawning") {
-            // Visible from startup, only their replacements start out invisible
-            repeat(21) { spawnRoaming("low", hidden = false) }
-            repeat(12) { spawnRoaming("mid", hidden = false) }
-            repeat(2) { spawnRoaming("high", hidden = false) }
-            spawnRoaming("rare", hidden = false)
-        }
+        // Visible from startup, only their replacements start out invisible
+        repeat(21) { spawnRoaming("low", hidden = false) }
+        repeat(12) { spawnRoaming("mid", hidden = false) }
+        repeat(2) { spawnRoaming("high", hidden = false) }
+        spawnRoaming("rare", hidden = false)
     }
 
     private fun spawnRoaming(tier: String, hidden: Boolean = true) {

@@ -5,6 +5,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -17,6 +18,7 @@ import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -25,6 +27,7 @@ import kotlin.math.abs
 /**
  * The wheat of the Puro-Puro maze; pushing through it and the sections which periodically grow and wilt.
  * Timings are taken from OSRS packet recordings.
+ * Elnock manages the wheat.
  */
 class PuroPuroMaze : Script {
 
@@ -49,14 +52,28 @@ class PuroPuroMaze : Script {
     }
 
     private val walls = mutableListOf<Wall>()
+    private var step = 0
 
     init {
-        worldSpawn {
+        npcSpawn("elnock_inquisitor") {
             resetWalls()
+            softTimers.start("puro_puro_walls")
         }
 
-        settingsReload {
-            resetWalls()
+        npcTimerStart("puro_puro_walls") {
+            step = 0
+            STEPS[step]
+        }
+
+        // Every 15 ticks two sections grow and two wilt
+        npcTimerTick("puro_puro_walls") {
+            if (step % 2 == 0) {
+                grow()
+            } else {
+                wilt()
+            }
+            step = (step + 1) % STEPS.size
+            STEPS[step]
         }
 
         objectOperate("Push-through", "ii_maze_wheat_*") { (target) ->
@@ -105,7 +122,6 @@ class PuroPuroMaze : Script {
     }
 
     private fun resetWalls() {
-        World.clearQueue(QUEUE)
         walls.clear()
         if (!World.members) {
             return
@@ -121,24 +137,9 @@ class PuroPuroMaze : Script {
                 }
             }
         }
-        cycle(0)
     }
 
-    /**
-     * Every 15 ticks two sections grow and two wilt
-     */
-    private fun cycle(step: Int) {
-        World.queue(QUEUE, STEPS[step]) {
-            if (step % 2 == 0) {
-                grow()
-            } else {
-                wilt()
-            }
-            cycle((step + 1) % STEPS.size)
-        }
-    }
-
-    private fun grow() {
+    private fun NPC.grow() {
         val wall = walls.filter { !it.closed && !it.changing }.randomOrNull(random) ?: return
         wall.changing = true
         animate(wall, "ii_maze_wheat_noblock_grow_anim", "ii_wheat_grow", GROW_TICKS) {
@@ -146,7 +147,7 @@ class PuroPuroMaze : Script {
         }
     }
 
-    private fun wilt() {
+    private fun NPC.wilt() {
         val wall = walls.filter { it.closed && !it.changing }.randomOrNull(random) ?: return
         wall.changing = true
         wall.closed = false
@@ -172,16 +173,17 @@ class PuroPuroMaze : Script {
     /**
      * The client can't animate an object in the same tick it's placed, so [anim] is sent a tick later
      */
-    private fun animate(wall: Wall, id: String, anim: String, ticks: Int, finished: () -> Unit) {
+    private fun NPC.animate(wall: Wall, id: String, anim: String, ticks: Int, finished: () -> Unit) {
         val objects = (1..2).map { set(wall.tile(it), id, wall.rotation) }
-        World.queue("puro_puro_anim_${wall.tile.id}") {
+        // A delay of one would run within this tick
+        queue("puro_puro_anim_${wall.tile.id}", 2) {
             for (obj in objects) {
                 obj.anim(anim)
             }
-            World.queue("puro_puro_finish_${wall.tile.id}", ticks) {
-                finished()
-                wall.changing = false
-            }
+        }
+        queue("puro_puro_finish_${wall.tile.id}", ticks + 2) {
+            finished()
+            wall.changing = false
         }
     }
 
@@ -218,7 +220,6 @@ class PuroPuroMaze : Script {
     }
 
     companion object {
-        private const val QUEUE = "puro_puro_walls"
         private const val GROW_TICKS = 4
         private const val WILT_TICKS = 11
         private val STEPS = intArrayOf(1, 4, 6, 4)
