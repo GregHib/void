@@ -294,12 +294,13 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
         private val TREES = listOf("tangle_gum", "seeping_elm", "blood_spindle", "utuku", "spinebeam", "bovistrangler", "thigat", "corpsethorn", "entgallow", "grave_creeper")
 
         /**
-         * Tree placeholder and tree id suffix for each theme
+         * Tree placeholder and tree id suffix for each theme, the stump of a tree
+         * has the same wall model as the placeholder of its theme
          */
         private val TREE_THEMES = mapOf(
-            "frozen" to ("rand_woodcutting_resource_frzn" to ""),
+            "frozen" to ("rand_woodcutting_resource_frzn" to "_3"),
             "abandoned" to ("rand_woodcutting_resource_abnd" to "_2"),
-            "furnished" to ("rand_woodcutting_resource_furn" to "_3"),
+            "furnished" to ("rand_woodcutting_resource_furn" to ""),
             "occult" to ("rand_woodcutting_resource_oclt" to "_4"),
             "warped" to ("rand_woodcutting_resource_wrpd" to "_5"),
         )

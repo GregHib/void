@@ -25,9 +25,9 @@ internal class DungeonTreesTest : WorldTest() {
 
     @ParameterizedTest
     @CsvSource(
-        "frozen, ''",
+        "frozen, _3",
         "abandoned, _2",
-        "furnished, _3",
+        "furnished, ''",
         "occult, _4",
         "warped, _5",
     )
