@@ -1,0 +1,10 @@
+# 9034 saba's cave
+[3735]
+option = "Enter"
+tile = { x = 2857, y = 3578 }
+to = { x = 2269, y = 4752 }
+
+[32738]
+option = "Exit"
+tile = { x = 2268, y = 4750 }
+to = { x = 2858, y = 3577 }

@@ -1,0 +1,81 @@
+# https://runescape.wiki/w/Double_agent
+[double_agent]
+defend_anim = "human_defend"
+death_anim = "human_death"
+death_sound = "man_death"
+
+[double_agent.melee]
+range = 1
+anim = "unarmed_punch"
+target_hit = { offense = "crush", max = 150 }
+
+[double_agent_level_65]
+clone = "double_agent"
+
+[double_agent_level_65.melee]
+clone = "double_agent.melee"
+target_hit = { offense = "crush", max = 100 }
+
+# https://runescape.wiki/w/Saradomin_wizard
+[saradomin_wizard]
+defend_anim = "human_defend"
+death_anim = "human_death"
+death_sound = "man_death"
+
+[saradomin_wizard.melee]
+range = 1
+anim = "dagger_stab"
+target_hit = { offense = "stab", max = 160 }
+impact_poison = 68
+
+[saradomin_wizard.magic]
+range = 8
+anim = "cast_god_spell"
+target_hit = { offense = "magic", max = 200 }
+impact_gfx = "saradomin_strike_impact"
+impact_sound = "saradomin_strike_impact"
+miss_gfx = "spell_splash"
+miss_sound = "saradomin_strike_splash"
+
+# https://runescape.wiki/w/Zamorak_wizard
+[zamorak_wizard]
+clone = "saradomin_wizard"
+
+[zamorak_wizard.magic]
+range = 8
+anim = "cast_god_spell"
+target_hit = { offense = "magic", max = 200 }
+impact_gfx = "flames_of_zamorak_impact"
+impact_sound = "flames_of_zamorak_impact"
+miss_gfx = "spell_splash"
+miss_sound = "flames_of_zamorak_splash"
+
+# https://runescape.wiki/w/Guthix_wizard
+[guthix_wizard]
+clone = "saradomin_wizard"
+
+[guthix_wizard.melee]
+range = 1
+anim = "dagger_stab"
+target_hit = { offense = "stab", max = 200 }
+impact_regardless = true
+impact_poison = 68
+
+# Max hit isn't documented
+[guthix_wizard.ranged]
+range = 8
+anim = "thrown_accurate"
+gfx = "rune_knife_throw"
+sound = "knife_throw"
+projectile = "rune_knife"
+target_hit = { offense = "range", max = 200 }
+
+[guthix_wizard.magic]
+range = 8
+anim = "cast_god_spell"
+target_hit = { offense = "magic", max = 250 }
+impact_drain = { skill = "defence", multiplier = 0.05 }
+impact_gfx = "claws_of_guthix_impact"
+impact_sound = "claws_of_guthix_impact"
+miss_gfx = "spell_splash"
+miss_sound = "claws_of_guthix_splash"

@@ -1,0 +1,72 @@
+[easy_clue_steps_left]
+format = "int"
+persist = true
+
+[medium_clue_steps_left]
+format = "int"
+persist = true
+
+[hard_clue_steps_left]
+format = "int"
+persist = true
+
+[elite_clue_steps_left]
+format = "int"
+persist = true
+
+# Scroll the steps left are counted for, any other is the start of a new trail
+[clue_trail_scroll]
+format = "string"
+persist = true
+
+# Tile the last scroll was lost on, only taking it back from there continues its trail
+[clue_trail_dropped]
+format = "int"
+persist = true
+
+# Packed tile picked from the scroll's list of spots when it's first read
+[elite_clue_spot]
+format = "int"
+persist = true
+
+# Clue which had its guardian defeated, any other has its own
+[clue_guardian_defeated]
+format = "string"
+persist = true
+
+[clue_guardian_index]
+format = "int"
+
+[clue_uri_index]
+format = "int"
+
+[clue_second_emote]
+format = "boolean"
+
+# Index of the piece at each position of the puzzle box being solved
+# Puzzles are reset by logging out, even when they've been solved
+[puzzle_box_tiles]
+
+[puzzle_box_solved]
+format = "boolean"
+
+# First tile item of the picture being solved
+[puzzle_box_picture]
+format = "int"
+
+# What's in the way of finishing the current elite clue; puzzle_box, celtic_knot or wizard
+[elite_clue_obstacle]
+format = "string"
+persist = true
+
+[celtic_knot]
+format = "string"
+
+[puzzle_box_open]
+format = "string"
+
+[sextant_horizon]
+format = "int"
+
+[sextant_sun]
+format = "int"

@@ -14,7 +14,7 @@ drops = [
     { id = "bear_fur", chance = 8 },
     { id = "beer", chance = 8 },
     { id = "flier", chance = 8 },
-    { id = "clue_scroll_easy", chance = 2, lacks = "clue_scroll_easy*" },
+    { table = "easy_clue_scroll", chance = 2 },
     { id = "uncut_sapphire", chance = 2 },
     { id = "uncut_emerald", chance = 2 },
     { id = "uncut_ruby", chance = 2 },

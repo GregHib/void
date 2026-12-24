@@ -88,5 +88,6 @@ drops = [
 [armadyl_bodyguard_tertiary]
 roll = 5000
 drops = [
-    { table = "elite_clue_scroll", chance = 29 },
+    # Known to be very low, the exact rate is an estimate
+    { table = "elite_clue_scroll", chance = 10 },
 ]

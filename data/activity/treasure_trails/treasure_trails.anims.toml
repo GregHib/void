@@ -1,0 +1,251 @@
+[meerkats_dig]
+id = 14314
+
+[sextant_frame_1]
+id = 934
+
+[sextant_frame_2]
+id = 935
+
+[sextant_frame_3]
+id = 936
+
+[sextant_frame_4]
+id = 937
+
+[sextant_frame_5]
+id = 938
+
+[sextant_frame_6]
+id = 939
+
+[sextant_frame_7]
+id = 940
+
+[sextant_frame_8]
+id = 941
+
+[sextant_frame_9]
+id = 942
+
+[sextant_frame_10]
+id = 943
+
+[sextant_frame_11]
+id = 944
+
+[sextant_frame_12]
+id = 945
+
+[sextant_frame_13]
+id = 946
+
+[sextant_frame_14]
+id = 947
+
+[sextant_frame_15]
+id = 948
+
+[sextant_arm_1]
+id = 949
+
+[sextant_arm_2]
+id = 950
+
+[sextant_arm_3]
+id = 951
+
+[sextant_arm_4]
+id = 952
+
+[sextant_arm_5]
+id = 953
+
+[sextant_arm_6]
+id = 954
+
+[sextant_arm_7]
+id = 955
+
+[sextant_arm_8]
+id = 956
+
+[sextant_arm_9]
+id = 957
+
+[sextant_arm_10]
+id = 958
+
+[sextant_arm_11]
+id = 959
+
+[sextant_arm_12]
+id = 960
+
+[sextant_arm_13]
+id = 961
+
+[sextant_arm_14]
+id = 962
+
+[sextant_arm_15]
+id = 963
+
+[sextant_arm_16]
+id = 964
+
+[sextant_arm_17]
+id = 965
+
+[sextant_arm_18]
+id = 966
+
+[sextant_arm_19]
+id = 967
+
+[sextant_arm_20]
+id = 968
+
+[sextant_arm_21]
+id = 969
+
+[sextant_arm_22]
+id = 970
+
+[sextant_arm_23]
+id = 971
+
+[sextant_arm_24]
+id = 972
+
+[sextant_arm_25]
+id = 973
+
+[sextant_arm_26]
+id = 974
+
+[sextant_arm_27]
+id = 975
+
+[sextant_arm_28]
+id = 976
+
+[sextant_arm_29]
+id = 977
+
+[sextant_arm_30]
+id = 978
+
+[sextant_arm_31]
+id = 979
+
+[sextant_arm_32]
+id = 980
+
+[sextant_arm_33]
+id = 981
+
+[sextant_arm_34]
+id = 982
+
+[sextant_arm_35]
+id = 983
+
+[sextant_arm_36]
+id = 984
+
+[sextant_arm_37]
+id = 985
+
+[sextant_arm_38]
+id = 986
+
+[sextant_arm_39]
+id = 987
+
+[sextant_arm_40]
+id = 988
+
+[sextant_arm_41]
+id = 989
+
+[sextant_arm_42]
+id = 990
+
+[sextant_arm_43]
+id = 991
+
+[sextant_arm_44]
+id = 992
+
+[sextant_arm_45]
+id = 993
+
+[sextant_arm_46]
+id = 994
+
+[sextant_arm_47]
+id = 995
+
+[sextant_arm_48]
+id = 996
+
+[sextant_arm_49]
+id = 997
+
+[sextant_arm_50]
+id = 998
+
+[sextant_arm_51]
+id = 999
+
+[sextant_arm_52]
+id = 1000
+
+[sextant_arm_53]
+id = 1001
+
+[sextant_arm_54]
+id = 1002
+
+[sextant_arm_55]
+id = 1003
+
+[sextant_arm_56]
+id = 1004
+
+[sextant_arm_57]
+id = 1005
+
+[sextant_arm_58]
+id = 1006
+
+[emote_bat_staff]
+id = 14298
+ticks = 9
+walk = false
+run = false
+
+[emote_cat_staff]
+id = 14299
+ticks = 9
+walk = false
+run = false
+
+[emote_dragon_staff]
+id = 14300
+ticks = 9
+walk = false
+run = false
+
+[emote_penguin_staff]
+id = 14301
+ticks = 9
+walk = false
+run = false
+
+[emote_wolf_staff]
+id = 14302
+ticks = 9
+walk = false
+run = false

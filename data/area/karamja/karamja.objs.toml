@@ -113,3 +113,6 @@ examine = "This tree contains dangerous insects no doubt."
 [greener_jungle2]
 id = 1398
 examine = "A leafy fern."
+
+[cairn_isle_rocks]
+id = 2231

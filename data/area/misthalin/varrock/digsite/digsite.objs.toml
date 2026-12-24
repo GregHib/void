@@ -15,3 +15,9 @@ id = 2350
 
 [senntisten_temple_rope]
 id = 2353
+
+[digsite_winch_north_east]
+id = 2351
+
+[digsite_rope_north_east]
+id = 2352

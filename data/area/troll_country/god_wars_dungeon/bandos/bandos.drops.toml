@@ -34,6 +34,8 @@ drops = [
 [general_graardor_tertiary]
 roll = 5000
 drops = [
+    # Elite clues are at least twice as rare as hard ones, the exact rate is an estimate
+    { table = "hard_clue_scroll", chance = 40 },
     { table = "elite_clue_scroll", chance = 20 },
     { id = "long_bone", chance = 12 },
     { id = "curved_bone" },
@@ -74,5 +76,6 @@ drops = [
     { id = "kebab", chance = 833 },
     { table = "hard_clue_scroll", chance = 39 },
     { id = "goblin_champions_scroll", lacks = "goblin_champions_scroll" },
-    { table = "elite_clue_scroll", chance = 29 },
+    # Known to be very low, the exact rate is an estimate
+    { table = "elite_clue_scroll", chance = 10 },
 ]

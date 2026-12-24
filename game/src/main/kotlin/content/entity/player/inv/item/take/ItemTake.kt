@@ -53,14 +53,14 @@ class ItemTake : Script {
                 player.inventoryFull()
                 return false
             }
-            if (!FloorItems.remove(target)) {
-                player.message("Too late - it's gone!")
-                return false
-            }
             player.inventory.transaction {
                 val index = add(item, target.amount)
                 if (target.charges > 0 && index != -1) {
                     setCharge(index, target.charges)
+                }
+                // Only taken off the floor once all of it fits
+                if (!failed && !FloorItems.remove(target)) {
+                    error = TransactionError.Deficient(item = item)
                 }
             }
             when (player.inventory.transaction.error) {
@@ -69,6 +69,7 @@ class ItemTake : Script {
                     return true
                 }
                 is TransactionError.Full -> player.inventoryFull()
+                is TransactionError.Deficient -> player.message("Too late - it's gone!")
                 else -> logger.warn { "Error taking item $target ${player.inventory.transaction.error}" }
             }
             return false

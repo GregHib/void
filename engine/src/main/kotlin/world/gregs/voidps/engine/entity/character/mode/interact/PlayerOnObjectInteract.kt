@@ -13,7 +13,7 @@ data class PlayerOnObjectInteract(
     val player: Player,
     var approachRange: Int? = null,
 ) : InteractOption(player, target, approachRange = approachRange ?: Approachable.objectRange(option, target.def(player).stringId)) {
-    override fun hasOperate() = Operation.playerObject.containsKey("$option:${target.def(player).stringId}") || Operation.playerObject.containsKey("$option:*")
+    override fun hasOperate() = Operation.playerObject.containsKey("$option:${target.def(player).stringId}") || Operation.playerObject.containsKey("$option:*") || (!hasApproach() && intercept() != null)
 
     override fun hasApproach() = Approachable.playerObject.containsKey("$option:${target.def(player).stringId}") || Approachable.playerObject.containsKey("$option:*")
 
@@ -25,11 +25,18 @@ data class PlayerOnObjectInteract(
         invoke(emptySet(), Approachable.playerObject)
     }
 
+    private fun intercept() = Operation.objectIntercepts.firstOrNull { (condition, _) -> condition(player, this) }?.second
+
     private fun invoke(noDelays: Set<String>, map: Map<String, List<suspend Player.(PlayerOnObjectInteract) -> Unit>>) {
         Script.launch {
             val id = target.def(player).stringId
             if (!noDelays.contains("$option:$id") && !noDelays.contains("$option:*")) {
                 player.arriveDelay()
+            }
+            val intercept = intercept()
+            if (intercept != null) {
+                intercept(player, this@PlayerOnObjectInteract)
+                return@launch
             }
             for (block in map["$option:$id"] ?: map["$option:*"] ?: return@launch) {
                 block(player, this@PlayerOnObjectInteract)
