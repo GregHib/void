@@ -23,7 +23,9 @@ import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Tile
+import java.util.concurrent.TimeUnit
 
 /**
  * Entering and leaving Puro-Puro, the temporary crop circles of Gielinor and the Farmer's Affinity bonus
@@ -32,7 +34,7 @@ import world.gregs.voidps.type.Tile
 class PuroPuro : Script {
 
     private val affinityDuration = 150 // 30 minutes
-    private val circleDuration = 1500 // 15 minutes
+    private val circleDuration = TimeUnit.MINUTES.toTicks(15)
     private var field = 0
     private val circle = mutableListOf<GameObject>()
 
