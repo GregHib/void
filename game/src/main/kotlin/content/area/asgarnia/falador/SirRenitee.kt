@@ -39,28 +39,32 @@ class SirRenitee : Script {
 
     init {
         npcOperate("Talk-to", "sir_renitee") {
-            npc<Quiz>("Hmm? What's that, young ${if (male) "man" else "woman"}? What can I do for you?")
-            choice {
-                option<Quiz>("I don't know, what can you do for me?") {
-                    npc<Neutral>("Hmm, well, mmm, do you have a family crest? I keep track of every Gielinor family, you know, so I might be able to find yours.")
-                    npc<Neutral>("I'm also something of an, mmm, a painter. If you've met any important persons or visited any nice places I could paint them for you.")
-                    choice {
-                        option<Quiz>("Can you see if I have a family crest?") {
-                            findCrest()
-                        }
-                        option<Quiz>("Can I buy a painting?") {
-                            npc<Quiz>("Would you like a portrait or an, mmm, a landscape? Or a map, maybe?")
-                            choice {
-                                option("A portrait") { portraits() }
-                                option("A landscape") { landscapes() }
-                                option("A map") { maps() }
-                            }
+            greet()
+        }
+    }
+
+    private suspend fun Player.greet() {
+        npc<Quiz>("Hmm? What's that, young ${if (male) "man" else "woman"}? What can I do for you?")
+        choice {
+            option<Quiz>("I don't know, what can you do for me?") {
+                npc<Neutral>("Hmm, well, mmm, do you have a family crest? I keep track of every Gielinor family, you know, so I might be able to find yours.")
+                npc<Neutral>("I'm also something of an, mmm, a painter. If you've met any important persons or visited any nice places I could paint them for you.")
+                choice {
+                    option<Quiz>("Can you see if I have a family crest?") {
+                        findCrest()
+                    }
+                    option<Quiz>("Can I buy a painting?") {
+                        npc<Quiz>("Would you like a portrait or an, mmm, a landscape? Or a map, maybe?")
+                        choice {
+                            option("A portrait") { portraits() }
+                            option("A landscape") { landscapes() }
+                            option("A map") { maps() }
                         }
                     }
                 }
-                option<Neutral>("Nothing, thanks.") {
-                    npc<Neutral>("Mmm, well, see you some other time maybe.")
-                }
+            }
+            option<Neutral>("Nothing, thanks.") {
+                npc<Neutral>("Mmm, well, see you some other time maybe.")
             }
         }
     }

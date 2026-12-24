@@ -5,7 +5,6 @@ import content.entity.player.bank.bank
 import content.entity.player.bank.isNote
 import content.entity.player.bank.noted
 import content.entity.player.bank.pin.verifyBankAccess
-import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
@@ -45,7 +44,6 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.male
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -72,38 +70,8 @@ import world.gregs.voidps.type.Tile
  */
 class HouseServant : Script {
     init {
-        npcOperate("Talk-to", "rick_2,maid_ardougne_2,cook_ardougne_2,butler_ardougne_2,demon_butler_ardougne_2") { (target) ->
-            interview(target.def(this).stringId.removeSuffix("_2").removeSuffix("_ardougne"))
-        }
-
-        npcOperate("Talk-to", "chief_servant_ardougne") {
-            chiefServant()
-        }
-
         npcOperate("Talk-to", "poh_rick,poh_maid,poh_cook,poh_butler,poh_demon_butler") { (target) ->
-            if (!inOwnHouse()) {
-                showIn(target)
-                return@npcOperate
-            }
-            follow(target)
-            if (!handOver()) {
-                return@npcOperate
-            }
-            servantSays("greeting")
-            choice {
-                option("Go to the bank${if (servant().bool("sawmill")) "/sawmill" else ""}...") {
-                    errands()
-                }
-                option("Misc...") {
-                    chores(target)
-                }
-                option("Stop following me") {
-                    target.mode = EmptyMode
-                }
-                option("You're fired") {
-                    fire()
-                }
-            }
+            talk(target)
         }
 
         npcOperate("Fetch-from-bank", "poh_rick,poh_maid,poh_cook,poh_butler,poh_demon_butler") { (target) ->
@@ -124,30 +92,10 @@ class HouseServant : Script {
             hand(item)
         }
 
-        objectOperate("Ring", "rope_bell_pull,bell_pull,posh_bell_pull") {
-            anim("ring_bell_pull")
-            // https://youtu.be/7VRYU4UqbYo?t=60
-            message("You ring the bell.", ChatType.Filter)
-            if (!inOwnHouse()) {
-                message("I'd better not do that.") // TODO proper message
-                return@objectOperate
+        variableSet("house_servant_rang") { _, _, rang ->
+            if (rang == true) {
+                answer()
             }
-            val servant: NPC? = get("house_servant_npc")
-            if (servant == null) {
-                message("The house has no servant.") // TODO proper message
-                return@objectOperate
-            }
-            if (servant.hide) {
-                // https://rsprox.net/download/2937
-                message("The servant is not back yet.")
-                return@objectOperate
-            }
-            message("The servant is on the way.", ChatType.Filter)
-            delay(2)
-            servant.tele(tile)
-            follow(servant)
-            servantSays("rang")
-            errands()
         }
 
         // Anything which was still being carried when the server went down
@@ -164,88 +112,42 @@ class HouseServant : Script {
         }
     }
 
-    // Hiring
-
-    private suspend fun Player.interview(id: String) {
-        val row = Rows.getOrNull("house_servants.$id") ?: return
-        speak(row, "offer")
+    private suspend fun Player.talk(servant: NPC) {
+        if (!inOwnHouse()) {
+            showIn(servant)
+            return
+        }
+        follow(servant)
+        if (!handOver()) {
+            return
+        }
+        servantSays("greeting")
         choice {
-            option<Neutral>("What can you do?") {
-                speak(row, "skills")
+            option("Go to the bank${if (servant().bool("sawmill")) "/sawmill" else ""}...") {
+                errands()
             }
-            option<Neutral>("Tell me about your previous jobs.") {
-                for (line in row.stringList("jobs")) {
-                    say(row, line)
-                }
-                if (id == "rick") {
-                    player<Neutral>("So you've been in West Ardougne?")
-                    npc<Neutral>("poh_rick", "Yeah, but I ain't got the plague or nuthin'! Honest, guv!")
-                }
+            option("Misc...") {
+                chores(servant)
             }
-            option("You're hired!") {
-                hire(id, row)
+            option("Stop following me") {
+                servant.mode = EmptyMode
+            }
+            option("You're fired") {
+                fire()
             }
         }
     }
 
-    private suspend fun Player.hire(id: String, row: RowDefinition) {
-        if (levels.get(Skill.Construction) < row.int("level")) {
-            speak(row, "low_level")
-            return
-        }
-        if (get("house_servant", "none") != "none") {
-            statement("You already have a servant.")
-            return
-        }
-        if (beds() < 2) {
-            statement("You need a second bedroom with a bed for your servant to sleep in.")
-            return
-        }
-        if (!inventory.remove("coins", wage(row))) {
-            player<Neutral>("You're hired... well, I don't have the money on me, but can I owe you? I'm good for it, honest.")
-            speak(row, "unpaid")
-            return
-        }
-        set("house_servant", id)
-        set("house_servant_jobs", 0)
-        player<Happy>("You're hired!")
-        speak(row, "hired")
-    }
-
-    private suspend fun Player.chiefServant() {
-        npc<Neutral>("Welcome to the Ardougne Domestic Service Agency!")
-        val hired = get("house_servant", "none") != "none"
-        choice {
-            if (hired) {
-                option<Neutral>("I'd like to dismiss my servant, please.") {
-                    npc<Neutral>("Oh dear, are you sure?")
-                    choice {
-                        option<Neutral>("Yes, I want to dismiss my servant.") {
-                            set("house_servant", "none")
-                            npc<Neutral>("Very well, you no longer have a servant.")
-                        }
-                        option<Neutral>("No, I'll keep my servant for now.")
-                    }
-                }
-            } else {
-                option<Neutral>("Tell me about servants.") {
-                    npc<Neutral>("Do you need help around your house? Our trained, efficient workers are ready to serve you.")
-                    npc<Neutral>("They can cook meals for you and your friends, make tea, serve drinks, greet guests, and even take items to and from the bank for you.")
-                    npc<Neutral>("The more expensive servants will be able to make trips to the bank more quickly. Some of them can also go to the sawmill to change logs to planks for you.")
-                    npc<Neutral>("Remember, you'll need to keep paying your servant. You pay them once when you hire them, and then they'll periodically ask for wages. You can dismiss your servant at any time.")
-                }
-            }
-            option<Neutral>("Can I hire a servant?") {
-                npc<Neutral>(
-                    when {
-                        !contains("house_location") -> "Do you even own a house? These are strictly domestic servants; they won't follow you around the world!"
-                        hired -> "According to our records, one of our people is already working for you. If you want to hire a different one you will have to dismiss them."
-                        beds() < 2 -> "First you'll need to make sure you have a servant's room. A servant will automatically take the second-best bedroom, leaving the best for yourself, of course! So you will need to build two bedrooms in your house."
-                        else -> "Certainly! We have a number of servants here now looking for work. Why not have a chat to them and see which one you would like to hire?"
-                    },
-                )
-            }
-            option<Happy>("Thank you.")
+    /**
+     * Answers the bell-pull, which has already brought the servant over
+     */
+    private fun Player.answer() {
+        clear("house_servant_rang")
+        val servant: NPC = get("house_servant_npc") ?: return
+        follow(servant)
+        queue("house_servant") {
+            servantSays("rang")
+            errands()
         }
     }
 
@@ -495,12 +397,6 @@ class HouseServant : Script {
 
     // Wages
 
-    private fun Player.wage(row: RowDefinition): Int {
-        val wage = row.int("wage")
-        // The discount is a reward so isn't given while the quest is missing
-        return if (quest("love_story") == "completed") wage * 3 / 4 else wage
-    }
-
     /**
      * Servants ask for their wage before their seventh job since being paid and leave if they still haven't been by their eighth
      */
@@ -732,36 +628,45 @@ class HouseServant : Script {
 
     private suspend fun Player.servantSays(line: String) = speak(servant(), line)
 
-    private suspend fun Player.speak(row: RowDefinition, line: String, vararg values: Pair<String, String>) {
-        say(row, values.fold(row.string(line)) { result, (key, value) -> result.replace(key, value) })
-    }
-
-    /**
-     * Some servants speak in their own [colour], which has to be repeated for every line
-     */
-    private suspend fun Player.say(row: RowDefinition, line: String) {
-        val text = address(row, line)
-        val colour = row.stringOrNull("colour")
-        if (colour == null) {
-            npc<Neutral>(row.npc("npc"), text)
-            return
-        }
-        npc<Neutral>(row.npc("npc"), get<FontDefinitions>().get("q8_full").splitLines(text, 380).joinToString("\n") { "<col=$colour>$it" })
-    }
-
-    private fun Player.address(row: RowDefinition, text: String) = text
-        .replace("[sir]", title())
-        .replace("[Sir]", title().toSentenceCase())
-        .replace("[master]", if (male) "master" else "mistress")
-        .replace("[wage]", wage(row).toDigitGroupString())
-        .replace("[level]", levels.get(Skill.Construction).toString())
-
-    private fun Player.title() = if (male) "sir" else "madam"
-
     companion object {
         private const val JOBS_PER_WAGE = 8
 
-        private fun Player.beds() = houseRoomPositions.count { houseRoom(it) == "bedroom" && houseFurniture(it, "bedroom_bed_space") != null }
+        /**
+         * Beds in the house, a servant sleeps in the second
+         */
+        fun Player.beds() = houseRoomPositions.count { houseRoom(it) == "bedroom" && houseFurniture(it, "bedroom_bed_space") != null }
+
+        fun Player.wage(row: RowDefinition): Int {
+            val wage = row.int("wage")
+            // The discount is a reward so isn't given while the quest is missing
+            return if (quest("love_story") == "completed") wage * 3 / 4 else wage
+        }
+
+        suspend fun Player.speak(row: RowDefinition, line: String, vararg values: Pair<String, String>) {
+            say(row, values.fold(row.string(line)) { result, (key, value) -> result.replace(key, value) })
+        }
+
+        /**
+         * Some servants speak in their own [colour], which has to be repeated for every line
+         */
+        suspend fun Player.say(row: RowDefinition, line: String) {
+            val text = address(row, line)
+            val colour = row.stringOrNull("colour")
+            if (colour == null) {
+                npc<Neutral>(row.npc("npc"), text)
+                return
+            }
+            npc<Neutral>(row.npc("npc"), get<FontDefinitions>().get("q8_full").splitLines(text, 380).joinToString("\n") { "<col=$colour>$it" })
+        }
+
+        private fun Player.address(row: RowDefinition, text: String) = text
+            .replace("[sir]", title())
+            .replace("[Sir]", title().toSentenceCase())
+            .replace("[master]", if (male) "master" else "mistress")
+            .replace("[wage]", wage(row).toDigitGroupString())
+            .replace("[level]", levels.get(Skill.Construction).toString())
+
+        private fun Player.title() = if (male) "sir" else "madam"
 
         /**
          * Servants need a bed of their own to stay in the house
