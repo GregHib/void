@@ -4,15 +4,12 @@ import content.bot.behaviour.condition.BotEquipmentSetup
 import content.bot.behaviour.condition.BotItem
 import content.entity.player.bank.bank
 import content.entity.player.bank.ownsItem
-import content.skill.summoning.ensureBeastOfBurdenInventory
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
-import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 /**
@@ -177,22 +174,6 @@ data class Loadout(
             for (item in items) {
                 val id = item.primaryId ?: continue
                 addBotItem(id, item.min ?: 1)
-            }
-        }
-    }
-
-    /**
-     * Top up [player]'s beast of burden with as much of the loadout's inventory as fits
-     */
-    fun fillFamiliar(player: Player) {
-        player.ensureBeastOfBurdenInventory()
-        player.beastOfBurden.transaction {
-            for (slot in this@Loadout.inventory) {
-                val id = slot.ids.first()
-                val missing = (slot.min ?: 1) - inventory.count(id)
-                if (missing > 0) {
-                    addToLimit(id, missing)
-                }
             }
         }
     }

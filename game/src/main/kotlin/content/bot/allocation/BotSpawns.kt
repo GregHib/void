@@ -49,10 +49,6 @@ object BotSpawns {
         for (area in restock) {
             require(Areas.getOrNull(area) != null) { "Unknown restock area '$area' in bot allocation '$id'." }
         }
-        val fill = row.stringListOrNull("fill_areas").orEmpty()
-        for (area in fill) {
-            require(Areas.getOrNull(area) != null) { "Unknown fill area '$area' in bot allocation '$id'." }
-        }
         val config = BotSpawnConfig(
             id = id,
             count = row.intOrNull("count") ?: 0,
@@ -61,8 +57,6 @@ object BotSpawns {
             spawnSecondsSetting = row.stringOrNull("spawn_seconds_setting"),
             spawnAreas = areas,
             refill = row.boolOrNull("refill") ?: false,
-            enabledSetting = row.stringOrNull("enabled_setting"),
-            fillAreas = fill,
             saved = row.boolOrNull("saved") ?: false,
             starterItems = Tables.strIntListOrNull("${row.stringId}.starter_items") ?: emptyList(),
             restockAreas = restock,

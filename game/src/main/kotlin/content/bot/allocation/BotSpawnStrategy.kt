@@ -11,11 +11,7 @@ sealed class BotSpawnStrategy(val config: BotSpawnConfig) {
         get() = config.id
 
     val count: Int
-        get() = when {
-            config.enabledSetting != null && !Settings[config.enabledSetting, false] -> 0
-            config.countSetting != null -> Settings[config.countSetting, config.count]
-            else -> config.count
-        }
+        get() = config.countSetting?.let { Settings[it, config.count] } ?: config.count
 
     val spawnSeconds: Int
         get() = config.spawnSecondsSetting?.let { Settings[it, config.spawnSeconds] } ?: config.spawnSeconds

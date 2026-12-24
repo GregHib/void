@@ -421,10 +421,6 @@ sealed class ActionParser {
         }
     }
 
-    object FightNexParser : ActionParser() {
-        override fun parse(map: Map<String, Any>) = BotFightNex
-    }
-
     companion object {
         @Suppress("UNCHECKED_CAST")
         private fun requirement(map: Map<String, Any>, key: String): List<Condition> {
@@ -492,7 +488,6 @@ sealed class ActionParser {
             "enter" to EnterParser,
             "firemaking" to Firemaking,
             "fletch_logs" to FletchLogsParser,
-            "fight_nex" to FightNexParser,
         )
     }
 }

@@ -1,7 +1,6 @@
 package content.skill.ranged
 
 import content.bot.isBot
-import content.bot.isStandIn
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.effect.freeze
@@ -80,7 +79,7 @@ object Ammo {
             player.message("That was your last one!")
         }
 
-        if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !player.isStandIn && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
+        if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
             FloorItems.add(target.tile, ammo, required, revealTicks = 100, disappearTicks = 200, owner = player)
         }
     }

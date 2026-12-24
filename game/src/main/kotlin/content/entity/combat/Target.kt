@@ -6,7 +6,6 @@ import content.area.wilderness.Wilderness
 import content.area.wilderness.inPvp
 import content.area.wilderness.inSingleCombat
 import content.area.wilderness.inWilderness
-import content.bot.isStandIn
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
@@ -347,13 +346,4 @@ var Character.damageDealers: MutableMap<Character, Int>
     set(value) = set("damage_dealers", value)
 
 val Character.killer: Character?
-    get() = damageDealers.filterKeys { !standIn(it) }.maxByOrNull { it.value }?.key
-
-/**
- * Bots making up the numbers and their familiars don't take kills from real players
- */
-private fun standIn(character: Character): Boolean = when (character) {
-    is Player -> character.isStandIn
-    is NPC -> character.ownerIndex != -1 && Players.indexed(character.ownerIndex)?.isStandIn == true
-    else -> false
-}
+    get() = damageDealers.maxByOrNull { it.value }?.key
