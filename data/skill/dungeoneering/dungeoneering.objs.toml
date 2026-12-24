@@ -21,6 +21,18 @@ id = 49301
 id = 49702
 examine = "It looks like a root used to grow on it."
 
+[rand_woodcutting_resource_abnd]
+id = 49703
+
+[rand_woodcutting_resource_furn]
+id = 49704
+
+[rand_woodcutting_resource_oclt]
+id = 53750
+
+[rand_woodcutting_resource_wrpd]
+id = 55485
+
 [rand_ground_resource]
 id = 49765
 

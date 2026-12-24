@@ -79,6 +79,7 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
         }
         DungeonNPCs.spawn(dungeon, this, floor, complexity)
         spawnFishingSpots(dungeon, complexity)
+        spawnTrees(dungeon, complexity)
         spawnDoors(target, dungeon.theme)
     }
 
@@ -103,6 +104,35 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
                 1 + random.nextInt(highest - 2)
             }
             placeholder.replace("rand_fishing_resource_$tier")
+        }
+    }
+
+    /**
+     * Rates from recordings of 851 placeholders, 196 of which were trees.
+     */
+    private fun spawnTrees(dungeon: DungeonMap, complexity: Int) {
+        if (complexity < 2) {
+            return
+        }
+        val (placeholderId, suffix) = TREE_THEMES[dungeon.theme] ?: return
+        // TODO floor 1 had lower tier trees than the party could chop, how much does the floor limit them?
+        val highest = (dungeon.skills.getValue(Skill.Woodcutting) / 10 + 1).coerceIn(1, if (World.members) 10 else 5)
+        for (placeholder in findObjects(dungeon, setOf(placeholderId))) {
+            // TODO does the chance depend on the floor, complexity or party size?
+            if (random.nextInt(1000) >= TREE_CHANCE) {
+                continue
+            }
+            // Mostly two tiers below the best the party can chop
+            val roll = random.nextInt(100)
+            val below = when {
+                roll < 5 -> 0
+                roll < 26 -> 1
+                roll < 71 -> 2
+                roll < 90 -> 3
+                else -> 4 + random.nextInt(5)
+            }
+            val tree = TREES[(highest - below).coerceAtLeast(1) - 1]
+            placeholder.replace("${tree}_tree$suffix")
         }
     }
 
@@ -252,6 +282,27 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
          */
         private const val FISHING_SPOT_CHANCE = 107
         private const val BEST_FISHING_TIER_CHANCE = 80
+
+        /**
+         * Chance out of 1000 of a placeholder being replaced with a tree
+         */
+        private const val TREE_CHANCE = 230
+
+        /**
+         * Tree names from the lowest tier to the highest
+         */
+        private val TREES = listOf("tangle_gum", "seeping_elm", "blood_spindle", "utuku", "spinebeam", "bovistrangler", "thigat", "corpsethorn", "entgallow", "grave_creeper")
+
+        /**
+         * Tree placeholder and tree id suffix for each theme
+         */
+        private val TREE_THEMES = mapOf(
+            "frozen" to ("rand_woodcutting_resource_frzn" to ""),
+            "abandoned" to ("rand_woodcutting_resource_abnd" to "_2"),
+            "furnished" to ("rand_woodcutting_resource_furn" to "_3"),
+            "occult" to ("rand_woodcutting_resource_oclt" to "_4"),
+            "warped" to ("rand_woodcutting_resource_wrpd" to "_5"),
+        )
 
         fun hasGuardian(tile: Tile): Boolean {
             for (zone in dungeonRoomBounds(tile).toZones(0)) {
