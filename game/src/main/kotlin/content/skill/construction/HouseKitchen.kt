@@ -1,12 +1,16 @@
 package content.skill.construction
 
+import content.skill.construction.House.Companion.houseOwner
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -26,30 +30,11 @@ class HouseKitchen : Script {
 
     init {
         itemOnObjectOperate("full_kettle", "firepit_with_hook,firepit_with_pot,small_oven,large_oven,steel_range,fancy_range") { (target, item, slot) ->
-            if (!inventory.remove(slot, item.id)) {
-                return@itemOnObjectOperate
-            }
-            anim("cook_range")
-            target.replace("${target.id}_kettle")
-            message("You place the kettle over the fire.", ChatType.Filter)
-            val ticks = boilTicks.random(random)
-            start("kettle_boiling", ticks)
-            queue("kettle_boiled", ticks) {
-                message("The kettle boils.", ChatType.Filter)
-            }
+            boil(target, item.id, slot)
         }
 
         objectOperate("Take-kettle") { (target) ->
-            if (hasClock("kettle_boiling")) {
-                message("The kettle has not boiled yet.")
-                return@objectOperate
-            }
-            if (!inventory.add("hot_kettle")) {
-                inventoryFull()
-                return@objectOperate
-            }
-            anim("cook_range")
-            target.replace(target.id.removeSuffix("_kettle"))
+            takeKettle(target)
         }
 
         itemOnObjectOperate("full_kettle", "firepit") {
@@ -61,18 +46,7 @@ class HouseKitchen : Script {
         }
 
         itemOnItem("pot_of_tea_*_1,pot_of_tea_*_2,pot_of_tea_*_3,pot_of_tea_*_4", "empty_cup_player_owned_house,porcelain_cup_white,porcelain_cup_gold") { pot, cup, potSlot, cupSlot ->
-            val servings = pot.id.substringAfterLast("_").toInt()
-            val remaining = if (servings == 1) pot.def["empty"] else "${pot.id.substringBeforeLast("_")}_${servings - 1}"
-            val tea = when (cup.id) {
-                "porcelain_cup_white" -> "cup_of_tea_white"
-                "porcelain_cup_gold" -> "cup_of_tea_gold"
-                else -> "cup_of_tea_clay"
-            }
-            inventory.transaction {
-                replace(potSlot, pot.id, remaining)
-                replace(cupSlot, cup.id, tea)
-            }
-            message("You pour some tea.", ChatType.Filter)
+            pour(pot, cup, potSlot, cupSlot)
         }
 
         consumed("cup_of_tea_clay,cup_of_tea_clay_milky") { _, _ ->
@@ -86,5 +60,50 @@ class HouseKitchen : Script {
         consumed("cup_of_tea_gold,cup_of_tea_gold_milky") { _, _ ->
             levels.boost(Skill.Construction, 3)
         }
+    }
+
+    /**
+     * A kettle boils on the stove it was left on whoever takes it off, so it's timed by the stoves tile for the owner of the house
+     */
+    private fun Player.boil(stove: GameObject, kettle: String, slot: Int) {
+        if (!inventory.remove(slot, kettle)) {
+            return
+        }
+        anim("cook_range")
+        stove.replace("${stove.id}_kettle")
+        message("You place the kettle over the fire.", ChatType.Filter)
+        val ticks = boilTicks.random(random)
+        (houseOwner() ?: this).start("kettle_boiling_${stove.tile.id}", ticks)
+        queue("kettle_boiled", ticks) {
+            message("The kettle boils.", ChatType.Filter)
+        }
+    }
+
+    private fun Player.takeKettle(stove: GameObject) {
+        if ((houseOwner() ?: this).hasClock("kettle_boiling_${stove.tile.id}")) {
+            message("The kettle has not boiled yet.")
+            return
+        }
+        if (!inventory.add("hot_kettle")) {
+            inventoryFull()
+            return
+        }
+        anim("cook_range")
+        stove.replace(stove.id.removeSuffix("_kettle"))
+    }
+
+    private fun Player.pour(pot: Item, cup: Item, potSlot: Int, cupSlot: Int) {
+        val servings = pot.id.substringAfterLast("_").toInt()
+        val remaining = if (servings == 1) pot.def["empty"] else "${pot.id.substringBeforeLast("_")}_${servings - 1}"
+        val tea = when (cup.id) {
+            "porcelain_cup_white" -> "cup_of_tea_white"
+            "porcelain_cup_gold" -> "cup_of_tea_gold"
+            else -> "cup_of_tea_clay"
+        }
+        inventory.transaction {
+            replace(potSlot, pot.id, remaining)
+            replace(cupSlot, cup.id, tea)
+        }
+        message("You pour some tea.", ChatType.Filter)
     }
 }

@@ -1,5 +1,6 @@
 package content.skill.construction
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import dialogueOption
@@ -14,6 +15,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -56,6 +58,37 @@ class HouseKitchenTest : WorldTest() {
         assertEquals(1, player.inventory.count("kettle"))
         assertEquals(1, player.inventory.count("pot_of_tea_white_4"))
         assertEquals(52.0, player.experience.get(Skill.Cooking))
+    }
+
+    @Test
+    fun `Guests can't take a kettle before it has boiled`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(from: Int, until: Int) = until - 1
+        })
+        val owner = createPlayer(emptyTile, "owner")
+        owner["house_owner"] = owner.accountName
+        val oven = createObject("small_oven", emptyTile.addX(1))
+        val second = createObject("small_oven", emptyTile.addX(-1))
+        val guest = createPlayer(oven.tile.addY(-1), "guest")
+        guest["house_owner"] = owner.accountName
+        owner.inventory.add("full_kettle", 2)
+
+        owner.itemOnObject(oven, 0)
+        tick(3)
+        guest.objectOption(GameObjects.find(oven.tile, "small_oven_kettle"), "Take-kettle")
+        tick(3)
+        assertTrue(guest.containsMessage("The kettle has not boiled yet."))
+        assertEquals(0, guest.inventory.count("hot_kettle"))
+
+        tick(8)
+        owner.itemOnObject(second, 1)
+        tick(6)
+        guest.objectOption(GameObjects.find(oven.tile, "small_oven_kettle"), "Take-kettle")
+        owner.objectOption(GameObjects.find(second.tile, "small_oven_kettle"), "Take-kettle")
+        tick(3)
+
+        assertEquals(1, guest.inventory.count("hot_kettle"))
+        assertEquals(0, owner.inventory.count("hot_kettle"))
     }
 
     @Test
