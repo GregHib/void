@@ -45,8 +45,14 @@ class Impling(val dropTables: DropTables) : Script {
             respawnImplings()
         }
 
+        // Elnock manages the Puro-Puro implings
+        npcSpawn("elnock_inquisitor") {
+            spawnPuroPuroImplings()
+        }
+
         npcOperate("Catch", "*_impling") { (target) ->
-            val row = Rows.getOrNull("implings.${target.id}") ?: return@npcOperate
+            val type = target.id.replace("_puro_puro", "")
+            val row = Rows.getOrNull("implings.$type") ?: return@npcOperate
             val net = weapon.id == "butterfly_net" || weapon.id == "magic_butterfly_net"
             val level = if (net) row.int("level") else row.int("level") + 10
             if (!has(Skill.Hunter, level, message = if (net) " to catch this impling" else " to catch this impling barehanded")) {
@@ -69,6 +75,9 @@ class Impling(val dropTables: DropTables) : Script {
             anim(if (net) "butterfly_catch" else "catch_impling_barehanded")
             target.anim(if (net) "impling_caught" else "caught_impling_barehanded")
             delay(2)
+            if (target.hide) {
+                return@npcOperate
+            }
             var chance = row.intRange("chance")
             if (weapon.id != "butterfly_net") { // Barehanded or magic net
                 chance = (chance.first + 20..chance.last + 20)
@@ -78,10 +87,8 @@ class Impling(val dropTables: DropTables) : Script {
                 // TODO proper message
                 return@npcOperate
             }
-            target.hide = true
-            target.tele(target.get<Tile>("spawn_tile")!!)
-            target.softTimers.start("reveal_impling")
-            if (target.id == "spirit_impling" && random.nextInt(3) != 0) {
+            respawn(target)
+            if (type == "spirit_impling" && random.nextInt(3) != 0) {
                 // https://youtu.be/O5_IjnlYXrU?&t=129
                 val tables = dropTables.getValue("spirit_impling_charms")
                 val item = tables.roll(player = this).single().toItem()
@@ -110,14 +117,14 @@ class Impling(val dropTables: DropTables) : Script {
             }
         }
 
-        npcTimerStart("reveal_impling") { TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2]) }
+        npcTimerStart("reveal_impling") { get("reveal_ticks", TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2])) }
 
         npcTimerTick("reveal_impling") { Timer.CANCEL }
 
         npcTimerStop("reveal_impling") {
             anim("impling_spawn")
             if (tile in Areas["puro_puro"]) {
-                say("Tee hee!")
+                say(if (id.startsWith("zombie")) "Braiiiiins!" else "Tee hee!")
                 areaSound("impling_spawn", tile, radius = 3)
             } else {
                 areaSound("impling_spawn", tile) // TODO check radius
@@ -147,14 +154,78 @@ class Impling(val dropTables: DropTables) : Script {
                 message("You break the jar as you try to open it. You throw the shattered remains away.", ChatType.Filter)
             }
         }
-        // https://youtu.be/O5_IjnlYXrU?&t=165
-        // The imp tried to steal one of your implings, but you stopped him!
-        // You use your strength to push through the wheat in the most efficient fashion.
-        // You use your strength to push through the wheat.
-        // You push through the wheat. It's hard work, though.
     }
 
     private val active = mutableListOf<NPC>()
+    private val roaming = mutableListOf<NPC>()
+
+    private fun respawn(impling: NPC) {
+        val tier: String? = impling["puro_puro_tier"]
+        if (tier != null) {
+            // A new impling starts roaming invisibly as soon as one is caught
+            roaming.remove(impling)
+            NPCs.remove(impling)
+            spawnRoaming(tier, impling["puro_puro_spawn"]!!)
+            return
+        }
+        if (impling.contains("released")) {
+            impling.hide = true
+            NPCs.remove(impling)
+            return
+        }
+        if (impling.id.endsWith("_puro_puro_impling")) {
+            val slow = impling.id.startsWith("earth") || impling.id.startsWith("essence")
+            impling["reveal_ticks"] = if (slow) 50 else 7
+        }
+        impling.hide = true
+        impling.tele(impling.get<Tile>("spawn_tile")!!)
+        impling.softTimers.start("reveal_impling")
+    }
+
+    /**
+     * https://oldschool.runescape.wiki/w/Puro-Puro
+     */
+    private fun spawnPuroPuroImplings() {
+        for (npc in roaming) {
+            // Indexes are reused after the world's npcs are reloaded
+            if (NPCs.indexed(npc.index) === npc) {
+                NPCs.remove(npc)
+            }
+        }
+        roaming.clear()
+        if (!World.members) {
+            return
+        }
+        // Visible from startup, only their replacements start out invisible
+        spawnTier("low", 21)
+        spawnTier("mid", 12)
+        spawnTier("high", 2)
+        spawnTier("rare", 1, points = "high")
+    }
+
+    /**
+     * Spawns [count] implings of [tier], doubling up when there are fewer spawn points
+     */
+    private fun spawnTier(tier: String, count: Int, points: String = tier) {
+        val tiles = Tables.get("puro_puro_impling_spawns").rows().filter { it.string("tier") == points }.map { it.tile("tile") }
+        for (i in 0 until count) {
+            spawnRoaming(tier, tiles[i % tiles.size], hidden = false)
+        }
+    }
+
+    private fun spawnRoaming(tier: String, tile: Tile, hidden: Boolean = true) {
+        val drop = dropTables.getValue("impling_${tier}_tier_puro_puro").roll().singleOrNull()
+        // Impling doesn't exist in this revision, the high tier table can miss
+        val id = drop?.id?.replace("_impling_jar", "_puro_puro_impling") ?: "nature_puro_puro_impling"
+        val npc = NPCs.add(id, tile)
+        npc["puro_puro_tier"] = tier
+        npc["puro_puro_spawn"] = tile
+        if (hidden) {
+            npc.hide = true
+            npc.softTimers.start("reveal_impling")
+        }
+        roaming.add(npc)
+    }
 
     private fun respawnImplings() {
         if (!World.members) {
