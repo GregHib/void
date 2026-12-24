@@ -200,7 +200,6 @@ class Impling(val dropTables: DropTables) : Script {
         spawnTier("low", 21)
         spawnTier("mid", 12)
         spawnTier("high", 2)
-        // TODO OSRS doesn't have these in Puro-Puro, so they share the high-tier points
         spawnTier("rare", 1, points = "high")
     }
 
