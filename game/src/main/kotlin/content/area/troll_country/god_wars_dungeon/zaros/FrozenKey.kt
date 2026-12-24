@@ -78,8 +78,9 @@ class FrozenKey : Script {
         if (player.ownsItem(piece) || player.ownsItem("frozen_key")) {
             return
         }
-        // TODO the 2011 drop rate was never published, this is the wiki's "uncommon"
-        if (random.nextInt(32) != 0) {
+        // Two players' kill counters show eight pieces in 169 kills, or more as leaving the dungeon resets them
+        // https://youtu.be/2tuXAhfZ6rg?t=5 and https://youtu.be/xZaqc2Vuv4c?t=12
+        if (random.nextInt(25) != 0) {
             return
         }
         val tile = npc.tile

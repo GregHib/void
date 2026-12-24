@@ -92,7 +92,8 @@ class AncientPrison : Script {
 
         objectOperate("Climb-over", "godwars_prison_landslide") {
             if (tile in Areas["nex_chamber"]) {
-                message("There is no way back.") // TODO proper message
+                // https://youtu.be/gLSEH65zWXw?t=190
+                message("It's too slippery to climb up from this side; you can't get out this way.")
                 return@objectOperate
             }
             // https://youtu.be/jBprMq4d7vc?t=209

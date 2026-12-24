@@ -63,7 +63,7 @@ class PrisonFollowers : Script {
                     queue("ancient_warrior_dust", 2) {
                         if (target.tile.within(tile, 1)) {
                             // Commonly over 300: https://runescape.wiki/w/Ancient_warrior?oldid=3825944
-                            hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(200, 403)) // TODO lowest isn't known, 222 was recorded
+                            hit(target, offensiveType = "damage", delay = 0, damage = random.nextInt(200, 403)) // TODO lowest isn't known, 217 and 222 were recorded
                         }
                     }
                 }

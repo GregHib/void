@@ -20,8 +20,8 @@ death_anim = "human_death"
 
 [ancient_warrior.melee]
 range = 1
-# TODO how often dust is used is estimated between the rangers' special and the one seen in around 80 attacks https://youtu.be/FsWSDzAehR4?t=33 https://youtu.be/Kq5Gg7ZFqs8 and https://youtu.be/gtPDvQBBVRg?t=125
-chance = 39
+# TODO how often dust is used is estimated from two in around 125 attacks https://youtu.be/gtPDvQBBVRg?t=125 https://youtu.be/i4Eca-f8MJw?t=116 https://youtu.be/FsWSDzAehR4?t=33 and https://youtu.be/Kq5Gg7ZFqs8
+chance = 59
 anim = "sword_lunge"
 target_hit = { offense = "crush", max = 402 }
 

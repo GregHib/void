@@ -31,7 +31,8 @@ class NexBlood : Script {
         npcCombatAttack("nex") { (_, damage, _, _, spell) ->
             if ((spell == "nex_blood" || spell == "nex_sacrifice") && damage > 0) {
                 // No healing hitsplats: https://youtu.be/K4wxNdm3NK8?t=226
-                // TODO amount healed isn't known, only that it's too little to see on her health bar: https://youtu.be/gel29lC0ngg?t=712
+                // TODO amount healed isn't known, only that it's far less than all of the damage as her health bar doesn't move while she's shielded
+                // https://youtu.be/gel29lC0ngg?t=712 and https://youtu.be/dLtnzXiovWU?t=437
                 // This is the same as blood barrage
                 levels.restore(Skill.Constitution, damage / 4)
             }

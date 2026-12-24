@@ -202,6 +202,7 @@ class AncientPrisonTest : WorldTest() {
         player.objectOption(landslide, "Climb-over")
         tick(2)
         assertEquals(Tile(2911, 5204), player.tile)
+        assertTrue(player.containsMessage("It's too slippery to climb up from this side; you can't get out this way."))
     }
 
     @Test
