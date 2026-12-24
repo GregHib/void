@@ -3,6 +3,7 @@ package content.area.asgarnia.falador.party_room
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.skill.magic.book.modern.teleBlockCounter
 import content.social.trade.exchange.history.ExchangeHistory
 import dialogueContinue
 import dialogueOption
@@ -274,6 +275,28 @@ internal class PartyRoomTest : WorldTest() {
 
         assertTrue(player.tile in Areas["falador_party_room_teleport"])
         assertTrue(player.dialogue!!.startsWith("dialogue_npc_chat"))
+    }
+
+    @Test
+    fun `Bankers don't teleport teleblocked players`() {
+        chest.add("coins", 1_000_000)
+        pete.softTimers.start("party_room_drop")
+        val tile = Tile(3012, 3355)
+        val player = createPlayer(tile)
+        player.teleBlockCounter = 100
+        val banker = createNPC("banker_falador", tile.addY(-1))
+
+        player.npcOption(banker, "Talk-to")
+        tickIf { player.dialogue == null }
+        player.skipDialogues()
+        player.dialogueOption("line3")
+        player.skipDialogues()
+        player.dialogueOption("line1")
+        player.dialogueContinue()
+        tick()
+
+        assertEquals(tile, player.tile)
+        assertTrue(player.containsMessage("A magical force has stopped you from teleporting."))
     }
 
     @ParameterizedTest

@@ -11,8 +11,10 @@ import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.skill.magic.book.modern.teleBlocked
 import content.social.trade.lend.Loan.getSecondsRemaining
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
@@ -77,6 +79,10 @@ class Banker : Script {
         npc<Happy>("Would you like a free teleport straight to the party room? It could be your lucky day!")
         choice {
             option<Happy>("Yes please!") {
+                if (teleBlocked) {
+                    message("A magical force has stopped you from teleporting.") // TODO proper message
+                    return@option
+                }
                 tele(Areas["falador_party_room_teleport"])
                 npc<Happy>("Enjoy the party!")
             }
