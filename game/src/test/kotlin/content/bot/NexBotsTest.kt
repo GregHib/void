@@ -220,6 +220,25 @@ class NexBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots standing too close spread out and stay there`() {
+        val (first, nex) = fight("blood")
+        nex["nex_siphoning"] = true
+        val team = listOf(first, bot(Tile(2914, 5208)), bot(Tile(2914, 5208)))
+        tick(3)
+        for (bot in team) {
+            bot.tele(2914, 5208)
+        }
+        tick(5)
+
+        val tiles = team.map { it.tile }
+        assertFalse(tiles.any { tile -> tiles.count { it.within(tile, 1) } > 1 }, "Too close $tiles")
+        repeat(4) {
+            tick()
+            assertEquals(tiles, team.map { it.tile })
+        }
+    }
+
+    @Test
     fun `Bots back away before Nex dies`() {
         val (bot, nex) = fight("zaros", Tile(2925, 5207))
         nex.levels.set(Skill.Constitution, 1000)

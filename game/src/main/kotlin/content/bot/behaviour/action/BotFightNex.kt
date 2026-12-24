@@ -8,6 +8,7 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.loadout.LoadoutDefinitions
 import content.bot.isBot
+import content.bot.isStandIn
 import content.entity.combat.target
 import content.entity.effect.stunned
 import content.skill.magic.jewellery.teleport
@@ -22,6 +23,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnNPCInteract
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.mode.move.Movement
@@ -156,6 +158,7 @@ data object BotFightNex : BotAction {
             return
         }
         if (best != player.tile && current - cost >= MARGIN) {
+            player["nex_bot_heading"] = best
             world.execute(player, Walk(best.x, best.y))
             return
         }
@@ -223,13 +226,22 @@ data object BotFightNex : BotAction {
         val centre = nex.tile.add(1, 1)
         val npcs = NPCs.at(nex.tile.regionLevel)
         val players = Nex.players()
-        val others = players.filter { it != player }.map { it.tile }
+        val others = players.filter { it != player }.map { heading(it) }
         val target = nex.target?.tile
         val dark = phase == "shadow" && GameLoop.tick < nex["nex_dark_until", 0]
         val dying = nex.dead || nex.levels.get(Skill.Constitution) < WRATH_HEALTH && phase == "zaros"
         val sacrifice = phase == "blood" && player.softTimers.contains("colour_overlay")
         val traps = traps(player)
         val prison = if (GameLoop.tick < player["nex_bot_prison_until", 0]) Tile(player["nex_bot_prison", 0]) else null
+    }
+
+    /**
+     * Where [player] is, or is about to be if they're a bot. Otherwise those next to each other would all pick the
+     * same free tile and go back and forth together.
+     */
+    private fun heading(player: Player): Tile {
+        val walking = player.isStandIn && player.mode is Movement && player.mode !is CombatMovement && player.mode !is Interact
+        return if (walking) player["nex_bot_heading"] ?: player.tile else player.tile
     }
 
     /**
