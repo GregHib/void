@@ -194,26 +194,24 @@ class Impling(val dropTables: DropTables) : Script {
             return
         }
         World.queue("puro_puro_impling_spawning") {
-            // Stagger the first appearances so they don't all manifest at once
-            val delay = TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2])
-            repeat(21) { spawnRoaming("low", random.nextInt(1..delay)) }
-            repeat(12) { spawnRoaming("mid", random.nextInt(1..delay)) }
-            repeat(2) { spawnRoaming("high", random.nextInt(1..delay)) }
-            spawnRoaming("rare", random.nextInt(1..delay))
+            // Visible from startup, only their replacements start out invisible
+            repeat(21) { spawnRoaming("low", hidden = false) }
+            repeat(12) { spawnRoaming("mid", hidden = false) }
+            repeat(2) { spawnRoaming("high", hidden = false) }
+            spawnRoaming("rare", hidden = false)
         }
     }
 
-    private fun spawnRoaming(tier: String, revealTicks: Int? = null) {
+    private fun spawnRoaming(tier: String, hidden: Boolean = true) {
         val drop = dropTables.getValue("impling_${tier}_tier_puro_puro").roll().singleOrNull()
         // Impling doesn't exist in this revision, the high tier table can miss
         val id = drop?.id?.replace("_impling_jar", "_puro_puro_impling") ?: "nature_puro_puro_impling"
         val npc = NPCs.add(id, randomMazeTile())
         npc["puro_puro_tier"] = tier
-        npc.hide = true
-        if (revealTicks != null) {
-            npc["reveal_ticks"] = revealTicks
+        if (hidden) {
+            npc.hide = true
+            npc.softTimers.start("reveal_impling")
         }
-        npc.softTimers.start("reveal_impling")
         roaming.add(npc)
     }
 

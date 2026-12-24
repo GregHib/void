@@ -93,8 +93,11 @@ class PuroPuroMaze : Script {
         val direction = Direction.of(destination.x - tile.x, destination.y - tile.y)
         face(direction)
         message(text, ChatType.Filter)
-        anim(anim)
-        exactMoveDelay(destination, delay = ticks * 30, direction = direction)
+        // Turn to face the wheat before pushing into it
+        delay(1)
+        // Stop moving when the animation does, otherwise the player slides
+        val moveTicks = minOf(ticks - 1, anim(anim))
+        exactMoveDelay(destination, delay = moveTicks * 30, direction = direction)
         clearAnim()
         if (!slow && get("puro_puro_strength_xp", false)) {
             exp(Skill.Strength, 4.0) // TODO amount isn't documented

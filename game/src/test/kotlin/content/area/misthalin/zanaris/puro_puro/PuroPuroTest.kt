@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 
@@ -63,6 +64,7 @@ class PuroPuroTest : WorldTest() {
         impling.tele(player.tile.addY(1))
         val before = NPCs.at(player.tile.regionLevel).count { it.contains("puro_puro_tier") }
         assertEquals(36, before)
+        assertTrue(NPCs.at(player.tile.regionLevel).filter { it.contains("puro_puro_tier") && it !== impling }.none { it.hide })
 
         player.npcOption(impling, "Catch")
         tick(4)
@@ -78,7 +80,12 @@ class PuroPuroTest : WorldTest() {
         val wheat = GameObjects.getLayer(Tile(2570, 4290), ObjectLayer.GROUND_DECORATION)!!
 
         player.objectOption(wheat, "Push-through")
-        tick(12)
+        tick()
+
+        // Turns to face the wheat before moving
+        assertEquals(Tile(2570, 4289), player.tile)
+        assertEquals(Direction.NORTH, player.direction)
+        tick(11)
 
         assertEquals(Tile(2570, 4291), player.tile)
     }
