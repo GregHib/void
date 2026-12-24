@@ -559,7 +559,8 @@ class FurnitureCreation : Script {
     }
 
     /**
-     * The best type of nails the player has [amount] of
+     * The best type of nails the player has [amount] of, higher tiers are used first when several are carried
+     * https://oldschool.runescape.wiki/w/Nails
      */
     private fun Player.nails(amount: Int): String {
         val types = Tables.get("house_nails").rows().map { it.rowId }
@@ -567,7 +568,7 @@ class FurnitureCreation : Script {
     }
 
     /**
-     * Materials needed to build [row], using the first type of nails the player has enough of
+     * Materials needed to build [row], using the best type of nails the player has enough of
      */
     private fun Player.materials(row: RowDefinition): List<Item> {
         val materials = row.itemList("materials").zip(row.intList("amounts")) { id, amount -> Item(id, amount) }
