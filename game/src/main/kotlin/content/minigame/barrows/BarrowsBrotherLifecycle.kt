@@ -11,8 +11,11 @@ class BarrowsBrotherLifecycle : Script {
         npcCombatAttack(BROTHERS) {
             refreshDespawn()
         }
-        npcCombatDamage(BROTHERS) {
-            refreshDespawn()
+        npcCombatDamage(BROTHERS) { (_, type) ->
+            // Poison keeps ticking long after the fight is over, so it mustn't keep a brother spawned
+            if (type != "poison") {
+                refreshDespawn()
+            }
         }
         npcDespawn(BROTHERS) {
             clearHinted()
