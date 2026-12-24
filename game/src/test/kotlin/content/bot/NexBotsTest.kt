@@ -73,6 +73,11 @@ class NexBotsTest : WorldTest() {
         // Waiting for the player to climb down
         assertTrue(Players.none { it.isBot && it.tile in Areas["nex_chamber"] })
 
+        first["god_mode"] = true
+        first.tele(2912, 5196)
+        login(40)
+        assertEquals(7, Players.count { it.isBot && it.tile in Areas["nex_chamber"] })
+
         val second = createPlayer(bank.addX(1), "second")
         login(20)
         assertEquals(6, bots())
