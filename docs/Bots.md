@@ -156,6 +156,8 @@ starter_items = [["coins", 10000]]
 - `row_id`: unique id, used by `::bots`.
 - `mode`: `capacity` (default) or `weighted`. The `world` row leaves it out.
 - `count` / `count_setting`: how many bots the allocation wants. The setting overrides `count` when set.
+- `enabled_setting`: setting which has to be `true` for any bots to spawn.
+- `fill_areas`: areas where bots only make up the numbers, see Filling a team below.
 - `spawn_seconds` / `spawn_seconds_setting`: seconds between spawns, default 60. The setting overrides it when set.
 - `spawn_areas`: areas bots spawn in, picked at random.
 - `refill`, `saved`, `starter_items`: see Spawning below.
@@ -222,6 +224,18 @@ Each allocation has its own spawn timer. While it is below its target, it spawns
 - `refill = true`: keep topping up to `count` as bots leave.
 - `saved = true`: may reuse saved bot accounts, with the chance set by `bots.spawnSavedChance`.
 - `starter_items`: given to brand-new capacity bots. Role bots get them every time they are provisioned.
+
+## Filling a team
+
+Bots of an allocation with `fill_areas` stand in for real players. They spawn once a real player is in one of the areas, until bots and players add up to `count`, and leave as more players join. Two minutes after the last real player has gone they all leave.
+
+Kills and loot go to the real player who did the most damage, no matter how much the bots did. Stand-ins leave nothing behind when they die and don't drop ammo.
+
+The `nex` allocation uses this to fill Nex's team to 8. Turn it on with `bots.boss.nex.enabled`, and change the size with `bots.boss.nex.count`. Bots wait in the bank room until a player climbs down, sit out the rest of a kill when they die and restock in the bank room after every kill. Their gear is in `nex.loadouts.toml`, eating, potions and prayers are in `nex.bots.toml` and everything else is in `BotFightNex`.
+
+- `::bots 8 nex` spawns a team which fights without any real players, until `::clear_bots`.
+- The audit log has a `NEX_BOT_FIGHT` line for every kill, `NEX_BOT_DEATH` with the 15 ticks before each death, and `NEX_BOT_HIT` for anything a bot should have dodged.
+- `NexBotSimulation` plays whole kills without a client for trying out changes, see the class for how to run it.
 
 ## Roles and builds
 
