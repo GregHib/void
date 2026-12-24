@@ -44,6 +44,7 @@ attack_range = 12
 combat_def = "nex_mage"
 drop_table = "nex_mage"
 retaliates = false
+immune_deflect = true # https://youtu.be/V7oVEpZ6cis?t=165
 
 [umbra]
 clone = "fumus"
