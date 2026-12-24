@@ -47,7 +47,8 @@ class PartyRoomLever : Script {
     }
 
     private suspend fun Player.nightlyDance(lever: GameObject) {
-        if (NPCs.findOrNull(lever.tile.regionLevel, "party_room_knight") != null) {
+        // Knights aren't in the world until the tick after they're added
+        if (World.containsQueue("party_room_knights") || NPCs.findOrNull(lever.tile.regionLevel, "party_room_knight") != null) {
             statement("The party room knights are already here!") // TODO proper message
             return
         }
@@ -55,6 +56,7 @@ class PartyRoomLever : Script {
             statement("Nightly Dance costs 500 coins.")
             return
         }
+        World.queue("party_room_knights", 1) {}
         val knights = (0 until KNIGHTS).map { NPCs.add("party_room_knight", TABLE.addX(it)) }
         knights[KNIGHTS / 2].softTimers.start("party_room_dance")
         pull(lever)

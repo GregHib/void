@@ -355,6 +355,25 @@ internal class PartyRoomTest : WorldTest() {
     }
 
     @Test
+    fun `Knights are only summoned once in a tick`() {
+        val first = createPlayer(LEVER.addX(-1))
+        val second = createPlayer(LEVER.addX(-1))
+        first.inventory.add("coins", 500)
+        second.inventory.add("coins", 500)
+        val lever = createObject("party_room_lever", LEVER)
+
+        first.objectOption(lever, "Pull")
+        second.objectOption(lever, "Pull")
+        tickIf { first.dialogue == null || second.dialogue == null }
+        first.dialogueOption("line2")
+        second.dialogueOption("line2")
+        tick(2)
+
+        assertEquals(500, first.inventory.count("coins") + second.inventory.count("coins"))
+        assertEquals(6, knights())
+    }
+
+    @Test
     fun `Balloons drop once the countdown ends`() {
         createPlayer(LEVER.addX(-1))
         pete.softTimers.start("party_room_drop")
