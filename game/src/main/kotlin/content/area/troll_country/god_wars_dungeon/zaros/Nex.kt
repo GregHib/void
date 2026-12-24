@@ -197,7 +197,8 @@ class Nex : Script {
     }
 
     /**
-     * TODO how strong hers is isn't known, or how much it lowers everyone's levels: https://runescape.wiki/w/Nex?oldid=4212202
+     * TODO how strong hers is isn't known: https://runescape.wiki/w/Nex?oldid=4212202
+     * Against that page it lowers nobody's levels, their stat adjustments stay the same as before it: https://youtu.be/YUDNyOg2_rs?t=392
      * The same as a player's, the share taken from her target's levels is added in [Prayer]
      * https://runescape.wiki/w/Turmoil?oldid=3909040
      */

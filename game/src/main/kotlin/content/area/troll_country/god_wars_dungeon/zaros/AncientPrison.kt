@@ -104,9 +104,10 @@ class AncientPrison : Script {
                 """,
             )
             // https://youtu.be/z3Xhwkjxc9A?t=13 and https://youtu.be/FfSLlmtWO3s?t=191
+            // One person is from November 2012: https://youtu.be/h_nakB9cedg?t=5
             val title = when (val count = players().size) {
                 0 -> "There is no one currently fighting.<br>Do you wish to climb down?"
-                1 -> "There is currently 1 person fighting.<br>Do you wish to join them?" // TODO proper message
+                1 -> "There is currently one person fighting.<br>Do you wish to join them?"
                 else -> "There are currently $count people fighting.<br>Do you wish to join them?"
             }
             choice(title) {
