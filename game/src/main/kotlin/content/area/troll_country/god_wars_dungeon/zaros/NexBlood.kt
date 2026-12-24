@@ -31,7 +31,9 @@ class NexBlood : Script {
         npcCombatAttack("nex") { (_, damage, _, _, spell) ->
             if ((spell == "nex_blood" || spell == "nex_sacrifice") && damage > 0) {
                 // No healing hitsplats: https://youtu.be/K4wxNdm3NK8?t=226
-                levels.restore(Skill.Constitution, damage / 4) // TODO amount healed isn't known, this is the same as blood barrage
+                // TODO amount healed isn't known, only that it's too little to see on her health bar: https://youtu.be/gel29lC0ngg?t=712
+                // This is the same as blood barrage
+                levels.restore(Skill.Constitution, damage / 4)
             }
         }
 
@@ -102,7 +104,12 @@ class NexBlood : Script {
         nex.queue("nex_blood_sacrifice", 5) {
             // Escaped by getting out of reach of her spells
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
-            if (target.dead || target.tile !in Areas["nex_chamber"] || !target.tile.within(nex.tile.add(1, 1), 8)) {
+            if (target.dead || target.tile !in Areas["nex_chamber"]) {
+                return@queue
+            }
+            if (!target.tile.within(nex.tile.add(1, 1), 8)) {
+                // https://youtu.be/y4epeQ8o96E?t=271
+                target.message("You managed to run far enough from Nex to avoid her sacrifice attack!")
                 return@queue
             }
             target.message("You didn't make it far enough in time - Nex fires a punishing attack!")

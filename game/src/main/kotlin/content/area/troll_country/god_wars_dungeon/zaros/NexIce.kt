@@ -65,6 +65,7 @@ class NexIce(val steps: StepValidator) : Script {
                 return@objectOperate
             }
             // One is enough to free whoever is trapped, they still have to leave before the rest shatter
+            // Only the one attacked breaks, even if it's a corner: https://youtu.be/aDaJe6cF5L8?t=182
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
             anim("human_punch")
             delay(1)
@@ -74,11 +75,6 @@ class NexIce(val steps: StepValidator) : Script {
             for (player in players()) {
                 if (player.tile.within(target.tile, 1) && player["nex_imprisoned", false]) {
                     release(player)
-                    // There's no way past a corner by itself, so the ones beside it go too
-                    // TODO only a side was seen being broken, how corners were handled isn't known
-                    for (tile in listOf(Tile(target.tile.x, player.tile.y), Tile(player.tile.x, target.tile.y))) {
-                        GameObjects.findOrNull(tile, "nex_prison_stalagmite")?.remove()
-                    }
                 }
             }
         }
@@ -123,13 +119,7 @@ class NexIce(val steps: StepValidator) : Script {
             }
             val centre = target.tile
             target.steps.clear()
-            // Anyone else standing where they form is hurt
-            // https://runescape.wiki/w/Nex?oldid=3832207
-            for (player in players()) {
-                if (player.tile != centre && player.tile.within(centre, 1)) {
-                    player.directHit(nex, random.nextInt(351)) // TODO amount isn't known, this is the same as containment
-                }
-            }
+            // Anyone else standing where they form isn't hurt: https://youtu.be/dLtnzXiovWU?t=509
             for (tile in centre.toCuboid(1)) {
                 if (tile != centre) {
                     grow("nex_prison_stalagmite", tile, 9)

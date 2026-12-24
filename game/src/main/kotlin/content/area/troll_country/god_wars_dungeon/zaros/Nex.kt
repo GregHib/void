@@ -177,6 +177,11 @@ class Nex : Script {
         nex["nex_barrier"] = false
         nex.clear("nex_last_special")
         nex.stop("nex_special_delay")
+        // Her drained levels go back to normal after every phase
+        // https://web.archive.org/web/20110220195550/http://forum.tip.it:80/topic/287441-nex/page__st__80
+        for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)) {
+            nex.levels.clear(skill)
+        }
         val index = phases.indexOf(phase)
         shout(nex, phaseShouts[index], phaseVoices[index])
         if (phase == "zaros") {
@@ -192,7 +197,7 @@ class Nex : Script {
     }
 
     /**
-     * TODO how strong hers is isn't known
+     * TODO how strong hers is isn't known, or how much it lowers everyone's levels: https://runescape.wiki/w/Nex?oldid=4212202
      * The same as a player's, the share taken from her target's levels is added in [Prayer]
      * https://runescape.wiki/w/Turmoil?oldid=3909040
      */
@@ -350,11 +355,13 @@ class Nex : Script {
         /**
          * One roll for everyone, those praying take three quarters e.g. 171 and 128: https://youtu.be/K4wxNdm3NK8?t=37
          * The [primary] target is hit first and whoever is hit after them takes [falloff] of the hit before
+         * The rest go by map zone, east to west then north to south, e.g. 149 in the furthest north and 12 and 9 in the
+         * furthest south: https://youtu.be/K4wxNdm3NK8?t=443 and https://youtu.be/gel29lC0ngg?t=1137
          */
         fun cast(nex: NPC, primary: Character, spell: String, projectile: String, impact: String, targets: List<Player> = players(), type: String = "magic", falloff: Double = 1.0, divide: (Player) -> Int = { 1 }) {
             var roll = random.nextInt(MAX_HIT + 1)
-            // TODO order of the others isn't known, only that it isn't how close they are
-            for (target in targets.sortedBy { it != primary }) {
+            val order = compareBy<Player> { it != primary }.thenByDescending { it.tile.zone.x }.thenByDescending { it.tile.zone.y }
+            for (target in targets.sortedWith(order)) {
                 val damage = roll / divide(target)
                 val delay = nex.shoot(projectile, target)
                 target.gfx(impact, delay)

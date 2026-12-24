@@ -113,7 +113,10 @@ class AncientPrison : Script {
                 option("Climb down.") {
                     tele(Tile(2911, 5204))
                 }
-                option("Stay here.")
+                option("Stay here.") {
+                    // https://youtu.be/IQdDzn_nUEo?t=4
+                    message("Valuing your life, you stay where you are.")
+                }
             }
         }
 

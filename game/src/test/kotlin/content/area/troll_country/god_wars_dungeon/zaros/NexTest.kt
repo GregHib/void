@@ -21,7 +21,6 @@ import objectOption
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import walk
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
@@ -342,6 +341,7 @@ class NexTest : WorldTest() {
         assertEquals(nex.tile.add(-1, 0), player.tile)
         assertEquals(nex.tile.add(4, 1), close.tile)
         assertTrue(player.softTimers.contains("sever"))
+        assertFalse(player.containsMessage("You've been stunned!"))
         assertTrue(player.get<List<String>>(PrayerConfigs.ACTIVE_PRAYERS).isNullOrEmpty())
     }
 
@@ -459,6 +459,7 @@ class NexTest : WorldTest() {
         assertEquals(if (escapes) 80 else 40, player.levels.get(Skill.Prayer))
         assertEquals(if (escapes) 60 else 30, target.levels.get(Skill.Prayer))
         assertEquals(!escapes, target.containsMessage("You didn't make it far enough in time - Nex fires a punishing attack!"))
+        assertEquals(escapes, target.containsMessage("You managed to run far enough from Nex to avoid her sacrifice attack!"))
     }
 
     @Test
@@ -474,6 +475,7 @@ class NexTest : WorldTest() {
         // 350 less what's restored naturally since
         assertTrue(close.levels.get(Skill.Constitution) in 640..690)
         assertTrue(close.containsMessage("The icicles spike you to the spot!"))
+        assertFalse(close.containsMessage("You've been stunned!"))
         assertTrue(close.softTimers.contains("sever"))
         assertTrue(close.stunned)
         assertEquals(990, outside.levels.get(Skill.Constitution))
@@ -487,7 +489,6 @@ class NexTest : WorldTest() {
     fun `Ice prison hurts the trapped player`() {
         val (player, nex) = fight("ice")
         val bystander = fighter(player.tile.addX(1))
-        val outside = fighter(player.tile.addX(2))
         setRandom(object : FakeRandom() {
             // The first to have entered is imprisoned
             override fun nextInt(until: Int) = until - 1
@@ -495,9 +496,10 @@ class NexTest : WorldTest() {
 
         special(nex, player, "ice_prison")
         tick(4)
-        assertTrue(bystander.levels.get(Skill.Constitution) < 990)
-        assertEquals(990, outside.levels.get(Skill.Constitution))
+        assertEquals(990, bystander.levels.get(Skill.Constitution))
         assertTrue(stalagmite(player.tile.addY(1)))
+        assertTrue(player.stunned)
+        assertFalse(player.containsMessage("You've been stunned!"))
         tick(10)
 
         assertTrue(player.levels.get(Skill.Constitution) <= 520)
@@ -529,7 +531,7 @@ class NexTest : WorldTest() {
     }
 
     @Test
-    fun `Breaking a corner lets the trapped player walk out`() {
+    fun `Breaking a corner leaves the stalagmites beside it`() {
         val (player, nex) = fight("ice")
         special(nex, player, "ice_prison")
         tick(4)
@@ -538,11 +540,11 @@ class NexTest : WorldTest() {
 
         friend.objectOption(GameObjects.getShape(centre.add(1, 1), 10)!!, "Attack")
         tick(2)
-        player.walk(centre.add(1, 0))
-        tick(8)
 
-        assertNotEquals(centre, player.tile)
-        assertEquals(990, player.levels.get(Skill.Constitution))
+        assertFalse(stalagmite(centre.add(1, 1)))
+        assertTrue(stalagmite(centre.addX(1)))
+        assertTrue(stalagmite(centre.addY(1)))
+        assertFalse(player.stunned)
     }
 
     @Test
@@ -699,6 +701,40 @@ class NexTest : WorldTest() {
         tick(6)
 
         assertEquals(listOf(first, second), listOf(player, other).map { 990 - it.levels.get(Skill.Constitution) })
+    }
+
+    @Test
+    fun `Players after the target are hit from east to west then north to south`() {
+        val (player, nex) = fight("zaros")
+        val west = fighter(Tile(2915, 5203))
+        val south = fighter(Tile(2925, 5194))
+        val north = fighter(Tile(2925, 5212))
+        val east = fighter(Tile(2935, 5203))
+        player.tele(2925, 5193, 0)
+        rollInTurn(100)
+
+        special(nex, player, "zaros")
+        tick(6)
+
+        assertEquals(listOf(100, 80, 64, 51, 40), listOf(player, east, north, south, west).map { 990 - it.levels.get(Skill.Constitution) })
+    }
+
+    @Test
+    fun `Drained levels come back with the next phase`() {
+        val (player, nex) = fight("smoke")
+        val defence = nex.levels.get(Skill.Defence)
+        nex.levels.drain(Skill.Defence, 100)
+        assertEquals(defence - 100, nex.levels.get(Skill.Defence))
+        val fumus = NPCs.add("fumus", Tile(2913, 5215))
+        fumus["nex_exposed"] = true
+        tick()
+
+        fumus.levels.set(Skill.Constitution, 10)
+        fumus.directHit(player, 10)
+        tick(2)
+
+        assertEquals("shadow", nex["nex_phase", ""])
+        assertEquals(defence, nex.levels.get(Skill.Defence))
     }
 
     @ParameterizedTest
