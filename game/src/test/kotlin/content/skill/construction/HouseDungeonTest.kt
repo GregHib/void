@@ -16,6 +16,7 @@ import content.skill.construction.HouseGrid.roomPosition
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
+import content.skill.construction.HouseRooms.removeHouseRoom
 import dialogueContinue
 import dialogueOption
 import intEntry
@@ -41,6 +42,7 @@ import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -272,6 +274,25 @@ class HouseDungeonTest : WorldTest() {
         guards("poh_pit_dog").single().levels.set(Skill.Constitution, 0)
         tick(3)
         assertNull(GameObjects.findOrNull(door.tile, "poh_dungeon_ldoor_oak_closed"))
+    }
+
+    @Test
+    fun `Pit doors don't shut on a room which replaced the pit`() {
+        val owner = createOwner("dungeon_pit", "dungeon_pit_guardian_space" to "pit_dog")
+        owner.enterPortal()
+        assertNotNull(owner.get<List<GameObject>>("house_pit_doors_$below"))
+        owner.leaveHouse()
+        owner.removeHouseRoom(below)
+        owner.addHouseRoom("treasure_room", below)
+        owner.addHouseFurniture(below, "treasure_room_monster_space", "demon")
+
+        owner.enterPortal()
+        owner.startChallenge(pvp = false)
+        tick()
+
+        assertNull(owner.get<List<GameObject>>("house_pit_doors_$below"))
+        assertTrue(owner.objects(below, "poh_dungeon_ldoor_oak_closed").isEmpty())
+        assertTrue(owner.objects(below, "poh_dungeon_rdoor_oak_closed").isEmpty())
     }
 
     @Test

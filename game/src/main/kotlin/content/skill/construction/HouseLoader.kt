@@ -175,6 +175,8 @@ object HouseLoader {
                 }
             },
         )
+        // Doors left from a pit which used to be here would be shut on whichever room replaced it
+        clear("house_pit_doors_$position")
         if (!buildMode && houseRoom(position) == "dungeon_pit") {
             clearPitDoors(zone, position)
         }
