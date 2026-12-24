@@ -72,7 +72,7 @@ class NexTest : WorldTest() {
         assertEquals(Tile(2912, 5216), mage("fumus")?.tile)
         assertEquals(Tile(2937, 5216), mage("umbra")?.tile)
         assertEquals(Tile(2937, 5190), mage("cruor")?.tile)
-        assertEquals(Tile(2913, 5191), mage("glacies")?.tile)
+        assertEquals(Tile(2912, 5190), mage("glacies")?.tile)
     }
 
     @Test
@@ -119,6 +119,8 @@ class NexTest : WorldTest() {
         "fumus,2912,5216,magic_shortbow,rune_arrow",
         "cruor,2937,5190,abyssal_whip,",
         "cruor,2937,5190,magic_shortbow,rune_arrow",
+        "glacies,2912,5190,abyssal_whip,",
+        "glacies,2912,5190,magic_shortbow,rune_arrow",
     )
     fun `Mages can be reached on their platforms`(id: String, x: Int, y: Int, weapon: String, ammo: String?) {
         val (player, _) = fight("smoke")
@@ -128,7 +130,7 @@ class NexTest : WorldTest() {
         if (ammo != null) {
             player.equipment.set(EquipSlot.Ammo.index, ammo, 100)
         }
-        player.tele(if (id == "fumus") Tile(2918, 5214) else Tile(2932, 5192))
+        player.tele(if (x < 2925) 2918 else 2932, if (y > 5203) 5214 else 5192)
         tick()
 
         player.npcOption(mage, "Attack")
