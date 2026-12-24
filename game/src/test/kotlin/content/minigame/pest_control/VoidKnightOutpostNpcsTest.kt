@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -14,6 +15,8 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
+import world.gregs.voidps.engine.entity.Operation
 import world.gregs.voidps.type.Tile
 import java.util.Properties
 
@@ -68,5 +71,23 @@ class VoidKnightOutpostNpcsTest : WorldTest() {
         player.skipDialogues()
 
         assertNull(player.dialogue)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "squire_port_sarim,Travel",
+        "squire_ship_island_pest_control,Travel",
+        "squire_ship_island_pest_control,Talk-to",
+        "squire_novice_pest_control,Talk-to",
+        "squire_intermediate_pest_control,Talk-to",
+        "squire_veteran_pest_control,Talk-to",
+        "void_knight_pest_control,Exchange",
+        "void_knight_2_pest_control,Exchange",
+        "void_knight_3_pest_control,Exchange",
+        "void_knight_4_pest_control,Exchange",
+    )
+    fun `Outpost npc options have a single handler`(id: String, option: String) {
+        assertTrue(NPCDefinitions.get(id).options.contains(option))
+        assertEquals(1, Operation.playerNpc["$option:$id"]?.size)
     }
 }

@@ -79,6 +79,7 @@ object Ammo {
             player.message("That was your last one!")
         }
 
+        if (player.contains("pest_crew_role")) return
         if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
             FloorItems.add(target.tile, ammo, required, revealTicks = 100, disappearTicks = 200, owner = player)
         }
