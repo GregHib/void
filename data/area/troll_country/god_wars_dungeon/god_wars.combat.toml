@@ -7,7 +7,8 @@ range = 6
 projectile = { id = "rune_arrow" } # A plain arrow https://youtu.be/Kq5Gg7ZFqs8?t=229 and rune are the only ones they drop https://runescape.wiki/w/Ancient_ranger?oldid=3816585
 target_hit = { offense = "range", max = 650 }
 anim = "ancient_ranger_attack"
-chance = 9 # One binding arrow in around 24 shots https://youtu.be/dLtnzXiovWU?t=19
+# Three binding arrows in around 74 shots https://youtu.be/FsWSDzAehR4?t=98 and https://youtu.be/dLtnzXiovWU?t=19
+chance = 24
 
 [ancient_ranger.binding_arrow]
 clone = "ancient_ranger.range"
@@ -19,7 +20,8 @@ death_anim = "human_death"
 
 [ancient_warrior.melee]
 range = 1
-chance = 7
+# TODO how often dust is used is estimated between the rangers' special and the one seen in around 80 attacks https://youtu.be/FsWSDzAehR4?t=33 https://youtu.be/Kq5Gg7ZFqs8 and https://youtu.be/gtPDvQBBVRg?t=125
+chance = 39
 anim = "sword_lunge"
 target_hit = { offense = "crush", max = 402 }
 

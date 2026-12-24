@@ -19,6 +19,7 @@ att = 388
 str = 388
 def = 1
 max_hit_crush = 402
+attack_speed = 5 # https://youtu.be/FsWSDzAehR4?t=33
 hunt_mode = "ancient_prison"
 
 [ancient_ranger]
@@ -33,6 +34,7 @@ str = 1
 def = 1
 range = 636
 max_hit_range = 650
+attack_speed = 3 # https://youtu.be/FsWSDzAehR4?t=98 and https://youtu.be/dLtnzXiovWU?t=50
 hunt_mode = "ancient_prison"
 
 [blood_reaver]

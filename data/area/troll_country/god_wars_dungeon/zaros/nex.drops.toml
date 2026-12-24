@@ -9,9 +9,11 @@ drops = [
 
 # Jagex wouldn't share the drop rates: https://runescape.wiki/w/Update:Game_update_FAQ_(10_January_2011)
 # Ancient ceremonial robes only come from the mages: https://web.archive.org/web/20110110214012/http://www.runescape.com/kbase/guid/ancient_prison
-# TODO chances are estimated from the wiki's common, uncommon and rare
+# Around 1/1024 for each piece of armour and the bow, going by players' drop logs from the 20th of February
+# https://web.archive.org/web/20110220195550/http://forum.tip.it:80/topic/287441-nex/page__st__80
+# TODO the other chances are estimated from the wiki's common, uncommon and rare
 [nex_secondary]
-roll = 1066
+roll = 1016
 drops = [
     { id = "onyx_bolts_e", amount = 250, chance = 64 },
     { id = "coins", min = 19940, max = 20000, chance = 64 },
@@ -37,16 +39,16 @@ drops = [
     { id = "raw_shark_noted", amount = 500, chance = 32 },
     { id = "law_rune", amount = 42, chance = 16 },
     { id = "law_rune", amount = 54, chance = 16 },
-    { id = "torva_full_helm", chance = 6 },
-    { id = "torva_platebody", chance = 6 },
-    { id = "torva_platelegs", chance = 6 },
-    { id = "pernix_cowl", chance = 6 },
-    { id = "pernix_body", chance = 6 },
-    { id = "pernix_chaps", chance = 6 },
-    { id = "virtus_mask", chance = 6 },
-    { id = "virtus_robe_top", chance = 6 },
-    { id = "virtus_robe_legs", chance = 6 },
-    { id = "zaryte_bow", chance = 6 },
+    { id = "torva_full_helm", chance = 1 },
+    { id = "torva_platebody", chance = 1 },
+    { id = "torva_platelegs", chance = 1 },
+    { id = "pernix_cowl", chance = 1 },
+    { id = "pernix_body", chance = 1 },
+    { id = "pernix_chaps", chance = 1 },
+    { id = "virtus_mask", chance = 1 },
+    { id = "virtus_robe_top", chance = 1 },
+    { id = "virtus_robe_legs", chance = 1 },
+    { id = "zaryte_bow", chance = 1 },
     { id = "onyx", chance = 2 },
     { table = "rare_drop_table", chance = 12 },
 ]

@@ -42,7 +42,6 @@ class PrisonFollowers : Script {
 
         huntPlayer("blood_reaver", "ancient_prison") { attackUnlessProtected(this, it, "magic_defence", 100) }
 
-        // TODO how often the specials are used isn't known, the rangers' is estimated from one in around 24 recorded shots
         // https://youtu.be/Kq5Gg7ZFqs8?t=226 and https://youtu.be/FfSLlmtWO3s?t=88
         npcAttack("ancient_ranger", "binding_arrow") { target ->
             queue("ancient_ranger_bind", 1) {
@@ -92,7 +91,10 @@ class PrisonFollowers : Script {
                 return@npcAttack
             }
             target.gfx("${spell}_barrage_impact", delay)
-            target.levels.drain(Skill.Prayer, 1) // TODO amount isn't known, only that it's "small"
+            // TODO how often isn't known, only that it's "small" and hits of 78 and 173 took nothing: https://youtu.be/dLtnzXiovWU?t=29
+            if (random.nextInt(4) == 0) {
+                target.levels.drain(Skill.Prayer, 1)
+            }
             when (spell) {
                 "smoke" -> poison(target, 88)
                 "shadow" -> target.levels.drain(Skill.Attack, multiplier = 0.15)
