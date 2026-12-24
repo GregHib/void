@@ -568,6 +568,20 @@ class NexTest : WorldTest() {
     }
 
     @Test
+    fun `Leaving the chamber ends being imprisoned`() {
+        val (player, nex) = fight("ice")
+        special(nex, player, "ice_prison")
+        tick(4)
+        assertTrue(player["nex_imprisoned", false])
+
+        player.tele(2900, 5203, 0)
+        tick(4)
+
+        assertNull(NPCs.findOrNull(nex.tile.regionLevel, "nex"))
+        assertFalse(player["nex_imprisoned", false])
+    }
+
+    @Test
     fun `Breaking a corner leaves the stalagmites beside it`() {
         val (player, nex) = fight("ice")
         special(nex, player, "ice_prison")
