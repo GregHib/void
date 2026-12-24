@@ -1,0 +1,23 @@
+[hobgoblin_geomancer_defend]
+id = 12986
+
+[hobgoblin_geomancer_death]
+id = 12987
+
+[hobgoblin_geomancer_entangle]
+id = 12988
+
+[hobgoblin_geomancer_melee]
+id = 12989
+
+[hobgoblin_geomancer_weaken]
+id = 12990
+
+[hobgoblin_geomancer_teleport]
+id = 12991
+
+[hobgoblin_geomancer_earth_blast]
+id = 12992
+
+[hobgoblin_geomancer_prayer_sap]
+id = 12997

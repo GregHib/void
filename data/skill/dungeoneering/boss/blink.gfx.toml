@@ -1,0 +1,18 @@
+[blink_dagger_travel]
+id = 2853
+delay = 16
+height = -8
+end_height = -9
+curve = 5
+time_offset = 35
+multiplier = 5
+
+[blink_cloud_hit]
+id = 2855
+delay = 5
+
+[blink_portal_down]
+id = 2868
+
+[blink_cloud_cast]
+id = 2869

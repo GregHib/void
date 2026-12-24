@@ -1,0 +1,85 @@
+# Levels, experience and products from recordings of 29,674 cooked items
+[dungeon_cooking]
+row_id = "item"
+level = "int"
+tier = "int"
+xp = "int"
+cooked = "item"
+burnt = "item"
+
+[.raw_cave_potato]
+level = 1
+tier = 1
+xp = 90
+cooked = "baked_cave_potato"
+burnt = "ashes_dungeoneering"
+
+[.raw_heim_crab]
+level = 1
+tier = 1
+xp = 220
+cooked = "heim_crab"
+burnt = "burnt_heim_crab"
+
+[.raw_red_eye]
+level = 10
+tier = 2
+xp = 410
+cooked = "red_eye"
+burnt = "burnt_red_eye"
+
+[.raw_dusk_eel]
+level = 20
+tier = 3
+xp = 610
+cooked = "dusk_eel"
+burnt = "burnt_dusk_eel"
+
+[.raw_giant_flatfish]
+level = 30
+tier = 4
+xp = 820
+cooked = "giant_flatfish"
+burnt = "burnt_giant_flatfish"
+
+[.raw_short_finned_eel]
+level = 40
+tier = 5
+xp = 1030
+cooked = "short_finned_eel"
+burnt = "burnt_short_finned_eel"
+
+[.raw_web_snipper]
+level = 50
+tier = 6
+xp = 1240
+cooked = "web_snipper"
+burnt = "burnt_web_snipper"
+
+[.raw_bouldabass]
+level = 60
+tier = 7
+xp = 1460
+cooked = "bouldabass"
+burnt = "burnt_bouldabass"
+
+[.raw_salve_eel]
+level = 70
+tier = 8
+xp = 1680
+cooked = "salve_eel"
+burnt = "burnt_salve_eel"
+
+[.raw_blue_crab]
+level = 80
+tier = 9
+xp = 1910
+cooked = "blue_crab"
+burnt = "burnt_blue_crab"
+
+[.raw_cave_moray]
+level = 90
+tier = 10
+xp = 2150
+cooked = "cave_moray"
+burnt = "burnt_cave_moray"

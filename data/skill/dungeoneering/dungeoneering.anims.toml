@@ -33,3 +33,36 @@ id = 13335
 
 [luminescent_icefiend_death]
 id = 13336
+
+[dungeon_range_light]
+id = 13742
+
+[dungeon_range_logs_1]
+id = 13745
+
+[dungeon_range_logs_2]
+id = 13746
+
+[dungeon_range_logs_3]
+id = 13747
+
+[dungeon_range_logs_4]
+id = 13748
+
+[dungeon_range_logs_5]
+id = 13749
+
+[dungeon_range_logs_6]
+id = 13750
+
+[dungeon_range_logs_7]
+id = 13751
+
+[dungeon_range_logs_8]
+id = 13752
+
+[dungeon_range_logs_9]
+id = 13753
+
+[dungeon_range_logs_10]
+id = 13754

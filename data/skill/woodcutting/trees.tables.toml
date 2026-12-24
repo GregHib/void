@@ -23,6 +23,12 @@ logs = "blood_spindle_branches"
 [.blood_spindle_tree_3]
 logs = "blood_spindle_branches"
 
+[.blood_spindle_tree_4]
+logs = "blood_spindle_branches"
+
+[.blood_spindle_tree_5]
+logs = "blood_spindle_branches"
+
 [.bovistrangler_tree]
 logs = "bovistrangler_branches"
 
@@ -32,6 +38,12 @@ logs = "bovistrangler_branches"
 [.bovistrangler_tree_3]
 logs = "bovistrangler_branches"
 
+[.bovistrangler_tree_4]
+logs = "bovistrangler_branches"
+
+[.bovistrangler_tree_5]
+logs = "bovistrangler_branches"
+
 [.corpsethorn_tree]
 logs = "corpsethorn_branches"
 
@@ -39,6 +51,12 @@ logs = "corpsethorn_branches"
 logs = "corpsethorn_branches"
 
 [.corpsethorn_tree_3]
+logs = "corpsethorn_branches"
+
+[.corpsethorn_tree_4]
+logs = "corpsethorn_branches"
+
+[.corpsethorn_tree_5]
 logs = "corpsethorn_branches"
 
 [.cursed_magic_tree]
@@ -116,6 +134,12 @@ logs = "entgallow_branches"
 [.entgallow_tree_3]
 logs = "entgallow_branches"
 
+[.entgallow_tree_4]
+logs = "entgallow_branches"
+
+[.entgallow_tree_5]
+logs = "entgallow_branches"
+
 [.eucalyptus_tree]
 logs = "eucalyptus_logs"
 
@@ -144,6 +168,12 @@ logs = "grave_creeper_branches"
 logs = "grave_creeper_branches"
 
 [.grave_creeper_tree_3]
+logs = "grave_creeper_branches"
+
+[.grave_creeper_tree_4]
+logs = "grave_creeper_branches"
+
+[.grave_creeper_tree_5]
 logs = "grave_creeper_branches"
 
 [.hollow_tree]
@@ -239,6 +269,12 @@ logs = "seeping_elm_branches"
 [.seeping_elm_tree_3]
 logs = "seeping_elm_branches"
 
+[.seeping_elm_tree_4]
+logs = "seeping_elm_branches"
+
+[.seeping_elm_tree_5]
+logs = "seeping_elm_branches"
+
 [.spinebeam_tree]
 logs = "spinebeam_branches"
 
@@ -248,6 +284,12 @@ logs = "spinebeam_branches"
 [.spinebeam_tree_3]
 logs = "spinebeam_branches"
 
+[.spinebeam_tree_4]
+logs = "spinebeam_branches"
+
+[.spinebeam_tree_5]
+logs = "spinebeam_branches"
+
 [.tangle_gum_tree]
 logs = "tangle_gum_branches"
 
@@ -255,6 +297,12 @@ logs = "tangle_gum_branches"
 logs = "tangle_gum_branches"
 
 [.tangle_gum_tree_3]
+logs = "tangle_gum_branches"
+
+[.tangle_gum_tree_4]
+logs = "tangle_gum_branches"
+
+[.tangle_gum_tree_5]
 logs = "tangle_gum_branches"
 
 [.teak]
@@ -273,6 +321,12 @@ logs = "thigat_branches"
 logs = "thigat_branches"
 
 [.thigat_tree_3]
+logs = "thigat_branches"
+
+[.thigat_tree_4]
+logs = "thigat_branches"
+
+[.thigat_tree_5]
 logs = "thigat_branches"
 
 [.tree]
@@ -339,6 +393,12 @@ logs = "utuku_branches"
 logs = "utuku_branches"
 
 [.utuku_tree_3]
+logs = "utuku_branches"
+
+[.utuku_tree_4]
+logs = "utuku_branches"
+
+[.utuku_tree_5]
 logs = "utuku_branches"
 
 [.willow]

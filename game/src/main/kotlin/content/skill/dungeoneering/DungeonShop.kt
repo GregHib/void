@@ -127,7 +127,7 @@ class DungeonShop : Script {
                 resourceEnum += "_f2p"
                 toolEnum += "_f2p"
             }
-            when (get("rand_party_complexity_level_trans", 1)) {
+            when (get("dungeoneering_party_complexity", 1)) {
                 2 -> {
                     resourceEnum += "_c2"
                     toolEnum += "_c2"

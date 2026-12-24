@@ -37,6 +37,7 @@ import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -94,7 +95,6 @@ class DungeonEntrance : Script {
                     }
                 }
             }
-//            item("ring_of_kinship", 300, "You have unlocked more features and opportunities within Daemonheim. You can now reach complexity level 2.")
         }
 
         adminCommand("start_dungeon", intArg("floor", optional = true), stringArg("size", autofill = setOf("small", "medium", "large"), optional = true), intArg("complexity", optional = true)) { args ->
@@ -130,21 +130,17 @@ class DungeonEntrance : Script {
 
         adminCommand("dungeon_boss", stringArg("boss_name")) { args ->
             val name = args[0]
-            val theme = "frozen"
             val complexity = 1
-            val table = Tables.getOrNull("${theme}_c${complexity}_boss")
-            if (table == null) {
-                message("Unable to find boss rooms for $theme c$complexity")
-                return@adminCommand
-            }
-            val room = table.rows().firstOrNull { it.rowId == name }
-            if (room == null) {
+            val theme = listOf("frozen", "abandoned", "furnished", "occult", "warped")
+                .firstOrNull { Rows.getOrNull("${it}_c${complexity}_boss.$name") != null }
+            if (theme == null) {
                 message("Unable to find boss with name '$name'")
                 return@adminCommand
             }
+            val room = Rows.get("${theme}_c${complexity}_boss.$name")
             val width = 1
             val height = 2
-            val generator = DungeonGenerator(DungeonSize.Small, 1, complexity)
+            val generator = DungeonGenerator(DungeonSize.Small, room.intOrNull("start_floor") ?: 1, complexity)
             val boss = DungeonRoom(Tile(0, 1), true).apply {
                 type = DungeonRoomType.Boss
                 doors[3] = DungeonDoor.Normal
@@ -161,6 +157,38 @@ class DungeonEntrance : Script {
             boss.name = room.rowId
             boss.zone = Zone(room.int("x"), room.int("y"))
             val dungeon = DungeonMap(width, height, Tile(0, 0), grid, theme, 1)
+            enter(DungeonSize.Small, dungeon, complexity, 1)
+        }
+
+        adminCommand("dungeon_puzzle", stringArg("puzzle_type"), stringArg("theme", optional = true)) { args ->
+            val type = args[0]
+            val theme = args.getOrNull(1) ?: "frozen"
+            val complexity = 5
+            // Entrance from the south and an exit to the north
+            val row = Tables.getOrNull("${theme}_c${complexity}_puzzle")?.rows()?.firstOrNull { it.string("type") == type && it.boolList("doors") == listOf(false, true, false, true) }
+            if (row == null || Rows.getOrNull("dungeon_puzzles.$type") == null) {
+                message("Unable to find puzzle with type '$type' and theme '$theme'")
+                return@adminCommand
+            }
+            val generator = DungeonGenerator(DungeonSize.Small, 1, complexity)
+            val rooms = Array(3) { DungeonRoom(Tile(0, it), true) }
+            rooms[0].type = DungeonRoomType.Base
+            for (index in 0 until rooms.lastIndex) {
+                rooms[index].doors[1] = DungeonDoor.Normal
+                rooms[index].adjacentRooms[1] = rooms[index + 1]
+                rooms[index + 1].doors[3] = DungeonDoor.Normal
+                rooms[index + 1].adjacentRooms[3] = rooms[index]
+                rooms[index + 1].parent = rooms[index]
+            }
+            val grid: Array<DungeonRoom?> = arrayOf(*rooms)
+            generator.populateMap(grid, theme)
+            val puzzle = rooms[1]
+            puzzle.type = DungeonRoomType.Puzzle
+            puzzle.name = row.rowId
+            puzzle.zone = Zone(row.int("x"), row.int("y"))
+            puzzle.rotation = 0
+            generator.assignPuzzle(puzzle, "${theme}_c${complexity}_puzzle")
+            val dungeon = DungeonMap(1, rooms.size, Tile(0, 0), grid, theme, 1)
             enter(DungeonSize.Small, dungeon, complexity, 1)
         }
     }
@@ -295,7 +323,7 @@ class DungeonEntrance : Script {
                 message("<red>Floor $floor dungeons are not currently implemented.")
                 return false
             }
-            if (complexity != 1) {
+            if (complexity > 2) {
                 message("<red>Complexity $complexity dungeons are not currently implemented.")
                 return false
             }

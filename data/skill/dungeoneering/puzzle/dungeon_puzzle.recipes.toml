@@ -1,0 +1,5 @@
+[climbing_hook]
+skill = "crafting"
+remove = ["meatcorn_rope", "climbing_hook_head"]
+add = ["climbing_hook"]
+message = "You tie the rope to the climbing hook head."

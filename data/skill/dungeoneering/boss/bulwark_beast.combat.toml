@@ -1,0 +1,40 @@
+[bulwark_beast]
+defend_anim = "bulwark_beast_defend"
+death_anim = "bulwark_beast_death"
+# TODO defend, death and rock impact sounds
+
+[bulwark_beast.melee]
+chance = 4
+range = 1
+anim = "bulwark_beast_melee"
+target_hit = { offense = "crush", max = 10 }
+
+[bulwark_beast.range]
+chance = 4
+range = 10
+anim = "bulwark_beast_range"
+gfx = "bulwark_beast_range_cast"
+projectile = "bulwark_beast_range_travel"
+multi_target_radius = 1
+multi_radius = 1
+impact_gfx = "bulwark_beast_range_impact"
+impact_regardless = true
+target_hit = { offense = "range", max = 10 }
+
+# TODO bounces between players, draining prayer if protected from by anyone other than the target
+[bulwark_beast.magic]
+chance = 2
+range = 10
+condition = "bulwark_beast_broken"
+anim = "bulwark_beast_magic"
+gfx = "bulwark_beast_magic_cast"
+projectile = "bulwark_beast_magic_travel"
+impact_gfx = "bulwark_beast_magic_impact"
+impact_regardless = true
+target_hit = { offense = "magic", max = 10 }
+
+[bulwark_beast.rock_fall]
+chance = 1
+range = 10
+anim = "bulwark_beast_rock_fall"
+target_gfx = "bulwark_beast_rock_fall"

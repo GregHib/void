@@ -1,0 +1,17 @@
+[gluttonous_behemoth_death]
+id = 13715
+
+[gluttonous_behemoth_defend]
+id = 13716
+
+[gluttonous_behemoth_melee]
+id = 13717
+
+[gluttonous_behemoth_magic]
+id = 13719
+
+[gluttonous_behemoth_eat]
+id = 13720
+
+[gluttonous_behemoth_range]
+id = 13721

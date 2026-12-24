@@ -1,0 +1,23 @@
+[skinweaver_tunnel_1]
+id = 49286
+examine = "A tunnel the skeletons are coming through." # TODO proper examine
+
+[skinweaver_tunnel_2]
+id = 49287
+examine = "A tunnel the skeletons are coming through." # TODO proper examine
+
+[skinweaver_tunnel_3]
+id = 49288
+examine = "A tunnel the skeletons are coming through." # TODO proper examine
+
+[skinweaver_tunnel_1_blocked]
+id = 49289
+examine = "A collapsed tunnel." # TODO proper examine
+
+[skinweaver_tunnel_2_blocked]
+id = 49290
+examine = "A collapsed tunnel." # TODO proper examine
+
+[skinweaver_tunnel_3_blocked]
+id = 49291
+examine = "A collapsed tunnel." # TODO proper examine
