@@ -3,14 +3,17 @@ package content.skill.dungeoneering
 import com.github.michaelbull.logging.InlineLogger
 import content.quest.instance
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.remove
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.map.zone.DynamicZones
 import world.gregs.voidps.type.*
@@ -58,7 +61,32 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
             DungeonTableItems.spawn(complexity, dungeon, dungeon.skills, dungeon.playerCount)
         }
         DungeonNPCs.spawn(dungeon, this, floor, complexity)
+        spawnFishingSpots(dungeon, complexity)
         spawnDoors(target, dungeon.theme)
+    }
+
+    /**
+     * Rates from recordings of 171 rooms with 685 placeholders, 73 of which were fishing spots.
+     */
+    private fun spawnFishingSpots(dungeon: DungeonMap, complexity: Int) {
+        if (complexity < 2) {
+            return
+        }
+        // TODO floor 1 had lower tier spots than the party could fish, how much does the floor limit them?
+        val highest = (dungeon.skills.getValue(Skill.Fishing) / 10 + 1).coerceIn(1, if (World.members) 10 else 5)
+        for (placeholder in findObjects(dungeon, setOf("rand_fishing_resource"))) {
+            // TODO does the chance depend on the floor, complexity or party size?
+            if (random.nextInt(1000) >= FISHING_SPOT_CHANCE) {
+                continue
+            }
+            // Mostly one of the two best tiers the party can fish, otherwise any of those below
+            val tier = if (highest <= 2 || random.nextInt(100) < BEST_FISHING_TIER_CHANCE) {
+                (highest - random.nextInt(2)).coerceAtLeast(1)
+            } else {
+                1 + random.nextInt(highest - 2)
+            }
+            placeholder.replace("rand_fishing_resource_$tier")
+        }
     }
 
     private fun spawnKeys(player: Player, dungeon: DungeonMap) {
@@ -137,6 +165,12 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
 
     companion object {
         private val logger = InlineLogger()
+
+        /**
+         * Chance out of 1000 of a placeholder being replaced with a fishing spot
+         */
+        private const val FISHING_SPOT_CHANCE = 107
+        private const val BEST_FISHING_TIER_CHANCE = 80
 
         fun hasGuardian(tile: Tile): Boolean {
             for (zone in dungeonRoomBounds(tile).toZones(0)) {
