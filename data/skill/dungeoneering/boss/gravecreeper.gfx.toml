@@ -1,0 +1,33 @@
+[gravecreeper_puddle]
+id = 133
+
+# Also used on the boss as it rises
+[gravecreeper_splash]
+id = 175
+
+[gravecreeper_scream]
+id = 301
+
+[gravecreeper_throw]
+id = 1831
+height = 96
+
+[gravecreeper_blob]
+id = 2750
+curve = 15
+size_offset = -64
+
+[gravecreeper_tomb_explode]
+id = 2751
+
+[gravecreeper_dig]
+id = 2752
+
+[gravecreeper_axe]
+id = 2753
+delay = 16
+height = -8
+end_height = -9
+curve = 5
+time_offset = 35
+multiplier = 5

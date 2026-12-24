@@ -1,0 +1,36 @@
+# Eyeball blast
+[flesh_eyeball]
+id = 13320
+
+[flesh_magic]
+id = 14463
+
+[flesh_defend]
+id = 14466
+
+[flesh_burst]
+id = 14467
+
+[flesh_core_death]
+id = 14468
+
+[flesh_core_eye]
+id = 14469
+
+[flesh_core_defend]
+id = 14471
+
+[flesh_core_birth]
+id = 14472
+
+[flesh_spawn_melee]
+id = 14475
+
+[flesh_spawn_defend]
+id = 14476
+
+[flesh_spawn_land]
+id = 14477
+
+[flesh_spawn_death]
+id = 14487

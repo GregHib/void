@@ -1,0 +1,31 @@
+# Skeletons of the skinweaver's room. The recorded animations and projectiles aren't in this revision, so these are Guesses
+# TODO sounds
+[rand_skeleton_melee]
+defend_anim = "skeleton_defend"
+death_anim = "skeleton_death"
+
+[rand_skeleton_melee.melee]
+range = 1
+anim = "skeleton_slash"
+target_hit = { offense = "crush", max = 30 } # Guess
+
+[rand_skeleton_ranged]
+defend_anim = "skeleton_defend"
+death_anim = "skeleton_death"
+
+[rand_skeleton_ranged.range]
+range = 10
+anim = "skeleton_armed_attack"
+projectile = "novite_arrows"
+target_hit = { offense = "range", max = 30 } # Guess
+
+[rand_skeleton_mage]
+defend_anim = "skeleton_defend"
+death_anim = "skeleton_death"
+
+[rand_skeleton_mage.magic]
+range = 10
+anim = "skeleton_armed_attack"
+projectile = "wind_strike"
+target_hit = { offense = "magic", max = 30 } # Guess
+impact_gfx = "wind_strike_impact"

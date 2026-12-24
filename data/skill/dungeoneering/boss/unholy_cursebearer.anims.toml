@@ -1,0 +1,14 @@
+[unholy_cursebearer_melee]
+id = 13169
+
+[unholy_cursebearer_defend]
+id = 13170
+
+[unholy_cursebearer_death]
+id = 13171
+
+[unholy_cursebearer_cast]
+id = 13175
+
+[unholy_cursebearer_blast]
+id = 13176

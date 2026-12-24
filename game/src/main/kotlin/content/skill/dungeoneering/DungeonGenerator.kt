@@ -356,7 +356,7 @@ class DungeonGenerator(
                         }
                     }
                     if (floor in 12..17) {
-                        // TODO skip seeker sentinel puzzle, balak pummeller and shadow forgr ihlakhizan bosses
+                        // TODO skip seeker sentinel puzzle
                     }
                     if (room.type == DungeonRoomType.Puzzle && Rows.getOrNull("dungeon_puzzles.${row.string("type")}") == null) {
                         // TODO puzzle isn't implemented

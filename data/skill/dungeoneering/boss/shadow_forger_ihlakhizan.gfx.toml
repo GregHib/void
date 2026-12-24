@@ -1,0 +1,35 @@
+[ihlakhizan_tears_cast]
+id = 2370
+
+[ihlakhizan_tear_travel]
+id = 2371
+delay = 25
+height = 128
+curve = 15
+size_offset = -64
+
+[ihlakhizan_tear_impact]
+id = 2372
+
+[ihlakhizan_tear_splash_travel]
+id = 2373
+curve = 38
+size_offset = -64
+
+[ihlakhizan_tear_splash_impact]
+id = 2374
+
+[ihlakhizan_beam_cast]
+id = 2375
+
+[ihlakhizan_beam_travel]
+id = 2376
+delay = 80
+height = 79
+end_height = -14
+curve = 15
+time_offset = 20
+multiplier = 0
+
+[ihlakhizan_beam_impact]
+id = 2377

@@ -228,7 +228,7 @@ class DungeonMap(
 
     fun startTile() = tile(start()).add(8, 8)
 
-    fun room(x: Int, y: Int): DungeonRoom? = grid[y * width + x]
+    fun room(x: Int, y: Int): DungeonRoom? = if (x in 0 until width && y in 0 until height) grid[y * width + x] else null
 
     fun room(tile: Tile): DungeonRoom? {
         val offset = tile.minus(region.tile)
@@ -237,16 +237,10 @@ class DungeonMap(
 
     fun tile(room: DungeonRoom): Tile = region.tile.add(room.tile.x * 16, room.tile.y * 16)
 
-    fun tile(room: DungeonRoom, x: Int, y: Int): Tile {
-        val rotX = rotateX(x, y, room.rotation, 15)
-        val rotY = rotateY(x, y, room.rotation, 15)
-        return tile(room).add(rotX, rotY)
-    }
-
     /**
-     * South-west tile of a [size] by [size] entity placed at [x], [y] in the unrotated [room]
+     * @param size The size of the entity on the tile, as the south-west corner changes when rotated
      */
-    fun tile(room: DungeonRoom, x: Int, y: Int, size: Int): Tile {
+    fun tile(room: DungeonRoom, x: Int, y: Int, size: Int = 1): Tile {
         val rotX = rotateX(x, y, room.rotation, 16 - size)
         val rotY = rotateY(x, y, room.rotation, 16 - size)
         return tile(room).add(rotX, rotY)

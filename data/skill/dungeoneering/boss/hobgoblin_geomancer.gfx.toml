@@ -1,0 +1,14 @@
+[geomancer_prayer_sap_hit]
+id = 2147
+
+[geomancer_prayer_sap_travel]
+id = 2368
+delay = 21
+height = -3
+end_height = -9
+curve = 10
+time_offset = 20
+multiplier = 10
+
+[geomancer_prayer_sap_cast]
+id = 2369

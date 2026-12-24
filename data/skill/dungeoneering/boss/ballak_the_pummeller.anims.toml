@@ -1,0 +1,22 @@
+# The recording used newer anims which aren't in the cache, these are from the same skeleton
+# as Bal'lak's render animation
+[ballak_hammer_right]
+id = 14375 # Guess
+
+[ballak_hammer_left]
+id = 14380 # Guess
+
+[ballak_iban_blast]
+id = 14385 # Guess
+
+[ballak_death]
+id = 14378 # Guess
+
+[ballak_defend]
+id = 14395 # Guess
+
+[ballak_ground_strike]
+id = 14373 # Guess
+
+[ballak_whirlwind]
+id = 14392 # Guess

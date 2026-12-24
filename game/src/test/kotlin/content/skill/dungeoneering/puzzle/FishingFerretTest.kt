@@ -28,7 +28,7 @@ class FishingFerretTest : DungeonPuzzleTest() {
         assertEquals(0, player.inventory.count("feather_dungeoneering"))
 
         player.inventory.remove("raw_vile_fish")
-        val fire = obj("fire_dungeoneering")
+        val fire = obj("rand_fire_1")
         player.itemOnObject(fire, player.inventory.indexOf("raw_vile_fish"))
         tick(20)
         assertEquals(1, player.inventory.count("vile_fish"))
