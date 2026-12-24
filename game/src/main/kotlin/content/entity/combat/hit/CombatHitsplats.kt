@@ -21,7 +21,7 @@ class CombatHitsplats : Script {
     }
 
     fun hit(target: Character, it: CombatDamage) {
-        var (source, type, damage, _, spell, _) = it
+        val (source, type, damage, _, spell) = it
         if (type == "healed") {
             val actual = target.levels.restore(Skill.Constitution, damage)
             if (actual > 0) {
@@ -41,9 +41,7 @@ class CombatHitsplats : Script {
             if (type == "magic" && Tables.intOrNull("spells.$spell.max_hit") == -1) {
                 return
             }
-            damage = it.damageBeforeHealthCap
-            var soak = Damage.absorbed(source, target, type, damage)
-            damage = (damage - soak).coerceAtMost(target.levels.get(Skill.Constitution))
+            var soak = it.soak
             if (Settings["combat.showSoak", true] || soak <= 0) {
                 soak = -1
             }

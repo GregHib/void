@@ -11,6 +11,7 @@ import content.skill.prayer.Prayer
 import content.skill.summoning.familiarDefenceMultiplier
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.closeInterfaces
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatApi
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatAttack
@@ -162,9 +163,8 @@ fun Character.hit(
     defensiveType: String = offensiveType,
     damage: Int = Damage.roll(this, target, offensiveType, weapon, spell, special, defensiveType),
 ): Int {
-    val fullDamage = Damage.modify(this, target, offensiveType, damage, weapon, spell, special)
-    val actualDamage = (fullDamage - Damage.absorbed(this, target, offensiveType, fullDamage))
-        .coerceAtMost(target.levels.get(Skill.Constitution))
+    val modifiedDamage = Damage.modify(this, target, offensiveType, damage, weapon, spell, special)
+    val actualDamage = modifiedDamage.coerceAtMost(target.levels.get(Skill.Constitution))
     if (target is Player) {
         target.closeInterfaces()
     }
@@ -175,11 +175,11 @@ fun Character.hit(
     }
     if (target is NPC) {
         target.queue("hit", if (delay == 0) 0 else CLIENT_TICKS.toTicks(delay) + 1) {
-            target.directHit(this@hit, fullDamage, offensiveType, weapon, spell, special)
+            target.directHit(this@hit, modifiedDamage, offensiveType, weapon, spell, special)
         }
     } else if (target is Player) {
         target.strongQueue("hit", if (delay == 0) 0 else CLIENT_TICKS.toTicks(delay) + 1) {
-            target.directHit(this@hit, fullDamage, offensiveType, weapon, spell, special)
+            target.directHit(this@hit, modifiedDamage, offensiveType, weapon, spell, special)
         }
     }
     return actualDamage
@@ -197,16 +197,33 @@ fun Character.directHit(source: Character, damage: Int, type: String = "damage",
     if (source.dead) {
         return
     }
-    val limitedDamage = if (type == "healed") damage else damage.coerceAtMost(levels.get(Skill.Constitution))
+    var dealt = damage
+    var soak = 0
+    if (type != "healed") {
+        // Absorb before capping to remaining health, so absorption can't prevent a lethal hit
+        soak = absorbed(source, this, type, damage)
+        dealt = (damage - soak).coerceAtMost(levels.get(Skill.Constitution))
+    }
     if (this is Player) {
         closeInterfaces()
-        CombatApi.damage(this, CombatDamage(source, type, limitedDamage, weapon, spell, special, damageBeforeHealthCap = damage))
+        CombatApi.damage(this, CombatDamage(source, type, dealt, weapon, spell, special, soak))
     } else if (this is NPC) {
-        CombatApi.damage(this, CombatDamage(source, type, limitedDamage, weapon, spell, special, damageBeforeHealthCap = damage))
+        CombatApi.damage(this, CombatDamage(source, type, dealt, weapon, spell, special, soak))
     }
     if (source["debug", false] || this["debug", false]) {
         val player = if (this["debug", false] && this is Player) this else source as Player
-        val message = "Damage: $damage ($type, ${if (weapon.isEmpty()) "unarmed" else weapon.id})"
+        val message = "Damage: $dealt ($type, ${if (weapon.isEmpty()) "unarmed" else weapon.id})"
         player.message(message)
     }
+}
+
+/**
+ * Amount of [damage] above 200 which [target]s absorption bonus soaks up
+ */
+private fun absorbed(source: Character, target: Character, type: String, damage: Int): Int {
+    if (damage <= 200 || type == "instant_kill" || source["insta_kill", false] || !Settings["combat.damageSoak", true]) {
+        return 0
+    }
+    val style = if (Hit.meleeType(type)) "melee" else type
+    return floor((damage - 200) * (target["absorb_$style", 10] / 100.0)).toInt()
 }
