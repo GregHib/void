@@ -89,6 +89,7 @@ class PartyRoomDrop(private val history: ExchangeHistory) : Script {
         if (value == 0L) {
             return
         }
+        // Footage only shows values under 1M as "658K", showing 1M and over as "5M" is a guess
         val worth = if (value >= 1_000_000) "${value / 1_000_000}M" else "${value / 1000}K"
         val time = if (countdown > 0) "in ${time()}" else "happening now"
         val chance = when (countdown) {

@@ -53,7 +53,7 @@ class PartyRoomLever : Script {
             return
         }
         if (!inventory.remove("coins", 500)) {
-            statement("Nightly Dance costs 500 coins.")
+            statement("Nightly Dance costs 500 coins.") // TODO proper message
             return
         }
         World.queue("party_room_knights", 1) {}
