@@ -211,3 +211,64 @@ gate = false
 tile = { x = 2604, y = 4337 }
 vertical = true
 gate = false
+
+# Wheat fields in the order the crop circle rotates through them
+[puro_puro_crop_circles]
+tile = "tile"
+hint = "string"
+
+[.dorics_hut]
+tile = { x = 2953, y = 3444 }
+hint = "near Doric's hut"
+
+[.yanille]
+tile = { x = 2583, y = 3104 }
+hint = "near Yanille"
+
+[.draynor_village]
+tile = { x = 3119, y = 3279 }
+hint = "near Draynor Village"
+
+[.rimmington]
+tile = { x = 2978, y = 3216 }
+hint = "near Rimmington"
+
+[.cooks_guild]
+tile = { x = 3141, y = 3461 }
+hint = "north of the Cooks' Guild"
+
+[.harmony_island]
+tile = { x = 3810, y = 2853 }
+hint = "on Harmony Island"
+
+[.catherby]
+tile = { x = 2818, y = 3471 }
+hint = "near Catherby"
+
+[.tree_gnome_stronghold]
+tile = { x = 2435, y = 3472 }
+hint = "in the Tree Gnome Stronghold"
+
+[.brimhaven]
+tile = { x = 2808, y = 3200 }
+hint = "near Brimhaven"
+
+[.mos_leharmless]
+tile = { x = 3696, y = 3025 }
+hint = "on Mos Le'Harmless"
+
+[.lumbridge]
+tile = { x = 3158, y = 3299 }
+hint = "north of Lumbridge"
+
+[.ardougne]
+tile = { x = 2648, y = 3347 }
+hint = "north of Ardougne"
+
+[.varrock]
+tile = { x = 3216, y = 3344 }
+hint = "south of Varrock"
+
+[.miscellania]
+tile = { x = 2543, y = 3845 }
+hint = "on Miscellania"

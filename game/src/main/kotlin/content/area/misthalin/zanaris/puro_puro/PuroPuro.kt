@@ -9,6 +9,7 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasMenuOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -27,28 +28,6 @@ import world.gregs.voidps.type.Tile
  * https://oldschool.runescape.wiki/w/Crop_circle
  */
 class PuroPuro : Script {
-
-    private class Field(val tile: Tile, val hint: String)
-
-    /**
-     * Wheat fields in the order the crop circle rotates through them
-     */
-    private val fields = listOf(
-        Field(Tile(2953, 3444), "near Doric's hut"),
-        Field(Tile(2583, 3104), "near Yanille"),
-        Field(Tile(3119, 3279), "near Draynor Village"),
-        Field(Tile(2978, 3216), "near Rimmington"),
-        Field(Tile(3141, 3461), "north of the Cooks' Guild"),
-        Field(Tile(3810, 2853), "on Harmony Island"),
-        Field(Tile(2818, 3471), "near Catherby"),
-        Field(Tile(2435, 3472), "in the Tree Gnome Stronghold"),
-        Field(Tile(2808, 3200), "near Brimhaven"),
-        Field(Tile(3696, 3025), "on Mos Le'Harmless"),
-        Field(Tile(3158, 3299), "north of Lumbridge"),
-        Field(Tile(2648, 3347), "north of Ardougne"),
-        Field(Tile(3216, 3344), "south of Varrock"),
-        Field(Tile(2543, 3845), "on Miscellania"),
-    )
 
     private val affinityDuration = 150 // 30 minutes
     private val circleDuration = 1500 // 15 minutes
@@ -98,7 +77,7 @@ class PuroPuro : Script {
 
         npcOperate("Check-gates", "wandering_impling") {
             // TODO proper message
-            npc<Happy>("Tee hee! There's a way into our home ${fields[field].hint} right now.")
+            npc<Happy>("Tee hee! There's a way into our home ${Tables.get("puro_puro_crop_circles").rows()[field].string("hint")} right now.")
         }
 
         entered("puro_puro") {
@@ -167,7 +146,7 @@ class PuroPuro : Script {
     }
 
     private fun spawnCircle() {
-        val centre = fields[field].tile
+        val centre = Tables.get("puro_puro_crop_circles").rows()[field].tile("tile")
         add("puro_puro_crop_circle", centre, 0)
         add("puro_puro_crop_circle_corner_1", centre.add(-1, -1), 0)
         add("puro_puro_crop_circle_corner_1", centre.add(1, 1), 2)
@@ -179,7 +158,7 @@ class PuroPuro : Script {
         add("puro_puro_crop_circle_side_2", centre.add(1, 0), 0)
         World.queue("puro_puro_crop_circle", circleDuration) {
             removeCircle()
-            field = (field + 1) % fields.size
+            field = (field + 1) % Tables.get("puro_puro_crop_circles").rows().size
             spawnCircle()
         }
     }
