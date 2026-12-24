@@ -44,6 +44,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.male
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -470,18 +471,11 @@ class HouseServant : Script {
                     chore("tea")
                 } else {
                     servantSays("no_kitchen")
-                    kitchenNeeds("sink")
+                    kitchenNeeds()
                 }
             }
             option("Serve dinner") {
-                if (!built("dining_room", "dining_room_table_space")) {
-                    servantSays("no_table")
-                } else if (kitchen("kitchen_larder_space", "kitchen_stove_space", "kitchen_table_space") && cup() != null) {
-                    chore("dinner")
-                } else {
-                    servantSays("no_kitchen")
-                    kitchenNeeds("table")
-                }
+                dinner()
             }
             option<Neutral>("Serve drinks please.") {
                 if (barrel() == null) {
@@ -499,7 +493,30 @@ class HouseServant : Script {
     }
 
     // https://rsprox.net/download/2934
-    private suspend fun Player.kitchenNeeds(furniture: String) = statement("Your kitchen must contain:<br><col=800000>A larder<br><col=800000>A stove<br><col=800000>A $furniture<br><col=800000>Kitchen shelves")
+    private suspend fun Player.kitchenNeeds() = statement("Your kitchen must contain:<br><col=800000>A larder<br><col=800000>A stove<br><col=800000>A sink<br><col=800000>Kitchen shelves")
+
+    /**
+     * Servants agree to make dinner before finding anything they need for it is missing, and ask for the same kitchen as for tea
+     * https://rsprox.net/download/2933
+     */
+    private suspend fun Player.dinner() {
+        val row = servant()
+        if (!paid(row)) {
+            return
+        }
+        speak(row, "dinner")
+        if (!built("dining_room", "dining_room_table_space")) {
+            servantSays("no_table")
+            return
+        }
+        if (!kitchen("kitchen_larder_space", "kitchen_sink_space", "kitchen_stove_space") || cup() == null) {
+            servantSays("no_kitchen")
+            kitchenNeeds()
+            return
+        }
+        // https://rsprox.net/download/2946
+        leave("dinner", 40)
+    }
 
     private suspend fun Player.chore(task: String) {
         val row = servant()
@@ -540,21 +557,19 @@ class HouseServant : Script {
     }
 
     /**
-     * Puts a plate of food for everyone on the dining table
+     * Puts a plate of food on the dining table for each player in the house, an owner on their own gets one whether or not they're sat down
+     * https://rsprox.net/download/304
      */
     private suspend fun Player.serveDinner() {
         val base = houseBase() ?: return
         val index = houseRoomIds.indices.firstOrNull { houseRoomIds[it] == "dining_room" && houseFurniture(houseRoomPositions[it], "dining_room_table_space") != null } ?: return
         val position = houseRoomPositions[index]
         val table = Tables.objList("house_furniture.${houseFurniture(position, "dining_room_table_space")}.objects").first()
-        val zone = roomZone(base, position)
-        val tables = zone.toCuboid().mapNotNull { GameObjects.findOrNull(it, table) }
-        for (obj in tables) {
-            for (x in 0 until obj.width) {
-                for (y in 0 until obj.height) {
-                    FloorItems.add(obj.tile.add(x, y), servant().item("food"), revealTicks = FloorItems.IMMEDIATE, disappearTicks = 300)
-                }
-            }
+        val tables = roomZone(base, position).toCuboid().mapNotNull { GameObjects.findOrNull(it, table) }
+        val places = tables.flatMap { obj -> (0 until obj.width).flatMap { x -> (0 until obj.height).map { y -> obj.tile.add(x, y) } } }
+        val diners = Players.count { it.get<String>("house_owner") == accountName }
+        for (tile in places.take(diners)) {
+            FloorItems.add(tile, servant().item("food"), revealTicks = FloorItems.IMMEDIATE, disappearTicks = 300)
         }
         servantSays("returned")
     }

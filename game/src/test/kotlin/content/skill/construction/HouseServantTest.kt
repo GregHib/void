@@ -322,12 +322,15 @@ class HouseServantTest : WorldTest() {
     }
 
     @Test
-    fun `Serve dinner on the dining table`() {
+    fun `Serve a plate of dinner for each player in the house`() {
         val player = createOwner("butler")
-        player.addKitchen("kitchen_larder_space" to "wooden_larder", "kitchen_table_space" to "oak_kitchen_table", "kitchen_stove_space" to "small_oven", "kitchen_shelf_space" to "wooden_shelves_1")
+        player.addKitchen("kitchen_larder_space" to "wooden_larder", "kitchen_sink_space" to "sink", "kitchen_stove_space" to "small_oven", "kitchen_shelf_space" to "wooden_shelves_1")
         player.addHouseRoom("dining_room", dining)
         player.addHouseFurniture(dining, "dining_room_table_space", "oak_dining_table")
         player.enterPortal()
+        val guest = createPlayer(exit, "guest")
+        guest.joinInstance(player.instance()!!)
+        guest["house_owner"] = player.accountName
 
         player.npcOption(player.servant!!, "Talk-to")
         tickIf { player.dialogue == null }
@@ -338,13 +341,30 @@ class HouseServantTest : WorldTest() {
         tick(43)
 
         val zone = roomZone(player.instance()!!.tile.zone, dining)
-        assertEquals(8, zone.toCuboid().sumOf { tile -> FloorItems.at(tile).count { it.id == "chocolate_cake" } })
+        assertEquals(2, zone.toCuboid().sumOf { tile -> FloorItems.at(tile).count { it.id == "chocolate_cake" } })
+    }
+
+    @Test
+    fun `Servants agree to make dinner before noticing there's no dining table`() {
+        val player = createOwner("butler")
+        player.enterPortal()
+
+        player.npcOption(player.servant!!, "Talk-to")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line2")
+        player.dialogueOption("line2")
+        player.dialogueContinue()
+
+        assertNotNull(player.dialogue)
+        assertFalse(player.servant!!.hide)
+        assertEquals(0, player["house_servant_jobs", 0])
     }
 
     @Test
     fun `Dinner is still served after closing a menu`() {
         val player = createOwner("butler")
-        player.addKitchen("kitchen_larder_space" to "wooden_larder", "kitchen_table_space" to "oak_kitchen_table", "kitchen_stove_space" to "small_oven", "kitchen_shelf_space" to "wooden_shelves_1")
+        player.addKitchen("kitchen_larder_space" to "wooden_larder", "kitchen_sink_space" to "sink", "kitchen_stove_space" to "small_oven", "kitchen_shelf_space" to "wooden_shelves_1")
         player.addHouseRoom("dining_room", dining)
         player.addHouseFurniture(dining, "dining_room_table_space", "oak_dining_table")
         player.enterPortal()
@@ -363,7 +383,7 @@ class HouseServantTest : WorldTest() {
         player.closeMenu()
         tick(2)
 
-        assertEquals(8, served())
+        assertEquals(1, served())
     }
 
     @Test
