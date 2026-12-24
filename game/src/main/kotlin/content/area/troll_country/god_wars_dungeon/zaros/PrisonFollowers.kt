@@ -42,7 +42,7 @@ class PrisonFollowers : Script {
 
         huntPlayer("blood_reaver", "ancient_prison") { attackUnlessProtected(this, it, "magic_defence", 100) }
 
-        // TODO how often the specials are used isn't known
+        // TODO how often the specials are used isn't known, the rangers' is estimated from one in around 24 recorded shots
         // https://youtu.be/Kq5Gg7ZFqs8?t=226 and https://youtu.be/FfSLlmtWO3s?t=88
         npcAttack("ancient_ranger", "binding_arrow") { target ->
             queue("ancient_ranger_bind", 1) {
