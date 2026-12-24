@@ -34,6 +34,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.map.Overlap
@@ -627,6 +628,22 @@ class NexTest : WorldTest() {
 
         assertEquals(430, close.levels.get(Skill.Constitution))
         assertEquals(990, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Nex still drops if everyone leaves as she dies`() {
+        val (player, nex) = fight("zaros")
+        val tile = nex.tile
+
+        nex.levels.set(Skill.Constitution, 10)
+        nex.directHit(player, 10)
+        tick(2)
+        assertTrue(nex.dead)
+        player.tele(2900, 5203, 0)
+        tick(20)
+
+        assertTrue(FloorItems.at(tile.zone).any { items -> items.any { it.id == "big_bones" } })
+        assertNull(NPCs.findOrNull(tile.regionLevel, "nex"))
     }
 
     @Test

@@ -59,7 +59,8 @@ class Nex : Script {
         npcTimerStart("nex_fight") { 1 }
 
         npcTimerTick("nex_fight") {
-            if (players().isEmpty()) {
+            // Her death despawns her, leaving any sooner would lose the drop
+            if (players().isEmpty() && !dead) {
                 leave(this)
                 return@npcTimerTick Timer.CONTINUE
             }
