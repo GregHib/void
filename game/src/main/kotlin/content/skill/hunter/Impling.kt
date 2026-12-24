@@ -224,13 +224,15 @@ class Impling(val dropTables: DropTables) : Script {
      * TODO find the real spawn points
      */
     private fun randomMazeTile(): Tile {
-        while (true) {
+        var i = 0
+        while (i++ < 1000) {
             val tile = Tile(random.nextInt(2570, 2614), random.nextInt(4298, 4342))
             val centre = tile.x in 2583..2600 && tile.y in 4310..4329
             if (!centre && !Collisions.check(tile, CollisionFlag.FLOOR or CollisionFlag.FLOOR_DECORATION or CollisionFlag.OBJECT)) {
                 return tile
             }
         }
+        throw IllegalStateException("Unable to find valid puro-puro spawn tile.")
     }
 
     private fun respawnImplings() {
