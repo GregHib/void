@@ -533,7 +533,7 @@ class HouseRoomsTest : WorldTest() {
     }
 
     @Test
-    fun `Removing a study or its statue starts the statue again`() {
+    fun `Removing a statue starts it again but removing its study doesn't`() {
         val player = createOwner()
         player.addHouseRoom("study", room)
         player.addHouseFurniture(room, "study_statue_space", "statue_2")
@@ -543,11 +543,10 @@ class HouseRoomsTest : WorldTest() {
         player.removeHouseFurniture(room, "study_lectern_space")
         assertEquals(10, player["dahmaroc_statue", 0])
         player.removeHouseRoom(room)
-        assertEquals(0, player["dahmaroc_statue", 0])
+        assertEquals(10, player["dahmaroc_statue", 0])
 
         player.addHouseRoom("study", room)
         player.addHouseFurniture(room, "study_statue_space", "statue_2")
-        player["dahmaroc_statue"] = 5
         player.removeHouseFurniture(room, "study_statue_space")
         assertEquals(0, player["dahmaroc_statue", 0])
     }
