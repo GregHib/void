@@ -35,8 +35,10 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.map.Overlap
 import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -69,7 +71,7 @@ class NexTest : WorldTest() {
         assertEquals("smoke", nex["nex_phase", ""])
         assertEquals(Tile(2913, 5216), mage("fumus")?.tile)
         assertEquals(Tile(2937, 5216), mage("umbra")?.tile)
-        assertEquals(Tile(2937, 5191), mage("cruor")?.tile)
+        assertEquals(Tile(2937, 5190), mage("cruor")?.tile)
         assertEquals(Tile(2913, 5191), mage("glacies")?.tile)
     }
 
@@ -109,6 +111,26 @@ class NexTest : WorldTest() {
 
         assertEquals(next, nex["nex_phase", ""])
         assertEquals(100, player.hit(nex, offensiveType = "range", damage = 100))
+    }
+
+    @ParameterizedTest
+    @CsvSource("abyssal_whip,", "magic_shortbow,rune_arrow")
+    fun `Cruor can be reached on her platform`(weapon: String, ammo: String?) {
+        val (player, _) = fight("blood")
+        val cruor = NPCs.add("cruor", Tile(2937, 5190))
+        cruor["nex_exposed"] = true
+        player.equipment.set(EquipSlot.Weapon.index, weapon)
+        if (ammo != null) {
+            player.equipment.set(EquipSlot.Ammo.index, ammo, 100)
+        }
+        player.tele(2932, 5192, 0)
+        tick()
+
+        player.npcOption(cruor, "Attack")
+        tick(8)
+
+        assertTrue(player.hasClock("action_delay"))
+        assertEquals(cruor, player.target)
     }
 
     @Test

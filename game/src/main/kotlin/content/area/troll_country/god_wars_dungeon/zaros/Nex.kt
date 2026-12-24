@@ -314,8 +314,8 @@ class Nex : Script {
         private val phaseVoices = listOf("nex_fill_smoke", "nex_darken", "nex_flood_blood", "nex_infuse_me_ice", "nex_power_of_zaros")
         private val mages = listOf("fumus", "umbra", "cruor", "glacies")
 
-        // The only tile which can be stood on in the middle of each alcove
-        private val corners = listOf(Tile(2913, 5216), Tile(2937, 5216), Tile(2937, 5191), Tile(2913, 5191))
+        // The middle of the platform in each alcove
+        private val corners = listOf(Tile(2913, 5216), Tile(2937, 5216), Tile(2937, 5190), Tile(2913, 5191))
 
         private fun voiceId(mage: String) = if (mage == "cruor") "crour" else mage
 
