@@ -399,12 +399,7 @@ class Nex : Script {
             if (target["nex_phase", "intro"] == "intro" || target["nex_barrier", false] || damage <= 0) {
                 return damage.coerceAtMost(0)
             }
-            val capped = damage.coerceAtMost(500)
-            if (target["nex_siphoning", false]) {
-                target.directHit(source, capped, "healed")
-                return 0
-            }
-            return capped
+            return damage.coerceAtMost(500)
         }
     }
 }

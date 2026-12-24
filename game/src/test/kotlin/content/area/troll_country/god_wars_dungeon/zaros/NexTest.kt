@@ -424,8 +424,10 @@ class NexTest : WorldTest() {
         nex.levels.set(Skill.Constitution, 15000)
 
         special(nex, player, "siphon")
-        assertEquals(0, player.hit(nex, offensiveType = "range", damage = 300))
-        tick()
+        // Not until it lands
+        assertEquals(300, player.hit(nex, offensiveType = "range", damage = 300, delay = 2))
+        assertEquals(15000, nex.levels.get(Skill.Constitution))
+        tick(3)
         assertEquals(15300, nex.levels.get(Skill.Constitution))
         // Including those already in the air
         nex.visuals.hits.reset()
@@ -437,8 +439,13 @@ class NexTest : WorldTest() {
         assertEquals(listOf(200, 0, 0), splats.map { it.amount })
         assertTrue(splats.all { it.mark == HitSplat.Mark.Healed && it.percentage == 131 })
 
-        tick(9)
-        assertEquals(300, player.hit(nex, offensiveType = "range", damage = 300))
+        // Anything landing after it ends hurts her, even if it was fired during
+        tick(4)
+        assertTrue(nex["nex_siphoning", false])
+        player.hit(nex, offensiveType = "range", damage = 200, delay = 3)
+        tick(5)
+        assertFalse(nex["nex_siphoning", false])
+        assertEquals(15300, nex.levels.get(Skill.Constitution))
     }
 
     @Test
