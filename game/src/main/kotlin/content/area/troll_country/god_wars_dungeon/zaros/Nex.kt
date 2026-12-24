@@ -315,7 +315,7 @@ class Nex : Script {
         private val mages = listOf("fumus", "umbra", "cruor", "glacies")
 
         // The middle of the platform in each alcove
-        private val corners = listOf(Tile(2913, 5216), Tile(2937, 5216), Tile(2937, 5190), Tile(2913, 5191))
+        private val corners = listOf(Tile(2912, 5216), Tile(2937, 5216), Tile(2937, 5190), Tile(2913, 5191))
 
         private fun voiceId(mage: String) = if (mage == "cruor") "crour" else mage
 

@@ -69,7 +69,7 @@ class NexTest : WorldTest() {
         tick(24)
 
         assertEquals("smoke", nex["nex_phase", ""])
-        assertEquals(Tile(2913, 5216), mage("fumus")?.tile)
+        assertEquals(Tile(2912, 5216), mage("fumus")?.tile)
         assertEquals(Tile(2937, 5216), mage("umbra")?.tile)
         assertEquals(Tile(2937, 5190), mage("cruor")?.tile)
         assertEquals(Tile(2913, 5191), mage("glacies")?.tile)
@@ -114,23 +114,28 @@ class NexTest : WorldTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("abyssal_whip,", "magic_shortbow,rune_arrow")
-    fun `Cruor can be reached on her platform`(weapon: String, ammo: String?) {
-        val (player, _) = fight("blood")
-        val cruor = NPCs.add("cruor", Tile(2937, 5190))
-        cruor["nex_exposed"] = true
+    @CsvSource(
+        "fumus,2912,5216,abyssal_whip,",
+        "fumus,2912,5216,magic_shortbow,rune_arrow",
+        "cruor,2937,5190,abyssal_whip,",
+        "cruor,2937,5190,magic_shortbow,rune_arrow",
+    )
+    fun `Mages can be reached on their platforms`(id: String, x: Int, y: Int, weapon: String, ammo: String?) {
+        val (player, _) = fight("smoke")
+        val mage = NPCs.add(id, Tile(x, y))
+        mage["nex_exposed"] = true
         player.equipment.set(EquipSlot.Weapon.index, weapon)
         if (ammo != null) {
             player.equipment.set(EquipSlot.Ammo.index, ammo, 100)
         }
-        player.tele(2932, 5192, 0)
+        player.tele(if (id == "fumus") Tile(2918, 5214) else Tile(2932, 5192))
         tick()
 
-        player.npcOption(cruor, "Attack")
+        player.npcOption(mage, "Attack")
         tick(8)
 
         assertTrue(player.hasClock("action_delay"))
-        assertEquals(cruor, player.target)
+        assertEquals(mage, player.target)
     }
 
     @Test
