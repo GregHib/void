@@ -18,6 +18,7 @@ import content.skill.summoning.follower
 import content.skill.summoning.hasBeastOfBurden
 import org.rsmod.game.pathfinder.LineValidator
 import world.gregs.voidps.engine.GameLoop
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -228,7 +229,7 @@ data object BotFightNex : BotAction {
         val players = Nex.players()
         val others = players.filter { it != player }.map { heading(it) }
         val target = nex.target?.tile
-        val dark = phase == "shadow" && GameLoop.tick < nex["nex_dark_until", 0]
+        val dark = phase == "shadow" && nex.hasClock("nex_dark")
         val dying = nex.dead || nex.levels.get(Skill.Constitution) < WRATH_HEALTH && phase == "zaros"
         val sacrifice = phase == "blood" && player.softTimers.contains("colour_overlay")
         val traps = traps(player)

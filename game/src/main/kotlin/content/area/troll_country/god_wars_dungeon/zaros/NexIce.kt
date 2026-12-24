@@ -28,7 +28,7 @@ import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
-class NexIce(val steps: StepValidator) : Script {
+class NexIce(private val steps: StepValidator) : Script {
 
     init {
         exited("nex_chamber") {

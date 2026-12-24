@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.midi
@@ -42,6 +43,9 @@ import world.gregs.voidps.type.random
  * https://runescape.wiki/w/Nex?oldid=3832207
  */
 class Nex : Script {
+
+    private val phases = Tables.get("nex_phase").rows()
+    private val mages = phases.mapNotNull { it.npcOrNull("mage") }
 
     init {
         entered("nex_chamber") {
@@ -93,7 +97,7 @@ class Nex : Script {
             }
         }
 
-        for (phase in phases) {
+        for (phase in phases.map { it.rowId }) {
             npcCondition("nex_$phase") { get("nex_phase", "") == phase }
         }
 
@@ -116,21 +120,21 @@ class Nex : Script {
         }
 
         npcLevelChanged(Skill.Constitution, "nex") { _, _, to ->
-            val index = phases.indexOf(get("nex_phase", ""))
-            if (index == -1 || index > 3 || get("nex_barrier", false) || to > 24000 - index * 6000) {
+            val index = phases.indexOfFirst { it.rowId == get("nex_phase", "") }
+            val mage = phases.getOrNull(index)?.npcOrNull("mage") ?: return@npcLevelChanged
+            if (get("nex_barrier", false) || to > 24000 - index * 6000) {
                 return@npcLevelChanged
             }
             set("nex_barrier", true)
-            val mage = mages[index]
-            shout(this, "${mage.replaceFirstChar { it.uppercase() }}, don't fail me!", "nex_${voiceId(mage)}_dont_fail")
+            shout(this, "${mage.replaceFirstChar { it.uppercase() }}, don't fail me!", "nex_${phases[index].string("mage_voice")}_dont_fail")
             NPCs.findOrNull(tile.regionLevel, mage)?.set("nex_exposed", true)
         }
 
-        npcDeath("fumus,umbra,cruor,glacies") {
+        npcDeath(mages.joinToString(",")) {
             it.respawn = false
             val nex = NPCs.findOrNull(tile.regionLevel, "nex") ?: return@npcDeath
             if (!nex.dead) {
-                startPhase(nex, phases[mages.indexOf(id) + 1])
+                startPhase(nex, phases[mages.indexOf(id) + 1].rowId)
             }
         }
     }
@@ -161,11 +165,11 @@ class Nex : Script {
                 shout(nex, "AT LAST!", "nex_at_last")
             }
             6, 11, 16, 21 -> {
-                val index = (tick - 6) / 5
-                val mage = NPCs.add(mages[index], corners[index])
+                val phase = phases[(tick - 6) / 5]
+                val mage = NPCs.add(phase.npc("mage"), phase.tile("platform"))
                 nex.face(mage)
                 nex.anim("nex_cast_multi")
-                shout(nex, "${mages[index].replaceFirstChar { it.uppercase() }}!", "nex_${voiceId(mages[index])}")
+                shout(nex, "${mage.id.replaceFirstChar { it.uppercase() }}!", "nex_${phase.string("mage_voice")}")
                 mage.face(nex)
                 mage.shoot("proj_leech_defence", nex)
             }
@@ -183,8 +187,8 @@ class Nex : Script {
         for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)) {
             nex.levels.clear(skill)
         }
-        val index = phases.indexOf(phase)
-        shout(nex, phaseShouts[index], phaseVoices[index])
+        val row = phases.first { it.rowId == phase }
+        shout(nex, row.string("shout"), row.string("voice"))
         if (phase == "zaros") {
             nex.anim("nex_power_of_zaros")
             nex.gfx("nex_power_of_zaros")
@@ -193,7 +197,7 @@ class Nex : Script {
             // She doesn't use specials in her final phase
             return
         }
-        NPCs.findOrNull(nex.tile.regionLevel, mages[index])?.shoot("proj_leech_defence", nex)
+        NPCs.findOrNull(nex.tile.regionLevel, row.npc("mage"))?.shoot("proj_leech_defence", nex)
         nex.start("action_delay", 4)
     }
 
@@ -219,7 +223,8 @@ class Nex : Script {
         if (!nex["nex_barrier", false]) {
             return
         }
-        val mage = NPCs.findOrNull(nex.tile.regionLevel, mages[phases.indexOf(nex["nex_phase", ""])]) ?: return
+        val name = phases.firstOrNull { it.rowId == nex["nex_phase", ""] }?.npcOrNull("mage") ?: return
+        val mage = NPCs.findOrNull(nex.tile.regionLevel, name) ?: return
         if (mage.dead || fighting(mage)) {
             return
         }
@@ -310,16 +315,6 @@ class Nex : Script {
 
         // The ice statues have a wall on every side
         private const val WALLS = CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST
-        private val phases = listOf("smoke", "shadow", "blood", "ice", "zaros")
-        private val phaseShouts = listOf("Fill my soul with smoke!", "Darken my shadow!", "Flood my lungs with blood!", "Infuse me with the power of ice!", "NOW, THE POWER OF ZAROS!")
-        private val phaseVoices = listOf("nex_fill_smoke", "nex_darken", "nex_flood_blood", "nex_infuse_me_ice", "nex_power_of_zaros")
-        private val mages = listOf("fumus", "umbra", "cruor", "glacies")
-
-        // The middle of the platform in each alcove
-        private val corners = listOf(Tile(2912, 5216), Tile(2937, 5216), Tile(2937, 5190), Tile(2912, 5190))
-
-        private fun voiceId(mage: String) = if (mage == "cruor") "crour" else mage
-
         fun players(): List<Player> {
             val area = Areas["nex_chamber"]
             return area.toZones(0).flatMap { Players.at(it) }.filter { it.tile in area && !it.dead }

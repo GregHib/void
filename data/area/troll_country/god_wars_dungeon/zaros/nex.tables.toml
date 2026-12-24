@@ -1,0 +1,39 @@
+# Her phases in order, each but the last ends when its mage dies
+[nex_phase]
+shout = "string"
+voice = "string"
+mage = "npc"
+mage_voice = "string"
+platform = "tile"      # the middle of the platform in the mage's alcove
+
+[.smoke]
+shout = "Fill my soul with smoke!"
+voice = "nex_fill_smoke"
+mage = "fumus"
+mage_voice = "fumus"
+platform = { x = 2912, y = 5216 }
+
+[.shadow]
+shout = "Darken my shadow!"
+voice = "nex_darken"
+mage = "umbra"
+mage_voice = "umbra"
+platform = { x = 2937, y = 5216 }
+
+[.blood]
+shout = "Flood my lungs with blood!"
+voice = "nex_flood_blood"
+mage = "cruor"
+mage_voice = "crour"
+platform = { x = 2937, y = 5190 }
+
+[.ice]
+shout = "Infuse me with the power of ice!"
+voice = "nex_infuse_me_ice"
+mage = "glacies"
+mage_voice = "glacies"
+platform = { x = 2912, y = 5190 }
+
+[.zaros]
+shout = "NOW, THE POWER OF ZAROS!"
+voice = "nex_power_of_zaros"

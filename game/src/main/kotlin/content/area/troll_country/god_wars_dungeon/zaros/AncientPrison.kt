@@ -66,11 +66,11 @@ class AncientPrison : Script {
         }
 
         objectOperate("Tie-rope", "godwars_prison_hole") {
-            tieRope(this)
+            tieRope()
         }
 
         itemOnObjectOperate("rope", "godwars_prison_hole") {
-            tieRope(this)
+            tieRope()
         }
 
         objTeleportLand("Climb-down", "godwars_prison_hole_base") { _, _ ->
@@ -80,7 +80,7 @@ class AncientPrison : Script {
 
         objectOperate("Squeeze-through", "godwars_prison_pipe") { (target) ->
             val east = tile.x < target.tile.x
-            if (east && !enterPrison(this)) {
+            if (east && !enterPrison()) {
                 return@objectOperate
             }
             val direction = if (east) Direction.EAST else Direction.WEST
@@ -134,23 +134,23 @@ class AncientPrison : Script {
         }
     }
 
-    private fun tieRope(player: Player) {
-        if (!player.inventory.remove("rope")) {
-            player.message("You aren't carrying a rope with you.")
+    private fun Player.tieRope() {
+        if (!inventory.remove("rope")) {
+            message("You aren't carrying a rope with you.")
             return
         }
-        player.anim("climb_up")
-        player["godwars_prison_hole_rope"] = true
+        anim("climb_up")
+        set("godwars_prison_hole_rope", true)
         // https://youtu.be/gtPDvQBBVRg?t=27
-        player.message("You attach a rope to the broken pillar and it coils down the tunnel out of sight.")
+        message("You attach a rope to the broken pillar and it coils down the tunnel out of sight.")
     }
 
     /**
      * https://youtu.be/gtPDvQBBVRg?t=43
      */
-    private suspend fun enterPrison(player: Player): Boolean {
+    private suspend fun Player.enterPrison(): Boolean {
         var enter = false
-        player.choice("The following area is very dangerous.<br>Are you sure you wish to enter?") {
+        choice("The following area is very dangerous.<br>Are you sure you wish to enter?") {
             option("Yes.") {
                 enter = true
             }

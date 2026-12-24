@@ -52,11 +52,11 @@ class FrozenKey : Script {
         }
 
         itemOption("Assemble", "frozen_key_piece_*") {
-            assemble(this)
+            assemble()
         }
 
         itemOnItem("frozen_key_piece_*", "frozen_key_piece_*") { _, _ ->
-            assemble(this)
+            assemble()
         }
 
         itemOption("Check-uses", "frozen_key") { (_, slot) ->
@@ -91,16 +91,16 @@ class FrozenKey : Script {
 
     private fun inStronghold(god: String, tile: Tile) = tile in Areas["${god}_stronghold"] || god == "saradomin" && tile in Areas["saradomin_stronghold_lower"]
 
-    private fun assemble(player: Player) {
-        val assembled = player.inventory.transaction {
+    private fun Player.assemble() {
+        val assembled = inventory.transaction {
             for (piece in pieces) {
                 remove(piece)
             }
             val slot = add("frozen_key")
-            charge(player, slot, 5)
+            charge(this@assemble, slot, 5)
         }
         // https://runescape.wiki/w/Transcript:Frozen_key_piece_(Bandos)?oldid=36507367
-        player.message(if (assembled) "You line up all four parts of the key and they magically snap together." else "You need all four parts of the key to assemble it.")
+        message(if (assembled) "You line up all four parts of the key and they magically snap together." else "You need all four parts of the key to assemble it.")
     }
 
     private suspend fun Player.repair(slot: Int, missing: Int) {

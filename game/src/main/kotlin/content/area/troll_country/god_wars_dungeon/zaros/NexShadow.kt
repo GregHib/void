@@ -6,9 +6,10 @@ import content.area.troll_country.god_wars_dungeon.zaros.Nex.Companion.voice
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.gfx.areaGfx
-import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -61,14 +62,14 @@ class NexShadow : Script {
                 player.message("The darkness starts to engulf you!")
             }
         }
-        nex["nex_dark_until"] = GameLoop.tick + DARK_TICKS
+        nex.start("nex_dark", DARK_TICKS)
         nex.queue("nex_darkness", 1) {
             darken(nex)
         }
     }
 
     private fun darken(nex: NPC) {
-        val dark = nex["nex_phase", ""] == "shadow" && GameLoop.tick < nex["nex_dark_until", 0]
+        val dark = nex["nex_phase", ""] == "shadow" && nex.hasClock("nex_dark")
         for (player in players()) {
             val distance = player.tile.distanceTo(nex.tile.add(1, 1))
             player["godwars_brightness"] = if (dark) (60 + distance * 10).coerceAtMost(255) else 255
