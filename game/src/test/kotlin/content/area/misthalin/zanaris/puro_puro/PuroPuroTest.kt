@@ -117,7 +117,6 @@ class PuroPuroTest : WorldTest() {
         player.inventory.add("young_impling_jar")
         player.inventory.add("baby_impling_jar")
         createNPC("imp_defender_puro_puro", player.tile.addY(1))
-        player.softTimers.start("imp_defenders")
 
         tick(3)
 
@@ -157,7 +156,6 @@ class PuroPuroTest : WorldTest() {
         player.inventory.add("baby_impling_jar", 2)
         createNPC("imp_defender_puro_puro", player.tile.addY(1))
         createNPC("imp_defender_puro_puro", player.tile.addY(-1))
-        player.softTimers.start("imp_defenders")
 
         tick(50)
 

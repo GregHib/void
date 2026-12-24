@@ -71,6 +71,15 @@ check_not_combat = false
 check_not_combat_self = true
 check_not_busy = false
 
+# Puro-Puro imps going after the implings carried by anyone stood next to them
+[imp_defender]
+type = "player"
+check_not_too_strong = false
+check_not_combat = false
+check_not_combat_self = false
+check_not_busy = false
+rate = 2
+
 # Finds ashes on the floor
 [ash_finder]
 type = "floor_item"

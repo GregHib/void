@@ -20,7 +20,6 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
-import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.random
 
@@ -41,27 +40,18 @@ class ImpDefender : Script {
         }
 
         exited("puro_puro") {
-            softTimers.stop("imp_defenders")
             clearMinimap()
         }
 
-        timerStart("imp_defenders") { 2 }
-
-        timerTick("imp_defenders") {
-            if (tile !in Areas["puro_puro"]) {
-                return@timerTick Timer.CANCEL
+        huntPlayer("imp_defender_puro_puro", "imp_defender") { target ->
+            if (!target.hasClock("imp_defender_immunity")) {
+                target.steal(this)
             }
-            val imp = NPCs.at(tile.regionLevel).firstOrNull { it.id == "imp_defender_puro_puro" && it.tile.distanceTo(tile) <= 1 }
-            if (imp != null && !hasClock("imp_defender_immunity")) {
-                steal(imp)
-            }
-            Timer.CONTINUE
         }
     }
 
     private fun Player.enter() {
         minimap(Minimap.HideMap)
-        softTimers.start("imp_defenders")
     }
 
     private fun Player.steal(imp: NPC) {

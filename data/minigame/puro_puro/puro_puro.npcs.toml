@@ -121,4 +121,6 @@ examine = "An impling."
 
 [imp_defender_puro_puro]
 id = 6074
+hunt_mode = "imp_defender"
+hunt_range = 1
 examine = "An angry little imp. Grrr."
