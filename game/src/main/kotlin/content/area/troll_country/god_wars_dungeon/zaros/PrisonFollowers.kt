@@ -47,7 +47,7 @@ class PrisonFollowers : Script {
             queue("ancient_ranger_bind", 1) {
                 if (target is Player && stun(target, 5, delay = false, message = false, gfx = "snare_impact")) {
                     target.message("The arrow binds you to the spot!")
-                    disablePrayers(target, 8)
+                    disablePrayers(target)
                 }
             }
         }

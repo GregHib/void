@@ -55,6 +55,6 @@ class DragonScimitar :
             player.removeVarbit(key, "protect_from_missiles")
             player.removeVarbit(key, "protect_from_summoning")
         }
-        return player.remove("sever_ticks") ?: TimeUnit.SECONDS.toTicks(5)
+        return TimeUnit.SECONDS.toTicks(5)
     }
 }

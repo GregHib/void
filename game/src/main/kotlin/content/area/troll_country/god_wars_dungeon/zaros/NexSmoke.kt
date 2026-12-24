@@ -128,7 +128,7 @@ class NexSmoke : Script {
         player.steps.clear()
         player.anim("nex_thrown_back", override = true)
         player.exactMove(landing, delay = 45, direction = direction)
-        disablePrayers(player, 8)
+        disablePrayers(player)
     }
 
     /**
@@ -145,15 +145,14 @@ class NexSmoke : Script {
         player.exactMove(landing, delay = 60)
         // The chat box doesn't say they're stunned: https://youtu.be/K4wxNdm3NK8?t=53
         nex.stun(player, STUN_TICKS, delay = false, message = false)
-        disablePrayers(player, 8)
+        disablePrayers(player)
     }
 
     companion object {
         // https://runescape.wiki/w/Stun?oldid=37016437
         const val STUN_TICKS = 6
 
-        fun disablePrayers(player: Player, ticks: Int) {
-            player["sever_ticks"] = ticks
+        fun disablePrayers(player: Player) {
             player.softTimers.start("sever")
             player.message("You've been injured and can't use ${if (player.isCurses()) "deflect curses" else "protection prayers"}!")
         }

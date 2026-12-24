@@ -105,7 +105,7 @@ class NexIce(val steps: StepValidator) : Script {
                 player.steps.clear()
                 player.message("The icicles spike you to the spot!")
                 nex.stun(player, STUN_TICKS, delay = false, message = false)
-                disablePrayers(player, 8)
+                disablePrayers(player)
             }
             for (tile in ring) {
                 grow("nex_containment_stalagmite", tile, 8)
@@ -132,7 +132,7 @@ class NexIce(val steps: StepValidator) : Script {
             }
             // https://web.archive.org/web/20121213005540/http://www.tip.it/runescape/pages/view/ancient_prison.htm
             nex.stun(target, 8, delay = false, message = false)
-            disablePrayers(target, 8)
+            disablePrayers(target)
             target["nex_imprisoned"] = true
             nex.queue("nex_ice_prison_end", 8) {
                 target.clear("nex_imprisoned")
