@@ -14,7 +14,8 @@ class PartyRoomKnight : Script {
 
     init {
         npcOperate("Talk-to", "party_room_knight") {
-            message("He's too busy dancing to talk!") // TODO proper message
+            // https://oldschool.runescape.wiki/w/Transcript:Knight_(Falador_Party_Room)
+            message("He is too busy dancing to talk!")
         }
 
         npcTimerStart("party_room_dance") { VERSE_TICKS }
