@@ -16,6 +16,7 @@ import content.skill.construction.HouseRooms.addHouseRoom
 import dialogueContinue
 import dialogueOption
 import intEntry
+import interfaceOption
 import itemOnNpc
 import npcOption
 import objectOption
@@ -161,6 +162,36 @@ class HouseServantTest : WorldTest() {
         assertEquals(74, player.bank.count("oak_plank"))
         assertFalse(player.servant!!.hide)
         assertEquals(1, player["house_servant_jobs", 0])
+    }
+
+    @Test
+    fun `Servants ask for the bank pin before fetching`() {
+        val player = createOwner("demon_butler")
+        player["bank_pin"] = "1739"
+        player.bank.add("oak_plank", 100)
+        player.enterPortal()
+
+        player.npcOption(player.servant!!, "Fetch-from-bank")
+        tickIf { !player.hasOpen("bank_pin") }
+        player.closeMenu()
+        tick(2)
+        assertNull(player.dialogue)
+        assertFalse(player.servant!!.hide)
+
+        player.npcOption(player.servant!!, "Fetch-from-bank")
+        tickIf { !player.hasOpen("bank_pin") }
+        for (digit in "1739") {
+            val layout: List<Int> = player["bank_pin_layout"]!!
+            player.interfaceOption("bank_pin", "digit_${layout.indexOf(digit.digitToInt()) + 1}", "Enter digit")
+        }
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line2")
+        player.intEntry(10)
+        tick()
+        assertTrue(player.servant!!.hide)
+        tick(14)
+
+        assertEquals(10, player.inventory.count("oak_plank"))
     }
 
     @Test

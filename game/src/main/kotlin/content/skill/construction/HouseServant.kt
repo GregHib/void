@@ -4,6 +4,7 @@ import content.entity.player.bank.Bank
 import content.entity.player.bank.bank
 import content.entity.player.bank.isNote
 import content.entity.player.bank.noted
+import content.entity.player.bank.pin.verifyBankAccess
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Sad
@@ -268,6 +269,9 @@ class HouseServant : Script {
     }
 
     private suspend fun Player.fetch() {
+        if (!verifyBankAccess()) {
+            return
+        }
         val items = Tables.get("servant_items").rows()
         val last: String? = get("house_servant_last")
         val options = items.map { it.string("name") }.toMutableList()
@@ -516,9 +520,11 @@ class HouseServant : Script {
             } else if (bank.contains("coins", wage)) {
                 option<Neutral>("Okay, take ${wage.toDigitGroupString()} coins from my bank.") {
                     // TODO proper message
-                    val index = bank.indexOf("coins")
-                    stay = bank.remove("coins", wage)
-                    closeBankSlot(index)
+                    if (verifyBankAccess()) {
+                        val index = bank.indexOf("coins")
+                        stay = bank.remove("coins", wage)
+                        closeBankSlot(index)
+                    }
                 }
             }
             option<Neutral>("I'll pay you later.")
