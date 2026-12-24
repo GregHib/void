@@ -10,6 +10,12 @@ x = [2900, 2907]
 y = [5201, 5206]
 level = 0
 
+# Clear floor for bots to arrive on
+[zaros_chamber_teleport]
+x = [2901, 2904]
+y = [5203, 5205]
+level = 0
+
 [nex_chamber]
 x = [2911, 2939]
 y = [5189, 5218]

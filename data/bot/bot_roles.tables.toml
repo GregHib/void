@@ -474,6 +474,11 @@ weight = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
+[.nex_ranger]
+activity = "nex_team"
+builds = [["bot_builds.nex_ranger", 1]]
+combat_style = "rapid"
+
 [bot_builds]
 # Unique id of the build row.
 row_id = "string"
@@ -678,3 +683,14 @@ defence = [70, 99]
 constitution = [85, 99]
 prayer = [70, 99]
 summoning = [92, 99]
+
+[.nex_ranger]
+attack = [99, 99]
+strength = [99, 99]
+defence = [99, 99]
+ranged = [99, 99]
+magic = [99, 99]
+constitution = [99, 99]
+prayer = [99, 99]
+herblore = [99, 99]
+summoning = [99, 99]
