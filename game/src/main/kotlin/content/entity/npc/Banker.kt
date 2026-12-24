@@ -15,6 +15,7 @@ import content.skill.magic.book.modern.teleBlocked
 import content.social.trade.lend.Loan.getSecondsRemaining
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
@@ -75,7 +76,7 @@ class Banker : Script {
      */
     private suspend fun Player.partyRoom() {
         player<Quiz>("What's this about the party room?")
-        npc<Happy>("Someone's having a high-value drop party in the Falador party room! The items being dropped are worth ${PartyRoomDrop.value} coins!")
+        npc<Happy>("Someone's having a high-value drop party in the Falador party room! The items being dropped are worth ${PartyRoomDrop.value.toDigitGroupString()} coins!")
         npc<Happy>("Would you like a free teleport straight to the party room? It could be your lucky day!")
         choice {
             option<Happy>("Yes please!") {
