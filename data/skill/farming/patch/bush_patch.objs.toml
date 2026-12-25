@@ -511,7 +511,7 @@ id = 7697
 examine = "A fully grown redberry bush."
 
 [redberry_bush_berry_1]
-id = 7692
+id = 7698
 harvest = "redberries"
 examine = "A fully grown redberry bush."
 

@@ -3,50 +3,90 @@ id = 19897
 tradeable = false
 examine = "Plant in a vine herb patch."
 kept = "Reclaim"
+farming_level = 58
+farming_crop = "erzille"
+farming_xp = 87.0
+farming_patch = "vine_herb"
 
 [ugune_seed]
 clone = "erzille_seed"
 id = 19902
+farming_level = 70
+farming_crop = "ugune"
+farming_xp = 135.0
+farming_patch = "vine_herb"
 
 [argway_seed]
 clone = "erzille_seed"
 id = 19907
+farming_level = 65
+farming_crop = "argway"
+farming_xp = 110.0
+farming_patch = "vine_herb"
 
 [shengo_seed]
 clone = "erzille_seed"
 id = 19912
+farming_level = 76
+farming_crop = "shengo"
+farming_xp = 140.5
+farming_patch = "vine_herb"
 
 [samaden_seed]
 clone = "erzille_seed"
 id = 19917
+farming_level = 80
+farming_crop = "samaden"
+farming_xp = 170.0
+farming_patch = "vine_herb"
 
 [red_blossom_seed]
 id = 19922
 price = 47
 limit = 1000
 examine = "Plant in a vine flower patch."
+farming_level = 54
+farming_crop = "red_blossom"
+farming_xp = 52.0
+farming_patch = "vine_flower"
 
 [blue_blossom_seed]
 id = 19927
 price = 42
 limit = 1000
 examine = "Plant in a vine flower patch."
+farming_level = 54
+farming_crop = "blue_blossom"
+farming_xp = 52.0
+farming_patch = "vine_flower"
 
 [green_blossom_seed]
 id = 19932
 price = 33
 limit = 1000
 examine = "Plant in a vine flower patch."
+farming_level = 54
+farming_crop = "green_blossom"
+farming_xp = 52.0
+farming_patch = "vine_flower"
 
 [lergberry_seed]
 id = 19937
 tradeable = false
 examine = "Plant in a vine bush patch."
 kept = "Reclaim"
+farming_level = 61
+farming_crop = "lergberry"
+farming_xp = 145.5
+farming_patch = "vine_bush"
 
 [kalferberry_seed]
 clone = "lergberry_seed"
 id = 19942
+farming_level = 77
+farming_crop = "kalferberry"
+farming_xp = 220.2
+farming_patch = "vine_bush"
 
 [raw_baron_shark]
 id = 19947
@@ -83,14 +123,17 @@ id = 19962
 tradeable = false
 examine = "A beautiful vine blossom."
 kept = "Reclaim"
+farming_xp = 255.0
 
 [blue_vine_blossom]
 clone = "red_vine_blossom"
 id = 19963
+farming_xp = 255.0
 
 [green_vine_blossom]
 clone = "red_vine_blossom"
 id = 19964
+farming_xp = 255.0
 
 [marasamaw_plant]
 id = 19965
@@ -117,10 +160,16 @@ id = 19969
 tradeable = false
 examine = "Berries grown from vine plants."
 kept = "Reclaim"
+farming_xp = 31.5
+farming_protect_id = "red_vine_blossom"
+farming_protect_amount = 3
 
 [kalferberries]
 clone = "lergberries"
 id = 19970
+farming_xp = 52.5
+farming_protect_id = "lergberries"
+farming_protect_amount = 3
 
 [withered_vine]
 id = 19971
@@ -145,6 +194,8 @@ id = 19974
 tradeable = false
 examine = "A smelly vine from a jadinko."
 kept = "Reclaim"
+compostable = true
+super_compost = true
 
 [plant_teeth]
 id = 19975
@@ -206,22 +257,52 @@ tradeable = false
 weight = 0.007
 examine = "Needs to be cleaned before it can be used."
 kept = "Reclaim"
+compostable = true
+farming_level = 58
+farming_xp = 87.0
+farming_chance = "25-80"
+farming_protect_id = "green_vine_blossom"
+farming_protect_amount = 3
 
 [grimy_argway]
 clone = "grimy_erzille"
 id = 19985
+compostable = true
+farming_level = 65
+farming_xp = 125.0
+farming_chance = "25-80"
+farming_protect_id = "red_vine_blossom"
+farming_protect_amount = 4
 
 [grimy_ugune]
 clone = "grimy_erzille"
 id = 19986
+compostable = true
+farming_level = 70
+farming_xp = 152.0
+farming_chance = "25-80"
+farming_protect_id = "blue_vine_blossom"
+farming_protect_amount = 3
 
 [grimy_shengo]
 clone = "grimy_erzille"
 id = 19987
+compostable = true
+farming_level = 76
+farming_xp = 160.0
+farming_chance = "25-80"
+farming_protect_id = "lergberries"
+farming_protect_amount = 5
 
 [grimy_samaden]
 clone = "grimy_erzille"
 id = 19988
+compostable = true
+farming_level = 80
+farming_xp = 190.0
+farming_chance = "25-80"
+farming_protect_id = "kalferberries"
+farming_protect_amount = 5
 
 [clean_erzille]
 id = 19989

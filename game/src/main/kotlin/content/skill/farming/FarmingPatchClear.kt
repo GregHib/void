@@ -1,5 +1,6 @@
 package content.skill.farming
 
+import content.entity.player.dialogue.type.choice
 import content.entity.player.inv.item.addOrDrop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -34,6 +35,23 @@ class FarmingPatchClear : Script {
         itemOnObjectOperate("spade", "*_dead") { (target) ->
             message("You start digging the farming patch...", type = ChatType.Filter)
             clear(this, target)
+        }
+
+        itemOnObjectOperate("spade", "*_blossom_seed*,*_blossom_#,*_blossom_*_diseased,*_blossom_#_watered,vine_herb_seed,vine_herb_#,vine_herb_*_diseased,lergberry_bush_seedling,lergberry_bush_#,lergberry_bush_berry_#,lergberry_bush_fullygrown,lergberry_bush_claim_xp,lergberry_bush_*_diseased,kalferberry_bush_seedling,kalferberry_bush_#,kalferberry_bush_berry_#,kalferberry_bush_fullygrown,kalferberry_bush_claim_xp,kalferberry_bush_*_diseased,*_tree_seedling,apple_tree_#,banana_tree_#,orange_tree_#") { (target) ->
+            digUp(target)
+        }
+    }
+
+    private suspend fun Player.digUp(target: GameObject) {
+        if (!target.id.startsWith("farming_")) {
+            return
+        }
+        choice("Are you sure you want to dig up this patch?") {
+            option("Yes, I want to clear it for new crops.") {
+                message("You start digging the farming patch...", type = ChatType.Filter)
+                clear(this, target)
+            }
+            option("No, I want to leave it as it is.")
         }
     }
 
@@ -74,6 +92,7 @@ class FarmingPatchClear : Script {
                     }
                 } else {
                     player.message("You have successfully cleared this patch for new crops.", type = ChatType.Filter)
+                    player.clear("${variable}_protect")
                     player[variable] = "weeds_0"
                 }
             } else {

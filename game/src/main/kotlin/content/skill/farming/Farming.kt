@@ -104,6 +104,10 @@ class Farming : Script {
                         }
                         player[variable] = next
                     }
+                    // Vine bushes keep growing berries back, one at a time, from bare (life5) to full (life1)
+                    if (variable.startsWith("farming_vine_bush_patch") && type.startsWith("life") && type != "life1") {
+                        player[variable] = "${current.substringBeforeLast("_")}_life${type.removePrefix("life").toInt() - 1}"
+                    }
                     continue
                 }
                 if (type == "stump") {
@@ -183,7 +187,7 @@ class Farming : Script {
         }
     }
 
-    private val compostBins = listOf("compost_bin_falador", "compost_bin_catherby", "compost_bin_port_phasmatys", "compost_bin_ardougne")
+    private val compostBins = listOf("compost_bin_falador", "compost_bin_catherby", "compost_bin_port_phasmatys", "compost_bin_ardougne", "compost_bin_herblore_habitat")
 
     private fun growCompost(player: Player) {
         for (variable in compostBins) {

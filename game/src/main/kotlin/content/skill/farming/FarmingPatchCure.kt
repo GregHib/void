@@ -14,6 +14,7 @@ class FarmingPatchCure : Script {
     init {
         itemOnObjectOperate("plant_cure", "*", handler = ::plantCure)
         itemOnObjectOperate("secateurs,magic_secateurs", "*_tree_diseased*", handler = ::prune)
+        itemOnObjectOperate("secateurs,magic_secateurs", "lergberry_bush_*_diseased,kalferberry_bush_*_diseased", handler = ::pruneBush)
     }
 
     private suspend fun prune(player: Player, interact: ItemOnObjectInteract) {
@@ -28,6 +29,16 @@ class FarmingPatchCure : Script {
         val type = target.def(player).stringId.substringBefore("_")
         player.message("You have successfully removed all the diseased leaves.", type = ChatType.Filter)
         player.addOrDrop("leaves_$type")
+        player[target.id] = player[target.id, "weeds_3"].replace("_diseased", "")
+    }
+
+    private suspend fun pruneBush(player: Player, interact: ItemOnObjectInteract) {
+        val target = interact.target
+        player.message("You start pruning the bush...", type = ChatType.Filter) // TODO proper message
+        player.anim("pruning_all_fairy")
+        player.sound("farming_prune", repeat = 2)
+        player.delay(4)
+        player.message("You have successfully removed all the diseased leaves.", type = ChatType.Filter)
         player[target.id] = player[target.id, "weeds_3"].replace("_diseased", "")
     }
 

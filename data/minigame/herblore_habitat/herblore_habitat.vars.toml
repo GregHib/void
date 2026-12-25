@@ -1,0 +1,11 @@
+[farming_fruit_tree_patch_herblore_habitat_protect]
+format = "boolean"
+persist = true
+
+[farming_vine_bush_patch_herblore_habitat_protect]
+format = "boolean"
+persist = true
+
+[farming_vine_herb_patch_herblore_habitat_protect]
+format = "boolean"
+persist = true

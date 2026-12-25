@@ -97,7 +97,7 @@ class FarmingPatchInspect : Script {
         val hasFullyGrownState = values.keys.any { it.toString() == "${crop}_life1" }
         return maximum?.plus(
             when {
-                variable.contains("fruit_tree") || variable.contains("bush_patch") || variable.contains("cactus_patch") -> 1
+                variable.contains("fruit_tree") || variable.contains("farming_bush_patch") || variable.contains("cactus_patch") -> 1
                 hasFullyGrownState -> 2
                 else -> 1
             },
@@ -113,7 +113,7 @@ class FarmingPatchInspect : Script {
         Stats.openGuide(
             player,
             Skill.Farming,
-            when (name) {
+            when (name.removePrefix("vine ")) {
                 "allotment" -> 0
                 "hops patch" -> 1
                 "tree patch" -> 2
