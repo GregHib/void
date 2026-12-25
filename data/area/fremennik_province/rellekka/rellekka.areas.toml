@@ -86,3 +86,9 @@ x = [2691, 2722]
 y = [3714, 3731]
 level = 0
 
+# "the gates of Rellekka" https://runescape.wiki/w/Enchanted_lyre?oldid=3790435
+# Source: https://oldschool.runescape.wiki/w/Enchanted_lyre TODO confirm the tile for 2011
+[rellekka_lyre_teleport]
+x = [2660, 2664]
+y = [3642, 3646]
+tags = ["teleport"]

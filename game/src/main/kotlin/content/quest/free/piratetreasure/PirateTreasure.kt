@@ -473,7 +473,7 @@ class PirateTreasure : Script {
     }
 
     private companion object {
-        val MAGIC_TELEPORTS = listOf("modern", "ancient", "lunar", "jewellery", "scroll", "tablet", "spirit_tree", "fairy_ring")
+        val MAGIC_TELEPORTS = listOf("modern", "ancient", "lunar", "jewellery", "scroll", "tablet", "spirit_tree", "fairy_ring", "lyre")
 
         val FLAGS = listOf(
             "pirates_treasure_wydin",

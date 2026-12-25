@@ -117,6 +117,10 @@ id = 2140
 id = 9603
 ticks = 4
 
+[teleport_lyre]
+id = 9600
+ticks = 6
+
 [teleport_fairy]
 id = 3265
 ticks = 3

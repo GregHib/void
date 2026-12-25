@@ -61,3 +61,11 @@ examine = "An entrance leading under ground."
 [viking_treestump]
 id = 4328
 examine = "This tree has been cut down."
+
+[strange_altar]
+id = 4141
+examine = "This seems to be some kind of shrine."
+
+[swaying_tree]
+id = 4142
+examine = "The wind makes a musical sound as it blows through it..."

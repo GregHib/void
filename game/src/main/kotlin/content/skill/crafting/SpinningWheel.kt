@@ -28,7 +28,7 @@ class SpinningWheel : Script {
     val fibres = listOf(
         Item("wool"),
         Item("black_wool"),
-        Item("golden_wool"),
+        Item("golden_fleece"),
         Item("flax"),
         Item("sinew"),
         Item("tree_roots"),
@@ -45,7 +45,7 @@ class SpinningWheel : Script {
     init {
         objectOperate("Spin", "spinning_wheel*", arrive = false) { (target) ->
             val availableFibres = fibres.filter { fibre ->
-                (fibre.id != "black_wool" || quest("sheep_shearer_miniquest") == "started") && (fibre.id != "golden_wool" || questStarted("fremennik_trials"))
+                (fibre.id != "black_wool" || quest("sheep_shearer_miniquest") == "started") && (fibre.id != "golden_fleece" || questStarted("fremennik_trials"))
             }
             val strings = availableFibres.map {
                 if (it.id == "tree_roots") "crossbow_string" else Tables.item("spinning.${it.id}.product")

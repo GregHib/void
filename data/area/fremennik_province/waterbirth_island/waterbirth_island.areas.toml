@@ -23,3 +23,9 @@ hint = "on a small crescent island."
 x = [2432, 2559]
 y = [10112, 10175]
 tags = ["no_random_events", "no_cannon"]
+
+# Source: https://oldschool.runescape.wiki/w/Enchanted_lyre TODO confirm the tile for 2011
+[waterbirth_lyre_teleport]
+x = [2551, 2551]
+y = [3755, 3755]
+tags = ["teleport"]

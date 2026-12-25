@@ -14,3 +14,9 @@ tags = ["penguin_area"]
 x = [2368, 2431]
 y = [10240, 10303]
 tags = ["multi_combat"]
+
+# Source: https://oldschool.runescape.wiki/w/Enchanted_lyre TODO confirm the tile for 2011
+[neitiznot_lyre_teleport]
+x = [2336, 2336]
+y = [3802, 3802]
+tags = ["teleport"]

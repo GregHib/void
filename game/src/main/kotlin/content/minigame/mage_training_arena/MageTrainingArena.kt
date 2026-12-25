@@ -96,7 +96,7 @@ class MageTrainingArena : Script {
             it.teleport = lobby
         }
 
-        for (type in listOf("modern", "ancient", "lunar", "dungeoneering", "jewellery", "tablet", "scroll", "home_teleport", "ectophial", "skull_sceptre")) {
+        for (type in listOf("modern", "ancient", "lunar", "dungeoneering", "jewellery", "tablet", "scroll", "home_teleport", "ectophial", "skull_sceptre", "lyre")) {
             teleportTakeOff(type) {
                 if (!contains("mage_training_arena_room")) {
                     return@teleportTakeOff true
