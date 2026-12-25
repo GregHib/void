@@ -151,7 +151,8 @@ object Target {
                 if (target is NPC) {
                     (source as? Player)?.message("Someone else is fighting that.")
                 } else {
-                    (source as? Player)?.message("That player is already under attack.")
+                    // https://youtu.be/orwPan8qgCg?t=60
+                    (source as? Player)?.message("Someone else is already fighting your opponent.")
                 }
             }
             return false

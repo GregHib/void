@@ -10,7 +10,7 @@ barrier_rotation = "int"
 barrier_anim = "list<string>"
 barrier_ticks = "int"    # Length of the animation
 barrier_sunk = "obj"
-views = "list<tile>"     # North-west, north-east, south-west, south-east and centre. TODO unverified
+views = "list<tile>"     # North-west, north-east, south-west, south-east and centre. TODO unverified other than in the quarry
 
 [.classic]
 corner = { x = 3264, y = 3712 }
@@ -45,7 +45,8 @@ barrier = ["clan_wars_barrier_quarry"]
 barrier_anim = ["clan_wars_barrier_rock"]
 barrier_ticks = 7
 barrier_sunk = "clan_wars_barrier_quarry_sunk"
-views = [{ x = 2898, y = 5549 }, { x = 2925, y = 5549 }, { x = 2898, y = 5523 }, { x = 2925, y = 5523 }, { x = 2911, y = 5536 }]
+# North-east, south-east and centre are from https://youtu.be/orwPan8qgCg?t=175, the western two are guesses to match
+views = [{ x = 2894, y = 5552 }, { x = 2928, y = 5552 }, { x = 2894, y = 5525 }, { x = 2929, y = 5525 }, { x = 2912, y = 5543 }]
 
 [.forest]
 corner = { x = 2880, y = 5632 }

@@ -165,16 +165,22 @@ class ClanWarsBattle : Script {
                     if (member == team.leader) {
                         continue
                     }
-                    // TODO proper messages
-                    member.message("Your clan has been challenged to a clan war!", ChatType.ClanChat)
-                    member.message("Step through the purple portal in the Challenge Hall.", ChatType.ClanChat)
-                    member.message("Battle will commence in 2 minutes.", ChatType.ClanChat)
+                    invite(member)
                 }
             }
             AuditLog.event(war.teams[0].leader, "started_clan_war", war.teams[1].leader, arena.rowId)
             World.queue("clan_war_${war.id}", COUNTDOWN_TICKS - 1) {
                 begin(war, barrier)
             }
+        }
+
+        /**
+         * Seen on returning to the hall during a war: https://youtu.be/FrZ6dKCt60Q?t=122
+         * TODO unverified if it's also what's sent when a war starts
+         */
+        private fun invite(player: Player) {
+            player.message("<dark_red>You have been invited to a clan war!", ChatType.ClanChat)
+            player.message("<dark_red>Step through the purple portal in the southern end of the Challenge Hall.", ChatType.ClanChat)
         }
 
         /**
@@ -190,6 +196,7 @@ class ClanWarsBattle : Script {
             ClanWarsRestrictions.apply(player, war)
             player.updateFamiliarPvpForm()
             update(war)
+            player.message("Get ready for battle!") // https://youtu.be/FrZ6dKCt60Q?t=126
         }
 
         /**
@@ -206,8 +213,13 @@ class ClanWarsBattle : Script {
          * Takes [player] out of the war they're in, which their opponents are given a kill for if they were fighting.
          */
         fun leave(player: Player) {
-            if (remove(player)) {
-                sendToHall(player)
+            val war = player.clanWar
+            if (!remove(player)) {
+                return
+            }
+            sendToHall(player)
+            if (war != null && war.open && war.teams.any { it.includes(player) }) {
+                invite(player)
             }
         }
 
@@ -248,7 +260,7 @@ class ClanWarsBattle : Script {
             val other = defender.clanWarTeam
             return when {
                 team == null || other == null || attacker.clanWar != defender.clanWar -> "You can only attack players taking part in the war." // TODO proper message
-                team === other -> "You can only attack players in a different clan." // TODO proper message
+                team === other -> "That player is on your side. Don't attack them!" // https://youtu.be/FrZ6dKCt60Q?t=112
                 attacker.clanWar?.stage != ClanWarStage.Fighting -> "The war hasn't started yet." // TODO proper message
                 else -> null
             }

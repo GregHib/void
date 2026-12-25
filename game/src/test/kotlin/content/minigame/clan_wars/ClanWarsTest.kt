@@ -24,6 +24,7 @@ import dialogueOption
 import interfaceOnItem
 import interfaceOption
 import itemOption
+import messages
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -300,6 +301,7 @@ internal class ClanWarsTest : WorldTest() {
 
         leave(blue)
         assertTrue(blue.tile in Areas["clan_wars"])
+        assertFalse(blue.containsMessage("You have been invited to a clan war!"))
         blue.enterPortal("fight")
         assertNull(blue.clanWarTeam)
         assertTrue(blue in war.viewers)
@@ -312,8 +314,10 @@ internal class ClanWarsTest : WorldTest() {
         val war = red.clanWar!!
         kill(blue, red)
         leave(blue)
+        assertTrue(blue.containsMessage("You have been invited to a clan war!"))
         blue.enterPortal("fight")
         assertEquals("north", blue.clanWarTeam?.side)
+        assertTrue(blue.containsMessage("Get ready for battle!"))
         assertEquals(2, red["clan_wars_opponents", 0])
 
         war.teams[0].kills = 24
@@ -632,6 +636,9 @@ internal class ClanWarsTest : WorldTest() {
         summon(blue, "void_shifter_familiar")
         blue.directHit(red, blue.levels.get(Skill.Constitution) - 1)
         assertEquals(allowed, blue.clanWar == null)
+        val warnings = blue.messages.size
+        blue.levels.restore(Skill.Constitution, 1)
+        assertEquals(warnings, blue.messages.size)
     }
 
     @ParameterizedTest
@@ -777,12 +784,25 @@ internal class ClanWarsTest : WorldTest() {
         assertEquals(!allowed, red.containsMessage("You can't use that spell in this war."))
     }
 
+    @ParameterizedTest
+    @CsvSource("0,true", "3,false")
+    fun `Only one player can attack another outside of multicombat`(arena: Int, multi: Boolean) {
+        val (red, blue) = started("arena" to arena, extra = 1)
+        val ally = red.clanWar!!.teams[0].fighters.last()
+        red.tele(blue.tile.addX(1))
+        ally.tele(blue.tile.addX(-1))
+        red.playerOption(blue, "Attack")
+        tick(3)
+        assertEquals(multi, Target.attackable(ally, blue))
+        assertEquals(!multi, ally.containsMessage("Someone else is already fighting your opponent."))
+    }
+
     @Test
     fun `Fighters can't attack their own clan`() {
         val (red, _) = started(extra = 1)
         val ally = red.clanWar!!.teams[0].fighters.last()
         assertFalse(Target.attackable(red, ally))
-        assertTrue(red.containsMessage("You can only attack players in a different clan."))
+        assertTrue(red.containsMessage("That player is on your side. Don't attack them!"))
     }
 
     @Test

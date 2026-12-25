@@ -104,9 +104,10 @@ tags = ["multi_combat"]
 x = [2887, 2893]
 y = [5516, 5519]
 
+# Arrived at 2933, 5558 in https://youtu.be/FrZ6dKCt60Q?t=124
 [clan_wars_quarry_north]
 x = [2928, 2934]
-y = [5554, 5557]
+y = [5555, 5558]
 
 [clan_wars_quarry_south_viewing]
 x = [2906, 2909]
