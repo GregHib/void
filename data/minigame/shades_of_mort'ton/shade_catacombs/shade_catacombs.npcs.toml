@@ -18,8 +18,9 @@ max_hit_crush = 60
 combat_def = "phrin_shadow"
 hunt_mode = "cowardly"
 
-[phrin_shade_shade]
+[phrin_shade]
 id = 1244
+combat_def = "shade"
 hitpoints = 560
 att = 64
 str = 47
@@ -33,8 +34,9 @@ categories = ["shades"]
 immune_poison = true
 examine = "The shadowy remains of a long departed soul."
 
-[riyl_shade_shade]
+[riyl_shade]
 id = 1246
+combat_def = "shade"
 hitpoints = 760
 att = 88
 str = 55
@@ -101,7 +103,7 @@ hunt_mode = "cowardly"
 slayer_xp = 94.0
 categories = ["shades"]
 examine = "The shadowy remains of a long-departed soul."
-drop_table = "empty"
+drop_table = "asyn_shade"
 max_hit_crush = 90
 combat_def = "asyn_shadow"
 
@@ -125,6 +127,7 @@ hunt_mode = "cowardly"
 
 [asyn_shade]
 id = 1248
+combat_def = "shade"
 hitpoints = 900
 att = 102
 str = 84
@@ -139,6 +142,7 @@ examine = "The shadowy remains of a long departed soul."
 
 [fiyr_shade]
 id = 1250
+combat_def = "shade"
 hitpoints = 1100
 att = 120
 str = 100

@@ -1,0 +1,305 @@
+# Items are the 2011 lists: https://web.archive.org/web/20110301/http://www.runescape.com/kbase/guid/shades_of_mort_ton
+# Weights (x10) are from the chests on https://oldschool.runescape.wiki/w/Shade_key with later additions removed.
+# They fit the 78 brown silver keys logged on https://runescape.wiki/w/Silver_key_brown?oldid=3552460
+# The colour of a key only changes a few weights, those are in the table of each colour.
+# TODO bronze steel longsword and black spear are listed in 2011 but their weights are guesses
+
+[shade_bronze_chest]
+roll = 850
+drops = [
+    { id = "black_dagger_p", chance = 50 },
+    { id = "steel_hatchet", chance = 60 },
+    { id = "mithril_dagger_p", chance = 40 },
+    { id = "magic_staff", chance = 60 },
+    { id = "steel_spear", chance = 40 },
+    { id = "steel_spear_p", chance = 40 },
+    { id = "steel_mace", chance = 30 },
+    { id = "steel_scimitar", chance = 30 },
+    { id = "steel_sword", chance = 40 },
+    { id = "steel_longsword", chance = 10 },
+    { id = "black_hatchet", chance = 10 },
+    { id = "black_dagger", chance = 60 },
+    { id = "black_mace", chance = 20 },
+    { id = "black_spear", chance = 10 },
+    { id = "mithril_dagger", chance = 50 },
+    { id = "steel_med_helm", chance = 50 },
+    { id = "amulet_of_defence", chance = 70 },
+    { id = "silver_bar", min = 1, max = 3, chance = 60 },
+    { id = "gold_bar", min = 1, max = 3, chance = 50 },
+    { id = "mithril_bar", min = 1, max = 3, chance = 50 },
+    { id = "clue_scroll_easy", lacks = "clue_scroll_easy*", members = true, chance = 20 },
+]
+
+[shade_bronze_chest_red]
+roll = 1010
+drops = [
+    { table = "shade_bronze_chest", chance = 850 },
+    { id = "chaos_rune", min = 12, max = 28, chance = 140 },
+    { id = "sapphire_ring", chance = 20 },
+]
+
+[shade_bronze_chest_brown]
+roll = 990
+drops = [
+    { table = "shade_bronze_chest", chance = 850 },
+    { id = "chaos_rune", min = 12, max = 28, chance = 130 },
+    { id = "sapphire_ring", chance = 10 },
+]
+
+[shade_bronze_chest_crimson]
+roll = 1000
+drops = [
+    { table = "shade_bronze_chest", chance = 850 },
+    { id = "chaos_rune", min = 12, max = 28, chance = 130 },
+    { id = "sapphire_ring", chance = 20 },
+]
+
+[shade_bronze_chest_black]
+roll = 1010
+drops = [
+    { table = "shade_bronze_chest", chance = 850 },
+    { id = "chaos_rune", min = 12, max = 28, chance = 130 },
+    { id = "sapphire_ring", chance = 30 },
+]
+
+[shade_bronze_chest_purple]
+roll = 990
+drops = [
+    { table = "shade_bronze_chest", chance = 850 },
+    { id = "chaos_rune", min = 12, max = 28, chance = 100 },
+    { id = "sapphire_ring", chance = 40 },
+]
+
+[shade_steel_chest]
+roll = 1180
+drops = [
+    { id = "steel_2h_sword", chance = 10 },
+    { id = "steel_warhammer", chance = 60 },
+    { id = "steel_battleaxe", chance = 50 },
+    { id = "black_warhammer", chance = 60 },
+    { id = "black_spear", chance = 20 },
+    { id = "black_scimitar", chance = 100 },
+    { id = "black_sword", chance = 30 },
+    { id = "black_longsword", chance = 20 },
+    { id = "mithril_mace", chance = 70 },
+    { id = "mithril_spear", chance = 40 },
+    { id = "mithril_spear_p", chance = 40 },
+    { id = "mithril_sword", chance = 30 },
+    { id = "adamant_dagger", chance = 40 },
+    { id = "adamant_dagger_p", chance = 10 },
+    { id = "studded_chaps", chance = 50 },
+    { id = "steel_chainbody", chance = 50 },
+    { id = "steel_kiteshield", chance = 20 },
+    { id = "black_med_helm", chance = 70 },
+    { id = "mithril_med_helm", chance = 30 },
+    { id = "emerald_ring", chance = 20 },
+    { id = "amulet_of_strength", chance = 60 },
+    { id = "adamant_bar", min = 1, max = 3, chance = 60 },
+    { id = "chaos_rune", min = 10, max = 29, chance = 110 },
+    { id = "willow_logs_noted", min = 5, max = 14, chance = 100 },
+    { id = "clue_scroll_medium", lacks = "clue_scroll_medium*", members = true, chance = 30 },
+]
+
+[shade_steel_chest_red]
+roll = 1331
+drops = [
+    { table = "shade_steel_chest", chance = 1180 },
+    { id = "nature_rune", min = 10, max = 29, chance = 150 },
+    { id = "fine_cloth", chance = 1 },
+]
+
+[shade_steel_chest_brown]
+roll = 1330
+drops = [
+    { table = "shade_steel_chest", chance = 1180 },
+    { id = "nature_rune", min = 10, max = 29, chance = 140 },
+    { id = "fine_cloth", chance = 10 },
+]
+
+[shade_steel_chest_crimson]
+roll = 1330
+drops = [
+    { table = "shade_steel_chest", chance = 1180 },
+    { id = "nature_rune", min = 10, max = 29, chance = 130 },
+    { id = "fine_cloth", chance = 20 },
+]
+
+[shade_steel_chest_black]
+roll = 1330
+drops = [
+    { table = "shade_steel_chest", chance = 1180 },
+    { id = "nature_rune", min = 10, max = 29, chance = 120 },
+    { id = "fine_cloth", chance = 30 },
+]
+
+[shade_steel_chest_purple]
+roll = 1330
+drops = [
+    { table = "shade_steel_chest", chance = 1180 },
+    { id = "nature_rune", min = 10, max = 29, chance = 110 },
+    { id = "fine_cloth", chance = 40 },
+]
+
+[shade_black_chest]
+roll = 1150
+drops = [
+    { id = "staff_of_air", chance = 10 },
+    { id = "staff_of_water", chance = 10 },
+    { id = "staff_of_earth", chance = 10 },
+    { id = "staff_of_fire", chance = 10 },
+    { id = "mithril_2h_sword", chance = 20 },
+    { id = "mithril_warhammer", chance = 20 },
+    { id = "mithril_battleaxe", chance = 20 },
+    { id = "mithril_longsword", chance = 60 },
+    { id = "mithril_scimitar", chance = 20 },
+    { id = "adamant_scimitar", chance = 20 },
+    { id = "adamant_mace", chance = 60 },
+    { id = "adamant_sword", chance = 20 },
+    { id = "adamant_hatchet", chance = 60 },
+    { id = "black_spear", chance = 40 },
+    { id = "black_battleaxe", chance = 30 },
+    { id = "black_2h_sword", chance = 20 },
+    { id = "steel_plateskirt", chance = 20 },
+    { id = "black_chainbody", chance = 50 },
+    { id = "black_kiteshield", chance = 60 },
+    { id = "black_sq_shield", chance = 90 },
+    { id = "black_platelegs", chance = 20 },
+    { id = "black_plateskirt", chance = 20 },
+    { id = "black_full_helm", chance = 30 },
+    { id = "mithril_kiteshield", chance = 20 },
+    { id = "mithril_sq_shield", chance = 40 },
+    { id = "mithril_full_helm", chance = 60 },
+    { id = "mithril_platelegs", chance = 20 },
+    { id = "mithril_chainbody", chance = 20 },
+    { id = "adamant_med_helm", chance = 20 },
+    { id = "ruby_ring", chance = 70 },
+    { id = "amulet_of_magic", chance = 20 },
+    { id = "flamtaer_hammer", chance = 10 },
+    { id = "nature_rune", min = 10, max = 29, chance = 66 },
+    { id = "death_rune", min = 10, max = 29, chance = 44 },
+    { id = "clue_scroll_medium", lacks = "clue_scroll_medium*", members = true, chance = 40 },
+]
+
+[shade_black_chest_red]
+roll = 1380
+drops = [
+    { table = "shade_black_chest", chance = 1150 },
+    { id = "willow_logs_noted", min = 5, max = 14, chance = 96 },
+    { id = "yew_logs_noted", min = 5, max = 14, chance = 64 },
+    { id = "fine_cloth", chance = 70 },
+]
+
+[shade_black_chest_brown]
+roll = 1380
+drops = [
+    { table = "shade_black_chest", chance = 1150 },
+    { id = "willow_logs_noted", min = 5, max = 14, chance = 90 },
+    { id = "yew_logs_noted", min = 5, max = 14, chance = 60 },
+    { id = "fine_cloth", chance = 80 },
+]
+
+[shade_black_chest_crimson]
+roll = 1380
+drops = [
+    { table = "shade_black_chest", chance = 1150 },
+    { id = "willow_logs_noted", min = 5, max = 14, chance = 84 },
+    { id = "yew_logs_noted", min = 5, max = 14, chance = 56 },
+    { id = "fine_cloth", chance = 90 },
+]
+
+[shade_black_chest_black]
+roll = 1380
+drops = [
+    { table = "shade_black_chest", chance = 1150 },
+    { id = "willow_logs_noted", min = 5, max = 14, chance = 78 },
+    { id = "yew_logs_noted", min = 5, max = 14, chance = 52 },
+    { id = "fine_cloth", chance = 100 },
+]
+
+[shade_black_chest_purple]
+roll = 1380
+drops = [
+    { table = "shade_black_chest", chance = 1150 },
+    { id = "willow_logs_noted", min = 5, max = 14, chance = 72 },
+    { id = "yew_logs_noted", min = 5, max = 14, chance = 48 },
+    { id = "fine_cloth", chance = 110 },
+]
+
+[shade_silver_chest]
+roll = 1280
+drops = [
+    { id = "adamant_spear", chance = 110 },
+    { id = "adamant_spear_p", chance = 110 },
+    { id = "black_spear", chance = 60 },
+    { id = "rune_sword", chance = 30 },
+    { id = "battlestaff", chance = 90 },
+    { id = "adamant_warhammer", chance = 30 },
+    { id = "adamant_battleaxe", chance = 30 },
+    { id = "adamant_2h_sword", chance = 30 },
+    { id = "adamant_longsword", chance = 30 },
+    { id = "rune_scimitar", chance = 20 },
+    { id = "rune_longsword", chance = 10 },
+    { id = "black_platebody", chance = 40 },
+    { id = "mithril_plateskirt", chance = 40 },
+    { id = "rune_med_helm", chance = 30 },
+    { id = "adamant_full_helm", chance = 70 },
+    { id = "adamant_chainbody", chance = 30 },
+    { id = "adamant_platelegs", chance = 30 },
+    { id = "adamant_plateskirt", chance = 30 },
+    { id = "adamant_kiteshield", chance = 30 },
+    { id = "adamant_platebody", chance = 20 },
+    { id = "adamant_sq_shield", chance = 20 },
+    { id = "mithril_platebody", chance = 20 },
+    { id = "rune_chainbody", chance = 10 },
+    { id = "diamond_ring", chance = 60 },
+    { id = "amulet_of_power", chance = 20 },
+    { id = "flamtaer_hammer", chance = 110 },
+    { id = "death_rune", min = 10, max = 29, chance = 90 },
+    { id = "blood_rune", min = 10, max = 29, chance = 60 },
+    { id = "clue_scroll_hard", lacks = "clue_scroll_hard*", members = true, chance = 20 },
+]
+
+[shade_silver_chest_red]
+roll = 1490
+drops = [
+    { table = "shade_silver_chest", chance = 1280 },
+    { id = "yew_logs_noted", min = 5, max = 10, chance = 30 },
+    { id = "magic_logs_noted", min = 5, max = 10, chance = 20 },
+    { id = "fine_cloth", chance = 160 },
+]
+
+[shade_silver_chest_brown]
+roll = 1490
+drops = [
+    { table = "shade_silver_chest", chance = 1280 },
+    { id = "yew_logs_noted", min = 5, max = 10, chance = 24 },
+    { id = "magic_logs_noted", min = 5, max = 10, chance = 16 },
+    { id = "fine_cloth", chance = 170 },
+]
+
+[shade_silver_chest_crimson]
+roll = 1490
+drops = [
+    { table = "shade_silver_chest", chance = 1280 },
+    { id = "yew_logs_noted", min = 5, max = 10, chance = 18 },
+    { id = "magic_logs_noted", min = 5, max = 10, chance = 12 },
+    { id = "fine_cloth", chance = 180 },
+]
+
+[shade_silver_chest_black]
+roll = 1490
+drops = [
+    { table = "shade_silver_chest", chance = 1280 },
+    { id = "yew_logs_noted", min = 5, max = 10, chance = 12 },
+    { id = "magic_logs_noted", min = 5, max = 10, chance = 8 },
+    { id = "fine_cloth", chance = 190 },
+]
+
+[shade_silver_chest_purple]
+roll = 1490
+drops = [
+    { table = "shade_silver_chest", chance = 1280 },
+    { id = "yew_logs_noted", min = 5, max = 10, chance = 6 },
+    { id = "magic_logs_noted", min = 5, max = 10, chance = 4 },
+    { id = "fine_cloth", chance = 200 },
+]

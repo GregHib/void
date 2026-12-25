@@ -81,3 +81,11 @@ examine = "A local villager of Mort'ton."
 [razmire_keelgan_3]
 id = 1254
 examine = "A local villager of Mort'ton."
+
+[mort_ton_local]
+id = 1259
+examine = "A local villager of Mort'ton."
+
+[mort_ton_local_2]
+id = 1260
+examine = "A local villager of Mort'ton."

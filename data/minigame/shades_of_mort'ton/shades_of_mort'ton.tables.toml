@@ -1,0 +1,164 @@
+# Logs prepared with sacred oil and the shades which can be cremated on them
+# https://web.archive.org/web/20110301/http://www.runescape.com/kbase/guid/shades_of_mort_ton
+# coat_xp: https://runescape.wiki/w/Pyre_logs?oldid=3856018 whilst the page above says 10 for any log
+[funeral_pyre_logs]
+row_id = "item"
+logs = "item"
+level = "int"           # firemaking level
+doses = "int"           # of sacred oil
+coat_xp = "int"
+burn_xp = "int"         # xp * 0.1
+pyre = "obj"
+pyre_remains = "obj"
+# prayer xp * 0.1, shades without a value need better logs
+loar_remains = "int"
+phrin_remains = "int"
+riyl_remains = "int"
+asyn_remains = "int"
+fiyr_remains = "int"
+
+[.pyre_logs]
+logs = "logs"
+level = 5
+doses = 2
+coat_xp = 12
+burn_xp = 500
+pyre = "funeral_pyre_regular"
+pyre_remains = "funeral_pyre_regular_remains"
+loar_remains = 250
+phrin_remains = 375
+
+[.oak_pyre_logs]
+logs = "oak_logs"
+level = 20
+doses = 2
+coat_xp = 12
+burn_xp = 700
+pyre = "funeral_pyre_oak"
+pyre_remains = "funeral_pyre_oak_remains"
+loar_remains = 330
+phrin_remains = 455
+
+[.willow_pyre_logs]
+logs = "willow_logs"
+level = 35
+doses = 3
+coat_xp = 14
+burn_xp = 1000
+pyre = "funeral_pyre_willow"
+pyre_remains = "funeral_pyre_willow_remains"
+loar_remains = 335
+phrin_remains = 460
+riyl_remains = 610
+
+[.teak_pyre_logs]
+logs = "teak_logs"
+level = 40
+doses = 3
+coat_xp = 14
+burn_xp = 1200
+pyre = "funeral_pyre_teak"
+pyre_remains = "funeral_pyre_teak_remains"
+loar_remains = 337
+phrin_remains = 462
+riyl_remains = 612
+
+[.arctic_pyre_logs]
+logs = "arctic_pine_logs"
+level = 47
+doses = 3
+coat_xp = 14
+burn_xp = 1580
+pyre = "funeral_pyre_arctic_pine"
+pyre_remains = "funeral_pyre_arctic_pine_remains"
+loar_remains = 339
+phrin_remains = 464
+riyl_remains = 614
+
+[.maple_pyre_logs]
+logs = "maple_logs"
+level = 50
+doses = 3
+coat_xp = 14
+burn_xp = 1750
+pyre = "funeral_pyre_maple"
+pyre_remains = "funeral_pyre_maple_remains"
+loar_remains = 340
+phrin_remains = 465
+riyl_remains = 615
+
+[.mahogany_pyre_logs]
+logs = "mahogany_logs"
+level = 55
+doses = 3
+coat_xp = 14
+burn_xp = 2100
+pyre = "funeral_pyre_mahogany"
+pyre_remains = "funeral_pyre_mahogany_remains"
+loar_remains = 343
+phrin_remains = 468
+riyl_remains = 618
+
+[.eucalyptus_pyre_logs]
+logs = "eucalyptus_logs"
+level = 63
+doses = 4
+coat_xp = 16
+burn_xp = 2460
+pyre = "funeral_pyre_eucalyptus"
+pyre_remains = "funeral_pyre_eucalyptus_remains"
+loar_remains = 344
+phrin_remains = 469
+riyl_remains = 619
+asyn_remains = 794
+
+[.yew_pyre_logs]
+logs = "yew_logs"
+level = 65
+doses = 4
+coat_xp = 16
+burn_xp = 2550
+pyre = "funeral_pyre_yew"
+pyre_remains = "funeral_pyre_yew_remains"
+loar_remains = 345
+phrin_remains = 470
+riyl_remains = 620
+asyn_remains = 795
+
+[.magic_pyre_logs]
+logs = "magic_logs"
+level = 80
+doses = 4
+coat_xp = 16
+burn_xp = 4045
+pyre = "funeral_pyre_magic"
+pyre_remains = "funeral_pyre_magic_remains"
+loar_remains = 350
+phrin_remains = 475
+riyl_remains = 625
+asyn_remains = 800
+fiyr_remains = 1000
+
+# Coins make up a third of the difference between a random value and that of the main reward
+# https://oldschool.runescape.wiki/w/Shades_of_Mort'ton_(minigame)#Coin_amounts, it was the same in 2007 https://youtu.be/pf9_Jbnf9i4?t=58
+# Swamp paste: https://oldschool.runescape.wiki/w/Bronze_key_red?oldid=13730290 https://oldschool.runescape.wiki/w/Steel_key_red?oldid=13730419
+# TODO black and silver swamp paste amounts are unverified
+[shade_chests]
+value = "range"
+swamp_paste = "range"
+
+[.bronze]
+value = [400, 600]
+swamp_paste = [10, 20]
+
+[.steel]
+value = [900, 1100]
+swamp_paste = [15, 30]
+
+[.black]
+value = [1500, 2000]
+swamp_paste = [25, 40]
+
+[.silver]
+value = [3600, 7000]
+swamp_paste = [25, 40]

@@ -1,0 +1,166 @@
+[shade_catacombs_entrance]
+id = 31294
+
+[shade_catacombs_exit]
+id = 34947
+examine = "Heavy metal!"
+
+[shade_chest_bronze_red_closed]
+id = 4111
+examine = "A strangely decorated bronze chest, the lock is painted blood red."
+
+[shade_chest_bronze_red_opened]
+id = 4131
+examine = "A strangely decorated bronze chest, the open lock is painted blood red."
+
+[shade_chest_bronze_brown_closed]
+id = 4112
+examine = "A strangely decorated bronze chest, the lock is painted brown."
+
+[shade_chest_bronze_brown_opened]
+id = 10607
+examine = "A strangely decorated bronze chest, the open lock is painted brown."
+
+[shade_chest_bronze_crimson_closed]
+id = 4113
+examine = "A strangely decorated bronze chest, the lock is painted crimson."
+
+[shade_chest_bronze_crimson_opened]
+id = 10608
+examine = "A strangely decorated bronze chest, the open lock is painted crimson."
+
+[shade_chest_bronze_black_closed]
+id = 4114
+examine = "A strangely decorated bronze chest, the lock is painted black."
+
+[shade_chest_bronze_black_opened]
+id = 10609
+examine = "A strangely decorated bronze chest, the open lock is painted black."
+
+[shade_chest_bronze_purple_closed]
+id = 4115
+examine = "A strangely decorated bronze chest, the lock is painted purple."
+
+[shade_chest_bronze_purple_opened]
+id = 10610
+examine = "A strangely decorated bronze chest, the open lock is painted purple."
+
+[shade_chest_steel_red_closed]
+id = 4116
+examine = "A strangely decorated steel chest, the lock is painted blood red."
+
+[shade_chest_steel_red_opened]
+id = 10611
+examine = "A strangely decorated steel chest, the open lock is painted blood red."
+
+[shade_chest_steel_brown_closed]
+id = 4117
+examine = "A strangely decorated steel chest, the lock is painted brown."
+
+[shade_chest_steel_brown_opened]
+id = 10612
+examine = "A strangely decorated steel chest, the open lock is painted brown."
+
+[shade_chest_steel_crimson_closed]
+id = 4118
+examine = "A strangely decorated steel chest, the lock is painted crimson."
+
+[shade_chest_steel_crimson_opened]
+id = 10613
+examine = "A strangely decorated steel chest, the open lock is painted crimson."
+
+[shade_chest_steel_black_closed]
+id = 4119
+examine = "A strangely decorated steel chest, the lock is painted black."
+
+[shade_chest_steel_black_opened]
+id = 10614
+examine = "A strangely decorated steel chest, the open lock is painted black."
+
+[shade_chest_steel_purple_closed]
+id = 4120
+examine = "A strangely decorated steel chest, the lock is painted purple."
+
+[shade_chest_steel_purple_opened]
+id = 10615
+examine = "A strangely decorated steel chest, the open lock is painted purple."
+
+[shade_chest_black_red_closed]
+id = 4121
+examine = "A strangely decorated black chest, the lock is painted blood red."
+
+[shade_chest_black_red_opened]
+id = 10616
+examine = "A strangely decorated black chest, the open lock is painted blood red."
+
+[shade_chest_black_brown_closed]
+id = 4122
+examine = "A strangely decorated black chest, the lock is painted brown."
+
+[shade_chest_black_brown_opened]
+id = 10617
+examine = "A strangely decorated black chest, the open lock is painted brown."
+
+[shade_chest_black_crimson_closed]
+id = 4123
+examine = "A strangely decorated black chest, the lock is painted crimson."
+
+[shade_chest_black_crimson_opened]
+id = 10618
+examine = "A strangely decorated black chest, the open lock is painted crimson."
+
+[shade_chest_black_black_closed]
+id = 4124
+examine = "A strangely decorated black chest, the lock is painted black."
+
+[shade_chest_black_black_opened]
+id = 10619
+examine = "A strangely decorated black chest, the open lock is painted black."
+
+[shade_chest_black_purple_closed]
+id = 4125
+examine = "A strangely decorated black chest, the lock is painted purple."
+
+[shade_chest_black_purple_opened]
+id = 10620
+examine = "A strangely decorated black chest, the open lock is painted purple."
+
+[shade_chest_silver_red_closed]
+id = 4126
+examine = "A strangely decorated silver chest, the lock is painted blood red."
+
+[shade_chest_silver_red_opened]
+id = 10621
+examine = "A strangely decorated silver chest, the open lock is painted blood red."
+
+[shade_chest_silver_brown_closed]
+id = 4127
+examine = "A strangely decorated silver chest, the lock is painted brown."
+
+[shade_chest_silver_brown_opened]
+id = 10622
+examine = "A strangely decorated silver chest, the open lock is painted brown."
+
+[shade_chest_silver_crimson_closed]
+id = 4128
+examine = "A strangely decorated silver chest, the lock is painted crimson."
+
+[shade_chest_silver_crimson_opened]
+id = 10623
+examine = "A strangely decorated silver chest, the open lock is painted crimson."
+
+[shade_chest_silver_black_closed]
+id = 4129
+examine = "A strangely decorated silver chest, the lock is painted black."
+
+[shade_chest_silver_black_opened]
+id = 10624
+examine = "A strangely decorated silver chest, the open lock is painted black."
+
+[shade_chest_silver_purple_closed]
+id = 4130
+examine = "A strangely decorated silver chest, the lock is painted purple."
+
+[shade_chest_silver_purple_opened]
+id = 10625
+examine = "A strangely decorated silver chest, the open lock is painted purple."
