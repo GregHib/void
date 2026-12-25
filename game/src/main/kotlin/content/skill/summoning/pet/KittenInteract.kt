@@ -20,6 +20,8 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
@@ -154,10 +156,38 @@ class KittenInteract : Script {
                     if (count % 10 == 0) {
                         player<Happy>("Well done puss! $count horrible rodents caught!")
                     }
+                    addToPole(nearbyRat)
                 } else {
                     message("The rat manages to get away!")
                 }
             }
+        }
+    }
+
+    /**
+     * Source: "Rat pole" page of the RuneScape Wiki, January 2011
+     */
+    private suspend fun Player.addToPole(rat: NPC) {
+        val pole = equipped(EquipSlot.Weapon).id
+        val rats = pole.removePrefix("rat_pole_").toIntOrNull() ?: return
+        if (rats == 6) {
+            return
+        }
+        if (rat.id.startsWith("rat_hell")) {
+            message("Hellrats are too hot to add to the rat pole.")
+            return
+        }
+        choice("Put the rat on your pole?") {
+            // TODO proper message
+            option("Yes.") {
+                if (!equipment.replace(EquipSlot.Weapon.index, pole, "rat_pole_${rats + 1}")) {
+                    return@option
+                }
+                if (rats == 5) {
+                    set("with_a_ten_foot_pole_task", true)
+                }
+            }
+            option("No.")
         }
     }
 
