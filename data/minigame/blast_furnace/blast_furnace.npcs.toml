@@ -11,3 +11,68 @@ examine = "He smells of rock dust."
 id = 2565
 shop = "armour_store"
 examine = "He buys stuff."
+
+[tin_ore_blast_furnace]
+id = 2554
+solid = false
+examine = "Some ore going into the furnace."
+
+[copper_ore_blast_furnace]
+id = 2555
+solid = false
+examine = "Some ore going into the furnace."
+
+[iron_ore_blast_furnace]
+id = 2556
+solid = false
+examine = "Some ore going into the furnace."
+
+[mithril_ore_blast_furnace]
+id = 2557
+solid = false
+examine = "Some ore going into the furnace."
+
+[adamantite_ore_blast_furnace]
+id = 2558
+solid = false
+examine = "Some ore going into the furnace."
+
+[runite_ore_blast_furnace]
+id = 2559
+solid = false
+examine = "Some ore going into the furnace."
+
+[silver_ore_blast_furnace]
+id = 2560
+solid = false
+examine = "Some ore going into the furnace."
+
+[gold_ore_blast_furnace]
+id = 2561
+solid = false
+examine = "Some ore going into the furnace."
+
+[coal_blast_furnace]
+id = 2562
+solid = false
+examine = "Some ore going into the furnace."
+
+[dwarven_miner_loaded_1]
+id = 2210
+examine = "He carries a heavy load."
+
+[dwarven_miner_loaded_2]
+id = 2215
+examine = "He carries a heavy load."
+
+[dwarven_miner_loaded_3]
+id = 2551
+examine = "He carries a heavy load."
+
+[dwarven_miner_unloaded_2]
+id = 2216
+examine = "He's delivered his ores."
+
+[dwarven_miner_unloaded_3]
+id = 2552
+examine = "He's delivered his ores."
