@@ -28,6 +28,27 @@ id = 8
 [battlestaff_enchant]
 id = 332
 
+[.air_battlestaff]
+id = 21
+
+[.water_battlestaff]
+id = 22
+
+[.earth_battlestaff]
+id = 23
+
+[.fire_battlestaff]
+id = 24
+
+[.lava_battlestaff]
+id = 25
+
+[.mud_battlestaff]
+id = 26
+
+[.steam_battlestaff]
+id = 27
+
 [silver_mould]
 id = 438
 
