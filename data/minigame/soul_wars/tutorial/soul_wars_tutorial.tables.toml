@@ -1,0 +1,176 @@
+# Who stands where in Nomad's demonstration, on the copy of the battlefield each player is given.
+# Positions are read from 2009 recordings of the demonstration, none are exact
+[soul_wars_tutorial_spawns]
+npc = "npc"
+x = "int"
+y = "int"
+
+[.jelly_2_1]
+npc = "jelly_2"
+x = 3603
+y = 5383
+
+[.jelly_2_2]
+npc = "jelly_2"
+x = 3606
+y = 5386
+
+[.jelly_2_3]
+npc = "jelly_2"
+x = 3608
+y = 5382
+
+[.jelly_2_4]
+npc = "jelly_2"
+x = 3610
+y = 5384
+
+[.jelly_2_5]
+npc = "jelly_2"
+x = 3614
+y = 5383
+
+[.jelly_2_6]
+npc = "jelly_2"
+x = 3619
+y = 5384
+
+[.jelly_2_7]
+npc = "jelly_2"
+x = 3619
+y = 5427
+
+[.jelly_2_8]
+npc = "jelly_2"
+x = 3620
+y = 5430
+
+[.jelly_2_9]
+npc = "jelly_2"
+x = 3624
+y = 5426
+
+[.jelly_2_10]
+npc = "jelly_2"
+x = 3625
+y = 5429
+
+[.jelly_2_11]
+npc = "jelly_2"
+x = 3631
+y = 5426
+
+[.jelly_2_12]
+npc = "jelly_2"
+x = 3631
+y = 5430
+
+[.pyrefiend_1]
+npc = "pyrefiend"
+x = 3569
+y = 5425
+
+[.pyrefiend_2]
+npc = "pyrefiend"
+x = 3573
+y = 5429
+
+[.pyrefiend_3]
+npc = "pyrefiend"
+x = 3576
+y = 5421
+
+[.pyrefiend_4]
+npc = "pyrefiend"
+x = 3576
+y = 5426
+
+[.pyrefiend_5]
+npc = "pyrefiend"
+x = 3578
+y = 5430
+
+[.pyrefiend_6]
+npc = "pyrefiend"
+x = 3580
+y = 5424
+
+[.pyrefiend_7]
+npc = "pyrefiend"
+x = 3649
+y = 5386
+
+[.pyrefiend_8]
+npc = "pyrefiend"
+x = 3651
+y = 5381
+
+[.pyrefiend_9]
+npc = "pyrefiend"
+x = 3653
+y = 5390
+
+[.pyrefiend_10]
+npc = "pyrefiend"
+x = 3655
+y = 5386
+
+[.pyrefiend_11]
+npc = "pyrefiend"
+x = 3656
+y = 5383
+
+[.pyrefiend_12]
+npc = "pyrefiend"
+x = 3659
+y = 5389
+
+[.avatar_of_creation_tutorial]
+npc = "avatar_of_creation_tutorial"
+x = 3533
+y = 5384
+
+[.avatar_of_destruction_tutorial]
+npc = "avatar_of_destruction_tutorial"
+x = 3693
+y = 5425
+
+[.soul_wars_tutorial_nomad_avatar]
+npc = "soul_wars_tutorial_nomad_avatar"
+x = 3535
+y = 5398
+
+[.soul_wars_tutorial_nomad_supplies]
+npc = "soul_wars_tutorial_nomad_supplies"
+x = 3534
+y = 5428
+
+[.soul_wars_tutorial_nomad_ruins]
+npc = "soul_wars_tutorial_nomad_ruins"
+x = 3573
+y = 5424
+
+[.zimberfizz_tutorial_ruins]
+npc = "zimberfizz_tutorial_ruins"
+x = 3571
+y = 5424
+
+[.soul_wars_tutorial_nomad_obelisk]
+npc = "soul_wars_tutorial_nomad_obelisk"
+x = 3611
+y = 5404
+
+[.zimberfizz_tutorial_obelisk]
+npc = "zimberfizz_tutorial_obelisk"
+x = 3613
+y = 5406
+
+[.zimberfizz_tutorial_watching]
+npc = "zimberfizz_tutorial_watching"
+x = 3616
+y = 5406
+
+[.soul_wars_tutorial_nomad_graveyard]
+npc = "soul_wars_tutorial_nomad_graveyard"
+x = 3546
+y = 5403
