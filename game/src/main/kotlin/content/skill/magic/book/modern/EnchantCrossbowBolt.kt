@@ -1,5 +1,6 @@
 package content.skill.magic.book.modern
 
+import content.minigame.fishing_trawler.FishingTrawler
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -35,6 +36,9 @@ class EnchantCrossbowBolt : Script {
 
     init {
         interfaceOption("Cast", "modern_spellbook:enchant_crossbow_bolt") {
+            if (FishingTrawler.skillBlocked(this)) {
+                return@interfaceOption
+            }
             open("enchant_crossbow_bolts")
         }
 

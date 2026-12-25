@@ -1,5 +1,6 @@
 package content.skill.fletching
 
+import content.minigame.fishing_trawler.FishingTrawler
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Rows
@@ -15,6 +16,9 @@ class Bolts : Script {
 
     init {
         itemOnItem("feather", "*_bolts_unf,unfinished_broad_bolts") { _, toItem ->
+            if (FishingTrawler.skillBlocked(this)) {
+                return@itemOnItem
+            }
             val bolt = Rows.getOrNull("fletching_bolts.${toItem.id}") ?: return@itemOnItem
 
             val variable = bolt.stringOrNull("variable")

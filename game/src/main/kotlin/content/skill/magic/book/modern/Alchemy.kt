@@ -3,6 +3,7 @@ package content.skill.magic.book.modern
 import content.entity.player.dialogue.type.choice
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
+import content.minigame.fishing_trawler.FishingTrawler
 import content.skill.magic.Magic
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
@@ -27,6 +28,9 @@ import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 class Alchemy : Script {
     init {
         onItem("modern_spellbook:*_level_alchemy") { item, id ->
+            if (FishingTrawler.skillBlocked(this)) {
+                return@onItem
+            }
             if (tile in Areas["mage_training_arena_alchemists_playground"]) {
                 message("You can only alch items from the cupboards!")
                 return@onItem

@@ -1,5 +1,6 @@
 package content.skill.fletching
 
+import content.minigame.fishing_trawler.FishingTrawler
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Rows
@@ -15,6 +16,9 @@ class Darts : Script {
 
     init {
         itemOnItem("feather", "*_dart_tip") { _, toItem ->
+            if (FishingTrawler.skillBlocked(this)) {
+                return@itemOnItem
+            }
             val dart = Rows.getOrNull("fletching_darts.${toItem.id}") ?: return@itemOnItem
 
             if (!has(Skill.Fletching, dart.int("level"), true)) {
