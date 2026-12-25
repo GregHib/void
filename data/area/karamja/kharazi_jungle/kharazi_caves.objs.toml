@@ -1,0 +1,27 @@
+[kharazi_caves_mossy_rocks]
+id = 2902
+examine = "Some mossy rocks."
+
+[kharazi_caves_exit]
+id = 32494
+examine = "The way out."
+
+[kharazi_caves_bookcase]
+id = 2911
+examine = "There's a draught coming from behind this bookcase."
+
+[kharazi_caves_crevice]
+id = 2918
+examine = "A thin crevice in the wall."
+
+[kharazi_caves_boulder]
+id = 2919
+examine = "A large boulder blocks the way."
+
+[kharazi_caves_boulder_2]
+id = 2920
+examine = "A large boulder blocks the way."
+
+[kharazi_caves_boulder_3]
+id = 2921
+examine = "A large boulder blocks the way."

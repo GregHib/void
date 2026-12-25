@@ -3,9 +3,11 @@ package content.achievement
 import WorldTest
 import content.area.misthalin.varrock.museum.kudos
 import content.entity.combat.hit.directHit
+import content.skill.farming.Farming
 import dialogueOption
 import interfaceOption
 import itemOnObject
+import itemOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.AfterEach
@@ -15,7 +17,9 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -24,6 +28,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import java.util.Properties
@@ -215,5 +220,105 @@ class MissingFeaturesTest : WorldTest() {
             player.skipDialogues()
             assertEquals(expected, player["it_belongs_in_a_museum_task", false])
         }
+    }
+
+    @Test
+    fun `Only the enchanted key can be taken to the past`() {
+        skipMissing(true)
+        val player = createPlayer(Tile(2589, 3361))
+        player.inventory.add("enchanted_key_meeting_history", "bronze_dagger")
+        player.itemOption("Rub", "enchanted_key_meeting_history")
+        tick(2)
+        assertEquals(Tile(2589, 3361), player.tile)
+
+        player.inventory.remove("bronze_dagger")
+        player.itemOption("Rub", "enchanted_key_meeting_history")
+        tick(2)
+        player.dialogueOption(2)
+        tick(2)
+        assertTrue(player.tile in Areas["meeting_history_past_b"], "Was at ${player.tile}")
+
+        val sarah = createNPC("sarah_meeting_history", player.tile.addX(1))
+        player.npcOption(sarah, "Talk-to")
+        tick(3)
+        player.skipDialogues()
+        player.dialogueOption(1)
+        player.skipDialogues()
+        assertTrue(player["meeting_history_again_task", false])
+
+        player.itemOption("Rub", "enchanted_key_meeting_history")
+        tick(2)
+        player.dialogueOption(3)
+        tick(2)
+        assertEquals(Tile(2589, 3361), player.tile)
+    }
+
+    @Test
+    fun `Plant, prune and fight a jade vine`() {
+        val player = createPlayer(Tile(2628, 3315))
+        val patch = GameObjects.find(Tile(2629, 3314), "farming_jade_vine_patch_ardougne")
+        player.level(Skill.Farming, 53)
+        player.inventory.add("jade_vine_seed", "seed_dibber", "secateurs")
+        player["farming_jade_vine_patch_ardougne"] = "weeds_0"
+        player.itemOnObject(patch, 0)
+        tick(12)
+        assertEquals("jade_vine_0", player["farming_jade_vine_patch_ardougne", ""])
+
+        val farming = scripts.filterIsInstance<Farming>().first()
+        player["farming_jade_vine_patch_ardougne"] = "jade_vine_life1"
+        farming.grow(player, 160)
+        assertEquals("jade_vine_life2", player["farming_jade_vine_patch_ardougne", ""])
+        player.objectOption(patch, "Prune")
+        tick(5)
+        assertEquals("jade_vine_life1", player["farming_jade_vine_patch_ardougne", ""])
+
+        player["farming_jade_vine_patch_ardougne"] = "jade_vine_life7"
+        farming.grow(player, 160)
+        assertEquals("jade_vine_life7", player["farming_jade_vine_patch_ardougne", ""])
+        player.objectOption(patch, "Attack")
+        tick(3)
+        assertEquals("jade_vine_life7", player["farming_jade_vine_patch_ardougne", ""])
+
+        player.level(Skill.Slayer, 59)
+        player.equipment.set(EquipSlot.Weapon.index, "rune_hatchet")
+        player.objectOption(patch, "Attack")
+        tick(3)
+        val vine = NPCs.at(player.tile.regionLevel).first { it.id == "wild_jade_vine" }
+        vine.directHit(player, 50000)
+        tickIf { !player["vine_detta_task", false] }
+        assertEquals("weeds_0", player["farming_jade_vine_patch_ardougne", ""])
+    }
+
+    @Test
+    fun `Way through the Kharazi caves`() {
+        skipMissing(true)
+        val player = createPlayer(Tile(2782, 2934))
+        for (skill in listOf(Skill.Thieving, Skill.Mining, Skill.Strength)) {
+            player.level(skill, 99)
+        }
+        player.inventory.add("lockpick", 10)
+        player.inventory.add("rune_pickaxe")
+        fun use(tile: Tile, id: String, option: String, done: () -> Boolean) {
+            repeat(20) {
+                if (done()) {
+                    return
+                }
+                player.objectOption(GameObjects.find(tile, id), option)
+                repeat(12) { if (!done()) tick() }
+            }
+            assertTrue(done(), "$id at ${player.tile}")
+            tick(3)
+        }
+        use(Tile(2782, 2935), "kharazi_caves_mossy_rocks", "Search") { player.tile.y > 9000 }
+        use(Tile(2795, 9339), "kharazi_caves_bookcase", "Search") { player.tile.x >= 2800 }
+        tick(2)
+        use(Tile(2809, 9332), "ancient_gate_2_closed", "Search") { player.tile.y <= 9331 }
+        tick(2)
+        for ((y, id) in listOf(9327 to "", 9323 to "_2", 9319 to "_3")) {
+            use(Tile(2809, y), "kharazi_caves_boulder$id", "Smash-to-bits") { GameObjects.findOrNull(Tile(2809, y), "kharazi_caves_boulder$id") == null }
+            player.tele(2810, y - 1)
+            tick()
+        }
+        use(Tile(2810, 9314), "ancient_gate_3_closed", "Open") { player.tile.y <= 9313 }
     }
 }
