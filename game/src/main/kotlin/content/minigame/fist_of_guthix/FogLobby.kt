@@ -24,6 +24,15 @@ class FogLobby : Script {
             }
         }
 
+        // Long emotes were used to skip being matched with an opponent
+        entered("fist_of_guthix_waiting_room") {
+            set("no_emote_message", "You are not here to do this.") // TODO proper message
+        }
+
+        exited("fist_of_guthix_waiting_room") {
+            clear("no_emote_message")
+        }
+
         // Fading back in after Fiara's tour takes the overlay's place
         interfaceClosed("fade_in") {
             if (inside()) {

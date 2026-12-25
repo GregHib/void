@@ -86,14 +86,14 @@ class CombatExperience : Script {
         }
     }
 
-    fun grant(player: Player, target: Character, skill: Skill, experience: Double) {
+    fun grant(player: Player, target: Character, skill: Skill, base: Double) {
+        // https://runescape.wiki/w/Fist_of_Guthix?oldid=5080457#Magic_Training
+        val experience = if (player.fogMatch != null) base / 2 else base
         // Some npcs, like random event pheasants, give no combat experience when killed.
         if (target is NPC && !target.transformDef["combat_exp", true]) {
             return
         }
-        // https://runescape.wiki/w/Fist_of_Guthix?oldid=5080457#Magic_Training
-        val modifier = if (player.fogMatch != null) 0.5 else 1.0
-        player.exp(skill, experience * calcBonus(target) * modifier)
+        player.exp(skill, experience * calcBonus(target))
     }
 
     fun calcBonus(target: Character): Double = when (target) {

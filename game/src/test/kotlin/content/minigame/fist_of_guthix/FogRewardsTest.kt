@@ -11,6 +11,7 @@ import dialogueOption
 import interfaceOption
 import itemOnNpc
 import itemOption
+import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -161,6 +162,26 @@ internal class FogRewardsTest : WorldTest() {
         assertEquals(150.0, player.experience.get(Skill.Runecrafting) - before, 0.01)
         assertTrue(player.equipped(EquipSlot.Hands).isEmpty())
         assertTrue(player.containsMessage("The charges in your gloves have been used up and they crumble to dust."))
+    }
+
+    @Test
+    fun `Fishing gloves give more experience for their fish`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = 0
+        })
+        val player = createPlayer(emptyTile)
+        player.experience.set(Skill.Fishing, 14000000.0)
+        player.equipment.transaction { set(EquipSlot.Hands.index, Item("swordfish_gloves", 1000)) }
+        player.inventory.add("harpoon")
+        val before = player.experience.get(Skill.Fishing)
+        val spot = createNPC("fishing_spot_cage_harpoon_catherby", emptyTile.addY(1))
+
+        player.npcOption(spot, "Harpoon")
+        tickIf { !player.inventory.contains("raw_swordfish") }
+
+        val caught = player.inventory.count("raw_swordfish")
+        assertEquals(caught * 200.0, player.experience.get(Skill.Fishing) - before, 0.01)
+        assertEquals(1000 - caught, player.equipment.charges(player, EquipSlot.Hands.index))
     }
 
     @Test

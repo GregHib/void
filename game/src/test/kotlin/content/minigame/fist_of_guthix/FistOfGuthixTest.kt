@@ -5,9 +5,14 @@ import WorldTest
 import containsMessage
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
+import content.entity.effect.transform
+import content.entity.player.combat.CombatExperience
 import content.skill.magic.spell.removeSpellItems
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
 import content.social.trade.offer
 import dialogueOption
+import interfaceOption
 import itemOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -20,7 +25,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.Despawn
@@ -134,6 +141,56 @@ internal class FistOfGuthixTest : WorldTest() {
         val left = players.single { it.fogMatch == null }
         assertTrue(left.tile in Areas["fist_of_guthix_waiting_room"])
         assertEquals(5, left.inventory.count("bandages_fist_of_guthix"))
+    }
+
+    @Test
+    fun `Emotes can't be used in the waiting room`() {
+        val player = lobbyPlayer("player")
+        player.enter()
+        player.open("emotes")
+
+        player.interfaceOption("emotes", "yes", "Yes")
+        assertTrue(player.containsMessage("You are not here to do this."))
+
+        player.objectOption(GameObjects.find(Tile(1654, 5600), "fist_of_guthix_lobby_passageway"), "Go-through")
+        tick(3)
+        assertFalse(player.contains("no_emote_message"))
+    }
+
+    @Test
+    fun `Familiars can be attacked by the opponent until the game is over`() {
+        val match = hunt()
+        val hunted = match.hunted.player
+        val hunter = match.hunter.player
+        hunted.levels.set(Skill.Summoning, 99)
+        hunted.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
+        tick(2)
+        val familiar = hunted.follower!!
+        assertEquals("steel_titan_familiar_combat", familiar.transform)
+        assertTrue(Target.attackable(hunter, familiar, message = false))
+        assertFalse(Target.attackable(hunted, familiar, message = false))
+
+        match.round = 1
+        match.ticks = 999
+        tickIf { hunted.fogMatch != null }
+
+        assertEquals("", familiar.transform)
+    }
+
+    @Test
+    fun `Combat gives half experience during a game`() {
+        val match = hunt()
+        val hunter = match.hunter.player
+        val hunted = match.hunted.player
+        val outsider = lobbyPlayer("outsider")
+        val hunterBefore = hunter.experience.get(Skill.Attack)
+        val outsiderBefore = outsider.experience.get(Skill.Attack)
+        val experience = scripts.filterIsInstance<CombatExperience>().first()
+
+        experience.grant(hunter, hunted, Skill.Attack, 80.0)
+        experience.grant(outsider, hunted, Skill.Attack, 80.0)
+
+        assertEquals(outsider.experience.get(Skill.Attack) - outsiderBefore, (hunter.experience.get(Skill.Attack) - hunterBefore) * 2, 0.01)
     }
 
     @Test

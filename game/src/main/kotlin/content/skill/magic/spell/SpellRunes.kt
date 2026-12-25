@@ -44,12 +44,12 @@ object SpellRunes {
             error = TransactionError.Deficient(0)
             return
         }
-        if (!FogRestrictions.canCast(player, spell, message)) {
+        val slayerLevel = Tables.intOrNull("spells.$spell.slayer_level")
+        if (slayerLevel != null && !player.has(Skill.Slayer, slayerLevel, if (message) " to cast this spell" else null)) {
             error = TransactionError.Deficient(0)
             return
         }
-        val slayerLevel = Tables.intOrNull("spells.$spell.slayer_level")
-        if (slayerLevel != null && !player.has(Skill.Slayer, slayerLevel, if (message) " to cast this spell" else null)) {
+        if (!FogRestrictions.canCast(player, spell, message)) {
             error = TransactionError.Deficient(0)
             return
         }

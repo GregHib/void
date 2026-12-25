@@ -160,14 +160,16 @@ class Fishing : Script {
                     if (bait != "empty_box_fish" && !player.inventory.remove(bait)) {
                         break@fishing
                     }
-                    val bonus = FogWares.use(player, "${item.removePrefix("raw_")}_gloves") * FogWares.FISHING_EXPERIENCE
-                    player.exp(Skill.Fishing, experience + bonus)
+                    player.exp(Skill.Fishing, experience.toDouble())
                     if (tackle == BAREHAND) {
                         player.exp(Skill.Strength, experience / 10.0)
                         player.anim("barehand_${item.removePrefix("raw_")}")
                         player.barbarianTaskDone("barehand")
                     }
                     addCatch(player, item)
+                    if (FogWares.use(player, "${item.removePrefix("raw_")}_gloves") > 0) {
+                        player.exp(Skill.Fishing, FogWares.FISHING_EXPERIENCE)
+                    }
                     caught = true
                     break
                 }

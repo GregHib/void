@@ -12,9 +12,6 @@ import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
-import content.minigame.fist_of_guthix.FogMatch
-import content.minigame.fist_of_guthix.FogStage
-import content.minigame.fist_of_guthix.fogMatch
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
 import content.skill.ranged.ammo
@@ -101,13 +98,12 @@ object Target {
         if (source.dead || target.dead || source["logged_out", false] || target["logged_out", false]) {
             return false
         }
+        if (FistOfGuthixTarget.playing(dueller(source)) || FistOfGuthixTarget.playing(dueller(target))) {
+            return FistOfGuthixTarget.attackable(source, dueller(source), dueller(target), message)
+        }
         val duel = duel(source) ?: duel(target)
         if (duel != null) {
             return duelAttackable(duel, source, target, message)
-        }
-        val match = dueller(source)?.fogMatch ?: dueller(target)?.fogMatch
-        if (match != null) {
-            return fistOfGuthixAttackable(match, source, target, message)
         }
         if (source is Player && target is Player) {
             val sourceTeam = CastleWars.playingTeam(source)
@@ -171,7 +167,7 @@ object Target {
             return false
         }
         // Duels and castle wars games have their own rules per target
-        if (source.duel != null || source.fogMatch != null || CastleWars.playingTeam(source) != null) {
+        if (source.duel != null || FistOfGuthixTarget.playing(source) || CastleWars.playingTeam(source) != null) {
             return true
         }
         if (!Settings["combat.pvp", true]) {
@@ -236,19 +232,6 @@ object Target {
             return false
         }
         return true
-    }
-
-    /**
-     * Players and their familiars can only fight their opponent, and can't be reached inside the houses
-     */
-    private fun fistOfGuthixAttackable(match: FogMatch, source: Character, target: Character, message: Boolean): Boolean {
-        val attacker = dueller(source)
-        val defender = dueller(target)
-        if (attacker == null || defender == null || attacker.fogMatch != match || match.opponent(attacker) != defender) {
-            if (message) (source as? Player)?.message("You can only attack your opponent!")
-            return false
-        }
-        return match.stage == FogStage.Hunt && match.sides.all { it.house == null }
     }
 
     fun isDeathSpawn(target: Character?) = target is NPC && target.id == "death_spawn"

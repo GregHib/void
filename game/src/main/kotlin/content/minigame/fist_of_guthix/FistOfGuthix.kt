@@ -15,7 +15,6 @@ import content.entity.player.effect.energy.runEnergy
 import content.entity.proj.shoot
 import content.skill.magic.book.modern.unblockTeleport
 import content.skill.prayer.getActivePrayerVarKey
-import content.skill.summoning.updateFamiliarPvpForm
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
@@ -208,7 +207,6 @@ class FistOfGuthix : Script {
             player["fist_of_guthix_match"] = match
             player["in_pvp"] = true
             player.options.set(ATTACK_SLOT, "Attack")
-            player.updateFamiliarPvpForm()
         }
         prepareRound(match)
         for (side in match.sides) {
@@ -495,7 +493,6 @@ class FistOfGuthix : Script {
         player.clear("minigame_format")
         player.clear("in_pvp")
         player.options.remove("Attack")
-        player.updateFamiliarPvpForm()
         player.clearHint(HintType.PLAYER)
         player.clearHinted()
         player.close("fist_of_guthix")
