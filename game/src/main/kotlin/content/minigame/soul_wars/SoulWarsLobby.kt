@@ -1,5 +1,6 @@
 package content.minigame.soul_wars
 
+import content.bot.isBot
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
 import content.minigame.soul_wars.SoulWars.Companion.deserterMinutes
@@ -70,7 +71,7 @@ class SoulWarsLobby : Script {
      * @return false if they chose to stay outside
      */
     private suspend fun Player.warned(enter: String): Boolean {
-        if (!SoulWars.gameActive()) {
+        if (!SoulWars.gameActive() || isBot) {
             return true
         }
         // "enter to portal" is how it was written

@@ -292,6 +292,8 @@ abstract class WorldTest : KoinTest {
             properties["storage.players.logs"] = "${forkDirectory}logs/"
             properties["storage.players.errors"] = "${forkDirectory}errors/"
             properties["storage.players.logs.seconds"] = Int.MAX_VALUE
+            // A hundred bots arriving mid-test would join the waiting rooms and change the outcome of games
+            properties["bots.minigame.soul_wars.count"] = "0"
             properties["storage.grand.exchange.offers.buy.path"] = "${forkDirectory}grand_exchange/buy_offers/"
             properties["storage.grand.exchange.offers.sell.path"] = "${forkDirectory}grand_exchange/sell_offers/"
             properties["storage.grand.exchange.offers.claim.path"] = "${forkDirectory}grand_exchange/claimable_offers.toml"

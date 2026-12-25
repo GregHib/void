@@ -70,3 +70,34 @@ y = [3200, 3279]
 [soul_wars_red_base]
 x = [1943, 1983]
 y = [3200, 3279]
+
+# Where the creatures which drop soul fragments live, for bots
+[soul_wars_pyrefiend_west]
+x = [1839, 1854]
+y = [3243, 3256]
+
+[soul_wars_pyrefiend_east]
+x = [1919, 1933]
+y = [3203, 3216]
+
+[soul_wars_jelly_south]
+x = [1873, 1893]
+y = [3204, 3212]
+
+[soul_wars_jelly_north]
+x = [1889, 1905]
+y = [3248, 3256]
+
+# The path in front of the two waiting rooms, where bots arrive within sight of both barriers
+[soul_wars_bot_spawn]
+x = [1886, 1894]
+y = [3165, 3165]
+
+# The supply tables at the back of each base
+[soul_wars_blue_supplies]
+x = [1801, 1813]
+y = [3250, 3257]
+
+[soul_wars_red_supplies]
+x = [1960, 1972]
+y = [3204, 3211]

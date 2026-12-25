@@ -1,0 +1,102 @@
+# Soul Wars bots: pass their team's barrier into the waiting room, wait for a game, then do their job until it ends.
+# Every action is skipped or succeeds straight away when already done, so restarting from the top after a
+# death (back in a graveyard) or the end of a game (back in the camp) resumes the right step.
+
+# Fighters hold the ground around the soul obelisk or one of the two graveyards, which wins it for the team with more players there.
+[soul_wars_fighter]
+setup = [
+    { loadout = [{ id = "castle_wars_${style}_low", weight = 1 }, { id = "castle_wars_${style}_mid", weight = 3 }, { id = "castle_wars_${style}_high", weight = 8 }, { id = "castle_wars_${style}_elite", weight = 3 }] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 40, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] } } },
+    { object = { option = "Pass", id = "soul_wars_${team}_barrier", radius = 15, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] }, success = { area = { ids = "soul_wars_${team}_waiting_room,soul_wars" } } } },
+    { restart = { wait_if = { area = { id = "soul_wars_${team}_waiting_room" } }, success = { area = { id = "soul_wars" } } } },
+    # The barriers stay shut to the dead for fifteen seconds
+    { wait = { ticks = 26, if = { variable = { id = "soul_wars_ghost", equals = true, default = false } } } },
+    # Bandages are taken from the table at the back of their base, a few at a time
+    { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
+    { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 10 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
+    { go_to = { area = "soul_wars_${post}_control", spread = true } },
+    { player = { option = "Attack", chase = { area = { id = "soul_wars" } }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { wait = { ticks = 5, max_ticks = 20, if = { area = { id = "soul_wars_${post}_control" } } } },
+    { restart = { success = { area = { id = "soul_wars", present = false } } } },
+]
+reactive = [
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_soul_wars", if = { all = [{ inventory = [{ id = "bandages_soul_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { spec_attack = { chance = 25 } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { equip_loadout = {} },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { attacker_style = { equals = "melee" } } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { attacker_style = { equals = "ranged" } } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { attacker_style = { equals = "magic" } } } },
+]
+
+# Collectors kill the pyrefiends and jellies for soul fragments, and take them to the obelisk while their team holds it to weaken the enemy avatar.
+[soul_wars_collector]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 8 }, { id = "castle_wars_melee_elite", weight = 3 }] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 40, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] } } },
+    { object = { option = "Pass", id = "soul_wars_${team}_barrier", radius = 15, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] }, success = { area = { ids = "soul_wars_${team}_waiting_room,soul_wars" } } } },
+    { restart = { wait_if = { area = { id = "soul_wars_${team}_waiting_room" } }, success = { area = { id = "soul_wars" } } } },
+    # The barriers stay shut to the dead for fifteen seconds
+    { wait = { ticks = 26, if = { variable = { id = "soul_wars_ghost", equals = true, default = false } } } },
+    # Bandages are taken from the table at the back of their base, a few at a time
+    { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
+    { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 10 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
+    { go_to = { area = "soul_wars_obelisk_control", if = { all = [{ inventory = [{ id = "soul_fragment", min = 2 }] }, { object = { id = "soul_obelisk_${team}", x = 1886, y = 3231, level = 0 } }] } } },
+    { item_on_object = { id = "soul_fragment", object = "soul_obelisk_${team}", delay = 3, success = { any = [{ inventory = [{ id = "soul_fragment", max = 0 }] }, { area = { id = "soul_wars_obelisk_control", present = false } }, { not = { object = { id = "soul_obelisk_${team}", x = 1886, y = 3231, level = 0 } } }] } } },
+    { go_to = { area = "soul_wars_${hunt}", spread = true, if = { not = { all = [{ inventory = [{ id = "soul_fragment", min = 2 }] }, { object = { id = "soul_obelisk_${team}", x = 1886, y = 3231, level = 0 } }] } } } },
+    { floor_item = { option = "Take", id = "soul_fragment", radius = 8, if = { floor_item_nearby = { id = "soul_fragment", radius = 8 } }, success = { any = [{ floor_item_nearby = { id = "soul_fragment", radius = 8, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { npc = { option = "Attack", id = "${monster}", radius = 10, delay = 1, success = { any = [{ floor_item_nearby = { id = "soul_fragment", radius = 8 } }, { all = [{ inventory = [{ id = "soul_fragment", min = 2 }] }, { object = { id = "soul_obelisk_${team}", x = 1886, y = 3231, level = 0 } }] }, { area = { id = "soul_wars_${hunt}", present = false } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { restart = { success = { area = { id = "soul_wars", present = false } } } },
+]
+reactive = [
+    # The creatures crowd round whoever comes near, and all of them hit with melee
+    { pray = { id = "protect_from_melee", if = { area = { id = "soul_wars_${hunt}" } } } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_soul_wars", if = { all = [{ inventory = [{ id = "bandages_soul_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { spec_attack = { chance = 25 } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { equip_loadout = {} },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { attacker_style = { equals = "melee" } } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { attacker_style = { equals = "ranged" } } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { attacker_style = { equals = "magic" } } } },
+]
+
+# Slayers go for the enemy avatar once fragments have brought its level down to theirs, and fight at the obelisk until then.
+[soul_wars_slayer]
+setup = [
+    { loadout = [{ id = "castle_wars_melee_low", weight = 1 }, { id = "castle_wars_melee_mid", weight = 3 }, { id = "castle_wars_melee_high", weight = 8 }, { id = "castle_wars_melee_elite", weight = 3 }] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 40, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] } } },
+    { object = { option = "Pass", id = "soul_wars_${team}_barrier", radius = 15, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] }, success = { area = { ids = "soul_wars_${team}_waiting_room,soul_wars" } } } },
+    { restart = { wait_if = { area = { id = "soul_wars_${team}_waiting_room" } }, success = { area = { id = "soul_wars" } } } },
+    # The barriers stay shut to the dead for fifteen seconds
+    { wait = { ticks = 26, if = { variable = { id = "soul_wars_ghost", equals = true, default = false } } } },
+    # Bandages are taken from the table at the back of their base, a few at a time
+    { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
+    { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 10 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
+    { go_to = { area = "soul_wars_${enemy}_avatar", spread = true, if = { variable = { id = "soul_wars_${enemy}_avatar_level", max = 95, default = 100 } } } },
+    { npc = { option = "Attack", id = "avatar_of_${avatar}_soul_wars", radius = 12, delay = 1, success = { any = [{ variable = { id = "soul_wars_${enemy}_avatar_level", min = 96, default = 100 } }, { area = { id = "soul_wars_${enemy}_avatar", present = false } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { go_to = { area = "soul_wars_obelisk_control", spread = true, if = { variable = { id = "soul_wars_${enemy}_avatar_level", min = 96, default = 100 } } } },
+    { player = { option = "Attack", chase = { area = { id = "soul_wars" } }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { wait = { ticks = 5, max_ticks = 20 } },
+    { restart = { success = { area = { id = "soul_wars", present = false } } } },
+]
+reactive = [
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_soul_wars", if = { all = [{ inventory = [{ id = "bandages_soul_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { spec_attack = { chance = 25 } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { equip_loadout = {} },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { attacker_style = { equals = "melee" } } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { attacker_style = { equals = "ranged" } } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { attacker_style = { equals = "magic" } } } },
+]

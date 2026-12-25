@@ -1,0 +1,119 @@
+[soul_wars_blue_fighter_obelisk]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "melee", post = "obelisk" }
+
+[soul_wars_red_fighter_obelisk]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "melee", post = "obelisk" }
+
+[soul_wars_blue_fighter_obelisk_ranged]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "ranged", post = "obelisk" }
+
+[soul_wars_red_fighter_obelisk_ranged]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "ranged", post = "obelisk" }
+
+[soul_wars_blue_fighter_obelisk_magic]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "magic", post = "obelisk" }
+
+[soul_wars_red_fighter_obelisk_magic]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "magic", post = "obelisk" }
+
+[soul_wars_blue_fighter_west_graveyard]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "melee", post = "west_graveyard" }
+
+[soul_wars_red_fighter_west_graveyard]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "melee", post = "west_graveyard" }
+
+[soul_wars_blue_fighter_west_graveyard_ranged]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "ranged", post = "west_graveyard" }
+
+[soul_wars_red_fighter_west_graveyard_ranged]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "ranged", post = "west_graveyard" }
+
+[soul_wars_blue_fighter_west_graveyard_magic]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "magic", post = "west_graveyard" }
+
+[soul_wars_red_fighter_west_graveyard_magic]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "magic", post = "west_graveyard" }
+
+[soul_wars_blue_fighter_east_graveyard]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "melee", post = "east_graveyard" }
+
+[soul_wars_red_fighter_east_graveyard]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "melee", post = "east_graveyard" }
+
+[soul_wars_blue_fighter_east_graveyard_ranged]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "ranged", post = "east_graveyard" }
+
+[soul_wars_red_fighter_east_graveyard_ranged]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "ranged", post = "east_graveyard" }
+
+[soul_wars_blue_fighter_east_graveyard_magic]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "blue", enemy = "red", style = "magic", post = "east_graveyard" }
+
+[soul_wars_red_fighter_east_graveyard_magic]
+template = "soul_wars_fighter"
+timeout = 3000
+fields = { team = "red", enemy = "blue", style = "magic", post = "east_graveyard" }
+
+[soul_wars_blue_collector_pyrefiend]
+template = "soul_wars_collector"
+timeout = 3000
+fields = { team = "blue", enemy = "red", hunt = "pyrefiend_west", monster = "pyrefiend_soul_wars" }
+
+[soul_wars_red_collector_pyrefiend]
+template = "soul_wars_collector"
+timeout = 3000
+fields = { team = "red", enemy = "blue", hunt = "pyrefiend_east", monster = "pyrefiend_soul_wars" }
+
+[soul_wars_blue_collector_jelly]
+template = "soul_wars_collector"
+timeout = 3000
+fields = { team = "blue", enemy = "red", hunt = "jelly_south", monster = "soul_wars_jelly" }
+
+[soul_wars_red_collector_jelly]
+template = "soul_wars_collector"
+timeout = 3000
+fields = { team = "red", enemy = "blue", hunt = "jelly_north", monster = "soul_wars_jelly" }
+
+[soul_wars_blue_slayer]
+template = "soul_wars_slayer"
+timeout = 3000
+fields = { team = "blue", enemy = "red", avatar = "destruction" }
+
+[soul_wars_red_slayer]
+template = "soul_wars_slayer"
+timeout = 3000
+fields = { team = "red", enemy = "blue", avatar = "creation" }
