@@ -60,6 +60,9 @@ class KegBalance : Script {
                 statement("To balance kegs you will need your head and hands free!")
                 return@objectOperate
             }
+            // Set before the lift so nothing can be equipped under the keg
+            set("blocked_equip_slots", setOf(EquipSlot.Hat, EquipSlot.Weapon, EquipSlot.Shield, EquipSlot.Hands))
+            set("blocked_equip_message", "You're too busy balancing barrels to do that!")
             anim("warriors_guild_keg_lift")
             message("You pick up the keg and balance it on your head carefully.")
             delay(3)
@@ -69,8 +72,6 @@ class KegBalance : Script {
             val jimmy = NPCs.firstOrNull { it.id == "jimmy" }
             if (count == 0) {
                 renderEmote("keg_balance")
-                set("blocked_equip_slots", setOf(EquipSlot.Hat, EquipSlot.Weapon, EquipSlot.Shield, EquipSlot.Hands))
-                set("blocked_equip_message", "You're too busy balancing barrels to do that!")
                 softTimers.start("warriors_guild_keg_balance")
                 shuffleTags(this)
                 interfaces.sendVisibility("warriors_guild", "tags", true)
@@ -90,11 +91,12 @@ class KegBalance : Script {
                 return@timerTick Timer.CANCEL
             }
             runEnergy -= MAX_RUN_ENERGY / 20
-            if (random.nextInt(100) > energyPercent() - 5 * count) {
+            // Guess: steady above half energy, so a full-energy game with five kegs passes the wiki's hundred tokens
+            if (random.nextInt(100) >= energyPercent() * 2) {
                 dropKegs(this, hurt = true)
                 return@timerTick Timer.CANCEL
             }
-            inc("warriors_guild_balance_tokens", count, max = 65535)
+            inc("warriors_guild_balance_tokens", count * 2, max = 65535)
             Timer.CONTINUE
         }
 
