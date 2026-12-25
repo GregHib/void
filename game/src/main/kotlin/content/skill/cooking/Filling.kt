@@ -3,6 +3,7 @@ package content.skill.cooking
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.type.Tile
@@ -14,6 +15,11 @@ class Filling : Script {
             // The manor fountain has quest-specific piranha/poison handling instead of drinkable water.
             if (target.id == "fountain" && target.tile == Tile(3087, 3334)) return@itemOnObjectOperate
             if (!item.def.contains("full")) {
+                return@itemOnObjectOperate
+            }
+            // https://runescape.wiki/w/Fishbowl?oldid=3871312
+            if (item.id == "fishbowl" && (target.id.startsWith("well") || target.id.startsWith("waterpump_"))) {
+                noInterest()
                 return@itemOnObjectOperate
             }
             while (inventory.contains(item.id)) {
