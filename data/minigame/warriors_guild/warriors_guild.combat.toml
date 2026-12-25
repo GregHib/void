@@ -69,6 +69,7 @@ death_sound = "giant_death"
 
 [cyclossus.melee]
 range = 1
+chance = 65
 anim = "cyclossus_attack"
 target_sound = "giant_attack"
 target_hit = { offense = "crush", max = 94 }
