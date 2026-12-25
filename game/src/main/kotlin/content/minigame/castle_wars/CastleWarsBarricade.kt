@@ -31,15 +31,15 @@ import world.gregs.voidps.type.Tile
 class CastleWarsBarricade : Script {
     init {
         // Attacks can't pass over a barricade, line of sight ignores this flag when the barricade itself is the target
-        npcSpawn("castle_wars_barricade_*") {
+        npcSpawn("castle_wars_barricade_*,soul_wars_barricade_*") {
             Collisions.add(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
         }
 
-        npcDeath("castle_wars_barricade_*") {
+        npcDeath("castle_wars_barricade_*,soul_wars_barricade_*") {
             Collisions.remove(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
         }
 
-        npcDespawn("castle_wars_barricade_*") {
+        npcDespawn("castle_wars_barricade_*,soul_wars_barricade_*") {
             Collisions.remove(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
         }
 

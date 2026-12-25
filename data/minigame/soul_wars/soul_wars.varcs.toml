@@ -1,0 +1,82 @@
+# The waiting room and game overlays redraw a line only when its own value changes, reading the others as they are
+
+[soul_wars_game_active]
+id = 632
+format = "boolean"
+
+# Shown as ten minus the number waiting
+[soul_wars_blue_waiting]
+id = 633
+format = "int"
+default = -1
+
+[soul_wars_red_waiting]
+id = 634
+format = "int"
+default = -1
+
+[soul_wars_lobby_minutes]
+id = 635
+format = "int"
+default = -1
+
+[soul_wars_game_minutes]
+id = 636
+format = "int"
+default = -1
+
+[soul_wars_blue_players]
+id = 637
+format = "int"
+default = -1
+
+[soul_wars_red_players]
+id = 638
+format = "int"
+default = -1
+
+[soul_wars_blue_avatar_health]
+id = 639
+format = "int"
+default = -1
+
+[soul_wars_red_avatar_health]
+id = 640
+format = "int"
+default = -1
+
+[soul_wars_blue_avatar_level]
+id = 641
+format = "int"
+default = -1
+
+[soul_wars_red_avatar_level]
+id = 642
+format = "int"
+default = -1
+
+[soul_wars_blue_avatar_deaths]
+id = 643
+format = "int"
+default = -1
+
+[soul_wars_red_avatar_deaths]
+id = 644
+format = "int"
+default = -1
+
+# 0 is held by blue, 30 by red
+[soul_wars_obelisk_control]
+id = 645
+format = "int"
+default = -1
+
+[soul_wars_east_graveyard_control]
+id = 647
+format = "int"
+default = -1
+
+[soul_wars_west_graveyard_control]
+id = 649
+format = "int"
+default = -1

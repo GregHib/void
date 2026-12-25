@@ -1,0 +1,13 @@
+# https://runescape.wiki/w/Jelly?oldid=4454301
+[soul_wars_jelly_drop_table]
+type = "all"
+drops = [
+    { id = "soul_fragment", amount = 2 },
+]
+
+# https://runescape.wiki/w/Pyrefiend?oldid=4289998
+[pyrefiend_soul_wars_drop_table]
+type = "all"
+drops = [
+    { id = "soul_fragment" },
+]

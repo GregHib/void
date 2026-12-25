@@ -3,21 +3,23 @@ id = 14638
 tradeable = false
 weight = 0.05
 destroy = "You can kill an opposing player to get some more."
-examine = "may contain bones."
+examine = "Warning: may contain bones."
 kept = "Reclaim"
 
 [soul_fragment]
 id = 14639
 tradeable = false
 destroy = "You can find more by slaying the creatures in the ruins."
-examine = "Lightly pulsing with energy."
+examine = "Pulses with energy."
 kept = "Reclaim"
 
 [bandages_soul_wars]
 id = 14640
 tradeable = false
-heals = 120
-eat_message = "You use a bandage."
+heals = 0
+eat_delay = 0
+attack_delay = 0
+eat_message = ""
 weight = 0.001
 destroy = "You can collect more from the supply areas."
 examine = "A box of bandages for healing."

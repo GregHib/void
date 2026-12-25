@@ -50,6 +50,10 @@ class Equipping : Script {
                 message("You can't remove your team's colours.")
                 return@itemOption
             }
+            if ((item.id == "blue_cape_2" || item.id == "red_cape_2") && contains("soul_wars_team")) {
+                message("You can't remove your team's colours.") // TODO proper message
+                return@itemOption
+            }
             if (cloak) {
                 equipment.clear(slot)
                 return@itemOption

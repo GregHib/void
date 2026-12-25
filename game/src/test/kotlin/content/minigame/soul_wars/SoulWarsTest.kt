@@ -1,0 +1,270 @@
+package content.minigame.soul_wars
+
+import FakeRandom
+import WorldTest
+import containsMessage
+import content.entity.combat.Target
+import content.entity.combat.hit.damage
+import itemOnObject
+import itemOption
+import objectOption
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectShape
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+
+internal class SoulWarsTest : WorldTest() {
+
+    private lateinit var nomad: NPC
+    private lateinit var creation: NPC
+    private lateinit var destruction: NPC
+    private val configuredMinimum = Settings["soulWars.minPlayers", 10]
+
+    @BeforeEach
+    fun setup() {
+        Settings.load(mapOf("soulWars.minPlayers" to "1", "soulWars.lobbyMinutes" to "3", "soulWars.gameMinutes" to "20"))
+        nomad = createNPC("nomad_soul_wars", Tile(1892, 3177))
+        creation = createNPC("avatar_of_creation_soul_wars", Tile(1805, 3208))
+        destruction = createNPC("avatar_of_destruction_soul_wars", Tile(1965, 3249))
+    }
+
+    @AfterEach
+    fun restore() {
+        Settings.load(mapOf("soulWars.minPlayers" to configuredMinimum.toString()))
+    }
+
+    @Test
+    fun `Passing a barrier joins the waiting room in the team's cape`() {
+        val player = join("blue")
+
+        assertTrue(player.tile in Areas["soul_wars_blue_waiting_room"])
+        assertEquals("blue_cape_2", player.equipped(EquipSlot.Cape).id)
+        assertEquals(listOf(player), SoulWars.waiting("blue"))
+    }
+
+    @Test
+    fun `Capes and food can't be taken in`() {
+        val caped = join("blue") { it.equipment.set(EquipSlot.Cape.index, "cape_red") }
+        val fed = join("red") { it.inventory.add("shark") }
+
+        assertFalse(caped.tile in Areas["soul_wars_blue_waiting_room"])
+        assertFalse(fed.tile in Areas["soul_wars_red_waiting_room"])
+        assertTrue(SoulWars.waiting("blue").isEmpty())
+        assertTrue(SoulWars.waiting("red").isEmpty())
+    }
+
+    @Test
+    fun `Passing the barrier again leaves the waiting room`() {
+        val player = join("red")
+
+        player.objectOption(barrier("red"), "Pass")
+        tick(3)
+
+        assertFalse(player.tile in Areas["soul_wars_red_waiting_room"])
+        assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
+        assertTrue(SoulWars.waiting("red").isEmpty())
+    }
+
+    @Test
+    fun `A game starts after three minutes with equal teams from those who waited longest`() {
+        val first = join("blue")
+        tick(110)
+        val second = join("blue")
+        val red = join("red")
+
+        tick(200)
+
+        assertTrue(SoulWars.gameActive())
+        assertEquals(listOf(first), SoulWars.playing("blue"))
+        assertEquals(listOf(red), SoulWars.playing("red"))
+        assertEquals(listOf(second), SoulWars.waiting("blue"))
+        assertTrue(first.tile in Areas["soul_wars_blue_base_graveyard"])
+        assertTrue(red.tile in Areas["soul_wars_red_base_graveyard"])
+    }
+
+    @Test
+    fun `Only the other team can be attacked and not inside a graveyard`() {
+        val (blue, red) = startGame(2)
+
+        assertFalse(Target.attackable(blue[0], blue[1], message = false))
+        assertFalse(Target.attackable(blue[0], red[0], message = false))
+        blue[0].tele(1886, 3228)
+        red[0].tele(1887, 3228)
+        assertTrue(Target.attackable(blue[0], red[0], message = false))
+    }
+
+    @Test
+    fun `Outnumbering the other team at the obelisk captures it`() {
+        val (blue, red) = startGame(1)
+        val obelisk = createObject("soul_obelisk", Tile(1886, 3231), ObjectShape.CENTRE_PIECE_STRAIGHT, 1)
+        red[0].tele(1884, 3228)
+
+        tick(60)
+
+        assertEquals("red", SoulWars.owner("obelisk"))
+        assertEquals("soul_obelisk_red", GameObjects.at(obelisk.tile).first().id)
+        assertEquals(nomad["soul_wars_obelisk_control", 0], blue[0]["soul_wars_obelisk_control", 0])
+    }
+
+    @Test
+    fun `Soul fragments offered at a held obelisk lower the enemy avatar's level`() {
+        val (blue, _) = startGame(1)
+        val obelisk = createObject("soul_obelisk_blue", Tile(1886, 3231), ObjectShape.CENTRE_PIECE_STRAIGHT, 1)
+        val player = blue[0]
+        player.tele(1885, 3230)
+        player.inventory.add("soul_fragment", 30)
+
+        player.itemOnObject(obelisk, 0)
+        tick(3)
+
+        assertEquals(70, destruction["soul_wars_level", 100])
+        assertEquals(0, player.inventory.count("soul_fragment"))
+    }
+
+    @Test
+    fun `An avatar can only be fought with a high enough Slayer level`() {
+        val (blue, red) = startGame(1)
+        destruction["soul_wars_level"] = 50
+        blue[0].tele(1963, 3246)
+        red[0].tele(1963, 3247)
+
+        assertFalse(Target.attackable(blue[0], destruction, message = false))
+        blue[0].experience.set(Skill.Slayer, 14_000_000.0)
+        assertTrue(Target.attackable(blue[0], destruction, message = false))
+        assertFalse(Target.attackable(red[0], destruction, message = false))
+    }
+
+    @Test
+    fun `Dying drops bones and fragments and brings the player back as a ghost`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        val tile = Tile(1886, 3228)
+        player.tele(tile)
+        player.inventory.add("soul_fragment", 5)
+        player.inventory.add("bandages_soul_wars")
+
+        player.damage(player.levels.get(Skill.Constitution))
+        tick(8)
+
+        assertTrue(player.tile in Areas["soul_wars_blue_base_graveyard"])
+        assertTrue(player.contains("soul_wars_ghost"))
+        assertTrue(player.inventory.isEmpty())
+        val items = FloorItems.at(tile).map { it.id to it.amount }
+        assertTrue(items.contains("bones_soul_wars" to 1))
+        assertTrue(items.contains("soul_fragment" to 5))
+        tick(26)
+        assertFalse(player.contains("soul_wars_ghost"))
+    }
+
+    @Test
+    fun `The team whose avatar died less wins three zeal and the losers one`() {
+        val (blue, red) = startGame(1)
+        keepActive(blue + red)
+        nomad["soul_wars_red_avatar_deaths"] = 1
+
+        tick(2000)
+
+        assertFalse(SoulWars.gameActive())
+        assertEquals(3, blue[0]["zeal", 0])
+        assertEquals(1, red[0]["zeal", 0])
+        assertTrue(blue[0].tile in Areas["soul_wars_blue_lobby_graveyard"])
+        assertTrue(blue[0].equipped(EquipSlot.Cape).isEmpty())
+    }
+
+    @Test
+    fun `A draw gives both teams two zeal`() {
+        val (blue, red) = startGame(1)
+        keepActive(blue + red)
+
+        tick(2000)
+
+        assertEquals(2, blue[0]["zeal", 0])
+        assertEquals(2, red[0]["zeal", 0])
+    }
+
+    @Test
+    fun `Doing nothing empties the activity bar and the player can't come back until the game ends`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+
+        tick(720)
+
+        assertEquals(null, SoulWars.team(player))
+        assertFalse(player.tile in Areas["soul_wars"])
+        player.tele(1881, 3162)
+        player.objectOption(barrier("blue"), "Pass")
+        tick(3)
+        assertTrue(SoulWars.waiting("blue").isEmpty())
+        assertTrue(player.containsMessage("You left the last game early"))
+    }
+
+    @Test
+    fun `Bones buried in a team's base can raise its avatar's level`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        creation["soul_wars_level"] = 50
+        player.inventory.add("bones_soul_wars", 20)
+        setRandom(object : FakeRandom() {
+            override fun nextBits(bitCount: Int) = 1
+        })
+
+        repeat(20) {
+            player.itemOption("Bury", "bones_soul_wars")
+            tick(2)
+        }
+
+        assertEquals(0, player.inventory.count("bones_soul_wars"))
+        assertEquals(70, creation["soul_wars_level", 0])
+    }
+
+    private fun keepActive(players: List<Player>) {
+        for (player in players) {
+            player.start("soul_wars_activity_grace", 3000)
+        }
+    }
+
+    private fun barrier(team: String) = if (team == "blue") {
+        GameObjects.findOrNull(Tile(1879, 3162), "soul_wars_blue_barrier") ?: createObject("soul_wars_blue_barrier", Tile(1879, 3162), ObjectShape.WALL_STRAIGHT, 2)
+    } else {
+        GameObjects.findOrNull(Tile(1900, 3162), "soul_wars_red_barrier") ?: createObject("soul_wars_red_barrier", Tile(1900, 3162), ObjectShape.WALL_STRAIGHT, 0)
+    }
+
+    private fun join(team: String, setup: (Player) -> Unit = {}): Player {
+        val player = createPlayer(if (team == "blue") Tile(1881, 3162) else Tile(1898, 3162), setup = setup)
+        player.open(player.interfaces.gameFrame)
+        player.objectOption(barrier(team), "Pass")
+        tick(4)
+        return player
+    }
+
+    /**
+     * Starts a game with [size] players on each team, blue first
+     */
+    private fun startGame(size: Int): Pair<List<Player>, List<Player>> {
+        val blue = List(size) { join("blue") }
+        val red = List(size) { join("red") }
+        tick(301)
+        assertTrue(SoulWars.gameActive())
+        return blue to red
+    }
+}

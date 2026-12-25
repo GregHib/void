@@ -12,6 +12,7 @@ import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
+import content.minigame.soul_wars.SoulWars
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
 import content.skill.ranged.ammo
@@ -108,6 +109,11 @@ object Target {
             if (sourceTeam != null || targetTeam != null) {
                 return castleWarsAttackable(source, sourceTeam, targetTeam, message)
             }
+            val sourceSide = SoulWars.team(source)
+            val targetSide = SoulWars.team(target)
+            if (sourceSide != null || targetSide != null) {
+                return soulWarsAttackable(source, target, sourceSide, targetSide, message)
+            }
             if (!Settings["combat.pvp", true]) {
                 if (message) source.message("Player-vs-player has been disabled in this world.")
                 return false
@@ -164,7 +170,7 @@ object Target {
             return false
         }
         // Duels and castle wars games have their own rules per target
-        if (source.duel != null || CastleWars.playingTeam(source) != null) {
+        if (source.duel != null || CastleWars.playingTeam(source) != null || SoulWars.team(source) != null) {
             return true
         }
         if (!Settings["combat.pvp", true]) {
@@ -177,7 +183,7 @@ object Target {
      * The castle wars team [source] is playing for when not in a duel, [attackable] is always false for players on it.
      * Lets scans skip team-mates without the full check.
      */
-    fun alliedTeam(source: Player): String? = if (source.duel == null) CastleWars.playingTeam(source) else null
+    fun alliedTeam(source: Player): String? = if (source.duel == null) CastleWars.playingTeam(source) ?: SoulWars.team(source) else null
 
     /**
      * Players in a Castle Wars game can only fight the opposing team
@@ -194,6 +200,25 @@ object Target {
                 // https://youtu.be/UUiSohxhRuw?t=94
                 source.message("${sourceTeam.toTitleCase()} wants you to kill your enemies!")
             }
+            return false
+        }
+        return true
+    }
+
+    /**
+     * Players in a Soul Wars game can only fight the other team, and nobody fights in or into a graveyard
+     */
+    private fun soulWarsAttackable(source: Player, target: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {
+        if (sourceTeam == null || targetTeam == null) {
+            if (message) source.message("You can only attack players taking part in the game.") // TODO proper message
+            return false
+        }
+        if (sourceTeam == targetTeam) {
+            if (message) source.message("You can't attack players on your own team.") // TODO proper message
+            return false
+        }
+        if (SoulWars.sheltered(source) || SoulWars.sheltered(target)) {
+            if (message) source.message("You can't fight in a graveyard.") // TODO proper message
             return false
         }
         return true
@@ -285,6 +310,8 @@ object Target {
      * Limits maximum amount of damage on NPCs (while still allowing Guthans to work)
      */
     fun damageLimitModifiers(source: Character, target: Character, damage: Int, type: String = "", weapon: Item = Item.EMPTY, spell: String = ""): Int = when (target) {
+        // "Familiars cannot damage avatars"
+        is NPC if source is NPC && target.id.startsWith("avatar_of_") && target.id.endsWith("_soul_wars") -> 0
         is NPC if target.id == "salarin_the_twisted" -> SalarinTheTwisted.damage(damage, type, weapon, spell)
         is NPC if (target.id.startsWith("turoth") || target.id.startsWith("kurask")) -> when {
             type == "magic" && spell != "magic_dart" -> 0

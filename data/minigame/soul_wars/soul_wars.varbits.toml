@@ -1,0 +1,9 @@
+[zeal]
+id = 5827
+format = "int"
+persist = true
+
+[soul_wars_tutorial_stage]
+id = 5842
+format = "int"
+persist = true

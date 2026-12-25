@@ -8,6 +8,7 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.duel
+import content.minigame.soul_wars.SoulWars
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.CombatDefinitions
@@ -96,7 +97,7 @@ fun Player.updateFamiliarPvpForm() {
         return
     }
     val variant = "${familiar.id}_combat"
-    val pvp = inWilderness || CastleWars.playingTeam(this) != null || duel?.hasRule("summoning") == true
+    val pvp = inWilderness || CastleWars.playingTeam(this) != null || SoulWars.team(this) != null || duel?.hasRule("summoning") == true
     if (pvp && NPCDefinitions.contains(variant)) {
         if (familiar.transform != variant) {
             familiar.transform(variant)
