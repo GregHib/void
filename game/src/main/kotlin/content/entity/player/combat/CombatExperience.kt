@@ -1,6 +1,7 @@
 package content.entity.player.combat
 
 import content.entity.combat.hit.Hit
+import content.minigame.fist_of_guthix.fogMatch
 import content.skill.melee.weapon.attackStyle
 import content.skill.melee.weapon.attackType
 import world.gregs.voidps.engine.Script
@@ -90,7 +91,9 @@ class CombatExperience : Script {
         if (target is NPC && !target.transformDef["combat_exp", true]) {
             return
         }
-        player.exp(skill, experience * calcBonus(target))
+        // https://runescape.wiki/w/Fist_of_Guthix?oldid=5080457#Magic_Training
+        val modifier = if (player.fogMatch != null) 0.5 else 1.0
+        player.exp(skill, experience * calcBonus(target) * modifier)
     }
 
     fun calcBonus(target: Character): Double = when (target) {

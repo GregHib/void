@@ -1,3 +1,4 @@
 [fist_of_guthix_rating]
 id = 1405
 format = "int"
+persist = true

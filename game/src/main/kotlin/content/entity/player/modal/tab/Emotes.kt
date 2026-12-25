@@ -10,6 +10,7 @@ import net.pearx.kasechange.toSnakeCase
 import world.gregs.voidps.cache.definition.Params
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -46,6 +47,11 @@ class Emotes : Script {
         }
 
         interfaceOption(id = "emotes:*") {
+            // Long emotes were used to skip being matched with an opponent
+            if (tile in Areas["fist_of_guthix_waiting_room"]) {
+                message("You are not here to do this.") // TODO proper message
+                return@interfaceOption
+            }
             val id = it.option.toSnakeCase()
             val componentId = InterfaceDefinitions.getComponent(it.id, it.component)!!
             if (componentId.index > 23 && !unlocked(id, it.option)) {

@@ -29,3 +29,19 @@ examine = "Some crates with a helmet on top."
 [fist_of_guthix_crates_2]
 id = 30207
 examine = "Some crates."
+
+[fist_of_guthix_barrier]
+id = 30141
+examine = "A mystical field to keep hunters out."
+
+[fist_of_guthix_stone_dispenser]
+id = 30143
+
+[fist_of_guthix_forfeit_tunnel_left]
+id = 30144
+
+[fist_of_guthix_forfeit_tunnel_right]
+id = 30145
+
+[fist_of_guthix_portal]
+id = 30146

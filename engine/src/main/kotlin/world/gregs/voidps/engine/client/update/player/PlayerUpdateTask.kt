@@ -52,7 +52,7 @@ class PlayerUpdateTask {
     fun snapshot() {
         for (index in tiles.indices) {
             val player = Players.indexed(index)
-            tiles[index] = if (player == null || player.client?.disconnected == true) ABSENT else player.tile.id
+            tiles[index] = if (player == null || player.unseen || player.client?.disconnected == true) ABSENT else player.tile.id
         }
     }
 
@@ -242,7 +242,7 @@ class PlayerUpdateTask {
      * sync even if an update is skipped
      */
     private fun localChange(updates: Writer, player: Player, client: Player, viewport: Viewport, flag: Int): LocalChange {
-        if (player.client?.disconnected == true || !player.tile.within(client.tile, viewport.radius)) {
+        if (player.client?.disconnected == true || (player.unseen && player !== client) || !player.tile.within(client.tile, viewport.radius)) {
             return LocalChange.Remove
         }
         if (updates.position() >= MAX_UPDATE_SIZE) {

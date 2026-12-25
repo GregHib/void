@@ -8,6 +8,7 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.duel
+import content.minigame.fist_of_guthix.fogMatch
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.CombatDefinitions
@@ -86,7 +87,7 @@ fun Player.assistFamiliar(target: Character) {
 
 /**
  * Transforms a combat familiar to its PvP variant (npc id + 1, the form carrying the "Attack"
- * option) while in the wilderness, a Castle Wars game or a duel
+ * option) while in the wilderness, a Castle Wars or Fist of Guthix game or a duel
  * allowing familiars so enemy players can target it, and reverts
  * otherwise. Safe to call on summon, call, and on entering/leaving either.
  */
@@ -96,7 +97,7 @@ fun Player.updateFamiliarPvpForm() {
         return
     }
     val variant = "${familiar.id}_combat"
-    val pvp = inWilderness || CastleWars.playingTeam(this) != null || duel?.hasRule("summoning") == true
+    val pvp = inWilderness || CastleWars.playingTeam(this) != null || fogMatch != null || duel?.hasRule("summoning") == true
     if (pvp && NPCDefinitions.contains(variant)) {
         if (familiar.transform != variant) {
             familiar.transform(variant)

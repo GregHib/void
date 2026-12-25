@@ -3,6 +3,7 @@ package content.skill.fishing
 import com.github.michaelbull.logging.InlineLogger
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.dialogue.type.statement
+import content.minigame.fist_of_guthix.FogWares
 import content.quest.miniquest.barbarian_training.barbarianTaskDone
 import content.quest.miniquest.barbarian_training.barbarianTrainingStarted
 import content.skill.constitution.drink.JUJU_SHARK_PERCENT
@@ -159,7 +160,8 @@ class Fishing : Script {
                     if (bait != "empty_box_fish" && !player.inventory.remove(bait)) {
                         break@fishing
                     }
-                    player.exp(Skill.Fishing, experience.toDouble())
+                    val bonus = FogWares.use(player, "${item.removePrefix("raw_")}_gloves") * FogWares.FISHING_EXPERIENCE
+                    player.exp(Skill.Fishing, experience + bonus)
                     if (tackle == BAREHAND) {
                         player.exp(Skill.Strength, experience / 10.0)
                         player.anim("barehand_${item.removePrefix("raw_")}")

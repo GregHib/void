@@ -1,3 +1,34 @@
+# Runes can be swapped for elemental and catalytic runes in the spell book while hunter or hunted (cs2 19)
+[fist_of_guthix_role]
+id = 4540
+format = "map"
+default = "none"
+values = { none = 0, hunter = 2, hunted = 3 }
+
+# Charges of the player themselves
 [fist_of_guthix_charges]
 id = 4562
 format = "int"
+
+[fist_of_guthix_opponent_combat]
+id = 4563
+format = "int"
+
+# Counts up to 1000, the client draws the time left (cs2 954)
+[fist_of_guthix_time]
+id = 4564
+format = "int"
+
+[fist_of_guthix_played_hunted]
+id = 4565
+format = "boolean"
+
+[fist_of_guthix_opponent_charges]
+id = 4567
+format = "int"
+
+# Games left with fewer tokens after forfeiting
+[fist_of_guthix_forfeiter]
+id = 4763
+format = "int"
+persist = true

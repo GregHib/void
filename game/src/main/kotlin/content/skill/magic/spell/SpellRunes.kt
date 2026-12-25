@@ -2,6 +2,8 @@ package content.skill.magic.spell
 
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.minigame.castle_wars.CastleWars
+import content.minigame.fist_of_guthix.FogRestrictions
+import content.minigame.fist_of_guthix.FogWares
 import content.skill.magic.book.lunar.checkSpellbookSwapCast
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.cache.definition.data.InterfaceComponentDefinition
@@ -36,9 +38,13 @@ object SpellRunes {
         return component.spellRequiredItems()
     }
 
-    fun Transaction.removeItems(player: Player, spell: String, message: Boolean = true) {
+    fun Transaction.removeItems(player: Player, spell: String, message: Boolean = true, preview: Boolean = false) {
         val component = InterfaceDefinitions.getComponent(player.spellBook, spell)
         if (component == null || !player.has(Skill.Magic, component.magicLevel, message = message)) {
+            error = TransactionError.Deficient(0)
+            return
+        }
+        if (!FogRestrictions.canCast(player, spell, message)) {
             error = TransactionError.Deficient(0)
             return
         }
@@ -51,6 +57,10 @@ object SpellRunes {
         if (required == null) {
             error = TransactionError.Deficient(0)
             return
+        }
+        // Only once runes are used, not when checking if there are enough
+        if (!preview) {
+            FogWares.supplyRunes(player, required)
         }
         removeItems(player, required, spell, message)
         if (!failed) {
@@ -264,7 +274,7 @@ object SpellRunes {
 fun Player.hasSpellItems(spell: String, message: Boolean = true): Boolean {
     val transaction = inventory.transaction
     transaction.start()
-    transaction.removeItems(this, spell, message)
+    transaction.removeItems(this, spell, message, preview = true)
     val success = !transaction.failed
     transaction.revert()
     return success

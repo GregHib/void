@@ -17,6 +17,8 @@ import content.entity.player.inv.item.tradeable
 import content.entity.player.kept.ItemsKeptOnDeath
 import content.entity.player.logEvent
 import content.entity.proj.shoot
+import content.minigame.fist_of_guthix.FogWares
+import content.minigame.fist_of_guthix.fogMatch
 import content.quest.instance
 import content.quest.instanceLogout
 import content.skill.prayer.getActivePrayerVarKey
@@ -78,7 +80,10 @@ class PlayerDeath : Script {
                 val tile = tile.copy()
                 set("death_tile", tile)
                 deathPrayers(this)
-                message("Oh dear, you are dead!")
+                // Nothing is said when dying to an opponent https://youtu.be/N2v0VC0J35M?t=437
+                if (fogMatch == null) {
+                    message("Oh dear, you are dead!")
+                }
                 anim("human_death")
                 queue.clear()
                 clearHinted()
@@ -130,6 +135,7 @@ class PlayerDeath : Script {
 
         // Only the shields being dropped lose their charges, a protected one stays charged
         DragonfireShield.releaseCharges(player)
+        FogWares.wearOutGauntlets(player)
 
         // inFullPvp covers wilderness + the Clan Wars FFA dangerous arena: no grave, drops go to the killer.
         val pvpDrop = player.inFullPvp

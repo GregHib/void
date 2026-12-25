@@ -5,8 +5,18 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.noInterest
+import world.gregs.voidps.engine.event.AuditLog
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
+import world.gregs.voidps.engine.inv.transact.operation.ReplaceItem.replace
 
 class Reggie : Script {
 
@@ -19,6 +29,65 @@ class Reggie : Script {
         npcOperate("Trade", "reggie") {
             open("fist_of_guthix_rewards")
         }
+
+        itemOnNPCOperate("*", "reggie") { (reggie, item, slot) ->
+            talkWith(reggie)
+            val row = Tables.get("fist_of_guthix_rewards").rows().firstOrNull { it.itemOrNull("worn_out") == item.id }
+            if (row != null) {
+                recharge(row, item.id, slot)
+            } else {
+                uncharge(item.id, slot)
+            }
+        }
+    }
+
+    private suspend fun Player.recharge(row: RowDefinition, wornOut: String, slot: Int) {
+        val cost = row.int("recharge")
+        npc<Neutral>("It will cost you $cost tokens to recharge that. Shall I go ahead?") // TODO proper message
+        choice {
+            option("Yes, please.") {
+                inventory.transaction {
+                    remove("fist_of_guthix_token", cost)
+                    replace(slot, wornOut, row.rowId, ItemDefinitions.get(row.rowId)["charges", 1])
+                }
+                when (inventory.transaction.error) {
+                    is TransactionError.Deficient -> npc<Neutral>("I'm afraid you don't have enough tokens for that.") // TODO proper message
+                    TransactionError.None -> AuditLog.event(this, "fist_of_guthix_recharge", row.rowId, cost)
+                    else -> {}
+                }
+            }
+            option("No, thanks.")
+        }
+    }
+
+    /**
+     * Charged items can't be traded, so they can be uncharged for free
+     */
+    private suspend fun Player.uncharge(id: String, slot: Int) {
+        val wornOut = wornOut(id)
+        if (wornOut == null) {
+            noInterest()
+            return
+        }
+        npc<Neutral>("Are you sure you want me to remove the charge from that? You won't get anything in return, and it will cost you tokens to have it charged again.") // TODO proper message
+        choice {
+            option("Yes, please.") {
+                inventory.transaction { replace(slot, id, wornOut, 1) }
+            }
+            option("No, thanks.")
+        }
+    }
+
+    /**
+     * Follows each stage of wear down to the last
+     */
+    private fun wornOut(id: String): String? {
+        val final = Tables.get("fist_of_guthix_rewards").rows().mapNotNull { it.itemOrNull("worn_out") }
+        var current = id
+        while (current !in final) {
+            current = ItemDefinitions.getOrNull(current)?.getOrNull("degrade") ?: return null
+        }
+        return current
     }
 
     private suspend fun Player.menu() {
