@@ -1,0 +1,50 @@
+[bolt_pouch]
+id = 433
+
+[.slot_1]
+id = 1
+
+[.slot_1_model]
+id = 2
+
+[.slot_2]
+id = 3
+
+[.slot_2_model]
+id = 4
+
+[.slot_3]
+id = 5
+
+[.slot_3_model]
+id = 6
+
+[.slot_4]
+id = 7
+
+[.slot_4_model]
+id = 8
+
+[.ammo]
+id = 9
+
+[.ammo_model]
+id = 10
+
+[.ammo_amount]
+id = 15
+
+[.slot_1_name]
+id = 16
+
+[.slot_2_name]
+id = 17
+
+[.slot_3_name]
+id = 18
+
+[.slot_4_name]
+id = 19
+
+[.ammo_name]
+id = 20
