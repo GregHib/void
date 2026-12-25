@@ -25,6 +25,9 @@ id = 2625
 [set_noose]
 id = 2646
 
+[set_snare]
+id = 2647
+
 [salamander_hit]
 id = 739
 
