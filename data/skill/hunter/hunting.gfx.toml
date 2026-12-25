@@ -31,6 +31,20 @@ id = 942
 [rabbit_snare]
 id = 946
 
+[rabbit_travel]
+id = 943
+height = 0
+end_height = 0
+
+[rabbit_caught_0]
+id = 944
+
+[rabbit_caught_1]
+id = 945
+
+[rabbit_caught_2]
+id = 946
+
 [kebbit]
 id = 951
 
