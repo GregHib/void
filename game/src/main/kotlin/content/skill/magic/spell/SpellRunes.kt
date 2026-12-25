@@ -196,8 +196,7 @@ object SpellRunes {
     private val catalyticRunes = listOf("body_rune", "mind_rune", "cosmic_rune", "chaos_rune", "nature_rune", "death_rune", "law_rune", "soul_rune", "blood_rune", "astral_rune")
 
     private fun Transaction.checkMinigame(player: Player, required: MutableMap<String, Int>) {
-        val type = player["minigame_format", "none"]
-        if (type != "stealing_creation" && type != "fist_of_guthix" && type != "barbarian_assault") {
+        if (player["minigame_format", "none"] == "none") {
             return
         }
         val elemental = inventory.count("elemental_rune")
