@@ -18,7 +18,8 @@ class BotPvpRetreatNeeded : Condition(1) {
         if (player.inMultiCombat) return false
         val inv = player.inventory
         for (i in inv.indices) {
-            if (inv[i].def.options.contains("Eat")) return false
+            // Rock cakes hurt and are never used up
+            if (inv[i].def.options.contains("Eat") && !inv[i].id.startsWith("dwarven_rock_cake")) return false
         }
         return true
     }
