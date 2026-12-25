@@ -50,6 +50,11 @@ class WerewolfCourse : Script {
     private suspend fun Player.jumpTo(target: GameObject) {
         val index = stones.indexOf(target.tile)
         if (index == 0 && tile.y < target.tile.y) {
+            // Walk over like any other object, so the player can change their mind on the way
+            approachRange(2)
+            if (!tile.within(target.tile, 2)) {
+                return
+            }
             // The first stone is the only way onto the course, so a boost running out can't leave anyone stuck on it
             if (!has(Skill.Agility, 60, message = true)) {
                 return

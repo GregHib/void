@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import walk
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -82,6 +83,28 @@ internal class WerewolfCourseTest : WorldTest() {
 
         assertEquals(Tile(3538, 9873), player.tile)
         assertTrue(FloorItems.at(landing).isEmpty())
+    }
+
+    @Test
+    fun `First stone can be clicked from a distance`() {
+        val player = runner(Tile(3541, 9867))
+
+        player.use(Tile(3538, 9875), "werewolf_stepping_stone", "Jump-to", 14)
+
+        assertEquals(Tile(3538, 9875), player.tile)
+        assertEquals(10.0, player.experience.get(Skill.Agility))
+    }
+
+    @Test
+    fun `Walking to the first stone can be interrupted`() {
+        val player = runner(Tile(3541, 9867))
+
+        player.use(Tile(3538, 9875), "werewolf_stepping_stone", "Jump-to", 2)
+        player.walk(Tile(3543, 9866))
+        tick(14)
+
+        assertEquals(Tile(3543, 9866), player.tile)
+        assertEquals(0.0, player.experience.get(Skill.Agility))
     }
 
     @Test
