@@ -1,0 +1,14 @@
+# The highest wave the player may enter
+[barbarian_assault_wave]
+format = "int"
+default = 1
+persist = true
+
+# Experience saved in the penance horn, out of 10,000
+[penance_horn_potential]
+format = "int"
+persist = true
+
+[barbarian_assault_met_captain]
+format = "boolean"
+persist = true

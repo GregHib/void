@@ -1,0 +1,28 @@
+# https://oldschool.runescape.wiki/w/Transcript:Queen_help_book, how the lines are broken up is a guess
+[queen_help_book]
+title = "Queen Help"
+type = "long"
+pages = [
+    [
+        "<maroon>1) <navy>Collector:",
+        "Pick up yellow egg. Pass to",
+        "healer.",
+        "Take omega egg from",
+        "Defender. Load into turret.",
+        "",
+        "<maroon>2) <navy>Healer:",
+        "Take yellow egg from",
+        "Collector. Poison egg in pool.",
+        "Pass to Attacker.",
+        "",
+        "<maroon>3) <navy>Attacker:",
+        "Take poisoned, yellow egg",
+        "from healer. Add spikes from",
+        "mushroom. Pass to Defender.",
+        "",
+        "<maroon>4) <navy>Defender:",
+        "Take poisoned, spiked, yellow",
+        "egg from Attacker. Dunk in",
+        "lava. Pass to Collector.",
+    ],
+]

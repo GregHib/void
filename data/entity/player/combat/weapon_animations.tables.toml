@@ -114,3 +114,7 @@ default = "salamander_scorch"
 [.chaotic_maul]
 default = "chaotic_maul_attack"
 defend = "chaotic_maul_defend"
+
+[.penance_trident]
+default = "penance_trident_attack"
+defend = "penance_trident_defend"

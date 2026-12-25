@@ -1,0 +1,794 @@
+[barbarian_assault_team]
+id = 256
+type = "overlay"
+
+[.member_1]
+id = 6
+
+[.member_2]
+id = 7
+
+[.member_3]
+id = 8
+
+[.member_4]
+id = 9
+
+[.member_5]
+id = 10
+
+[barbarian_assault_rewards]
+id = 473
+type = "main_screen"
+
+[.attacker_points]
+id = 9
+
+[.defender_points]
+id = 10
+
+[.collector_points]
+id = 11
+
+[.healer_points]
+id = 12
+
+[.attacker_level]
+id = 40
+
+[.defender_level]
+id = 47
+
+[.collector_level]
+id = 54
+
+[.healer_level]
+id = 61
+
+[.fighter_hat]
+id = 69
+
+[.ranger_hat]
+id = 70
+
+[.runner_hat]
+id = 71
+
+[.healer_hat]
+id = 72
+
+[.fighter_torso]
+id = 73
+
+[.penance_skirt]
+id = 74
+
+[.runner_boots]
+id = 75
+
+[.penance_gloves]
+id = 76
+
+[.penance_trident]
+id = 132
+
+[.penance_master_trident]
+id = 133
+
+[.paint_yellow]
+id = 148
+
+[.paint_blue]
+id = 149
+
+[.paint_white]
+id = 150
+
+[.paint_green]
+id = 151
+
+[.penance_horn]
+id = 177
+
+[.penance_master_horn]
+id = 178
+
+[.granite_body]
+id = 186
+
+[.gamble_low]
+id = 187
+
+[.gamble_medium]
+id = 188
+
+[.gamble_high]
+id = 189
+
+[horn_of_glory]
+id = 484
+type = "main_screen"
+
+[.attacker_call]
+id = 8
+
+[.defender_call]
+id = 9
+
+[.collector_call]
+id = 10
+
+[.healer_call]
+id = 11
+
+[.red_egg]
+id = 16
+
+[.green_egg]
+id = 17
+
+[.blue_egg]
+id = 18
+
+[.controlled]
+id = 19
+
+[.accurate]
+id = 20
+
+[.aggressive]
+id = 21
+
+[.defensive]
+id = 22
+
+[.tofu]
+id = 23
+
+[.worms]
+id = 24
+
+[.crackers]
+id = 25
+
+[.poisoned_tofu]
+id = 26
+
+[.poisoned_worms]
+id = 27
+
+[.poisoned_meat]
+id = 28
+
+[barbarian_assault_attacker]
+id = 485
+type = "overlay"
+
+[.wave]
+id = 2
+
+[.heard]
+id = 4
+
+[.heard_2]
+id = 5
+
+[.call]
+id = 7
+
+[.partner]
+id = 9
+
+[barbarian_assault_collector]
+id = 486
+type = "overlay"
+
+[.wave]
+id = 2
+
+[.heard]
+id = 4
+
+[.call]
+id = 6
+
+[.partner]
+id = 8
+
+[barbarian_assault_defender]
+id = 487
+type = "overlay"
+
+[.wave]
+id = 1
+
+[.heard]
+id = 3
+
+[.call]
+id = 5
+
+[.partner]
+id = 7
+
+[barbarian_assault_healer]
+id = 488
+type = "overlay"
+
+[.wave]
+id = 30
+
+[.heard]
+id = 32
+
+[.call]
+id = 34
+
+[.partner]
+id = 36
+
+[.life_points_1]
+id = 4
+
+[.life_points_2]
+id = 9
+
+[.life_points_3]
+id = 14
+
+[.life_points_4]
+id = 19
+
+[.medic_1]
+id = 5
+
+[.medic_2]
+id = 10
+
+[.medic_3]
+id = 15
+
+[.medic_4]
+id = 20
+
+[barbarian_assault_room_count]
+id = 489
+type = "overlay"
+
+[.attackers]
+id = 7
+
+[.defenders]
+id = 8
+
+[.collectors]
+id = 9
+
+[.healers]
+id = 10
+
+[.any]
+id = 11
+
+[.attacker_ready]
+id = 12
+
+[.defender_ready]
+id = 13
+
+[.collector_ready]
+id = 14
+
+[.healer_ready]
+id = 15
+
+[.any_ready]
+id = 16
+
+[barbarian_assault_status]
+id = 490
+type = "main_screen"
+
+[.name]
+id = 18
+
+[.wave]
+id = 24
+
+[.attacker_points]
+id = 19
+
+[.defender_points]
+id = 20
+
+[.collector_points]
+id = 21
+
+[.healer_points]
+id = 22
+
+[.attacker_level]
+id = 14
+
+[.defender_level]
+id = 15
+
+[.collector_level]
+id = 16
+
+[.healer_level]
+id = 17
+
+[.attacker_next]
+id = 9
+
+[.defender_next]
+id = 10
+
+[.collector_next]
+id = 11
+
+[.healer_next]
+id = 12
+
+[.attacker_reward]
+id = 27
+
+[.defender_reward]
+id = 26
+
+[.collector_reward]
+id = 28
+
+[.healer_reward]
+id = 29
+
+[barbarian_assault_leader]
+id = 492
+type = "main_screen"
+
+[.title]
+id = 1
+
+[.decline]
+id = 2
+
+[.decline_icon]
+id = 3
+
+[.accept]
+id = 4
+
+[.recruit]
+id = 5
+
+[.role]
+id = 6
+
+[.waves_title]
+id = 25
+
+[.accept_icon]
+id = 35
+
+[.level_title]
+id = 45
+
+[.level]
+id = 46
+
+[.role_1]
+id = 20
+
+[.role_2]
+id = 21
+
+[.role_3]
+id = 22
+
+[.role_4]
+id = 23
+
+[.role_5]
+id = 24
+
+[.wave_1]
+id = 26
+
+[.wave_2]
+id = 31
+
+[.wave_3]
+id = 32
+
+[.wave_4]
+id = 33
+
+[.wave_5]
+id = 34
+
+[.remove_2]
+id = 47
+
+[.remove_3]
+id = 27
+
+[.remove_4]
+id = 28
+
+[.remove_5]
+id = 29
+
+[barbarian_assault_recruit]
+id = 493
+type = "main_screen"
+
+[.title]
+id = 5
+
+[.decline]
+id = 6
+
+[.decline_icon]
+id = 17
+
+[.accept]
+id = 16
+
+[.accept_icon]
+id = 15
+
+[.attacker_icon]
+id = 7
+
+[.attacker]
+id = 8
+
+[.defender_icon]
+id = 9
+
+[.defender]
+id = 10
+
+[.collector]
+id = 11
+
+[.collector_icon]
+id = 12
+
+[.healer_icon]
+id = 13
+
+[.healer]
+id = 14
+
+[.current_role]
+id = 18
+
+[.waiting_box]
+id = 20
+
+[.waiting]
+id = 21
+
+[.attacker_chosen]
+id = 19
+
+[.defender_chosen]
+id = 54
+
+[.collector_chosen]
+id = 53
+
+[.healer_chosen]
+id = 52
+
+[.role_1]
+id = 32
+
+[.role_2]
+id = 33
+
+[.role_3]
+id = 34
+
+[.role_4]
+id = 35
+
+[.role_5]
+id = 36
+
+[.wave_1]
+id = 38
+
+[.wave_2]
+id = 39
+
+[.wave_3]
+id = 40
+
+[.wave_4]
+id = 41
+
+[.wave_5]
+id = 42
+
+[barbarian_assault_countdown]
+id = 494
+type = "overlay"
+
+[.seconds]
+id = 1
+
+[egg_launcher]
+id = 495
+type = "main_screen"
+
+[.healer_poison]
+id = 11
+
+[.healer_explosive]
+id = 12
+
+[.healer_stun]
+id = 13
+
+[.runner_poison]
+id = 24
+
+[.runner_explosive]
+id = 25
+
+[.runner_stun]
+id = 26
+
+[.fighter_poison]
+id = 37
+
+[.fighter_explosive]
+id = 38
+
+[.fighter_stun]
+id = 39
+
+[.ranger_poison]
+id = 50
+
+[.ranger_explosive]
+id = 51
+
+[.ranger_stun]
+id = 52
+
+[.queen_omega]
+id = 56
+
+[.healer_poison_count]
+id = 57
+
+[.healer_explosive_count]
+id = 58
+
+[.healer_stun_count]
+id = 59
+
+[.runner_poison_count]
+id = 60
+
+[.runner_explosive_count]
+id = 61
+
+[.runner_stun_count]
+id = 62
+
+[.fighter_poison_count]
+id = 63
+
+[.fighter_explosive_count]
+id = 64
+
+[.fighter_stun_count]
+id = 65
+
+[.ranger_poison_count]
+id = 66
+
+[.ranger_explosive_count]
+id = 67
+
+[.ranger_stun_count]
+id = 68
+
+[.queen_omega_count]
+id = 69
+
+[.close]
+id = 70
+
+[barbarian_assault_tutorial]
+id = 496
+type = "main_screen"
+
+[.section_1]
+id = 4
+
+[.section_2]
+id = 5
+
+[.section_3]
+id = 6
+
+[.section_4]
+id = 7
+
+[.section_5]
+id = 8
+
+[.section_6]
+id = 9
+
+[.section_7]
+id = 10
+
+[.section_8]
+id = 11
+
+[.section_9]
+id = 12
+
+[.section_10]
+id = 13
+
+[barbarian_assault_results]
+id = 497
+type = "main_screen"
+
+[.title]
+id = 3
+
+[.close]
+id = 4
+
+[.runners_escaped]
+id = 16
+
+[.rangers_killed]
+id = 17
+
+[.fighters_killed]
+id = 18
+
+[.healers_killed]
+id = 19
+
+[.runners_killed]
+id = 20
+
+[.life_points_healed]
+id = 21
+
+[.wrong_poison]
+id = 22
+
+[.eggs_collected]
+id = 23
+
+[.wrong_attacks]
+id = 24
+
+[.runners_escaped_team]
+id = 26
+
+[.rangers_killed_team]
+id = 27
+
+[.fighters_killed_team]
+id = 28
+
+[.healers_killed_team]
+id = 29
+
+[.runners_killed_team]
+id = 30
+
+[.life_points_healed_team]
+id = 31
+
+[.wrong_poison_team]
+id = 32
+
+[.eggs_collected_team]
+id = 33
+
+[.wrong_attacks_team]
+id = 34
+
+[.runners_escaped_own]
+id = 40
+
+[.rangers_killed_own]
+id = 44
+
+[.fighters_killed_own]
+id = 43
+
+[.healers_killed_own]
+id = 41
+
+[.runners_killed_own]
+id = 42
+
+[.life_points_healed_own]
+id = 45
+
+[.wrong_poison_own]
+id = 47
+
+[.eggs_collected_own]
+id = 46
+
+[.wrong_attacks_own]
+id = 48
+
+[.team_total]
+id = 35
+
+[.role]
+id = 39
+
+[.own_total]
+id = 49
+
+[.reward]
+id = 51
+
+[.role_total]
+id = 59
+
+[.advanced]
+id = 61
+
+[.queen]
+id = 62
+
+[.queen_reward]
+id = 65
+
+[.simple_role]
+id = 66
+
+[.view_simple]
+id = 67
+
+[.simple_reward]
+id = 69
+
+[.simple_total]
+id = 70
+
+[.simple]
+id = 71
+
+[.potential]
+id = 72
+
+[.potential_amount]
+id = 74
+
+[.view_advanced]
+id = 77
+
+[.level_up]
+id = 79
+
+[.level_up_text]
+id = 80
+
+[.level_up_box]
+id = 81
+
+[.level_up_other]
+id = 82
+
+[.level_up_other_box]
+id = 84

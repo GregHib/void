@@ -3,4 +3,6 @@ spawns = [
   { id = "private_pendron", x = 2603, y = 5293, members = true },
   { id = "private_pierreb", x = 2593, y = 5283, members = true },
   { id = "private_paldon", x = 2580, y = 5293, members = true },
+  # By the quick start door, the tile is a guess
+  { id = "sergeant_sambur", x = 2607, y = 5278, members = true },
 ]

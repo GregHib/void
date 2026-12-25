@@ -1,3 +1,185 @@
 [bank_deposit_box_barbarian_assault]
 id = 20228
 examine = "Lets you put items into your bank."
+
+[egg_launcher_barbarian_assault]
+id = 20133
+examine = "An egg launcher!"
+
+[barbarian_assault_blackboard]
+id = 20134
+examine = "A blackboard with a plan of attack chalked on."
+
+[runner_trap]
+id = 20135
+examine = "Sharp and pointy!"
+
+[runner_trap_used]
+id = 20230
+examine = "Sharp and pointy!"
+
+[runner_trap_broken]
+id = 20231
+
+[barbarian_assault_scroll_table]
+id = 20149
+examine = "A table with recruitment scrolls on top."
+
+[healer_spring]
+id = 20150
+examine = "I wonder what it tastes like."
+
+[lure_cave]
+id = 20151
+examine = "Penance Runners are falsely lured here by the scent of their Queen. It's not a way out."
+
+[penance_fighter_statue]
+id = 20164
+examine = "I wouldn't like to meet him in a dark alley."
+
+[penance_healer_statue]
+id = 20165
+examine = "I wonder where these creatures came from."
+
+[penance_runner_statue]
+id = 20166
+examine = "This reminds me of my aunt."
+
+[penance_ranger_statue]
+id = 20167
+examine = "Eye-eye!"
+
+[queen_spawn_statue]
+id = 20168
+examine = "A one-eyed monster."
+
+[barbarian_assault_arena_ladder_down]
+id = 20193
+
+[barbarian_assault_arena_ladder_up]
+id = 20194
+
+[barbarian_assault_door_1]
+id = 20199
+
+[barbarian_assault_door_2]
+id = 20200
+
+[barbarian_assault_door_3]
+id = 20201
+
+[barbarian_assault_door_4]
+id = 20202
+
+[barbarian_assault_door_5]
+id = 20203
+
+[barbarian_assault_door_6]
+id = 20204
+
+[barbarian_assault_door_7]
+id = 20205
+
+[barbarian_assault_door_8]
+id = 20206
+
+[barbarian_assault_door_9]
+id = 20207
+
+[barbarian_assault_door_10]
+id = 20208
+
+[barbarian_assault_door_quick_start]
+id = 20209
+
+[barbarian_assault_lobby_ladder_down]
+id = 20226
+
+[barbarian_assault_lobby_ladder_up]
+id = 20227
+
+[barbarian_assault_information_scroll]
+id = 20229
+
+[lava_crater]
+id = 20232
+examine = "Hot, hot, hot!"
+
+[poison_crater]
+id = 20233
+examine = "A crater filled with poison."
+
+[lava_crater_large]
+id = 20234
+examine = "Hot and steamy lava!"
+
+[poison_crater_large]
+id = 20235
+examine = "A deadly substance, to be sure!"
+
+[penance_cave]
+id = 20237
+examine = "The Penance seem to come from here."
+
+[penance_cave_blocked]
+id = 20238
+examine = "The barricade should stop the Penance...for now."
+
+[penance_cave_broken]
+id = 20239
+examine = "The Penance seem to come from here."
+
+[attacker_item_machine]
+id = 20241
+examine = "Provides items for the Attacker role."
+
+[defender_item_machine]
+id = 20242
+examine = "Gives stuff for the Defender."
+
+[healer_item_machine]
+id = 20243
+examine = "Anyone playing Healer can get items from here."
+
+[collector_converter]
+id = 21250
+
+[horn_of_glory]
+id = 20247
+examine = "Don't be shy!"
+
+[horn_of_glory_rubble]
+id = 20270
+
+[petrified_mushroom]
+id = 20250
+examine = "Now that is just plain weird!"
+
+[egg_hopper_1]
+id = 20264
+examine = "A hopper for eggs."
+
+[egg_hopper_2]
+id = 20265
+examine = "A hopper for eggs."
+
+[egg_hopper_3]
+id = 20266
+examine = "A hopper for eggs."
+
+[egg_hopper]
+id = 20267
+examine = "A hopper for eggs."
+
+[barbarian_assault_reward_statue]
+id = 42048
+
+[barbarian_assault_reward_statue_points]
+id = 42128
+
+[barbarian_assault_reward_statue_xp]
+id = 42130
+
+[petrified_mushroom_cut]
+id = 20251
+examine = "Devoid of spiky bits."

@@ -8,3 +8,90 @@ values = {
   stealing_creation = 2,
   fist_of_guthix = 3,
 }
+
+# Set by beating the Penance Queen and used up by the next reward which needs her dead
+[penance_queen_killed]
+id = 3245
+format = "boolean"
+persist = true
+
+[barbarian_assault_attacker_level]
+id = 3251
+format = "int"
+default = 1
+persist = true
+
+[barbarian_assault_attacker_points]
+id = 3256
+format = "int"
+persist = true
+
+[barbarian_assault_defender_level]
+id = 3253
+format = "int"
+default = 1
+persist = true
+
+[barbarian_assault_defender_points]
+id = 3263
+format = "int"
+persist = true
+
+[barbarian_assault_collector_level]
+id = 3254
+format = "int"
+default = 1
+persist = true
+
+[barbarian_assault_collector_points]
+id = 3261
+format = "int"
+persist = true
+
+[barbarian_assault_healer_level]
+id = 3255
+format = "int"
+default = 1
+persist = true
+
+[barbarian_assault_healer_points]
+id = 3262
+format = "int"
+persist = true
+
+# The section of Captain Cain's training to do next, 11 once all ten are done
+[barbarian_assault_tutorial]
+id = 3264
+format = "int"
+persist = true
+
+[egg_hopper]
+id = 3268
+format = "int"
+
+[barbarian_assault_reward_type]
+id = 7047
+format = "list"
+values = ["points", "xp"]
+default = "points"
+persist = true
+
+[penance_paint_yellow]
+id = 7341
+format = "boolean"
+persist = true
+
+[penance_paint_white]
+id = 7342
+format = "boolean"
+persist = true
+
+[penance_paint_blue]
+id = 7343
+format = "boolean"
+persist = true
+
+[penance_paint_green]
+id = 7344
+format = "boolean"
+persist = true

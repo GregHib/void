@@ -334,6 +334,10 @@ id = 10565
 
 [penance_trident]
 id = 15438
+category = "staff"
+special_energy = 500
+special = "reap"
+weapon_type = "penance_trident"
 tradeable = false
 weight = 3.175
 slot = "Weapon"
@@ -612,6 +616,10 @@ kept = "Vanish"
 
 [penance_master_trident]
 id = 15485
+category = "staff"
+special_energy = 500
+special = "reap"
+weapon_type = "penance_trident"
 tradeable = false
 weight = 3.175
 slot = "Weapon"

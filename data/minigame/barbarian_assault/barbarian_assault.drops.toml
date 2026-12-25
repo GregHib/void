@@ -1,0 +1,60 @@
+# https://runescape.wiki/w/Rewards_(Barbarian_Assault)?oldid=5043915#Gambling
+# Only described as common, rare and very rare, so the rare chances are guesses
+[barbarian_assault_low_gamble_drop_table]
+roll = 6500
+drops = [
+    { id = "uncut_sapphire_noted", chance = 499 },
+    { id = "snape_grass_noted", amount = 2, chance = 498 },
+    { id = "nature_rune", amount = 3, chance = 498 },
+    { id = "toads_legs_noted", amount = 3, chance = 498 },
+    { id = "coal_noted", amount = 5, chance = 498 },
+    { id = "cosmic_rune", amount = 5, chance = 498 },
+    { id = "raw_lobster_noted", amount = 2, chance = 498 },
+    { id = "big_bones_noted", amount = 2, chance = 498 },
+    { id = "adamant_arrow", amount = 6, chance = 498 },
+    { id = "law_rune", amount = 2, chance = 498 },
+    { id = "orange_tree_seed", amount = 3, chance = 498 },
+    { id = "oak_plank_noted", amount = 2, chance = 498 },
+    { id = "strawberry_seed", chance = 498 },
+    { id = "dragon_med_helm", chance = 25 },
+]
+
+[barbarian_assault_medium_gamble_drop_table]
+roll = 6500
+drops = [
+    { id = "babydragon_bones_noted", chance = 498 },
+    { id = "unicorn_horn_noted", chance = 498 },
+    { id = "green_dragonhide_noted", chance = 498 },
+    { id = "adamant_arrow", amount = 13, chance = 498 },
+    { id = "strawberry_seed", amount = 2, chance = 498 },
+    { id = "red_spiders_eggs_noted", amount = 5, chance = 498 },
+    { id = "law_rune", amount = 5, chance = 498 },
+    { id = "death_rune", amount = 5, chance = 498 },
+    { id = "raw_swordfish_noted", amount = 3, chance = 498 },
+    { id = "teak_plank_noted", amount = 2, chance = 498 },
+    { id = "toadflax_seed", chance = 498 },
+    { id = "gold_ore_noted", amount = 4, chance = 498 },
+    { id = "uncut_sapphire_noted", amount = 2, chance = 498 },
+    { id = "dragon_med_helm", chance = 25 },
+    { id = "dragon_chainbody" },
+]
+
+[barbarian_assault_high_gamble_drop_table]
+roll = 6500
+drops = [
+    { id = "adamantite_ore_noted", amount = 2, chance = 498 },
+    { id = "babydragon_bones_noted", amount = 2, chance = 498 },
+    { id = "blood_rune", amount = 7, chance = 498 },
+    { id = "curry_tree_seed", chance = 498 },
+    { id = "emerald_noted", amount = 3, chance = 498 },
+    { id = "green_dragonhide_noted", amount = 2, chance = 498 },
+    { id = "limpwurt_root_noted", amount = 2, chance = 498 },
+    { id = "mahogany_plank_noted", amount = 2, chance = 498 },
+    { id = "law_rune", amount = 7, chance = 498 },
+    { id = "raw_shark_noted", amount = 2, chance = 498 },
+    { id = "rune_arrow", amount = 7, chance = 498 },
+    { id = "strawberry_seed", amount = 4, chance = 498 },
+    { id = "unicorn_horn_noted", amount = 2, chance = 498 },
+    { id = "dragon_med_helm", chance = 25 },
+    { id = "dragon_chainbody" },
+]
