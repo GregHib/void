@@ -352,7 +352,8 @@ class StealingCreation : Script {
         /**
          * Whether there's enough of the game held by [npc] left to be worth joining
          */
-        fun joinable(npc: NPC): Boolean = npc.index != -1 && !npc["stealing_creation_ended", false] &&
+        fun joinable(npc: NPC): Boolean = npc.index != -1 &&
+            !npc["stealing_creation_ended", false] &&
             npc["stealing_creation_end_tick", gameTicks] - npc["stealing_creation_ticks", 0] > TimeUnit.MINUTES.toTicks(LATE_MINUTES)
 
         /**
