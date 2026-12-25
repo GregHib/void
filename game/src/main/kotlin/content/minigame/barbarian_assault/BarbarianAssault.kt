@@ -38,6 +38,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.move
 import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Region
@@ -135,16 +136,28 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     }
 
     private fun quit(player: Player, wave: PenanceWave) {
-        val team = wave.team
-        val outside = Rows.get("barbarian_assault_rooms.room_${team.room}").tile("outside")
+        val outside = Rows.get("barbarian_assault_rooms.room_${wave.team.room}").tile("outside")
+        abandon(player, wave)
+        player.tele(outside)
+    }
+
+    /**
+     * Ends the wave for everyone as [player] is no longer part of it, wherever they are now
+     */
+    private fun abandon(player: Player, wave: PenanceWave) {
         fail(wave, "${player.name} has left the arena. Your team must start the wave again.", player) // TODO proper message
         release(player)
-        player.tele(outside)
         AssaultRecruitment.leave(player)
     }
 
     private fun tick(wave: PenanceWave) {
         wave.ticks++
+        // However they got out, nobody can be in a wave without being in its arena
+        val missing = wave.players.firstOrNull { Instances.owner(it.tile) != wave.instance }
+        if (missing != null) {
+            abandon(missing, wave)
+            return
+        }
         if (wave.ticks % CALL_TICKS == 0) {
             PenanceCalls.change(wave)
         }
@@ -282,6 +295,8 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         }
         player["minigame_format"] = "none"
         player.close("barbarian_assault_${wave.role(player)}")
+        // The price checker gives back what was put in it
+        player.closeInterfaces()
         removeSupplies(player)
         if (player.dead) {
             return
@@ -289,7 +304,6 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         player.clearInstance()
         // Anything still in the air was aimed at someone in the arena
         player.queue.clear("hit")
-        player.closeInterfaces()
         player.mode = EmptyMode
         player.levels.clear()
         player.curePoison()

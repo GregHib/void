@@ -47,6 +47,7 @@ class QuickStartRoom : Script {
             walkToDelay(outside)
             set("quick_start_role", role)
             walkOverDelay(inside)
+            message(unready(this) ?: return@objectOperate)
         }
 
         entered("barbarian_assault_quick_start_room") {
@@ -56,10 +57,6 @@ class QuickStartRoom : Script {
             set("quick_start_entered", GameLoop.tick)
             open("barbarian_assault_room_count")
             softTimers.start("quick_start_room")
-            val reason = unready(this)
-            if (reason != null) {
-                message(reason)
-            }
             update()
         }
 
@@ -69,7 +66,7 @@ class QuickStartRoom : Script {
             update()
         }
 
-        // Somebody who couldn't be taken might have made space since
+        // Somebody who couldn't be taken might have made space or stopped what they were doing since
         timerStart("quick_start_room") { CHECK_TICKS }
 
         timerTick("quick_start_room") {

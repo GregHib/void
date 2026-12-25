@@ -9,7 +9,8 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 /**
  * "Wearing the full set of armour will make the player's prayer points increase automatically at a rate of 30 points per
- * minute" https://runescape.wiki/w/Penance_armour?oldid=4934459
+ * minute" https://runescape.wiki/w/Penance_armour?oldid=4934459, out of 990 at level 99. Three levels a minute is also what it
+ * takes to do as the page says and keep Rapid Heal going with more than +4 prayer bonus
  */
 class PenanceArmour : Script {
     init {
@@ -56,8 +57,8 @@ class PenanceArmour : Script {
         player.equipped(EquipSlot.Feet).id == "runner_boots"
 
     companion object {
-        private const val TICKS = 10
-        private const val RESTORED = 3
+        private const val TICKS = 33
+        private const val RESTORED = 1
         private val HATS = setOf("fighter_hat", "ranger_hat", "runner_hat", "healer_hat")
     }
 }

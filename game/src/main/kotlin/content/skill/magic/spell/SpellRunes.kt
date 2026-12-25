@@ -68,7 +68,10 @@ object SpellRunes {
             required.keys.removeIf { it.endsWith("_rune") }
         }
         dungeoneeringMagicBoxes(player, required, spell)
-        checkMinigame(player, required)
+        // The barbarians supply theirs to fight with, not to enchant or smelt with
+        if (player["minigame_format", "none"] != "barbarian_assault" || Tables.intOrNull("spells.$spell.max_hit") != null) {
+            checkMinigame(player, required)
+        }
         if (World.members) {
             removeCombo(required, "mist_rune", "air_rune", "water_rune")
             removeCombo(required, "dust_rune", "air_rune", "earth_rune")

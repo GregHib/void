@@ -24,6 +24,7 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
@@ -366,15 +367,15 @@ class AssaultLobbyTest : WorldTest() {
         assertEquals(10, player.levels.get(Skill.Prayer))
         player.equipment.set(EquipSlot.Feet.index, "runner_boots")
         tick(101)
-        assertEquals(40, player.levels.get(Skill.Prayer))
+        assertEquals(13, player.levels.get(Skill.Prayer))
         player.equipment.set(EquipSlot.Feet.index, "")
         tick(50)
-        assertEquals(40, player.levels.get(Skill.Prayer))
+        assertEquals(13, player.levels.get(Skill.Prayer))
         player.equipment.set(EquipSlot.Feet.index, "runner_boots")
         player.softTimers.stopAll()
         player.levels.drain(Skill.Prayer, 10)
         tick(101)
-        assertEquals(60, player.levels.get(Skill.Prayer))
+        assertEquals(6, player.levels.get(Skill.Prayer))
     }
 
     @Test
@@ -431,5 +432,15 @@ class AssaultLobbyTest : WorldTest() {
         tick(6)
         assertNull(players.first().penanceWave)
         assertTrue(players.drop(1).all { it.penanceWave != null })
+    }
+
+    @Test
+    fun `Nobody is taken into the arena part way through a teleport`() {
+        val player = soldier("player")
+        assertNull(AssaultRooms.unready(player, "attacker"))
+        Teleport.teleport(player, Tile(3200, 3200), "jewellery")
+        assertNotNull(AssaultRooms.unready(player, "attacker"))
+        tick(2)
+        assertNotNull(AssaultRooms.unready(player, "attacker"))
     }
 }

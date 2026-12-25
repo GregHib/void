@@ -8,7 +8,9 @@ import content.entity.combat.hit.hit
 import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisonDamage
 import content.quest.instance
+import content.skill.magic.spell.hasSpellItems
 import content.skill.prayer.prayersBlocked
+import content.social.trade.offer
 import floorItemOption
 import interfaceOption
 import itemOnItem
@@ -24,6 +26,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
@@ -46,6 +49,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimit
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Area
@@ -828,5 +832,64 @@ class BarbarianAssaultTest : WorldTest() {
         }
         assertEquals(0, wave.score("eggs_collected"))
         assertEquals(0, PenanceAttackers.damage(players.attacker, 300, "cannon", ""))
+    }
+
+    @Test
+    fun `Supplies in the price checker don't leave the arena`() {
+        val players = start()
+        val attacker = players.attacker
+        attacker.inventory.add("mithril_arrow", 50)
+        attacker.inventory.add("rune_scimitar")
+        attacker.open("price_checker")
+        attacker.inventory.transaction {
+            moveToLimit("mithril_arrow", 50, attacker.offer)
+            moveToLimit("rune_scimitar", 1, attacker.offer)
+        }
+        assertFalse(attacker.inventory.contains("mithril_arrow"))
+        Despawn.player(players.defender)
+        assertEquals(listOf("rune_scimitar"), attacker.inventory.items.filter { it.isNotEmpty() }.map { it.id })
+        assertTrue(attacker.offer.isEmpty())
+    }
+
+    @Test
+    fun `Getting out of the arena any other way ends the wave`() {
+        val players = start()
+        val wave = players.wave
+        val healer = players.healer
+        healer.inventory.add("healing_vial")
+        healer.tele(3200, 3200)
+        tick(2)
+        assertTrue(wave.over)
+        assertNull(healer.penanceWave)
+        assertNull(healer.assaultTeam)
+        assertTrue(healer.inventory.isEmpty())
+        assertEquals(Tile(3200, 3200), healer.tile)
+        assertTrue(players.attacker.tile in Areas["barbarian_assault_room_1"])
+    }
+
+    @Test
+    fun `The arena's runes are only for fighting with`() {
+        val players = start()
+        val attacker = players.attacker
+        attacker.experience.set(Skill.Magic, 14_000_000.0)
+        attacker.inventory.add("elemental_rune", 50)
+        attacker.inventory.add("catalytic_rune", 50)
+        for (spell in listOf("fire_blast", "wind_wave", "entangle")) {
+            assertTrue(attacker.hasSpellItems(spell)) { spell }
+        }
+        for (spell in listOf("high_level_alchemy", "superheat_item", "enchant_level_5", "bones_to_bananas")) {
+            assertFalse(attacker.hasSpellItems(spell)) { spell }
+        }
+    }
+
+    @Test
+    fun `Rings of life aren't used up`() {
+        val players = start()
+        val attacker = players.attacker
+        attacker.equipment.set(EquipSlot.Ring.index, "ring_of_life")
+        attacker.levels.set(Skill.Constitution, 50)
+        tick(2)
+        assertEquals("ring_of_life", attacker.equipped(EquipSlot.Ring).id)
+        assertEquals(players.wave.instance, Instances.owner(attacker.tile))
     }
 }

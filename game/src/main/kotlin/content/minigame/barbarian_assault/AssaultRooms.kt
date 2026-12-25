@@ -18,6 +18,7 @@ import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.queue.ActionPriority
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -239,6 +240,10 @@ class AssaultRooms : Script {
          * @return why [player] can't be taken into the arena
          */
         fun unready(player: Player, role: String): String? {
+            // Whatever they are in the middle of, such as a teleport, would finish in the arena
+            if (player.delayed || player.queue.contains(ActionPriority.Strong)) {
+                return "${player.name} is busy at the moment."
+            }
             // Closing any of these gives back items which haven't been checked
             if (player.menu == "trade_main" || player.menu == "trade_confirm" || player.menu == "price_checker") {
                 return "${player.name} is busy at the moment."

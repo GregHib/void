@@ -3,7 +3,6 @@ package content.skill.magic.book.modern
 import content.entity.player.dialogue.type.choice
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
-import content.minigame.barbarian_assault.penanceWave
 import content.skill.magic.Magic
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
@@ -30,11 +29,6 @@ class Alchemy : Script {
         onItem("modern_spellbook:*_level_alchemy") { item, id ->
             if (tile in Areas["mage_training_arena_alchemists_playground"]) {
                 message("You can only alch items from the cupboards!")
-                return@onItem
-            }
-            if (penanceWave != null) {
-                // The runes are only there to fight with
-                message("You can't cast that in the arena.") // TODO proper message
                 return@onItem
             }
             if (item.def.contains("destroy")) {
