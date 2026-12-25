@@ -139,6 +139,12 @@ add = ["pineapple_pizza"]
 ticks = 2
 message = "You add the pineapple to the pizza. Why?"
 
+[raw_swamp_paste]
+remove = ["pot_of_flour", "swamp_tar"]
+add = ["raw_swamp_paste", "empty_pot"]
+ticks = 1
+message = "You mix the flour with the swamp tar. It mixes into a paste."
+
 [bread_dough_bucket]
 skill = "cooking"
 remove = ["bucket_of_water", "pot_of_flour"]
@@ -497,9 +503,3 @@ remove = ["bowl", "cooked_sweetcorn"]
 add = ["sweetcorn_bowl"]
 ticks = 2
 message = "You put the cooked sweetcorn into the bowl."
-
-[raw_swamp_paste]
-remove = ["pot_of_flour", "swamp_tar"]
-add = ["raw_swamp_paste", "empty_pot"]
-ticks = 1
-message = "You mix the flour with the swamp tar. It mixes into a paste."
