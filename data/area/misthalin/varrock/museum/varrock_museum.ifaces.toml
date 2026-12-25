@@ -295,6 +295,9 @@ id = 39
 id = 533
 type = "main_screen"
 
+[.panel]
+id = 27
+
 [.number]
 id = 25
 

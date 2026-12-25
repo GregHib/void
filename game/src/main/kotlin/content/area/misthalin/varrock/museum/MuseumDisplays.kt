@@ -298,7 +298,9 @@ class MuseumDisplays : Script {
             return
         }
         set("museum_quiz_question", question.rowId)
-        interfaces.sendText("museum_quiz", "number", (get("museum_quiz_$display", 0) + 1).toString())
+        // TODO models of the creature on display
+        interfaces.sendVisibility("museum_quiz", "panel", true)
+        interfaces.sendText("museum_quiz", "number", question.int("number").toString().padStart(2, '0'))
         interfaces.sendText("museum_quiz", "question", question.string("question"))
         for ((index, answer) in question.stringList("answers").withIndex()) {
             interfaces.sendText("museum_quiz", "answer_${index + 1}", answer)
