@@ -31,7 +31,7 @@ max_hit_crush = 500
 combat_def = "avatar_of_destruction"
 hunt_mode = "aggressive"
 immune_poison = true
-respawn_delay = 25 # Guessed
+respawn_delay = 60 # About 36 seconds: https://youtu.be/_Voy58Z3B8k?t=85
 
 # https://runescape.wiki/w/Avatar_of_Creation?oldid=4455072
 [avatar_of_creation_soul_wars]
@@ -45,7 +45,7 @@ max_hit_crush = 460
 combat_def = "avatar_of_creation"
 hunt_mode = "aggressive"
 immune_poison = true
-respawn_delay = 25 # Guessed
+respawn_delay = 60 # About 36 seconds: https://youtu.be/_Voy58Z3B8k?t=85
 
 [pyrefiend_soul_wars]
 id = 8598

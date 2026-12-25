@@ -214,7 +214,8 @@ object Target {
             return false
         }
         if (sourceTeam == targetTeam) {
-            if (message) source.message("You can't attack players on your own team.") // TODO proper message
+            // https://youtu.be/yWtNM5GsuR4?t=9
+            if (message) source.message("You can't attack players on your own team.")
             return false
         }
         if (SoulWars.sheltered(source) || SoulWars.sheltered(target)) {

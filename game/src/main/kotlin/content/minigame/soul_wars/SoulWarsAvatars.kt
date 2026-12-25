@@ -59,7 +59,8 @@ class SoulWarsAvatars : Script {
             }
             // "Each shard sacrificed to the Soul Obelisk will lower the Avatar's level by one."
             avatar.dec("soul_wars_level", amount)
-            message("You charge the Soul Obelisk and weaken the enemy avatar.") // TODO proper message
+            // https://youtu.be/mdsn253mGv4?t=134
+            message("You charge the soul obelisk and weaken the enemy avatar.")
             SoulWarsActivity.add(this, OFFER_ACTIVITY)
         }
 
@@ -91,6 +92,8 @@ class SoulWarsAvatars : Script {
 
     private fun Player.canAttack(team: String, avatar: NPC): Boolean {
         if (SoulWars.team(this) != SoulWars.enemy(team)) {
+            // https://youtu.be/gvcoS03RI6M?t=424
+            message("You cannot attack your own team's avatar.")
             return false
         }
         val level = avatar["soul_wars_level", 100]
@@ -103,7 +106,7 @@ class SoulWarsAvatars : Script {
 
     private fun NPC.killed(team: String, log: String) {
         SoulWars.nomad().inc("soul_wars_${team}_avatar_deaths")
-        // Guessed, the avatar comes back at full strength
+        // Back to level 100 and full health whatever it was before: https://youtu.be/_Voy58Z3B8k?t=121
         set("soul_wars_level", 100)
         val killer = damageDealers.maxByOrNull { it.value }?.key as? Player ?: return
         killer.inc("soul_wars_avatar_kills")
@@ -119,6 +122,6 @@ class SoulWarsAvatars : Script {
 
     companion object {
         private const val OFFER_ACTIVITY = 100 // Guessed
-        private const val BURY_ACTIVITY = 100 // Guessed
+        private const val BURY_ACTIVITY = 200 // "One bone = 20-25%" https://youtu.be/5Urq-xGkBs8?t=103
     }
 }

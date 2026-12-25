@@ -87,11 +87,13 @@ class SoulWarsDeath : Script {
      */
     private suspend fun Player.pass(target: GameObject, inside: Boolean, dx: Int = 0, dy: Int = 0) {
         if (!inside) {
-            message("Onward! You have no reason to go back inside.") // TODO proper message
+            // https://youtu.be/b7A7g7fzbi0?t=113
+            message("You may not enter a sanctuary.")
             return
         }
         if (contains("soul_wars_ghost")) {
-            message("You can't leave until you have a body again.") // TODO proper message
+            // https://youtu.be/yWtNM5GsuR4?t=89
+            message("If you die, you must wait 15 seconds before you can rejoin the battle.")
             return
         }
         walkOverDelay(target.tile.add(dx, dy))

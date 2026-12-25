@@ -4,7 +4,6 @@ import content.entity.combat.underAttack
 import content.entity.effect.toxin.curePoison
 import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.intEntry
-import content.entity.player.dialogue.type.statement
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import world.gregs.voidps.engine.Script
@@ -31,15 +30,15 @@ class SoulWarsSupplies : Script {
         }
 
         objectOperate("Take-x", "soul_wars_bandage_table_*") {
-            takeBandages(amount())
+            takeBandages(intEntry("How many bandages would you like?").coerceAtLeast(1))
         }
 
         objectOperate("Take-from", "soul_wars_potion_table_*") {
-            take("explosive_potion_soul_wars", 1, "any more explosive potions")
+            take("explosive_potion_soul_wars", 1, "the potion")
         }
 
         objectOperate("Take-x", "soul_wars_potion_table_*") {
-            take("explosive_potion_soul_wars", amount(), "any more explosive potions")
+            take("explosive_potion_soul_wars", intEntry("How many potions would you like?").coerceAtLeast(1), "the potions") // TODO proper message
         }
 
         objectOperate("Take-from", "soul_wars_barricade_table_*") {
@@ -47,7 +46,7 @@ class SoulWarsSupplies : Script {
                 message("You can only carry one barricade at a time.") // TODO proper message
                 return@objectOperate
             }
-            take("barricade_soul_wars", 1, "a barricade")
+            take("barricade_soul_wars", 1, "the barricade")
         }
 
         consumable("bandages_soul_wars") {
@@ -64,16 +63,20 @@ class SoulWarsSupplies : Script {
                 message("You don't want to be healing your enemies!") // TODO proper message
                 return@itemOnPlayerOperate
             }
+            if (target.levels.get(Skill.Constitution) >= target.levels.getMax(Skill.Constitution)) {
+                // https://youtu.be/x1894rQtr4s?t=54
+                message("That player does not currently need bandaging.")
+                return@itemOnPlayerOperate
+            }
             anim("human_lockedchest")
             delay(3)
             if (!inventory.remove(slot, item.id)) {
                 return@itemOnPlayerOperate
             }
-            // Nothing is earned for bandaging someone who isn't hurt
-            if (target.levels.get(Skill.Constitution) < target.levels.getMax(Skill.Constitution)) {
-                SoulWarsActivity.add(this, BANDAGE_ACTIVITY)
-            }
+            SoulWarsActivity.add(this, BANDAGE_ACTIVITY)
             bandage(target)
+            // https://youtu.be/DCvtvyO-UrE?t=161
+            target.message("Your team mate used a bandage to heal you.")
         }
 
         for (item in listOf("bones_soul_wars", "soul_fragment", "barricade_soul_wars", "explosive_potion_soul_wars")) {
@@ -109,17 +112,12 @@ class SoulWarsSupplies : Script {
         }
     }
 
-    /**
-     * "Take-x of 0 gives 1"
-     */
-    private suspend fun Player.amount() = intEntry("Enter amount:").coerceAtLeast(1)
-
     private suspend fun Player.takeBandages(amount: Int) {
         if (underAttack) {
             message("You're too busy to be taking bandages now.")
             return
         }
-        take("bandages_soul_wars", amount, "any more bandages")
+        take("bandages_soul_wars", amount, "the bandages")
     }
 
     private suspend fun Player.take(item: String, amount: Int, name: String) {
@@ -127,7 +125,8 @@ class SoulWarsSupplies : Script {
             return
         }
         if (inventory.isFull()) {
-            statement("Your inventory is too full to hold $name.")
+            // https://youtu.be/DCvtvyO-UrE?t=439
+            message("You do not have enough space in your inventory to take $name.")
             return
         }
         inventory.addToLimit(item, amount)
@@ -158,8 +157,15 @@ class SoulWarsSupplies : Script {
             message("They don't have enough room to take that.") // TODO proper message
             return
         }
-        if (inventory.remove(slot, item, amount)) {
-            target.inventory.add(item, amount)
+        if (!inventory.remove(slot, item, amount)) {
+            return
+        }
+        target.inventory.add(item, amount)
+        // https://youtu.be/40eRyuccoF4?t=2
+        when {
+            item != "soul_fragment" -> return
+            amount == 1 -> target.message("Your team mate gave you a soul fragment.")
+            else -> target.message("Your team mate gave you some soul fragments.")
         }
     }
 

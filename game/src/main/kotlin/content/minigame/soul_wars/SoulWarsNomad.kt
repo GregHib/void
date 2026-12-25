@@ -23,6 +23,10 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 class SoulWarsNomad : Script {
     init {
         npcOperate("Talk-to", "nomad_soul_wars,zimberfizz") {
+            if (!get("soul_wars_met_nomad", false)) {
+                introduce()
+                return@npcOperate
+            }
             npc<Happy>("nomad_soul_wars_2", "Aha, you again. How can I help?")
             choice {
                 option<Quiz>("Can you tell me more about Soul Wars?") {
@@ -33,6 +37,21 @@ class SoulWarsNomad : Script {
                 }
                 option<Neutral>("Actually, I don't want to talk to you.")
             }
+        }
+    }
+
+    /**
+     * The first time a player speaks to him: https://youtu.be/gvcoS03RI6M?t=138
+     */
+    private suspend fun Player.introduce() {
+        set("soul_wars_met_nomad", true)
+        player<Quiz>("What is this place?")
+        npc<Neutral>("nomad_soul_wars_2", "This is Soul Wars, an ancient battleground where you must fight to crush the souls of your enemies!")
+        choice {
+            option<Quiz>("Can you tell me more about Soul Wars?") {
+                explain()
+            }
+            option<Neutral>("I have to go; I think I left my house on fire.")
         }
     }
 

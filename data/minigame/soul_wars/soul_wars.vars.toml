@@ -28,3 +28,7 @@ persist = true
 [soul_wars_tutorial_complete]
 format = "boolean"
 persist = true
+
+[soul_wars_met_nomad]
+format = "boolean"
+persist = true

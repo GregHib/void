@@ -5,7 +5,9 @@ import content.entity.combat.damageDealers
 import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.player.dialogue.Angry
+import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.statement
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import world.gregs.voidps.engine.Script
@@ -215,11 +217,11 @@ class SoulWars : Script {
                 continue
             }
             val before = owner(place)
-            val value = (get("soul_wars_${place}_control", NEUTRAL) + if (red > blue) 1 else -1).coerceIn(0, 30)
+            val value = (get("soul_wars_${place}_control", NEUTRAL) + if (red > blue) CAPTURE_STEP else -CAPTURE_STEP).coerceIn(0, 30)
             set("soul_wars_${place}_control", value)
             val owner = owner(place)
             if (owner != before) {
-                changeOwner(place, owner)
+                changeOwner(place, before, owner)
             }
         }
     }
@@ -244,21 +246,23 @@ class SoulWars : Script {
      */
     private fun Player.counts() = !dead && !sheltered(this)
 
-    private fun changeOwner(place: String, owner: String?) {
+    /**
+     * Wording from recordings of games in 2009 and 2011: https://youtu.be/yWtNM5GsuR4 https://youtu.be/DCvtvyO-UrE
+     */
+    private fun changeOwner(place: String, before: String?, owner: String?) {
         val id = if (place == "obelisk") "soul_obelisk" else "soul_wars_graveyard_barrier_${place.removeSuffix("_graveyard")}"
         val obj = GameObjects.at(OBJECTS.getValue(place)).firstOrNull { it.id.startsWith(id) } ?: return
         GameObjects.replace(obj, if (owner == null) id else "${id}_$owner")
-        if (owner == null) {
-            return
-        }
-        val colour = if (owner == "red") "<col=A31818>red</col>" else "<col=3232D1>blue</col>"
         val name = when (place) {
             "obelisk" -> "soul obelisk"
             "east_graveyard" -> "eastern graveyard"
             else -> "western graveyard"
         }
+        val team = owner ?: before
+        val colour = if (team == "red") "<col=A31818>red</col>" else "<col=3232D1>blue</col>"
+        val change = if (owner == null) "lost" else "taken"
         for (player in playing("blue") + playing("red")) {
-            player.message("The $colour team has taken control of the $name.") // TODO proper message
+            player.message("The $colour team has $change control of the $name.")
         }
     }
 
@@ -293,7 +297,6 @@ class SoulWars : Script {
     private fun Player.reward(team: String, winner: String?, late: Boolean) {
         inc("soul_wars_games_played")
         if (late) {
-            message("You joined the game too late to earn any Zeal.") // TODO proper message
             return
         }
         val zeal = when (winner) {
@@ -301,13 +304,17 @@ class SoulWars : Script {
             null -> 2
             else -> 1
         }
-        val total = inc("zeal", zeal, max = MAX_ZEAL)
+        inc("zeal", zeal, max = MAX_ZEAL)
         jingle(if (winner == team) "soul_wars_win" else "soul_wars_loss")
-        // TODO proper messages
-        when (winner) {
-            team -> message("Your team won. You are awarded 3 Zeal. You now have $total Zeal.")
-            null -> message("The game was a draw. You are awarded 2 Zeal. You now have $total Zeal.")
-            else -> message("Your team lost. You are awarded 1 Zeal. You now have $total Zeal.")
+        // Winners and losers are told the same thing: https://youtu.be/mdsn253mGv4?t=220 https://youtu.be/yWtNM5GsuR4?t=553
+        val result = if (winner == null) {
+            "The game was a draw! You receive $zeal Zeal for your participation in this game." // TODO proper message
+        } else {
+            "The $winner team was victorious! You receive $zeal Zeal for your participation in this game."
+        }
+        message(result)
+        queue("soul_wars_end") {
+            npc<Neutral>("nomad_soul_wars_2", result)
         }
     }
 
@@ -361,6 +368,7 @@ class SoulWars : Script {
     companion object {
         const val NEUTRAL = 15
         const val MAX_ZEAL = 50_000 // https://runescape.wiki/w/Soul_Wars/Rewards?oldid=4462228
+        private const val CAPTURE_STEP = 3 // A lone player takes about ten seconds from neutral in recordings
         private const val ROTATION_TICKS = 5
         private const val ROTATIONS_PER_MINUTE = 20
         private const val JOIN_CUTOFF_MINUTES = 3
@@ -473,6 +481,12 @@ class SoulWars : Script {
                 set("soul_wars_late", true)
             }
             waiting(team).add(this)
+            if (contains("soul_wars_late")) {
+                queue("soul_wars_late") {
+                    // Spelt as it was in game: https://youtu.be/j2Kz9k2MaWg?t=126
+                    statement("Warning: the current game is almost over. If you enter this game, you will not recieve any Zeal for your participation.")
+                }
+            }
             // The overlay draws itself from the values it has when it opens
             refresh(this)
             open("soul_wars_waiting")
@@ -541,7 +555,7 @@ class SoulWars : Script {
             client?.sendPlayerPriority(true)
             refresh(this)
             queue("soul_wars_start") {
-                // Unverified for 2011, it is what Nomad says in the 2021 version
+                // https://youtu.be/DCvtvyO-UrE?t=4
                 npc<Angry>("nomad_soul_wars_2", "The time is now! Crush their souls!")
             }
         }

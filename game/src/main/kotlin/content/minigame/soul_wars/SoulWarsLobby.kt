@@ -67,7 +67,8 @@ class SoulWarsLobby : Script {
             return false
         }
         if (equipped(EquipSlot.Cape).isNotEmpty() || inventory.items.any { it.def["slot", EquipSlot.None] == EquipSlot.Cape }) {
-            message("You cannot enter the lobby with a cape.") // TODO proper message
+            // https://youtu.be/gvcoS03RI6M?t=194
+            message("You cannot wear capes in the arena.")
             return false
         }
         val illegal = (inventory.items.asSequence() + equipment.items.asSequence()).any { it.isNotEmpty() && !combatItem(it) }

@@ -59,7 +59,7 @@ class SoulWarsActivity : Script {
         private const val MAX = 1000
         private const val LOW = 250 // The bar turns red below a quarter
         private const val DRAIN_TICKS = 5
-        private const val DRAIN = 10 // Guessed, empties in five minutes
+        private const val DRAIN = 16 // About half a percent a second: https://youtu.be/j2Kz9k2MaWg?t=262
         private const val HIT = 50 // Guessed
 
         /**
