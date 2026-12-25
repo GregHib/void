@@ -102,6 +102,14 @@ class SoulWarsBotsTest : WorldTest() {
         until(1500, bots) { destruction.levels.get(Skill.Constitution) == full }
     }
 
+    @Test
+    fun `Bots go back to their waiting rooms once a game ends`() {
+        Settings.load(mapOf("soulWars.minPlayers" to "1", "soulWars.lobbyMinutes" to "1", "soulWars.gameMinutes" to "1"))
+        val bots = startGame(listOf("soul_wars_blue_fighter_obelisk", "soul_wars_red_fighter_obelisk"))
+        until(200, bots) { SoulWars.gameActive() }
+        until(200, bots) { bots[0].tile !in Areas["soul_wars_blue_waiting_room"] || bots[1].tile !in Areas["soul_wars_red_waiting_room"] }
+    }
+
     private fun startGame(roles: List<String>): List<Player> {
         val bots = roles.map { spawn(it) }
         until(100, bots) { bots.any { it["soul_wars_team", ""].isEmpty() } }
