@@ -122,5 +122,7 @@ class KharaziCaves : Script {
         }
         message("You smash the boulder to bits.") // TODO proper message
         boulder.remove(ticks = 20)
+        // The ground under the boulder can't be walked on
+        walkOverDelay(Tile(tile.x.coerceIn(boulder.tile.x, boulder.tile.x + 1), if (tile.y > boulder.tile.y) boulder.tile.y - 1 else boulder.tile.y + 2))
     }
 }

@@ -1,5 +1,6 @@
 package content.quest.member.back_to_my_roots
 
+import content.entity.combat.Combat.Companion.combat
 import content.entity.combat.killer
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Happy
@@ -17,6 +18,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -61,6 +63,15 @@ class JadeVine : Script {
 
         objectOperate("Attack", "wild_jade_vine_patch") { (target) ->
             fight(target)
+        }
+
+        // The patch it grows from blocks line of sight
+        npcOperate("Attack", "wild_jade_vine") {
+            if (!has(Skill.Slayer, it.target.def["slayer_level", 0])) {
+                message("You need a higher slayer level to know how to wound this monster.")
+                return@npcOperate
+            }
+            it.replace { combat(this, it.target) }
         }
 
         npcDeath("wild_jade_vine") {

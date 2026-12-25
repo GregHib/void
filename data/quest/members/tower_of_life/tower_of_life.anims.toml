@@ -9,3 +9,15 @@ id = 5843
 
 [symbol_of_life_activate]
 id = 5844
+
+[newtroost_attack]
+id = 2299
+
+[spidine_attack]
+id = 143
+
+[spidine_defend]
+id = 144
+
+[spidine_death]
+id = 146

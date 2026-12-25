@@ -1,0 +1,53 @@
+[newtroost]
+defend_anim = "evil_chicken_defend"
+death_anim = "evil_chicken_death"
+
+[newtroost.melee]
+range = 1
+anim = "newtroost_attack"
+target_hit = { offense = "stab", max = 30 }
+
+[unicow]
+defend_anim = "calf_defend"
+death_anim = "calf_death"
+
+[unicow.melee]
+range = 1
+anim = "calf_attack"
+target_hit = { offense = "crush", max = 40 }
+
+[spidine]
+defend_anim = "spidine_defend"
+death_anim = "spidine_death"
+
+[spidine.melee]
+range = 1
+anim = "spidine_attack"
+target_hit = { offense = "slash", max = 50 }
+
+[swordchick]
+defend_anim = "chicken_defend"
+death_anim = "chicken_death"
+
+[swordchick.melee]
+range = 1
+anim = "chicken_attack"
+target_hit = { offense = "stab", max = 50 }
+
+[jubster]
+defend_anim = "chompy_bird_defend"
+death_anim = "chompy_bird_death"
+
+[jubster.melee]
+range = 1
+anim = "jubbly_update_attack"
+target_hit = { offense = "crush", max = 90 }
+
+[frogeel]
+defend_anim = "frogeel_defend"
+death_anim = "frogeel_death"
+
+[frogeel.melee]
+range = 1
+anim = "frogeel_attack"
+target_hit = { offense = "slash", max = 100 }

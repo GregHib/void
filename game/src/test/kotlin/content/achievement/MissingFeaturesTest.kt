@@ -3,6 +3,7 @@ package content.achievement
 import WorldTest
 import content.area.misthalin.varrock.museum.kudos
 import content.entity.combat.hit.directHit
+import content.entity.combat.target
 import content.entity.player.bank.bank
 import content.skill.farming.Farming
 import dialogueOption
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test
 import set
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.data.definition.Areas
@@ -95,6 +97,32 @@ class MissingFeaturesTest : WorldTest() {
     }
 
     @Test
+    fun `Villagers in the shrine open the rubium mine`() {
+        skipMissing(true)
+        val player = createPlayer(Tile(2350, 5099))
+        val guard = createNPC("witchaven_villager_witchaven_4", Tile(2350, 5100))
+        player.npcOption(guard, "Talk-to")
+        tick(4)
+        player.skipDialogues()
+        tick(2)
+
+        assertEquals(Tile(2629, 4888), player.tile)
+    }
+
+    @Test
+    fun `Break the rocks to reach the last rubium room`() {
+        val player = createPlayer(Tile(2636, 4917, 2))
+        player.level(Skill.Mining, 99)
+        player.inventory.add("rune_pickaxe")
+        player.objectOption(GameObjects.find(Tile(2637, 4917, 2), "witchaven_mine_rocks"), "Break")
+        tick(8)
+        player.walkTo(Tile(2638, 4917, 2))
+        tick(5)
+
+        assertEquals(Tile(2638, 4917, 2), player.tile)
+    }
+
+    @Test
     fun `Mine and sell rubium`() {
         skipMissing(true)
         val player = createPlayer(Tile(2636, 4888, 1))
@@ -118,6 +146,29 @@ class MissingFeaturesTest : WorldTest() {
 
         assertEquals(30, seller.inventory.count("coins"))
         assertTrue(seller["volatile_valuables_task", false])
+    }
+
+    @Test
+    fun `Created creatures can always reach their owner`() {
+        val altar = GameObjects.find(Tile(3058, 4410), "symbol_of_life")
+        repeat(10) {
+            val player = createPlayer(Tile(3058, 4409))
+            player.inventory.add("feather", "eye_of_newt")
+            for (item in listOf("feather", "eye_of_newt")) {
+                player.itemOnObject(altar, player.inventory.indexOf(item))
+                tick(3)
+                player.skipDialogues()
+            }
+            player.objectOption(altar, "Activate")
+            tick(3)
+            player.skipDialogues()
+            tick(3)
+            val newtroost = NPCs.at(player.tile.regionLevel).first { it.id == "newtroost" }
+            assertTrue(newtroost.tile.y < 4411, "Spawned behind the altar at ${newtroost.tile}")
+            tickIf { !player.hasClock("under_attack") }
+            NPCs.remove(newtroost)
+            tick(2)
+        }
     }
 
     @Test
@@ -227,11 +278,11 @@ class MissingFeaturesTest : WorldTest() {
     @Test
     fun `Only the enchanted key can be taken to the past`() {
         skipMissing(true)
-        val player = createPlayer(Tile(2589, 3361))
+        val player = createPlayer(Tile(2590, 3365))
         player.inventory.add("enchanted_key_meeting_history", "bronze_dagger")
         player.itemOption("Rub", "enchanted_key_meeting_history")
         tick(2)
-        assertEquals(Tile(2589, 3361), player.tile)
+        assertEquals(Tile(2590, 3365), player.tile)
 
         player.inventory.remove("bronze_dagger")
         player.itemOption("Rub", "enchanted_key_meeting_history")
@@ -252,7 +303,7 @@ class MissingFeaturesTest : WorldTest() {
         tick(2)
         player.dialogueOption(3)
         tick(2)
-        assertEquals(Tile(2589, 3361), player.tile)
+        assertEquals(Tile(2590, 3365), player.tile)
     }
 
     @Test
@@ -286,6 +337,9 @@ class MissingFeaturesTest : WorldTest() {
         player.objectOption(patch, "Attack")
         tick(3)
         val vine = NPCs.at(player.tile.regionLevel).first { it.id == "wild_jade_vine" }
+        player.npcOption(vine, "Attack")
+        tick(2)
+        assertEquals(vine, player.target)
         vine.directHit(player, 50000)
         tickIf { !player["vine_detta_task", false] }
         assertEquals("weeds_0", player["farming_jade_vine_patch_ardougne", ""])
@@ -317,11 +371,11 @@ class MissingFeaturesTest : WorldTest() {
         use(Tile(2809, 9332), "ancient_gate_2_closed", "Search") { player.tile.y <= 9331 }
         tick(2)
         for ((y, id) in listOf(9327 to "", 9323 to "_2", 9319 to "_3")) {
-            use(Tile(2809, y), "kharazi_caves_boulder$id", "Smash-to-bits") { GameObjects.findOrNull(Tile(2809, y), "kharazi_caves_boulder$id") == null }
-            player.tele(2810, y - 1)
-            tick()
+            use(Tile(2809, y), "kharazi_caves_boulder$id", "Smash-to-bits") { player.tile.y < y }
         }
         use(Tile(2810, 9314), "ancient_gate_3_closed", "Open") { player.tile.y <= 9313 }
+        use(Tile(2810, 9314), "ancient_gate_3_closed", "Open") { player.tile.y >= 9315 }
+        use(Tile(2809, 9319), "kharazi_caves_boulder_3", "Smash-to-bits") { player.tile.y > 9320 }
     }
 
     @Test

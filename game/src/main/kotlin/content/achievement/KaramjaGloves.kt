@@ -30,7 +30,7 @@ class KaramjaGloves : Script {
             }
             anim("jump_down")
             delay(1)
-            tele(2695, 9525) // TODO exact landing tile is unknown
+            tele(2697, 9525) // TODO exact landing tile is unknown
             anim("jump_land")
         }
     }

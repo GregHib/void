@@ -40,6 +40,8 @@ class Inventory : Script {
         interfaceOption(id = "inventory:inventory") { (item, itemSlot, _, optionIndex, id) ->
             val itemDef = item.def
             val equipOption = when (optionIndex) {
+                // The client lists "Wear" before the first option of these rings
+                0, 1 -> itemDef.options.getOrNull(if (item.id in WEAR_FIRST) 1 - optionIndex else optionIndex)
                 6 -> itemDef.options.getOrNull(3)
                 7 -> itemDef.options.getOrNull(4)
                 9 -> "Examine"
@@ -64,5 +66,9 @@ class Inventory : Script {
             }
             InterfaceApi.itemOption(this, ItemOption(item, itemSlot, id.substringBefore(":"), equipOption))
         }
+    }
+
+    private companion object {
+        val WEAR_FIRST = setOf("explorers_ring_2", "explorers_ring_3", "explorers_ring_4")
     }
 }

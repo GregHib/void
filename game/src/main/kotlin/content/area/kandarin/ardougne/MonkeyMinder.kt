@@ -20,14 +20,16 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 class MonkeyMinder : Script {
 
     init {
-        npcOperate("Talk-to", "monkey_minder_ardougne*") { (target) ->
+        // They can be spoken to from inside the cage
+        npcApproach("Talk-to", "monkey_minder_ardougne*") { (target) ->
+            approachRange(3)
             if (equipped(EquipSlot.Weapon).id == "monkey_greegree") {
                 caged(target)
-                return@npcOperate
+                return@npcApproach
             }
             if (tile in Areas["ardougne_monkey_cage"]) {
                 release()
-                return@npcOperate
+                return@npcApproach
             }
             player<Neutral>("Hello there.")
             npc<Neutral>("Hello, ${if (male) "sir" else "madam"}.")
@@ -71,7 +73,7 @@ class MonkeyMinder : Script {
         npc<Confused>("My word - what are you doing in there?")
         player<Confused>("I ... er ... I don't know! One minute I was asleep, and the next minute I was here surrounded by monkeys!")
         npc<Neutral>("Well, don't worry. We'll have you out of there shortly.")
-        tele(2603, 3276)
+        tele(2602, 3273)
         player<Happy>("Thank you.")
         npc<Neutral>("No problem.")
     }

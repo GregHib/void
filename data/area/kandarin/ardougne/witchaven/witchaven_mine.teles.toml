@@ -2,7 +2,7 @@
 [witchaven_mine_wooden_door]
 option = "Open"
 tile = { x = 2628, y = 4888 }
-to = { x = 2347, y = 5091 }
+to = { x = 2350, y = 5099 }
 
 [witchaven_mine_metal_door]
 option = "Open"

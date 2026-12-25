@@ -7,11 +7,13 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
 import content.quest.questCompleted
 import net.pearx.kasechange.toLowerSpaceCase
+import org.rsmod.game.pathfinder.LineValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfWalk
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -19,15 +21,15 @@ import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
-import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 import java.util.concurrent.TimeUnit
 
 /**
  * Source: "Creature Creation" page of the RuneScape Wiki, January 2011
  */
-class CreatureCreation : Script {
+class CreatureCreation(private val lineValidator: LineValidator) : Script {
 
     init {
         objectOperate("Open", "trapdoor_76_closed") {
@@ -104,7 +106,7 @@ class CreatureCreation : Script {
         altar.anim("symbol_of_life_activate")
         sound("tower_of_life_creature_appear")
         delay(2)
-        val spawn = altar.tile.toCuboid(4).random(this) ?: tile
+        val spawn = altar.tile.toCuboid(4).filter { lineValidator.hasLineOfWalk(this, it, 1, 1) }.random(random) // Not in the gap behind the altar
         val npc = NPCs.add(creature.rowId, spawn, ticks = TimeUnit.MINUTES.toTicks(10), owner = this)
         npc.interactPlayer(this, "Attack")
     }

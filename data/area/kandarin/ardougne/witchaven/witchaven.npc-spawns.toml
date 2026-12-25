@@ -34,5 +34,7 @@ spawns = [
   { id = "kennith_witchaven_2", x = 2710, y = 3282, members = true },
   { id = "kent_witchaven_3", x = 2730, y = 3282, members = true },
   { id = "ezekial_lovecraft", x = 2732, y = 3292, members = true },
-  { id = "witchaven_villager_witchaven_4", x = 2346, y = 5091, members = true },
+  # TODO exact tiles are unknown
+  { id = "witchaven_villager_witchaven_4", x = 2349, y = 5100, members = true },
+  { id = "witchaven_villager_witchaven_4", x = 2349, y = 5098, members = true },
 ]

@@ -91,6 +91,6 @@ class MeetingHistory : Script {
     }
 
     private companion object {
-        val PRESENT = Tile(2589, 3361)
+        val PRESENT = Tile(2590, 3365)
     }
 }

@@ -1,11 +1,11 @@
 package content.area.kandarin.ardougne.witchaven
 
-import content.entity.player.dialogue.Neutral
-import content.entity.player.dialogue.type.npc
 import content.quest.questCompleted
+import content.skill.mining.Pickaxe
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.obj.remove
 
 /**
  * Way to the rubium mine
@@ -23,17 +23,16 @@ class WitchavenMine : Script {
             tele(2323, 5104)
         }
 
-        npcOperate("Talk-to", "witchaven_villager_witchaven_4") {
-            if (tile.y < 5000) {
-                npc<Neutral>("Good day to you.") // TODO proper message
-                return@npcOperate
+        objectOperate("Break", "witchaven_mine_rocks") { (target) ->
+            val pickaxe = Pickaxe.best(this)
+            if (pickaxe == null) {
+                message("You need a pickaxe to break the rocks.") // TODO proper message
+                return@objectOperate
             }
-            if (!questCompleted("kenniths_concerns")) {
-                npc<Neutral>("We're working on a surprise. You can't come in.") // TODO Kennith's Concerns
-                return@npcOperate
-            }
-            npc<Neutral>("The mine is open to you.") // TODO proper message
-            tele(2629, 4888)
+            anim("${pickaxe.id}_swing_low")
+            delay(4)
+            clearAnim()
+            target.remove(ticks = 20) // TODO how long they stay broken is unknown
         }
     }
 }

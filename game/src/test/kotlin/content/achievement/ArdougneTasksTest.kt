@@ -144,6 +144,21 @@ class ArdougneTasksTest : WorldTest() {
     }
 
     @Test
+    fun `Monkey minder lets people out of the cage`() {
+        val player = createPlayer(Tile(2604, 3276))
+        val minder = createNPC("monkey_minder_ardougne_2", Tile(2602, 3274))
+
+        player.npcOption(minder, "Talk-to")
+        tick(2)
+        player.skipDialogues()
+        tick(2)
+        player.walkTo(Tile(2608, 3271))
+        tick(12)
+
+        assertEquals(Tile(2608, 3271), player.tile)
+    }
+
+    @Test
     fun `Ask Tindel about swords`() {
         val player = createPlayer(emptyTile)
         val tindel = createNPC("tindel_marchant_port_khazard", emptyTile.addX(1))

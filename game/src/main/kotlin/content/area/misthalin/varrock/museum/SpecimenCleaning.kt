@@ -81,8 +81,8 @@ class SpecimenCleaning(val drops: DropTables) : Script {
             message("You need a trowel, rock pick and specimen brush to clean the find.") // TODO proper message
             return
         }
-        anim("vm_clean_specimen") // TODO unknown
-        delay(4)
+        anim("vm_player_use_specimen_brush")
+        delay(9)
         val find = drops.get("uncleaned_find")?.roll()?.firstOrNull()?.toItem()?.id
         if (find == null || find == "nothing") {
             inventory.remove("uncleaned_find")

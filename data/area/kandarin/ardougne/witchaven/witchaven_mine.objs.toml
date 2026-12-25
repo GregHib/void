@@ -21,3 +21,6 @@ examine = "There's something odd about this wall."
 [witchaven_dungeon_passage]
 id = 18440
 examine = "It leads back to the dungeon."
+
+[witchaven_mine_rocks]
+id = 29745

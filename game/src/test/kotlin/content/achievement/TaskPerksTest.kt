@@ -117,7 +117,7 @@ class TaskPerksTest : WorldTest() {
         player.inventory.add("explorers_ring_2")
         player.inventory.add("rune_dagger", 2)
 
-        player.itemOption("Low-alchemy", "explorers_ring_2")
+        player.itemOption("Low-alchemy", "explorers_ring_2", optionIndex = 1)
         tick()
         player.interfaceOption("item_select", "items", "Select", item = Item("rune_dagger"), slot = 1)
         tick(4)
@@ -302,7 +302,7 @@ class TaskPerksTest : WorldTest() {
         player.inventory.add("explorers_ring_2", "dragon_med_helm")
 
         for ((option, helms) in listOf(2 to 1, 1 to 0)) {
-            player.itemOption("Low-alchemy", "explorers_ring_2")
+            player.itemOption("Low-alchemy", "explorers_ring_2", optionIndex = 1)
             tick()
             player.interfaceOption("item_select", "items", "Select", item = Item("dragon_med_helm"), slot = 1)
             tick()
@@ -320,7 +320,7 @@ class TaskPerksTest : WorldTest() {
         player.level(Skill.Magic, 21)
         player.inventory.add("explorers_ring_2")
 
-        player.itemOption("Low-alchemy", "explorers_ring_2")
+        player.itemOption("Low-alchemy", "explorers_ring_2", optionIndex = 1)
         tick()
         player.interfaceOption("item_select", "items", "Select", item = Item("explorers_ring_2"), slot = 0)
         tick(4)
