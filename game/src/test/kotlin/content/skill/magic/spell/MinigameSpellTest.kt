@@ -12,7 +12,7 @@ class MinigameSpellTest : MagicSpellTest() {
     fun `Remove minigame runes`() {
         val player = player()
         setItems(Item("earth_rune", 2), Item("air_rune"), Item("death_rune"))
-        player["minigame_type"] = "fist_of_guthix"
+        player["minigame_format"] = "fist_of_guthix"
 
         player.inventory.add("elemental_rune", 10)
         player.inventory.add("catalytic_rune", 10)
@@ -26,7 +26,7 @@ class MinigameSpellTest : MagicSpellTest() {
     fun `Remove last minigame runes`() {
         val player = player()
         setItems(Item("earth_rune"), Item("air_rune", 2), Item("death_rune"))
-        player["minigame_type"] = "stealing_creation"
+        player["minigame_format"] = "stealing_creation"
 
         player.inventory.add("elemental_rune", 3)
         player.inventory.add("catalytic_rune")
@@ -53,7 +53,7 @@ class MinigameSpellTest : MagicSpellTest() {
     fun `Not enough minigame runes`() {
         val player = player()
         setItems(Item("air_rune", 3), Item("death_rune"))
-        player["minigame_type"] = "barbarian_assault"
+        player["minigame_format"] = "barbarian_assault"
 
         player.inventory.add("elemental_rune", 2)
         player.inventory.add("catalytic_rune")
