@@ -1,5 +1,6 @@
-[bandit_duty_free]
+[bandit_duty_free_general_store]
 id = 41
+title = "Bandit Duty Free"
 defaults = [
     { id = "empty_pot", amount = 30 },
     { id = "jug", amount = 10 },

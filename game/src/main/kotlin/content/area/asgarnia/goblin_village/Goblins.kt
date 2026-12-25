@@ -23,8 +23,8 @@ class Goblins : Script {
                 }
                 1 -> {
                     player<Quiz>("Why are you fighting?")
-                    npc<Frustrated>("He wearing green armour! General Bentnoze tell us wear red!")
-                    npc<Frustrated>(npcId = "goblin_staff_green", "But General Wartface say we must wear green!")
+                    npc<Angry>("He wearing green armour! General Bentnoze tell us wear red!")
+                    npc<Angry>(npcId = "goblin_staff_green", "But General Wartface say we must wear green!")
                 }
             }
         }
@@ -32,7 +32,7 @@ class Goblins : Script {
         npcOperate("Talk-to", "goblin_*_green") {
             when (random.nextInt(0, 2)) {
                 0 -> {
-                    npc<Idle>("green armour best!")
+                    npc<Idle>("Green armour best!")
                     choice {
                         option<Confused>("Why is green best?") {
                             npc<Scared>("Cos General Wartface says so, and he bigger than me.")
@@ -43,16 +43,16 @@ class Goblins : Script {
 
                 1 -> {
                     player<Quiz>("Why are you fighting?")
-                    npc<Frustrated>("He wearing red armour! General Wartface tell us wear green!")
-                    npc<Frustrated>(npcId = "goblin_shield_battleaxe_red", "But General Bentnoze say we must wear red!")
+                    npc<Angry>("He wearing red armour! General Wartface tell us wear green!")
+                    npc<Angry>(npcId = "goblin_shield_battleaxe_red", "But General Bentnoze say we must wear red!")
                 }
             }
         }
 
         npcOperate("Talk-to", "grubfoot*") {
-            npc<Disheartened>("Grubfoot wear red armour! Grubfoot wear green armour!")
+            npc<Idle>("Grubfoot wear red armour! Grubfoot wear green armour!")
             npc<Quiz>("Why they not make up their minds?")
-            npc<Frustrated>(npcId = "general_bentnoze_rfd", "Shut up Grubfoot!")
+            npc<Angry>(npcId = "general_bentnoze_rfd", "Shut up Grubfoot!")
         }
     }
 }

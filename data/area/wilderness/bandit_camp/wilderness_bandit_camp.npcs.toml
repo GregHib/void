@@ -120,6 +120,6 @@ examine = "A pizza expert; in both making and eating."
 
 [noterazzo]
 id = 597
-shop = "bandit_duty_free"
+shop = "bandit_duty_free_general_store"
 collision = "indoors"
 examine = "The lawless shopkeeper."
