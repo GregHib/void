@@ -5,6 +5,9 @@ import content.area.wilderness.inMultiCombat
 import content.quest.instanceOffset
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.map.instance.Instances
+import world.gregs.voidps.type.Tile
 
 class MultiCombat : Script {
 
@@ -27,17 +30,20 @@ class MultiCombat : Script {
         }
 
         entered("*") {
-            val offset = instanceOffset()
-            if (inDungeoneering || Areas.get(tile.minus(offset).zone).any { it.tags.contains("multi_combat") }) {
+            if (inDungeoneering || Areas.get(originalTile().zone).any { it.tags.contains("multi_combat") }) {
                 set("in_multi_combat", true)
             }
         }
 
         exited("*") {
-            val offset = instanceOffset()
-            if (inMultiCombat && !inDungeoneering && Areas.get(tile.minus(offset).zone).none { it.tags.contains("multi_combat") }) {
+            if (inMultiCombat && !inDungeoneering && Areas.get(originalTile().zone).none { it.tags.contains("multi_combat") }) {
                 clear("in_multi_combat")
             }
         }
     }
+
+    /**
+     * Players leaving an instance still have its offset at the point they've arrived somewhere outside of it
+     */
+    private fun Player.originalTile(): Tile = if (Instances.reserved(tile.region)) tile.minus(instanceOffset()) else tile
 }
