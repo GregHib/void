@@ -67,6 +67,11 @@ class ConveyorBelt : Script {
         npcTimerStart("blast_furnace_ore") { 1 }
 
         npcTimerTick("blast_furnace_ore") {
+            // An npc added on the tick its owner disconnects isn't found by playerDespawn
+            if (owner(this) == null) {
+                NPCs.remove(this)
+                return@npcTimerTick Timer.CANCEL
+            }
             if (tile != end) {
                 if (BlastFurnace.foreman()?.get("blast_furnace_belt_moving", false) == true) {
                     tele(tile.addY(-1), clearMode = false)
@@ -157,12 +162,16 @@ class ConveyorBelt : Script {
         npc.softTimers.start("blast_furnace_ore")
     }
 
+    private fun owner(npc: NPC): Player? = Players.firstOrNull { it.accountName == npc["blast_furnace_owner", ""] }
+
     private fun fallIn(npc: NPC) {
         NPCs.remove(npc)
-        val account: String = npc["blast_furnace_owner"] ?: return
-        val player = Players.firstOrNull { it.accountName == account } ?: return
+        val player = owner(npc) ?: return
         val ore: String = npc["blast_furnace_ore"] ?: return
-        val amount: Int = npc["blast_furnace_amount"] ?: return
+        val amount = npc["blast_furnace_amount", 0].coerceAtMost(onBelt(player, ore))
+        if (amount <= 0) {
+            return
+        }
         player.dec("blast_furnace_belt_$ore", amount)
         player.inc("blast_furnace_$ore", amount)
         player.start("blast_furnace_melt", 2)

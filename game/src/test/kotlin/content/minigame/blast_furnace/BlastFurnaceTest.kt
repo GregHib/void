@@ -23,12 +23,14 @@ import skipDialogues
 import walk
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObject
@@ -150,6 +152,33 @@ class BlastFurnaceTest : WorldTest() {
         tick()
         assertNull(NPCs.findOrNull(Tile(1942, 4966), "coal_blast_furnace"))
         assertEquals(10, player["blast_furnace_belt_coal", 0])
+    }
+
+    @Test
+    fun `Disconnecting right after placing ore doesn't leave it on the belt`() {
+        val player = smith(60)
+        player.inventory.add("coal", 10)
+        player.objectOption(belt, "Put-ore-on")
+        tickIf { player.dialogue == null }
+        player.dialogueOption(1)
+        Despawn.player(player)
+        Players.remove(player)
+        tick(2)
+
+        assertTrue(NPCs.none { it.id == "coal_blast_furnace" })
+        assertEquals(10, player["blast_furnace_belt_coal", 0])
+    }
+
+    @Test
+    fun `No more ore is smelted than was on the belt`() {
+        val player = smith(60)
+        player.inventory.add("coal", 10)
+        putOre(player)
+        player["blast_furnace_belt_coal"] = 4
+        worker(Skill.Agility, Tile(1948, 4966)).objectOption(pedals, "Pedal")
+        tickIf { NPCs.any { it.id == "coal_blast_furnace" } }
+
+        assertEquals(4, player["blast_furnace_coal", 0])
     }
 
     @Test
@@ -334,6 +363,35 @@ class BlastFurnaceTest : WorldTest() {
 
         assertEquals(400, worker.levels.get(Skill.Constitution))
         assertFalse(worker.hasClock("blast_furnace_pumping"))
+    }
+
+    @Test
+    fun `Overheating can't kill`() {
+        val worker = worker(Skill.Strength, Tile(1951, 4961))
+        worker.levels.set(Skill.Constitution, 5)
+        foreman["blast_furnace_coke"] = 30
+        foreman["blast_furnace_temperature"] = 98
+        worker.objectOption(GameObjects.find(Tile(1950, 4961), "blast_furnace_pump"), "Operate")
+        tick(8)
+
+        assertEquals(1, worker.levels.get(Skill.Constitution))
+        assertFalse(worker.hasClock("blast_furnace_pumping"))
+    }
+
+    @Test
+    fun `Menus and levelling up don't give up the station`() {
+        val worker = worker(Skill.Agility, Tile(1948, 4966))
+        worker["skip_level_up"] = false
+        worker.experience.set(Skill.Agility, Level.experience(Skill.Agility, 31) - 3)
+        worker.objectOption(pedals, "Pedal")
+        tickIf { worker.dialogue == null }
+        assertEquals("dialogue_level_up", worker.dialogue)
+        worker.open("blast_furnace_gauge")
+        repeat(5) {
+            tick()
+            assertTrue(worker.hasClock("blast_furnace_pedalling"))
+            assertNull(GameObjects.findOrNull(Tile(1947, 4966), "blast_furnace_pedals"))
+        }
     }
 
     @Test

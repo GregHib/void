@@ -101,7 +101,8 @@ class BlastFurnaceStations : Script {
             foreman.say("You fools, you let it overheat!")
             message("A blast of hot air cooks you a bit.") // TODO proper message
             sound("blast_furnace_overheat")
-            directHit(levels.getMax(Skill.Constitution) / 5)
+            // Safe activity, https://web.archive.org/web/20091026181756/http://www.runescape.com/kbase/guid/blast_furnace
+            directHit((levels.getMax(Skill.Constitution) / 5).coerceAtMost(levels.get(Skill.Constitution) - 1))
             return false
         }
         if (BlastFurnace.broken() || BlastFurnace.coke(foreman) == 0) {
