@@ -276,6 +276,36 @@ internal class WarriorsGuildTest : WorldTest() {
     }
 
     @Test
+    fun `Cyclossus is summoned for players who showed a rune defender`() {
+        val player = createPlayer(Tile(2846, 3540, 2), "wg-cyclossus")
+        player["warriors_guild_attack_tokens"] = 220
+        player.inventory.add("rune_defender")
+        enterCyclopes(player, "attack")
+        val cyclops = createNPC("cyclopse_hammer", Tile(2850, 3541, 2))
+
+        cyclops.directHit(player, 2000)
+        tick(8)
+
+        val cyclossus = NPCs.firstOrNull { it.id == "cyclossus" }
+        assertNotNull(cyclossus)
+        assertEquals(player, cyclossus!!.owner)
+    }
+
+    @Test
+    fun `Cyclossus is not summoned without a rune defender`() {
+        val player = createPlayer(Tile(2846, 3540, 2), "wg-no-cyclossus")
+        player["warriors_guild_attack_tokens"] = 220
+        player.inventory.add("adamant_defender")
+        enterCyclopes(player, "attack")
+        val cyclops = createNPC("cyclopse_hammer", Tile(2850, 3541, 2))
+
+        cyclops.directHit(player, 2000)
+        tick(8)
+
+        assertTrue(NPCs.none { it.id == "cyclossus" })
+    }
+
+    @Test
     fun `Animated armour is fought for combat tokens`() {
         val player = createPlayer(Tile(2851, 3537), "wg-animator")
         player.inventory.add("bronze_full_helm", "bronze_platebody", "bronze_platelegs")
