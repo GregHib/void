@@ -71,3 +71,15 @@ id = 42027
 
 [soul_wars_potion_table_red]
 id = 42028
+
+[soul_obelisk_tutorial]
+id = 42274
+
+[soul_obelisk_tutorial_blue]
+id = 42275
+
+[soul_wars_tutorial_portal_blue]
+id = 42278
+
+[soul_wars_tutorial_portal_red]
+id = 42279

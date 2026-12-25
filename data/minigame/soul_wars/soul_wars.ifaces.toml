@@ -63,6 +63,9 @@ id = 76
 id = 834
 type = "game_screen_overlay"
 
+[.obelisk_bar]
+id = 46
+
 [soul_wars]
 id = 836
 type = "game_screen_overlay"

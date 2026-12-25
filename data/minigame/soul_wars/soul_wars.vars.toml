@@ -24,3 +24,7 @@ persist = true
 [soul_wars_games_played]
 format = "int"
 persist = true
+
+[soul_wars_tutorial_complete]
+format = "boolean"
+persist = true

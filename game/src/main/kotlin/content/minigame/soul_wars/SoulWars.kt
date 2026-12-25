@@ -4,6 +4,7 @@ import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.combat.target
 import content.entity.effect.clearTransform
+import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.type.npc
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
@@ -541,7 +542,7 @@ class SoulWars : Script {
             refresh(this)
             queue("soul_wars_start") {
                 // Unverified for 2011, it is what Nomad says in the 2021 version
-                npc("nomad_soul_wars_2", "angry", "The time is now! Crush their souls!")
+                npc<Angry>("nomad_soul_wars_2", "The time is now! Crush their souls!")
             }
         }
 

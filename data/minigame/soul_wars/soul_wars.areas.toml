@@ -69,3 +69,8 @@ y = [3200, 3279]
 [soul_wars_red_base]
 x = [1943, 1983]
 y = [3200, 3279]
+
+# A copy of the battlefield for Nomad's demonstration
+[soul_wars_tutorial]
+x = [3520, 3711]
+y = [5376, 5503]
