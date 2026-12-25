@@ -1,7 +1,7 @@
 package content.area.misthalin.lumbridge
 
 import content.achievement.Tasks
-import content.achievement.Tasks.isCompleted
+import content.achievement.claimTaskRewards
 import content.entity.player.dialogue.Bored
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -34,7 +34,7 @@ class ExplorerJack : Script {
                 player<Quiz>("Taskmaster? What Tasks are you Master of?")
                 whatIsTaskSystem()
             }
-            if (!get("unlocked_emote_explore", false) && completedAllBeginner(this)) {
+            if (!containsVarbit("task_rewards_claimed", "lumbridge_draynor_beginner") && Tasks.setCompleted(this, area = 1, difficulty = 1)) {
                 player<Happy>("I think I've finished all of the Beginner Tasks in the Lumbridge set.")
                 npc<Happy>("You have? Oh, well done! We'll make an explorer of you yet.")
                 player<Happy>("Thank you. Is there a reward?")
@@ -43,6 +43,7 @@ class ExplorerJack : Script {
                     npc<Neutral>("You don't seem to have space, speak to me again when you have two free spaces in your inventory.") // TODO proper message (not in osrs)
                     return@npcOperate
                 }
+                addVarbit("task_rewards_claimed", "lumbridge_draynor_beginner")
                 set("unlocked_emote_explore", true)
                 npc<Neutral>("Having completed the beginner tasks, you have been granted the ability to use the Explorer emote to show your friends.")
                 npc<Happy>("I have also given you an explorer's ring. Now, this is more than just any old ring. Aside from looking good, it also has magical properties giving you a small but useful boost to your Magic and Prayer.")
@@ -59,7 +60,7 @@ class ExplorerJack : Script {
                 }
                 option<Happy>("Can I claim any rewards from you?") {
                     if (get("task_progress_overall", 0) <= get("task_progress_rewarded", 0) && owedRewardItems().isEmpty()) {
-                        npc<Neutral>("Sorry, you're not owed any achievement rewards at the moment. Look at your Achievement System for things to do to earn more.")
+                        claimTaskRewards("lumbridge_draynor_beginner")
                     } else {
                         npc<Happy>("You certainly can!")
                         choice("Where would you like the items sent?") {
@@ -165,14 +166,5 @@ class ExplorerJack : Script {
         }
         val values = (VariableDefinitions.get("task_reward_items")!!.values as BitwiseValues).values
         return values.filter { containsVarbit("task_reward_items", it) }
-    }
-
-    fun completedAllBeginner(player: Player): Boolean {
-        return Tasks.forEach(1) {
-            if (definition["task_difficulty", 0] == 1 && !isCompleted(player, definition.stringId)) {
-                return@forEach false
-            }
-            null
-        } ?: false
     }
 }

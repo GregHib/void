@@ -53,7 +53,7 @@ values = [ "at_one_plus_fifty_five_with_nature", "the_power_of_lava", "boxing_cl
 [seers_village_easy]
 persist = true
 format = "list"
-values = [ "reflax_actions", "why", "stir_galahad", "la_morte_darthur", "bunch_of_flours", "happy_hour", "jute_alors", "sinclair_swirling", "grand_candle", "a_seer_ing_light", "mack_rolled" ]
+values = [ "reflax_actions", "why", "stir_galahad", "la_morte_darthur", "another_string_to_your_bow", "bunch_of_flours", "happy_hour", "jute_alors", "sinclair_swirling", "grand_candle", "a_seer_ing_light", "mack_rolled" ]
 
 [seers_village_medium]
 persist = true
@@ -200,3 +200,8 @@ format = "boolean"
 [five_a_day_progress]
 persist = true
 format = "int"
+
+[task_rewards_claimed]
+persist = true
+format = "bitwise"
+values = [ "lumbridge_draynor_beginner", "lumbridge_draynor_easy", "lumbridge_draynor_medium", "lumbridge_draynor_hard", "varrock_easy", "varrock_medium", "varrock_hard", "varrock_elite", "falador_easy", "falador_medium", "falador_hard", "falador_elite", "seers_village_easy", "seers_village_medium", "seers_village_hard", "seers_village_elite", "ardougne_easy", "ardougne_medium", "ardougne_hard", "ardougne_elite", "karamja_easy", "karamja_medium", "karamja_hard", "karamja_elite", "fremennik_easy", "fremennik_medium", "fremennik_hard", "fremennik_elite" ]

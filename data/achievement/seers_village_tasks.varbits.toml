@@ -20,6 +20,11 @@ id = 5786
 format = "boolean"
 persist = true
 
+[another_string_to_your_bow_task]
+id = 5787
+format = "boolean"
+persist = true
+
 [bunch_of_flours_task]
 id = 5788
 format = "boolean"

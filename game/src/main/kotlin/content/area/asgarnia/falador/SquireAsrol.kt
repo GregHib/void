@@ -1,5 +1,7 @@
 package content.area.asgarnia.falador
 
+import content.achievement.taskMaster
+import content.achievement.tasks
 import content.entity.player.AdventurersLogs
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
@@ -31,13 +33,17 @@ class SquireAsrol : Script {
                     choice {
                         lifeAsASquire()
                         squireForMe()
+                        tasks("falador_hard", "falador_elite")
                     }
                 }
                 "started" -> started()
                 "picture" -> askAboutPicture()
                 "cupboard" -> checkPicture()
                 "blurite_sword" -> bluriteSword()
-                else -> completed()
+                else -> {
+                    completed()
+                    taskMaster("falador_hard", "falador_elite")
+                }
             }
         }
     }

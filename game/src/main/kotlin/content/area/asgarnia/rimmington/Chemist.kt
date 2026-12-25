@@ -1,5 +1,6 @@
 package content.area.asgarnia.rimmington
 
+import content.achievement.tasks
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -27,12 +28,14 @@ class Chemist : Script {
                 choice("What do you want to talk about?") {
                     lamps()
                     quest()
+                    tasks("falador_medium")
                 }
                 return@npcOperate
             }
             choice("Do you want to talk about lamps?") {
                 option("Yes.") { lampOil() }
                 option("No.") { smallTalk() }
+                tasks("falador_medium")
             }
         }
     }

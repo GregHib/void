@@ -1,0 +1,275 @@
+# Rewards for completing every task of a difficulty in an area's set
+# Sources: "<Area> achievements" pages of the RuneScape Wiki, January 2011
+[task_rewards]
+area = "int"
+difficulty = "int"
+taskmaster = "string"
+item = "item"
+previous = "string" # The set which has to be claimed first; its item is upgraded
+lamps = "list<item>"
+speech = "list<string>" # What the taskmaster says when handing over the reward
+speech_default = ["Well done! You've certainly earned this."] # TODO proper message
+
+[.lumbridge_draynor_beginner]
+area = 1
+difficulty = 1
+taskmaster = "Explorer Jack in Lumbridge"
+item = "explorers_ring_1"
+lamps = ["antique_lamp_beginner_lumbridge_tasks"]
+
+[.lumbridge_draynor_easy]
+area = 1
+difficulty = 2
+taskmaster = "Bob in Bob's Axes in Lumbridge"
+item = "explorers_ring_2"
+previous = "lumbridge_draynor_beginner"
+lamps = ["antique_lamp_easy_lumbridge_tasks"]
+
+[.lumbridge_draynor_medium]
+area = 1
+difficulty = 3
+taskmaster = "Ned in Draynor Village"
+item = "explorers_ring_3"
+previous = "lumbridge_draynor_easy"
+lamps = ["antique_lamp_medium_lumbridge_tasks"]
+speech = [
+  "This ring is a representation of the adventures you went on to complete your tasks.",
+]
+
+[.lumbridge_draynor_hard]
+area = 1
+difficulty = 4
+taskmaster = "Ned in Draynor Village"
+item = "explorers_ring_4"
+previous = "lumbridge_draynor_medium"
+lamps = ["antique_lamp_hard_lumbridge_tasks"]
+
+[.varrock_easy]
+area = 2
+difficulty = 2
+taskmaster = "Rat Burgiss south of Varrock"
+item = "varrock_armour_1"
+lamps = ["antique_lamp_easy_varrock_tasks"]
+speech = [
+  "Now, this body armour is magically enhanced to help you with your Smithing and Mining. There is a furnace, not far from here, in Edgeville. Use this armour there and, when smelting ores up to and including steel, you will have a chance of making an extra bar every time.",
+  "Also, when you mine with this armour on, you will have a chance of Mining extra ores from rocks up to and including coal. Bear in mind that you will need to be wearing the armour for either of these to work.",
+  "I can also change your Varrock Teleport spell so that it takes you to the Grand Exchange, if you'd find that more convenient.",
+  "As an extra reward, you can also have this old magical lamp to help you with your skills. I was going to use it myself, but I don't really need it.",
+]
+
+[.varrock_medium]
+area = 2
+difficulty = 3
+taskmaster = "Reldo in Varrock Palace's library"
+item = "varrock_armour_2"
+previous = "varrock_easy"
+lamps = ["antique_lamp_medium_varrock_tasks"]
+
+[.varrock_hard]
+area = 2
+difficulty = 4
+taskmaster = "Vannaka in Edgeville Dungeon"
+item = "varrock_armour_3"
+previous = "varrock_medium"
+lamps = ["antique_lamp_hard_varrock_tasks"]
+
+[.varrock_elite]
+area = 2
+difficulty = 5
+taskmaster = "Vannaka in Edgeville Dungeon"
+item = "varrock_armour_4"
+previous = "varrock_hard"
+lamps = ["antique_lamp_elite_varrock_tasks_40k", "antique_lamp_elite_varrock_tasks_40k", "antique_lamp_elite_varrock_tasks_40k", "antique_lamp_elite_varrock_tasks_30k"]
+
+[.falador_easy]
+area = 3
+difficulty = 2
+taskmaster = "Redbeard Frank in Port Sarim"
+item = "falador_shield_1"
+lamps = ["antique_lamp_easy_falador_tasks"]
+
+[.falador_medium]
+area = 3
+difficulty = 3
+taskmaster = "the Chemist in Rimmington"
+item = "falador_shield_2"
+previous = "falador_easy"
+lamps = ["antique_lamp_medium_falador_tasks"]
+speech = [
+  "This is the second stage of the Falador shield: a kite shield. It grants you all the benefits of the buckler, but with increased Prayer restore, and Farming experience when using the patches near Falador.",
+  "As before, Prayer restore can only be used once per day, but it now restores half of your Prayer points.",
+  "The increased Farming experience is only available at the allotments, flower and herb patches found just north of Port Sarim.",
+  "As well as all of these features, the shield is pretty handy in combat, and gives you a good Prayer boost.",
+  "I've even thrown in an old lamp I found. Try as I might, I can't fill it with fuel or get it to light.",
+]
+
+[.falador_hard]
+area = 3
+difficulty = 4
+taskmaster = "Sir Vyvin's squire in the White Knights' Castle"
+item = "falador_shield_3"
+previous = "falador_medium"
+lamps = ["antique_lamp_hard_falador_tasks"]
+speech = [
+  "This is the final stage of the Falador shield: a tower shield. It grants you all the benefits the buckler and kiteshield did, full Prayer restore, and access to some interesting new seeds that my friend Wyson has found.",
+  "As before, Prayer restore can only be used once per day, but this time it restores all of your Prayer points!",
+  "The new seeds I mentioned were discovered by Wyson, who can be found in Falador Park. He'll give you some new seeds in return for the skin of the giant mole beneath Falador Park.",
+  "As well as all these features, the shield is pretty handy in combat, and gives you a big Prayer boost.",
+]
+
+[.falador_elite]
+area = 3
+difficulty = 5
+taskmaster = "Sir Vyvin's squire in the White Knights' Castle"
+item = "falador_shield_4"
+previous = "falador_hard"
+lamps = ["antique_lamp_elite_falador_tasks_30k", "antique_lamp_elite_falador_tasks_30k", "antique_lamp_elite_falador_tasks_50k_level_84", "antique_lamp_elite_falador_tasks_50k_level_72"]
+
+[.seers_village_easy]
+area = 4
+difficulty = 2
+taskmaster = "a seer in Seers' Village"
+item = "seers_headband_1"
+lamps = ["antique_lamp_easy_seers_village_tasks"]
+
+[.seers_village_medium]
+area = 4
+difficulty = 3
+taskmaster = "Stankers near the Coal Trucks"
+item = "seers_headband_2"
+previous = "seers_village_easy"
+lamps = ["antique_lamp_medium_seers_village_tasks"]
+speech = [
+  "Well done! Yes, I have a reward for you. I'll just anoint your headband with one of my mixtures. Oh and here's an old lamp I had lying around.",
+  "Don't worry, it may be a little sticky for a while, but now your headband will help you get experience when woodcutting maple trees, and an extra log or two when cutting normal trees. I'll also tell Geoff - erm - Flax to increase your flax allowance in acknowledgement of your standing.",
+]
+
+[.seers_village_hard]
+area = 4
+difficulty = 4
+taskmaster = "Sir Kay in Camelot"
+item = "seers_headband_3"
+previous = "seers_village_medium"
+lamps = ["antique_lamp_hard_seers_village_tasks"]
+
+[.seers_village_elite]
+area = 4
+difficulty = 5
+taskmaster = "Sir Kay in Camelot"
+item = "seers_headband_4"
+previous = "seers_village_hard"
+lamps = ["antique_lamp_elite_seers_village_tasks_30k", "antique_lamp_elite_seers_village_tasks_30k", "antique_lamp_elite_seers_village_tasks_30k", "antique_lamp_elite_seers_village_tasks_30k", "antique_lamp_elite_seers_village_tasks_25k"]
+
+[.ardougne_easy]
+area = 5
+difficulty = 2
+taskmaster = "Doctor Orbon in East Ardougne"
+item = "ardougne_cloak_1"
+lamps = ["antique_lamp_easy_ardougne_tasks"]
+
+[.ardougne_medium]
+area = 5
+difficulty = 3
+taskmaster = "the town crier in East Ardougne"
+item = "ardougne_cloak_2"
+previous = "ardougne_easy"
+lamps = ["antique_lamp_medium_ardougne_tasks"]
+
+[.ardougne_hard]
+area = 5
+difficulty = 4
+taskmaster = "Aleck in Yanille"
+item = "ardougne_cloak_3"
+previous = "ardougne_medium"
+lamps = ["antique_lamp_hard_ardougne_tasks"]
+
+[.ardougne_elite]
+area = 5
+difficulty = 5
+taskmaster = "Aleck in Yanille"
+item = "ardougne_cloak_4"
+previous = "ardougne_hard"
+lamps = ["antique_lamp_elite_ardougne_tasks", "antique_lamp_elite_ardougne_tasks", "antique_lamp_elite_ardougne_tasks", "antique_lamp_elite_ardougne_tasks"]
+
+[.karamja_easy]
+area = 6
+difficulty = 2
+taskmaster = "Pirate Jackie the Fruit in Brimhaven"
+item = "karamja_gloves_1"
+lamps = ["antique_lamp_easy_karamja_tasks"]
+speech = [
+  "Arr, ye have that, I see yer list. I s'pose ye'll be wanting yer reward then!",
+  "These 'ere Karamja gloves be a symbol of yer explorin' on the island. All the merchants will recognise 'em when yer wear 'em and maybe give ye a little discount.",
+  "I'll 'ave a word with some of the seafarin' folk who sail to Port Sarim and Ardougne, so they'll take ye on board half price. Arrr, take this lamp I found washed ashore too.",
+]
+
+[.karamja_medium]
+area = 6
+difficulty = 3
+taskmaster = "Kaleb Paramaya in Shilo Village"
+item = "karamja_gloves_2"
+previous = "karamja_easy"
+lamps = ["antique_lamp_medium_karamja_tasks"]
+speech = [
+  "These Karamja gloves are a symbol of your exploration on the island. All the merchants will recognise them and maybe give you a discount.",
+  "I'll have a word with some of the seafaring folk who sail to Port Sarim and Ardougne, so they'll take you on board half price. Take this lamp I found washed ashore too.",
+]
+
+[.karamja_hard]
+area = 6
+difficulty = 4
+taskmaster = "a jungle forester near the Kharazi Jungle"
+item = "karamja_gloves_3"
+previous = "karamja_medium"
+lamps = ["antique_lamp_hard_karamja_tasks"]
+speech = [
+  "These Karamja gloves are a symbol of your exploring on the island. All the merchants will recognise them and maybe give you a discount.",
+  "Take this lamp I found washed ashore too.",
+]
+
+[.karamja_elite]
+area = 6
+difficulty = 5
+taskmaster = "a jungle forester near the Kharazi Jungle"
+item = "karamja_gloves_4"
+previous = "karamja_hard"
+lamps = ["antique_lamp_elite_karamja_tasks_55k", "antique_lamp_elite_karamja_tasks_55k", "antique_lamp_elite_karamja_tasks_30k"]
+
+[.fremennik_easy]
+area = 7
+difficulty = 2
+taskmaster = "the council workman south of Rellekka"
+item = "fremennik_sea_boots_1"
+lamps = ["antique_lamp_easy_fremennik_tasks"]
+speech = [
+  "Ah, that's a relief. You can wear Fremennik sea boots now - I have a pair for you.",
+  "They're strange, them boots. I reckon they'll impress the Fremennik and their strange spirits. Look at them carefully, see if you can't work out what they do.",
+]
+
+[.fremennik_medium]
+area = 7
+difficulty = 3
+taskmaster = "Yrsa in Rellekka"
+item = "fremennik_sea_boots_2"
+previous = "fremennik_easy"
+lamps = ["antique_lamp_medium_fremennik_tasks"]
+speech = [
+  "So you have. I have some special boots I've kept aside for you.",
+  "There you go. They're powerful things in their own way, so take care to study them and find all the ways they can help you.",
+]
+
+[.fremennik_hard]
+area = 7
+difficulty = 4
+taskmaster = "Advisor Ghrim on Miscellania"
+item = "fremennik_sea_boots_3"
+previous = "fremennik_medium"
+lamps = ["antique_lamp_hard_fremennik_tasks"]
+
+[.fremennik_elite]
+area = 7
+difficulty = 5
+taskmaster = "Advisor Ghrim on Miscellania"
+item = "fremennik_sea_boots_4"
+previous = "fremennik_hard"
+lamps = ["antique_lamp_elite_fremennik_tasks_40k", "antique_lamp_elite_fremennik_tasks_30k", "antique_lamp_elite_fremennik_tasks_30k", "antique_lamp_elite_fremennik_tasks_30k", "antique_lamp_elite_fremennik_tasks_30k"]

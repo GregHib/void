@@ -1,5 +1,6 @@
 package content.area.asgarnia.port_sarim
 
+import content.achievement.tasks
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Laugh
@@ -46,6 +47,7 @@ class RedbeardFrank : Script {
             option<Quiz>("Do you have anything for trade?") {
                 nothingToTrade()
             }
+            tasks("falador_easy")
         }
     }
 
@@ -63,6 +65,7 @@ class RedbeardFrank : Script {
             option<Quiz>("Do you have anything for trade?") {
                 nothingToTrade()
             }
+            tasks("falador_easy")
         }
     }
 

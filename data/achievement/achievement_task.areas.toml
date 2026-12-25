@@ -1,0 +1,25 @@
+# Where the task list switches to an area's tasks. Bounds are approximate.
+# TODO exact borders between the areas are unknown
+[tasks_varrock]
+x = [3072, 3072, 3391, 3391, 3136, 3136]
+y = [3392, 3519, 3519, 3350, 3350, 3392]
+
+[tasks_falador]
+x = [2962, 2962, 2909, 2909, 2880, 2880, 3071, 3071]
+y = [3105, 3187, 3187, 3263, 3263, 3391, 3391, 3105]
+
+[tasks_seers_village]
+x = [2612, 2879]
+y = [3392, 3596]
+
+[tasks_karamja]
+x = [2752, 2752, 2815, 2815, 2908, 2908, 2961, 2961, 3007, 3007]
+y = [2880, 3263, 3263, 3199, 3199, 3186, 3186, 3104, 3104, 2880]
+
+[tasks_ardougne]
+x = [2368, 2751]
+y = [3071, 3391]
+
+[tasks_fremennik]
+x = [2496, 2496, 2815, 2815, 2611, 2611]
+y = [3530, 3910, 3910, 3597, 3597, 3530]

@@ -4,6 +4,7 @@ import content.quest.questCompleted
 import world.gregs.voidps.cache.config.data.StructDefinition
 import world.gregs.voidps.engine.client.variable.BooleanValues
 import world.gregs.voidps.engine.client.variable.MapValues
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.QuestDefinitions
 import world.gregs.voidps.engine.data.definition.StructDefinitions
@@ -20,6 +21,36 @@ import java.util.Calendar.HOUR_OF_DAY
 import java.util.concurrent.TimeUnit
 
 object Tasks {
+
+    // Remove a task from here when its content is added
+    private val missing = setOf(
+        "it_belongs_in_a_museum_task",
+        "kudos_on_the_kudos_task",
+        "with_a_ten_foot_pole_task",
+        "engage_task",
+        "nomadness_task",
+        "double_jointed_task",
+        "arch_archer_task",
+        "what_no_cuddly_toy_task",
+        "gone_fishing_task",
+        "creator_and_destroyer_task",
+        "volatile_valuables_task",
+        "arriving_in_style_task",
+        "meeting_history_again_task",
+        "are_you_chicken_task",
+        "it_just_croaked_task",
+        "vine_detta_task",
+        "catching_some_rays_task",
+        "a_periodic_table_task",
+        "they_like_me_they_really_like_me_task",
+        "thats_not_a_knife_task",
+        "flawless_victory_task",
+        "deadwing_task",
+        "boxing_clever_task",
+        "family_values_task",
+        "child_of_saradomin_task",
+        "are_you_being_served_task",
+    )
 
     fun isCompleted(player: Player, id: String): Boolean {
         val variable = VariableDefinitions.get(id)?.values ?: return false
@@ -56,25 +87,37 @@ object Tasks {
         return null
     }
 
-    fun hasRequirements(player: Player, definition: StructDefinition): Boolean {
+    /**
+     * Whether every task of [difficulty] which counts towards [area]'s set is done.
+     */
+    fun setCompleted(player: Player, area: Int, difficulty: Int): Boolean = forEach(area) {
+        val counts = definition["task_sprite_offset", -1] == area && definition["task_difficulty", 0] == difficulty
+        if (counts && !isCompleted(player, definition.stringId) && !isSkipped(definition.stringId)) {
+            return@forEach false
+        }
+        null
+    } ?: true
+
+    /**
+     * Tasks which can't be done yet because their content is missing don't block a set's reward
+     */
+    fun isSkipped(id: String): Boolean = id in missing && Settings["quests.requirements.skipMissing", false]
+
+    fun hasRequirements(player: Player, definition: StructDefinition, index: Int): Boolean {
         for (i in 1..10) {
             val req = definition["task_skill_$i", -1]
             val value = definition["task_level_$i", 1]
-            when (req) {
-                -1 -> break
-                63 -> return hasRequirements(player, definition.id)
-                62 -> {
-                    val quest = get<QuestDefinitions>().get(value)
-                    if (player.questCompleted(quest.stringId)) {
-                        return false
-                    }
-                }
+            val met = when (req) {
+                -1 -> return true
+                63 -> hasRequirements(player, index)
+                62 -> player.questCompleted(get<QuestDefinitions>().get(value).stringId)
                 else -> {
                     val skill = skills[req - 1]
-                    if (!player.hasMax(skill, value)) {
-                        return false
-                    }
+                    player.hasMax(skill, if (skill == Skill.Constitution) value * 10 else value)
                 }
+            }
+            if (!met) {
+                return false
             }
         }
         return true
@@ -115,22 +158,22 @@ object Tasks {
         12 -> player["penguin_hide_and_seek_explained", false]
         23 -> player["fairy_rings_unlocked", false]
         49 -> player["unlocked_emote_air_guitar", false]
-        59 -> player.questCompleted("into_the_abyss")
-        147, 167 -> player["fairy_rings_unlocked", false]
+        59 -> player.questCompleted("enter_the_abyss")
+        147, 167, 249, 294 -> player["fairy_rings_unlocked", false]
         107 -> player.getInt("dragon_slayer", "unstarted") >= 2 && player["dragon_slayer_received_shield", false] || player.questCompleted("dragon_slayer")
         219 -> player.combatLevel >= 100
         331 -> player.summoningCombatLevel >= 100
         276, 3011 -> player["quest_points", 0] >= 33
-        281 -> player["unlocked_emote_flap", false] && !player["unlocked_emote_slap_head", false] && !player["unlocked_emote_idea", false] && player["unlocked_emote_stomp", false]
+        281 -> player["unlocked_emote_flap", false] && player["unlocked_emote_slap_head", false] && player["unlocked_emote_idea", false] && player["unlocked_emote_stomp", false]
         289 -> player.combatLevel >= 40
         300 -> kudosCount(player) >= 153
         3000 -> minutes() >= player["varp_451", 0] && !(player["quest_points", 0] < player["varbit_456", 0] && player["total_xp_earned", 0.0] < player["varp_450", 0.0])
         3001 -> player.summoningCombatLevel >= 40
-        3002 -> player["penguins_found_weekly", 0] != 10 && player["penguin_points", 0] != 50 && player["penguin_hide_and_seek_explained", 0] != 0
-        3003 -> player["nurture_evil_tree_stage", 0] < 2
+        3002 -> player["penguins_found_weekly", 0] != 10 && player["penguin_points", 0] != 50 && player["penguin_hide_and_seek_explained", false]
+        3003 -> !player["nurture_evil_tree_stage", false]
         3007 -> !player["circus_magic", false] || !player["circus_agility", false] || !player["circus_ranged", false]
         3008 -> player["bork_defeated_day", 0] != days()
-        3010 -> minutes() < player["skeletal_horror_respawn_minute", 0]
+        3010 -> minutes() >= player["skeletal_horror_respawn_minute", 0]
         3013 -> player.summoningCombatLevel >= 40
         3015 -> player.hasMax(Skill.Attack, 65) || player.hasMax(Skill.Defence, 65)
         3031 -> player.summoningCombatLevel >= 48

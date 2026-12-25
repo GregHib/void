@@ -97,9 +97,7 @@ class Emotes : Script {
                 statement("Complete the Task Master achievement to unlock this emote.")
                 return false
             }
-            if (!areaClear(this)) {
-                return false
-            }
+            return areaClear(this)
         }
         if (!get("unlocked_emote_$id", false)) {
             when (emote) {

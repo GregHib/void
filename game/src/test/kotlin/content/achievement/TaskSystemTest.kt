@@ -1,17 +1,22 @@
 package content.achievement
 
 import WorldTest
+import content.entity.world.music.MusicTracks
 import interfaceOption
 import itemOption
 import objectOption
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.definition.StructDefinitions
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TaskSystemTest : WorldTest() {
 
@@ -139,5 +144,56 @@ class TaskSystemTest : WorldTest() {
 
         assertEquals(64, player["task_pinned", -1])
         assertEquals(5, player["task_pin_slot", 0])
+    }
+
+    @Test
+    fun `Each area shows its own tasks`() {
+        val areas = mapOf(
+            Tile(3212, 3424) to "varrock",
+            Tile(2965, 3380) to "falador",
+            Tile(3029, 3217) to "falador",
+            Tile(2725, 3485) to "seers_village",
+            Tile(2662, 3305) to "ardougne",
+            Tile(2918, 3176) to "karamja",
+            Tile(2760, 3178) to "karamja",
+            Tile(2660, 3660) to "fremennik",
+            Tile(2340, 3805) to "fremennik",
+        )
+        val player = createPlayer(Tile(3221, 3218))
+        for ((tile, area) in areas) {
+            player.tele(tile)
+            tick()
+            assertEquals(area, player["task_area", ""], "Expected $area at $tile")
+        }
+    }
+
+    @Test
+    fun `Tasks with an unfinished quest requirement aren't suggested`() {
+        val player = createPlayer(Tile(3221, 3218))
+        val definition = StructDefinitions.get("a_grave_consideration_task")
+
+        assertFalse(Tasks.hasRequirements(player, definition, 61))
+        player["the_restless_ghost"] = "completed"
+        assertTrue(Tasks.hasRequirements(player, definition, 61))
+    }
+
+    @Test
+    fun `Tasks with an unmet special requirement aren't suggested`() {
+        val player = createPlayer(Tile(3221, 3218))
+        val definition = StructDefinitions.get("dial_v_for_varrock_task")
+
+        assertFalse(Tasks.hasRequirements(player, definition, 294))
+        player["fairy_rings_unlocked"] = true
+        assertTrue(Tasks.hasRequirements(player, definition, 294))
+    }
+
+    @Test
+    fun `Reaching enough tasks unlocks the music track`() {
+        val player = createPlayer(Tile(3221, 3218))
+        player["task_progress_overall"] = 349
+
+        player["window_shopping_task"] = true
+
+        assertTrue(player.containsVarbit("unlocked_music_${get<MusicTracks>().get("the_task_at_hand")!!.index!! / 32}", "the_task_at_hand"))
     }
 }

@@ -1,5 +1,6 @@
 package content.area.fremennik_province.rellekka
 
+import content.achievement.tasks
 import content.area.asgarnia.falador.openDressingRoom
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.*
@@ -29,6 +30,7 @@ class Yrsa : Script {
                 option<Pleased>("I'd like to change my shoes.") {
                     startShoeShopping()
                 }
+                tasks("fremennik_medium")
                 option<Neutral>("Neither, thanks.") {
                     npc<Neutral>("As you wish.")
                 }

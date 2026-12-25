@@ -1,5 +1,6 @@
 package content.area.karamja.brimhaven.agility_arena
 
+import content.achievement.tasks
 import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaExp
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -36,6 +37,7 @@ class PirateJackie : Script {
                     npc<Neutral>("Aye, ye be on the right track.")
                     open("brimhaven_arena_ticket_exchange")
                 }
+                tasks("karamja_easy")
                 option<Neutral>("See you later.")
             }
         }

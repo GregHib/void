@@ -1,5 +1,6 @@
 package content.area.asgarnia.falador
 
+import content.achievement.tasks
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.ChoiceOption
@@ -96,10 +97,18 @@ class TownCrier : Script {
             Timer.CONTINUE
         }
 
-        npcOperate("Talk-to", "town_crier*") {
+        npcOperate("Talk-to", "town_crier*") { (target) ->
             npc<Neutral>("Hear ye! Hear ye!")
             npc<Neutral>("Oh, hello citizen. What would you like to know?")
-            menu()
+            choice {
+                playerModerators()
+                rules()
+                tip()
+                if (target.id == "town_crier_ardougne") {
+                    tasks("ardougne_medium")
+                }
+                bye()
+            }
         }
     }
 

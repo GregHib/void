@@ -1,0 +1,141 @@
+# Source: "<Area> achievements" pages of the RuneScape Wiki, January 2011
+[task_lamps]
+row_id = "item"
+experience = "int"
+level = "int"
+
+[.antique_lamp_beginner_lumbridge_tasks]
+experience = 500
+level = 1
+
+[.antique_lamp_easy_lumbridge_tasks]
+experience = 1000
+level = 30
+
+[.antique_lamp_medium_lumbridge_tasks]
+experience = 1500
+level = 35
+
+[.antique_lamp_hard_lumbridge_tasks]
+experience = 9000
+level = 49
+
+[.antique_lamp_easy_varrock_tasks]
+experience = 1000
+level = 30
+
+[.antique_lamp_medium_varrock_tasks]
+experience = 5000
+level = 40
+
+[.antique_lamp_hard_varrock_tasks]
+experience = 10000
+level = 50
+
+[.antique_lamp_elite_varrock_tasks_40k]
+experience = 40000
+level = 88
+
+[.antique_lamp_elite_varrock_tasks_30k]
+experience = 30000
+level = 65
+
+[.antique_lamp_easy_falador_tasks]
+experience = 1000
+level = 30
+
+[.antique_lamp_medium_falador_tasks]
+experience = 5000
+level = 40
+
+[.antique_lamp_hard_falador_tasks]
+experience = 10000
+level = 50
+
+[.antique_lamp_elite_falador_tasks_30k]
+experience = 30000
+level = 90
+
+[.antique_lamp_elite_falador_tasks_50k_level_84]
+experience = 50000
+level = 84
+
+[.antique_lamp_elite_falador_tasks_50k_level_72]
+experience = 50000
+level = 72
+
+[.antique_lamp_easy_seers_village_tasks]
+experience = 1000
+level = 30
+
+[.antique_lamp_medium_seers_village_tasks]
+experience = 5000
+level = 40
+
+[.antique_lamp_hard_seers_village_tasks]
+experience = 10000
+level = 50
+
+[.antique_lamp_elite_seers_village_tasks_30k]
+experience = 30000
+level = 83
+
+[.antique_lamp_elite_seers_village_tasks_25k]
+experience = 25000
+level = 70
+
+[.antique_lamp_easy_ardougne_tasks]
+experience = 1000
+level = 25
+
+[.antique_lamp_medium_ardougne_tasks]
+experience = 7500
+level = 45
+
+[.antique_lamp_hard_ardougne_tasks]
+experience = 28000
+level = 60
+
+[.antique_lamp_elite_ardougne_tasks]
+experience = 50000
+level = 85
+
+[.antique_lamp_easy_karamja_tasks]
+experience = 1000
+level = 30
+
+[.antique_lamp_medium_karamja_tasks]
+experience = 5000
+level = 40
+
+[.antique_lamp_hard_karamja_tasks]
+experience = 10000
+level = 50
+
+[.antique_lamp_elite_karamja_tasks_55k]
+experience = 55000
+level = 87
+
+[.antique_lamp_elite_karamja_tasks_30k]
+experience = 30000
+level = 64
+
+[.antique_lamp_easy_fremennik_tasks]
+experience = 5000
+level = 30
+
+[.antique_lamp_medium_fremennik_tasks]
+experience = 10000
+level = 40
+
+[.antique_lamp_hard_fremennik_tasks]
+experience = 15000
+level = 50
+
+[.antique_lamp_elite_fremennik_tasks_40k]
+experience = 40000
+level = 89
+
+[.antique_lamp_elite_fremennik_tasks_30k]
+experience = 30000
+level = 86
