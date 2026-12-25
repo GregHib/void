@@ -92,8 +92,8 @@ class SoulWarsDeath : Script {
      */
     private suspend fun Player.pass(target: GameObject, inside: Boolean, dx: Int = 0, dy: Int = 0) {
         if (!inside) {
-            // https://youtu.be/b7A7g7fzbi0?t=113
-            message("You may not enter a sanctuary.")
+            // https://youtu.be/JkBglTUArwI
+            message("You can only exit this sanctuary, not enter it.")
             return
         }
         if (contains("soul_wars_ghost")) {

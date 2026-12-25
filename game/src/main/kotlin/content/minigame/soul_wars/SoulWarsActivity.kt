@@ -41,12 +41,13 @@ class SoulWarsActivity : Script {
         val activity = dec("soul_wars_activity", DRAIN)
         if (activity <= 0) {
             message("You were removed from the game for not taking part.") // TODO proper message
-            leave(deserted = true)
+            leave(deserted = true, minutes = KICKED_MINUTES)
             tele(SoulWars.LOBBY)
             return Timer.CANCEL
         }
         if (activity < LOW && before >= LOW) {
-            message("<red>Your activity bar is almost empty, help your team or you will be removed from the game.") // TODO proper message
+            // https://youtu.be/orB2hiynjN0?t=41
+            message("Warning: Your activity bar is getting low! Help out in the battle to refill it!")
         }
         return Timer.CONTINUE
     }
@@ -62,6 +63,7 @@ class SoulWarsActivity : Script {
 
     companion object {
         private const val MAX = 1000
+        private const val KICKED_MINUTES = 10 // "Cannot rejoin the waiting lobby for 10 minutes"
         private const val LOW = 250 // The bar turns red below a quarter
         private const val DRAIN_TICKS = 5
         private const val DRAIN = 16 // About half a percent a second: https://youtu.be/j2Kz9k2MaWg?t=262

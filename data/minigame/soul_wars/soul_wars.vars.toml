@@ -12,7 +12,7 @@ format = "int"
 [soul_wars_late]
 format = "boolean"
 
-# The game a player walked out of or was thrown out of, they can't join again until it is over
+# When a player who walked out of or was thrown out of a game may join another, in seconds since 1970
 [soul_wars_left_game]
 format = "int"
 persist = true

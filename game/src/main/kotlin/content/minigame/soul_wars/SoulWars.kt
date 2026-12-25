@@ -181,7 +181,6 @@ class SoulWars : Script {
 
     private fun NPC.startGame() {
         set("soul_wars_game_active", true)
-        set("soul_wars_game", (System.currentTimeMillis() / 1000).toInt())
         clear("soul_wars_minutes")
         clear("soul_wars_rotations")
         for (team in TEAMS) {
@@ -277,13 +276,14 @@ class SoulWars : Script {
             "east_graveyard" -> "eastern graveyard"
             else -> "western graveyard"
         }
-        val team = owner ?: before
-        val colour = if (team == "red") "<col=A31818>red</col>" else "<col=3232D1>blue</col>"
+        val colour = coloured(owner ?: before)
         val change = if (owner == null) "lost" else "taken"
         for (player in playing("blue") + playing("red")) {
             player.message("The $colour team has $change control of the $name.")
         }
     }
+
+    private fun coloured(team: String?) = if (team == "red") "<col=ff0000>red<col=000000>" else "<col=0000ff>blue<col=000000>"
 
     private fun NPC.endGame() {
         val blueDeaths = get("soul_wars_blue_avatar_deaths", 0)
@@ -327,9 +327,10 @@ class SoulWars : Script {
         jingle(if (winner == team) "soul_wars_win" else "soul_wars_loss")
         // Winners and losers are told the same thing: https://youtu.be/mdsn253mGv4?t=220 https://youtu.be/yWtNM5GsuR4?t=553
         val result = if (winner == null) {
-            "The game was a draw! You receive $zeal Zeal for your participation in this game." // TODO proper message
+            // https://youtu.be/Qbp2sNpmcGI
+            "The battle was drawn! You receive $zeal Zeal for your participation in this game!"
         } else {
-            "The $winner team was victorious! You receive $zeal Zeal for your participation in this game."
+            "The ${coloured(winner)} team was victorious! You receive $zeal Zeal for your participation in this game."
         }
         message(result)
         queue("soul_wars_end") {
@@ -388,6 +389,7 @@ class SoulWars : Script {
         const val NEUTRAL = 15
         const val MAX_ZEAL = 50_000 // https://runescape.wiki/w/Soul_Wars/Rewards?oldid=4462228
         private const val CAPTURE_STEP = 3 // A lone player takes about ten seconds from neutral in recordings
+        private const val DESERTER_MINUTES = 5 // "Unable to join another game for five minutes"
         private const val ROTATION_TICKS = 5
         private const val ROTATIONS_PER_MINUTE = 20
         private const val JOIN_CUTOFF_MINUTES = 3
@@ -478,9 +480,12 @@ class SoulWars : Script {
         }
 
         /**
-         * Whether [this] walked out of or was thrown out of the game which is still being played
+         * Minutes until [this] may play again after walking out of or being thrown out of a game
          */
-        fun Player.deserter() = gameActive() && get("soul_wars_left_game", 0) == nomad()["soul_wars_game", -1]
+        fun Player.deserterMinutes(): Int {
+            val seconds = get("soul_wars_left_game", 0) - System.currentTimeMillis() / 1000
+            return ((seconds + 59) / 60).toInt().coerceAtLeast(0)
+        }
 
         /**
          * Puts [this] in [team]'s waiting room wearing its cape, queued for a game
@@ -517,10 +522,10 @@ class SoulWars : Script {
          * @param deserted if they can't join again until the current game is over
          * @return the team they were on
          */
-        internal fun Player.leave(deserted: Boolean = false): String? {
+        internal fun Player.leave(deserted: Boolean = false, minutes: Int = DESERTER_MINUTES): String? {
             val team: String = remove("soul_wars_team") ?: return null
             if (deserted && gameActive()) {
-                set("soul_wars_left_game", nomad()["soul_wars_game", -1])
+                set("soul_wars_left_game", (System.currentTimeMillis() / 1000).toInt() + minutes * 60)
             }
             waiting(team).remove(this)
             playing(team).remove(this)

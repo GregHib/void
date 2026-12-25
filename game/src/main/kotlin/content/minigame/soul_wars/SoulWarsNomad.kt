@@ -93,7 +93,7 @@ class SoulWarsNomad : Script {
 
         private suspend fun Player.giveGuide() {
             if (inventory.contains("soul_wars_guide")) {
-                npc<Neutral>("nomad_soul_wars_2", "You already have a copy.") // TODO proper message
+                npc<Neutral>("nomad_soul_wars_2", "It looks like you already have one.") // What he says in the 2021 version
                 return
             }
             if (!inventory.add("soul_wars_guide")) {

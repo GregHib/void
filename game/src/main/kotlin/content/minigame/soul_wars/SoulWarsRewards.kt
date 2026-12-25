@@ -2,6 +2,7 @@ package content.minigame.soul_wars
 
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -62,20 +63,24 @@ class SoulWarsRewards(val drops: DropTables) : Script {
         }
     }
 
-    // TODO proper messages
+    /**
+     * Wording from the day of release: https://youtu.be/aDI2SuK_SaI?t=198
+     * Only the end of the pet and gamble lines can be read there, "You can" is assumed
+     */
     private fun Player.value(reward: String) {
         if (reward == "gamble") {
-            message("You need $GAMBLE_COST Zeal to gamble.")
+            message("You can buy a random item for $GAMBLE_COST Zeal.")
             return
         }
         val row = Rows.getOrNull("soul_wars_rewards.$reward") ?: return
         val skill = row.skillOrNull("skill")
-        val item = row.itemOrNull("item") ?: ""
+        val item = ItemDefinitions.get(row.itemOrNull("item") ?: "").name.lowercase()
         val trophy = row.itemOrNull("trophy")
+        val cost = row.int("cost")
         when {
-            skill != null -> message("You will receive ${experience(skill, row.int("rate"))} ${skill.name} experience per Zeal exchanged.")
-            trophy != null -> message("You need a ${ItemDefinitions.get(trophy).name.lowercase()} and ${row.int("cost")} Zeal to buy a ${ItemDefinitions.get(item).name.lowercase()}.")
-            else -> message("You need ${row.int("cost")} Zeal to buy ${charms(row)} ${ItemDefinitions.get(item).name.lowercase()}s.")
+            skill != null -> message("You can get ${experience(skill, row.int("rate"))} ${skill.name} experience for every Zeal you spend.")
+            trophy != null -> message("You can trade ${ItemDefinitions.get(trophy).name.lowercase().an()} and $cost Zeal for ${item.an()} pet.")
+            else -> message("For $cost Zeal, you can buy ${charms(row)} ${item}s.")
         }
     }
 
@@ -94,10 +99,14 @@ class SoulWarsRewards(val drops: DropTables) : Script {
             return
         }
         dec("zeal", amount)
+        var total = 0.0
         repeat(amount) {
             val experience = experience(skill, row.int("rate"))
+            total += if (amount == 100) experience * 1.1 else experience.toDouble()
             exp(skill, if (amount == 100) experience * 1.1 else experience.toDouble())
         }
+        // https://youtu.be/RZ_myxfDmAE?t=70
+        message("You spend $amount Zeal and receive ${total.toInt()} ${skill.name} experience in return.")
     }
 
     private fun Player.experience(skill: Skill, rate: Int): Int {

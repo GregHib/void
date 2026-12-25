@@ -36,6 +36,13 @@ class SoulWarsAvatars : Script {
             canAttack("red", target)
         }
 
+        npcCombatAttack("avatar_of_*_soul_wars") { (target, damage) ->
+            // "The avatar can also drain a player's Prayer", by as much as it hits for in the 2021 version
+            if (damage > 0) {
+                target.levels.drain(Skill.Prayer, damage / 10)
+            }
+        }
+
         npcDeath("avatar_of_creation_soul_wars") {
             killed("blue", "I killed the Avatar of Creation, a being of unsurpassed vitality.")
         }
@@ -93,9 +100,12 @@ class SoulWarsAvatars : Script {
         // https://runescape.wiki/w/Bones_(Soul_Wars)?oldid=4361749
         levels.restore(Skill.Prayer, multiplier = 0.5)
         val avatar = SoulWars.avatar(team)
-        // Players put the chance at about a half
+        // Players put the chance at about a half, the wording is from https://youtu.be/orB2hiynjN0
         if (!avatar.dead && avatar["soul_wars_level", 100] < 100 && random.nextBoolean()) {
             avatar.inc("soul_wars_level")
+            message("You bury the bones and slightly restore your avatar's Slayer level.")
+        } else {
+            message("You bury the bones, but they fail to restore your avatar's Slayer level.")
         }
         SoulWarsActivity.add(this, BURY_ACTIVITY)
     }
@@ -108,7 +118,8 @@ class SoulWarsAvatars : Script {
         }
         val level = avatar["soul_wars_level", 100]
         if (levels.getMax(Skill.Slayer) < level) {
-            message("You need a Slayer level of $level to harm this avatar.") // TODO proper message
+            // https://youtu.be/F9-63V-ltpk?t=142
+            message("Your Slayer level is not high enough to attack this avatar.")
             return false
         }
         return true

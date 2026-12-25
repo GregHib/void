@@ -1,10 +1,13 @@
 package content.minigame.soul_wars
 
-import content.minigame.soul_wars.SoulWars.Companion.deserter
+import content.entity.player.dialogue.type.choice
+import content.entity.player.dialogue.type.statement
+import content.minigame.soul_wars.SoulWars.Companion.deserterMinutes
 import content.minigame.soul_wars.SoulWars.Companion.joinWaitingRoom
 import content.minigame.soul_wars.SoulWars.Companion.leave
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -41,7 +44,7 @@ class SoulWarsLobby : Script {
 
         objectOperate("Join-team", "soul_wars_balance_portal") {
             val team = smallestTeam()
-            if (!allowed() || !joinWaitingRoom(team)) {
+            if (!allowed() || !warned("Enter portal.") || !joinWaitingRoom(team)) {
                 return@objectOperate
             }
             tele(Areas["soul_wars_${team}_waiting_room"])
@@ -55,16 +58,31 @@ class SoulWarsLobby : Script {
             walkOverDelay(outside)
             return
         }
-        if (!allowed() || !joinWaitingRoom(team)) {
+        if (!allowed() || !warned("Enter waiting area.") || !joinWaitingRoom(team)) {
             return
         }
         walkOverDelay(outside)
         walkOverDelay(inside)
     }
 
+    /**
+     * Players are asked before they join while a game is being played: https://youtu.be/Qbp2sNpmcGI
+     * @return false if they chose to stay outside
+     */
+    private suspend fun Player.warned(enter: String): Boolean {
+        if (!SoulWars.gameActive()) {
+            return true
+        }
+        // "enter to portal" is how it was written
+        statement("<red>Warning:<black> a game is currently in progress. If you enter to portal, you will be added to the game as soon as possible.")
+        return choice(listOf(enter, "Stay outside.")) == 1
+    }
+
     private fun Player.allowed(): Boolean {
-        if (deserter()) {
-            message("You left the last game early, you'll have to wait until it has finished to join another.") // TODO proper message
+        val minutes = deserterMinutes()
+        if (minutes > 0) {
+            // https://youtu.be/-uKPAUvkr7s?t=28
+            message("You left a game of Soul Wars early, and must wait $minutes ${"minute".plural(minutes)} before you can join another.")
             return false
         }
         if (equipped(EquipSlot.Cape).isNotEmpty() || inventory.items.any { it.def["slot", EquipSlot.None] == EquipSlot.Cape }) {

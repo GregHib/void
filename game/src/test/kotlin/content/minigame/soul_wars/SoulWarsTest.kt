@@ -6,6 +6,7 @@ import containsMessage
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import content.entity.player.effect.energy.runEnergy
+import dialogueOption
 import itemOnNpc
 import itemOnObject
 import itemOption
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
@@ -226,7 +228,7 @@ internal class SoulWarsTest : WorldTest() {
         player.objectOption(barrier("blue"), "Pass")
         tick(3)
         assertTrue(SoulWars.waiting("blue").isEmpty())
-        assertTrue(player.containsMessage("You left the last game early"))
+        assertTrue(player.containsMessage("You left a game of Soul Wars early, and must wait 10 minutes"))
     }
 
     @Test
@@ -380,7 +382,7 @@ internal class SoulWarsTest : WorldTest() {
         player.objectOption(barrier, "Pass")
         tick(4)
         assertEquals(Tile(1815, 3225), player.tile)
-        assertTrue(player.containsMessage("You may not enter a sanctuary."))
+        assertTrue(player.containsMessage("You can only exit this sanctuary, not enter it."))
     }
 
     @Test
@@ -435,6 +437,14 @@ internal class SoulWarsTest : WorldTest() {
         val player = createPlayer(if (team == "blue") Tile(1881, 3162) else Tile(1898, 3162), setup = setup)
         player.open(player.interfaces.gameFrame)
         player.objectOption(barrier(team), "Pass")
+        tick(4)
+        if (player.dialogue != null) {
+            // Warned that a game is being played
+            player.dialogueOption("continue")
+            tick()
+            player.dialogueOption("line1")
+            tick()
+        }
         tick(4)
         return player
     }

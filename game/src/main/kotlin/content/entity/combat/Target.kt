@@ -71,6 +71,17 @@ object Target {
                     return false
                 }
             }
+            if (attacker != null && target.isFamiliar) {
+                val team = SoulWars.team(attacker)
+                val owner = dueller(target)
+                if (team != null && owner != null && SoulWars.team(owner) == team) {
+                    // https://youtu.be/JkBglTUArwI
+                    if (message) {
+                        attacker.message("That familiar's owner is on your side.")
+                    }
+                    return false
+                }
+            }
             if ((source.spell == "bind" || source.spell == "snare" || source.spell == "entangle") && target.id.endsWith("_impling")) {
                 return true
             }
