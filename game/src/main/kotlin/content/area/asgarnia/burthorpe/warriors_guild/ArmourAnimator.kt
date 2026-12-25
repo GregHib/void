@@ -1,5 +1,6 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
+import content.entity.player.bank.bank
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
@@ -50,19 +52,31 @@ class ArmourAnimator : Script {
         }
         npcCombatAttack(ARMOUR) { refreshDespawn() }
         npcCombatDamage(ARMOUR) { refreshDespawn() }
+        canAttack(ARMOUR) { target ->
+            if (target.owner != null && target.owner != this) {
+                message("That armour isn't yours to fight.") // TODO proper message
+                false
+            } else {
+                true
+            }
+        }
+
         npcDeath(ARMOUR) {
             it.respawn = false
+            active.remove(get<String>("owner"))
             owner?.inc("warriors_guild_combat_tokens", TOKENS[METALS.indexOf(id.removePrefix("animated_").removeSuffix("_armour"))], max = 65535)
         }
         npcDespawn(ARMOUR) {
             val account = get<String>("owner") ?: return@npcDespawn
             if (active[account] === this) {
                 active.remove(account)
+                owner?.let { returnArmour(it, this) }
             }
         }
         exited("warriors_guild") { abandon(this) }
         playerDespawn { abandon(this) }
-        playerDeath { abandon(this) }
+        // Armour is lost when it kills its owner
+        playerDeath { abandon(this, returned = false) }
         worldSpawn { active.clear() }
     }
 
@@ -127,8 +141,19 @@ class ArmourAnimator : Script {
         }
     }
 
-    private fun abandon(player: Player) {
+    private fun returnArmour(player: Player, npc: NPC) {
+        for (piece in pieces(npc.id.removePrefix("animated_").removeSuffix("_armour"))) {
+            if (!player.inventory.add(piece)) {
+                player.bank.add(piece)
+            }
+        }
+    }
+
+    private fun abandon(player: Player, returned: Boolean = true) {
         val npc = active.remove(player.accountName) ?: return
+        if (returned && !npc.dead) {
+            returnArmour(player, npc)
+        }
         if (!npc.dead && !npc.hide && NPCs.indexed(npc.index) === npc) {
             NPCs.remove(npc)
         }

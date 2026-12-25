@@ -43,6 +43,8 @@ class ShotPut : Script {
                 statement("You're too exhausted to throw the shot at this time. Take a break.")
                 return@objectOperate
             }
+            // Throws are measured from the spot south of the pile
+            walkToDelay(target.tile.addY(-1))
             anim("climb_down")
             delay(2)
             face(Direction.EAST)
