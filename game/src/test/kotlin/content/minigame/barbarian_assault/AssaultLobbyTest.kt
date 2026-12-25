@@ -334,7 +334,8 @@ class AssaultLobbyTest : WorldTest() {
     fun `The horn doubles experience until it runs out`() {
         val player = soldier("player", Tile(3200, 3200))
         player.experience.set(Skill.Firemaking, 14_000_000.0)
-        player["penance_horn_potential"] = 1
+        player["penance_horn_potential"] = 419
+        player.softTimers.start("firemaking")
         player.experience.add(Skill.Firemaking, 200.0)
         assertEquals(14_000_200.0, player.experience.get(Skill.Firemaking), 0.2)
         player.equipment.set(EquipSlot.Shield.index, "penance_horn")
@@ -343,9 +344,13 @@ class AssaultLobbyTest : WorldTest() {
         assertEquals(0, player["penance_horn_potential", 0])
         player.experience.add(Skill.Firemaking, 200.0)
         assertEquals(14_000_800.0, player.experience.get(Skill.Firemaking), 0.2)
-        player["penance_horn_potential"] = 100
+        player["penance_horn_potential"] = 100_000
         player.experience.add(Skill.Cooking, 200.0)
-        assertEquals(100, player["penance_horn_potential", 0])
+        assertEquals(100_000, player["penance_horn_potential", 0])
+        // Not from burning logs
+        player.softTimers.stop("firemaking")
+        player.experience.add(Skill.Firemaking, 200.0)
+        assertEquals(100_000, player["penance_horn_potential", 0])
     }
 
     @Test
@@ -365,6 +370,11 @@ class AssaultLobbyTest : WorldTest() {
         player.equipment.set(EquipSlot.Feet.index, "")
         tick(50)
         assertEquals(40, player.levels.get(Skill.Prayer))
+        player.equipment.set(EquipSlot.Feet.index, "runner_boots")
+        player.softTimers.stopAll()
+        player.levels.drain(Skill.Prayer, 10)
+        tick(101)
+        assertEquals(60, player.levels.get(Skill.Prayer))
     }
 
     @Test
@@ -376,5 +386,50 @@ class AssaultLobbyTest : WorldTest() {
             tick()
             assertFalse(player.hasOpen(id)) { id }
         }
+    }
+
+    @Test
+    fun `The horn only uses as much potential as small amounts of experience are worth`() {
+        val player = soldier("player", Tile(3200, 3200))
+        player.equipment.set(EquipSlot.Shield.index, "penance_horn")
+        player.experience.set(Skill.Agility, 14_000_000.0)
+        player["penance_horn_potential"] = 4_000_000
+        repeat(100) {
+            player.experience.add(Skill.Agility, 7.5)
+        }
+        // A full horn is worth 698,800 at level 99
+        assertEquals(4_000_000.0 - 750 * 4_000_000.0 / 698_800, player["penance_horn_potential", 0].toDouble(), 100.0)
+    }
+
+    @Test
+    fun `Nobody is taken into the arena while they have items put aside`() {
+        val leader = soldier("leader")
+        val recruit = soldier("recruit", room(1).addX(1))
+        writeRole(leader, 1)
+        recruit(leader, recruit, "healer")
+        assertNull(AssaultRooms.unready(recruit, "healer"))
+        recruit.open("price_checker")
+        assertNotNull(AssaultRooms.unready(recruit, "healer"))
+    }
+
+    @Test
+    fun `Quick start passes over anyone who isn't ready until they are`() {
+        val players = (0 until 6).map { soldier("quick_$it", Tile(2605, 5274)) }
+        for ((index, player) in players.withIndex()) {
+            player["quick_start_role"] = (AssaultTeam.ROLES + "any" + "attacker")[index]
+        }
+        players.first().inventory.add("lobster", 28)
+        players.first().tele(2605, 5277)
+        tick()
+        for (player in players) {
+            player.tele(2605, 5277)
+            tick()
+            player["quick_start_role"] = (AssaultTeam.ROLES + "any" + "attacker")[players.indexOf(player)]
+            player.tele(2605, 5274)
+            tick()
+        }
+        tick(6)
+        assertNull(players.first().penanceWave)
+        assertTrue(players.drop(1).all { it.penanceWave != null })
     }
 }

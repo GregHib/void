@@ -5,6 +5,7 @@ import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
@@ -85,6 +86,7 @@ class AssaultRooms : Script {
             for (member in assaultTeam?.members ?: listOf(this)) {
                 member.close("barbarian_assault_countdown")
             }
+            AssaultRecruitment.showOverlay(assaultTeam ?: return@timerStop)
         }
 
         playerDespawn {
@@ -189,13 +191,16 @@ class AssaultRooms : Script {
          * https://oldschool.runescape.wiki/w/Transcript:Captain_Cain
          */
         fun allowed(player: Player): Boolean {
+            player.message(refusal(player) ?: return true)
+            return false
+        }
+
+        private fun refusal(player: Player): String? {
             val carried = player.inventory.items.asSequence() + player.equipment.items.asSequence()
-            val reason = carried.filter { it.isNotEmpty() }.firstNotNullOfOrNull { illegal(it) } ?: when {
+            return carried.filter { it.isNotEmpty() }.firstNotNullOfOrNull { illegal(it) } ?: when {
                 player.follower != null || player.beastOfBurden.items.any { it.isNotEmpty() } -> "The barbarians don't want you to take your follower in."
                 else -> null
-            } ?: return true
-            player.message(reason)
-            return false
+            }
         }
 
         private fun illegal(item: Item): String? = when {
@@ -223,14 +228,28 @@ class AssaultRooms : Script {
                 if (member.tile !in Areas["barbarian_assault_room_${team.room}"] && !team.quickStart) {
                     return "${member.name} isn't in the room."
                 }
-                if (!allowed(member)) {
-                    return "${member.name} is carrying something which can't be taken into the arena."
-                }
-                // The horn and bag, and the cape which the role's icon takes the place of
-                val spaces = 1 + (if (role == "collector") 1 else 0) + (if (member.equipped(EquipSlot.Cape).isNotEmpty()) 1 else 0)
-                if (member.inventory.spaces < spaces) {
-                    return "${member.name} doesn't have enough inventory space."
-                }
+                val reason = unready(member, role) ?: continue
+                member.message(refusal(member) ?: return reason)
+                return reason
+            }
+            return null
+        }
+
+        /**
+         * @return why [player] can't be taken into the arena
+         */
+        fun unready(player: Player, role: String): String? {
+            // Closing any of these gives back items which haven't been checked
+            if (player.menu == "trade_main" || player.menu == "trade_confirm" || player.menu == "price_checker") {
+                return "${player.name} is busy at the moment."
+            }
+            if (refusal(player) != null) {
+                return "${player.name} is carrying something which can't be taken into the arena."
+            }
+            // The horn and bag, and the cape which the role's icon takes the place of
+            val spaces = 1 + (if (role == "collector") 1 else 0) + (if (player.equipped(EquipSlot.Cape).isNotEmpty()) 1 else 0)
+            if (player.inventory.spaces < spaces) {
+                return "${player.name} doesn't have enough inventory space."
             }
             return null
         }

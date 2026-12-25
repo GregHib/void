@@ -15,6 +15,7 @@ import itemOnItem
 import itemOnNpc
 import itemOnObject
 import itemOption
+import kotlinx.coroutines.test.runTest
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -40,6 +41,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.Inventory
+import world.gregs.voidps.engine.inv.Items
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -106,7 +108,7 @@ class BarbarianAssaultTest : WorldTest() {
         }
     }
 
-    private fun PenanceWave.kill(npc: NPC) = npc.directHit(players.first(), npc.levels.get(Skill.Constitution))
+    private fun PenanceWave.kill(npc: NPC) = npc.directHit(players.first(), npc.levels.get(Skill.Constitution), "instant_kill")
 
     private fun PenanceWave.obj(x: Int, y: Int, layer: Int): GameObject = GameObjects.getLayer(tile(Tile(x, y)), layer)!!
 
@@ -762,5 +764,69 @@ class BarbarianAssaultTest : WorldTest() {
             },
         )
         assertEquals(1, AssaultTeam.size)
+    }
+
+    @Test
+    fun `The dead don't stay in the arena`() {
+        val players = start()
+        val wave = players.wave
+        val fighter = wave.spawnOf("fighter", players.attacker.tile.addY(6))
+        wave.kill(fighter)
+        players.wait(12)
+        assertNull(NPCs.findOrNull(fighter.tile, fighter.id))
+        assertFalse(fighter in wave.penance)
+    }
+
+    @Test
+    fun `Disconnecting while dead doesn't leave anyone in the arena`() {
+        val players = start()
+        val attacker = players.attacker
+        while (!attacker.dead) {
+            attacker.directHit(1000)
+        }
+        tick()
+        assertNull(attacker.penanceWave)
+        Despawn.player(attacker)
+        assertEquals(Tables.tile("barbarian_assault_rooms.room_1.outside"), attacker.tile)
+    }
+
+    @Test
+    fun `Coming back to life lets go of the arena`() {
+        val players = start()
+        val attacker = players.attacker
+        while (!attacker.dead) {
+            attacker.directHit(1000)
+        }
+        tick(12)
+        assertFalse(attacker.dead)
+        assertFalse(attacker.contains("instance"))
+        assertEquals(attacker.assaultTeam, players.defender.assaultTeam)
+    }
+
+    @Test
+    fun `Hits still on their way are gone once the wave is over`() {
+        val players = start()
+        val wave = players.wave
+        val ranger = wave.spawnOf("ranger", players.attacker.tile.addY(6))
+        players.defender.levels.set(Skill.Constitution, 10)
+        ranger.hit(players.defender, offensiveType = "range", delay = 120, damage = 100)
+        while (!players.attacker.dead) {
+            players.attacker.directHit(1000)
+        }
+        tick(8)
+        assertFalse(players.defender.dead)
+        assertEquals(players.defender.levels.getMax(Skill.Constitution), players.defender.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Eggs can't be grabbed from afar and cannons do nothing`() {
+        val players = start()
+        val wave = players.wave
+        val egg = FloorItems.add(players.collector.tile.addY(3), wave.calls.getValue("collector"))
+        runTest {
+            assertNull(Items.takeable(players.collector, egg, telegrab = true))
+        }
+        assertEquals(0, wave.score("eggs_collected"))
+        assertEquals(0, PenanceAttackers.damage(players.attacker, 300, "cannon", ""))
     }
 }

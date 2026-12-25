@@ -101,8 +101,11 @@ class AssaultScore : Script {
 
         private fun total(wave: PenanceWave, role: String): Int = if (wave.queenWave) QUEEN_POINTS else (team(wave) + individual(wave, role)).coerceAtLeast(0)
 
-        fun reward(player: Player, wave: PenanceWave) {
-            val role = wave.role(player) ?: return
+        /**
+         * @return whether it went into the player's horn rather than being given as points
+         */
+        fun reward(player: Player, wave: PenanceWave): Boolean {
+            val role = wave.role(player) ?: return false
             val points = total(wave, role)
             AuditLog.event(player, "barbarian_assault_wave", wave.number, role, points)
             if (wave.queenWave) {
@@ -110,7 +113,7 @@ class AssaultScore : Script {
             }
             if (player["barbarian_assault_reward_type", "points"] == "xp") {
                 if (PenanceHorn.charge(player, points)) {
-                    return
+                    return true
                 }
                 // https://youtu.be/6r_1oR4SFFY?t=1272
                 player.message("You can't gain any more XP potential on your Penance horn, so you will gain Honour Points instead.")
@@ -123,6 +126,7 @@ class AssaultScore : Script {
                     }
                 }
             }
+            return false
         }
 
         private fun add(player: Player, role: String, points: Int) {
@@ -137,11 +141,10 @@ class AssaultScore : Script {
         /**
          * The simple breakdown comes up first, with the whole table behind it
          */
-        fun show(player: Player, wave: PenanceWave, role: String) {
+        fun show(player: Player, wave: PenanceWave, role: String, xp: Boolean) {
             val id = "barbarian_assault_results"
             player["barbarian_assault_result_role"] = role
             player.open(id)
-            val xp = player["barbarian_assault_reward_type", "points"] == "xp" && !PenanceHorn.full(player)
             player.interfaces.sendText(id, "title", "Wave Complete!")
             player.interfaces.sendVisibility(id, "advanced", false)
             player.interfaces.sendVisibility(id, "simple", !xp && !wave.queenWave)

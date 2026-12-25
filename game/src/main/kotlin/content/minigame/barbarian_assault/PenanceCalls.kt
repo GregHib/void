@@ -116,6 +116,9 @@ class PenanceCalls : Script {
             player.interfaces.sendText(overlay, "wave", "Wave ${wave.number}")
             player.interfaces.sendText(overlay, "partner", Tables.string("barbarian_assault_roles.$role.partner").replaceFirstChar { it.uppercase() })
             if (role == "healer") {
+                for (index in 0 until 4) {
+                    player.clear("healer_overlay_$index")
+                }
                 for ((index, member) in wave.players.filter { it != player }.withIndex()) {
                     player["barbarian_assault_member_${index + 1}"] = member.name
                 }

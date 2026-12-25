@@ -251,12 +251,14 @@ kept = "Reclaim"
 
 [penance_gloves]
 id = 10553
+tradeable = false
 weight = 0.34
 slot = "Hands"
 examine = "These gloves seem unbelievably light!"
 
 [penance_gloves_2]
 id = 10554
+tradeable = false
 weight = -7.0
 slot = "Hands"
 examine = "These gloves seem unbelievably light!"
@@ -347,6 +349,7 @@ kept = "Reclaim"
 
 [penance_horn]
 id = 15439
+tradeable = false
 slot = "Shield"
 destroy = "Yes"
 examine = "An ornate horn with a fading inscription."
@@ -354,6 +357,7 @@ weight = 0.453
 
 [penance_master_horn]
 id = 15440
+tradeable = false
 slot = "Shield"
 destroy = "You'll have to get another from Commander Connad at Barbarian Assault."
 examine = "An ornate horn with a fading inscription."
@@ -553,6 +557,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_2]
 id = 15465
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 2."
@@ -560,6 +565,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_3]
 id = 15466
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 3."
@@ -567,6 +573,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_4]
 id = 15467
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 4."
@@ -574,6 +581,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_5]
 id = 15468
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 5."
@@ -581,6 +589,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_6]
 id = 15469
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 6."
@@ -588,6 +597,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_7]
 id = 15470
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 7."
@@ -595,6 +605,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_8]
 id = 15471
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 8."
@@ -602,6 +613,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_9]
 id = 15472
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 9."
@@ -609,6 +621,7 @@ kept = "Vanish"
 
 [barbarian_assault_ticket_wave_10]
 id = 15473
+tradeable = false
 limit = 10
 destroy = "You will have to reach this level all over again."
 examine = "Grants access to wave 10."

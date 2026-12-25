@@ -82,7 +82,8 @@ class PenanceAttackers : Script {
         fun damage(player: Player, damage: Int, type: String, spell: String): Int {
             val wave = player.penanceWave ?: return 0
             if (type != "range" && type != "magic" && !Hit.meleeType(type)) {
-                return damage
+                // Cannons and dragonfire have no style to match
+                return 0
             }
             if (!weakTo(player, wave, type, spell)) {
                 return 0

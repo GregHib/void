@@ -83,6 +83,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
             if (!wave.over) {
                 PenanceEggs.drop(this)
             }
+            NPCs.remove(this)
         }
 
         playerDeath { onDeath ->
@@ -110,7 +111,17 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
             val wave = penanceWave ?: return@objectOperate
             anim("climb_up")
             delay(1)
+            if (wave.over) {
+                return@objectOperate
+            }
             quit(this, wave)
+        }
+
+        // Whoever died is only out of the instance once they are back on their feet
+        for (room in 1..PenanceWave.QUEEN_WAVE) {
+            entered("barbarian_assault_room_$room") {
+                clearInstance()
+            }
         }
 
         blockTeleports("You can't teleport out of the arena.") { penanceWave != null } // TODO proper message
@@ -216,8 +227,11 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     private fun complete(wave: PenanceWave) {
         val team = wave.team
         val players = wave.players.toList()
+        val charged = mutableSetOf<Player>()
         for (player in players) {
-            AssaultScore.reward(player, wave)
+            if (AssaultScore.reward(player, wave)) {
+                charged.add(player)
+            }
             if (wave.queenWave) {
                 player["barbarian_assault_wave"] = 1
             } else {
@@ -229,7 +243,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         val roles = players.associateWith { wave.role(it) }
         for (player in players) {
             player.jingle("barbarian_assault_wave_complete")
-            AssaultScore.show(player, wave, roles[player] ?: continue)
+            AssaultScore.show(player, wave, roles[player] ?: continue, player in charged)
         }
         AssaultRooms.countdown(team)
     }
@@ -240,6 +254,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         }
         wave.team.message(reason)
         end(wave, cause)
+        AssaultRecruitment.showOverlay(wave.team)
     }
 
     /**
@@ -267,11 +282,13 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         }
         player["minigame_format"] = "none"
         player.close("barbarian_assault_${wave.role(player)}")
-        player.clearInstance()
         removeSupplies(player)
         if (player.dead) {
             return
         }
+        player.clearInstance()
+        // Anything still in the air was aimed at someone in the arena
+        player.queue.clear("hit")
         player.closeInterfaces()
         player.mode = EmptyMode
         player.levels.clear()
@@ -309,7 +326,10 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
             for (type in EGG_TYPES) {
                 player.clear("collection_bag_$type")
             }
-            val hammers: Int = player["barbarian_assault_hammers"] ?: return
+            val hammers = player["barbarian_assault_hammers", -1]
+            if (hammers < 0) {
+                return
+            }
             for (item in AMMUNITION) {
                 player.inventory.removeToLimit(item, Int.MAX_VALUE)
                 player.equipment.removeToLimit(item, Int.MAX_VALUE)
@@ -356,6 +376,9 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
                 }
             }
             World.queue("penance_wave_start_${instance.id}", 1) {
+                if (wave.over) {
+                    return@queue
+                }
                 for (player in wave.players) {
                     PenanceCalls.open(player, wave)
                     // "Assault and Battery - Wave 1-10, Pirates of Penance - Wave 10 queen part"

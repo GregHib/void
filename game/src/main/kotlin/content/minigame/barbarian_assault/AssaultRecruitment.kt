@@ -303,7 +303,7 @@ class AssaultRecruitment : Script {
         /**
          * The "Current team" shown to everyone waiting in the room: https://youtu.be/EgpCfOAtDVY?t=195
          */
-        private fun showOverlay(team: AssaultTeam) {
+        fun showOverlay(team: AssaultTeam) {
             if (team.wave != null || team.leader.softTimers.contains("barbarian_assault_countdown")) {
                 return
             }

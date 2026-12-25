@@ -60,6 +60,9 @@ class AssaultTutorial : Script {
             narrate(row, cutscene)
             cutscene.end()
         }
+        if (get("logged_out", false)) {
+            return
+        }
         if (section == QUEEN_SECTION) {
             CaptainCain.offerBook(this)
         }

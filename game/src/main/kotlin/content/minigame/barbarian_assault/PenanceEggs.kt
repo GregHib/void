@@ -27,7 +27,10 @@ import world.gregs.voidps.type.random
  */
 class PenanceEggs : Script {
     init {
-        takeable("green_egg,red_egg,blue_egg") { item, _ ->
+        takeable("green_egg,red_egg,blue_egg") { item, telegrab ->
+            if (telegrab) {
+                return@takeable null
+            }
             take(this, item)
         }
 

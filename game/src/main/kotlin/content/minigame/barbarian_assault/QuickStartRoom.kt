@@ -2,6 +2,7 @@ package content.minigame.barbarian_assault
 
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -11,6 +12,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
@@ -51,7 +53,13 @@ class QuickStartRoom : Script {
             if (!contains("quick_start_role")) {
                 return@entered
             }
+            set("quick_start_entered", GameLoop.tick)
             open("barbarian_assault_room_count")
+            softTimers.start("quick_start_room")
+            val reason = unready(this)
+            if (reason != null) {
+                message(reason)
+            }
             update()
         }
 
@@ -59,6 +67,17 @@ class QuickStartRoom : Script {
             clear("quick_start_role")
             close("barbarian_assault_room_count")
             update()
+        }
+
+        // Somebody who couldn't be taken might have made space since
+        timerStart("quick_start_room") { CHECK_TICKS }
+
+        timerTick("quick_start_room") {
+            if (!contains("quick_start_role")) {
+                return@timerTick Timer.CANCEL
+            }
+            update()
+            Timer.CONTINUE
         }
 
         playerSpawn {
@@ -76,10 +95,16 @@ class QuickStartRoom : Script {
     }
 
     private fun waiting() = Players.filter { it.contains("quick_start_role") && it.tile in Areas["barbarian_assault_quick_start_room"] }
+        .sortedBy { it["quick_start_entered", 0] }
+
+    /**
+     * Those who don't mind could end up as the Collector, who needs the most space
+     */
+    private fun unready(player: Player) = AssaultRooms.unready(player, player["quick_start_role", "any"].replace("any", "collector"))
 
     private fun update() {
         val waiting = waiting()
-        val team = select(waiting)
+        val team = select(waiting.filter { unready(it) == null })
         if (team != null) {
             start(team)
             return
@@ -138,5 +163,9 @@ class QuickStartRoom : Script {
             player.message("Your team leader is ${team.leader.name}.") // TODO proper message
         }
         BarbarianAssault.start(team)
+    }
+
+    companion object {
+        private const val CHECK_TICKS = 5
     }
 }

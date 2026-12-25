@@ -71,13 +71,16 @@ class PenanceHorn : Script {
         }
         val potential = player["penance_horn_potential", 0]
         if (potential <= 0) {
-            // https://youtu.be/8YSMMo0_0Tw?t=29
-            player.message("Your Penance horn ran out of XP potential. You can get more by playing Barbarian Assault.")
             return
         }
         val worth = worth(skill, player.levels.getMax(skill)) / FULL * 10
         val bonus = gained.coerceAtMost((potential * worth).toInt())
-        player["penance_horn_potential"] = (potential - ceil(bonus / worth).toInt()).coerceAtLeast(0)
+        val left = (potential - ceil(bonus / worth).toInt()).coerceAtLeast(0)
+        player["penance_horn_potential"] = left
+        if (left == 0) {
+            // https://youtu.be/8YSMMo0_0Tw?t=29
+            player.message("Your Penance horn ran out of XP potential. You can get more by playing Barbarian Assault.")
+        }
         // Setting experience comes back around as another gain
         player["penance_horn_bonus"] = true
         player.experience.set(skill, player.experience.direct(skill) + bonus)
@@ -95,15 +98,16 @@ class PenanceHorn : Script {
             // https://web.archive.org/web/20111005162246/http://www.runescape.com/kbase/guid/manual/barbarian_assault
             Skill.Agility -> EXCLUDED.none { player.tile in Areas[it] }
             // "The horn does not double experience whilst mining stardust"
-            Skill.Mining -> target == null || !target.id.startsWith("crashed_star")
+            Skill.Mining -> player.softTimers.contains("mining") && target != null && !target.id.startsWith("crashed_star")
             // Only for "burning logs", which unlike beacons, pyres and evil trees isn't done to an object
-            Skill.Firemaking -> target == null
+            Skill.Firemaking -> player.softTimers.contains("firemaking") && target == null
             else -> false
         }
     }
 
     companion object {
-        private const val FULL = 4000 // "Averaging around 100 waves, or 10 rounds of all 10 waves, for a full horn", the number is a guess
+        private const val POINT = 1000 // Finer than Honour Points, so that small amounts of experience don't use up a whole one
+        private const val FULL = 4000 * POINT // "Averaging around 100 waves, or 10 rounds of all 10 waves, for a full horn", the number is a guess
         private val EXCLUDED = listOf("brimhaven_agility_arena", "agility_pyramid", "werewolf_skullball")
         private val STAGES = listOf(
             "Your horn is empty.",
@@ -147,7 +151,7 @@ class PenanceHorn : Script {
             if (full(player)) {
                 return false
             }
-            player["penance_horn_potential"] = (player["penance_horn_potential", 0] + points).coerceAtMost(FULL)
+            player["penance_horn_potential"] = (player["penance_horn_potential", 0] + points * POINT).coerceAtMost(FULL)
             return true
         }
 

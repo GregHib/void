@@ -23,6 +23,11 @@ class PenanceArmour : Script {
             }
         }
 
+        // Dying stops it
+        levelChanged(Skill.Prayer) { _, _, _ ->
+            check(this)
+        }
+
         timerStart("penance_armour") { TICKS }
 
         timerTick("penance_armour") {
