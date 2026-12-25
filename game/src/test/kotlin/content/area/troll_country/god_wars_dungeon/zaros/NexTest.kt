@@ -522,6 +522,25 @@ class NexTest : WorldTest() {
         assertFalse(stalagmite(nex.tile.add(3, 0)))
     }
 
+    @ParameterizedTest
+    @CsvSource("true", "false")
+    fun `Summoned reavers stay dead`(collapsing: Boolean) {
+        val (player, nex) = fight("blood")
+        nex["nex_barrier"] = true // No new reavers
+        val reaver = NPCs.add("blood_reaver", nex.tile.addX(4))
+        reaver["nex_summoned"] = true
+        tick()
+
+        if (collapsing) {
+            special(nex, player, "siphon")
+        }
+        reaver.levels.set(Skill.Constitution, 10)
+        reaver.directHit(player, 10)
+        tick(50)
+
+        assertTrue(NPCs.at(far.regionLevel).none { it.id == "blood_reaver" })
+    }
+
     @Test
     fun `Ice prison hurts the trapped player`() {
         val (player, nex) = fight("ice")

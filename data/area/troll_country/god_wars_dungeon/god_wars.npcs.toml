@@ -11,6 +11,7 @@ examine = "An ancient spirit of nature."
 [ancient_warrior]
 id = 13456
 god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "He looks angry and dangerous!"
 drop_table = "ancient_warrior"
 combat_def = "ancient_warrior"
@@ -25,6 +26,7 @@ hunt_mode = "ancient_prison"
 [ancient_ranger]
 id = 13457
 god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "A dangerous ranger."
 drop_table = "ancient_ranger"
 immune_poison = true
@@ -40,6 +42,7 @@ hunt_mode = "ancient_prison"
 [blood_reaver]
 id = 13458
 god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "A strange and twisted creature."
 drop_table = "blood_reaver"
 att = 1
@@ -54,6 +57,7 @@ hunt_mode = "ancient_prison"
 [ancient_mage_god_wars_dungeon]
 id = 13459
 god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "A mage well practised in the art of ancient spellcasting."
 drop_table = "ancient_mage"
 hitpoints = 1200
