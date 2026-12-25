@@ -50,7 +50,7 @@ class VinePatchTest : WorldTest() {
     fun setup() {
         // Never disease
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int) = until
+            override fun nextInt(until: Int) = until - 1
         })
     }
 
