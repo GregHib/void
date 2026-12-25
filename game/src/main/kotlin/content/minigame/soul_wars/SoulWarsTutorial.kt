@@ -404,9 +404,17 @@ class SoulWarsTutorial : Script {
         objective()
     }
 
+    /**
+     * The client can only point at a character it can see, so a far off one is pointed at by where it stands
+     */
     private fun Player.hint(npc: String) {
         clearHints()
-        markHint(find(this, npc) ?: return)
+        val target = find(this, npc) ?: return
+        if (tile.within(target.tile, VIEW_DISTANCE)) {
+            markHint(target)
+        } else {
+            markHint(target.tile)
+        }
     }
 
     /**
@@ -439,6 +447,7 @@ class SoulWarsTutorial : Script {
         private val AVATAR = Tile(3535, 5386)
         private val ENEMY_AVATAR = Tile(3695, 5427)
         private val OBELISK = Tile(3614, 5407)
+        private const val VIEW_DISTANCE = 14
         private val ENEMY_BASE = Tile(3690, 5415)
         private val GRAVEYARD = Tile(3547, 5401)
         private val PORTAL = Tile(3551, 5401)

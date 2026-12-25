@@ -35,3 +35,11 @@ persist = true
 
 [soul_wars_tutorial]
 format = "boolean"
+
+# Turned on by the guide book's Game-help option to hide the arrows which point the way during a game
+[soul_wars_help_off]
+format = "boolean"
+persist = true
+
+[soul_wars_help_arrow]
+format = "boolean"

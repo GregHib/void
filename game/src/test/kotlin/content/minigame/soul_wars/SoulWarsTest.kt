@@ -41,6 +41,7 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -153,6 +154,23 @@ internal class SoulWarsTest : WorldTest() {
 
         assertEquals(70, destruction["soul_wars_level", 100])
         assertEquals(0, player.inventory.count("soul_fragment"))
+    }
+
+    @Test
+    fun `The guide book turns the arrow to the obelisk off and on`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        player.inventory.add("soul_wars_guide")
+        player.inventory.add("soul_fragment", 5)
+        assertTrue(player["soul_wars_help_arrow", false])
+
+        player.itemOption("Game-help", "soul_wars_guide")
+        assertFalse(player["soul_wars_help_arrow", false])
+
+        player.itemOption("Game-help", "soul_wars_guide")
+        assertTrue(player["soul_wars_help_arrow", false])
+        player.inventory.remove("soul_fragment", 5)
+        assertFalse(player["soul_wars_help_arrow", false])
     }
 
     @Test
