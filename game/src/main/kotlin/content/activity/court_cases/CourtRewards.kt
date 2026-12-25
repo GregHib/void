@@ -1,0 +1,51 @@
+package content.activity.court_cases
+
+import content.entity.player.dialogue.type.skillLamp
+import content.entity.player.inv.item.addOrDrop
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.type.random
+
+/**
+ * The mystery box and humble pie given for some second batch cases.
+ */
+class CourtRewards : Script {
+
+    init {
+        itemOption("Open", "mystery_box_court_cases") { (item, slot) ->
+            if (!inventory.remove(slot, item.id)) {
+                return@itemOption
+            }
+            val rows = Tables.get("court_mystery_box").rows()
+            val roll = random.nextInt(rows.size + 1)
+            if (roll == rows.size) {
+                val coins = random.nextInt(1, MAX_COINS + 1)
+                addOrDrop("coins", coins)
+                message("Inside the box you find $coins ${if (coins == 1) "coin" else "coins"}! Awesome!")
+                return@itemOption
+            }
+            val row = rows[roll]
+            addOrDrop(row.item("item"), row.int("amount"))
+            message("Inside the box you find ${row.string("message")}")
+        }
+
+        // https://runescape.wiki/w/Humble_pie?oldid=3855538
+        itemOption("Eat", "humble_pie") { (item, slot) ->
+            val skill = skillLamp()
+            if (!inventory.replace(slot, item.id, "pie_dish")) {
+                return@itemOption
+            }
+            exp(skill, levels.get(skill) * 10.0)
+            message("The pie tastes terrible, but you learn an important lesson from it.")
+        }
+    }
+
+    companion object {
+        private const val MAX_COINS = 5000
+    }
+}
