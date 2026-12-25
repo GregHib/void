@@ -40,18 +40,24 @@ examine = "A squire of balance."
 
 [squire_rangeshop_pest_control]
 id = 3796
+collision = "indoors"
+shop = "void_knight_archery_store"
 examine = "A squire of balance."
 
 [squire_blacksmith_pest_control]
 id = 3797
+collision = "indoors"
 examine = "A squire of balance."
 
 [squire_runeshop_pest_control]
 id = 3798
+collision = "indoors"
+shop = "void_knight_magic_store"
 examine = "A squire of balance."
 
 [squire_storemaster_pest_control]
 id = 3799
+shop = "void_knight_general_store"
 examine = "A squire of balance."
 
 [squire_ship_island_pest_control]

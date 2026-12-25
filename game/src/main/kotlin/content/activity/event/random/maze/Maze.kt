@@ -4,7 +4,7 @@ import content.activity.event.random.RandomEvents
 import content.activity.event.random.kidnap
 import content.activity.event.random.mysteriousOldMan
 import content.activity.event.random.onExitInterrupt
-import content.activity.event.random.returnHome
+import content.activity.event.random.randEventTeleHome
 import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.statement
@@ -37,7 +37,7 @@ import world.gregs.voidps.type.random
  */
 class Maze : Script {
 
-    private val duration = 300
+    private val duration = 100
 
     // Wall tile to the player tiles it can't be opened from
     private val oneWayWalls = mapOf(
@@ -52,11 +52,11 @@ class Maze : Script {
             startMaze()
         }
 
-        timerStart("maze") { 1 }
+        timerStart("maze") { 5 }
 
         timerTick("maze") {
             val ticks = dec("maze_ticks")
-            set("maze_timer_bar", ticks / 3)
+            set("maze_timer_bar", ticks)
             when {
                 instance() == null -> {
                     RandomEvents.fail(this)
@@ -129,7 +129,7 @@ class Maze : Script {
     }
 
     private suspend fun Player.leaveMaze() {
-        returnHome("random_event_gift")
+        randEventTeleHome("random_event_gift")
         jingle("maze_complete")
     }
 
@@ -144,7 +144,7 @@ class Maze : Script {
         closeTabs()
         minimap(Minimap.HideMap)
         set("maze_ticks", duration)
-        set("maze_timer_bar", duration / 3)
+        set("maze_timer_bar", duration)
         open("maze_timer")
         softTimers.start("maze")
         message("You need to reach the maze centre, then you'll be returned to where you were.")

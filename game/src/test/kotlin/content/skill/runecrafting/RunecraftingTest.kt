@@ -90,6 +90,7 @@ internal class RunecraftingTest : WorldTest() {
             player.itemOnObject(altar, 0)
             tick(1)
             tickIf { player.visuals.moved }
+            tick()
 
             assertFalse(player.inventory.contains("pure_essence"))
             assertTrue(player.inventory.count("${type}_rune") > 1)

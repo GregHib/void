@@ -184,6 +184,7 @@ id = 1522
 
 [magic_guild_door_closed]
 id = 1600
+opened = "magic_guild_door_opened"
 examine = "The doors to the Magic Guild."
 
 [door_74_closed]
@@ -279,16 +280,16 @@ examine = "Solid bars of iron."
 
 [wilderness_agility_door_closed]
 id = 2309
-opened = "gate_33_opened"
+opened = "prison_door_right_opened"
 
 [door_68_closed]
 id = 2557
-opened = "gate_33_opened"
+opened = "prison_door_right_opened"
 examine = "A secure door."
 
 [prison_door_3_closed]
 id = 2689
-opened = "gate_33_opened"
+opened = "prison_door_right_opened"
 examine = "There's no getting around it, it's a fairly sturdy prison cell door."
 
 [door_24_opened]
@@ -328,6 +329,7 @@ id = 2003
 
 [door_29_closed]
 id = 2002
+door = false
 examine = "An elf-fashioned door."
 
 [large_door_30_closed]
@@ -843,32 +845,6 @@ examine = "I'm sure the animal is glad its fur was put to good use."
 id = 4250
 examine = "I'm sure the animal is glad its fur was put to good use."
 
-[large_door_22_opened]
-id = 4425
-examine = "Big and sturdy to keep others out."
-
-[large_door_22_closed]
-id = 4423
-examine = "Big and sturdy to keep others out."
-
-[large_door_23_opened]
-id = 4426
-examine = "Big and sturdy to keep others out."
-
-[large_door_23_closed]
-id = 4424
-examine = "Big and sturdy to keep others out."
-
-[large_door_26_closed]
-id = 4427
-opened = "large_door_22_opened"
-examine = "Big and sturdy to keep others out."
-
-[large_door_27_closed]
-id = 4428
-opened = "large_door_23_opened"
-examine = "Big and sturdy to keep others out."
-
 [throne_room_door_opened]
 id = 4673
 
@@ -919,11 +895,6 @@ examine = "Looks wooden. Feels wooden. I wonder is it wooden?"
 [fenk_door_mirror_closed]
 id = 5186
 examine = "Looks wooden. Feels wooden. I wonder is it wooden?"
-
-[door_148_closed]
-id = 5501
-opened = "gate_63_opened"
-examine = "Stops people getting out."
 
 [door_489_opened]
 id = 5502

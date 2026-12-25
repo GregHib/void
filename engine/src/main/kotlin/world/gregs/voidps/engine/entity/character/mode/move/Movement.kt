@@ -123,7 +123,7 @@ open class Movement(
 
     /**
      * Applies one step
-     * @return false if blocked by an obstacle or not [Character.steps] left to take
+     * @return false if blocked by an obstacle or no [Character.steps] left to take
      */
     private fun step(runStep: Boolean): Boolean {
         val target = getTarget()
@@ -134,11 +134,8 @@ open class Movement(
         if (runStep && target.noRun) {
             return false
         }
-        val direction = nextDirection(target)
-        if (direction == null) {
-            clearSteps()
-            return false
-        }
+        val direction = nextDirection(target) ?: return blocked()
+        character.steps.blocked = false
         setMovementType(runStep, end = false)
         if (runStep) {
             character.visuals.runStep = clockwise(direction)
@@ -149,6 +146,15 @@ open class Movement(
         move(character, direction.delta)
         character.face(direction, false)
         return true
+    }
+
+    /**
+     * Steps are kept so movement carries on if whatever is in the way goes, unless the target has moved
+     */
+    private fun blocked(): Boolean {
+        character.steps.blocked = true
+        recalculate()
+        return false
     }
 
     internal fun clearSteps() {

@@ -196,6 +196,8 @@ internal class PotionEffectsTest : WorldTest() {
     fun `Last dose of a castle wars potion breaks`() {
         val player = createPlayer(emptyTile)
         player.inventory.add("cw_super_strength_potion_1")
+        // Castle wars potions can only be drunk in a game
+        player["castle_wars_playing"] = true
         player.experience.set(Skill.Strength, Level.experience(99))
         player.levels.set(Skill.Strength, 99)
 
@@ -210,6 +212,8 @@ internal class PotionEffectsTest : WorldTest() {
     fun `Castle wars potion boosts the same as its super potion`() {
         val player = createPlayer(emptyTile)
         player.inventory.add("cw_super_strength_potion_4")
+        // Castle wars potions can only be drunk in a game
+        player["castle_wars_playing"] = true
         player.experience.set(Skill.Strength, Level.experience(99))
         player.levels.set(Skill.Strength, 99)
 

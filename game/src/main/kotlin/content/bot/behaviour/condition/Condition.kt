@@ -1,5 +1,8 @@
 package content.bot.behaviour.condition
 
+import content.bot.behaviour.loadout.Loadout
+import content.bot.behaviour.loadout.LoadoutDefinitions
+import content.bot.weightedRandom
 import content.entity.player.bank.bank
 import net.pearx.kasechange.toPascalCase
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -90,6 +93,7 @@ sealed class Condition(val priority: Int) {
         private fun parse(type: String, list: List<Map<String, Any>>): Condition? = when (type) {
             "inventory" -> parseInventory(list)
             "equipment" -> parseEquipment(list)
+            "loadout" -> parseLoadout(list)
             "bank" -> parseBank(list)
             "owns" -> parseOwns(list)
             "variable" -> parseVariable(list)
@@ -110,25 +114,65 @@ sealed class Condition(val priority: Int) {
             "target_hp_percent" -> parseTargetHpPercent(list)
             "target_frozen" -> parseTargetFrozen(list)
             "pvp_retreat_needed" -> BotPvpRetreatNeeded()
-            "any" -> parseAny(list)
+            "boldness" -> BotBoldness(list.single()["percent"] as? Int ?: 50)
+            "praying" -> parsePraying(list)
+            "target" -> BotTarget(parseChildren(list, "target").single())
+            "target_fighting_back" -> BotTargetFightingBack
+            "target_combat_difference" -> parseTargetCombatDifference(list)
+            "enemies_nearby" -> parseEnemiesNearby(list)
+            "npc_nearby" -> parseNpcNearby(list)
+            "floor_item_nearby" -> parseFloorItemNearby(list)
+            "object_nearby" -> parseObjectNearby(list)
+            "any" -> BotAnyCondition(parseChildren(list, "any"))
+            "all" -> BotAllCondition(parseChildren(list, "all"))
+            "not" -> BotNotCondition(parseChildren(list, "not").single())
             else -> null
         }
 
         @Suppress("UNCHECKED_CAST")
-        private fun parseAny(list: List<Map<String, Any>>): Condition {
+        private fun parseChildren(list: List<Map<String, Any>>, type: String): List<Condition> {
             val children = mutableListOf<Condition>()
             for (map in list) {
-                val key = map.keys.singleOrNull() ?: error("any child must be single-key map: $map")
-                val value = map[key]
-                val subList: List<Map<String, Any>> = when (value) {
+                val key = map.keys.singleOrNull() ?: error("$type child must be single-key map: $map")
+                val subList: List<Map<String, Any>> = when (val value = map[key]) {
                     is Map<*, *> -> listOf(value as Map<String, Any>)
                     is List<*> -> value as List<Map<String, Any>>
-                    else -> error("any child value must be map or list: $map")
+                    else -> error("$type child value must be map or list: $map")
                 }
-                val child = parse(key, subList) ?: error("No condition parser for '$key' in any.")
+                val child = parse(key, subList) ?: error("No condition parser for '$key' in $type.")
                 children.add(child)
             }
-            return BotAnyCondition(children)
+            return children
+        }
+
+        private fun parseFloorItemNearby(list: List<Map<String, Any>>): Condition {
+            val map = list.single()
+            var min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) {
+                min = 1
+            }
+            return BotFloorItemNearby(id = map["id"] as String, radius = map["radius"] as? Int ?: 10, min = min, max = max)
+        }
+
+        private fun parseObjectNearby(list: List<Map<String, Any>>): Condition {
+            val map = list.single()
+            var min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) {
+                min = 1
+            }
+            return BotObjectNearby(id = map["id"] as String, radius = map["radius"] as? Int ?: 10, min = min, max = max)
+        }
+
+        private fun parseNpcNearby(list: List<Map<String, Any>>): Condition {
+            val map = list.single()
+            var min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) {
+                min = 1
+            }
+            return BotNpcNearby(id = map["id"] as String, radius = map["radius"] as? Int ?: 10, min = min, max = max)
         }
 
         private fun parseEnumSet(list: List<Map<String, Any>>): Set<String>? {
@@ -150,6 +194,30 @@ sealed class Condition(val priority: Int) {
             return BotTargetHpPercent(min = min, max = max)
         }
 
+        private fun parsePraying(list: List<Map<String, Any>>): Condition? {
+            val ids = strings(list.single()["id"]).toSet()
+            if (ids.isEmpty()) return null
+            return BotPraying(ids)
+        }
+
+        private fun parseTargetCombatDifference(list: List<Map<String, Any>>): Condition? {
+            val map = list.single()
+            val min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) return null
+            return BotTargetCombatDifference(min, max)
+        }
+
+        private fun parseEnemiesNearby(list: List<Map<String, Any>>): Condition {
+            val map = list.singleOrNull() ?: emptyMap()
+            var min = map["min"] as? Int
+            val max = map["max"] as? Int
+            if (min == null && max == null) {
+                min = 1
+            }
+            return BotEnemiesNearby(radius = map["radius"] as? Int ?: 10, min = min, max = max)
+        }
+
         private fun parseTargetFrozen(list: List<Map<String, Any>>): Condition {
             val map = list.singleOrNull() ?: emptyMap()
             val hpMin = (map["hp_min"] as? Number)?.toDouble()
@@ -169,12 +237,12 @@ sealed class Condition(val priority: Int) {
                     min = 1
                 }
                 val ids = toIds(id)
-                items.add(BotItem(ids, min, max))
+                items.add(BotItem(ids, min, max, usable = map["usable"] as? Boolean ?: false, equippable = map["equippable"] as? Boolean ?: false))
             }
             return items
         }
 
-        private fun toIds(id: String): Set<String> = id.split(",").flatMap { if (it.any { char -> char == '*' || char == '#' }) Wildcards.get(it, Wildcard.Item) else setOf(it) }.toSet()
+        internal fun toIds(id: String): Set<String> = id.split(",").flatMap { if (it.any { char -> char == '*' || char == '#' }) Wildcards.get(it, Wildcard.Item) else setOf(it) }.toSet()
 
         @Suppress("UNCHECKED_CAST")
         private fun parseEquipment(list: List<Map<String, Any>>): BotEquipmentSetup {
@@ -194,10 +262,29 @@ sealed class Condition(val priority: Int) {
                         ids = toIds(id),
                         min = min,
                         max = max,
+                        usable = value["usable"] as? Boolean ?: false,
+                        equippable = value["equippable"] as? Boolean ?: false,
                     )
                 }
             }
             return BotEquipmentSetup(items)
+        }
+
+        /**
+         * `{ loadout = { id = "a,b" } }` or weighted `{ loadout = [{ id = "a", weight = 3 }, { id = "b" }] }`
+         */
+        private fun parseLoadout(list: List<Map<String, Any>>): BotLoadout {
+            val options = mutableListOf<Pair<Loadout, Int>>()
+            for (map in list) {
+                val ids = map["id"] as? String ?: error("Missing loadout id in $list")
+                val weight = map["weight"] as? Int
+                for (id in ids.split(",").map { it.trim() }.filter { it.isNotEmpty() }) {
+                    val loadout = LoadoutDefinitions.getOrNull(id) ?: error("Unknown loadout '$id' in $list")
+                    options.add(loadout to (weight ?: loadout.weight))
+                }
+            }
+            require(options.isNotEmpty()) { "No loadouts found in $list" }
+            return BotLoadout(options)
         }
 
         private fun parseBank(list: List<Map<String, Any>>): BotBankSetup = BotBankSetup(parseItems(list))
@@ -277,6 +364,7 @@ sealed class Condition(val priority: Int) {
                     id = map["id"] as String,
                     x = map["x"] as Int,
                     y = map["y"] as Int,
+                    level = map["level"] as? Int,
                 )
             }
             return null
@@ -399,6 +487,8 @@ sealed class Condition(val priority: Int) {
                 is BotInventorySetup -> for (item in condition.items) {
                     player.bank.add(item.ids.random(random), item.min ?: 1)
                 }
+                is BotLoadoutQualified -> condition.loadouts.map { it to it.weight }.weightedRandom()?.grantLevels(player)
+                is BotLoadout -> condition.pick(player, any = true)?.grant(player)
                 is BotOwnsItem -> player.bank.add(condition.id, condition.min ?: 1)
                 is BotSkillLevel -> player.levels.set(condition.skill, condition.min ?: 1)
                 is BotVariable -> player[condition.id] = condition.equals

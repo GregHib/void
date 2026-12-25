@@ -44,6 +44,15 @@ check_not_combat_self = true
 check_not_too_strong = true
 check_not_busy = true
 
+[tree_gnome_village_warlord]
+type = "player"
+check_visual = "line_of_sight"
+check_not_too_strong = false
+check_not_combat = true
+check_not_combat_self = true
+check_not_busy = true
+check_afk = false
+
 # Rum Deal zombie swabs; they lose interest once the quest is over, filtered in ZombieSwab
 [zombie_swab]
 type = "player"
@@ -61,6 +70,15 @@ check_not_too_strong = false
 check_not_combat = false
 check_not_combat_self = true
 check_not_busy = false
+
+# Puro-Puro imps going after the implings carried by anyone stood next to them
+[imp_defender]
+type = "player"
+check_not_too_strong = false
+check_not_combat = false
+check_not_combat_self = false
+check_not_busy = false
+rate = 2
 
 # Finds ashes on the floor
 [ash_finder]
@@ -108,12 +126,15 @@ check_not_combat = true
 check_not_combat_self = true
 check_not_busy = false
 
-# Thieving stalls
+# Guards catching players stealing from stalls
 [guarding]
 type = "player"
+# The clock is only visible to hunting for a tick, so guards have to check every tick
+rate = 0
+check_clock = "thieving"
 check_visual = "line_of_walk"
 check_not_too_strong = false
-check_not_combat = true
+check_not_combat = false
 check_not_combat_self = true
 check_not_busy = false
 check_afk = false
@@ -178,3 +199,23 @@ id = "imp"
 check_visual = "line_of_sight"
 check_not_busy = true
 find_keep_hunting = true
+
+# Chaos Dwarf Battlefield Black Guard side, attack the chaos side
+[black_guard_battlefield]
+type = "npc"
+id = "chaos_*_chaos_dwarf_battlefield*"
+check_visual = "line_of_sight"
+check_not_too_strong = false
+check_not_combat = true
+check_not_combat_self = true
+check_not_busy = false
+
+# Chaos Dwarf Battlefield chaos side, attack the Black Guard side
+[chaos_dwarf_battlefield]
+type = "npc"
+id = "black_guard*_chaos_dwarf_battlefield*"
+check_visual = "line_of_sight"
+check_not_too_strong = false
+check_not_combat = true
+check_not_combat_self = true
+check_not_busy = false

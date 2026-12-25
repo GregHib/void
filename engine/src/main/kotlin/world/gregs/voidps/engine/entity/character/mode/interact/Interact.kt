@@ -1,5 +1,6 @@
 package world.gregs.voidps.engine.entity.character.mode.interact
 
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.hasMenuOpen
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -12,6 +13,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.cantReach
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
+import world.gregs.voidps.engine.entity.item.floor.FloorItem
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.suspend.resumeSuspension
@@ -68,6 +70,9 @@ open class Interact(
             val target = target
             if (target is Character) {
                 character.watch(target)
+            } else {
+                // Otherwise the previous character is faced until the character next stands still
+                character.clearWatch()
             }
             character["face_entity"] = target
         }
@@ -112,7 +117,8 @@ open class Interact(
             clear()
             return
         }
-        if (character.hasClock("movement_delay") || character.visuals.moved || arrived(approachRange ?: -1) || character.suspension != null) {
+        // Steps are only left over without moving when a step is blocked
+        if (character.hasClock("movement_delay") || character.visuals.moved || character.steps.isNotEmpty() || arrived(approachRange ?: -1) || character.suspension != null) {
             return
         }
         character.cantReach()
@@ -136,11 +142,12 @@ open class Interact(
     }
 
     /**
-     * Target hasn't been removed or replaced before interacting
+     * Target hasn't been removed or replaced before interacting.
+     * Objects flagged "interact_while_replaced" remain valid while only temporarily replaced.
      */
     private fun exists(target: Entity): Boolean = when (target) {
         is NPC -> !target.hide
-        is GameObject -> GameObjects.contains(target)
+        is GameObject -> GameObjects.contains(target) || (target.def["interact_while_replaced", false] && GameObjects.timers.contains(target))
         else -> true
     }
 
@@ -185,9 +192,12 @@ open class Interact(
     private fun interact(afterMovement: Boolean): Boolean {
         val withinMelee = arrived()
         val withinRange = arrived(approachRange ?: 10)
+        // Something that can't move is operated the tick after it is reached, never on the tick of the step that reached it
+        val operable = !afterMovement || launched || character.steps.last <= GameLoop.tick || (target !is GameObject && target !is FloorItem)
         when {
-            withinMelee && hasOperate() -> if (launch(true) && afterMovement) updateRange = false
+            withinMelee && hasOperate() && operable -> if (launch(true) && afterMovement) updateRange = false
             withinRange && hasApproach() -> if (launch(false) && afterMovement) updateRange = false
+            withinMelee && !operable -> return false
             withinMelee -> {
                 character.noInterest()
                 clear()

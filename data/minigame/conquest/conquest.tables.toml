@@ -1,0 +1,308 @@
+# Troop attributes from npc params 1134 (movement), 1135 (damage / 100), 1136 (health / 100), 1137 (range), 1138 (cost), 1148 (sprite)
+# Only the scout and knight death anims are known (rs3 recording)
+[conquest_troops]
+name = "string"
+movement = "int"
+damage = "int"
+health = "int"
+range = "int"
+cost = "int"
+sprite = "int"
+attack = "string"
+death = "string"
+power_up = "string"
+projectile = "string"
+
+[.conq_scout_light]
+name = "Scout"
+movement = 6
+damage = 100
+health = 100
+range = 1
+cost = 25
+sprite = 3291
+attack = "conquest_scout_attack"
+death = "conquest_scout_death"
+power_up = "conquest_scout_power_up"
+
+[.conq_scout_dark]
+name = "Scout"
+movement = 6
+damage = 100
+health = 100
+range = 1
+cost = 25
+sprite = 3290
+attack = "conquest_scout_attack"
+death = "conquest_scout_death"
+power_up = "conquest_scout_power_up"
+
+[.conq_footman_light]
+name = "Foot Soldier"
+movement = 4
+damage = 100
+health = 300
+range = 1
+cost = 50
+sprite = 3289
+attack = "conquest_footman_attack"
+power_up = "conquest_footman_power_up"
+
+[.conq_footman_dark]
+name = "Foot Soldier"
+movement = 4
+damage = 100
+health = 300
+range = 1
+cost = 50
+sprite = 3288
+attack = "conquest_footman_attack"
+power_up = "conquest_footman_power_up"
+
+[.conq_halberdier_light]
+name = "Halberdier"
+movement = 4
+damage = 200
+health = 200
+range = 2
+cost = 75
+sprite = 3287
+attack = "conquest_halberdier_attack"
+power_up = "conquest_halberdier_power_up"
+
+[.conq_halberdier_dark]
+name = "Halberdier"
+movement = 4
+damage = 200
+health = 200
+range = 2
+cost = 75
+sprite = 3286
+attack = "conquest_halberdier_attack"
+power_up = "conquest_halberdier_power_up"
+
+[.conq_archer_light]
+name = "Archer"
+movement = 3
+damage = 100
+health = 100
+range = 6
+cost = 100
+sprite = 3292
+attack = "conquest_archer_attack"
+power_up = "conquest_archer_power_up"
+projectile = "conquest_archer_arrow"
+
+[.conq_archer_dark]
+name = "Archer"
+movement = 3
+damage = 100
+health = 100
+range = 6
+cost = 100
+sprite = 3285
+attack = "conquest_archer_attack"
+power_up = "conquest_archer_power_up"
+projectile = "conquest_archer_arrow"
+
+[.conq_mage_light]
+name = "Mage"
+movement = 4
+damage = 200
+health = 100
+range = 4
+cost = 100
+sprite = 3283
+attack = "conquest_mage_attack"
+power_up = "conquest_mage_power_up"
+projectile = "conquest_mage_spell"
+
+[.conq_mage_dark]
+name = "Mage"
+movement = 4
+damage = 200
+health = 100
+range = 4
+cost = 100
+sprite = 3284
+attack = "conquest_mage_attack"
+power_up = "conquest_mage_power_up"
+projectile = "conquest_mage_spell"
+
+[.conq_knight_light]
+name = "Knight"
+movement = 4
+damage = 300
+health = 300
+range = 1
+cost = 100
+sprite = 3282
+attack = "conquest_knight_attack"
+death = "conquest_knight_death"
+power_up = "conquest_knight_power_up"
+
+[.conq_knight_dark]
+name = "Knight"
+movement = 4
+damage = 300
+health = 300
+range = 1
+cost = 100
+sprite = 3281
+attack = "conquest_knight_attack"
+death = "conquest_knight_death"
+power_up = "conquest_knight_power_up"
+
+[.conq_champion_light]
+name = "Champion"
+movement = 4
+damage = 400
+health = 500
+range = 1
+cost = 200
+sprite = 3280
+attack = "conquest_champion_attack"
+power_up = "conquest_champion_power_up"
+
+[.conq_champion_dark]
+name = "Champion"
+movement = 4
+damage = 400
+health = 500
+range = 1
+cost = 200
+sprite = 3279
+attack = "conquest_champion_attack"
+power_up = "conquest_champion_power_up"
+
+# Commands from structs 293, 299, 300, 301, 305, 1044-1047 (params 1150 name, 1151 description, 1155 cooldown, 1154 cost)
+# Target is who the Command can be cast on, from the descriptions
+[conquest_commands]
+name = "string"
+description = "string"
+cooldown = "int"
+cost = "int"
+target = "string"
+
+[.battle_cry]
+name = "Battle Cry"
+description = "A target troop you control gains +200 damage and +200 health until the start of your next turn"
+cooldown = 5
+cost = 75
+target = "friendly"
+
+[.stoicism]
+name = "Stoicism"
+description = "A target troop you control gains +400 health until the start of your next turn"
+cooldown = 5
+cost = 75
+target = "friendly"
+
+[.regenerate]
+name = "Regenerate"
+description = "A target troop you control has its health completely restored"
+cooldown = 4
+cost = 150
+target = "friendly"
+
+[.bombard]
+name = "Bombard"
+description = "A target enemy troop's health is reduced by 100 (any troop defeated will not grant Command points)"
+cooldown = 2
+cost = 200
+target = "enemy"
+
+[.charge]
+name = "Charge"
+description = "A target troop you control has its movement attribute doubled for this turn"
+cooldown = 5
+cost = 75
+target = "friendly"
+
+[.chastise]
+name = "Chastise"
+description = "A target enemy troop cannot move or attack during your opponent's next turn"
+cooldown = 3
+cost = 50
+target = "enemy"
+
+[.vigilance]
+name = "Vigilance"
+description = "A target troop you control strikes first when defending until the start of your next turn"
+cooldown = 3
+cost = 50
+target = "friendly"
+
+[.shield_wall]
+name = "Shield Wall"
+description = "All damage dealt to target troop you control is reduced to 100 until the start of your next turn"
+cooldown = 5
+cost = 50
+target = "friendly"
+
+[.winds_of_fate]
+name = "Winds of Fate"
+description = "A Command, at random, reaches the end of its cooldown period and is ready to use"
+cooldown = 2
+cost = 150
+target = "none"
+
+# Knight Dorian's default squad and formation, from the rs3 recording
+[conquest_default_squad]
+troop = "string"
+position = "int"
+
+[.slot_1]
+troop = "scout"
+position = 5
+
+[.slot_2]
+troop = "scout"
+position = 7
+
+[.slot_3]
+troop = "scout"
+position = 9
+
+[.slot_4]
+troop = "scout"
+position = 12
+
+[.slot_5]
+troop = "archer"
+position = 14
+
+[.slot_6]
+troop = "archer"
+position = 16
+
+[.slot_7]
+troop = "scout"
+position = 26
+
+[.slot_8]
+troop = "scout"
+position = 28
+
+[.slot_9]
+troop = "champion"
+position = 33
+
+[.slot_10]
+troop = "champion"
+position = 35
+
+[conquest_default_commands]
+command = "string"
+
+[.command_1]
+command = "battle_cry"
+
+[.command_2]
+command = "charge"
+
+[.command_3]
+command = "vigilance"
+
+[.command_4]
+command = "chastise"

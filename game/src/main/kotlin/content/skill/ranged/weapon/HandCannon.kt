@@ -2,10 +2,13 @@ package content.skill.ranged.weapon
 
 import content.entity.combat.hit.damage
 import content.entity.combat.hit.hit
+import content.entity.player.combat.special.SpecialAttack
 import content.entity.player.combat.special.specialAttack
 import content.entity.proj.shoot
+import content.minigame.castle_wars.CastleWars
 import content.skill.melee.weapon.attackType
 import content.skill.melee.weapon.weapon
+import content.skill.ranged.Ammo
 import content.skill.ranged.ammo
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -29,7 +32,11 @@ class HandCannon : Script {
             gfx("hand_cannon_shoot")
             val time = shoot(id = this.ammo, target = target)
             hit(target, delay = time)
-            if (specialAttack) {
+            val special = specialAttack && SpecialAttack.drain(this)
+            if (!CastleWars.freeRunesAndAmmo || !contains("castle_wars_playing")) {
+                Ammo.remove(this, target, this.ammo, Ammo.requiredAmount(weapon, special))
+            }
+            if (special) {
                 val rapid = attackType == "rapid"
                 strongQueue("hit", 2) {
                     anim("hand_cannon_special")
@@ -38,7 +45,7 @@ class HandCannon : Script {
                     hit(target, delay = if (rapid) 30 else 60)
                 }
             }
-            explode(this, if (specialAttack) 0.05 else 0.005)
+            explode(this, if (special) 0.05 else 0.005)
         }
     }
 

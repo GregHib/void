@@ -1,0 +1,126 @@
+# Troops morph by the viewer's "conquest_team" varbit into a selectable "friendly" or attackable "enemy" form
+[conq_scout_dark_enemy]
+id = 12162
+
+[conq_footman_dark_enemy]
+id = 12163
+
+[conq_halberdier_dark_enemy]
+id = 12164
+
+[conq_archer_dark_friendly]
+id = 12178
+
+[conq_mage_dark_friendly]
+id = 12179
+
+[conq_knight_dark_friendly]
+id = 12180
+
+[conq_champion_dark_enemy]
+id = 12181
+
+[conq_archer_dark_enemy]
+id = 12182
+
+[conq_mage_dark_enemy]
+id = 12183
+
+[conq_knight_dark_enemy]
+id = 12184
+
+[conq_scout_light]
+id = 12197
+
+[conq_scout_light_friendly]
+id = 12198
+
+[conq_scout_light_enemy]
+id = 12199
+
+[conq_scout_dark]
+id = 12200
+
+[conq_scout_dark_friendly]
+id = 12201
+
+[conq_footman_light]
+id = 12202
+
+[conq_footman_light_friendly]
+id = 12203
+
+[conq_footman_light_enemy]
+id = 12204
+
+[conq_footman_dark]
+id = 12205
+
+[conq_footman_dark_friendly]
+id = 12206
+
+[conq_halberdier_light]
+id = 12207
+
+[conq_halberdier_light_friendly]
+id = 12208
+
+[conq_halberdier_light_enemy]
+id = 12209
+
+[conq_halberdier_dark]
+id = 12210
+
+[conq_halberdier_dark_friendly]
+id = 12211
+
+[conq_archer_light]
+id = 12212
+
+[conq_archer_light_friendly]
+id = 12213
+
+[conq_archer_light_enemy]
+id = 12214
+
+[conq_archer_dark]
+id = 12215
+
+[conq_mage_light]
+id = 12216
+
+[conq_mage_light_friendly]
+id = 12217
+
+[conq_mage_light_enemy]
+id = 12218
+
+[conq_mage_dark]
+id = 12219
+
+[conq_knight_light]
+id = 12220
+
+[conq_knight_light_friendly]
+id = 12221
+
+[conq_knight_light_enemy]
+id = 12222
+
+[conq_knight_dark]
+id = 12223
+
+[conq_champion_light]
+id = 12224
+
+[conq_champion_light_friendly]
+id = 12225
+
+[conq_champion_light_enemy]
+id = 12226
+
+[conq_champion_dark]
+id = 12227
+
+[conq_champion_dark_friendly]
+id = 12228

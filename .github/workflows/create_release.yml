@@ -58,6 +58,8 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: eu-west-2
         run: aws s3 cp --recursive s3://void-rsps/caches/${{ env.CACHE_VERSION }}/ data/cache/
+      - name: Build website for release zip and Docker image
+        run: ./gradlew :web:site:run
       - name: Run distribution assembly
         run: ./gradlew assembleBundleDist
       - name: Upload distribution

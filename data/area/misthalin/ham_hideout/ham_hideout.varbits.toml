@@ -1,0 +1,4 @@
+[ham_hideout_trapdoor_opened]
+id = 235
+format = "boolean"
+persist = true

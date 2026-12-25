@@ -1,0 +1,45 @@
+# Familiar pouches for the Castle Wars loadouts, best to worst. A bot summons the best one it has the Summoning level for.
+
+[castle_wars_melee_high_familiars]
+items = [
+    "ice_titan_pouch",
+    "moss_titan_pouch",
+    "giant_ent_pouch",
+    "adamant_minotaur_pouch",
+    "obsidian_golem_pouch",
+    "bunyip_pouch",
+    "mithril_minotaur_pouch",
+]
+
+[castle_wars_melee_elite_familiars]
+items = [
+    "steel_titan_pouch",
+    "iron_titan_pouch",
+    "abyssal_titan_pouch",
+    "rune_minotaur_pouch",
+    "swamp_titan_pouch",
+    "lava_titan_pouch",
+]
+
+[castle_wars_ranged_high_familiars]
+items = [
+    "hydra_pouch",
+    "giant_ent_pouch",
+    "bunyip_pouch",
+]
+
+[castle_wars_ranged_elite_familiars]
+items = [
+    "steel_titan_pouch",
+    "geyser_titan_pouch",
+]
+
+[castle_wars_magic_high_familiars]
+items = [
+    "fire_titan_pouch",
+]
+
+[castle_wars_magic_elite_familiars]
+items = [
+    "wolpertinger_pouch",
+]

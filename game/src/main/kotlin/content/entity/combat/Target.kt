@@ -1,5 +1,6 @@
 package content.entity.combat
 
+import content.area.kandarin.yanille.SalarinTheTwisted
 import content.area.wilderness.Wilderness
 import content.area.wilderness.inPvp
 import content.area.wilderness.inSingleCombat
@@ -7,12 +8,18 @@ import content.area.wilderness.inWilderness
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
+import content.minigame.castle_wars.CastleWars
+import content.minigame.duel_arena.Duel
+import content.minigame.duel_arena.DuelStage
+import content.minigame.duel_arena.duel
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
 import content.skill.ranged.ammo
 import content.skill.slayer.categories
+import content.skill.summoning.isFamiliar
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
@@ -25,6 +32,7 @@ import world.gregs.voidps.engine.entity.character.mode.interact.InteractOption
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -48,6 +56,17 @@ object Target {
                 val owner = target.get<String>("owner")
                 if (source.accountName != owner) {
                     source.message("Someone else is fighting that.")
+                    return false
+                }
+            }
+            // Familiars can't be sent at their team-mates' familiars either
+            val attacker = dueller(source)
+            if (attacker != null && target.isFamiliar) {
+                val team = CastleWars.playingTeam(attacker)
+                val owner = dueller(target)
+                if (team != null && owner != null && CastleWars.playingTeam(owner) == team) {
+                    // https://youtu.be/yWkyD0WOJK8?t=254
+                    if (message) attacker.message("${team.toTitleCase()} wants you to kill your enemies' familiars instead!")
                     return false
                 }
             }
@@ -79,7 +98,16 @@ object Target {
         if (source.dead || target.dead || source["logged_out", false] || target["logged_out", false]) {
             return false
         }
+        val duel = duel(source) ?: duel(target)
+        if (duel != null) {
+            return duelAttackable(duel, source, target, message)
+        }
         if (source is Player && target is Player) {
+            val sourceTeam = CastleWars.playingTeam(source)
+            val targetTeam = CastleWars.playingTeam(target)
+            if (sourceTeam != null || targetTeam != null) {
+                return castleWarsAttackable(source, sourceTeam, targetTeam, message)
+            }
             if (!Settings["combat.pvp", true]) {
                 if (message) source.message("Player-vs-player has been disabled in this world.")
                 return false
@@ -123,6 +151,83 @@ object Target {
             return false
         }
         // PVP area, slayer requirements, in combat etc..
+        return true
+    }
+
+    /**
+     * Cheap pre-check for scanning many players: false when [attackable] would reject [source] attacking
+     * every other player, so callers can skip the per-candidate checks entirely (e.g. idle bots in a lobby).
+     * Must stay in step with the player-vs-player rules in [attackable].
+     */
+    fun canAttackPlayers(source: Player): Boolean {
+        if (source.dead || source["logged_out", false]) {
+            return false
+        }
+        // Duels and castle wars games have their own rules per target
+        if (source.duel != null || CastleWars.playingTeam(source) != null) {
+            return true
+        }
+        if (!Settings["combat.pvp", true]) {
+            return false
+        }
+        return source.inPvp || source.inWilderness
+    }
+
+    /**
+     * The castle wars team [source] is playing for when not in a duel, [attackable] is always false for players on it.
+     * Lets scans skip team-mates without the full check.
+     */
+    fun alliedTeam(source: Player): String? = if (source.duel == null) CastleWars.playingTeam(source) else null
+
+    /**
+     * Players in a Castle Wars game can only fight the opposing team
+     */
+    private fun castleWarsAttackable(source: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {
+        if (sourceTeam == null || targetTeam == null) {
+            if (message) {
+                source.message("You can only attack players taking part in the game.") // TODO proper message
+            }
+            return false
+        }
+        if (sourceTeam == targetTeam) {
+            if (message) {
+                // https://youtu.be/UUiSohxhRuw?t=94
+                source.message("${sourceTeam.toTitleCase()} wants you to kill your enemies!")
+            }
+            return false
+        }
+        return true
+    }
+
+    private fun duel(character: Character): Duel? = dueller(character)?.duel
+
+    /**
+     * The player, or the familiar's owner
+     */
+    private fun dueller(character: Character): Player? {
+        if (character is Player) {
+            return character
+        }
+        return Players.indexed((character as NPC).ownerIndex)
+    }
+
+    /**
+     * Duellers and their familiars can only fight each other, and only once the countdown has finished
+     */
+    private fun duelAttackable(duel: Duel, source: Character, target: Character, message: Boolean): Boolean {
+        val attacker = dueller(source)
+        val defender = dueller(target)
+        if (attacker == null || defender == null || duel.opponent(attacker) != defender || attacker.duel != duel) {
+            if (message) (source as? Player)?.message("You can only attack your opponent!")
+            return false
+        }
+        if (duel.stage != DuelStage.Fighting) {
+            if (message) (source as? Player)?.message("The duel hasn't started yet.")
+            return false
+        }
+        if ((source is NPC || target is NPC) && !duel.hasRule("summoning")) {
+            return false
+        }
         return true
     }
 
@@ -180,9 +285,10 @@ object Target {
      * Limits maximum amount of damage on NPCs (while still allowing Guthans to work)
      */
     fun damageLimitModifiers(source: Character, target: Character, damage: Int, type: String = "", weapon: Item = Item.EMPTY, spell: String = ""): Int = when (target) {
+        is NPC if target.id == "salarin_the_twisted" -> SalarinTheTwisted.damage(damage, type, weapon, spell)
         is NPC if (target.id.startsWith("turoth") || target.id.startsWith("kurask")) -> when {
             type == "magic" && spell != "magic_dart" -> 0
-            type == "range" && source.ammo != "broad_tipped_bolts" && source.ammo != "broad_arrows" -> 0
+            type == "range" && source.ammo != "broad_tipped_bolts" && source.ammo != "broad_arrow" && source.ammo != "broad_arrows" -> 0
             Hit.meleeType(type) && !weapon.id.startsWith("leaf_bladed") -> 0
             else -> damage
         }

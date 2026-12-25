@@ -1,0 +1,384 @@
+# Captain Ethar's chats and the instruction boxes of the conquest tutorial, in order
+# Stages without a 'next' stage wait for the player to perform an action
+[conquest_tutorial]
+type = "string"
+expression = "string"
+title = "string"
+text = "string"
+next = "string"
+
+[.welcome]
+type = "chat"
+expression = "happy"
+text = "Welcome to Conquest training, recruit!"
+next = "overview"
+
+[.overview]
+type = "chat"
+expression = "happy"
+text = "I'll be giving you a quick overview of what we do here."
+next = "aim"
+
+[.aim]
+type = "chat"
+expression = "happy"
+text = "The aim of the Conquest training centre is to give recruits, such as yourself, a modicum of command experience."
+next = "knights"
+
+[.knights]
+type = "chat"
+expression = "happy"
+text = "We Knights believe that all recruits should be capable of commanding troops in a crisis situation. It's vital to our continued success against the Void."
+next = "battlefield"
+
+[.battlefield]
+type = "chat"
+expression = "happy"
+text = "First things first: you should familarise yourself with the battlefield."
+next = "camera_scroll"
+
+[.camera_scroll]
+type = "instruction"
+title = "Camera Control"
+text = "Moving your mouse pointer to the edges of the game screen will scroll your view."
+next = "camera_minimap"
+
+[.camera_minimap]
+type = "instruction"
+title = "Camera Control"
+text = "Clicking on the minimap will move the camera to the targeted location. You can also rotate the camera by using the arrow keys."
+next = "troops"
+
+[.troops]
+type = "chat"
+expression = "happy"
+text = "Now that you've got the lay of the land, we should take a look at the troops we'll be commanding today."
+next = "troop_scout"
+
+[.troop_scout]
+type = "chat"
+expression = "happy"
+text = "We'll start with the Scout. Scouts are fast, lightly armoured troops, ideal for out-maneuvering enemy formations."
+next = "troop_footman"
+
+[.troop_footman]
+type = "chat"
+expression = "happy"
+text = "Next, we have the Foot Soldier. These well-rounded troops form the backbone of your command force."
+next = "troop_halberdier"
+
+[.troop_halberdier]
+type = "chat"
+expression = "happy"
+text = "Halberdiers are highly effective when deployed correctly; with their long reach, they can halt an enemy advance before they close in on your troops."
+next = "troop_archer"
+
+[.troop_archer]
+type = "chat"
+expression = "happy"
+text = "Archers have the longest range of your troops. Deploy them wisely, however: they can be overwhelmed in close combat."
+next = "troop_mage"
+
+[.troop_mage]
+type = "chat"
+expression = "happy"
+text = "Sacrificing range for increased devastation, the Mage can be a deadly addition to your forces - if you can protect them from incoming attacks."
+next = "troop_knight"
+
+[.troop_knight]
+type = "chat"
+expression = "happy"
+text = "Both stoic and powerful, the Knight can hold the line against hordes of lesser foes."
+next = "troop_champion"
+
+[.troop_champion]
+type = "chat"
+expression = "happy"
+text = "Finally, the Champion can decimate an opposing force single handedly. Truly, they are a sight to behold in the midst of battle."
+next = "squad"
+
+[.squad]
+type = "chat"
+expression = "happy"
+text = "When you take part in a Conquest after this tutorial, you'll be able to choose which troops form your squad; for now, we'll practise commanding the troops we have here."
+next = "details"
+
+[.details]
+type = "instruction"
+title = "Troop Details"
+text = "You can view detailed information on a troop by right-clicking on it and selecting the 'Details' option. Try viewing the details of your Scout now."
+
+[.details_info]
+type = "instruction"
+title = "Troop Details"
+text = "The troop's various attributes, bonuses and penalties are shown in the Troop Details menu. In addition, you can centre the camera on the troop by clicking on its portrait."
+next = "orders"
+
+[.orders]
+type = "chat"
+expression = "happy"
+text = "Now that we've inspected our troops, let's give them some orders."
+next = "turns"
+
+[.turns]
+type = "instruction"
+title = "Turn Structure"
+text = "In a Conquest, you and your opponent will take turns moving and attacking with one troop. The overall aim in a Conquest is to eliminate your opponent's troops."
+next = "turn_phases"
+
+[.turn_phases]
+type = "instruction"
+title = "Turn Structure"
+text = "You can see whose turn it is at the top of your screen and you can see what phase it is from the Turn Options menu, accessed from your side interface."
+next = "selection"
+
+[.selection]
+type = "instruction"
+title = "Selecting Troops"
+text = "It is your turn, which begins with the Selection phase. To issue an order, first select the troop you wish to control this turn."
+next = "select_scout"
+
+[.select_scout]
+type = "instruction"
+title = "Selecting Troops"
+text = "You left-click a troop to control by selecting on it."
+
+[.movement_phase]
+type = "instruction"
+title = "Movement Phase"
+text = "You have selected your Scout. During a Conquest, you would be able to change your mind and select another troop instead at this point; however, for the tutorial, you will continue to use the Scout."
+next = "move_orders"
+
+[.move_orders]
+type = "chat"
+expression = "happy"
+text = "Let's get our troops on the move. Order our Scout to move towards our opponent's troops."
+next = "moving"
+
+[.moving]
+type = "instruction"
+title = "Moving Troops"
+text = "Troops can move a certain number of squares each turn. The number of squares is determined by the troop's Movement attribute, which can be found in the Troop Details menu."
+next = "move_scout"
+
+[.move_scout]
+type = "instruction"
+title = "Moving Troops"
+text = "The blue squares represent where your troop can move this turn. Order your troop to move by left-clicking on its intended destination. Try this now."
+
+[.combat_phase]
+type = "chat"
+expression = "happy"
+text = "Now that we have manoeuvred our troops, it's time to think about launching an attack against our opponent."
+next = "combat_note"
+
+[.combat_note]
+type = "instruction"
+title = "Combat Phase"
+text = "Note that you can no longer move your chosen troop once you have launched an attack, so you must make sure you are happy with their position before attacking."
+next = "out_of_range"
+
+[.out_of_range]
+type = "chat"
+expression = "shifty"
+text = "Hmm, it looks like the enemy forces are out of attack range at the moment."
+next = "attack_range"
+
+[.attack_range]
+type = "chat"
+expression = "happy"
+text = "It is important to consider the attack range of both our troops and our enemy's troops when planning a strategy."
+next = "fight_back"
+
+[.fight_back]
+type = "chat"
+expression = "shock"
+text = "Remember, if you launch an attack against an enemy troop and they happen to survive, they will attempt to fight back if in range!"
+next = "range_info"
+
+[.range_info]
+type = "instruction"
+title = "Attack Range"
+text = "A troop's Range attribute can be found in the Troop Details menu."
+next = "end_turn"
+
+[.end_turn]
+type = "instruction"
+title = "Turn Control"
+text = "As your troops cannot launch an attack this turn, you must end your turn and allow your opponent to make their move. You can use the End Turn button to pass control to your opponent. Try this now."
+
+[.opponent_turn]
+type = "instruction"
+title = "Opponent's Turn"
+text = "It is now your opponent's turn. Once they have finished moving and attacking with a troop, you will begin your next turn."
+
+[.closing_in]
+type = "chat"
+expression = "shock"
+text = "Our opponent is closing in on our troops! It's best that we deal with them now."
+next = "use_archer"
+
+[.use_archer]
+type = "chat"
+expression = "shifty"
+text = "Let's use our Archer to pick off the advancing Scout before it gets a chance to outflank us."
+next = "select_archer"
+
+[.select_archer]
+type = "instruction"
+title = "Selecting Troops"
+text = "Your opponent's turn is over and it is your turn again. Click on your Archer to select it for this turn."
+
+[.archer_out_of_range]
+type = "chat"
+expression = "confused"
+text = "The enemy Scout is out of our Archer's range. Manoeuvre the Archer closer, so we can launch an attack."
+next = "move_archer"
+
+[.move_archer]
+type = "instruction"
+title = "Moving Troops"
+text = "Move your Archer so that it is within attack range of the enemy Scout."
+
+[.good_work]
+type = "chat"
+expression = "happy"
+text = "Good work, recruit! Now, order our Archer to open fire, so we can teach this weaker enemy a lesson they won't forget!"
+next = "attack_scout"
+
+[.attack_scout]
+type = "instruction"
+title = "Attacking"
+text = "You can attack an enemy troop by left-clicking on it. Enemies within your troop's attack range will have red shading beneath them. Try attacking the enemy Scout now."
+
+[.officer]
+type = "chat"
+expression = "laugh"
+text = "Ha! That showed them! We'll make an officer out of you yet, recruit."
+next = "pass_turn"
+
+[.pass_turn]
+type = "instruction"
+title = "Turn Control"
+text = "Since you have moved and attacked this turn, it is time to pass the turn over to your opponent."
+next = "end_turn_again"
+
+[.end_turn_again]
+type = "instruction"
+title = "Turn Control"
+text = "Use the End Turn button to end your turn and begin your opponent's turn."
+
+[.opponent_commands]
+type = "instruction"
+title = "Opponent's Turn"
+text = "Your opponent is now taking their turn. Once they have finished performing their actions, you will begin a new turn."
+
+[.commands_used]
+type = "chat"
+expression = "shock"
+text = "What's this? Our opponent is using Commands to turn the battle to their advantage!"
+next = "charge_info"
+
+[.charge_info]
+type = "instruction"
+title = "Commands"
+text = "In your opponent's last turn, they used the Charge Command on their Knight, which allowed it to move further than usual."
+next = "act_now"
+
+[.act_now]
+type = "chat"
+expression = "angry"
+text = "If that Knight gets any closer to our troops it could decimate them! We must act now!"
+next = "too_armoured"
+
+[.too_armoured]
+type = "chat"
+expression = "confused"
+text = "Hmm, a Knight is too heavily armoured for an Archer to take down before it closes in on our troops."
+next = "our_commands"
+
+[.our_commands]
+type = "chat"
+expression = "shifty"
+text = "We'll have to use Commands of our own to come out of this in one piece!"
+next = "sound_battle_cry"
+
+[.sound_battle_cry]
+type = "chat"
+expression = "happy"
+text = "Sound the battle cry, recruit. Rally our troops to victory!"
+next = "commands_info"
+
+[.commands_info]
+type = "instruction"
+title = "Commands"
+text = "Commands are powerful one-off effects that can turn the tide of battle in your favour. Your Commands can be viewed from the Commands menu."
+next = "command_points"
+
+[.command_points]
+type = "instruction"
+title = "Commands"
+text = "Using Commands requires you to spend Command Points. Your stock of Command Points is displayed at the bottom of this menu."
+next = "command_awards"
+
+[.command_awards]
+type = "instruction"
+title = "Commands"
+text = "Command Points are awarded for defeating enemy troops. The number awarded to you is equal to the cost of the enemy troop. A small number of Command Points are also awarded automatically at the start of each of your turns."
+next = "use_battle_cry"
+
+[.use_battle_cry]
+type = "instruction"
+title = "Commands"
+text = "Use the Battle Cry Command on your Archer by left-clicking the Command and then select your troop."
+
+[.sterling]
+type = "chat"
+expression = "happy"
+text = "Sterling job, recruit! Our newly inspired Archer is more than a match for the enemy Knight now. Attack, and let's finish this!"
+next = "reselect_archer"
+
+[.reselect_archer]
+type = "instruction"
+title = "Selecting Troops"
+text = "Select your Archer to control it for this turn. Note that using a Command on a troop does not automatically set it as your selected troop for this turn."
+
+[.skip_movement]
+type = "instruction"
+title = "Skipping Phases"
+text = "Your Archer is within attack range of the enemy Knight, so you do not need to move it this turn."
+next = "skip_attack"
+
+[.skip_attack]
+type = "instruction"
+title = "Skipping Phases"
+text = "If you issue a valid attack order, you will automatically skip the Movement phase and your troop will perform the attack. Try this now."
+
+[.broken_advance]
+type = "chat"
+expression = "laugh"
+text = "Excellent! We've broken the back of that enemy's advance!"
+next = "return"
+
+[.return]
+type = "chat"
+expression = "happy"
+text = "Make your way back to the command centre, recruit. You've proven your potential today."
+next = "real_test"
+
+[.real_test]
+type = "chat"
+expression = "happy"
+text = "The real test is ahead of you! Challenge other recruits to a Conquest and hone your strategies."
+next = "customise"
+
+[.customise]
+type = "chat"
+expression = "happy"
+text = "You can customise which troops, Commands and formations you use in a future Conquest by speaking to Knight Dorian in the command centre."
+next = "dismissed"
+
+[.dismissed]
+type = "chat"
+expression = "happy"
+text = "That will be all for today, recruit. Dismissed!"

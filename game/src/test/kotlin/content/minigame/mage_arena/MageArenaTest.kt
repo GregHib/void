@@ -4,6 +4,7 @@ import WorldTest
 import containsMessage
 import content.entity.combat.hit.directHit
 import content.skill.magic.book.modern.teleBlockCounter
+import content.skill.magic.spell.spell
 import content.skill.melee.weapon.multiTargets
 import dialogueContinue
 import dialogueOption
@@ -364,6 +365,8 @@ internal class MageArenaTest : WorldTest() {
     fun `Multi target spells don't splash another player's Kolodion`() {
         val owner = createPlayer(Tile(3105, 3930), "mage-18")
         val bystander = createPlayer(Tile(3105, 3928), "mage-19")
+        owner.spell = "ice_barrage"
+        bystander.spell = "ice_barrage"
         val primary = createNPC("giant_rat", Tile(3105, 3929)) { it["in_multi_combat"] = true }
         val boss = NPCs.add("kolodion_human", Tile(3106, 3929), ticks = -1, owner = owner)
         boss["in_multi_combat"] = true

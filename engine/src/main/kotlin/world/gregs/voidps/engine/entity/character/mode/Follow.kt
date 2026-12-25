@@ -1,5 +1,6 @@
 package world.gregs.voidps.engine.entity.character.mode
 
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.move.Movement
 import world.gregs.voidps.engine.entity.character.mode.move.target.FollowTargetStrategy
@@ -58,6 +59,8 @@ class Follow(
         super.tick()
     }
 
+    private fun inBorder() = character is Player && Areas.get(character.tile.zone).any { "border" in it.tags && character.tile in it.area }
+
     private fun underTarget(): Boolean = Overlap.isUnder(character.tile, character.size, character.size, target.tile, target.size, target.size)
 
     /**
@@ -89,7 +92,9 @@ class Follow(
             return false
         }
         if (!equals(strategy.tile, character.steps.destination)) {
-            character.steps.queueStep(strategy.tile, noRun = strategy.forceWalk(character))
+            // Borders are walked through ignoring collision, which new steps need to carry on doing
+            val border = inBorder()
+            character.steps.queueStep(strategy.tile, noCollision = border, noRun = border || strategy.forceWalk(character))
             return true
         }
         return false

@@ -1,3 +1,4 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -5,6 +6,7 @@ plugins {
     alias(libs.plugins.compose)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeHotReload)
+    alias(libs.plugins.shadow)
 }
 
 version = "1.1.4"
@@ -51,6 +53,17 @@ tasks {
 
     withType<JavaExec> {
         workingDir = projectDir
+    }
+
+    named<ShadowJar>("shadowJar") {
+        archiveBaseName.set("void-cache-viewer")
+        archiveClassifier.set("")
+        archiveVersion.set("")
+        mergeServiceFiles()
+        manifest {
+            attributes["Main-Class"] = "world.gregs.voidps.tools.search.AppKt"
+        }
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
     }
 
     processResources {

@@ -1,5 +1,6 @@
-[rasolo_baxtorian_falls]
+[rasolo]
 id = 1972
+shop = "rasolo_the_wandering_merchant"
 examine = "A travelling merchant."
 
 [mysterious_ghost_baxtorian_falls]
@@ -8,24 +9,27 @@ id = 2381
 [fishing_spot_baxtorian_falls]
 id = 2722
 
-[otto_godblessed_baxtorian_falls]
+[otto_godblessed]
 id = 2725
 examine = "A wise barbarian, apparently. He still looks like a thug."
 
-[hadley_baxtorian_falls]
+[hadley]
 id = 302
 examine = "Could do with losing a bit of weight."
 
-[gerald_baxtorian_falls]
+[gerald]
 id = 303
 examine = "Looks suspiciously like a fisherman."
 
-[almera_baxtorian_falls]
+[almera]
 id = 304
+categories = ["human"]
+collision = "indoors"
 examine = "Nice hair."
 
-[hudon_baxtorian_falls]
+[hudon]
 id = 305
+dialogue = "child"
 examine = "Looks young."
 
 [fishing_spot_baxtorian_falls_lure]
@@ -36,7 +40,7 @@ id = 4259
 categories = ["dwarves"]
 examine = "A dwarven guard."
 drop_table = "guard"
-combat_def = "guard"
+combat_def = "dwarf_hammer"
 hitpoints = 160
 att = 8
 str = 6
@@ -49,7 +53,7 @@ id = 4260
 categories = ["dwarves"]
 examine = "A dwarven guard."
 drop_table = "guard"
-combat_def = "guard"
+combat_def = "dwarf_hammer"
 hitpoints = 160
 att = 8
 str = 6

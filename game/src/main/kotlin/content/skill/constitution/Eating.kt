@@ -31,6 +31,11 @@ class Eating : Script {
             return
         }
         val drink = option == "Drink"
+        val blocked: String? = player[if (drink) "no_drinks_message" else "no_food_message"]
+        if (blocked != null) {
+            player.message(blocked)
+            return
+        }
         val combo = item.def.contains("combo")
         val delay = when {
             combo -> "combo_delay"
@@ -43,10 +48,12 @@ class Eating : Script {
             else -> 3
         }
         val eatTicks = item.def["eat_delay", defaultEatTicks]
-        if (player.hasClock(delay)) {
-            return
+        if (eatTicks > 0) {
+            if (player.hasClock(delay)) {
+                return
+            }
+            player.start(delay, eatTicks)
         }
-        player.start(delay, eatTicks)
         val attackTicks = item.def["attack_delay", if (drink) 0 else 3]
         val actionRemaining = player.remaining("action_delay")
         if (actionRemaining > 0 && attackTicks > 0) {
@@ -56,7 +63,7 @@ class Eating : Script {
             return
         }
         val replacement = item.def["excess", ""]
-        val message = item.def["eat_message", ""]
+        val message = item.def["eat_message", "null"]
         val smash = player["vial_smashing", false] && replacement == "vial"
         if (replacement.isEmpty() || smash) {
             player.inventory.remove(slot, item.id)
@@ -64,9 +71,9 @@ class Eating : Script {
             player.inventory.replace(slot, item.id, replacement)
         }
         player.anim("eat_drink")
-        if (message.isNotEmpty()) {
+        if (message != "null" && message.isNotBlank()) {
             player.message(message, ChatType.Filter)
-        } else {
+        } else if (message == "null") {
             player.message("You ${if (drink) "drink" else "eat"} the ${item.def.name.lowercase()}.", ChatType.Filter)
         }
         player.sound(if (drink) "drink" else "eat")

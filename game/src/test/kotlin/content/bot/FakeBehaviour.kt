@@ -4,8 +4,7 @@ import content.bot.behaviour.Behaviour
 import content.bot.behaviour.action.BotAction
 import content.bot.behaviour.condition.Condition
 
-class FakeBehaviour(override val produces: Set<String> = emptySet()) : Behaviour {
-    override val id: String = ""
+class FakeBehaviour(override val produces: Set<String> = emptySet(), override val id: String = "") : Behaviour {
     override val timeout: Int = 100
     override val requires: List<Condition> = emptyList()
     override val setup: List<Condition> = emptyList()

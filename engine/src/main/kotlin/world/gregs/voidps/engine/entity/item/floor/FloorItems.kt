@@ -131,6 +131,34 @@ object FloorItems : ZoneBatchUpdates.Sender, Runnable {
     fun at(zone: Zone): Collection<List<FloorItem>> = data.get(zone.id)?.values ?: emptyList()
 
     /**
+     * Whether an item with [id] is within chebyshev [radius] of [center], only visits the overlapping zones
+     * so is much cheaper than checking [at] for every tile.
+     */
+    fun any(center: Tile, radius: Int, id: String): Boolean {
+        val minZx = (center.x - radius) shr 3
+        val maxZx = (center.x + radius) shr 3
+        val minZy = (center.y - radius) shr 3
+        val maxZy = (center.y + radius) shr 3
+        for (zx in minZx..maxZx) {
+            for (zy in minZy..maxZy) {
+                val zone = data.get(Zone.id(zx, zy, center.level)) ?: continue
+                for (list in zone.values) {
+                    val tile = list.firstOrNull()?.tile ?: continue
+                    if (tile.x !in center.x - radius..center.x + radius || tile.y !in center.y - radius..center.y + radius) {
+                        continue
+                    }
+                    for (item in list) {
+                        if (item.id == id) {
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        return false
+    }
+
+    /**
      * Removes [floorItem] from the world, spawned items are hidden until they respawn
      */
     fun remove(floorItem: FloorItem): Boolean {
@@ -151,6 +179,20 @@ object FloorItems : ZoneBatchUpdates.Sender, Runnable {
             return true
         }
         return false
+    }
+
+    /**
+     * Re-sends the items on [tile] so clients rebuild the pile.
+     * The client keeps a pile at the height of the object it was dropped on after that object is removed,
+     * leaving the items visible on the ground but unclickable.
+     */
+    fun refresh(tile: Tile) {
+        for (floorItem in at(tile)) {
+            if (floorItem.owner == HIDDEN) {
+                continue
+            }
+            ZoneBatchUpdates.add(floorItem.tile.zone, FloorItemUpdate(floorItem.tile.id, floorItem.def.id, floorItem.amount, floorItem.amount, floorItem.owner))
+        }
     }
 
     /**

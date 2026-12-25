@@ -1,5 +1,5 @@
 # 11574 burthorpe
-[trapdoor_83_opened]
+[trapdoor_wolf_whistle_opened]
 option = "Climb-down"
 tile = { x = 2927, y = 3444 }
 to = { x = 2209, y = 5348 }
@@ -31,12 +31,12 @@ option = "Climb-down"
 tile = { x = 2897, y = 3567, level = 1 }
 delta = { y = -4, level = -1 }
 
-[1722]
+[stairs]
 option = "Climb-up"
 tile = { x = 2914, y = 3539 }
 delta = { y = 4, level = 1 }
 
-[1723]
+[stairstop]
 option = "Climb-down"
 tile = { x = 2914, y = 3540, level = 1 }
 delta = { y = -4, level = -1 }
@@ -61,12 +61,12 @@ option = "Climb-down"
 tile = { x = 2929, y = 3544, level = 1 }
 delta = { level = -1 }
 
-[7257]
+[roguesden_trapdoor_entrance]
 option = "Enter"
 tile = { x = 2905, y = 3537 }
 to = { x = 3061, y = 4985, level = 1 }
 
-[7258]
+[roguesden_passage_to_pub]
 option = "Enter"
 tile = { x = 3061, y = 4986, level = 1 }
 to = { x = 2906, y = 3537 }

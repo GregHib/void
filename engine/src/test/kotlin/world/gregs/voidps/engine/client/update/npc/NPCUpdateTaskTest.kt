@@ -22,8 +22,10 @@ import world.gregs.voidps.engine.script.KoinMock
 import world.gregs.voidps.engine.value
 import world.gregs.voidps.network.login.protocol.visual.NPCVisuals
 import world.gregs.voidps.network.login.protocol.visual.VisualEncoder
+import world.gregs.voidps.network.login.protocol.visual.VisualMask
 import world.gregs.voidps.network.login.protocol.visual.update.Animation
 import world.gregs.voidps.network.login.protocol.visual.update.Face
+import world.gregs.voidps.network.login.protocol.visual.update.Watch
 import world.gregs.voidps.type.Tile
 
 internal class NPCUpdateTaskTest : KoinMock() {
@@ -182,6 +184,7 @@ internal class NPCUpdateTaskTest : KoinMock() {
         every { npc.def.id } returns id
         every { npc.visuals.face } returns Face(direction = direction)
         every { npc.visuals.animation } returns Animation(123)
+        every { npc.visuals.watch } returns Watch()
         val map = CharacterIndexMap(4)
         map.add(player.tile.regionLevel.id, index)
         every { NPCs.regionMap } returns map
@@ -208,6 +211,32 @@ internal class NPCUpdateTaskTest : KoinMock() {
             }
             sync.writeBits(15, -1)
         }
+    }
+
+    @Test
+    fun `Addition of a watching npc sends watch flag`() {
+        // Given
+        val entities = mockk<IntOpenHashSet>(relaxed = true)
+        val sync: Writer = mockk(relaxed = true)
+        val updates: Writer = mockk(relaxed = true)
+        val npc: NPC = mockk(relaxed = true)
+        val index = 1
+        every { player.tile } returns value(Tile(0, 0))
+        every { npc.tile } returns value(Tile(5, 3, 0))
+        every { npc.index } returns index
+        every { npc.def.id } returns 20
+        every { npc.visuals.face } returns Face(direction = 12345)
+        every { npc.visuals.animation } returns Animation(123)
+        every { npc.visuals.watch } returns Watch(index = 5)
+        val map = CharacterIndexMap(4)
+        map.add(player.tile.regionLevel.id, index)
+        every { NPCs.regionMap } returns map
+        every { NPCs.indexed(index) } returns npc
+        every { npc.visuals.flag } returns 0
+        // When
+        task.processAdditions(player, viewport, sync, updates, entities)
+        // Then
+        verify { task.writeFlag(updates, VisualMask.NPC_WATCH_MASK or 2) }
     }
 
     @Test

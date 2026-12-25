@@ -24,6 +24,7 @@ data class BotRestart(
             return BehaviourState.Running
         }
         frame.index = 0
-        return BehaviourState.Running
+        // Start the first action properly, some like waiting only act on start
+        return frame.behaviour.actions.firstOrNull()?.start(bot, world, frame) ?: BehaviourState.Running
     }
 }

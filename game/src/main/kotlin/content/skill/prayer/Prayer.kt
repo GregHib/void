@@ -88,14 +88,14 @@ object Prayer {
         target.protectMelee() ||
         type == "range" &&
         target.protectRange() ||
-        type == "magic" &&
+        (type == "magic" || type == "blaze") &&
         target.protectMagic() ||
         source.isFamiliar &&
         target.protectSummoning()
 
     fun usingDeflectPrayer(source: Character, target: Character, type: String): Boolean = (Hit.meleeType(type) && target.praying("deflect_melee")) ||
         (type == "range" && target.praying("deflect_missiles")) ||
-        (type == "magic" && target.praying("deflect_magic")) ||
+        ((type == "magic" || type == "blaze") && target.praying("deflect_magic")) ||
         source.isFamiliar &&
         (target.praying("deflect_summoning"))
 

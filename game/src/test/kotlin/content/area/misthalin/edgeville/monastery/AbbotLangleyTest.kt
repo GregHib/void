@@ -47,7 +47,7 @@ class AbbotLangleyTest : WorldTest() {
         val ladder = GameObjects.find(Tile(3057, 3483), "monastery_ladder_up")
 
         player.objectOption(ladder, "Climb-up")
-        tick(6)
+        tick(7)
         player.dialogueContinue() // "I'm sorry but only members of our order are allowed..."
         player.dialogueOption(1) // "Well can I join your order?"
         player.dialogueContinue(2) // repeated player line + Langley accepting

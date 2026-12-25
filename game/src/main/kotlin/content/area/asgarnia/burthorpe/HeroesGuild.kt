@@ -1,5 +1,7 @@
 package content.area.asgarnia.burthorpe
 
+import content.entity.obj.ObjectTeleports
+import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -13,9 +15,15 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
 
-class HeroesGuild : Script {
+class HeroesGuild(val teleports: ObjectTeleports) : Script {
 
     init {
+        objectOperate("Climb-up", "tithe_roof_g") { (target) ->
+            if (target.tile.x == 2892 && target.tile.y == 9907) {
+                teleports.teleport(this, target, "Climb-up")
+            }
+        }
+
         itemOnObjectOperate("amulet_of_glory*", "fountain_of_heroes") {
             var found = false
             for (index in inventory.items.indices) {
@@ -42,6 +50,10 @@ class HeroesGuild : Script {
             player<Quiz>("I'm a hero. May I apply to join?")
             npc<Confused>("You're a hero? I've never heard of you.")
             statement("You do not meet all of the requirements to start the Heroes' Quest.")
+        }
+
+        objectOperate("Open", "door_75_closed,door_74_closed") { (target) ->
+            enterDoor(target, ticks = 3, delay = 2)
         }
     }
 }

@@ -1,6 +1,5 @@
 package content.entity.player.dialogue.type
 
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -82,7 +81,7 @@ internal class MakeAmountTest : DialogueTest() {
             makeAmount(listOf("1", "2", "3"), "ants", 25)
         }
         verify(exactly = 0) {
-            player["skill_creation_type"] = "ants"
+            interfaces.sendText("skill_creation_amount", "line1", any())
         }
     }
 
@@ -92,8 +91,8 @@ internal class MakeAmountTest : DialogueTest() {
         dialogueBlocking {
             makeAmount(listOf("1", "2", "3"), "ants", 25)
         }
-        coVerify(exactly = 0) {
-            player["skill_creation_type"] = "ants"
+        verify(exactly = 0) {
+            interfaces.sendText("skill_creation_amount", "line1", any())
         }
     }
 

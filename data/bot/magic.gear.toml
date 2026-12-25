@@ -1,0 +1,201 @@
+# Tiered magic gear for the magic_low, magic_mid and magic_high loadouts, ordered best -> worst.
+# The runes for each tier's spells are carried in the loadout inventory.
+
+# Low: elemental staves and wizard robes for strike and bolt spells plus bind on the modern spellbook.
+[magic_low_weapons]
+items = [
+    "staff_of_fire",
+    "staff_of_water",
+    "staff_of_earth",
+    "staff_of_air",
+]
+
+[magic_low_bodies]
+items = [
+    "zamorak_robe_top",
+    "wizard_robe_top",
+]
+
+[magic_low_legs]
+items = [
+    "zamorak_robe_bottom",
+    "wizard_robe_skirt",
+]
+
+# Mid: mystic staves and robes, battlestaff, for blast spells plus snare and entangle.
+[magic_mid_weapons]
+items = [
+    "water_battlestaff",
+    "earth_battlestaff",
+    "air_battlestaff",
+    "fire_battlestaff",
+    "battlestaff",
+]
+
+[magic_mid_hats]
+items = [
+    "mystic_hat_blue",
+    "splitbark_helm",
+    "enchanted_hat",
+]
+
+[magic_mid_bodies]
+items = [
+    "mystic_robe_top_blue",
+    "ghostly_robe_top",
+    "splitbark_body",
+    "saradomin_robe_top",
+    "enchanted_top",
+]
+
+[magic_mid_legs]
+items = [
+    "mystic_robe_bottom_blue",
+    "ghostly_robe_bottom",
+    "splitbark_legs",
+    "saradomin_robe_legs",
+    "enchanted_robe",
+]
+
+[magic_mid_hands]
+items = [
+    "mystic_gloves_blue",
+    "ghostly_gloves",
+    "splitbark_gauntlets",
+    "combat_bracelet_4",
+]
+
+[magic_mid_feet]
+items = [
+    "mystic_boots_blue",
+    "ghostly_boots",
+    "splitbark_boots",
+]
+
+[magic_mid_amulets]
+items = [
+    "amulet_of_magic",
+    "amulet_of_glory",
+]
+
+[magic_mid_shields]
+items = [
+    "anti_dragon_shield",
+]
+
+# High: ancient staff and ahrim's or infinity robes for ancient magicks ice spells.
+[magic_high_weapons]
+items = [
+    "ahrims_staff",
+    "ancient_staff",
+    "mystic_water_staff",
+]
+
+[magic_high_hats]
+items = [
+    "ahrims_hood",
+    "infinity_hat",
+    "mystic_hat_blue",
+    "dagonhai_hat",
+]
+
+[magic_high_bodies]
+items = [
+    "ahrims_robe_top",
+    "infinity_top",
+    "dagonhai_robe_top",
+]
+
+[magic_high_legs]
+items = [
+    "ahrims_robe_skirt",
+    "infinity_bottoms",
+    "dagonhai_robe_bottom",
+]
+
+[magic_high_hands]
+items = [
+    "infinity_gloves",
+    "culinaromancers_gloves_10",
+    "mystic_gloves_blue",
+]
+
+[magic_high_feet]
+items = [
+    "infinity_boots",
+    "mystic_boots_blue",
+    "wizard_boots",
+]
+
+[magic_high_amulets]
+items = [
+    "amulet_of_glory_4",
+    "amulet_of_magic",
+]
+
+[magic_high_capes]
+items = [
+    "saradomin_cape",
+]
+
+[magic_high_shields]
+items = [
+    "mages_book",
+    "saradomins_book_of_wisdom",
+    "zamoraks_book_of_chaos",
+    "guthixs_book_of_balance",
+]
+
+# Elite: zuriel's staff, virtus, zuriel's and ahrim's robes for ancient magicks ice spells, Magic 90+.
+[magic_elite_weapons]
+items = [
+    "zuriels_staff",
+    "chaotic_staff",
+    "staff_of_light",
+    "ahrims_staff",
+    "ancient_staff",
+    "master_wand",
+]
+
+[magic_elite_bodies]
+items = [
+    "virtus_robe_top",
+    "zuriels_robe_top",
+    "ahrims_robe_top",
+]
+
+[magic_elite_legs]
+items = [
+    "virtus_robe_legs",
+    "zuriels_robe_bottom",
+    "ahrims_robe_skirt",
+]
+
+[magic_elite_hands]
+items = [
+    "infinity_gloves",
+    "mystic_gloves_blue",
+]
+
+[magic_elite_feet]
+items = [
+    "infinity_boots",
+    "mystic_boots_blue",
+]
+
+[magic_elite_amulets]
+items = [
+    "arcane_stream_necklace",
+    "amulet_of_fury",
+    "amulet_of_glory_4",
+]
+
+[magic_elite_shields]
+items = [
+    "elysian_spirit_shield",
+    "arcane_spirit_shield",
+    "spectral_spirit_shield",
+    "dragonfire_shield_charged",
+    "farseer_kiteshield",
+    "mages_book",
+]

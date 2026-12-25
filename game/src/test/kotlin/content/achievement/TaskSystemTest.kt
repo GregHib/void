@@ -28,6 +28,21 @@ class TaskSystemTest : WorldTest() {
     }
 
     @Test
+    fun `Logging in outside lumbridge and draynor shows the activities task area`() {
+        val player = createPlayer(Tile(2643, 2677))
+
+        assertEquals("dnd_activities", player["task_area", ""])
+        assertEquals(true, player["task_progress_total", -1] > 0)
+    }
+
+    @Test
+    fun `Logging in inside lumbridge shows the lumbridge task area`() {
+        val player = createPlayer(Tile(3221, 3218))
+
+        assertEquals("lumbridge_draynor", player["task_area", ""])
+    }
+
+    @Test
     fun `Legacy incomplete quest value is migrated on spawn`() {
         val player = createPlayer(Tile(3221, 3218))
         player.variables.data["unstable_foundations"] = "incomplete"

@@ -80,7 +80,7 @@ class RestlessGhostQuest : WorldTest() {
         player.tele(3234, 3147)
         val rock = GameObjects.find(Tile(3234, 3145), "rocks_skull_restless_ghost_quest_base")
         player.interactObject(rock, "Search")
-        tick()
+        tick(2)
         player.continueDialogue()
 
         assertNull(player.dialogue)

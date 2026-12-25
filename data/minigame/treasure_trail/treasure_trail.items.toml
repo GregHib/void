@@ -611,6 +611,7 @@ price = 362200
 limit = 2
 weight = 9.979
 slot = "Chest"
+god = "guthix"
 material = "metal"
 examine = "A rune platebody in the colours of Guthix."
 
@@ -623,6 +624,7 @@ price = 151200
 limit = 2
 weight = 9.071
 slot = "Legs"
+god = "guthix"
 material = "metal"
 examine = "Rune platelegs in the colours of Guthix."
 
@@ -635,6 +637,7 @@ price = 332500
 limit = 2
 weight = 2.721
 slot = "Hat"
+god = "guthix"
 material = "metal"
 type = "FullFace"
 examine = "A rune full helmet in the colours of Guthix."
@@ -648,6 +651,7 @@ price = 290000
 limit = 2
 weight = 5.443
 slot = "Shield"
+god = "guthix"
 material = "metal"
 examine = "A rune kiteshield in the colours of Guthix."
 
@@ -754,6 +758,7 @@ price = 39800
 limit = 2
 weight = 9.071
 slot = "Legs"
+god = "guthix"
 material = "metal"
 examine = "A rune plateskirt in the colours of Guthix."
 
@@ -1972,6 +1977,7 @@ price = 3194
 limit = 2
 weight = 1.0
 slot = "Hands"
+god = "guthix"
 material = "leather"
 examine = "Guthix blessed dragonhide vambraces."
 
@@ -1984,6 +1990,7 @@ price = 94900
 limit = 2
 weight = 6.0
 slot = "Chest"
+god = "guthix"
 material = "leather"
 examine = "Guthix blessed dragonhide body armour."
 
@@ -1996,6 +2003,7 @@ price = 23100
 limit = 2
 weight = 5.0
 slot = "Legs"
+god = "guthix"
 material = "leather"
 examine = "Guthix blessed dragonhide chaps."
 
@@ -2008,6 +2016,7 @@ price = 31800
 limit = 2
 weight = 0.9
 slot = "Hat"
+god = "guthix"
 material = "leather"
 type = "Hair"
 examine = "Guthix blessed dragonhide coif."
@@ -2353,6 +2362,7 @@ price = 2823
 limit = 2
 weight = 2.0
 slot = "Weapon"
+god = "guthix"
 examine = "A blessed crozier."
 
 [guthix_crozier_noted]
@@ -2388,6 +2398,7 @@ price = 268300
 limit = 2
 weight = 0.4
 slot = "Cape"
+god = "guthix"
 examine = "A blessed cloak."
 
 [guthix_cloak_noted]
@@ -2424,6 +2435,7 @@ price = 65300
 limit = 2
 weight = 0.3
 slot = "Hat"
+god = "guthix"
 type = "Hair"
 examine = "A blessed mitre."
 
@@ -2473,6 +2485,7 @@ price = 92300
 limit = 2
 weight = 1.8
 slot = "Chest"
+god = "guthix"
 examine = "Blessed vestments of Guthix."
 
 [guthix_robe_top_noted]
@@ -2496,6 +2509,7 @@ price = 128100
 limit = 2
 weight = 2.7
 slot = "Legs"
+god = "guthix"
 examine = "Blessed robe bottoms of Guthix."
 
 [guthix_robe_legs_noted]
@@ -2531,6 +2545,7 @@ price = 5010
 limit = 2
 weight = 0.01
 slot = "Amulet"
+god = "guthix"
 examine = "A blessed stole."
 
 [guthix_stole_noted]
@@ -2587,6 +2602,7 @@ examine = "Rune platebody in the colours of Saradomin."
 id = 10780
 limit = 2
 slot = "Chest"
+god = "guthix"
 material = "metal"
 examine = "Rune platebody in the colours of Guthix."
 
@@ -2615,6 +2631,7 @@ examine = "Saradomin blessed dragonhide body armour."
 id = 10794
 limit = 2
 slot = "Chest"
+god = "guthix"
 material = "leather"
 examine = "Guthix blessed dragonhide body armour."
 
@@ -2777,6 +2794,7 @@ special_damage_mod_1 = 1.5
 special_energy = 550
 special = "balanced_shot"
 slot = "Weapon"
+god = "guthix"
 type = "TwoHanded"
 examine = "A bow imbued with the power of Guthix."
 
@@ -2819,6 +2837,7 @@ id = 19157
 price = 701
 limit = 1000
 slot = "Ammo"
+god = "guthix"
 equip_req = { Ranged = 50 }
 examine = "Arrows imbued with the power of Guthix."
 

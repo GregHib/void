@@ -8,6 +8,8 @@ import content.entity.combat.*
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.gfx.areaGfx
+import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
+import content.entity.player.combat.special.specialAttackEnergy
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import content.entity.player.equip.DragonfireShield
@@ -25,6 +27,7 @@ import world.gregs.voidps.engine.client.clearHinted
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.Death
 import world.gregs.voidps.engine.entity.character.jingle
@@ -39,6 +42,8 @@ import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.inv.*
+import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.inv.transact.operation.SetCharge.setCharge
 import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.toTicks
@@ -72,8 +77,7 @@ class PlayerDeath : Script {
                 }
                 val tile = tile.copy()
                 set("death_tile", tile)
-                retribution(this)
-                wrath(this)
+                deathPrayers(this)
                 message("Oh dear, you are dead!")
                 anim("human_death")
                 queue.clear()
@@ -95,6 +99,7 @@ class PlayerDeath : Script {
                 }
                 levels.clear()
                 runEnergy = MAX_RUN_ENERGY
+                specialAttackEnergy = MAX_SPECIAL_ATTACK
                 if (onDeath.teleport != null) {
                     tele(onDeath.teleport!!)
                 } else {
@@ -145,7 +150,13 @@ class PlayerDeath : Script {
         // Return kept items
         for (item in kept) {
             AuditLog.event(player, "kept", item)
-            player.inventory.add(item.id, item.amount)
+            val charges = charges(item)
+            player.inventory.transaction {
+                val index = add(item.id, item.amount)
+                if (charges != null && index != -1 && !inventory.stackable(item.id)) {
+                    setCharge(index, charges)
+                }
+            }
         }
     }
 
@@ -172,16 +183,37 @@ class PlayerDeath : Script {
             // Real players keep the standard 180-tick private window before becoming public loot.
             val reveal = if (player.isBot) FloorItems.NEVER else 180
             if (item.tradeable) {
-                FloorItems.add(tile, item.id, item.amount, revealTicks = reveal, disappearTicks = 240, owner = killer)
+                FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = reveal, disappearTicks = 240, owner = killer)
             } else {
                 FloorItems.add(tile, "coins", item.amount * item.def.cost, revealTicks = reveal, disappearTicks = 240, owner = killer)
             }
         } else {
-            FloorItems.add(tile, item.id, item.amount, revealTicks = time, disappearTicks = time + 60, owner = player)
+            FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = time, disappearTicks = time + 60, owner = player)
         }
     }
 
+    /**
+     * The charges [item] holds in its amount, which would be lost if only its id and amount were carried over
+     */
+    private fun charges(item: Item): Int? = if (ItemDefinitions.chargeable(item.def)) item.charges() else null
+
     // TODO get correct graphic heights, delays and curves
+
+    /**
+     * The player is already flagged as dead by the time these go off, which stops them from attacking or damaging anyone
+     */
+    fun deathPrayers(source: Player) {
+        if (!source.praying("retribution") && !source.praying("wrath")) {
+            return
+        }
+        source.dead = false
+        try {
+            retribution(source)
+            wrath(source)
+        } finally {
+            source.dead = true
+        }
+    }
 
     fun retribution(source: Player) {
         if (!source.praying("retribution")) {
@@ -195,7 +227,7 @@ class PlayerDeath : Script {
             if (source.inMultiCombat) {
                 hitCharacters(tile, source, maxHit)
             } else if (target?.tile == tile) {
-                source.directHit(target, random.nextInt(maxHit))
+                target.directHit(source, random.nextInt(maxHit))
             }
             source.shoot("retribution_splash", tile, height = 30, endHeight = 30)
         }
@@ -223,7 +255,7 @@ class PlayerDeath : Script {
         } else {
             val target = source.target ?: return
             if (source.tile.distanceTo(target.tile) <= 2) {
-                source.directHit(target, random.nextInt(maxHit))
+                target.directHit(source, random.nextInt(maxHit))
             }
         }
     }
@@ -231,12 +263,12 @@ class PlayerDeath : Script {
     fun hitCharacters(tile: Tile, source: Player, maxHit: Int) {
         for (player in Players.at(tile)) {
             if (Target.attackable(source, player)) {
-                source.directHit(player, random.nextInt(maxHit))
+                player.directHit(source, random.nextInt(maxHit))
             }
         }
         for (npc in NPCs.at(tile)) {
             if (Target.attackable(source, npc)) {
-                source.directHit(npc, random.nextInt(maxHit))
+                npc.directHit(source, random.nextInt(maxHit))
             }
         }
     }

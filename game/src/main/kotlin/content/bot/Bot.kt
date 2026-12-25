@@ -5,6 +5,7 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.Reason
 import content.bot.behaviour.action.BotAction
+import content.bot.behaviour.action.BotChase
 import content.bot.behaviour.action.BotGoTo
 import content.bot.behaviour.action.BotGoToNearest
 import content.bot.behaviour.activity.BotActivity
@@ -13,27 +14,54 @@ import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import java.util.Stack
 
 data class Bot(val player: Player) : Character by player {
     val blocked: MutableSet<String> = mutableSetOf()
     var previous: BotActivity? = null
+
+    /**
+     * The last activity to run to completion, used to favour related activities when picking the next one
+     */
+    var lastSuccessful: BotActivity? = null
     val frames = Stack<BehaviourFrame>()
     val available = mutableSetOf<String>()
     var evaluate = mutableSetOf<String>()
     var combatContext: BotCombatContext? = null
+    var chase: BotChase? = null
 
     /**
      * Forces the manager to always (re)assign this activity id instead of picking from [available] or [previous].
      *
      * Used by bots that are designed for a single role (e.g. PvP clan-war tiers) where the normal pick/reuse
      * path would drift to another activity after a hard-fail, timeout, or death. Read by:
-     * - [content.bot.BotManager.assignRandom]: skips random selection, always assigns the pinned id.
+     * - [content.bot.behaviour.activity.PinnedPicker]: skips other pickers, always assigns the pinned id.
      * - [content.bot.BotManager.start]: if a non-area setup requirement fails, invokes [refresh] instead of
      *   spawning a resolver frame (bots shouldn't wander off to "fetch" missing kit).
      * - [content.bot.BotManager.handleFail]: soft-fail on the pinned activity does not blacklist it.
      */
     var pinned: String? = null
+
+    /**
+     * Id of the [content.bot.allocation.BotSpawnStrategy] this bot was spawned by
+     */
+    var allocation: String? = null
+
+    /**
+     * Id of the fixed [content.bot.allocation.BotRole] given by a weighted allocation
+     */
+    var role: String? = null
+
+    /**
+     * Id of the loadout this bot was provisioned with, preferred whenever an activity offers it
+     */
+    var loadout: String? = null
+
+    /**
+     * Skill levels rolled from the bot's build, re-applied when the bot is re-provisioned
+     */
+    var buildLevels: Map<Skill, Int> = emptyMap()
 
     fun noTask() = frames.isEmpty()
 
@@ -69,6 +97,7 @@ data class Bot(val player: Player) : Character by player {
 
     internal fun reset() {
         frames.clear()
+        chase = null
     }
 
     internal fun queue(frame: BehaviourFrame) {

@@ -59,6 +59,7 @@ internal class CombinationRunecraftingTest : WorldTest() {
             player.itemOnObject(altar, 0)
             tick(1)
             tickIf { player.visuals.moved }
+            tick()
 
             assertFalse(player.inventory.contains("pure_essence"))
             assertTrue(player.inventory.contains("${type}_rune"))
@@ -83,6 +84,7 @@ internal class CombinationRunecraftingTest : WorldTest() {
             player.itemOnObject(altar, 0)
             tick(1)
             tickIf { player.visuals.moved }
+            tick()
 
             assertFalse(player.inventory.contains("pure_essence"))
             assertFalse(player.inventory.contains("${type}_rune"))

@@ -22,6 +22,8 @@ examine = "The Zamorak team's flag."
 [zamorak_flag_noted]
 id = 4040
 
+# Worn by teams during a game as they have a team number in the cache (1 and 2),
+# which makes the client list "Attack" below "Walk here" on players of the same team
 [saradomin_cloak_castle_wars]
 id = 4041
 tradeable = false
@@ -67,7 +69,10 @@ id = 4048
 [bandages_castle_wars]
 id = 4049
 heals = 0
+eat_delay = 0
+attack_delay = 0
 weight = 0.001
+eat_message = ""
 examine = "I can use these to heal myself and others."
 
 [bandages_castle_wars_noted]
@@ -544,6 +549,7 @@ id = 18744
 tradeable = false
 weight = 0.453
 slot = "Hat"
+god = "guthix"
 type = "HairMid"
 examine = "Halo with the protection of Guthix."
 kept = "Reclaim"

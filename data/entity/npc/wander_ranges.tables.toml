@@ -639,10 +639,10 @@ max_range = 4
 wander_range = 65
 max_range = 80
 
-[.gerald_baxtorian_falls]
+[.gerald]
 wander_range = 2
 
-[.hudon_baxtorian_falls]
+[.hudon]
 wander_range = 1
 
 [.golrie]
@@ -957,7 +957,7 @@ wander_range = 0
 max_range = 0
 
 [.kaqemeex]
-wander_range = 0
+wander_range = 3
 
 [.restless_ghost]
 wander_range = 0
@@ -991,14 +991,14 @@ max_range = 7
 wander_range = 1
 max_range = 1
 
-[.king_bolren_tree_gnome_village]
+[.king_bolren]
 wander_range = 1
 max_range = 1
 
-[.elkoy_tree_gnome_village]
+[.elkoy]
 wander_range = 3
 
-[.elkoy_tree_gnome_village_2]
+[.elkoy_village]
 wander_range = 3
 
 [.khazard_trooper_underground_pass]
@@ -1021,11 +1021,11 @@ max_range = 3
 #wander_range = 5
 #max_range = 10
 
-[.local_gnome_tree_gnome_village]
+[.local_gnome]
 wander_range = 1
 max_range = 1
 
-[.kalron_tree_gnome_village]
+[.kalron]
 wander_range = 5
 max_range = 10
 
@@ -3466,7 +3466,7 @@ max_range = 20
 wander_range = 0
 max_range = 20
 
-[.lanthus_castle_wars]
+[.lanthus]
 wander_range = 0
 
 #[.1532]
@@ -4498,7 +4498,7 @@ max_range = 0
 wander_range = 0
 max_range = 0
 
-[.rasolo_baxtorian_falls]
+[.rasolo]
 wander_range = 10
 
 [.giant_skeleton_shadow_dungeon]
@@ -5226,7 +5226,7 @@ wander_range = 0
 wander_range = 0
 
 [.olivia]
-wander_range = 0
+wander_range = 5
 max_range = 5
 
 [.master_farmer]
@@ -6410,7 +6410,7 @@ max_range = 50
 wander_range = 0
 max_range = 50
 
-[.otto_godblessed_baxtorian_falls]
+[.otto_godblessed]
 wander_range = 1
 
 [.gull_mudskipper_point]
@@ -19933,7 +19933,7 @@ wander_range = 1
 #wander_range = 0
 
 [.explorer_jack_lumbridge]
-wander_range = 0
+wander_range = 5
 max_range = 5
 
 #[.7970]
@@ -22179,6 +22179,15 @@ max_range = 30
 
 [.arianwyn_2]
 max_range = 10
+
+[.serjeant_cole]
+wander_range = 0
+
+[.commander_loman]
+wander_range = 0
+
+[.war_chief_reeves]
+wander_range = 0
 
 #[.8928]
 #wander_range = 0

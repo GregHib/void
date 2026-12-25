@@ -320,14 +320,14 @@ class BoxTrapTest : WorldTest() {
         tick()
         start = player.tile
         player.itemOption("Lay", "box_trap")
-        tick(3)
+        tick(4)
         assertTrue(GameObjects.at(start).any { it.id == "box_trap" })
 
         player.tele(start.x + 5, start.y)
         tick()
         start = player.tile
         player.itemOption("Lay", "box_trap")
-        tick(3)
+        tick(4)
         assertFalse(GameObjects.at(start).any { it.id == "box_trap" })
         assertTrue(player.containsMessage("only 2 traps at a time"))
     }

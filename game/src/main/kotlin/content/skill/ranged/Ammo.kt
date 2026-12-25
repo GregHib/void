@@ -1,5 +1,6 @@
 package content.skill.ranged
 
+import content.bot.isBot
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.effect.freeze
@@ -8,11 +9,13 @@ import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisonImmune
 import content.entity.effect.toxin.poisoned
 import content.entity.player.equip.Equipment
+import content.minigame.castle_wars.CastleWars
 import content.skill.slayer.undead
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.cache.definition.Params
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -31,12 +34,18 @@ import java.util.concurrent.TimeUnit
 
 object Ammo {
     private const val AMMO_GROUP_NONE = 106
+    private val botsDropAmmo by Settings.bool("castleWars.bots.dropAmmo", true)
+
+    /**
+     * Castle Wars bots can be set to not leave any on the floor to pick up
+     */
+    private fun Player.castleWarsBot() = isBot && contains("castle_wars_playing")
 
     fun required(item: Item) = item.def[Params.AMMO_GROUP, AMMO_GROUP_NONE] != AMMO_GROUP_NONE && !item.id.endsWith("chinchompa")
 
     fun graphic(ammo: String) = ammo.removeSuffix("_p++").removeSuffix("_p+").removeSuffix("_p")
 
-    fun requiredAmount(weapon: Item, special: Boolean) = if (weapon.id.startsWith("dark_bow") || (weapon.id.startsWith("magic_shortbow") && special)) 2 else 1
+    fun requiredAmount(weapon: Item, special: Boolean) = if (weapon.id.startsWith("dark_bow") || (special && (weapon.id.startsWith("magic_shortbow") || weapon.id == "hand_cannon"))) 2 else 1
 
     fun remove(player: Player, target: Character, ammo: String, required: Int) {
         if (ammo == "" || ammo == "zaryte_arrow" || ammo == "sling_rock" || ammo == "special_arrow") {
@@ -62,6 +71,7 @@ object Ammo {
     private fun exceptions(ammo: String) = ammo == "silver_bolts" || ammo == "bone_bolts"
 
     private fun remove(player: Player, target: Character, ammo: String, required: Int, recoverChance: Double, dropChance: Double) {
+        if (CastleWars.freeRunesAndAmmo && player.contains("castle_wars_playing")) return
         val random = random.nextDouble()
         if (random <= recoverChance) return
         player.equipment.remove(ammo, required)
@@ -69,7 +79,7 @@ object Ammo {
             player.message("That was your last one!")
         }
 
-        if (random > 1.0 - dropChance && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
+        if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
             FloorItems.add(target.tile, ammo, required, revealTicks = 100, disappearTicks = 200, owner = player)
         }
     }

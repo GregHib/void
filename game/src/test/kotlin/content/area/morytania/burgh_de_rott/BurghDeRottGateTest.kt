@@ -17,7 +17,7 @@ class BurghDeRottGateTest : WorldTest() {
         val gate = GameObjects.find(Tile(3484, 3244), "burgh_de_rott_gate_west_closed")
 
         player.objectOption(gate, "Open")
-        tick(2)
+        tick(3)
 
         assertNotNull(GameObjects.findOrNull(Tile(3485, 3242), "burgh_de_rott_gate_west_opened"))
         assertNotNull(GameObjects.findOrNull(Tile(3485, 3243), "burgh_de_rott_gate_east_opened"))
@@ -36,7 +36,7 @@ class BurghDeRottGateTest : WorldTest() {
         val gate = GameObjects.find(Tile(3484, 3244), "burgh_de_rott_gate_west_closed")
 
         player.objectOption(gate, "Open")
-        tick(2)
+        tick(3)
 
         // The gate is open but never gave up its collision, so the doorway is still blocked
         assertNotNull(GameObjects.findOrNull(Tile(3485, 3243), "burgh_de_rott_gate_east_opened"))

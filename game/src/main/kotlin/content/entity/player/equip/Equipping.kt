@@ -1,6 +1,10 @@
 package content.entity.player.equip
 
 import com.github.michaelbull.logging.InlineLogger
+import content.minigame.castle_wars.CastleWars
+import content.minigame.castle_wars.CastleWarsFlag
+import content.quest.miniquest.barbarian_training.BarbarianTraining
+import content.quest.miniquest.barbarian_training.barbarianTraining
 import world.gregs.voidps.cache.definition.data.ItemDefinition
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -41,6 +45,15 @@ class Equipping : Script {
                 message("You should return the falcon to Matthias instead of just dropping it.")
                 return@itemOption
             }
+            val cloak = item.id.endsWith("_cloak_castle_wars")
+            if ((cloak || item.id.startsWith("saradomin_team") || item.id.startsWith("zamorak_team")) && (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"])) {
+                message("You can't remove your team's colours.")
+                return@itemOption
+            }
+            if (cloak) {
+                equipment.clear(slot)
+                return@itemOption
+            }
             if (item.id == "rubber_chicken" || item.id == "easter_carrot") {
                 options.remove("Whack")
             }
@@ -60,6 +73,21 @@ class Equipping : Script {
     fun equip(player: Player, it: ItemOption) {
         val (item, slot) = it
         if (!player.hasRequirements(item, true)) {
+            return
+        }
+        // The client lists "Barbarian spearmaking" as a requirement for every hasta
+        if (item.id.contains("_hasta") && player.barbarianTraining("hasta") < BarbarianTraining.DONE) {
+            // TODO proper message
+            player.message("You need to have learned Barbarian spearmaking to wield this.")
+            return
+        }
+        val blocked: Set<EquipSlot>? = player["blocked_equip_slots"]
+        if (blocked != null && (blocked.contains(item.slot) || (blocked.contains(EquipSlot.Shield) && item.type == EquipType.TwoHanded))) {
+            player.message(player["blocked_equip_message", "You can't equip that here."])
+            return
+        }
+        if ((item.slot == EquipSlot.Cape || (item.slot == EquipSlot.Hat && !CastleWars.allowHelmets)) && (player.tile in Areas["castle_wars"] || player.tile in Areas["castle_wars_basement"])) {
+            player.message("You can't remove your team's colours.")
             return
         }
         if (item.id.contains("greegree") && player.tile !in Areas["ape_atoll"] && player.tile !in Areas["ape_atoll_agility_dungeon"]) {
@@ -169,6 +197,9 @@ class Equipping : Script {
 
         fun equip(player: Player, item: Item, slot: Int): Boolean {
             val def = item.def
+            if (item.slot == EquipSlot.Weapon || item.slot == EquipSlot.Shield) {
+                CastleWarsFlag.dropFlag(player)
+            }
             if (replaceWeaponShieldWith2h(player, def) && !player.equipment.move(EquipSlot.Shield.index, player.inventory)) {
                 return false
             }

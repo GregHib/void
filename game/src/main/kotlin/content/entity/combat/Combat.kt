@@ -23,6 +23,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.type.Tile
 
 class Combat(val combatDefinitions: CombatDefinitions) :
@@ -225,7 +226,7 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 CombatApi.swing(character, target, character.fightStyle)
             } else if (character is Player) {
                 val style = character.fightStyle
-                if (style == "magic" || style == "blaze") {
+                if (style == "magic") {
                     if (Magic.castSpell(character, target)) {
                         CombatApi.swing(character, target, character.weapon.id, style)
                     }
@@ -235,7 +236,7 @@ class Combat(val combatDefinitions: CombatDefinitions) :
             }
             (character as? Player)?.specialAttack = false
             var nextDelay = character.attackSpeed
-            if (character.hasClock("miasmic") && (character.fightStyle == "range" || character.fightStyle == "melee")) {
+            if (character.hasClock("miasmic", epochSeconds()) && (character.fightStyle == "range" || character.fightStyle == "melee")) {
                 nextDelay *= 2
             }
             character.start("action_delay", nextDelay)

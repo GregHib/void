@@ -1,13 +1,18 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 plugins {
     id("tasks.metadata")
     id("shared")
     application
     alias(libs.plugins.shadow)
+    alias(libs.plugins.kotlinSerialization)
 }
 
 dependencies {
+    implementation(libs.kotlinx.serialization.core)
     implementation(project(":engine"))
     implementation(project(":cache"))
     implementation(project(":network"))
@@ -30,6 +35,13 @@ dependencies {
     testImplementation(libs.bundles.testing)
 }
 
+kotlin {
+    compilerOptions {
+        // Compile lambdas to classes instead of invokedynamic so they can be preloaded in parallel on startup
+        freeCompilerArgs.addAll("-Xlambdas=class", "-Xsam-conversions=class")
+    }
+}
+
 application {
     mainClass.set("Main")
     tasks.run.get().workingDir = rootProject.projectDir
@@ -47,6 +59,51 @@ tasks {
     named("classes") {
         dependsOn("scriptMetadata")
     }
+
+    val main = sourceSets.getByName("main")
+    val preloadDirectory = layout.buildDirectory.dir("generated/preload")
+    val classPreload =
+        register("classPreload", ClassPreloadTask::class.java) {
+            classesDirs.from(main.output.classesDirs)
+            packageName = "content"
+            outputDirectory = preloadDirectory
+        }
+    main.output.dir(mapOf("builtBy" to classPreload), preloadDirectory)
+
+    // Build version shown on login: latest release tag and the last commit's date, e.g. "2.12.3 (13 Dec 2026)"
+    fun git(vararg args: String) =
+        providers
+            .exec {
+                commandLine("git", *args)
+                isIgnoreExitValue = true
+            }.standardOutput.asText
+            .map { it.trim() }
+    val fallbackVersion = project.version.toString()
+    val buildVersion =
+        git("describe", "--tags", "--abbrev=0", "--match", "[0-9]*.[0-9]*").zip(git("log", "-1", "--format=%cs")) { tag, date ->
+            val release = tag.ifEmpty { fallbackVersion }
+            if (date.isEmpty()) {
+                release
+            } else {
+                "$release (${LocalDate.parse(
+                    date,
+                ).format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))})"
+            }
+        }
+    val versionDirectory = layout.buildDirectory.dir("generated/version")
+    val buildVersionFile =
+        register("buildVersion") {
+            inputs.property("version", buildVersion)
+            outputs.dir(versionDirectory)
+            doLast {
+                versionDirectory
+                    .get()
+                    .file("version.txt")
+                    .asFile
+                    .writeText(buildVersion.get())
+            }
+        }
+    main.output.dir(mapOf("builtBy" to buildVersionFile), versionDirectory)
 
     register("scriptMetadata", ScriptMetadataTask::class.java) {
         val main = sourceSets.getByName("main")
@@ -68,6 +125,7 @@ tasks {
             }
             exclude("world/gregs/voidps/engine/log/**")
             exclude(dependency("ch.qos.logback:logback-classic:.*"))
+            exclude(dependency("io.ktor:ktor-serialization-kotlinx-json.*:.*"))
         }
         if (db) {
             archiveBaseName.set("void-server-db-$version")
@@ -113,6 +171,10 @@ tasks {
 
     test {
         jvmArgs("-XX:-OmitStackTraceInFastThrow")
+        systemProperty("net.bytebuddy.experimental", "true")
+        maxParallelForks =
+            (findProperty("testForks") as String?)?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2)
+        maxHeapSize = "3g"
     }
 }
 
@@ -160,6 +222,9 @@ distributions {
             tempDir.mkdirs()
             val resourcesDir = layout.projectDirectory.dir("src/main/resources")
             from(resourcesDir.file("game.properties"))
+            from(parent!!.rootDir.resolve("build/pages")) {
+                into("build/pages")
+            }
             val bat = resourcesDir.file("run-server.bat").asFile
             val tempBat = File(tempDir, "run-server.bat")
             tempBat.writeText(bat.readText().replace("-dev.jar", "-$version.jar"))

@@ -82,10 +82,12 @@ object Protocol {
     const val CAMERA_TURN = 25
     const val CAMERA_SHAKE = 76
     const val CAMERA_RESET = 80
+    const val CAMERA_ANGLE = 43
     const val MINIMAP_STATE = 104
     const val GRAND_EXCHANGE_SLOT = 101
     const val SYSTEM_UPDATE = 56
     const val HINT_ARROW = 69
+    const val PLAYER_PRIORITY = 87
 
     object Batch {
         const val FLOOR_ITEM_REMOVE = 0
@@ -122,7 +124,6 @@ object Protocol {
     const val UNKNOWN_22 = 115 // size 11
     const val UNKNOWN_23 = 26 // size 11
     const val UNKNOWN_24 = 89 // size 0
-    const val UNKNOWN_25 = 43 // size 4
     const val UNKNOWN_26 = 6 // size 2
     const val UNKNOWN_28 = 63 // size 5
     const val UNKNOWN_29 = 93 // size -2
@@ -135,7 +136,6 @@ object Protocol {
     const val UNKNOWN_36 = 107 // size 6
     const val UNKNOWN_37 = 23 // size 6
     const val UNKNOWN_38 = 2 // size 6
-    const val UNKNOWN_39 = 87 // size 1
     const val UNKNOWN_40 = 67 // size 3
     const val UNKNOWN_41 = 14 // size 2
     const val UNKNOWN_48 = 97 // size 0 - clear packet/ping?

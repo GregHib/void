@@ -2,9 +2,13 @@ package content.bot.behaviour.perception
 
 import content.bot.Bot
 import content.bot.BotMetrics
+import content.bot.behaviour.condition.Condition
 import content.entity.combat.Target
 import content.entity.combat.attacker
+import content.entity.combat.attackers
+import content.entity.combat.target
 import content.entity.combat.underAttack
+import content.minigame.castle_wars.CastleWars
 import content.skill.melee.weapon.Weapon
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -29,6 +33,20 @@ class BotCombatContext(
             return fresh
         }
 
+    /**
+     * Whether any enemy in the scan matches [filter], lets target searches skip spiralling over every tile when there's nothing to find
+     */
+    fun hasEnemy(filter: Condition? = null): Boolean {
+        for (enemies in enemiesByTile.values) {
+            for (enemy in enemies) {
+                if (filter == null || filter.check(enemy)) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
     companion object {
         private const val DEFAULT_RADIUS = 15
 
@@ -39,18 +57,41 @@ class BotCombatContext(
          */
         operator fun invoke(bot: Bot, radius: Int = DEFAULT_RADIUS): BotCombatContext {
             val player = bot.player
-            val attacker = (player.attacker as? Player)?.takeIf { player.underAttack }
+            val attacker = if (player.underAttack) incomingAttacker(player) else null
             return BotCombatContext(
                 incomingAttackStyle = attacker?.let { categorize(it) },
                 spiralScanner = { scan(player, radius) },
             )
         }
 
+        /**
+         * [Character.attacker] is only set in single combat, so in multi-combat areas (Castle Wars) the most recent
+         * player in [Character.attackers] who is still targeting [player] is used instead.
+         */
+        private fun incomingAttacker(player: Player): Player? {
+            (player.attacker as? Player)?.let { return it }
+            val attackers = player.attackers
+            for (i in attackers.indices.reversed()) {
+                val other = attackers[i] as? Player ?: continue
+                if (!other.dead && other.target == player) {
+                    return other
+                }
+            }
+            return null
+        }
+
         private fun scan(player: Player, radius: Int): Map<Int, List<Player>> {
             BotMetrics.incScans()
             val byTile = mutableMapOf<Int, MutableList<Player>>()
+            if (!Target.canAttackPlayers(player)) {
+                return byTile
+            }
+            val team = Target.alliedTeam(player)
             Players.forEachInRadius(player.tile, radius) { other ->
                 if (other === player || other.dead) {
+                    return@forEachInRadius
+                }
+                if (team != null && CastleWars.playingTeam(other) == team) {
                     return@forEachInRadius
                 }
                 if (Target.attackable(player, other, message = false)) {

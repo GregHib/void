@@ -219,7 +219,17 @@ interface Character :
     /**
      * Turn to face a [direction]
      */
-    fun face(direction: Direction, update: Boolean = true): Boolean = face(Delta(direction.delta.x * 100, direction.delta.y * 100), update)
+    fun face(direction: Direction, update: Boolean = true): Boolean {
+        // Far enough to point past large npcs, but never below coordinate 0 which the client reads as unsigned
+        var distance = 100
+        if (direction.delta.x < 0) {
+            distance = distance.coerceAtMost(tile.x)
+        }
+        if (direction.delta.y < 0) {
+            distance = distance.coerceAtMost(tile.y)
+        }
+        return face(Delta(direction.delta.x * distance, direction.delta.y * distance), update)
+    }
 
     /**
      * Turn to face a [tile]
@@ -376,8 +386,13 @@ interface Character :
         if (tile.distanceTo(target) >= 50) {
             return
         }
+        steps.blocked = false
         while (tile != target && count++ < 50 && mode != EmptyMode) {
             delay()
+            // Scripted walks give up rather than wait for the way to clear
+            if (steps.blocked) {
+                steps.clear()
+            }
         }
     }
 
@@ -407,14 +422,15 @@ interface Character :
     }
 
     /**
-     * Movement delay, typically operating/interacting with an object or floor item that performs an animation or exact movement
+     * Holds an interaction back a tick when the character moved this tick or the one before, typically before an animation or exact movement.
+     * A client shows a step during the tick after it was taken, and most animations stop a character moving for as long as they play,
+     * so one sent any sooner leaves them stood short of where they are until it ends.
      */
     suspend fun arriveDelay() {
-        val delay = steps.last - GameLoop.tick
-        if (delay <= 0) {
+        if (steps.last < GameLoop.tick) {
             return
         }
-        delay(delay)
+        delay(1)
     }
 
     /**

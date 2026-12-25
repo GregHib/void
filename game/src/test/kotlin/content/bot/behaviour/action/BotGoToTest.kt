@@ -1,20 +1,25 @@
 package content.bot.behaviour.action
 
+import FakeRandom
 import content.bot.Bot
 import content.bot.FakeBehaviour
 import content.bot.FakeWorld
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.Reason
+import content.bot.behaviour.condition.BotHasClock
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.area.Rectangle
+import world.gregs.voidps.type.setRandom
 
 class BotGoToTest {
 
@@ -23,6 +28,7 @@ class BotGoToTest {
 
     @BeforeEach
     fun setup() {
+        setRandom(FakeRandom())
         Areas.clear()
         player = Player(tile = Tile(1234, 1234))
         bot = Bot(player)
@@ -49,6 +55,36 @@ class BotGoToTest {
         val state = action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
         assertEquals(BehaviourState.Success, state)
+    }
+
+    @Test
+    fun `Start returns success if condition fails`() {
+        val action = BotGoTo("missing", BotHasClock("nope"))
+
+        val state = action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Success, state)
+    }
+
+    @Test
+    fun `Start continues if condition passes`() {
+        player.start("yes", 10)
+
+        val action = BotGoTo("missing", BotHasClock("yes"))
+
+        val state = action.start(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
+
+        assertTrue(state is BehaviourState.Failed)
+    }
+
+    @Test
+    fun `Parse go_to with if condition`() {
+        val action = ActionParser.parse(
+            listOf("go_to" to mapOf("area" to "home", "if" to mapOf("clock" to mapOf("id" to "a")))),
+            "test",
+        ).single()
+
+        assertEquals(BotGoTo("home", BotHasClock("a")), action)
     }
 
     @Test
@@ -97,5 +133,61 @@ class BotGoToTest {
         val state = action.update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
         assertEquals(BehaviourState.Running, state)
+    }
+
+    @Test
+    fun `Spread walks on to another tile of the area once inside then succeeds`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val walks = mutableListOf<Walk>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? Walk)?.let { walks.add(it) } != null })
+        val action = BotGoTo("home", spread = true)
+
+        val first = action.update(bot, world, BehaviourFrame(FakeBehaviour()))
+        val second = action.update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Running, first)
+        assertEquals(1, walks.size)
+        assertEquals(BehaviourState.Success, second)
+    }
+
+    @Test
+    fun `Scatter keeps running at start when already in the area`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val world = FakeWorld()
+
+        assertEquals(BehaviourState.Success, BotGoTo("home", spread = true).start(bot, world, BehaviourFrame(FakeBehaviour())))
+        assertEquals(BehaviourState.Running, BotGoTo("home", scatter = true).start(bot, world, BehaviourFrame(FakeBehaviour())))
+    }
+
+    @Test
+    fun `Scattering bots sometimes stay where they are`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val walks = mutableListOf<Walk>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? Walk)?.let { walks.add(it) } != null })
+
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 29
+        })
+        val stayed = BotGoTo("home", scatter = true).update(bot, world, BehaviourFrame(FakeBehaviour()))
+        assertEquals(BehaviourState.Success, stayed)
+        assertTrue(walks.isEmpty())
+
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 30
+        })
+        val moved = BotGoTo("home", scatter = true).update(bot, world, BehaviourFrame(FakeBehaviour()))
+        assertEquals(BehaviourState.Running, moved)
+    }
+
+    @Test
+    fun `Without spread arriving in the area is enough`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(1230, 1230, 1238, 1238))))
+        val walks = mutableListOf<Walk>()
+        val world = FakeWorld(execute = { _, instruction -> (instruction as? Walk)?.let { walks.add(it) } != null })
+
+        val state = BotGoTo("home").update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Success, state)
+        assertTrue(walks.isEmpty())
     }
 }

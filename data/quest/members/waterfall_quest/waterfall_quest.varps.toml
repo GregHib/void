@@ -3,4 +3,4 @@ id = 65
 persist = true
 format = "map"
 default = "unstarted"
-values = { unstarted = 0, started = 1 }
+values = { unstarted = 0, started = 1, found_hudon = 2, read_book = 3, entered_tomb = 4, entered_dungeon = 5, inner_door = 6, restored_amulet = 8, completed = 10 }

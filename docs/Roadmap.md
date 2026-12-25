@@ -4,8 +4,6 @@ General long term direction, see the [project board](https://github.com/users/Gr
 
 - [Hunter](https://github.com/GregHib/void/issues/750)
 - [Dungeoneering](https://github.com/GregHib/void/issues/1208)
-- Website
-- Webclient
 
 ## Coming Up
 
@@ -17,12 +15,20 @@ General long term direction, see the [project board](https://github.com/users/Gr
 ## Might be a while
 
 - Pest Control
-- Construction
 - Clue Scrolls
-- Castle Wars
+- Soul Wars
+- Fist of Guthix
 
 ## Recently Completed
 
+- [Minigame: Castle Wars](https://github.com/GregHib/void/pull/1456)
+- [Minigame: Brimhaven Agility Arena](https://github.com/GregHib/void/pull/1432)
+- [D&D: Barbarian Training](https://github.com/GregHib/void/pull/1410)
+- [Quest: Ernest the Chicken](https://github.com/GregHib/void/pull/1403)
+- [Minigame: Mage Training Arena](https://github.com/GregHib/void/pull/1282)
+- [Quest: Gertrude's Cat](https://github.com/GregHib/void/pull/1289)
+- [Minigame: Duel Arena](https://github.com/GregHib/void/pull/1274)
+- [Skill: Construction](https://github.com/GregHib/void/pull/1382)
 - [Minigame: Vinesweeper](github.com/GregHib/void/pull/1273)
 - [Misc: Adventurer's Log](github.com/GregHib/void/pull/1306)
 - [Quest: Biohazard](github.com/GregHib/void/pull/1260)

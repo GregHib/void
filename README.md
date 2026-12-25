@@ -7,7 +7,7 @@
 [![Release](https://github.com/GregHib/void/actions/workflows/create_release.yml/badge.svg)](https://github.com/GregHib/void/actions/workflows/create_release.yml)
 [![Docker](https://img.shields.io/badge/Docker-latest-blue.svg?logo=docker)](https://hub.docker.com/r/greghib/void)
 [![Codecov](https://codecov.io/gh/GregHib/void/graph/badge.svg?token=7W6PTSHUTT)](https://codecov.io/gh/GregHib/void)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-blue.svg?logo=kotlin)](http://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-blue.svg?logo=kotlin)](http://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
 <h1>RuneScape Revived</h1>
@@ -15,7 +15,7 @@
 <p>Rediscover 2011 RuneScape with modern server emulation at your fingertips.</p>
 
 <a href="#features">Features</a> &nbsp;&bull;&nbsp;
-<a href="#quick-setup">Quick setup</a> &nbsp;&bull;&nbsp;
+<a href="#setup-and-play">Setup and play</a> &nbsp;&bull;&nbsp;
 <a href="#development">Development</a> &nbsp;&bull;&nbsp;
 <a href="https://rune-server.org/runescape-development/rs-503-client-and-server/projects/697260-void-634-a.html" target="_blank">Blog</a> &nbsp;&bull;&nbsp;
 <a href="https://greghib.github.io/void/docs">Documentation</a> &nbsp;&bull;&nbsp;
@@ -35,29 +35,21 @@
 * **Lightweight**: Memory usage under 300MB in low-memory mode.
 * **Customisable**: Personalise your gameplay by tweaking settings in the `game.properties` file or modifying the code to suit your preferences.
 
-## Quick setup
+## Setup and play
 
-1. Make sure you have [java 21 or above installed](https://adoptium.net/temurin/releases/?package=jre). (`java --version` on command line)
-2. Extract the [latest void.zip released bundle](https://github.com/GregHib/void/releases) into a directory.
-3. Extract the [latest pre-modified game files cache.zip](https://mega.nz/folder/ZMN2AQaZ#4rJgfzbVW0_mWsr1oPLh1A) into `/data/cache/`.
-4. Run either the `run-server.bat` on Windows, or `run-server.sh` on Linux.
+1. Install [Java 21 or above](https://adoptium.net/temurin/releases/?package=jre).
+2. Download the [latest void.zip](https://github.com/GregHib/void/releases) and extract it.
+3. Run `run-server.bat` (Windows) or `run-server.sh` (Linux), and accept the offer to download the game cache.
+4. Once loaded, your browser opens the webclient (or visit `http://localhost:8080/play`).
+5. Login with any username and password to create an account, and play!
 
-   You should see `[Main] - Void loaded in ...ms` to show the server is up and running correctly.
+> [!TIP]
+> For better performance, play using the [latest client.jar](https://github.com/GregHib/void-client/releases) instead of the browser. The [2011scape 634 client](https://github.com/2011Scape/634-client) also works with Void and has improved performance and features including Runelite.
 
-   > Ctrl + C to exit and shutdown the server when running from a command line terminal.
-
-5. Run the [latest client.jar](https://github.com/GregHib/void-client/releases) and login with any username and password to create a new account.
-
-## Webclient setup (experimental)
-
-1. Set `web.server.enabled` to `true` in `game.properties`.
-2. Run the server as normal [^](#quick-setup).
-3. Open `http://localhost:8080/play` in the browser and login with any username or password to create a new account.
-
-For more details see the full [Installation Guide](https://greghib.github.io/void/docs/installation-guide).
+For more detail, with screenshots, see the [Installation Guide](https://greghib.github.io/void/docs/installation-guide). If something goes wrong, see [Troubleshooting](https://greghib.github.io/void/docs/Troubleshooting).
 
 > [!NOTE]
-> For common problems see the [Troubleshooting Guide](https://greghib.github.io/void/docs/Troubleshooting).
+> The webserver and client can be disabled with `web.client.open=false` and `web.server.enabled=false` in `game.properties`.
 
 ## Development
 
@@ -84,7 +76,7 @@ Run the following command in the terminal to set up Gradle or close and re-open 
 ./gradlew build -x test
 ```
 
-Extract the [cache files](https://mega.nz/folder/ZMN2AQaZ#4rJgfzbVW0_mWsr1oPLh1A) into a new directory called `/cache/` inside of the `/data/` directory.
+On first start the server will offer to download the game cache files into `/data/cache/` (configured by `storage.cache.download.url` in `game.properties`). Alternatively extract the [cache files](https://mega.nz/folder/ZMN2AQaZ#4rJgfzbVW0_mWsr1oPLh1A) into a new directory called `/cache/` inside of the `/data/` directory yourself.
 
 From here you can navigate in the left panel to `/game/src/main/kotlin/` (Or Ctrl/Cmd + N for class search) where you will find [Main.kt](./game/src/main/kotlin/Main.kt) which you should be able to right-click and run.
 

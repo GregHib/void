@@ -1,38 +1,41 @@
 import com.github.michaelbull.logging.InlineLogger
-import content.entity.obj.ObjectTeleports
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.logger.slf4jLogger
 import world.gregs.voidps.cache.Cache
+import world.gregs.voidps.cache.CacheDownloader
 import world.gregs.voidps.cache.Index
-import world.gregs.voidps.cache.config.decoder.InventoryDecoder
-import world.gregs.voidps.cache.config.decoder.StructDecoder
-import world.gregs.voidps.cache.definition.decoder.*
 import world.gregs.voidps.cache.secure.Huffman
 import world.gregs.voidps.engine.*
 import world.gregs.voidps.engine.client.PlayerAccountLoader
 import world.gregs.voidps.engine.data.*
 import world.gregs.voidps.engine.data.definition.*
+import world.gregs.voidps.engine.data.load.Loader
+import world.gregs.voidps.engine.data.load.LoaderGraph
 import world.gregs.voidps.engine.entity.World
-import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.event.Wildcards
-import world.gregs.voidps.engine.map.collision.CollisionDecoder
 import world.gregs.voidps.network.GameServer
 import world.gregs.voidps.network.LoginServer
+import world.gregs.voidps.network.RegistrationServer
 import world.gregs.voidps.network.login.protocol.decoders
+import world.gregs.voidps.network.login.registration.RegistrationLimiter
 import world.gregs.voidps.web.WebServer
+import world.gregs.voidps.web.account.AccountService
+import java.awt.Desktop
+import java.net.URI
 import java.nio.file.Paths
 import java.util.*
 import kotlin.concurrent.thread
-import kotlin.io.path.exists
+import kotlin.io.path.isRegularFile
 import kotlin.system.exitProcess
 
 /**
@@ -42,14 +45,31 @@ import kotlin.system.exitProcess
 object Main {
 
     private val logger = InlineLogger()
+    private const val MIN_API_KEY_LENGTH = 32
     lateinit var server: GameServer
         private set
+
+    private lateinit var graph: LoaderGraph
+    private lateinit var loaded: Map<Loader<*>, Any>
+    private lateinit var cache: Cache
+
+    fun reload(name: String, files: ConfigFiles): List<String> {
+        val (reloaded, results) = graph.reload(name, files, cache, loaded)
+        loaded = results
+        return reloaded
+    }
 
     @JvmStatic
     fun main(args: Array<String>) {
         AuditLog.info("startup")
         val startTime = System.currentTimeMillis()
         val settings = settings()
+        val ci = isCi(System.getenv("CI"))
+        if (!CacheDownloader.ensure(settings)) {
+            return
+        }
+        ContentLoader.preload()
+        val files = CoroutineScope(Dispatchers.IO).async { configFiles() }
 
         // File server
         val cache = timed("cache") { Cache.load(settings) }
@@ -59,7 +79,7 @@ object Main {
         AuditLog.info("login online")
 
         // Content
-        val configFiles = configFiles()
+        val configFiles = runBlocking { files.await() }
         try {
             preload(cache, configFiles)
         } catch (ex: Exception) {
@@ -69,9 +89,15 @@ object Main {
         }
 
         // Web server
-        var site: Job? = null
-        if (Settings["web.server.enabled", false]) {
-            site = webServer(port, cache)
+        var site: WebServer? = null
+        if (!ci && Settings["web.server.enabled", true]) {
+            try {
+                site = webServer(port, cache)
+            } catch (ex: Exception) {
+                logger.error(ex) { "Error starting webserver." }
+                server.stop()
+                return
+            }
             if (site == null) {
                 server.stop()
                 return
@@ -83,6 +109,7 @@ object Main {
         val decoders = decoders(get<Huffman>())
         val accountLoader: PlayerAccountLoader = get()
         val loginServer = LoginServer.load(settings, decoders, accountLoader)
+        val registrationServer = RegistrationServer.load(settings, accountLoader)
 
         // Game world
         val stages = getTickStages()
@@ -90,18 +117,54 @@ object Main {
         val scope = CoroutineScope(Contexts.Game)
         val engine = GameLoop(stages).start(scope)
         server.loginServer = loginServer
+        server.registrationServer = registrationServer
         logger.info { "${Settings["server.name"]} loaded in ${System.currentTimeMillis() - startTime}ms" }
         AuditLog.info("game online")
+        if (!ci && site != null && Settings["web.client.open", true]) {
+            openWebClient()
+        }
         runBlocking {
             try {
                 job.join()
             } finally {
                 engine.cancel()
                 server.stop()
-                site?.cancel()
+                site?.stop()
                 AuditLog.info("game offline")
             }
         }
+    }
+
+    private fun openWebClient() {
+        val url = "http://localhost:${Settings["web.server.port"]}/play"
+        val client = Paths.get(Settings["web.client.path", ""])
+        if (!client.isRegularFile()) {
+            return
+        }
+        val page = Paths.get(Settings["web.server.pages"], "play.html")
+        if (!page.isRegularFile()) {
+            logger.warn { "No webclient page found at $page; run `gradle web:site:run` before opening $url manually." }
+            return
+        }
+        try {
+            if (!Desktop.isDesktopSupported()) {
+                logger.warn { "Desktop browsing is not supported; open the webclient at $url manually." }
+                return
+            }
+            val desktop = Desktop.getDesktop()
+            if (!desktop.isSupported(Desktop.Action.BROWSE)) {
+                logger.warn { "Desktop browsing is not supported; open the webclient at $url manually." }
+                return
+            }
+            desktop.browse(URI.create(url))
+        } catch (ex: Exception) {
+            logger.warn(ex) { "Failed to open the webclient at $url; open it manually." }
+        }
+    }
+
+    internal fun isCi(value: String?): Boolean = when (value?.trim()?.lowercase()) {
+        null, "", "false", "0", "no", "off" -> false
+        else -> true
     }
 
     private fun settings(): Properties = timed("properties") {
@@ -111,16 +174,26 @@ object Main {
     }
 
     private fun preload(cache: Cache, configFiles: ConfigFiles) {
-        configFiles.update()
         startKoin {
             slf4jLogger(level = Level.ERROR)
-            modules(
-                engineModule(configFiles),
-                gameModule(configFiles),
-                cache(cache, configFiles),
-            )
         }
-        engineLoad(configFiles)
+        this.cache = cache
+        graph = LoaderGraph(engineLoaders() + gameLoaders())
+        loaded = graph.run(configFiles, cache)
+        val modules = listOf(
+            engineModule(),
+            gameModule(configFiles),
+            definitionsModule(),
+            gameDefinitionsModule(),
+            module {
+                single(createdAtStart = true) { Huffman().load(cache.data(Index.HUFFMAN, 1)!!) }
+                single { loaded.getValue(MapLoader) as MapDefinitions }
+                single { cache }
+            },
+        )
+        GlobalContext.loadKoinModules(modules, createEagerInstances = false)
+        createEagerInstances(modules)
+        engineLoad()
         Wildcards.load(Settings["storage.wildcards"])
         ContentLoader().load()
         Wildcards.update(Settings["storage.wildcards"])
@@ -132,81 +205,44 @@ object Main {
         )
     }
 
-    private fun cache(cache: Cache, files: ConfigFiles): Module {
-        val members = Settings["world.members", false]
-        val module = module {
-            single(createdAtStart = true) {
-                get<ObjectDefinitions>()
-                MapDefinitions(CollisionDecoder(), cache).load(files)
-            }
-            single(createdAtStart = true) { Huffman().load(cache.data(Index.HUFFMAN, 1)!!) }
-            single(createdAtStart = true) { ObjectDefinitions.init(ObjectDecoder(members, lowDetail = false).load(cache)).load(files.list(Settings["definitions.objects"])) }
-            single(createdAtStart = true) { NPCDefinitions.init(NPCDecoder(members).load(cache)).load(files.list(Settings["definitions.npcs"]), get()) }
-            single(createdAtStart = true) { ItemDefinitions.init(ItemDecoder().load(cache)).load(files.list(Settings["definitions.items"])) }
-            single(createdAtStart = true) { AnimationDefinitions.init(AnimationDecoder().load(cache)).load(files.list(Settings["definitions.animations"])) }
-            single(createdAtStart = true) {
-                get<AnimationDefinitions>()
-                get<GraphicDefinitions>()
-                get<ItemDefinitions>()
-                get<InterfaceDefinitions>()
-                get<InventoryDefinitions>()
-                get<NPCDefinitions>()
-                get<StructDefinitions>()
-                get<ObjectDefinitions>()
-                get<Tables>()
-                EnumDefinitions.init(EnumDecoder().load(cache)).load(files.list(Settings["definitions.enums"]))
-            }
-            single(createdAtStart = true) {
-                get<AnimationDefinitions>()
-                get<GraphicDefinitions>()
-                get<ItemDefinitions>()
-                get<NPCDefinitions>()
-                get<ObjectDefinitions>()
-                get<VariableDefinitions>()
-                Tables.load(files.list(Settings["definitions.tables"]))
-            }
-            single(createdAtStart = true) { GraphicDefinitions.init(GraphicDecoder().load(cache)).load(files.list(Settings["definitions.graphics"])) }
-            single(createdAtStart = true) { InterfaceDefinitions.init(InterfaceDecoder().load(cache)).load(files.list(Settings["definitions.interfaces"]), files.find(Settings["definitions.interfaces.types"])) }
-            single(createdAtStart = true) {
-                get<ItemDefinitions>()
-                InventoryDefinitions.init(InventoryDecoder().load(cache)).load(files.list(Settings["definitions.inventories"]), files.list(Settings["definitions.shops"]))
-            }
-            single(createdAtStart = true) { StructDefinitions.init(StructDecoder().load(cache)).load(files.find(Settings["definitions.structs"])) }
-            single(createdAtStart = true) { QuickChatPhraseDefinitions(QuickChatPhraseDecoder().load(cache)).load() }
-            single(createdAtStart = true) { WeaponStyleDefinitions().load(files.find(Settings["definitions.weapons.styles"])) }
-            single(createdAtStart = true) { WeaponAnimationDefinitions().load(files.find(Settings["definitions.weapons.animations"])) }
-            single(createdAtStart = true) { AmmoDefinitions().load(files.find(Settings["definitions.ammoGroups"])) }
-            single(createdAtStart = true) { FontDefinitions(FontDecoder().load(cache)).load(files.find(Settings["definitions.fonts"])) }
-            single(createdAtStart = true) {
-                get<ItemDefinitions>()
-                ItemOnItemDefinitions().load(files.list(Settings["definitions.itemOnItem"]))
-            }
-            single(createdAtStart = true) {
-                VariableDefinitions.load(files)
-            }
-            single(createdAtStart = true) {
-                get<ItemDefinitions>()
-                DropTables().load(files.list(Settings["spawns.drops"]))
-            }
-            single(createdAtStart = true) { ObjectTeleports().load(files.list(Settings["map.teleports"])) }
-        }
-        return module
+    /**
+     * Creates all [modules] `createdAtStart` singletons in parallel.
+     * Dependencies must be requested with `get()` so koin can block until they're created.
+     */
+    private fun createEagerInstances(modules: List<Module>) = runBlocking(Dispatchers.Default) {
+        val koin = GlobalContext.get()
+        modules
+            .flatMap { it.eagerInstances }
+            .map { factory -> async { koin.get<Any>(factory.beanDefinition.primaryType, factory.beanDefinition.qualifier) } }
+            .awaitAll()
     }
 
     @Suppress("HttpUrlsUsage")
-    private fun webServer(port: Int, cache: Cache): Job? {
+    private fun webServer(port: Int, cache: Cache): WebServer? {
         val path = Paths.get(Settings["web.client.path", ""])
-        if (!path.exists()) {
-            logger.error { "No webclient file found at path: $path" }
+        val webclient = if (path.isRegularFile()) {
+            path
+        } else {
+            logger.warn { "No webclient file found at path: $path; webclient disabled." }
+            null
+        }
+        val apiKey = if (Settings["web.api.enabled", false]) Settings["web.api.token", ""] else null
+        if (apiKey != null && apiKey.length < MIN_API_KEY_LENGTH) {
+            logger.error { "web.api.token must be at least $MIN_API_KEY_LENGTH characters when web.api.enabled is true, generate one with `openssl rand -hex 32`." }
             return null
         }
+        val accounts = apiKey?.let { accountService() }
         val webPort = Settings["web.server.port"].toInt()
         val address = "localhost"
-        val webServer = WebServer(path, webPort, address, port, get<Storage>(), get<QuestDefinitions>(), cache)
-        val scope = CoroutineScope(Dispatchers.IO)
-        return scope.launch {
-            logger.info { "Webserver online at http://$address:$webPort/" }
-            webServer.start()
-        }
+        val webServer = WebServer(webclient, webPort, address, port, get<Storage>(), get<QuestDefinitions>(), cache, apiKey, accounts)
+        webServer.start(wait = false)
+        logger.info { "Webserver online. Play at http://$address:$webPort/play" }
+        return webServer
+    }
+
+    private fun accountService(): AccountService {
+        val limit = Settings["web.api.registration.maxPerIP", 3]
+        val minutes = Settings["web.api.registration.windowMinutes", 60L]
+        return AccountService(get(), get(), get(), get(), RegistrationLimiter(limit, minutes * 60_000L))
     }
 }

@@ -17,7 +17,7 @@ class Spells : Script {
         npcCombatDamage(handler = ::damage)
 
         combatAttack("magic") { (target, damage, type, weapon) ->
-            if (!target.inMultiCombat) {
+            if (!target.inMultiCombat || damage <= 0) {
                 return@combatAttack
             }
             if (spell.endsWith("_burst") || spell.endsWith("_barrage")) {

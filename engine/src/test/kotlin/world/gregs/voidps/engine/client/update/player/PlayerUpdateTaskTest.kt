@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.value
 import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.login.protocol.encode.updatePlayers
 import world.gregs.voidps.network.login.protocol.visual.update.Face
+import world.gregs.voidps.network.login.protocol.visual.update.Watch
 import world.gregs.voidps.type.Delta
 import world.gregs.voidps.type.Tile
 
@@ -225,6 +226,32 @@ internal class PlayerUpdateTaskTest : KoinMock() {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `Local player teleport after step in same tick is not a walk`(levelChange: Boolean) {
+        val player = mockk<Player>(relaxed = true)
+        val viewport = mockk<Viewport>(relaxed = true)
+        val entities = mockk<PlayerTrackingSet>(relaxed = true)
+        val sync: Writer = mockk(relaxed = true)
+
+        every { player.index } returns 1
+        every { player.visuals.flag } returns 2
+        every { player.visuals.walkStep } returns 0
+        every { player.visuals.runStep } returns -1
+        every { player.visuals.tele } returns !levelChange
+        every { Players.indexed(1) } returns player
+        every { entities.localCount } returns 1
+        every { entities.locals } returns intArrayOf(1)
+        every { viewport.delta(player) } returns value(Delta(0, 1, if (levelChange) 1 else 0))
+        task.processLocals(player, sync, mockk(relaxed = true), entities, viewport, true)
+        verify(exactly = 0) { viewport.setIdle(any()) }
+        verifyOrder {
+            sync.writeBits(1, true)
+            sync.writeBits(1, true)
+            sync.writeBits(2, 3)
+        }
+    }
+
     @Test
     fun `Local player visual update`() {
         // Given
@@ -332,9 +359,33 @@ internal class PlayerUpdateTaskTest : KoinMock() {
             sync.writeBits(1, false)
             sync.writeBits(6, 17)
             sync.writeBits(6, 14)
-            sync.writeBits(1, false)
+            sync.writeBits(1, true) // Initial face, animation etc. are always sent
             sync.stopBitAccess()
         }
+    }
+
+    @Test
+    fun `Global player add sends watch target`() {
+        // Given
+        val player = mockk<Player>(relaxed = true)
+        val viewport = mockk<Viewport>(relaxed = true)
+        val entities = mockk<PlayerTrackingSet>(relaxed = true)
+        val sync: Writer = mockk(relaxed = true)
+        val updates: Writer = mockk(relaxed = true)
+        val index = 1
+
+        every { player.index } returns index
+        every { player.visuals.watch } returns Watch(index = 0x8005)
+        every { Players.indexed(index) } returns player
+        every { viewport.lastSeen(player) } returns value(Tile(64, 0))
+        every { player.tile } returns value(Tile(81, 14))
+        every { entities.globalCount } returns 1
+        every { entities.globals } returns intArrayOf(1)
+        // When
+        task.snapshot()
+        task.processGlobals(player, sync, updates, entities, viewport, true)
+        // Then
+        verify { updates.writeShort(0x8005) }
     }
 
     @TestFactory

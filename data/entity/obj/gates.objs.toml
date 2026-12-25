@@ -65,12 +65,14 @@ examine = "A wooden gate."
 id = 883
 examine = "A wooden gate."
 
-[gate_33_opened]
+[prison_door_right_opened]
 id = 1543
 examine = "Solid bars of iron."
 
-[gate_33_closed]
+[golrie_gate_waterfall_quest_closed]
 id = 1991
+door = false
+opened = "prison_door_right_opened"
 examine = "Solid bars of iron."
 
 [gate_18_opened]
@@ -169,7 +171,9 @@ examine = "It keeps greedy goblins away from the food."
 
 [metal_gate_closed]
 id = 2259
-opened = "gate_mort_myre_opened"
+opened = "gate_29_opened"
+gate = false
+material = "iron"
 examine = "The gate is closed."
 
 [wilderness_agility_gate_east_closed]
@@ -218,7 +222,9 @@ examine = "It keeps greedy goblins away from the food."
 
 [metal_gate_2_closed]
 id = 2260
-opened = "gate_mort_myre_swamp_opened"
+opened = "gate_30_opened"
+gate = false
+material = "iron"
 examine = "The gate is closed."
 
 [wilderness_agility_gate_west_closed]
@@ -338,13 +344,6 @@ id = 41505
 id = 2392
 gate = false
 examine = "A very solid looking gate."
-
-[gate_52_opened]
-id = 2395
-
-[gate_52_closed]
-id = 2394
-examine = "A gate to the Gnomeball pitch."
 
 [gate_57_opened]
 id = 2499
@@ -615,6 +614,7 @@ id = 35550
 [toll_gate_al_kharid_south_closed]
 id = 35549
 door = true
+interact_while_replaced = true
 
 [toll_gate_al_kharid_south]
 id = 10565
@@ -627,6 +627,7 @@ id = 35552
 [toll_gate_al_kharid_north_closed]
 id = 35551
 door = true
+interact_while_replaced = true
 
 [toll_gate_al_kharid_north]
 id = 10566

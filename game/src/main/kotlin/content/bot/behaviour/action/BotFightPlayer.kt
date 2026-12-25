@@ -6,11 +6,13 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.Condition
+import content.bot.weightedRandom
 import content.entity.combat.Target
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -30,12 +32,45 @@ data class BotFightPlayer(
     val lootOverValue: Int = 0,
     val lootStrategy: BotLootStrategy = BotLootStrategy.DEFAULT,
     val area: String? = null,
+    val chase: Condition? = null,
+    /**
+     * Checked against each enemy in [radius], the nearest match is attacked before any other enemy,
+     * switching to it mid-fight if one comes into range.
+     */
+    val priority: Condition? = null,
 ) : BotAction {
-    override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame) = when {
+    override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
+        // Chasing comes before success, as there are no enemies nearby once a target has changed floor
+        val following = follow(bot, world)
+        if (following != null) {
+            return following
+        }
+        val state = fight(bot, world)
+        if (state == BehaviourState.Success) {
+            bot.chase = null
+        }
+        return state
+    }
+
+    private fun follow(bot: Bot, world: BotWorld): BehaviourState? {
+        if (chase == null || !chase.check(bot.player)) {
+            bot.chase = null
+            return null
+        }
+        val engaged = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
+        if (engaged != null && engaged !== bot.chase?.target) {
+            bot.chase = BotChase(engaged)
+        }
+        return bot.chase?.update(bot, world, radius)
+    }
+
+    private fun fight(bot: Bot, world: BotWorld) = when {
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
         // activity even at low HP — otherwise eat() spins forever when food is exhausted.
         success?.check(bot.player) == true -> BehaviourState.Success
         bot.mode is PlayerOnPlayerInteract -> handleEngaged(bot, world)
+        // Once an attack has started the interaction is replaced by combat movement
+        bot.mode is CombatMovement && priority != null -> switchToPriority(bot, world)
         bot.mode is PlayerOnFloorItemInteract -> BehaviourState.Running
         bot.mode is EmptyMode -> search(bot, world)
         else -> null
@@ -48,9 +83,34 @@ data class BotFightPlayer(
             // sign of a teleport-out). Clear the stale interact so search() picks a new target
             // when the activity loops back via restart.
             bot.player.mode = EmptyMode
+        } else if (priority != null && !priority.check(mode.target)) {
+            val preferred = pickTarget(bot, priority)
+            if (preferred != null) {
+                val option = bot.player.options.indexOf("Attack")
+                if (option != -1 && world.execute(bot.player, InteractPlayer(preferred.index, option))) {
+                    return BehaviourState.Running
+                }
+            }
         }
         BotArenaCenter.maybeRecenter(bot, world, area)
         return if (success == null) BehaviourState.Success else BehaviourState.Running
+    }
+
+    /**
+     * Swaps the current target for a [priority] enemy in range when it isn't one already
+     */
+    private fun switchToPriority(bot: Bot, world: BotWorld): BehaviourState? {
+        val priority = priority ?: return null
+        val target = (bot.mode as? CombatMovement)?.target as? Player ?: return null
+        if (priority.check(target)) {
+            return null
+        }
+        val preferred = pickTarget(bot, priority) ?: return null
+        val option = bot.player.options.indexOf("Attack")
+        if (option == -1 || !world.execute(bot.player, InteractPlayer(preferred.index, option))) {
+            return null
+        }
+        return BehaviourState.Running
     }
 
     /**
@@ -75,7 +135,7 @@ data class BotFightPlayer(
         if (attackOption == -1) {
             return handleNoTarget()
         }
-        val target = pickTarget(bot)
+        val target = (if (priority != null) pickTarget(bot, priority) else null) ?: pickTarget(bot)
         if (target != null) {
             val valid = world.execute(bot.player, InteractPlayer(target.index, attackOption))
             if (!valid) {
@@ -130,22 +190,7 @@ data class BotFightPlayer(
         return BehaviourState.Running
     }
 
-    private fun pickTarget(bot: Bot): Player? {
-        for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            val first = enemiesAt(bot, tile).firstOrNull()
-            if (first != null) return first
-        }
-        return null
-    }
-
-    private fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
-        val context = bot.combatContext
-        if (context != null) {
-            return context.enemiesByTile[tile.id] ?: emptyList()
-        }
-        val player = bot.player
-        return Players.at(tile).filter { it !== player && !it.dead && Target.attackable(player, it, message = false) }
-    }
+    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? = nearestEnemy(bot, radius, filter)
 
     private fun handleNoTarget(): BehaviourState {
         if (success == null) {
@@ -155,5 +200,39 @@ data class BotFightPlayer(
             return BehaviourState.Wait(delay, BehaviourState.Running)
         }
         return BehaviourState.Running
+    }
+
+    companion object {
+        /**
+         * The nearest attackable player within [radius] of [bot] which matches [filter]
+         */
+        fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null): Player? {
+            if (bot.combatContext?.hasEnemy(filter) == false) {
+                return null
+            }
+            // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
+            val candidates = ArrayList<Player>(CANDIDATES)
+            for (tile in Spiral.spiral(bot.player.tile, radius)) {
+                for (enemy in enemiesAt(bot, tile)) {
+                    if (filter == null || filter.check(enemy)) {
+                        candidates.add(enemy)
+                    }
+                }
+                if (candidates.size >= CANDIDATES) break
+            }
+            if (candidates.size <= 1) return candidates.firstOrNull()
+            return candidates.mapIndexed { index, player -> player to (CANDIDATES - index) * (CANDIDATES - index) }.weightedRandom()
+        }
+
+        private const val CANDIDATES = 4
+
+        internal fun enemiesAt(bot: Bot, tile: Tile): List<Player> {
+            val context = bot.combatContext
+            if (context != null) {
+                return context.enemiesByTile[tile.id] ?: emptyList()
+            }
+            val player = bot.player
+            return Players.at(tile).filter { it !== player && !it.dead && Target.attackable(player, it, message = false) }
+        }
     }
 }

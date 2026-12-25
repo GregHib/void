@@ -488,7 +488,7 @@ class SearchMyrequeTest : WorldTest() {
         val wall = GameObjects.find(Tile(3480, 9837), "canifis_fake_wall_closed")
 
         player.objectOption(wall, "Search")
-        tick(2)
+        tick(3)
         assertTrue(player.containsMessage("You see nothing interesting with this wall."))
 
         player["in_search_of_the_myreque"] = "shown_way_out"

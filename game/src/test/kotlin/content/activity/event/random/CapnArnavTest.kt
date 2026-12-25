@@ -36,7 +36,7 @@ class CapnArnavTest : WorldTest() {
     private fun Player.openLock() {
         val chest = GameObjects.getShape(Tile(1627, 5162), 10)!!
         objectOption(chest, "Open")
-        tick(2)
+        tick(3)
     }
 
     private fun Player.solveColumns() {

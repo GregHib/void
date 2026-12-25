@@ -100,7 +100,7 @@ class GravediggerTest : WorldTest() {
 
         val stone = GameObjects.at(Tile(1924, 4998).add(player.instanceOffset())).first { it.id.startsWith("gravedigger_gravestone_") }
         player.objectOption(stone, "Read")
-        tick(5)
+        tick(6)
         assertTrue(player.interfaces.contains("gravedigger_gravestone"))
     }
 

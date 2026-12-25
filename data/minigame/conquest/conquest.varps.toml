@@ -1,0 +1,6 @@
+# Shown on the lobby overlay (1009, clientscript 404) and required for the Void Knight Deflector (clientscript 468)
+[conquest_ranking]
+id = 1875
+format = "int"
+default = 1000
+persist = true

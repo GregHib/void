@@ -1,6 +1,7 @@
 package content.skill.magic.spell
 
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
+import content.minigame.castle_wars.CastleWars
 import content.skill.magic.book.lunar.checkSpellbookSwapCast
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.cache.definition.data.InterfaceComponentDefinition
@@ -63,6 +64,9 @@ object SpellRunes {
         checkInfiniteStaff(player, required, "earth")
         checkInfiniteStaff(player, required, "fire")
 
+        if (CastleWars.freeRunesAndAmmo && player.contains("castle_wars_playing")) {
+            required.keys.removeIf { it.endsWith("_rune") }
+        }
         dungeoneeringMagicBoxes(player, required, spell)
         checkMinigame(player, required)
         if (World.members) {
@@ -74,6 +78,7 @@ object SpellRunes {
             removeCombo(required, "lava_rune", "earth_rune", "fire_rune")
         }
         dungeoneeringStaffCharges(required, player, message)
+        ibansStaffCharges(required, player)
         checkStaves(player, required)
         // Regular runes
         required.keys.removeIf { key ->
@@ -120,6 +125,17 @@ object SpellRunes {
             } else if (player.equipment.discharge(player, EquipSlot.Weapon.index, amount = amount)) {
                 state.onRevert { player.equipment.charge(player, EquipSlot.Weapon.index, amount = amount) }
             }
+        }
+    }
+
+    private fun Transaction.ibansStaffCharges(required: MutableMap<String, Int>, player: Player) {
+        if (!required.containsKey("ibans_staff") || player.equipped(EquipSlot.Weapon).id != "ibans_staff") {
+            return
+        }
+        if (player.equipment.discharge(player, EquipSlot.Weapon.index)) {
+            state.onRevert { player.equipment.charge(player, EquipSlot.Weapon.index) }
+        } else {
+            error = TransactionError.Deficient(1)
         }
     }
 

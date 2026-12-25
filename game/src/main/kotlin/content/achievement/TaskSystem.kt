@@ -28,6 +28,8 @@ class TaskSystem : Script {
             if (this["unstable_foundations", ""] == "incomplete") {
                 set("unstable_foundations", "started")
             }
+            // Not persisted and only set by area events, which don't fire outside lumbridge and draynor on login
+            set("task_area", "dnd_activities")
         }
 
         interfaceOpened("task_system") {

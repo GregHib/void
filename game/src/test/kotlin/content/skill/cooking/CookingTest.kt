@@ -4,14 +4,25 @@ import FakeRandom
 import WorldTest
 import dialogueOption
 import interfaceOption
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verifyOrder
 import itemOnItem
 import itemOnObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.variable.PlayerVariables
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.Client
+import world.gregs.voidps.network.login.protocol.encode.openInterface
+import world.gregs.voidps.network.login.protocol.encode.sendVarc
 import world.gregs.voidps.type.setRandom
 import kotlin.test.assertFalse
 
@@ -72,5 +83,32 @@ internal class CookingTest : WorldTest() {
         assertFalse(player.inventory.contains("pot_of_flour"))
         assertFalse(player.inventory.contains("bowl_of_water"))
         assertTrue(player.inventory.contains("bread_dough"))
+    }
+
+    @Test
+    fun `Item choices are sent before the make amount dialogue opens`() {
+        val player = createPlayer(emptyTile)
+        player.inventory.add("pot_of_flour")
+        player.inventory.add("bucket_of_water")
+        val client: Client = mockk(relaxed = true)
+        player.client = client
+        (player.variables as PlayerVariables).client = client
+
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.VarcEncoderKt")
+        try {
+            player.itemOnItem(0, 1)
+            tick()
+
+            val item = VariableDefinitions.get("skill_creation_item_0")!!.id
+            val dialogue = InterfaceDefinitions.get("dialogue_skill_creation").id
+            verifyOrder {
+                client.sendVarc(item, ItemDefinitions.get("bread_dough").id)
+                client.openInterface(any(), any(), dialogue)
+            }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.VarcEncoderKt")
+        }
     }
 }

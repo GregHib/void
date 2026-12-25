@@ -1,0 +1,21 @@
+[elnock_stored_repellent]
+id = 7192
+format = "int"
+persist = true
+
+# 1 for a butterfly net, 2 for a magic butterfly net (clientscript 2905)
+[elnock_stored_net]
+id = 7193
+format = "int"
+persist = true
+
+[elnock_stored_jars]
+id = 7194
+format = "int"
+persist = true
+
+# Time left in units of 20 ticks, shown on the Puro-Puro overlay (clientscript 2909)
+[farmers_affinity]
+id = 7191
+format = "int"
+persist = true

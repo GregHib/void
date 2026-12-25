@@ -136,6 +136,7 @@ object Params {
 
     /** Item ids a quest expects the player to bring; used by the quest prep command. */
     const val REQ_ITEM_IDS = 5267
+    const val FUN_WEAPON = 5268
 
     const val PREP_VARS = 5269
 
@@ -267,6 +268,7 @@ object Params {
     const val STUMP = 5272
     const val DEPLETED = 5273
     const val BOT_CAPACITY = 5274
+    const val INTERACT_WHILE_REPLACED = 5275
 
     private fun custom(name: String) = when (name) {
         "opened" -> OPENED
@@ -422,8 +424,10 @@ object Params {
         "food" -> FOOD
         "food2" -> FOOD2
         "freeze_ticks" -> FREEZE_TICKS
+        "fun_weapon" -> FUN_WEAPON
         "full" -> FULL
         "gate" -> GATE
+        "interact_while_replaced" -> INTERACT_WHILE_REPLACED
         "god" -> GOD
         "graphic" -> GRAPHIC
         "graphic_staff" -> GRAPHIC_STAFF

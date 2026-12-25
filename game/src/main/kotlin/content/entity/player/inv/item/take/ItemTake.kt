@@ -21,7 +21,6 @@ class ItemTake : Script {
 
     init {
         floorItemOperate("Take") { (target) ->
-            arriveDelay()
             approachRange(-1)
             if (!take(this, target)) {
                 return@floorItemOperate
@@ -35,7 +34,6 @@ class ItemTake : Script {
         }
 
         npcOperateFloorItem("Take") { (target) ->
-            arriveDelay()
             if (!FloorItems.remove(target)) {
                 logger.warn { "$this unable to take $target." }
             }
@@ -67,7 +65,7 @@ class ItemTake : Script {
             }
             when (player.inventory.transaction.error) {
                 TransactionError.None -> {
-                    player.sound("take_item")
+                    player.sound("pick_2")
                     return true
                 }
                 is TransactionError.Full -> player.inventoryFull()

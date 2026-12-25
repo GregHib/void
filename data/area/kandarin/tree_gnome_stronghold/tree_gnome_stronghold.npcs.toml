@@ -102,6 +102,7 @@ id = 2393
 
 [gnome_coach]
 id = 2802
+dialogue = "old"
 examine = "They just call him 'Coach'."
 
 [fishing_spot_tree_gnome_stronghold]
@@ -182,6 +183,7 @@ examine = "A professional gnome baller."
 
 [gnome_ball_referee]
 id = 635
+dialogue = "old"
 examine = "Keeps the game fair."
 
 [cheerleader]

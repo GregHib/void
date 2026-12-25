@@ -31,6 +31,7 @@ import world.gregs.voidps.engine.data.definition.QuickChatPhraseDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import java.time.LocalDateTime
@@ -163,7 +164,7 @@ class BotChatTest : WorldTest() {
 
     @Test
     fun `Advice is for the asker's level`() {
-        player.levels.set(Skill.Mining, 20)
+        player.experience.set(Skill.Mining, Level.experience(20))
         val reply = reply("where should i train mining", 1_000)
         assertEquals("Try mining at: <MultipleChoice>.", reply?.phrase)
         assertTrue(reply!!.args.single() in setOf("varrock_south_east", "varrock_south_west"))
@@ -187,6 +188,19 @@ class BotChatTest : WorldTest() {
             }
         }
         throw AssertionError("Bot never said what it was mining.")
+    }
+
+    @Test
+    fun `Castle wars bots describe their role`() {
+        bot["bot", Bot(bot)]
+        (bot.get<Bot>("bot")!!).frames.add(BehaviourFrame(FakeBehaviour(id = "castle_wars_saradomin_attacker")))
+        val phrases = mutableSetOf<String>()
+        repeat(40) { attempt ->
+            BotChat.clear()
+            reply("what are you doing", attempt * 1_000L)?.let { phrases.add(it.phrase) }
+        }
+        assertTrue("I am playing: <MultipleChoice>." in phrases || "Capture their flag!" in phrases, "Castle wars replies: $phrases")
+        assertTrue(phrases.none { it == "Meh." || it == "Not right now." }, "Castle wars replies: $phrases")
     }
 
     @Test

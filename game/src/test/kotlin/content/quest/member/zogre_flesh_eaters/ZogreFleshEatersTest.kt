@@ -67,13 +67,13 @@ class ZogreFleshEatersTest : WorldTest() {
 
         val barricade = GameObjects.find(Tile(2456, 3049), "ogre_barricade_collapsed")
         player.objectOption(barricade, "Climb-over")
-        tick(6)
+        tick(7)
         assertEquals(Tile(2457, 3049), player.tile)
 
         player.tele(2443, 9460, 2)
         val lecturn = GameObjects.find(Tile(2443, 9459, 2), "zogre_lecturn")
         player.objectOption(lecturn, "Search")
-        tick(3)
+        tick(4)
         assertTrue(player.inventory.contains("torn_page"))
 
         player.tele(2442, 9459, 2)

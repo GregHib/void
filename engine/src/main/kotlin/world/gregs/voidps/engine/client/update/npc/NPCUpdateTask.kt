@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.network.login.protocol.encode.updateNPCs
 import world.gregs.voidps.network.login.protocol.visual.NPCVisuals
 import world.gregs.voidps.network.login.protocol.visual.VisualEncoder
+import world.gregs.voidps.network.login.protocol.visual.VisualMask.NPC_WATCH_MASK
 import world.gregs.voidps.network.login.protocol.visual.VisualMask.TRANSFORM_MASK
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.RegionLevel
@@ -127,6 +128,9 @@ class NPCUpdateTask(
                 var flag = visuals.flag
                 if (visuals.transform.id != -1) {
                     flag = flag or TRANSFORM_MASK
+                }
+                if (visuals.watch.index != -1) {
+                    flag = flag or NPC_WATCH_MASK
                 }
                 val delta = npc.tile.delta(client.tile)
                 set.add(npc.index)

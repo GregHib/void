@@ -26,7 +26,7 @@ class SummoningTimers : Script {
             if (specialPoints < 60) {
                 set("summoning_special_points_remaining", (specialPoints + 15).coerceAtMost(60))
             }
-            follower?.let { familiar ->
+            follower?.takeIf { random.nextInt(FAMILIAR_SAY_CHANCE) == 0 }?.let { familiar ->
                 val lines = Rows.getOrNull("familiar_overhead.${familiar.id}")?.stringListOrNull("lines")
                 if (!lines.isNullOrEmpty()) {
                     familiar.say(lines[random.nextInt(lines.size)])
@@ -63,3 +63,5 @@ class SummoningTimers : Script {
         }
     }
 }
+
+private const val FAMILIAR_SAY_CHANCE = 2

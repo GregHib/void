@@ -18,6 +18,7 @@ shop = "thessalias_fine_clothes"
 categories = ["human"]
 collision = "indoors"
 examine = "Interesting assortment of clothes on offer..."
+area = "thessalias_fine_clothes"
 
 [aubury]
 id = 553
@@ -25,6 +26,7 @@ shop = "auburys_rune_shop"
 categories = ["human"]
 collision = "indoors"
 examine = "Runes are his passion."
+area = "aubury_return"
 
 [mage_of_zamorak_normal]
 id = 2261
@@ -204,10 +206,12 @@ hunt_mode = "cowardly"
 
 [master_farmer_varrock]
 id = 2235
+combat_def = "farmer"
 examine = "A master at farming."
 
 [tanner_varrock]
 id = 2320
+collision = "indoors"
 examine = "He has a certain bovine aroma."
 
 [dreven]
@@ -231,6 +235,7 @@ examine = "Obviously punches above his weight."
 id = 3205
 shop = "pie_shop"
 examine = "A family baker, from the North."
+area = "pie_shop"
 
 [martina_scorsby]
 id = 3326
@@ -254,6 +259,7 @@ examine = "He's drunk."
 
 [guidors_wife]
 id = 342
+collision = "indoors"
 examine = "She looks rather concerned."
 
 [guidor]
@@ -273,6 +279,8 @@ examine = "He tries to keep order around here."
 
 [sawmill_operator]
 id = 4250
+shop = "construction_supplies"
+examine = "He changes the shape of wood."
 
 [assistant_serf]
 id = 5066
@@ -281,17 +289,20 @@ id = 5066
 id = 536
 shop = "valaines_shop_of_champions"
 examine = "A champion saleswoman!"
+area = "champions_guild_upstairs"
 
 [scavvo]
 id = 537
 shop = "scavvos_rune_store"
 examine = "He's got the best armour around."
+area = "champions_guild_upstairs"
 
 [fancy_dress_shop_owner]
 id = 554
 shop = "fancy_clothes_store"
 collision = "indoors"
 examine = "For the interesting clothing items you just can't find elsewhere."
+area = "fancy_clothes_store"
 
 [rat_burgiss]
 id = 5833
@@ -307,6 +318,7 @@ examine = "For sitting on."
 
 [cook_jolly_boar_inn]
 id = 5911
+interacts = false
 examine = "He's suspiciously talented with a meat-cleaver."
 
 [captain_varrock]
@@ -335,21 +347,27 @@ examine = "Seth Minas - an aged expert in Gielinorian history."
 
 [barnabus_hurma]
 id = 5932
+examine = "An archaeologist hard at work."
 
 [marius_giste]
 id = 5933
+examine = "An archaeologist hard at work."
 
 [caden_azro]
 id = 5934
+examine = "An archaeologist hard at work."
 
 [thias_leacke]
 id = 5935
+examine = "An archaeologist hard at work."
 
 [sinco_doar]
 id = 5936
+examine = "An archaeologist hard at work."
 
 [tinse_torpe]
 id = 5937
+examine = "An archaeologist hard at work."
 
 [tea_seller]
 id = 595
@@ -390,6 +408,8 @@ examine = "Curator of the museum."
 
 [dimintheis]
 id = 664
+collision = "indoors"
+examine = "A well-dressed nobleman."
 
 [dimintheis_shield]
 id = 8171
@@ -416,6 +436,7 @@ id = 7744
 
 [fluffs_normal]
 id = 7742
+dialogue = "cat"
 
 [will]
 id = 7737
@@ -429,10 +450,12 @@ examine = "A busy housewife."
 
 [philop]
 id = 782
+dialogue = "child"
 examine = "One of Gertrude's sons."
 
 [kanel]
 id = 784
+dialogue = "child"
 examine = "One of Gertrude's sons."
 
 [rogue]
@@ -456,11 +479,12 @@ id = 8904
 id = 8906
 
 [man_varrock_4]
+clone = "man"
 id = 12346
 drop_table = "man"
-combat_def = "man"
 hitpoints = 70
 max_hit_crush = 10
+examine = "One of Gielinor's many citizens."
 
 [orlando_smith]
 id = 5965
@@ -484,18 +508,19 @@ shop = "urists_crafting_supplies"
 examine = "A crafter at the pinnacle of his art."
 
 [man_varrock]
+clone = "man"
 id = 12345
 drop_table = "man"
-combat_def = "man"
 hitpoints = 70
 max_hit_crush = 10
 
 [man_varrock_2]
+clone = "man"
 id = 12347
 drop_table = "man"
-combat_def = "man"
 hitpoints = 70
 max_hit_crush = 10
+examine = "One of Gielinor's many citizens."
 
 [tramp_varrock_2]
 id = 2792
@@ -510,16 +535,19 @@ id = 546
 shop = "zaffs_superior_spellcasting"
 collision = "indoors"
 examine = "Sells superior staffs."
+area = "zaffs_superior_spellcasting"
 
 [horvik]
 id = 549
 shop = "horviks_armour_shop"
 collision = "indoors"
 examine = "The man with the armour."
+area = "varrock_east_anvils"
 
 [lowe]
 id = 550
 shop = "lowes_archery_emporium"
+collision = "indoors"
 examine = "Sells arrows."
 
 [sword_shopkeeper_varrock]
@@ -532,10 +560,12 @@ examine = "Ironically, makes a living from swords."
 id = 552
 shop = "varrock_sword_shop"
 area = "varrock_sword_shop"
+collision = "indoors"
 examine = "Helps the shopkeeper sell swords."
 
 [cook_blue_moon_inn]
 id = 5910
+interacts = false
 examine = "A greasy, grimy gourmet."
 
 [guard_varrock]
@@ -551,18 +581,18 @@ examine = "He tries to keep order around here. His bizarre uniform isn't helping
 drop_table = "guard"
 
 [man_varrock_3]
+clone = "man"
 id = 5923
 examine = "One of Gielinor's many citizens."
 drop_table = "man"
-combat_def = "man"
 hitpoints = 70
 max_hit_crush = 10
 
 [woman_varrock]
+clone = "woman"
 id = 5924
 examine = "One of Gielinor's many citizens."
 drop_table = "woman"
-combat_def = "woman"
 hitpoints = 70
 max_hit_crush = 10
 
@@ -587,6 +617,7 @@ drop_table = "thief"
 
 [apothecary]
 id = 638
+collision = "indoors"
 examine = "A dealer in potions."
 
 [charlie_the_tramp]
@@ -608,10 +639,12 @@ examine = "A retired vampyre hunter."
 
 [shilop]
 id = 781
+dialogue = "child"
 examine = "One of Gertrude's sons."
 
 [wilough]
 id = 783
+dialogue = "child"
 examine = "One of Gertrude's sons."
 
 [treznor]

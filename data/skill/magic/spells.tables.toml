@@ -48,25 +48,25 @@ animation = "ancient_spell_multi"
 [.ice_rush]
 max_hit = 160
 xp = 340
-freeze_ticks = 3
+freeze_ticks = 8
 animation = "ancient_spell"
 
 [.ice_burst]
 max_hit = 220
 xp = 400
-freeze_ticks = 6
+freeze_ticks = 17
 animation = "ancient_spell_multi"
 
 [.ice_blitz]
 max_hit = 260
 xp = 460
-freeze_ticks = 9
+freeze_ticks = 25
 animation = "ancient_spell"
 
 [.ice_barrage]
 max_hit = 300
 xp = 520
-freeze_ticks = 12
+freeze_ticks = 33
 animation = "ancient_spell_multi"
 projectiles = ["spell_projectiles.ice_barrage"]
 
@@ -308,9 +308,9 @@ clone = "fire_strike"
 max_hit = 200
 xp = 435
 projectiles = [
-    "spell_projectiles.fire_strike_1",
-    "spell_projectiles.fire_strike_2",
-    "spell_projectiles.fire_strike_3",
+    "spell_projectiles.fire_wave_1",
+    "spell_projectiles.fire_wave_2",
+    "spell_projectiles.fire_wave_3",
 ]
 
 [.fire_surge]
@@ -319,9 +319,9 @@ max_hit = 280
 xp = 900
 graphic = "fire_spell_cast"
 projectiles = [
-    "spell_projectiles.fire_strike_1",
-    "spell_projectiles.fire_strike_2",
-    "spell_projectiles.fire_strike_3",
+    "spell_projectiles.fire_surge_1",
+    "spell_projectiles.fire_surge_2",
+    "spell_projectiles.fire_surge_3",
 ]
 
 [.enfeeble]
@@ -350,7 +350,7 @@ animation = "cast_god_spell"
 
 [.iban_blast]
 max_hit = 250
-xp = 350
+xp = 300
 animation = "iban_blast"
 graphic = "iban_blast_cast"
 
