@@ -58,6 +58,10 @@ class HealerSpring : Script {
             return
         }
         val vial = player.inventory[slot].id
+        // Items can be moved about on the way to the spring
+        if (!vial.startsWith("healing_vial")) {
+            return
+        }
         if (vial == "healing_vial_4") {
             player.message("Your vial is already full.")
             return
@@ -105,7 +109,10 @@ class HealerSpring : Script {
         val level = healer.assaultLevel("healer")
         val before = player.levels.get(Skill.Constitution)
         player.levels.restore(Skill.Constitution, HEALED[level - 1])
-        player.curePoison()
+        // Curing also ends any protection from an antipoison
+        if (player.poisoned) {
+            player.curePoison()
+        }
         // Each level gives "more run energy", how much is a guess
         player.runEnergy = (player.runEnergy + MAX_RUN_ENERGY * (level + 1) / 10).coerceAtMost(MAX_RUN_ENERGY)
         return player.levels.get(Skill.Constitution) - before

@@ -45,3 +45,9 @@ y = [5263, 5276]
 [barbarian_assault_lobby]
 x = [2560, 2623]
 y = [5248, 5311]
+
+# Both of the arenas teams are given a copy of
+[barbarian_assault_arena]
+x = [1856, 1919]
+y = [5376, 5503]
+tags = ["multi_combat"]

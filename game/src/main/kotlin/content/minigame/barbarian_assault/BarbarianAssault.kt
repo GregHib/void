@@ -4,6 +4,7 @@ import content.entity.combat.Combat
 import content.entity.combat.attacking
 import content.entity.effect.stunned
 import content.entity.effect.toxin.curePoison
+import content.entity.effect.toxin.poisoned
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import content.entity.world.music.playTrack
@@ -306,7 +307,9 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         player.queue.clear("hit")
         player.mode = EmptyMode
         player.levels.clear()
-        player.curePoison()
+        if (player.poisoned) {
+            player.curePoison()
+        }
         player.runEnergy = MAX_RUN_ENERGY
     }
 

@@ -2,9 +2,12 @@ package content.minigame.barbarian_assault
 
 import WorldTest
 import containsMessage
+import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
+import content.entity.combat.underAttack
+import content.entity.effect.toxin.antiPoison
 import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisonDamage
 import content.quest.instance
@@ -32,6 +35,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -49,6 +53,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.swap
 import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimit
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
@@ -891,5 +896,75 @@ class BarbarianAssaultTest : WorldTest() {
         tick(2)
         assertEquals("ring_of_life", attacker.equipped(EquipSlot.Ring).id)
         assertEquals(players.wave.instance, Instances.owner(attacker.tile))
+    }
+
+    @Test
+    fun `Players can be attacked by several Penance and fight any of them`() {
+        val players = team()
+        BarbarianAssault.start(players.first().assaultTeam!!)
+        tick(3)
+        val wave = players.wave
+        val attacker = players.attacker
+        val first = wave.spawnOf("fighter", attacker.tile.addX(1))
+        val second = wave.spawnOf("fighter", attacker.tile.addX(-1))
+        assertTrue(players.all { it.inMultiCombat })
+        players.wait(8)
+        assertTrue(attacker.underAttack)
+        assertTrue(Target.attackable(first, attacker))
+        assertTrue(Target.attackable(second, attacker))
+        assertTrue(Target.attackable(attacker, first))
+        assertTrue(Target.attackable(attacker, second))
+        Despawn.player(players.defender)
+        tick(2)
+        assertFalse(attacker.inMultiCombat)
+    }
+
+    @Test
+    fun `Eggs don't turn Penance on whoever fired them`() {
+        val players = start(10)
+        val wave = players.wave
+        val penance = listOf("runner", "healer").map { wave.spawnOf(it, wave.tile(Tile(30, 30))) } + createNPC("penance_queen", wave.tile(Tile(27, 32)))
+        tick()
+        for (npc in penance) {
+            npc.directHit(players.attacker, 35, "cannon")
+            assertFalse(npc.mode is CombatMovement) { npc.id }
+        }
+    }
+
+    @Test
+    fun `Only vials are filled at the spring`() {
+        val players = start()
+        val healer = players.healer
+        healer.inventory.add("healing_vial")
+        healer.inventory.add("rune_platebody")
+        healer.tele(players.wave.tile(Tile(27, 22)))
+        tick()
+        val slot = healer.inventory.indexOf("healing_vial")
+        healer.itemOnObject(players.wave.obj(27, 15, ObjectLayer.GROUND), slot)
+        tick()
+        healer.inventory.swap(slot, healer.inventory.indexOf("rune_platebody"))
+        tick(10)
+        assertTrue(healer.inventory.contains("rune_platebody"))
+        assertEquals(1, healer.inventory.items.count { it.id.startsWith("healing_vial") })
+    }
+
+    @Test
+    fun `Healing and leaving don't take away protection from poison`() {
+        val players = start()
+        val healer = players.healer
+        val target = players.attacker
+        target.antiPoison(5)
+        target.levels.set(Skill.Constitution, 900)
+        target.tele(healer.tile.addX(1))
+        tick()
+        healer.inventory.add("healing_vial_4")
+        healer.interfaceOnPlayerItem(target, "healing_vial_4")
+        tick(4)
+        assertTrue(healer.inventory.contains("healing_vial_3"))
+        assertTrue(target.antiPoison)
+        Despawn.player(players.defender)
+        tick()
+        assertNull(target.penanceWave)
+        assertTrue(target.antiPoison)
     }
 }
