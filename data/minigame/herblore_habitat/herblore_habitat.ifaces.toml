@@ -73,3 +73,70 @@ id = 19
 
 [.scentless_potion]
 id = 1
+
+[jadinko_ward]
+id = 311
+type = "main_screen"
+
+[.draconic_model]
+id = 1
+
+[.draconic_unknown]
+id = 2
+
+[.draconic]
+id = 3
+
+[.carrion_model]
+id = 5
+
+[.carrion_unknown]
+id = 6
+
+[.carrion]
+id = 7
+
+[.amphibious_model]
+id = 9
+
+[.amphibious_unknown]
+id = 10
+
+[.amphibious]
+id = 11
+
+[.aquatic_model]
+id = 13
+
+[.aquatic_unknown]
+id = 14
+
+[.aquatic]
+id = 15
+
+[.cannibal_model]
+id = 17
+
+[.cannibal_unknown]
+id = 18
+
+[.cannibal]
+id = 19
+
+[.igneous_model]
+id = 21
+
+[.igneous_unknown]
+id = 22
+
+[.igneous]
+id = 23
+
+[.common_model]
+id = 25
+
+[.common_unknown]
+id = 26
+
+[.common]
+id = 39

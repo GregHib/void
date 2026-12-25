@@ -2,6 +2,7 @@ package content.minigame.herblore_habitat
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import interfaceOption
 import itemOnObject
 import itemOption
@@ -14,7 +15,9 @@ import world.gregs.voidps.engine.client.instruction.InterfaceHandler
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
@@ -76,7 +79,7 @@ class HabitatTravelTest : WorldTest() {
             override fun nextInt(until: Int) = 0
         })
         val player = createPlayer(Tile(2962, 2904))
-        player.levels.set(Skill.Agility, 55)
+        player.experience.set(Skill.Agility, Level.experience(55))
         fun step(tile: Tile, id: String, option: String, end: Tile) {
             player.objectOption(GameObjects.find(tile, id), option)
             tick(12)
@@ -86,7 +89,7 @@ class HabitatTravelTest : WorldTest() {
         step(Tile(2966, 2903, 1), "habitat_vine_top_climb_up", "Climb-up", Tile(2966, 2903, 2))
         step(Tile(2968, 2903, 2), "habitat_vine_cross", "Cross", Tile(2972, 2903, 2))
         step(Tile(2973, 2903, 2), "habitat_vine_top_climb_down", "Climb-down", Tile(2974, 2903, 1))
-        assertEquals(30.0, player.experience.get(Skill.Agility))
+        assertEquals(30.0, player.experience.get(Skill.Agility) - Level.experience(55))
         step(Tile(2977, 2906, 1), "habitat_vine_ground_climb_down", "Climb-down", Tile(2978, 2906))
 
         step(Tile(2977, 2906), "habitat_vine_ground_climb_up", "Climb-up", Tile(2976, 2906, 1))
@@ -97,9 +100,46 @@ class HabitatTravelTest : WorldTest() {
     }
 
     @Test
+    fun `Fall off the vines`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+        val player = createPlayer(Tile(2966, 2903, 2))
+        player.experience.set(Skill.Agility, Level.experience(55))
+        for ((start, vine, bank) in listOf(
+            Triple(Tile(2967, 2903, 2), Tile(2968, 2903, 2), Tile(2966, 2907)),
+            Triple(Tile(2972, 2903, 2), Tile(2971, 2903, 2), Tile(2971, 2907)),
+        )) {
+            player.tele(start)
+            tick()
+            player.objectOption(GameObjects.find(vine, "habitat_vine_cross"), "Cross")
+            tick(12)
+            assertEquals(bank, player.tile)
+        }
+        assertTrue(player.containsMessage("You scramble out of the water before the sharks take an interest."))
+        assertEquals(2.0, player.experience.get(Skill.Agility) - Level.experience(55))
+
+        player.tele(2965, 2903, 1)
+        tick()
+        val health = player.levels.get(Skill.Constitution)
+        player.objectOption(GameObjects.find(Tile(2966, 2903, 1), "habitat_vine_top_climb_up"), "Climb-up")
+        tick(6)
+        assertEquals(1, player.tile.level)
+        assertTrue(player.containsMessage("You slip and fail."))
+        assertTrue(player.levels.get(Skill.Constitution) < health)
+
+        player.tele(2966, 2903, 2)
+        tick()
+        player.objectOption(GameObjects.find(Tile(2966, 2903, 2), "habitat_vine_top_climb_down"), "Climb-down")
+        tick(6)
+        assertEquals(1, player.tile.level)
+        assertEquals(4.0, player.experience.get(Skill.Agility) - Level.experience(55))
+    }
+
+    @Test
     fun `Island needs 55 agility`() {
         val player = createPlayer(Tile(2962, 2904))
-        player.levels.set(Skill.Agility, 54)
+        player.experience.set(Skill.Agility, Level.experience(54))
         player.objectOption(GameObjects.find(Tile(2963, 2904), "habitat_vine_ground_climb_up"), "Climb-up")
         tick(6)
         assertEquals(0, player.tile.level)

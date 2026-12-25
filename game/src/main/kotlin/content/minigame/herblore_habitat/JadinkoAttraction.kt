@@ -111,7 +111,7 @@ class JadinkoAttraction : Script {
         }
         val god = row.rowId
         var met = 0
-        if (flower == row.string("flower")) {
+        if (flower == get("jadinko_${god}_flower", "")) {
             met++
         }
         if (feature == get("jadinko_${god}_feature", "")) {

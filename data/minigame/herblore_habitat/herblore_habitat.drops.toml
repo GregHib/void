@@ -1,128 +1,135 @@
-# Types of seed https://runescape.wiki/w/Herblore_Habitat?oldid=3875073#Jadinkos
-# TODO rates are unverified, 17 in 256 for the diseased jadinko fits the 14 seeds from 200 catches recorded at
-# https://runescape.wiki/w/Diseased_jadinko?oldid=3881713
-[vine_blossom_seeds]
-roll = 3
-drops = [
-    { id = "red_blossom_seed", chance = 1 },
-    { id = "blue_blossom_seed", chance = 1 },
-    { id = "green_blossom_seed", chance = 1 },
-]
+# Rates are the catches and seeds players logged on the wiki in 2011 and 2012
 
-[vine_bush_seeds]
-roll = 2
-drops = [
-    { id = "lergberry_seed", chance = 1 },
-    { id = "kalferberry_seed", chance = 1 },
-]
-
-[vine_herb_seeds]
-roll = 5
-drops = [
-    { id = "erzille_seed", chance = 1 },
-    { id = "argway_seed", chance = 1 },
-    { id = "ugune_seed", chance = 1 },
-    { id = "shengo_seed", chance = 1 },
-    { id = "samaden_seed", chance = 1 },
-]
-
-[habitat_fruit_tree_seeds]
-roll = 3
-drops = [
-    { id = "apple_tree_seed", chance = 1 },
-    { id = "banana_tree_seed", chance = 1 },
-    { id = "orange_tree_seed", chance = 1 },
-]
-
+# https://runescape.wiki/w/Module:Data/Common_jadinko?oldid=4440614
 [jadinko_common_seeds]
-roll = 256
+roll = 5732
 drops = [
-    { table = "vine_bush_seeds", chance = 14 },
-    { table = "vine_herb_seeds", chance = 16 },
-    { table = "vine_blossom_seeds", chance = 17 },
+    { id = "red_blossom_seed", chance = 145 },
+    { id = "green_blossom_seed", chance = 171 },
+    { id = "blue_blossom_seed", chance = 122 },
+    { id = "erzille_seed", chance = 105 },
+    { id = "argway_seed", chance = 55 },
+    { id = "ugune_seed", chance = 57 },
+    { id = "shengo_seed", chance = 59 },
+    { id = "samaden_seed", chance = 64 },
+    { id = "lergberry_seed", chance = 130 },
+    { id = "kalferberry_seed", chance = 144 },
+    { id = "apple_tree_seed", chance = 14 },
+    { id = "orange_tree_seed", chance = 14 },
+    { id = "banana_tree_seed", chance = 21 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Shadow_jadinko?oldid=4563121
 [jadinko_shadow_seeds]
-roll = 256
+roll = 774
 drops = [
-    { table = "vine_bush_seeds", chance = 8 },
-    { table = "vine_herb_seeds", chance = 5 },
-    { table = "vine_blossom_seeds", chance = 4 },
+    { id = "red_blossom_seed", chance = 6 },
+    { id = "green_blossom_seed", chance = 9 },
+    { id = "blue_blossom_seed", chance = 9 },
+    { id = "erzille_seed", chance = 6 },
+    { id = "argway_seed", chance = 7 },
+    { id = "ugune_seed", chance = 7 },
+    { id = "shengo_seed", chance = 5 },
+    { id = "samaden_seed", chance = 2 },
+    { id = "lergberry_seed", chance = 13 },
+    { id = "kalferberry_seed", chance = 14 },
+    { id = "apple_tree_seed", chance = 3 },
+    { id = "orange_tree_seed", chance = 4 },
+    { id = "banana_tree_seed", chance = 2 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Diseased_jadinko?oldid=5783590
+# Also used for the camouflaged jadinko, which only has a log of 8 seeds from 184 catches
 [jadinko_diseased_seeds]
-roll = 256
+roll = 2500
 drops = [
-    { table = "vine_bush_seeds", chance = 8 },
-    { table = "vine_herb_seeds", chance = 5 },
-    { table = "vine_blossom_seeds", chance = 4 },
+    { id = "red_blossom_seed", chance = 16 },
+    { id = "green_blossom_seed", chance = 18 },
+    { id = "blue_blossom_seed", chance = 30 },
+    { id = "erzille_seed", chance = 21 },
+    { id = "argway_seed", chance = 14 },
+    { id = "ugune_seed", chance = 22 },
+    { id = "shengo_seed", chance = 14 },
+    { id = "samaden_seed", chance = 21 },
+    { id = "lergberry_seed", chance = 46 },
+    { id = "kalferberry_seed", chance = 29 },
+    { id = "apple_tree_seed", chance = 3 },
+    { id = "orange_tree_seed", chance = 1 },
+    { id = "banana_tree_seed", chance = 6 },
 ]
 
-[jadinko_camouflaged_seeds]
-roll = 256
-drops = [
-    { table = "vine_bush_seeds", chance = 16 },
-    { table = "vine_herb_seeds", chance = 4 },
-    { table = "vine_blossom_seeds", chance = 4 },
-]
-
+# https://runescape.wiki/w/Module:Data/Igneous_jadinko?oldid=4431524
 [jadinko_igneous_seeds]
-roll = 256
+roll = 1703
 drops = [
-    { table = "vine_bush_seeds", chance = 13 },
+    { id = "lergberry_seed", chance = 79 },
+    { id = "kalferberry_seed", chance = 36 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Cannibal_jadinko?oldid=5781408
 [jadinko_cannibal_seeds]
-roll = 256
+roll = 981
 drops = [
-    { table = "vine_bush_seeds", chance = 12 },
+    { id = "lergberry_seed", chance = 39 },
+    { id = "kalferberry_seed", chance = 23 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Aquatic_jadinko?oldid=4454499
 [jadinko_aquatic_seeds]
-roll = 256
+roll = 334
 drops = [
-    { table = "vine_blossom_seeds", chance = 12 },
+    { id = "red_blossom_seed", chance = 8 },
+    { id = "green_blossom_seed", chance = 6 },
+    { id = "blue_blossom_seed", chance = 4 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Amphibious_jadinko?oldid=5588238
 [jadinko_amphibious_seeds]
-roll = 256
+roll = 9434
 drops = [
-    { table = "habitat_fruit_tree_seeds", chance = 20 },
+    { id = "apple_tree_seed", chance = 207 },
+    { id = "orange_tree_seed", chance = 94 },
+    { id = "banana_tree_seed", chance = 214 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Carrion_jadinko?oldid=4600813
 [jadinko_carrion_seeds]
-roll = 256
+roll = 8477
 drops = [
-    { table = "vine_herb_seeds", chance = 30 },
+    { id = "erzille_seed", chance = 248 },
+    { id = "argway_seed", chance = 227 },
+    { id = "ugune_seed", chance = 231 },
+    { id = "shengo_seed", chance = 124 },
+    { id = "samaden_seed", chance = 97 },
 ]
 
+# https://runescape.wiki/w/Module:Data/Draconic_jadinko?oldid=4440606
 [jadinko_draconic_seeds]
-roll = 256
+roll = 4242
 drops = [
-    { table = "vine_herb_seeds", chance = 10 },
-    { table = "vine_bush_seeds", chance = 4 },
+    { id = "erzille_seed", chance = 61 },
+    { id = "argway_seed", chance = 60 },
+    { id = "ugune_seed", chance = 62 },
+    { id = "shengo_seed", chance = 41 },
+    { id = "samaden_seed", chance = 25 },
 ]
 
-[jadinko_saradomin_seeds]
-roll = 256
+# https://runescape.wiki/w/Module:Data/Zamorak_jadinko?oldid=5647900
+# Nobody logged enough Saradomin or Guthix jadinkos to tell them apart
+[jadinko_god_seeds]
+roll = 1755
 drops = [
-    { table = "vine_bush_seeds", chance = 6 },
-    { table = "vine_herb_seeds", chance = 5 },
-    { table = "vine_blossom_seeds", chance = 4 },
-]
-
-[jadinko_guthix_seeds]
-roll = 256
-drops = [
-    { table = "vine_bush_seeds", chance = 6 },
-    { table = "vine_herb_seeds", chance = 5 },
-    { table = "vine_blossom_seeds", chance = 4 },
-]
-
-[jadinko_zamorak_seeds]
-roll = 256
-drops = [
-    { table = "vine_bush_seeds", chance = 6 },
-    { table = "vine_herb_seeds", chance = 5 },
-    { table = "vine_blossom_seeds", chance = 4 },
+    { id = "red_blossom_seed", chance = 21 },
+    { id = "green_blossom_seed", chance = 16 },
+    { id = "blue_blossom_seed", chance = 19 },
+    { id = "erzille_seed", chance = 9 },
+    { id = "argway_seed", chance = 8 },
+    { id = "ugune_seed", chance = 13 },
+    { id = "shengo_seed", chance = 7 },
+    { id = "samaden_seed", chance = 13 },
+    { id = "lergberry_seed", chance = 18 },
+    { id = "kalferberry_seed", chance = 20 },
+    { id = "apple_tree_seed", chance = 3 },
+    { id = "orange_tree_seed", chance = 1 },
+    { id = "banana_tree_seed", chance = 7 },
 ]

@@ -49,6 +49,7 @@ class HabitatFeature : Script {
             anim("construction_build")
             delay(1)
             areaGfx("smokepuff_large", Tile(2951, 2908))
+            message(Tables.stringOrNull("habitat_features.$feature.message") ?: "You remove the environmental feature, leaving the patch clear.")
             set("habitat_feature", feature)
         }
     }

@@ -18,6 +18,8 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -160,11 +162,12 @@ class JadinkoAttractionTest : WorldTest() {
     @Test
     fun `God jadinkos need their weekly tastes met`() {
         val player = createPlayer(Tile(2955, 2908))
+        player["jadinko_zamorak_flower"] = "blue"
         player["jadinko_zamorak_feature"] = "pond"
         player["jadinko_zamorak_bush"] = "none"
         player["jadinko_zamorak_tree"] = "banana"
         player["juju_hunter"] = 10
-        player[flower] = "red_blossom_2"
+        player[flower] = "blue_blossom_2"
         assertTrue(player.containsMessage("You have met 2 of the requirements to attract a Zamorak jadinko."))
         player[tree] = "banana_2"
         assertTrue(player.containsMessage("You have met 3 of the requirements to attract a Zamorak jadinko."))
@@ -220,6 +223,7 @@ class JadinkoAttractionTest : WorldTest() {
         player.interfaceOption("habitat_feature_build", "pond", "Confirm")
         tick(3)
         assertEquals("pond", player["habitat_feature", "none"])
+        assertTrue(player.containsMessage("You build a serene-looking pond."))
         assertEquals("habitat_feature_pond", patch.def(player).stringId)
         assertEquals(0.0, player.experience.get(Skill.Construction))
 
@@ -230,6 +234,20 @@ class JadinkoAttractionTest : WorldTest() {
         player.interfaceOption("habitat_feature_build", "none", "Confirm")
         tick(3)
         assertEquals("habitat_feature_empty", patch.def(player).stringId)
+        assertTrue(player.containsMessage("You remove the environmental feature, leaving the patch clear."))
+    }
+
+    @Test
+    fun `Every flower attracts a different god each week`() {
+        setRandom(Random(1))
+        val combinations = (0 until 100).map {
+            val player = createPlayer(Tile(2955, 2908))
+            player.updateJadinkoWeek()
+            listOf("saradomin", "guthix", "zamorak").map { player["jadinko_${it}_flower", ""] }
+        }
+
+        assertTrue(combinations.all { it.toSet() == setOf("red", "green", "blue") })
+        assertEquals(6, combinations.toSet().size)
     }
 
     @Test

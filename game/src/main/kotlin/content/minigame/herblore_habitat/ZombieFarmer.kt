@@ -1,5 +1,6 @@
 package content.minigame.herblore_habitat
 
+import content.entity.player.dialogue.Laugh
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.Sad
@@ -38,7 +39,11 @@ class ZombieFarmer : Script {
                         }
                     }
                 }
-                option("I'll come back another time.") // TODO proper message
+                option<Quiz>("Can you sell me something?") {
+                    npc<Neutral>("Urrr? ... Braaaiiinnns? Urrrr...")
+                    npc<Laugh>("papa_mambo_kharazi_jungle", "Heh heh heh. No use talking to de dead, dem has nuttin' you be wantin'. If you want to buy someting, come an' talk to me.")
+                }
+                option<Neutral>("That's all, thanks.")
             }
         }
 

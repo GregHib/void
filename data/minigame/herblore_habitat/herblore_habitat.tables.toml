@@ -1,6 +1,9 @@
 # Attraction is taken from the text of the requirements interface in the cache (client script 2988)
 # Levels and experience https://runescape.wiki/w/Herblore_Habitat?oldid=3875073
-# TODO chances are unverified
+# At level 90 with an arctic bear (+7) 67 of 88 traps caught a common or draconic jadinko https://youtu.be/YAPErCohuqU
+# God jadinkos are caught less often even at high levels https://runescape.wiki/w/Zamorak_jadinko?oldid=4452359
+# Around 30 of 31 hidden jadinkos were caught https://youtu.be/-z0Es9bMqeM https://youtu.be/pVX7tdhfU3A
+# TODO chances at lower levels are extrapolated from those
 [jadinkos]
 level = "int"
 xp = "int"             # xp * 0.1
@@ -32,7 +35,7 @@ seeds = "jadinko_common_seeds"
 flower = "any"
 group = "common"
 value = 1
-chance = [30, 150]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_common"
 catching_obj = "marasamaw_plant_catching_common"
 wilted_obj = "marasamaw_plant_wilted_common"
@@ -43,7 +46,7 @@ level = 71
 xp = 4750
 vine = "shadow_vine"
 seeds = "jadinko_shadow_seeds"
-chance = [150, 240]
+chance = [190, 255]
 flower = "red"
 feature = "abandoned_house"
 tracked = true
@@ -60,7 +63,7 @@ bush = "lergberry"
 tree = "orange"
 group = "aquatic_igneous"
 value = 2
-chance = [25, 145]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_igneous"
 catching_obj = "marasamaw_plant_catching_igneous"
 wilted_obj = "marasamaw_plant_wilted_igneous"
@@ -76,7 +79,7 @@ bush = "kalferberry"
 juju = true
 group = "carrion_cannibal"
 value = 2
-chance = [20, 140]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_cannibal"
 catching_obj = "marasamaw_plant_catching_cannibal"
 wilted_obj = "marasamaw_plant_wilted_cannibal"
@@ -93,7 +96,7 @@ tree = "apple"
 juju = true
 group = "aquatic_igneous"
 value = 1
-chance = [15, 135]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_aquatic"
 catching_obj = "marasamaw_plant_catching_aquatic"
 wilted_obj = "marasamaw_plant_wilted_aquatic"
@@ -108,7 +111,7 @@ feature = "pond"
 bush = "lergberry"
 group = "amphibious_draconic"
 value = 1
-chance = [15, 130]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_amphibious"
 catching_obj = "marasamaw_plant_catching_amphibious"
 wilted_obj = "marasamaw_plant_wilted_amphibious"
@@ -123,7 +126,7 @@ feature = "boneyard"
 bush = "kalferberry"
 group = "carrion_cannibal"
 value = 1
-chance = [15, 130]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_carrion"
 catching_obj = "marasamaw_plant_catching_carrion"
 wilted_obj = "marasamaw_plant_wilted_carrion"
@@ -134,7 +137,7 @@ level = 78
 xp = 5805
 vine = "corrupt_vine"
 seeds = "jadinko_diseased_seeds"
-chance = [150, 240]
+chance = [190, 255]
 feature = "boneyard"
 tree = "banana"
 tracked = true
@@ -145,8 +148,8 @@ colour = "cc8844"
 level = 79
 xp = 6000
 vine = "striped_vine"
-seeds = "jadinko_camouflaged_seeds"
-chance = [150, 240]
+seeds = "jadinko_diseased_seeds"
+chance = [190, 255]
 feature = "standing_stones"
 bush = "lergberry"
 juju = true
@@ -164,25 +167,24 @@ bush = "lergberry"
 juju = true
 group = "amphibious_draconic"
 value = 2
-chance = [15, 130]
+chance = [0, 200]
 caught_obj = "marasamaw_plant_draconic"
 catching_obj = "marasamaw_plant_catching_draconic"
 wilted_obj = "marasamaw_plant_wilted_draconic"
 
-# The feature, bush and tree of the god jadinkos are different for every player and change each week
-# https://youtu.be/QYKl41457hU?t=220 TODO colours of the Saradomin and Guthix messages
+# The flower, feature, bush and tree of the god jadinkos are different for every player and change each week
+# Messages https://youtu.be/Irw3C73U6OQ?t=200 https://youtu.be/Irw3C73U6OQ?t=390 https://youtu.be/QYKl41457hU?t=220
 [.saradomin]
 level = 81
 xp = 6000
 vine = "saradomin_vine"
-seeds = "jadinko_saradomin_seeds"
-flower = "blue"
+seeds = "jadinko_god_seeds"
 juju = true
 god = true
 group = "god"
 value = 1
-colour = "3366ff"
-chance = [15, 130]
+colour = "6699ff"
+chance = [0, 150]
 caught_obj = "marasamaw_plant_saradomin"
 catching_obj = "marasamaw_plant_catching_saradomin"
 wilted_obj = "marasamaw_plant_wilted_saradomin"
@@ -191,14 +193,13 @@ wilted_obj = "marasamaw_plant_wilted_saradomin"
 level = 81
 xp = 6000
 vine = "guthix_vine"
-seeds = "jadinko_guthix_seeds"
-flower = "green"
+seeds = "jadinko_god_seeds"
 juju = true
 god = true
 group = "god"
 value = 2
-colour = "33aa33"
-chance = [15, 130]
+colour = "00dd00"
+chance = [0, 150]
 caught_obj = "marasamaw_plant_guthix"
 catching_obj = "marasamaw_plant_catching_guthix"
 wilted_obj = "marasamaw_plant_wilted_guthix"
@@ -207,14 +208,13 @@ wilted_obj = "marasamaw_plant_wilted_guthix"
 level = 81
 xp = 6000
 vine = "zamorak_vine"
-seeds = "jadinko_zamorak_seeds"
-flower = "red"
+seeds = "jadinko_god_seeds"
 juju = true
 god = true
 group = "god"
 value = 3
 colour = "ff3300"
-chance = [15, 130]
+chance = [0, 150]
 caught_obj = "marasamaw_plant_zamorak"
 catching_obj = "marasamaw_plant_catching_zamorak"
 wilted_obj = "marasamaw_plant_wilted_zamorak"
@@ -244,34 +244,43 @@ slots = 6
 visitor = "god_jadinko_visitor"
 
 # https://runescape.wiki/w/Herblore_Habitat?oldid=3875073#Construction
+# Messages https://youtu.be/dDj1rH0wstI?t=346
 [habitat_features]
 level = "int"
 cost = "int"
+message = "string"     # said when built
 
 [.boneyard]
 level = 56
 cost = 56000
+message = "You place some animal bones around the patch."
 
 [.abandoned_house]
 level = 57
 cost = 57000
+message = "You construct an empty house."
 
 [.thermal_vent]
 level = 59
 cost = 59000
+message = "You build a small, fake volcano."
 
 [.tall_grass]
 level = 62
 cost = 62000
+message = "You create a patch of overgrown land."
 
 [.pond]
 level = 65
 cost = 65000
+message = "You build a serene-looking pond."
 
 [.standing_stones]
 level = 70
 cost = 70000
+message = "You erect some standing stones."
 
 [.dark_pit]
 level = 80
 cost = 80000
+message = "You dig an incredibly deep hole."

@@ -27,7 +27,8 @@ class JujuHunterPotion : Script {
             }
             anim("farming_plant_cure")
             sound("farming_plant_cure")
-            message("You pour the potion onto the vine flower.") // TODO proper message
+            // https://youtu.be/Irw3C73U6OQ?t=74
+            message("You pour some of the juju hunter potion over the vine flower patch. Jadinkos are attracted to the scent.")
             set("juju_hunter", DURATION)
             timers.restart("juju_hunter")
         }

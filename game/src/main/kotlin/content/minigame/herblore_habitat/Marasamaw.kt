@@ -1,9 +1,12 @@
 package content.minigame.herblore_habitat
 
+import content.entity.player.dialogue.type.item
 import content.minigame.herblore_habitat.JadinkoAttraction.Companion.hideJadinko
 import content.skill.hunter.Traps
+import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
@@ -86,7 +89,8 @@ class Marasamaw(val drops: DropTables) : Script {
             message("You can't lay a trap here.", ChatType.Filter)
             return
         }
-        Traps.lay(this, "marasamaw_plant", "lay_box_trap", floorItem)
+        // https://youtu.be/dDj1rH0wstI?t=232
+        Traps.lay(this, "marasamaw_plant", "lay_box_trap", floorItem, message = "You begin setting the marasamaw plant trap.")
     }
 
     private fun Player.bait(trap: GameObject) {
@@ -184,7 +188,8 @@ class Marasamaw(val drops: DropTables) : Script {
             }
         }
         if (!added) {
-            message("You don't have enough inventory space.")
+            val slots = (1 + seeds.size + (if (jadinko != null || bait != null) 1 else 0) - inventory.spaces).coerceAtLeast(1)
+            message("You don't have enough inventory space. You need $slots more free ${"slot".plural(slots)}.")
             return
         }
         dec("trap_count")
@@ -195,7 +200,14 @@ class Marasamaw(val drops: DropTables) : Script {
             return
         }
         exp(Skill.Hunter, jadinko.int("xp") / 10.0)
-        message("You've caught a ${jadinko.rowId} jadinko!", ChatType.Filter) // TODO proper message
+        // https://youtu.be/Irw3C73U6OQ?t=268
+        message("You empty the marasamaw plant trap.", ChatType.Filter)
+        val name = if (jadinko.bool("god")) jadinko.rowId.toSentenceCase() else jadinko.rowId
+        message("You've caught ${if (name.first() in "aeiou") "an" else "a"} $name jadinko.", ChatType.Filter)
         recordJadinko(jadinko.rowId)
+        for (seed in seeds) {
+            // https://youtu.be/KqcXmWZEeMM?t=10
+            item(seed.id, "You find a ${seed.def.name} in the marasamaw plant trap.")
+        }
     }
 }

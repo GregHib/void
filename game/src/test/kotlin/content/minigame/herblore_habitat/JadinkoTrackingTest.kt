@@ -152,6 +152,7 @@ class JadinkoTrackingTest : WorldTest() {
             override fun nextInt(until: Int) = until - 1
         })
         val player = hunter()
+        player.levels.set(Skill.Hunter, 80)
         player.use(Tile(2963, 2900), "Inspect")
         player.use(Tile(2953, 2888), "Inspect")
         player.use(Tile(2953, 2898), "Attack")

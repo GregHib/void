@@ -9,6 +9,7 @@ import objectOption
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -87,6 +88,8 @@ class MarasamawTest : WorldTest() {
             assertEquals(1, player.inventory.count(row.item("vine")))
             assertEquals(row.int("xp") / 10.0, player.experience.get(Skill.Hunter))
             assertTrue(player.containsVarbit("jadinkos_caught", row.rowId))
+            assertTrue(player.containsMessage("You empty the marasamaw plant trap."))
+            assertTrue(player.containsMessage(if (row.rowId.first() in "ai") "You've caught an ${row.rowId} jadinko." else "You've caught a "))
             assertEquals(0, player["trap_count", 0])
             assertNull(trap(start))
         }
@@ -200,6 +203,21 @@ class MarasamawTest : WorldTest() {
     }
 
     @Test
+    fun `Find a seed in a trap`() {
+        setRandom(FakeRandom())
+        val player = hunter()
+        jadinko("common_jadinko_kharazi_jungle")
+        player["farming_vine_flower_patch_herblore_habitat"] = "red_blossom_1"
+        player.itemOption("Lay", "marasamaw_plant")
+        tickIf(limit = 60) { trap(start)?.id != "marasamaw_plant_common" }
+        player.objectOption(trap(start)!!, "Check")
+        tick(5)
+
+        assertEquals(1, player.inventory.count("red_blossom_seed"))
+        assertNotNull(player.dialogue)
+    }
+
+    @Test
     fun `Every jadinko drops the seeds it should`() {
         setRandom(Random(1))
         val expected = mapOf(
@@ -208,6 +226,7 @@ class MarasamawTest : WorldTest() {
             "aquatic" to setOf("red_blossom_seed", "blue_blossom_seed", "green_blossom_seed"),
             "amphibious" to setOf("apple_tree_seed", "banana_tree_seed", "orange_tree_seed"),
             "carrion" to setOf("erzille_seed", "argway_seed", "ugune_seed", "shengo_seed", "samaden_seed"),
+            "draconic" to setOf("erzille_seed", "argway_seed", "ugune_seed", "shengo_seed", "samaden_seed"),
         )
         val drops = scripts.filterIsInstance<Marasamaw>().first().drops
         for ((species, seeds) in expected) {

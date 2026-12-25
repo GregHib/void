@@ -4,11 +4,13 @@ import FakeRandom
 import WorldTest
 import dialogueOption
 import intEntry
+import interfaceOption
 import npcOption
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import skipDialogues
+import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -159,7 +161,12 @@ class PapaMamboTest : WorldTest() {
         assertTrue(player.containsVarbit("jadinkos_attracted", "common"))
 
         player.option(mambo, "Ward-off")
-        player.skipDialogues()
+        assertEquals("jadinko_ward", player.menu)
+        player.interfaceOption("jadinko_ward", "igneous", "Ward")
+        tick()
+        assertFalse(player.contains("jadinko_ward"))
+        player.option(mambo, "Ward-off")
+        player.interfaceOption("jadinko_ward", "common", "Ward")
         tick()
         player.intEntry(2)
         tick()

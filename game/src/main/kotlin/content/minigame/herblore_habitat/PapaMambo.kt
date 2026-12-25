@@ -16,10 +16,11 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import net.pearx.kasechange.toLowerSpaceCase
-import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
+import world.gregs.voidps.engine.client.ui.closeMenu
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -63,6 +64,11 @@ class PapaMambo : Script {
 
         npcOperate("Ward-off", "papa_mambo_kharazi_jungle") {
             ward()
+        }
+
+        interfaceOption("Ward", "jadinko_ward:*") {
+            closeMenu()
+            ward(it.component)
         }
 
         playerSpawn {
@@ -348,8 +354,9 @@ class PapaMambo : Script {
     }
 
     /**
-     * Only jadinkos which have been attracted before can be warded away
-     * https://runescape.wiki/w/Striped_vine?oldid=3896639
+     * Only jadinkos which have been attracted before can be warded away, those which are tracked or named after gods never can
+     * https://runescape.wiki/w/Striped_vine?oldid=4452399
+     * https://runescape.wiki/w/File:Jadinko_warding_interface.png
      */
     private suspend fun Player.ward() {
         val known = Tables.get("jadinkos").rows().map { it.rowId }.filter { get("jadinko_known_$it", 0) == 1 }
@@ -363,34 +370,30 @@ class PapaMambo : Script {
             npc<Neutral>("I's already warding off the $current jadinkos for you.")
             return
         }
-        npc<Laugh>("Heh heh heh, I's can. Which jadinko would you like me to ward off?")
-        val species = pickSpecies(known) ?: return
+        open("jadinko_ward")
+        for (jadinko in Tables.get("jadinkos").rows()) {
+            if (jadinko.bool("tracked") || jadinko.bool("god")) {
+                continue
+            }
+            interfaces.sendVisibility("jadinko_ward", "${jadinko.rowId}_model", jadinko.rowId in known)
+            interfaces.sendVisibility("jadinko_ward", "${jadinko.rowId}_unknown", jadinko.rowId !in known)
+        }
+    }
+
+    private suspend fun Player.ward(species: String) {
+        if (get("jadinko_known_$species", 0) == 0) {
+            return
+        }
+        // TODO proper messages
         val vines = intEntry("How many striped vines will you give? (15 minutes each)").coerceAtMost(inventory.count("striped_vine"))
         if (vines <= 0 || !inventory.remove("striped_vine", vines)) {
-            npc<Neutral>("I's be needing striped vines to do that, ma friend.")
+            npc<Neutral>("papa_mambo_kharazi_jungle", "I's be needing striped vines to do that, ma friend.")
             return
         }
         set("jadinko_ward_minutes", vines * 15)
         set("jadinko_ward", species)
         timers.start("jadinko_ward")
-        npc<Laugh>("Heh heh heh. The $species jadinkos won't be bothering you for ${vines * 15} minutes.")
-    }
-
-    private suspend fun Player.pickSpecies(known: List<String>): String? {
-        val pages = if (known.size <= 5) listOf(known) else known.chunked(4)
-        var page = 0
-        while (true) {
-            val species = pages[page]
-            val lines = species.map { it.toSentenceCase() } + if (pages.size > 1) listOf("More...") else emptyList()
-            if (lines.size == 1) {
-                return species.first()
-            }
-            val selected = choice(lines)
-            if (selected <= species.size) {
-                return species[selected - 1]
-            }
-            page = (page + 1) % pages.size
-        }
+        npc<Laugh>("papa_mambo_kharazi_jungle", "Heh heh heh. The $species jadinkos won't be bothering you for ${vines * 15} minutes.")
     }
 
     private fun Player.claimable(god: Boolean): Boolean {
@@ -457,7 +460,8 @@ class PapaMambo : Script {
         set("habitat_bonus", true)
         exp(skill, experience.toDouble())
         clear("habitat_bonus")
-        statement("You receive ${experience.toDigitGroupString()} ${skill.name} experience.")
+        // https://youtu.be/Irw3C73U6OQ?t=578
+        statement("You receive $experience ${skill.name} experience.")
     }
 
     private suspend fun Player.pickSkill(declined: String): Skill? {

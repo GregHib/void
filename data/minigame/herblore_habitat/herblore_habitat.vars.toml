@@ -37,6 +37,10 @@ persist = true
 format = "boolean"
 persist = true
 
+[jadinko_saradomin_flower]
+format = "string"
+persist = true
+
 [jadinko_saradomin_feature]
 format = "string"
 persist = true
@@ -49,6 +53,10 @@ persist = true
 format = "string"
 persist = true
 
+[jadinko_guthix_flower]
+format = "string"
+persist = true
+
 [jadinko_guthix_feature]
 format = "string"
 persist = true
@@ -58,6 +66,10 @@ format = "string"
 persist = true
 
 [jadinko_guthix_tree]
+format = "string"
+persist = true
+
+[jadinko_zamorak_flower]
 format = "string"
 persist = true
 

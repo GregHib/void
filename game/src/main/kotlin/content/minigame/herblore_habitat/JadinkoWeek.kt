@@ -11,6 +11,7 @@ import java.time.ZoneOffset
 /**
  * Resets every Wednesday at midnight, giving the player's god jadinkos new tastes
  * https://runescape.wiki/w/Herblore_Habitat?oldid=3875073#Weekly_experience
+ * https://runescape.wiki/w/Jadinko/Combinations?oldid=3885079
  */
 fun Player.updateJadinkoWeek() {
     // 1970-01-07 was a Wednesday
@@ -23,11 +24,15 @@ fun Player.updateJadinkoWeek() {
     clear("god_jadinko_reward_claimed")
     val trees = listOf("apple", "banana", "orange", "none")
     val shared = trees.random(random)
+    // Every colour of flower attracts one of the gods
+    val flowers = mutableListOf("red", "blue", "green")
     for (god in listOf("saradomin", "guthix", "zamorak")) {
+        set("jadinko_${god}_flower", flowers.removeAt(random.nextInt(flowers.size)))
         set("jadinko_${god}_feature", (Tables.get("habitat_features").rows().map { it.rowId } + "none").random(random))
         set("jadinko_${god}_bush", listOf("lergberry", "kalferberry", "none").random(random))
-        // Usually all three like the same tree. TODO chance of a different one is guessed
-        set("jadinko_${god}_tree", if (random.nextInt(10) == 0) trees.random(random) else shared)
+        // All three usually like the same tree, with "a very low chance" of a different one
+        // None differed in five weeks of https://runescape.wiki/w/User:Urbancowgurl777/GodJadinkoCombos TODO exact chance
+        set("jadinko_${god}_tree", if (random.nextInt(25) == 0) trees.random(random) else shared)
     }
     set("jadinko_week", week)
 }

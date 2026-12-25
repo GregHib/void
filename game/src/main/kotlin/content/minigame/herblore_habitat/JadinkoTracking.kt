@@ -1,5 +1,6 @@
 package content.minigame.herblore_habitat
 
+import content.entity.player.dialogue.type.item
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.config.RowDefinition
@@ -156,5 +157,9 @@ class JadinkoTracking(val drops: DropTables) : Script {
         message("You manage to noose a ${jadinko.rowId} jadinko hiding in the bush. You pull a ${vine.replace('_', ' ')} from it.")
         exp(Skill.Hunter, jadinko.int("xp") / 10.0)
         recordJadinko(jadinko.rowId)
+        for (seed in seeds) {
+            // https://youtu.be/-z0Es9bMqeM?t=149
+            item(seed.id, "You find a ${seed.def.name.lowercase().replace("blossom", "vine blossom")} when searching the bush.")
+        }
     }
 }
