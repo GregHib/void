@@ -343,6 +343,7 @@ id = 19996
 price = 8
 limit = 500
 weight = 0.015
+full = "juju_vial_of_water"
 examine = "An empty, glass juju vial."
 
 [juju_vial_noted]

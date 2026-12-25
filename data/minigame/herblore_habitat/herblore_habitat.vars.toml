@@ -90,3 +90,23 @@ persist = true
 # Last clue inspected on the trail being followed
 [jadinko_trail]
 format = "string"
+
+[habitat_talked_to_mambo]
+format = "boolean"
+persist = true
+
+# Clothing still to be given with a reward
+[jadinko_gift_owed]
+format = "boolean"
+persist = true
+
+[god_jadinko_gift_owed]
+format = "boolean"
+persist = true
+
+# Lost on logging out
+[juju_hunter]
+format = "int"
+
+[juju_healing]
+format = "int"
