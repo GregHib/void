@@ -6,10 +6,12 @@ import content.entity.combat.hit.directHit
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -108,6 +110,18 @@ internal class FightPitsTest : WorldTest() {
         assertEquals(Tile(2399, 5169), winner.tile)
         assertEquals(90, winner.inventory.count("tokkul"))
         assertEquals(-1, winner.appearance.skull)
+    }
+
+    @Test
+    fun `Champion is told they won after the last hits of the fight land`() {
+        val (winner, loser) = startRound()
+
+        loser.directHit(loser.levels.get(Skill.Constitution))
+        tick()
+        winner.directHit(1)
+        tick(5)
+
+        assertNotNull(winner.dialogue)
     }
 
     @Test

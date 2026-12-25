@@ -110,6 +110,16 @@ class FightPits : Script {
             Timer.CONTINUE
         }
 
+        // Hits close dialogues, so wait for any still on their way from the fight to land
+        timerStart("fight_pits_champion") { HIT_DELAY }
+
+        timerTick("fight_pits_champion") {
+            if (fighter) {
+                announce("Well done, you were the last person in the pit and won that fight! The next round will start soon, wait for my signal before fighting.")
+            }
+            Timer.CANCEL
+        }
+
         npcTimerStart("fight_pits_creature") { 5 }
 
         npcTimerTick("fight_pits_creature") {
@@ -191,7 +201,7 @@ class FightPits : Script {
         champion["fight_pits_foes_remaining"] = 0
         champion.interfaces.sendText("fight_pits", "champion", "Current Champion: $title")
         champion.jingle("fight_pits_champion")
-        champion.announce("Well done, you were the last person in the pit and won that fight! The next round will start soon, wait for my signal before fighting.")
+        champion.softTimers.start("fight_pits_champion")
     }
 
     /**
@@ -268,5 +278,6 @@ class FightPits : Script {
         private const val DAMAGE_MINUTE = 10
         private const val WAVE_SIZE = 10
         private const val RED_SKULL = 1
+        private const val HIT_DELAY = 4
     }
 }
