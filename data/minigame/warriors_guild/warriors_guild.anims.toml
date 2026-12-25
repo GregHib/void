@@ -28,17 +28,26 @@ id = 4174
 [warriors_guild_fail_magic]
 id = 4175
 
-[warriors_guild_kegs_fall]
-id = 4177
-
 [warriors_guild_keg_lift]
 id = 4180
 
 [warriors_guild_shot_standing]
-id = 4181
+id = 15079
 
 [warriors_guild_shot_step]
-id = 4182
+id = 15080
 
 [warriors_guild_shot_spin]
-id = 4183
+id = 15078
+
+[cyclossus_attack]
+id = 15083
+
+[cyclossus_defend]
+id = 15084
+
+[cyclossus_death]
+id = 15085
+
+[cyclossus_blink_attack]
+id = 15086

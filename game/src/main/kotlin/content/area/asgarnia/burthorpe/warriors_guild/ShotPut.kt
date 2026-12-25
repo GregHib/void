@@ -119,7 +119,7 @@ class ShotPut : Script {
         val yards = ((power - 45) / 13).coerceIn(1, limit)
         message("You take a deep breath and prepare yourself.")
         anim("warriors_guild_shot_$style")
-        delay(if (style == "step") 2 else 4)
+        delay(2)
         runEnergy -= power * (MAX_RUN_ENERGY / 1000)
         if (random.nextInt(250) >= power) {
             message("You fumble and drop the shot onto your toe. Ow!")
