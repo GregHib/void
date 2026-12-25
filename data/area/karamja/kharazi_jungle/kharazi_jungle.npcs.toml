@@ -158,6 +158,7 @@ examine = "Looks after farming tools."
 
 [papa_mambo_kharazi_jungle]
 id = 3122
+shop = "papa_mambos_shop"
 examine = "I saw the witchdoctor, he told me what to do."
 
 [oomlie_bird_kharazi_jungle]
