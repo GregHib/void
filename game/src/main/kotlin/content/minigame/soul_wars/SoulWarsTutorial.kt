@@ -48,10 +48,6 @@ import world.gregs.voidps.type.Tile
  */
 class SoulWarsTutorial : Script {
     init {
-        worldSpawn {
-            GameObjects.add("soul_obelisk_tutorial", OBELISK, ObjectShape.CENTRE_PIECE_STRAIGHT, 1)
-        }
-
         playerSpawn {
             if (tile in Areas["soul_wars_tutorial"]) {
                 leave()
@@ -386,6 +382,10 @@ class SoulWarsTutorial : Script {
             }
             if (equipment.transaction.error != TransactionError.None) {
                 return false
+            }
+            // The copy of the battlefield has no obelisk of its own
+            if (GameObjects.at(OBELISK).none { it.id.startsWith("soul_obelisk_tutorial") }) {
+                GameObjects.add("soul_obelisk_tutorial", OBELISK, ObjectShape.CENTRE_PIECE_STRAIGHT, 1)
             }
             set("soul_wars_tutorial_stage", 0)
             set("soul_wars_red_avatar_level", 100)
