@@ -2,6 +2,7 @@ package content.area.fremennik_province.rellekka
 
 import WorldTest
 import containsMessage
+import content.entity.player.inv.item.tradeable
 import dialogueContinue
 import dialogueOption
 import interfaceOption
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.TestFactory
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -196,6 +198,54 @@ class EnchantedLyreTest : WorldTest() {
 
         assertEquals(emptyTile, player.tile)
         assertEquals("enchanted_lyre_2", player.lyre())
+    }
+
+    @Test
+    fun `Outerlanders can't play an enchanted lyre`() {
+        val player = createPlayer(emptyTile)
+        player.inventory.add("enchanted_lyre_2")
+
+        player.itemOption("Play", "enchanted_lyre_2")
+        tick(8)
+
+        assertEquals(emptyTile, player.tile)
+        assertEquals("enchanted_lyre_2", player.lyre())
+    }
+
+    @Test
+    fun `Can't play a lyre while teleblocked`() {
+        val player = fremennik(emptyTile, "enchanted_lyre_2")
+        player["teleport_block"] = 10
+
+        player.itemOption("Play", "enchanted_lyre_2")
+        tick(8)
+
+        assertEquals(emptyTile, player.tile)
+        assertEquals("enchanted_lyre_2", player.lyre())
+    }
+
+    @Test
+    fun `Lyres only work up to level 20 wilderness`() {
+        val deep = Tile(3100, 3680) // Level 21
+        val player = fremennik(deep, "enchanted_lyre_2")
+
+        player.itemOption("Play", "enchanted_lyre_2")
+        tick(8)
+        assertEquals(deep, player.tile)
+        assertEquals("enchanted_lyre_2", player.lyre())
+
+        player.tele(3100, 3679) // Level 20
+        tick()
+        player.itemOption("Play", "enchanted_lyre_2")
+        assertArrived(player, "rellekka_lyre_teleport")
+        assertEquals("enchanted_lyre_1", player.lyre())
+    }
+
+    @Test
+    fun `Enchanted lyres aren't tradeable`() {
+        for (id in listOf("enchanted_lyre") + (1..6).map { "enchanted_lyre_$it" }) {
+            assertFalse(Item(id).tradeable, id)
+        }
     }
 
     @Test

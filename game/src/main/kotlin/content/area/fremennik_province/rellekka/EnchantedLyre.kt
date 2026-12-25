@@ -1,10 +1,12 @@
 package content.area.fremennik_province.rellekka
 
+import content.area.wilderness.wildernessLevel
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.quest.questCompleted
+import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
@@ -51,6 +53,18 @@ class EnchantedLyre : Script {
 
         itemOption("Play", "enchanted_lyre_#") {
             teleport(it.item.id)
+        }
+
+        teleportTakeOff("lyre") {
+            if (teleBlocked) {
+                message("A magical force has stopped you from teleporting.") // TODO proper message
+                return@teleportTakeOff false
+            }
+            if (wildernessLevel > 20) {
+                message("You can't teleport above level 20 wilderness.") // TODO proper message
+                return@teleportTakeOff false
+            }
+            true
         }
 
         teleportRemoveItems("lyre") { lyre ->
@@ -105,6 +119,10 @@ class EnchantedLyre : Script {
 
     private fun Player.teleport(type: String) {
         if (delayed) {
+            return
+        }
+        if (!questCompleted("fremennik_trials")) {
+            message("You must have completed The Fremennik Trials to play this.") // TODO proper message
             return
         }
         val destination: String = get("lyre_destination", "rellekka")
