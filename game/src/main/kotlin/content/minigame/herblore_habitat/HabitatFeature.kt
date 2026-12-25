@@ -4,10 +4,12 @@ import content.entity.gfx.areaGfx
 import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.type.Tile
 
@@ -20,6 +22,13 @@ class HabitatFeature : Script {
     init {
         objectOperate("Build", "habitat_feature_*") {
             open("habitat_feature_build")
+        }
+
+        interfaceOpened("habitat_feature_build") {
+            // Opens on what's built already https://youtu.be/QYKl41457hU?t=126
+            val feature = get("habitat_feature", "none")
+            val index = VariableDefinitions.get("habitat_feature")!!.values.toInt(feature)
+            sendScript("habitat_feature_select", index, Tables.intOrNull("habitat_features.$feature.level") ?: 1)
         }
 
         interfaceOption("Confirm", "habitat_feature_build:*") {

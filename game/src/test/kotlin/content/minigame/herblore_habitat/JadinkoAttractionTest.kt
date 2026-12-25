@@ -3,10 +3,15 @@ package content.minigame.herblore_habitat
 import WorldTest
 import containsMessage
 import interfaceOption
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import objectOption
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import world.gregs.voidps.engine.client.sendScript
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -225,5 +230,19 @@ class JadinkoAttractionTest : WorldTest() {
         player.interfaceOption("habitat_feature_build", "none", "Confirm")
         tick(3)
         assertEquals("habitat_feature_empty", patch.def(player).stringId)
+    }
+
+    @Test
+    fun `Building opens on the current feature`() {
+        mockkStatic("world.gregs.voidps.engine.client.EncodeExtensionsKt")
+        try {
+            val player = createPlayer(Tile(2953, 2909))
+            player["habitat_feature"] = "boneyard"
+            player.open("habitat_feature_build")
+
+            verify { player.sendScript("habitat_feature_select", 7, 56) }
+        } finally {
+            unmockkStatic("world.gregs.voidps.engine.client.EncodeExtensionsKt")
+        }
     }
 }

@@ -10,10 +10,13 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import set
+import world.gregs.voidps.engine.client.instruction.InterfaceHandler
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -118,6 +121,12 @@ class HabitatTravelTest : WorldTest() {
         player.inventory.add("guthixs_gift_2")
         player["habitat_store_guthixs_gift"] = 15
         player.open("habitat_potion_store")
+
+        // The client sends the potion shown on the button
+        val potion = ItemDefinitions.get("guthixs_gift_3").id
+        val handler = InterfaceHandler(get())
+        assertEquals("guthixs_gift", handler.getInterfaceItem(player, 74, 3, potion, -1)?.component)
+        assertEquals("guthixs_gift", handler.getInterfaceItem(player, 513, 16, potion, -1)?.component)
 
         player.interfaceOption("habitat_potion_store_side", "guthixs_gift", "Store-1")
         assertEquals(16, player["habitat_store_guthixs_gift", 0])
