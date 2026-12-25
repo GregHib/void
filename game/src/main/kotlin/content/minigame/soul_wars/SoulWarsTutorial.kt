@@ -54,12 +54,32 @@ class SoulWarsTutorial : Script {
             }
         }
 
+        blockTeleports("You can't teleport out of Nomad's demonstration.") { contains("soul_wars_tutorial") } // TODO proper message
+
+        // However the player goes, a moderator moving them for example, nothing of the demonstration goes with them
+        exited("soul_wars_tutorial") {
+            if (contains("soul_wars_tutorial") && tile !in Areas["soul_wars_tutorial"]) {
+                cleanUp()
+            }
+        }
+
+        playerDeath { onDeath ->
+            if (contains("soul_wars_tutorial")) {
+                onDeath.dropItems = false
+                onDeath.teleport = SoulWars.LOBBY
+            }
+        }
+
         npcOperate("Talk-to", "soul_wars_tutorial_nomad_avatar") {
-            avatars()
+            if (get("soul_wars_tutorial_stage", 0) == 0) {
+                avatars()
+            }
         }
 
         npcOperate("Talk-to", "soul_wars_tutorial_nomad_supplies") {
-            supplies()
+            if (get("soul_wars_tutorial_stage", 0) == 1) {
+                supplies()
+            }
         }
 
         npcOperate("Talk-to", "soul_wars_tutorial_nomad_ruins") {
@@ -71,9 +91,12 @@ class SoulWarsTutorial : Script {
         }
 
         npcOperate("Talk-to", "soul_wars_tutorial_nomad_obelisk") {
+            // A scene the player clicked away from is picked up again by speaking to him
             when (get("soul_wars_tutorial_stage", 0)) {
                 6 -> obelisk()
+                8 -> captured()
                 10 -> charged()
+                12 -> enemyBase()
                 else -> objective()
             }
         }
@@ -107,7 +130,7 @@ class SoulWarsTutorial : Script {
             say("I hate this job.")
             for (player in killers(3)) {
                 player["soul_wars_tutorial_stage"] = 4
-                val item = FloorItems.add(tile, "soul_fragment_tutorial", revealTicks = FloorItems.NEVER, owner = player)
+                val item = FloorItems.add(tile, "soul_fragment_tutorial", revealTicks = FloorItems.NEVER, disappearTicks = FRAGMENT_TICKS, owner = player)
                 player.markHint(item.tile)
                 player.objective()
             }
@@ -259,7 +282,8 @@ class SoulWarsTutorial : Script {
         clearHints()
         set("soul_wars_tutorial_stage", 12)
         tele(ENEMY_BASE)
-        val nomad = NPCs.add("nomad_tutorial_enemy_base", ENEMY_BASE.addY(2))
+        // Gone by himself if the player walks away part way through
+        val nomad = NPCs.add("nomad_tutorial_enemy_base", ENEMY_BASE.addY(2), ticks = ENEMY_BASE_TICKS)
         delay(2)
         npc<Neutral>("nomad_tutorial", "So, here we are in the enemy base.")
         player<Quiz>("Is that the enemy avatar over there?")
@@ -274,7 +298,9 @@ class SoulWarsTutorial : Script {
         say("Argh!")
         anim("human_death")
         delay(4)
-        NPCs.remove(nomad)
+        if (nomad.index != -1) {
+            NPCs.remove(nomad)
+        }
         clearAnim()
         // Nomad's blast is for show, the player is put in their base's graveyard as a ghost without having died
         set("soul_wars_tutorial_stage", 13)
@@ -367,6 +393,8 @@ class SoulWarsTutorial : Script {
 
     companion object {
         private const val OBELISK_TICKS = 100
+        private const val FRAGMENT_TICKS = 500
+        private const val ENEMY_BASE_TICKS = 200
         private val START = Tile(3535, 5395)
         private val OBELISK = Tile(3614, 5407)
         private val ENEMY_BASE = Tile(3690, 5415)
@@ -387,6 +415,9 @@ class SoulWarsTutorial : Script {
             if (GameObjects.at(OBELISK).none { it.id.startsWith("soul_obelisk_tutorial") }) {
                 GameObjects.add("soul_obelisk_tutorial", OBELISK, ObjectShape.CENTRE_PIECE_STRAIGHT, 1)
             }
+            set("soul_wars_tutorial", true)
+            set("blocked_equip_slots", setOf(EquipSlot.Cape))
+            set("blocked_equip_message", "You can't remove your team's colours.") // TODO proper message
             set("soul_wars_tutorial_stage", 0)
             set("soul_wars_red_avatar_level", 100)
             set("soul_wars_obelisk_control", SoulWars.NEUTRAL)
@@ -418,15 +449,23 @@ class SoulWarsTutorial : Script {
         }
 
         private fun Player.leave() {
+            cleanUp()
+            tele(SoulWars.LOBBY)
+        }
+
+        private fun Player.cleanUp() {
+            clear("soul_wars_tutorial")
             clear("soul_wars_tutorial_stage")
             clear("soul_wars_red_avatar_level")
             clear("soul_wars_obelisk_control")
+            clear("blocked_equip_slots")
+            clear("blocked_equip_message")
             clearHints()
             clearTransform()
+            closeDialogue()
             close("soul_wars_demo")
             equipment.remove(EquipSlot.Cape.index, "blue_cape_tutorial")
             inventory.removeToLimit("soul_fragment_tutorial", Int.MAX_VALUE)
-            tele(SoulWars.LOBBY)
         }
     }
 }

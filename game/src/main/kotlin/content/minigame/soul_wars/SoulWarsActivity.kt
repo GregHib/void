@@ -4,6 +4,7 @@ import content.minigame.soul_wars.SoulWars.Companion.leave
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -18,40 +19,44 @@ class SoulWarsActivity : Script {
         timerStart("soul_wars_activity") { DRAIN_TICKS }
 
         timerTick("soul_wars_activity") {
-            if (SoulWars.team(this) == null) {
-                return@timerTick Timer.CANCEL
-            }
-            // "After two minutes, this bar will begin to decrease"
-            if (hasClock("soul_wars_activity_grace")) {
-                return@timerTick Timer.CONTINUE
-            }
-            val before = get("soul_wars_activity", MAX)
-            val activity = dec("soul_wars_activity", DRAIN)
-            if (activity <= 0) {
-                message("You were removed from the game for not taking part.") // TODO proper message
-                leave(deserted = true)
-                tele(SoulWars.LOBBY)
-                return@timerTick Timer.CANCEL
-            }
-            if (activity < LOW && before >= LOW) {
-                message("<red>Your activity bar is almost empty, help your team or you will be removed from the game.") // TODO proper message
-            }
-            Timer.CONTINUE
+            drain()
         }
 
         combatAttack { (target, damage) ->
-            val team = SoulWars.team(this) ?: return@combatAttack
-            if (damage <= 0) {
-                return@combatAttack
-            }
-            val enemy = when (target) {
-                is Player -> SoulWars.team(target) == SoulWars.enemy(team)
-                is NPC -> target == SoulWars.avatar(SoulWars.enemy(team))
-                else -> false
-            }
-            if (enemy) {
+            if (damage > 0 && enemy(target)) {
                 add(this, HIT)
             }
+        }
+    }
+
+    private fun Player.drain(): Int {
+        if (SoulWars.team(this) == null) {
+            return Timer.CANCEL
+        }
+        // "After two minutes, this bar will begin to decrease"
+        if (hasClock("soul_wars_activity_grace")) {
+            return Timer.CONTINUE
+        }
+        val before = get("soul_wars_activity", MAX)
+        val activity = dec("soul_wars_activity", DRAIN)
+        if (activity <= 0) {
+            message("You were removed from the game for not taking part.") // TODO proper message
+            leave(deserted = true)
+            tele(SoulWars.LOBBY)
+            return Timer.CANCEL
+        }
+        if (activity < LOW && before >= LOW) {
+            message("<red>Your activity bar is almost empty, help your team or you will be removed from the game.") // TODO proper message
+        }
+        return Timer.CONTINUE
+    }
+
+    private fun Player.enemy(target: Character): Boolean {
+        val team = SoulWars.team(this) ?: return false
+        return when (target) {
+            is Player -> SoulWars.team(target) == SoulWars.enemy(team)
+            is NPC -> target == SoulWars.avatar(SoulWars.enemy(team))
+            else -> false
         }
     }
 

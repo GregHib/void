@@ -80,6 +80,21 @@ class SoulWars : Script {
             }
         }
 
+        // Anyone moved out by something other than the game itself, a moderator for example
+        exited("soul_wars") {
+            if (team(this) != null && tile !in Areas["soul_wars"]) {
+                leave(deserted = true)
+            }
+        }
+
+        for (team in TEAMS) {
+            exited("soul_wars_${team}_waiting_room") {
+                if (contains("soul_wars_team") && team(this) == null && !inWaitingRoom()) {
+                    leave()
+                }
+            }
+        }
+
         for (place in PLACES) {
             entered("soul_wars_${place}_control") {
                 interfaces.sendVisibility("soul_wars", "${place}_bar", true)
@@ -111,6 +126,10 @@ class SoulWars : Script {
         val minute = inc("soul_wars_rotations") % ROTATIONS_PER_MINUTE == 0
         if (minute) {
             raisePriority()
+        }
+        if (gameActive() && playing("blue").isEmpty() && playing("red").isEmpty()) {
+            endGame()
+            return
         }
         if (gameActive()) {
             capture()

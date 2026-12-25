@@ -16,22 +16,29 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
+import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectShape
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -207,8 +214,9 @@ internal class SoulWarsTest : WorldTest() {
 
     @Test
     fun `Doing nothing empties the activity bar and the player can't come back until the game ends`() {
-        val (blue, _) = startGame(1)
+        val (blue, red) = startGame(1)
         val player = blue[0]
+        keepActive(red)
 
         tick(720)
 
@@ -319,15 +327,96 @@ internal class SoulWarsTest : WorldTest() {
         val (blue, _) = startGame(1)
         val player = blue[0]
         player.tele(1886, 3228)
+        nomad["soul_wars_minutes"] = 19
+        nomad["soul_wars_rotations"] = 19
 
         player.damage(player.levels.get(Skill.Constitution))
-        tick(2)
-        nomad["soul_wars_minutes"] = 19
-        tick(110)
+        tick(3)
+        assertTrue(player.dead)
+        tick(12)
 
         assertFalse(SoulWars.gameActive())
+        assertFalse(player.dead)
         assertFalse(player.tile in Areas["soul_wars"])
         assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
+        assertFalse(player.contains("soul_wars_team"))
+    }
+
+    @Test
+    fun `The activity bar keeps running after a death`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        player.tele(1886, 3228)
+
+        player.damage(player.levels.get(Skill.Constitution))
+        tick(10)
+
+        assertTrue(player.softTimers.contains("soul_wars_activity"))
+    }
+
+    @Test
+    fun `Logging out of a game takes the player off their team and out of the arena`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+
+        Despawn.player(player)
+
+        assertTrue(SoulWars.playing("blue").isEmpty())
+        assertEquals(SoulWars.LOBBY, player.tile)
+        assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
+    }
+
+    @Test
+    fun `A base barrier lets players out but not back in`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        val barrier = createObject("soul_wars_base_barrier_blue", Tile(1815, 3225), ObjectShape.WALL_STRAIGHT, 2)
+        player.tele(1816, 3225)
+
+        player.objectOption(barrier, "Pass")
+        tick(4)
+        assertEquals(Tile(1815, 3225), player.tile)
+
+        player.objectOption(barrier, "Pass")
+        tick(4)
+        assertEquals(Tile(1815, 3225), player.tile)
+        assertTrue(player.containsMessage("You may not enter a sanctuary."))
+    }
+
+    @Test
+    fun `A bandage used on a hurt team-mate heals them`() {
+        val (blue, _) = startGame(2)
+        val (healer, hurt) = blue
+        hurt.experience.set(Skill.Constitution, 13_034_431.0)
+        hurt.levels.set(Skill.Constitution, 500)
+        healer.inventory.add("bandages_soul_wars")
+
+        val definition = InterfaceDefinitions.getComponent("inventory", "inventory")!!
+        get<InstructionHandlers>().interactInterfacePlayer.validate(
+            healer,
+            InteractInterfacePlayer(
+                playerIndex = hurt.index,
+                interfaceId = InterfaceDefinition.id(definition.id),
+                componentId = InterfaceDefinition.componentId(definition.id),
+                itemId = Item("bandages_soul_wars").def.id,
+                itemSlot = 0,
+            ),
+        )
+        tick(6)
+
+        assertEquals(599, hurt.levels.get(Skill.Constitution))
+        assertEquals(0, healer.inventory.count("bandages_soul_wars"))
+    }
+
+    @Test
+    fun `A game with nobody left in it ends`() {
+        val (blue, red) = startGame(1)
+
+        Despawn.player(blue[0])
+        Despawn.player(red[0])
+        tick(6)
+
+        assertFalse(SoulWars.gameActive())
     }
 
     private fun keepActive(players: List<Player>) {

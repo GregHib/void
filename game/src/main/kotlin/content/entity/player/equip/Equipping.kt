@@ -50,7 +50,7 @@ class Equipping : Script {
                 message("You can't remove your team's colours.")
                 return@itemOption
             }
-            if ((item.id == "blue_cape_2" || item.id == "red_cape_2") && contains("soul_wars_team")) {
+            if (item.slot == EquipSlot.Cape && (contains("soul_wars_team") || contains("soul_wars_tutorial"))) {
                 message("You can't remove your team's colours.") // TODO proper message
                 return@itemOption
             }

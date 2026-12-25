@@ -45,3 +45,9 @@ drops = [
     { id = "white_berries_noted", amount = 14 },
     { id = "cactus_spine_noted", amount = 18 },
 ]
+
+# The creatures in Nomad's demonstration leave nothing behind
+[soul_wars_demonstration_drop_table]
+drops = [
+    { id = "nothing" },
+]

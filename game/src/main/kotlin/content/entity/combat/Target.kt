@@ -210,16 +210,22 @@ object Target {
      */
     private fun soulWarsAttackable(source: Player, target: Player, sourceTeam: String?, targetTeam: String?, message: Boolean): Boolean {
         if (sourceTeam == null || targetTeam == null) {
-            if (message) source.message("You can only attack players taking part in the game.") // TODO proper message
+            if (message) {
+                source.message("You can only attack players taking part in the game.") // TODO proper message
+            }
             return false
         }
         if (sourceTeam == targetTeam) {
-            // https://youtu.be/yWtNM5GsuR4?t=9
-            if (message) source.message("You can't attack players on your own team.")
+            if (message) {
+                // https://youtu.be/yWtNM5GsuR4?t=9
+                source.message("You can't attack players on your own team.")
+            }
             return false
         }
         if (SoulWars.sheltered(source) || SoulWars.sheltered(target)) {
-            if (message) source.message("You can't fight in a graveyard.") // TODO proper message
+            if (message) {
+                source.message("You can't fight in a graveyard.") // TODO proper message
+            }
             return false
         }
         return true

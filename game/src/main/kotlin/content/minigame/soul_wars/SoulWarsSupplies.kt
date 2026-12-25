@@ -9,6 +9,7 @@ import content.entity.player.effect.energy.runEnergy
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -58,58 +59,72 @@ class SoulWarsSupplies : Script {
         }
 
         itemOnPlayerOperate("bandages_soul_wars") { (target, _, item, slot) ->
-            val team = SoulWars.team(this) ?: return@itemOnPlayerOperate
-            if (SoulWars.team(target) != team) {
-                message("You don't want to be healing your enemies!") // TODO proper message
-                return@itemOnPlayerOperate
-            }
-            if (target.levels.get(Skill.Constitution) >= target.levels.getMax(Skill.Constitution)) {
-                // https://youtu.be/x1894rQtr4s?t=54
-                message("That player does not currently need bandaging.")
-                return@itemOnPlayerOperate
-            }
-            anim("human_lockedchest")
-            delay(3)
-            if (!inventory.remove(slot, item.id)) {
-                return@itemOnPlayerOperate
-            }
-            SoulWarsActivity.add(this, BANDAGE_ACTIVITY)
-            bandage(target)
-            // https://youtu.be/DCvtvyO-UrE?t=161
-            target.message("Your team mate used a bandage to heal you.")
+            heal(target, item.id, slot)
         }
 
-        for (item in listOf("bones_soul_wars", "soul_fragment", "barricade_soul_wars", "explosive_potion_soul_wars")) {
-            itemOnPlayerOperate(item) { (target, _, item, slot) ->
-                give(target, item.id, slot, item.amount)
-            }
+        itemOnPlayerOperate("bones_soul_wars,soul_fragment,barricade_soul_wars,explosive_potion_soul_wars") { (target, _, item, slot) ->
+            give(target, item.id, slot, item.amount)
         }
 
         itemOption("Set-up", "barricade_soul_wars") {
-            val team = SoulWars.team(this) ?: return@itemOption
-            if (GameObjects.getLayer(tile, ObjectLayer.GROUND) != null || NPCs.at(tile).any { it.id.startsWith("soul_wars_barricade_") } || SANCTUARIES.any { tile in Areas[it] }) {
-                message("You can't set up a barricade here.")
-                return@itemOption
-            }
-            if (NPCs.count { it.id == "soul_wars_barricade_$team" && !it.dead } >= TEAM_BARRICADES) {
-                message("Your team has already set up $TEAM_BARRICADES barricades.") // TODO proper message
-                return@itemOption
-            }
-            if (!inventory.remove("barricade_soul_wars")) {
-                return@itemOption
-            }
-            anim("castle_wars_barricade_setup")
-            NPCs.add("soul_wars_barricade_$team", tile)
+            setUp()
         }
 
         itemOnNPCOperate("explosive_potion_soul_wars", "soul_wars_barricade_*") { (target, _, slot) ->
-            if (!NPCs.remove(target)) {
-                return@itemOnNPCOperate
-            }
-            inventory.remove(slot, "explosive_potion_soul_wars")
-            areaGfx("fire_wave_impact", target.tile, height = 90)
-            SoulWarsActivity.add(this, EXPLODE_ACTIVITY)
+            explode(target, slot)
         }
+    }
+
+    private suspend fun Player.heal(target: Player, item: String, slot: Int) {
+        val team = SoulWars.team(this) ?: return
+        if (SoulWars.team(target) != team) {
+            message("You don't want to be healing your enemies!") // TODO proper message
+            return
+        }
+        if (target.levels.get(Skill.Constitution) >= target.levels.getMax(Skill.Constitution)) {
+            // https://youtu.be/x1894rQtr4s?t=54
+            message("That player does not currently need bandaging.")
+            return
+        }
+        anim("human_lockedchest")
+        delay(3)
+        if (!inventory.remove(slot, item)) {
+            return
+        }
+        SoulWarsActivity.add(this, BANDAGE_ACTIVITY)
+        bandage(target)
+        // https://youtu.be/DCvtvyO-UrE?t=161
+        target.message("Your team mate used a bandage to heal you.")
+    }
+
+    /**
+     * Barricades can't go in a graveyard or beside an avatar
+     */
+    private fun Player.setUp() {
+        val team = SoulWars.team(this) ?: return
+        val blocked = SoulWars.sheltered(this) || tile in Areas["soul_wars_blue_avatar"] || tile in Areas["soul_wars_red_avatar"]
+        if (blocked || GameObjects.getLayer(tile, ObjectLayer.GROUND) != null || NPCs.at(tile).any { it.id.startsWith("soul_wars_barricade_") }) {
+            message("You can't set up a barricade here.")
+            return
+        }
+        if (NPCs.count { it.id == "soul_wars_barricade_$team" && !it.dead } >= TEAM_BARRICADES) {
+            message("Your team has already set up $TEAM_BARRICADES barricades.") // TODO proper message
+            return
+        }
+        if (!inventory.remove("barricade_soul_wars")) {
+            return
+        }
+        anim("castle_wars_barricade_setup")
+        NPCs.add("soul_wars_barricade_$team", tile)
+    }
+
+    private fun Player.explode(barricade: NPC, slot: Int) {
+        if (!NPCs.remove(barricade)) {
+            return
+        }
+        inventory.remove(slot, "explosive_potion_soul_wars")
+        areaGfx("fire_wave_impact", barricade.tile, height = 90)
+        SoulWarsActivity.add(this, EXPLODE_ACTIVITY)
     }
 
     private suspend fun Player.takeBandages(amount: Int) {
@@ -173,6 +188,5 @@ class SoulWarsSupplies : Script {
         private const val TEAM_BARRICADES = 10
         private const val BANDAGE_ACTIVITY = 500 // "Formerly restored about half the bar"
         private const val EXPLODE_ACTIVITY = 100 // Guessed
-        private val SANCTUARIES = listOf("soul_wars_east_graveyard", "soul_wars_west_graveyard", "soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard")
     }
 }

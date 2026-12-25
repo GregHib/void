@@ -158,5 +158,9 @@ class FamiliarCombat :
         variableSet("castle_wars_playing") { _, _, _ ->
             updateFamiliarPvpForm()
         }
+
+        variableSet("soul_wars_playing") { _, _, _ ->
+            updateFamiliarPvpForm()
+        }
     }
 }

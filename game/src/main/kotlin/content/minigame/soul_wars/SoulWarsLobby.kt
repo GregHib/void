@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
@@ -71,7 +72,7 @@ class SoulWarsLobby : Script {
             message("You cannot wear capes in the arena.")
             return false
         }
-        val illegal = (inventory.items.asSequence() + equipment.items.asSequence()).any { it.isNotEmpty() && !combatItem(it) }
+        val illegal = (inventory.items.asSequence() + equipment.items.asSequence() + beastOfBurden.items.asSequence()).any { it.isNotEmpty() && !combatItem(it) }
         if (illegal) {
             message("You can't take food or non-combat items into the game.") // TODO proper message
             return false

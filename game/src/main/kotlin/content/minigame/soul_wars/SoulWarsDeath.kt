@@ -7,6 +7,7 @@ import content.minigame.soul_wars.SoulWars.Companion.leave
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.Death.OnDeath
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
@@ -23,13 +24,7 @@ import world.gregs.voidps.type.Tile
 class SoulWarsDeath : Script {
     init {
         playerDeath { onDeath ->
-            val team = SoulWars.team(this) ?: return@playerDeath
-            onDeath.dropItems = false
-            onDeath.teleport = respawn(team).random()
-            dropSupplies()
-            set("soul_wars_ghost", true)
-            // "Dying raises the bar by 50%" https://runescape.wiki/w/Soul_Wars/Guide?oldid=4194845
-            SoulWarsActivity.add(this, 500)
+            died(onDeath)
         }
 
         for (graveyard in GRAVEYARDS) {
@@ -80,6 +75,16 @@ class SoulWarsDeath : Script {
                 option("Nevermind.")
             }
         }
+    }
+
+    private fun Player.died(onDeath: OnDeath) {
+        val team = SoulWars.team(this) ?: return
+        onDeath.dropItems = false
+        onDeath.teleport = respawn(team).random()
+        dropSupplies()
+        set("soul_wars_ghost", true)
+        // "Dying raises the bar by 50%" https://runescape.wiki/w/Soul_Wars/Guide?oldid=4194845
+        SoulWarsActivity.add(this, 500)
     }
 
     /**

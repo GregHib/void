@@ -11,6 +11,8 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.sound
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.random
@@ -43,51 +45,59 @@ class SoulWarsAvatars : Script {
         }
 
         itemOnObjectOperate("soul_fragment", "soul_obelisk*") { (target, item, slot) ->
-            val team = SoulWars.team(this) ?: return@itemOnObjectOperate
-            if (target.id != "soul_obelisk_$team") {
-                message("The obelisk is unresponsive as your team is not in control of it.") // TODO proper message
-                return@itemOnObjectOperate
-            }
-            val avatar = SoulWars.avatar(SoulWars.enemy(team))
-            val amount = minOf(item.amount, avatar["soul_wars_level", 100])
-            if (avatar.dead || amount <= 0) {
-                message("Your opponent's avatar cannot be weakened any further.") // TODO proper message
-                return@itemOnObjectOperate
-            }
-            if (!inventory.remove(slot, item.id, amount)) {
-                return@itemOnObjectOperate
-            }
-            // "Each shard sacrificed to the Soul Obelisk will lower the Avatar's level by one."
-            avatar.dec("soul_wars_level", amount)
-            // https://youtu.be/mdsn253mGv4?t=134
-            message("You charge the soul obelisk and weaken the enemy avatar.")
-            SoulWarsActivity.add(this, OFFER_ACTIVITY)
+            offer(target, item, slot)
         }
 
         itemOption("Bury", "bones_soul_wars") { (item, slot) ->
-            val team = SoulWars.team(this) ?: return@itemOption
-            if (hasClock("bone_delay")) {
-                return@itemOption
-            }
-            if (!canBury(team)) {
-                message("You can only bury these in your own base or in a graveyard your team controls.") // TODO proper message
-                return@itemOption
-            }
-            if (!inventory.remove(slot, item.id)) {
-                return@itemOption
-            }
-            start("bone_delay", 1)
-            anim("climb_down")
-            sound("bury_bones")
-            // https://runescape.wiki/w/Bones_(Soul_Wars)?oldid=4361749
-            levels.restore(Skill.Prayer, multiplier = 0.5)
-            val avatar = SoulWars.avatar(team)
-            // Players put the chance at about a half
-            if (!avatar.dead && avatar["soul_wars_level", 100] < 100 && random.nextBoolean()) {
-                avatar.inc("soul_wars_level")
-            }
-            SoulWarsActivity.add(this, BURY_ACTIVITY)
+            bury(item, slot)
         }
+    }
+
+    private fun Player.offer(obelisk: GameObject, item: Item, slot: Int) {
+        val team = SoulWars.team(this) ?: return
+        if (obelisk.id != "soul_obelisk_$team") {
+            message("The obelisk is unresponsive as your team is not in control of it.") // TODO proper message
+            return
+        }
+        val avatar = SoulWars.avatar(SoulWars.enemy(team))
+        val amount = minOf(item.amount, avatar["soul_wars_level", 100])
+        if (avatar.dead || amount <= 0) {
+            message("Your opponent's avatar cannot be weakened any further.") // TODO proper message
+            return
+        }
+        if (!inventory.remove(slot, item.id, amount)) {
+            return
+        }
+        // "Each shard sacrificed to the Soul Obelisk will lower the Avatar's level by one."
+        avatar.dec("soul_wars_level", amount)
+        // https://youtu.be/mdsn253mGv4?t=134
+        message("You charge the soul obelisk and weaken the enemy avatar.")
+        SoulWarsActivity.add(this, OFFER_ACTIVITY)
+    }
+
+    private fun Player.bury(item: Item, slot: Int) {
+        val team = SoulWars.team(this) ?: return
+        if (hasClock("bone_delay")) {
+            return
+        }
+        if (!canBury(team)) {
+            message("You can only bury these in your own base or in a graveyard your team controls.") // TODO proper message
+            return
+        }
+        if (!inventory.remove(slot, item.id)) {
+            return
+        }
+        start("bone_delay", 1)
+        anim("climb_down")
+        sound("bury_bones")
+        // https://runescape.wiki/w/Bones_(Soul_Wars)?oldid=4361749
+        levels.restore(Skill.Prayer, multiplier = 0.5)
+        val avatar = SoulWars.avatar(team)
+        // Players put the chance at about a half
+        if (!avatar.dead && avatar["soul_wars_level", 100] < 100 && random.nextBoolean()) {
+            avatar.inc("soul_wars_level")
+        }
+        SoulWarsActivity.add(this, BURY_ACTIVITY)
     }
 
     private fun Player.canAttack(team: String, avatar: NPC): Boolean {
