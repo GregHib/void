@@ -1,6 +1,7 @@
 package content.skill.mining
 
 import content.activity.shooting_star.ShootingStarHandler
+import content.area.fremennik_province.miscellania.KingdomHelp
 import content.entity.player.bank.bank
 import content.entity.player.bank.ownsItem
 import content.quest.questCompleted
@@ -63,12 +64,16 @@ class Mining : Script {
                     break
                 }
 
-                if (inventory.isFull()) {
+                val ores = Tables.itemListOrNull("rocks.${target.id}.ores") ?: break
+                if (KingdomHelp.refused(this, ores.last())) {
+                    break
+                }
+
+                if (inventory.isFull() && !KingdomHelp.donates(this, ores.last())) {
                     message("Your inventory is too full to hold any more ore.")
                     break
                 }
 
-                val ores = Tables.itemListOrNull("rocks.${target.id}.ores") ?: break
                 val ore = Rows.getOrNull("ores.${ores.last()}") ?: break
                 val stringId = target.def(this).stringId
                 val level = if (stringId.startsWith("crashed_star_tier_")) {
@@ -118,7 +123,7 @@ class Mining : Script {
                     }
                     val chance = ore.intRange("chance")
                     if (success(levels.get(Skill.Mining) + familiarBoost(Skill.Mining), chance)) {
-                        val xp = ore.int("xp") / 10.0
+                        val xp = if (KingdomHelp.donates(this, item)) KingdomHelp.EXPERIENCE else ore.int("xp") / 10.0
                         ShootingStarHandler.extraOreHandler(this, item, xp)
                         val added = addOre(this, item, target)
                         if (added > 0 || item == "stardust") {
@@ -172,6 +177,9 @@ class Mining : Script {
                 // let totalCollected grow unbounded (negative "% left of this layer").
                 return 1
             }
+        }
+        if (KingdomHelp.donate(player, ore)) {
+            return 1
         }
         var amount = when (target.id) {
             "mineral_deposit_gold" -> random.nextInt(1..4)

@@ -1,6 +1,7 @@
 package content.skill.fishing
 
 import com.github.michaelbull.logging.InlineLogger
+import content.area.fremennik_province.miscellania.KingdomHelp
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.dialogue.type.statement
 import content.quest.miniquest.barbarian_training.barbarianTaskDone
@@ -71,7 +72,11 @@ class Fishing : Script {
         var first = true
         var barehandTicks = 0
         fishing@ while (true) {
-            if (player.inventory.isFull()) {
+            if (KingdomHelp.refused(player, fish.first())) {
+                break
+            }
+
+            if (player.inventory.isFull() && !KingdomHelp.donates(player, fish.first())) {
                 player.message("Your inventory is too full to hold any more fish.")
                 break
             }
@@ -159,7 +164,7 @@ class Fishing : Script {
                     if (bait != "empty_box_fish" && !player.inventory.remove(bait)) {
                         break@fishing
                     }
-                    player.exp(Skill.Fishing, experience.toDouble())
+                    player.exp(Skill.Fishing, if (KingdomHelp.donates(player, item)) KingdomHelp.EXPERIENCE else experience.toDouble())
                     if (tackle == BAREHAND) {
                         player.exp(Skill.Strength, experience / 10.0)
                         player.anim("barehand_${item.removePrefix("raw_")}")
@@ -184,6 +189,9 @@ class Fishing : Script {
     }
 
     fun addCatch(player: Player, catch: String) {
+        if (KingdomHelp.donate(player, catch)) {
+            return
+        }
         var fish = catch
         var message = "You catch some ${fish.toLowerSpaceCase()}."
         if (bigCatch(fish)) {
