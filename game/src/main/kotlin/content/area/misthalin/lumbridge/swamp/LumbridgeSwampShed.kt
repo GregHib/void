@@ -36,6 +36,7 @@ class LumbridgeSwampShed : Script {
         }
 
         objectOperate("Take", "tools") {
+            set("nowt_tool_look_at_task", true)
             if (inventory.isFull()) {
                 message("You haven't got room to hold them.")
                 return@objectOperate

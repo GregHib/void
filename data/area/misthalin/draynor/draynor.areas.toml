@@ -67,3 +67,7 @@ x = [3094, 3094]
 y = [3240, 3241]
 level = 0
 tags = ["bank_deposit_box"]
+
+[draynor_sewers]
+x = [3072, 3135]
+y = [9600, 9727]

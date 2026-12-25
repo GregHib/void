@@ -36,6 +36,9 @@ class FairyRing : Script {
             }
             walkOverDelay(target.tile)
             this["fairy_rings_unlocked"] = true
+            if (target.id == "fairy_ring_mcgrubors_wood") {
+                set("beware_of_the_dog_task", true)
+            }
             Teleport.teleport(this, hub, "fairy_ring")
         }
 
@@ -58,6 +61,13 @@ class FairyRing : Script {
                 return@objectOperate
             }
             Teleport.teleport(this, destination.tile("tile"), "fairy_ring")
+            when (code) {
+                "aiq" -> set("i_heard_you_like_mudskips_task", true)
+                "als" -> set("beware_of_the_dog_task", true)
+                "bis" -> set("a_visit_to_charlie_task", true)
+                "dkr" -> set("dial_v_for_varrock_task", true)
+                "dks" -> set("fairy_mountaineering_task", true)
+            }
             val list: MutableList<String> = getOrPut("travel_log_locations") { mutableListOf() }
             if (!list.contains(code)) {
                 list.add(code)

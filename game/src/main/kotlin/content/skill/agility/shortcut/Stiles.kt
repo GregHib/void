@@ -13,6 +13,15 @@ import world.gregs.voidps.type.Direction
 class Stiles : Script {
 
     init {
+        objectOperate("Jump-over", "lumbridge_sc_fencejump") { (target) ->
+            if (!has(Skill.Agility, 13)) {
+                obstacle(13)
+                return@objectOperate
+            }
+            climbStile(target, Direction.SOUTH)
+            set("jumping_off_point_task", true)
+        }
+
         objectOperate("Climb-over", "freds_farm_stile") { (target) ->
             climbStile(target, Direction.NORTH)
         }

@@ -1,5 +1,6 @@
 package content.skill.cooking
 
+import content.achievement.Tasks
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.makeAmount
@@ -10,6 +11,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -127,13 +129,48 @@ class Cooking : Script {
                 obj.cookingRange -> row.intRange("chance_range")
                 else -> row.intRange("chance_fire")
             }
-            if (failedToReplace(row, item, Level.success(level, chance))) {
+            val cooked = Level.success(level, chance)
+            if (failedToReplace(row, item, cooked)) {
                 return@weakQueue
             }
+            completeTasks(item.id, cooked, obj)
             if (leftover != null && !inventory.add(leftover)) {
                 return@weakQueue
             }
             cook(row, item, count - 1, obj)
+        }
+    }
+
+    private fun Player.completeTasks(raw: String, cooked: Boolean, obj: GameObject) {
+        if (raw == "raw_rat_meat" && obj.id.startsWith("fire_") && tile in Areas["lumbridge_swamp"]) {
+            set("ratatouille_task", true) // Burning it counts as well
+        }
+        if (!cooked) {
+            return
+        }
+        when (raw) {
+            "raw_rocktail" -> if (tile in Areas["tasks_falador"]) {
+                set("youd_best_come_a_cookin_task", true)
+            }
+            "raw_shark" -> {
+                if (obj.id == "sulphur_vent") {
+                    set("crunchy_coating_task", true)
+                }
+                if (tile in Areas["greater_catherby"] && equipped(EquipSlot.Hands).id == "cooking_gauntlets") {
+                    Tasks.count(this, "gonna_need_a_bigger_range_task", 5)
+                }
+            }
+            "raw_bass" -> if (tile in Areas["greater_catherby"]) {
+                Tasks.step(this, "all_your_bass_task", "bass")
+            }
+            "raw_karambwan" -> set("drop_it_like_its_hot_task", true)
+            "spider_on_stick_raw", "spider_on_shaft_raw" -> set("arachnophagia_task", true)
+            "raw_admiral_pie" -> if (tile in Areas["seers_village"] || tile in Areas["greater_catherby"]) {
+                Tasks.step(this, "its_a_trap_no_wait_its_a_pie_task", "admiral_pie")
+            }
+            "raw_summer_pie" -> if (tile in Areas["cooking_guild"]) {
+                Tasks.step(this, "red_red_pies_of_summer_task", "summer_pie")
+            }
         }
     }
 

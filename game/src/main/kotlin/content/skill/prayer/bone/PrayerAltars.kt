@@ -5,10 +5,13 @@ import content.skill.prayer.PrayerConfigs.PRAYERS
 import content.skill.prayer.PrayerConfigs.USING_QUICK_PRAYERS
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.isCurses
+import content.skill.prayer.praying
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.GameObject
 
 class PrayerAltars : Script {
 
@@ -29,16 +32,27 @@ class PrayerAltars : Script {
             prayAtZaros()
         }
 
-        objectOperate("Pray", "prayer_altar_*") {
+        objectOperate("Pray", "prayer_altar_*") { (target) ->
+            completeTasks(target)
             pray()
         }
 
-        objectOperate("Pray-at", "prayer_altar_*") {
+        objectOperate("Pray-at", "prayer_altar_*") { (target) ->
+            completeTasks(target)
             pray()
         }
 
         objectOperate("Check", "prayer_altar_chaos_varrock") {
             message("An altar to the evil god Zamorak.")
+        }
+    }
+
+    private fun Player.completeTasks(altar: GameObject) {
+        when {
+            altar.id == "prayer_altar_lumbridge" && praying("mystic_might") -> set("gods_give_me_strength_task", true)
+            altar.id == "prayer_altar_ardougne" -> set("preaching_to_the_infected_task", true)
+            altar.id == "prayer_altar_port_sarim_church" && altar.tile in Areas["port_sarim_prayer_altar"] -> set("mudskip_the_light_fantastic_task", true)
+            altar.tile in Areas["seers_village"] -> set("a_seer_ing_light_task", true)
         }
     }
 
@@ -54,6 +68,9 @@ class PrayerAltars : Script {
     }
 
     private suspend fun Player.prayAtZaros() {
+        if (praying("soul_split")) {
+            set("splitting_headache_task", true)
+        }
         if (levels.getOffset(Skill.Prayer) < 0) {
             levels.set(Skill.Prayer, levels.getMax(Skill.Prayer))
             set("prayer_point_power_task", true)

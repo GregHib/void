@@ -41,6 +41,12 @@ class Sawmill : Script {
                     npc<Neutral>("You'll need to bring me some more logs.")
                 }
                 TransactionError.None -> {
+                    if (amount > 0) {
+                        set("plank_you_very_much_task", true)
+                    }
+                    if (plank == "mahogany_plank" && amount >= 20) {
+                        set("flatpack_backpack_task", true)
+                    }
                     val tile = Tile(3302, 3491)
                     val sawdust = FloorItems.firstOrNull(tile, "sawdust")
                     if (sawdust == null) {

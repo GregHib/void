@@ -1,0 +1,16 @@
+# How many fruit the White Tree in the palace garden has: 8 when picked clean, 12 when full
+[white_tree_fruit_stage]
+id = 985
+format = "int"
+default = 12
+persist = true
+
+[tunnel_of_chaos_open]
+id = 3524
+format = "boolean"
+persist = true
+
+[tolna_rift_rope_attached]
+id = 2032
+format = "boolean"
+persist = true

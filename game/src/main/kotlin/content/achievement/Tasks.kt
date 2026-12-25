@@ -2,6 +2,8 @@ package content.achievement
 
 import content.quest.questCompleted
 import world.gregs.voidps.cache.config.data.StructDefinition
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.BitwiseValues
 import world.gregs.voidps.engine.client.variable.BooleanValues
 import world.gregs.voidps.engine.client.variable.MapValues
 import world.gregs.voidps.engine.data.Settings
@@ -28,6 +30,7 @@ object Tasks {
         "kudos_on_the_kudos_task",
         "with_a_ten_foot_pole_task",
         "engage_task",
+        "it_all_adze_up_task", // Inferno adze is a reward from All Fired Up
         "nomadness_task",
         "double_jointed_task",
         "arch_archer_task",
@@ -85,6 +88,44 @@ object Tasks {
             }
         }
         return null
+    }
+
+    /**
+     * Counts towards a [task] which needs an action doing [total] times
+     */
+    fun count(player: Player, task: String, total: Int) {
+        if (player[task, false]) {
+            return
+        }
+        val progress = "${task.removeSuffix("_task")}_progress"
+        if (player.inc(progress) >= total) {
+            player.clear(progress)
+            player[task] = true
+        }
+    }
+
+    /**
+     * Marks off a [step] of a [task] with several parts. When made from scratch ([ordered]) the last
+     * step only counts once all the others are done.
+     */
+    fun step(player: Player, task: String, step: String, ordered: Boolean = true) {
+        if (player[task, false]) {
+            return
+        }
+        val variable = "${task.removeSuffix("_task")}_steps"
+        val steps = (VariableDefinitions.get(variable)!!.values as BitwiseValues).values
+        if (ordered && step == steps.last() && !steps.dropLast(1).all { player.containsVarbit(variable, it) }) {
+            return
+        }
+        if (!player.addVarbit(variable, step)) {
+            return
+        }
+        if (!steps.all { player.containsVarbit(variable, it) }) {
+            player.message("Task updated.") // TODO proper message
+            return
+        }
+        player.clear(variable)
+        player[task] = true
     }
 
     /**

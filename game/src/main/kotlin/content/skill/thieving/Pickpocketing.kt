@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.CombatDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -66,7 +67,11 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
             return
         }
         var chances = pickpocket.intRange("chance")
-        if (equipped(EquipSlot.Hands).id == "gloves_of_silence" && equipment.discharge(this, EquipSlot.Hands.index)) {
+        val silent = equipped(EquipSlot.Hands).id == "gloves_of_silence"
+        if (target.id.startsWith("guard_ardougne")) {
+            set("yoink_task", true)
+        }
+        if (silent && equipment.discharge(this, EquipSlot.Hands.index)) {
             chances = (chances.first + (chances.first / 20)).coerceAtMost(255)..(chances.last + (chances.last / 20)).coerceAtMost(255)
         }
         val success = pickpocketSuccess(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), chances)
@@ -107,6 +112,12 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
             )
             val xp = pickpocket.int("xp") / 10.0
             exp(Skill.Thieving, xp)
+            when {
+                target.id.startsWith("guard_varrock") && target.tile in Areas["varrock_palace_courtyard"] -> set("royale_with_thieve_task", true)
+                target.id.startsWith("guard_falador") -> set("they_have_families_to_feed_task", true)
+                target.id == "master_farmer" && target.tile in Areas["north_ardougne"] -> set("green_fingers_task", true)
+                target.id == "watchman" && silent -> set("not_on_my_watch_task", true)
+            }
         } else {
             target.face(this)
             target.say("What do you think you're doing?")

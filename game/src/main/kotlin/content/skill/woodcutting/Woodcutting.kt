@@ -1,5 +1,6 @@
 package content.skill.woodcutting
 
+import content.achievement.Tasks
 import content.activity.evil_tree.evilTreeMagic
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.bank
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.ObjectDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -99,6 +101,7 @@ class Woodcutting(val drops: DropTables) : Script {
                 val xp = log.int("xp") / 10.0
                 player.exp(Skill.Woodcutting, xp)
                 tryDropNest(player, ivy)
+                completeTasks(player, target, log.rowId)
                 if (!addLog(player, log.rowId) || deplete(player, log, target)) {
                     break
                 }
@@ -110,6 +113,20 @@ class Woodcutting(val drops: DropTables) : Script {
         }
         player.softTimers.stop("woodcutting")
         player.clearAnim()
+    }
+
+    private fun completeTasks(player: Player, tree: GameObject, log: String) {
+        when {
+            tree.id.startsWith("dead_tree") && player.tile in Areas["lumbridge_swamp"] -> player["it_was_dead_already_task"] = true
+            tree.id == "dying_tree" && player.tile in Areas["varrock_lumber_yard"] -> player["lumbering_around_task"] = true
+            tree.id == "farming_tree_patch_falador" && (log == "yew_logs" || log == "magic_logs") -> {
+                player["it_spoiled_my_view_task"] = true
+                if (log == "magic_logs") {
+                    player["i_swear_i_heard_it_scream_task"] = true
+                }
+            }
+            log == "yew_logs" && player.tile in Areas["seers_village"] -> Tasks.count(player, "see_yew_at_five_task", 5)
+        }
     }
 
     fun tryDropNest(player: Player, ivy: Boolean) {

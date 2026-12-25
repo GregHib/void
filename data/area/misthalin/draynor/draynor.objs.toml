@@ -77,3 +77,7 @@ examine = "It smells funny in there."
 [broom_draynor]
 id = 5561
 examine = "Aggie's broomstick."
+
+[telescope_wise_old_man]
+id = 7092
+examine = "I wonder what he's looking at."

@@ -98,6 +98,10 @@ fun assignTask(player: Player, master: String): Pair<String, Int>? {
     player.slayerTask = pair.first
     player.slayerTaskRemaining = pair.second
     player.slayerLastTask = pair.first
+    when (master) {
+        "vannaka" -> player["challenge_vannaka_task"] = true
+        "duradel", "lapalok" -> player["yes_my_master_task"] = true
+    }
     return pair
 }
 

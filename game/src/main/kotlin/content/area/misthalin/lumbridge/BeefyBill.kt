@@ -77,7 +77,10 @@ class BeefyBill : Script {
                 }
                 when (inventory.transaction.error) {
                     is TransactionError.Full -> message("You don't have enough bank space to store that.")
-                    TransactionError.None -> npc<Happy>("Pleasure doing business with ya, mate!")
+                    TransactionError.None -> {
+                        set("wheres_the_beef_task", true)
+                        npc<Happy>("Pleasure doing business with ya, mate!")
+                    }
                     else -> {}
                 }
             }

@@ -1,5 +1,6 @@
 package content.skill.farming
 
+import content.achievement.Tasks
 import content.skill.constitution.drink.JUJU_HERB_ONE_IN
 import content.skill.constitution.drink.jujuActive
 import world.gregs.voidps.engine.Script
@@ -7,6 +8,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.chat.toIntRange
 import world.gregs.voidps.engine.client.variable.MapValues
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -70,6 +72,9 @@ class FarmingPatchPick : Script {
         player[target.id] = player[target.id, "weeds_3"].replace("_claim", "_life1")
         val xp: Double = def.getOrNull("farming_xp") ?: return
         player.exp(Skill.Farming, xp)
+        if (target.id == "farming_fruit_tree_patch_brimhaven") {
+            player["scourge_of_scurvy_task"] = true
+        }
     }
 
     private suspend fun pick(player: Player, interact: PlayerOnObjectInteract) {
@@ -107,6 +112,14 @@ class FarmingPatchPick : Script {
                 message("You pick ${item.id.an()} ${item.def.name.lowercase()}.", ChatType.Filter)
             }
             exp(Skill.Farming, item.def["farming_xp", 0.0])
+            when (item.id) {
+                "poison_ivy_berries" if obj.id == "farming_bush_patch_varrock" -> set("burning_bush_task", true)
+                "watermelon" if obj.tile in Areas["ardougne_north_farming_patch"] -> set("what_a_melon_task", true)
+                "papaya_fruit", "coconut" -> if (obj.id == "farming_fruit_tree_patch_gnome_village") {
+                    set("a_taste_of_the_exotic_task", true)
+                }
+                "raw_potato" if obj.id.startsWith("farming_veg_patch_catherby") -> Tasks.step(this, "its_a_trap_no_wait_its_a_pie_task", "raw_potato")
+            }
             val chance = item.def.getOrNull<String>("farming_chance")?.toIntRange(inclusive = true)
             if (chance == null || !saveLife(this, chance, obj)) {
                 val value = get(obj.id, "weeds_life3")

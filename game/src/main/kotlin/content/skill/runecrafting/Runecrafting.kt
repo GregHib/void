@@ -113,9 +113,9 @@ class Runecrafting : Script {
         val pure = rune.bool("pure_essence") || !player.inventory.contains("rune_essence")
         val essenceId = if (pure) "pure_essence" else "rune_essence"
         val essence = player.inventory.count(essenceId)
+        val count = multiplier(player, rune.intListOrNull("multipliers"))
         player.inventory.transaction {
             remove(essenceId, essence)
-            val count = multiplier(player, rune.intListOrNull("multipliers"))
             add(id, essence * count)
         }
         player.start("movement_delay", 3)
@@ -129,10 +129,26 @@ class Runecrafting : Script {
                 player.gfx("bind_runes")
                 player.sound("bind_runes")
                 player.message("You bind the temple's power into ${id.toSentenceCase().plural()}.", ChatType.Filter)
+                completeTasks(player, id, essence * count)
             }
             else -> logger.warn { "Error binding runes $player $id ${player.levels.get(Skill.Runecrafting)} $essence" }
         }
         player.softTimers.stop("runecrafting")
+    }
+
+    private fun completeTasks(player: Player, rune: String, amount: Int) {
+        when (rune) {
+            "water_rune" if amount >= 100 -> player["not_waving_but_drowning_task"] = true
+            "earth_rune" if amount >= 100 -> player["a_ton_of_earth_task"] = true
+            "mind_rune" if amount >= 140 -> player["mass_production_task"] = true
+            "astral_rune" if amount >= 56 -> player["astronomical_task"] = true
+            "nature_rune" -> {
+                player["at_one_with_nature_task"] = true
+                if (amount >= 56) {
+                    player["at_one_plus_fifty_five_with_nature_task"] = true
+                }
+            }
+        }
     }
 
     private fun multiplier(player: Player, list: List<Int>?): Int {

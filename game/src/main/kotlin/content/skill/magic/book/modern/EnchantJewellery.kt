@@ -1,10 +1,12 @@
 package content.skill.magic.book.modern
 
+import content.achievement.Tasks
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -74,6 +76,9 @@ class EnchantJewellery : Script {
                     exp(Skill.Magic, xp)
                     if (spell == "enchant_level_1") {
                         set("absolutely_enchanting_task", true)
+                    }
+                    if (item.id == "ruby_amulet" && tile in Areas["lumbridge"]) {
+                        Tasks.step(this, "building_up_strength_task", "amulet_of_strength")
                     }
                 }
                 else -> return@onItem

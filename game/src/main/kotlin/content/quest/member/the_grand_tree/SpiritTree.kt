@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
@@ -111,6 +112,9 @@ class SpiritTree : Script {
             }
             if (index == -1) {
                 return@interfaceOption
+            }
+            if (tile in Areas["varrock_grand_exchange_spirit_tree"]) {
+                set("point_of_en_tree_task", true)
             }
             Teleport.teleport(this, Tile(map[index] as Int), "spirit_tree", sound = false)
             message("You feel at one with the spirit tree.")

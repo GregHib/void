@@ -205,3 +205,38 @@ format = "int"
 persist = true
 format = "bitwise"
 values = [ "lumbridge_draynor_beginner", "lumbridge_draynor_easy", "lumbridge_draynor_medium", "lumbridge_draynor_hard", "varrock_easy", "varrock_medium", "varrock_hard", "varrock_elite", "falador_easy", "falador_medium", "falador_hard", "falador_elite", "seers_village_easy", "seers_village_medium", "seers_village_hard", "seers_village_elite", "ardougne_easy", "ardougne_medium", "ardougne_hard", "ardougne_elite", "karamja_easy", "karamja_medium", "karamja_hard", "karamja_elite", "fremennik_easy", "fremennik_medium", "fremennik_hard", "fremennik_elite" ]
+
+[building_up_strength_steps]
+persist = true
+format = "bitwise"
+values = [ "ruby", "gold_bar", "ruby_amulet_unstrung", "wool", "ball_of_wool", "ruby_amulet", "amulet_of_strength" ]
+
+[have_your_cake_and_eat_it_steps]
+persist = true
+format = "bitwise"
+values = [ "uncooked_cake", "cake", "chocolate_cake" ]
+
+[pot_stop_steps]
+persist = true
+format = "bitwise"
+values = [ "unfired_bowl", "bowl" ]
+
+[unlocking_your_emotions_steps]
+persist = true
+format = "bitwise"
+values = [ "flap", "slap_head", "idea", "stomp" ]
+
+[red_red_pies_of_summer_steps]
+persist = true
+format = "bitwise"
+values = [ "pastry_dough", "pie_shell", "raw_summer_pie", "summer_pie" ]
+
+[a_bolt_from_the_blue_steps]
+persist = true
+format = "bitwise"
+values = [ "rune_bolts_unf", "runite_bolts" ]
+
+# Which enchantment Dimintheis returns lost gauntlets with
+[family_gauntlets_enchantment]
+persist = true
+format = "string"

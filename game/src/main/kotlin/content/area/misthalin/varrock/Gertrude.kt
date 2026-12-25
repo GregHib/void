@@ -4,6 +4,7 @@ import content.area.misthalin.varrock.lumber_yard.Fluffs.Companion.FLUFFS_FED_VA
 import content.area.misthalin.varrock.lumber_yard.Fluffs.Companion.FLUFFS_MILK_VAR
 import content.entity.player.AdventurersLogs
 import content.entity.player.bank.bank
+import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Bored
 import content.entity.player.dialogue.Confused
@@ -24,12 +25,16 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.queue.longQueue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class Gertrude : Script {
 
@@ -135,6 +140,16 @@ class Gertrude : Script {
     }
 
     private suspend fun Player.postQuest() {
+        // Source: "Cat training medal" page of the RuneScape Wiki, January 2011
+        if (get("pet_rats_caught", 0) >= 100 && !ownsItem("cat_training_medal")) {
+            player<Happy>("My cat has caught 100 rats!") // TODO proper message
+            if (!inventory.add("cat_training_medal")) {
+                npc<Neutral>("That deserves a medal! Come back when you've got room for it, dear.") // TODO proper message
+                return
+            }
+            set("faster_pussycat_kill_kill_task", true)
+            npc<Happy>("Well done! That deserves a medal.") // TODO proper message
+        }
         npc<Happy>("Hello dear. How are my kittens treating you?")
         choice {
             option<Quiz>("Could I have another kitten, please?") {
@@ -156,11 +171,50 @@ class Gertrude : Script {
             npc<Sad>("You've already got one of my kittens following you about. Look after that one first.")
             return
         }
+        if (equipped(EquipSlot.Ring).id == "ring_of_charos_a" && inventory.contains("coins", CHOICE_PRICE)) {
+            chooseKitten()
+            return
+        }
         if (!inventory.add("pet_kitten")) {
             // rs3: "You don't have room to hold one anyway."
             npc<Sad>("Come back when you've got room in your backpack, dear.")
             return
         }
+        npc<Happy>("Here you go - take good care of her!")
+    }
+
+    /**
+     * The ring of charos (a) talks her into letting you pick the colour for 100 coins
+     * Source: "Varrock achievements" page of the RuneScape Wiki, January 2011
+     */
+    private suspend fun Player.chooseKitten() {
+        player<Happy>("Could I choose the colour?") // TODO proper message
+        npc<Happy>("Oh, very well dear, as you asked so nicely. That will be 100 coins.") // TODO proper message
+        var kitten = ""
+        choice("Which kitten would you like?") {
+            option("Grey and white.") { kitten = "pet_kitten" }
+            option("White.") { kitten = "pet_kitten_2" }
+            option("Brown.") { kitten = "pet_kitten_3" }
+            option("More...") {
+                choice("Which kitten would you like?") {
+                    option("Black.") { kitten = "pet_kitten_4" }
+                    option("Grey and brown.") { kitten = "pet_kitten_5" }
+                    option("Grey and blue.") { kitten = "pet_kitten_6" }
+                }
+            }
+        }
+        if (kitten == "") {
+            return
+        }
+        val bought = inventory.transaction {
+            remove("coins", CHOICE_PRICE)
+            add(kitten)
+        }
+        if (!bought) {
+            npc<Sad>("Come back when you've got room in your backpack, dear.")
+            return
+        }
+        set("a_lick_of_paint_task", true)
         npc<Happy>("Here you go - take good care of her!")
     }
 
@@ -218,5 +272,9 @@ class Gertrude : Script {
         npc<Quiz>("What about Shilop?")
         player<Sad>("No sign of him either.")
         npc<Confused>("Hmm, strange; he should be in Varrock Marketplace.")
+    }
+
+    private companion object {
+        const val CHOICE_PRICE = 100
     }
 }

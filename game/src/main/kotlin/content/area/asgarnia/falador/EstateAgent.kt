@@ -15,6 +15,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -81,6 +82,9 @@ class EstateAgent : Script {
                 return@chooseRow
             }
             set("house_location", row.rowId)
+            if (tile in Areas["north_mithalin"]) {
+                set("relocation_relocation_relocation_task", true)
+            }
             npc<Happy>("Your house has been moved to $name.") // TODO proper messages
         }
     }
@@ -96,6 +100,9 @@ class EstateAgent : Script {
                 return@chooseRow
             }
             set("house_style", row.rowId)
+            if (tile in Areas["north_mithalin"] && (row.rowId == "fancy_stone" || row.rowId == "tropical_wood")) {
+                set("changing_rooms_task", true)
+            }
             npc<Happy>("Your house has been redecorated.") // TODO proper messages
         }
     }

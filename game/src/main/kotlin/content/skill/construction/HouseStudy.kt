@@ -94,7 +94,7 @@ class HouseStudy : Script {
                 message("You need to have completed Watchtower quest to create this tablet.") // TODO proper message
                 return@interfaceOption
             }
-            makeTablets(tablet, Tables.int("house_lecterns.$lectern.ticks"), amount)
+            makeTablets(tablet, Tables.int("house_lecterns.$lectern.ticks"), amount, lectern)
         }
 
         objectOperate("Study", "alchemical_chart,astronomical_chart,infernal_chart") {
@@ -157,7 +157,7 @@ class HouseStudy : Script {
     /**
      * Makes [amount] of [tablet] from soft clay and the runes for its spell, one every [ticks]
      */
-    private fun Player.makeTablets(tablet: String, ticks: Int, amount: Int) {
+    private fun Player.makeTablets(tablet: String, ticks: Int, amount: Int, lectern: String) {
         if (amount <= 0) {
             return
         }
@@ -179,10 +179,13 @@ class HouseStudy : Script {
         if (inventory.transaction.error != TransactionError.None) {
             return
         }
+        if (tablet == "varrock_teleport" && lectern.startsWith("mahogany")) {
+            set("keeping_tabs_on_varrock_task", true)
+        }
         anim("make_tablet")
         exp(Skill.Magic, Tables.int("house_tablets.$tablet.xp") / 10.0)
         weakQueue("make_tablets", ticks) {
-            makeTablets(tablet, ticks, amount - 1)
+            makeTablets(tablet, ticks, amount - 1, lectern)
         }
     }
 
