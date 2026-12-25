@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
@@ -57,7 +58,7 @@ class TeleportOther : Script {
         continueDialogue("teleport_other:continue") {
             val location: String = get("tele_other_target") ?: return@continueDialogue
             closeInterfaces()
-            if (queue.contains("teleport")) {
+            if (queue.contains("teleport") || !Teleport.takeOff(this, "*", "teleother_$location")) {
                 return@continueDialogue
             }
             queue("teleport") {
