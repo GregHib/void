@@ -1,6 +1,7 @@
 package content.skill.crafting
 
 import content.achievement.Tasks
+import content.achievement.taskRewardWorn
 import content.entity.player.dialogue.type.makeAmount
 import content.entity.player.dialogue.type.makeAmountIndex
 import content.quest.quest
@@ -22,6 +23,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.engine.queue.weakQueue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class SpinningWheel : Script {
 
@@ -117,7 +119,9 @@ class SpinningWheel : Script {
         obj.anim("spinning_wheel")
         anim("spinning")
         sound("spinning")
-        weakQueue("spin", 3) {
+        // Source: "Seer's headband 3" page of the RuneScape Wiki, January 2011
+        val fast = tile in Areas["seers_village_spinning_wheel"] && taskRewardWorn("seers_headband", EquipSlot.Hat) >= 2
+        weakQueue("spin", if (fast) 2 else 3) {
             if (!inventory.replace(id, item)) {
                 message("You need some ${id.toLowerSpaceCase()} in order to make a ${item.toLowerSpaceCase()}.")
                 return@weakQueue

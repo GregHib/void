@@ -1,8 +1,8 @@
 package content.area.karamja.brimhaven.agility_arena
 
 import content.achievement.Tasks
+import content.achievement.hasTaskReward
 import content.achievement.tasks
-import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaExp
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -14,6 +14,8 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
@@ -85,7 +87,8 @@ class PirateJackie : Script {
             message("You have been granted a ${ItemDefinitions.get(item).name.removePrefix("Clean ").lowercase()}.")
             return
         }
-        arenaExp(Tables.int("agility_arena_rewards.$reward.experience").toDouble())
+        val experience = Tables.int("agility_arena_rewards.$reward.experience").toDouble()
+        exp(Skill.Agility, if (hasTaskReward("karamja_medium")) experience * 1.1 else experience)
         message("You have been granted some Agility experience!")
     }
 }

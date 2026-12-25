@@ -188,16 +188,16 @@ class BrimhavenAgilityArenaTest : WorldTest() {
     }
 
     @Test
-    fun `Karamja gloves 2 give extra ticket experience but gloves 1 don't`() {
+    fun `Medium Karamja tasks give extra ticket experience without wearing the gloves`() {
         val player = createPlayer(Tile(2810, 3192))
         player.inventory.add("agility_arena_ticket", 2)
         player.open("brimhaven_arena_ticket_exchange")
 
-        player.equipment.set(EquipSlot.Hands.index, "karamja_gloves_1")
+        player.addVarbit("task_rewards_claimed", "karamja_easy")
         player.interfaceOption("brimhaven_arena_ticket_exchange", "experience_1", "Buy")
         assertEquals(240.0, player.experience.get(Skill.Agility))
 
-        player.equipment.set(EquipSlot.Hands.index, "karamja_gloves_2")
+        player.addVarbit("task_rewards_claimed", "karamja_medium")
         player.interfaceOption("brimhaven_arena_ticket_exchange", "experience_1", "Buy")
         assertEquals(504.0, player.experience.get(Skill.Agility))
     }

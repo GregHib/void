@@ -1,5 +1,6 @@
 package content.area.wilderness
 
+import content.achievement.taskRewardWorn
 import content.entity.obj.ObjectTeleports
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
@@ -14,8 +15,10 @@ import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.equals
+import java.util.concurrent.TimeUnit
 
 /**
  * Levers can't be pulled while teleblocked unless a forinthry bracelet is worn.
@@ -67,6 +70,9 @@ class WildernessLevers(val teleports: ObjectTeleports) : Script {
             anim("teleport_land_modern")
             if (target.tile.equals(2561, 3311)) {
                 set("i_wonder_what_this_does_task", true)
+                if (taskRewardWorn("ardougne_cloak", EquipSlot.Cape) >= 2) {
+                    start("wilderness_lever_immunity", TimeUnit.SECONDS.toTicks(10))
+                }
             }
             val message: String = target.def(this).getOrNull("land_message") ?: return@objTeleportLand
             message(message, ChatType.Filter)

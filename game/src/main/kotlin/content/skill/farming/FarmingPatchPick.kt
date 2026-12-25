@@ -1,6 +1,7 @@
 package content.skill.farming
 
 import content.achievement.Tasks
+import content.achievement.farmingExp
 import content.skill.constitution.drink.JUJU_HERB_ONE_IN
 import content.skill.constitution.drink.jujuActive
 import world.gregs.voidps.engine.Script
@@ -15,7 +16,6 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.Item
@@ -71,7 +71,7 @@ class FarmingPatchPick : Script {
         player.message("You examine the tree for signs of disease and find that it is in perfect health.", ChatType.Filter)
         player[target.id] = player[target.id, "weeds_3"].replace("_claim", "_life1")
         val xp: Double = def.getOrNull("farming_xp") ?: return
-        player.exp(Skill.Farming, xp)
+        player.farmingExp(target.id, xp)
         if (target.id == "farming_fruit_tree_patch_brimhaven") {
             player["scourge_of_scurvy_task"] = true
         }
@@ -111,7 +111,7 @@ class FarmingPatchPick : Script {
             if (tree) {
                 message("You pick ${item.id.an()} ${item.def.name.lowercase()}.", ChatType.Filter)
             }
-            exp(Skill.Farming, item.def["farming_xp", 0.0])
+            farmingExp(obj.id, item.def["farming_xp", 0.0])
             when (item.id) {
                 "poison_ivy_berries" if obj.id == "farming_bush_patch_varrock" -> set("burning_bush_task", true)
                 "watermelon" if obj.tile in Areas["ardougne_north_farming_patch"] -> set("what_a_melon_task", true)

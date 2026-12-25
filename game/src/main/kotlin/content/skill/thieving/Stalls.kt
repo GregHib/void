@@ -1,5 +1,6 @@
 package content.skill.thieving
 
+import content.achievement.ardougneCloakChances
 import content.entity.combat.underAttack
 import content.skill.summoning.familiarBoost
 import world.gregs.voidps.engine.Script
@@ -61,7 +62,7 @@ class Stalls(val drops: DropTables) : Script {
         delay(2)
         val chance: String? = def.getOrNull("chance")
         if (chance != null) {
-            val range = chance.toIntRange(inclusive = true)
+            val range = ardougneCloakChances(chance.toIntRange(inclusive = true), level = 1)
             if (!Level.success(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), range)) {
                 message("You attempt to steal from the stall but you miss your chance...")
                 return

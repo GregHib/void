@@ -1,6 +1,8 @@
 package content.skill.magic.book.modern
 
 import content.achievement.Tasks
+import content.achievement.taskRewardWorn
+import content.achievement.useDailyPerk
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -20,6 +22,7 @@ import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItemLimit.removeToLimit
 import world.gregs.voidps.engine.queue.weakQueue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class EnchantCrossbowBolt : Script {
     val set = setOf(
@@ -83,8 +86,11 @@ class EnchantCrossbowBolt : Script {
             "onyx" -> mapOf("cosmic_rune" to 1, "fire_rune" to 20, "death_rune" to 1)
             else -> return
         }.toMutableMap()
+        val free = type in FREE_BOLTS && taskRewardWorn("varrock_armour", EquipSlot.Chest) == 4 && inventory.contains("${type}_bolts") && useDailyPerk("bolt_enchant", 5)
         inventory.transaction {
-            removeItems(this@enchant, runes, "enchant_${type}_bolts", message = false)
+            if (!free) {
+                removeItems(this@enchant, runes, "enchant_${type}_bolts", message = false)
+            }
             val removed = removeToLimit("${type}_bolts", 10)
             if (removed == 0) {
                 error = TransactionError.Deficient(10)
@@ -111,5 +117,12 @@ class EnchantCrossbowBolt : Script {
             }
             else -> return
         }
+    }
+
+    private companion object {
+        /**
+         * Bolts the fourth Varrock armour can enchant without runes
+         */
+        val FREE_BOLTS = setOf("opal", "sapphire", "jade", "pearl", "emerald", "topaz", "ruby")
     }
 }

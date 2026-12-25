@@ -1,6 +1,7 @@
 package content.area.misthalin.barbarian_village.stronghold_of_security
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.taskRewardWorn
 import content.entity.player.dialogue.type.item
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.chat.plural
@@ -24,7 +25,11 @@ class SkullSceptre : Script {
             } else if (it.add.any { item -> item.id == "runed_sceptre" }) {
                 item("runed_sceptre", "The two halves of the sceptre fit perfectly. It appears to be designed to have something on top.")
             } else if (it.add.any { item -> item.id == "skull_sceptre" }) {
-                item("skull_sceptre", "The skull fits perfectly atop the sceptre. You feel there is great magical power at work here, and that the sceptre has 10 charges.")
+                val index = inventory.indexOf("skull_sceptre")
+                if (taskRewardWorn("varrock_armour", EquipSlot.Chest) == 0) {
+                    inventory.discharge(this, index, 5)
+                }
+                item("skull_sceptre", "The skull fits perfectly atop the sceptre. You feel there is great magical power at work here, and that the sceptre has ${inventory[index].charges()} charges.")
             }
         }
 

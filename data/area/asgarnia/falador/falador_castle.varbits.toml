@@ -1,0 +1,4 @@
+[falador_castle_altar_zaros]
+id = 8113
+persist = true
+format = "boolean"

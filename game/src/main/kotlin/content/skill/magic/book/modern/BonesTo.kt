@@ -1,5 +1,7 @@
 package content.skill.magic.book.modern
 
+import content.achievement.hasTaskReward
+import content.achievement.useDailyPerk
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -10,11 +12,13 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.inv.transact.operation.ReplaceItem.replace
+import world.gregs.voidps.type.random
 
 class BonesTo : Script {
     init {
@@ -48,9 +52,14 @@ class BonesTo : Script {
             player.message("You don't have any bones to cast this spell on.")
             return
         }
+        // The hard tasks of Lumbridge and Draynor give an even chance of keeping the runes, up to ten times a day
+        val lucky = tabletSlot == -1 && spell == "bones_to_bananas" && player.hasTaskReward("lumbridge_draynor_hard") && player.has(Skill.Magic, 15) && random.nextBoolean()
+        val freeCast = lucky && player.useDailyPerk("bones_to_bananas", 10)
         val success = player.inventory.transaction {
             if (tabletSlot == -1) {
-                removeItems(player, spell)
+                if (!freeCast) {
+                    removeItems(player, spell)
+                }
             } else {
                 remove(tabletSlot, spell, 1)
             }

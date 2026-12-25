@@ -1,0 +1,9 @@
+[shilo_village_gem_mine_ladder]
+option = "Climb-down"
+tile = { x = 2825, y = 2998 }
+to = { x = 2838, y = 9387 }
+
+[shilo_village_gem_mine_ladder_top]
+option = "Climb-up"
+tile = { x = 2838, y = 9388 }
+to = { x = 2825, y = 2997 }

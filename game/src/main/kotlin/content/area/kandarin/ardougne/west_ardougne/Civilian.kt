@@ -1,5 +1,6 @@
 package content.area.kandarin.ardougne.west_ardougne
 
+import content.achievement.hasTaskReward
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -52,7 +53,7 @@ class Civilian : Script {
 
     // Runes: "Tasks set" page of the RuneScape Wiki, January 2011
     private suspend fun Player.sell(cat: String) {
-        val runes = if (containsVarbit("task_rewards_claimed", "ardougne_easy")) 200 else 100
+        val runes = if (hasTaskReward("ardougne_easy")) 200 else 100
         val sold = inventory.transaction {
             remove(cat)
             add("death_rune", runes)

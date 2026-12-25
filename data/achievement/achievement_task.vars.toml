@@ -6,10 +6,6 @@ persist = true
 format = "int"
 persist = true
 
-[falador_shield_charges]
-format = "int"
-persist = true
-
 [varrock_easy]
 persist = true
 format = "list"
@@ -358,3 +354,103 @@ format = "string"
 [balmung_reclaimed]
 persist = true
 format = "boolean"
+
+[varrock_teleport_toggled]
+persist = true
+format = "boolean"
+
+[camelot_teleport_toggled]
+persist = true
+format = "boolean"
+
+[watchtower_teleport_toggled]
+persist = true
+format = "boolean"
+
+[ring_of_life_toggled]
+persist = true
+format = "boolean"
+
+[ardougne_farm_teleport_daily]
+persist = true
+format = "int"
+
+[ardougne_cloak_summoning_daily]
+persist = true
+format = "int"
+
+[falador_shield_prayer_daily]
+persist = true
+format = "int"
+
+[explorers_ring_low_level_alchemy_daily]
+persist = true
+format = "int"
+
+[explorers_ring_high_level_alchemy_daily]
+persist = true
+format = "int"
+
+[explorers_ring_superheat_item_daily]
+persist = true
+format = "int"
+
+[bones_to_bananas_daily]
+persist = true
+format = "int"
+
+[bolt_enchant_daily]
+persist = true
+format = "int"
+
+[naff_battlestaves_daily]
+persist = true
+format = "int"
+
+[cromperty_essence_daily]
+persist = true
+format = "int"
+
+[geoffrey_flax_daily]
+persist = true
+format = "int"
+
+[dell_monti_pineapples_daily]
+persist = true
+format = "int"
+
+[dell_monti_apples_daily]
+persist = true
+format = "int"
+
+[tzhaar_banker_tokkul_daily]
+persist = true
+format = "int"
+
+[fight_cave_resurrection_daily]
+persist = true
+format = "int"
+
+[coal_truck_bank_daily]
+persist = true
+format = "int"
+
+[lumbridge_hamper_daily]
+persist = true
+format = "int"
+
+[hamper_plain_pizza]
+persist = true
+format = "int"
+
+[hamper_lobster]
+persist = true
+format = "int"
+
+[hamper_tuna]
+persist = true
+format = "int"
+
+[hamper_swordfish]
+persist = true
+format = "int"

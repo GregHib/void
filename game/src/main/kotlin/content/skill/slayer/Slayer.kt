@@ -1,5 +1,6 @@
 package content.skill.slayer
 
+import content.achievement.hasTaskReward
 import content.entity.player.bank.ownsItem
 import content.quest.questCompleted
 import world.gregs.voidps.engine.client.message
@@ -186,6 +187,10 @@ fun completeAssignment(player: Player) {
         player.slayerStreak.rem(50) == 0 -> {}
         player.slayerStreak.rem(10) == 0 -> points /= 3
         else -> points /= 15
+    }
+    // TODO only the amount for every tenth task is known
+    if (points == 75 && player.slayerMaster == "lapalok" && player.hasTaskReward("karamja_elite")) {
+        points = 80
     }
     if (points >= 75 && (player.slayerMaster == "duradel" || player.slayerMaster == "lapalok")) {
         player["ten_in_a_row_task"] = true

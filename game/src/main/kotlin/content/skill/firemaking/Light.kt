@@ -16,6 +16,9 @@ object Light {
         if (player.equipped(EquipSlot.Shield).id == "lit_bug_lantern") {
             return true
         }
+        if (player.equipped(EquipSlot.Hat).id.startsWith("seers_headband") || player.inventory.items.any { it.id.startsWith("seers_headband") }) {
+            return true
+        }
         return isFiremakingCape(player.equipped(EquipSlot.Cape).id)
     }
 

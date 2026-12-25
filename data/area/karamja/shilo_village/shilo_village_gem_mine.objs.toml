@@ -1,0 +1,7 @@
+[shilo_village_gem_mine_ladder]
+id = 23585
+examine = "It leads down to a gem mine."
+
+[shilo_village_gem_mine_ladder_top]
+id = 23584
+examine = "It leads up."

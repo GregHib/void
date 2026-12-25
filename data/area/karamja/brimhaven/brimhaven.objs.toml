@@ -77,3 +77,7 @@ examine = "Handy for boarding the ship."
 [travel_cart_brimhaven]
 id = 2230
 examine = "A sturdy cart for travelling in."
+
+[brimhaven_dungeon_hole]
+id = 55342
+examine = "It looks like a quick way down."

@@ -120,14 +120,19 @@ class Teleports : Script {
     fun removeItem(player: Player, item: String): Boolean = player.inventory.remove(item)
 
     fun teleport(player: Player, option: ItemOption) {
-        val definition = Areas.getOrNull(option.item.id) ?: return
-        val type = if (definition.tags.contains("scroll")) "scroll" else "tablet"
+        val definition = Areas.getOrNull(player.destination(option.item.id)) ?: return
+        val type = if (Areas.getOrNull(option.item.id)?.tags?.contains("scroll") == true) "scroll" else "tablet"
         Teleport.teleport(player, definition.area.random(player)!!, type, spell = option.item.id)
     }
+
+    /**
+     * Some teleports can be changed by finishing tasks
+     */
+    private fun Player.destination(teleport: String) = if (get("${teleport}_toggled", false)) Tables.string("task_toggles.$teleport.area") else teleport
 
     fun Player.cast(id: String, component: String) {
         val xp = Tables.intOrNull("spells.$component.xp") ?: 0
         val book = id.removeSuffix("_spellbook")
-        Teleport.teleport(this, area = component, type = book, xp = xp / 10.0, spell = component)
+        Teleport.teleport(this, area = destination(component), type = book, xp = xp / 10.0, spell = component)
     }
 }

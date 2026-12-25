@@ -1,5 +1,6 @@
 package content.area.kandarin.yanille
 
+import content.achievement.hasTaskReward
 import content.entity.player.bank.bank
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Angry
@@ -204,7 +205,7 @@ class Bert : Script {
                     npc<Happy>("Yep, I dropped it off a while ago. Mebbe come back tomorrow fer some more.")
                     return@option
                 }
-                if (!bank.add("bucket_of_sand", SAND_PER_DAY)) {
+                if (!bank.add("bucket_of_sand", if (hasTaskReward("ardougne_elite")) 120 else SAND_PER_DAY)) {
                     npc<Sad>("Yer bank be too full fer all tha' sand, come back when yer made some room.")
                     return@option
                 }

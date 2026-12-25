@@ -70,3 +70,54 @@ level = 0
 x = [2495, 2509]
 y = [3478, 3492]
 level = 0
+
+[varrock_teleport_grand_exchange]
+x = [3162, 3165]
+y = [3459, 3462]
+level = 0
+
+[camelot_teleport_seers_village]
+x = [2724, 2727]
+y = [3483, 3486]
+level = 0
+
+# TODO exact tiles are unknown
+[watchtower_teleport_yanille]
+x = [2604, 2607]
+y = [3090, 3093]
+level = 0
+
+# TODO exact tiles are unknown
+[ring_of_life_ardougne]
+x = [2660, 2663]
+y = [3304, 3307]
+level = 0
+
+[ardougne_monastery_teleport]
+x = [2606, 2608]
+y = [3221, 3223]
+level = 0
+
+[ardougne_farm_teleport]
+x = [2663, 2665]
+y = [3374, 3376]
+level = 0
+
+[shilo_village_gem_mine_teleport]
+x = [2840, 2842]
+y = [9386, 9388]
+level = 0
+
+[cabbage_field_teleport]
+x = [3052, 3054]
+y = [3290, 3292]
+level = 0
+
+[ardougne_north_bank_teleport]
+x = [2614, 2618]
+y = [3332, 3334]
+level = 0
+
+[stronghold_of_security]
+x = [1856, 2047]
+y = [5184, 5247]

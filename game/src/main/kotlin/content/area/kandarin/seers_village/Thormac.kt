@@ -1,5 +1,6 @@
 package content.area.kandarin.seers_village
 
+import content.achievement.hasTaskReward
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -46,7 +47,7 @@ class Thormac : Script {
     }
 
     // Source: "Thormac" and "Mystic staff" pages of the RuneScape Wiki, January 2011
-    private fun Player.price() = if (containsVarbit("task_rewards_claimed", "seers_village_hard")) 27_000 else 40_000
+    private fun Player.price() = if (hasTaskReward("seers_village_hard")) 27_000 else 40_000
 
     private suspend fun Player.enchant() {
         val staves = inventory.items.map { it.id }.distinct().filter { mystic(it) != null }

@@ -273,3 +273,41 @@ taskmaster = "Advisor Ghrim on Miscellania"
 item = "fremennik_sea_boots_4"
 previous = "fremennik_hard"
 lamps = ["antique_lamp_elite_fremennik_tasks_40k", "antique_lamp_elite_fremennik_tasks_30k", "antique_lamp_elite_fremennik_tasks_30k", "antique_lamp_elite_fremennik_tasks_30k", "antique_lamp_elite_fremennik_tasks_30k"]
+
+[task_toggles]
+required = "string"
+taskmasters = "list<string>"
+area = "string"
+place = "string"
+other = "string"
+
+# Rat Burgiss, Reldo or Vannaka
+[.varrock_teleport]
+required = "varrock_easy"
+taskmasters = ["varrock_easy", "varrock_medium", "varrock_hard"]
+area = "varrock_teleport_grand_exchange"
+place = "Varrock Square"
+other = "the Grand Exchange"
+
+# Any seer
+[.camelot_teleport]
+required = "seers_village_hard"
+taskmasters = ["seers_village_easy"]
+area = "camelot_teleport_seers_village"
+place = "Camelot"
+other = "Seers' Village"
+
+# TODO who changes the next two is unknown
+[.watchtower_teleport]
+required = "ardougne_hard"
+taskmasters = ["ardougne_hard"]
+area = "watchtower_teleport_yanille"
+place = "the Watchtower"
+other = "Yanille"
+
+[.ring_of_life]
+required = "ardougne_medium"
+taskmasters = ["ardougne_medium"]
+area = "ring_of_life_ardougne"
+place = "your respawn point"
+other = "Ardougne"

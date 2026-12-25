@@ -1,6 +1,7 @@
 package content.area.kandarin.ourania
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.taskRewardWorn
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -17,6 +18,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItemLimit.removeToLimit
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
 class OuraniaAltar(val drops: DropTables) : Script {
@@ -43,7 +45,7 @@ class OuraniaAltar(val drops: DropTables) : Script {
                     val row = Rows.get("runes.${item.id}")
                     val doubleChance = row.int("ourania_double_chance")
                     val xp = row.int("xp") / 10.0
-                    val amount = if (get("ardougne_medium_diary_complete", false) && random.nextDouble(100.0) <= doubleChance) 2 else 1
+                    val amount = if (taskRewardWorn("ardougne_cloak", EquipSlot.Cape) >= 2 && random.nextDouble(100.0) <= doubleChance) 2 else 1
                     usedArdougneCloak = usedArdougneCloak || amount == 2
                     add(item.id, amount)
                     experience += xp * 2.0

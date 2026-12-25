@@ -1,0 +1,4 @@
+[shilo_village_gem_mine_ladder]
+id = 3610
+persist = true
+format = "boolean"

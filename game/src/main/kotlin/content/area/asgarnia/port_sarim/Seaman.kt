@@ -1,5 +1,6 @@
 package content.area.asgarnia.port_sarim
 
+import content.achievement.karamjaFare
 import content.entity.obj.ship.boatTravel
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -25,14 +26,14 @@ class Seaman : Script {
     init {
         npcOperate("Talk-to", "seaman_lorris*,captain_tobias*,seaman_thresnor*") {
             npc<Quiz>("Do you want to go on a trip to Karamja?")
-            npc<Neutral>("The trip will cost you 30 coins.")
+            npc<Neutral>("The trip will cost you $karamjaFare coins.")
             choice {
                 option<Happy>("Yes please.") {
-                    if (!inventory.remove("coins", 30)) {
+                    if (!inventory.remove("coins", karamjaFare)) {
                         player<Sad>("Oh dear, I don't seem to have enough money.")
                         return@option
                     }
-                    travel("You pay 30 coins and board the ship.")
+                    travel("You pay $karamjaFare coins and board the ship.")
                 }
                 if (charmed) {
                     option("Or I could pay you nothing at all...") {
@@ -51,11 +52,11 @@ class Seaman : Script {
             if (!questCompleted("pirates_treasure")) {
                 return@npcOperate message("You may only use the Pay-fare option after completing Pirate's Treasure.")
             }
-            if (!inventory.remove("coins", 30)) {
+            if (!inventory.remove("coins", karamjaFare)) {
                 message("You do not have enough money for that.")
                 return@npcOperate
             }
-            travel("You pay 30 coins and board the ship.")
+            travel("You pay $karamjaFare coins and board the ship.")
         }
     }
 

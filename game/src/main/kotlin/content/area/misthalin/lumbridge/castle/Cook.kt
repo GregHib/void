@@ -1,6 +1,9 @@
 package content.area.misthalin.lumbridge.castle
 
+import content.achievement.hasTaskReward
+import content.achievement.useDailyPerk
 import content.entity.player.AdventurersLogs
+import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
 import content.quest.quest
@@ -101,6 +104,12 @@ class Cook : Script {
     }
 
     suspend fun Player.completed() {
+        if (hasTaskReward("lumbridge_draynor_hard") && !ownsItem("hamper") && inventory.spaces > 0 && useDailyPerk("lumbridge_hamper", 1)) {
+            Hamper.fill(this)
+            npc<Happy>("Hello, friend! I've made up a hamper of food for you.") // TODO proper message
+            item("hamper", "The cook gives you a hamper.") // TODO proper message
+            return
+        }
         npc<Happy>("Hello, friend, how is the adventuring going?")
         choice {
             option("I'm getting strong and mighty.") {

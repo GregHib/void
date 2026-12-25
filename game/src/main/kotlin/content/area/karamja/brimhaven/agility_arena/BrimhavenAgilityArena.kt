@@ -174,7 +174,7 @@ class BrimhavenAgilityArena : Script {
         }
         set("brimhaven_arena_tagged", true)
         if (get("brimhaven_arena_active", false)) {
-            addOrDrop("agility_arena_ticket")
+            addOrDrop("agility_arena_ticket", if (karamjaGloves() == 4 && random.nextInt(4) == 0) 2 else 1)
             jingle("brimhaven_agility_ticket")
             set("just_the_ticket_task", true)
             message("You have received an Agility Arena Ticket!")
@@ -249,7 +249,7 @@ class BrimhavenAgilityArena : Script {
         fun Player.karamjaGloves() = equipped(EquipSlot.Hands).id.removePrefix("karamja_gloves_").toIntOrNull() ?: 0
 
         /**
-         * Agility [experience] with 10% extra wearing Karamja gloves 2 or better, from obstacles and tickets alike
+         * Agility [experience] with 10% extra wearing Karamja gloves 2 or better, from obstacles
          */
         fun Player.arenaExp(experience: Double) {
             exp(Skill.Agility, if (karamjaGloves() >= 2) experience * 1.1 else experience)

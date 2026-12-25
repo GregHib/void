@@ -1,5 +1,6 @@
 package content.area.karamja.musa_point
 
+import content.achievement.karamjaFare
 import content.entity.obj.ship.boatTravel
 import content.entity.player.dialogue.Bored
 import content.entity.player.dialogue.Happy
@@ -49,7 +50,7 @@ class CustomsOfficer : Script {
             if (confiscateRum()) {
                 return@npcOperate
             }
-            if (!inventory.remove("coins", 30)) {
+            if (!inventory.remove("coins", karamjaFare)) {
                 message("You do not have enough money for that.")
                 return@npcOperate
             }
@@ -100,10 +101,10 @@ class CustomsOfficer : Script {
             }
             return
         }
-        npc<Neutral>("Well you've got some odd stuff, but it's all legal. Now you need to pay a boarding charge of 30 coins.")
+        npc<Neutral>("Well you've got some odd stuff, but it's all legal. Now you need to pay a boarding charge of $karamjaFare coins.")
         choice {
             option("Ok.") {
-                if (!inventory.remove("coins", 30)) {
+                if (!inventory.remove("coins", karamjaFare)) {
                     player<Sad>("Oh dear, I don't seem to have enough money.")
                     return@option
                 }
@@ -149,7 +150,7 @@ class CustomsOfficer : Script {
         get() = equipped(EquipSlot.Ring).id == "ring_of_charos_a"
 
     private suspend fun Player.travel(officer: NPC) {
-        message("You pay 30 coins and board the ship.")
+        message("You pay $karamjaFare coins and board the ship.")
         if (officer.tile in Areas["brimhaven"]) {
             boatTravel("brimhaven_to_ardougne", 5, Tile(2683, 3268, 1))
             set("avast_ardougne_task", true)

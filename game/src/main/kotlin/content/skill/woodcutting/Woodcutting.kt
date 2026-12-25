@@ -1,6 +1,7 @@
 package content.skill.woodcutting
 
 import content.achievement.Tasks
+import content.achievement.taskRewardWorn
 import content.activity.evil_tree.evilTreeMagic
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.bank
@@ -39,6 +40,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.engine.suspend.awaitDialogues
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
 class Woodcutting(val drops: DropTables) : Script {
@@ -98,10 +100,15 @@ class Woodcutting(val drops: DropTables) : Script {
                 break
             }
             if (success(player.levels.get(Skill.Woodcutting) + player.familiarBoost(Skill.Woodcutting), hatchet, log)) {
-                val xp = log.int("xp") / 10.0
+                val headband = player.taskRewardWorn("seers_headband", EquipSlot.Hat)
+                val xp = log.int("xp") / 10.0 + if (headband >= 2 && log.rowId == "maple_logs") 10.0 else 0.0
                 player.exp(Skill.Woodcutting, xp)
                 tryDropNest(player, ivy)
                 completeTasks(player, target, log.rowId)
+                // TODO chance of a second log is unknown
+                if (headband >= 1 && log.rowId == "logs" && player.inventory.spaces > 1 && random.nextInt(2) == 0) {
+                    addLog(player, log.rowId)
+                }
                 if (!addLog(player, log.rowId) || deplete(player, log, target)) {
                     break
                 }

@@ -13,3 +13,7 @@ examine = "Always a source of good bargains."
 [misc_dummy_coalrock1]
 id = 4676
 examine = "A rocky outcrop."
+
+[miscellania_broken_pier]
+id = 41531
+examine = "It looks like it was once connected to the other side."

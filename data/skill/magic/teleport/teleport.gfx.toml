@@ -107,3 +107,21 @@ id = 2517
 
 [teleport_land_group_gatestone]
 id = 2517
+
+[teleport_ardougne_monastery]
+id = 2172
+
+[teleport_land_ardougne_monastery]
+id = 2173
+
+[teleport_ardougne_farm]
+id = 761
+
+[teleport_land_ardougne_farm]
+id = 762
+
+[teleport_explorers_ring]
+id = 1731
+
+[teleport_land_explorers_ring]
+id = 1732

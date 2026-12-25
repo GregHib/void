@@ -1,14 +1,16 @@
 package content.area.kandarin.seers_village
 
+import content.achievement.dailyPerkUsed
+import content.achievement.hasTaskReward
+import content.achievement.useDailyPerk
+import content.entity.player.bank.bank
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
-import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 private const val COAL_TRUCK_DISPLAY_KEY = "coal_truck_coal"
 private const val COAL_TRUCK_COUNT = "coal_truck_coal_count"
@@ -21,11 +23,11 @@ private const val COAL_TRUCK_BASE_DISPLAY_OFFSET = COAL_TRUCK_DISPLAY_FULL - COA
 private const val ACTIVE_COAL_TRUCKS =
     "coal_truck,coal_truck_with_some_coal,coal_truck_almost_half_full,coal_truck_nearly_full,coal_truck_full,coal_truck_impressively_stacked,coal_truck_maximum_stack"
 
-private enum class CoalTruckTier(val capacity: Int, val headbandId: String? = null) {
+private enum class CoalTruckTier(val capacity: Int, val tasks: String? = null) {
     Base(COAL_TRUCK_DEFAULT_CAPACITY),
-    Easy(COAL_TRUCK_HEADBAND_1_CAPACITY, "seers_headband_1"),
-    Medium(COAL_TRUCK_HEADBAND_2_CAPACITY, "seers_headband_2"),
-    Hard(COAL_TRUCK_HEADBAND_3_CAPACITY, "seers_headband_3"),
+    Easy(COAL_TRUCK_HEADBAND_1_CAPACITY, "seers_village_easy"),
+    Medium(COAL_TRUCK_HEADBAND_2_CAPACITY, "seers_village_medium"),
+    Hard(COAL_TRUCK_HEADBAND_3_CAPACITY, "seers_village_hard"),
 }
 
 class CoalTrucks : Script {
@@ -36,6 +38,7 @@ class CoalTrucks : Script {
         }
 
         itemOnObjectOperate("coal", ACTIVE_COAL_TRUCKS) {
+            bankCoal()
             val stored = coalTruckCount()
             val capacity = coalTruckCapacity()
             val space = capacity - stored
@@ -96,6 +99,22 @@ class CoalTrucks : Script {
         }
     }
 
+    /**
+     * The first 200 coal of each day goes straight to the bank after the elite tasks, leaving the truck empty
+     */
+    private fun Player.bankCoal() {
+        if (!hasTaskReward("seers_village_elite")) {
+            return
+        }
+        val amount = minOf(inventory.count("coal"), 200 - dailyPerkUsed("coal_truck_bank"))
+        if (amount <= 0 || !bank.add("coal", amount)) {
+            return
+        }
+        inventory.remove("coal", amount)
+        useDailyPerk("coal_truck_bank", 200, amount)
+        message("$amount of your coal is sent straight to your bank.") // TODO proper message
+    }
+
     private fun Player.normaliseCoalTruckState(): Int {
         val display = get(COAL_TRUCK_DISPLAY_KEY, 0).coerceIn(0, COAL_TRUCK_HEADBAND_3_CAPACITY)
         val count = get(COAL_TRUCK_COUNT, 0)
@@ -132,22 +151,8 @@ class CoalTrucks : Script {
     }
 
     private fun Player.hasCoalTruckTier(tier: CoalTruckTier): Boolean {
-        val headband = tier.headbandId ?: return false
-        return equipped(EquipSlot.Hat).id == headband
+        return hasTaskReward(tier.tasks ?: return false)
     }
-    // Future diary gate:
-    // Seers' headband 4 should not raise truck capacity beyond the hard-tier 196.
-    // Instead, the first 200 coal stored each day should be sent straight to the bank,
-    // so the first trip of the day can bank 200 coal and still fill the truck with 196.
-    //
-    // return equipped(EquipSlot.Hat).id == headband && hasCoalTruckDiaryUnlock(tier)
-    //
-    // private fun Player.hasCoalTruckDiaryUnlock(tier: CoalTruckTier): Boolean = when (tier) {
-    //     CoalTruckTier.Base -> true
-    //     CoalTruckTier.Easy -> get("seers_easy_diary_complete", false)
-    //     CoalTruckTier.Medium -> get("seers_medium_diary_complete", false)
-    //     CoalTruckTier.Hard -> get("seers_hard_diary_complete", false)
-    // }
 }
 
 private fun coalTruckCountValue(display: Int, capacity: Int): Int = when {

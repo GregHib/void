@@ -1,6 +1,8 @@
 package content.area.karamja.tzhaar_city
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.hasTaskReward
+import content.achievement.useDailyPerk
 import content.entity.combat.Combat
 import content.entity.combat.hit.damage
 import content.entity.combat.killer
@@ -209,6 +211,11 @@ class TzhaarFightCave(
                 return@playerDeath
             }
             it.dropItems = false
+            if (hasTaskReward("karamja_elite") && useDailyPerk("fight_cave_resurrection", 1)) {
+                it.teleport = tile
+                message("Your Karamja gloves bring you back to life.") // TODO proper message
+                return@playerDeath
+            }
             it.teleport = outside
             World.queue("fight_cave_death_$index", 3) {
                 queue.clear()

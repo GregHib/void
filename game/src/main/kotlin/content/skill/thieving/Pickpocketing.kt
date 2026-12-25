@@ -1,6 +1,7 @@
 package content.skill.thieving
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.ardougneCloakChances
 import content.area.misthalin.ham_hideout.HamHideout
 import content.entity.effect.stun
 import content.skill.slayer.categories
@@ -74,6 +75,7 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         if (silent && equipment.discharge(this, EquipSlot.Hands.index)) {
             chances = (chances.first + (chances.first / 20)).coerceAtMost(255)..(chances.last + (chances.last / 20)).coerceAtMost(255)
         }
+        chances = ardougneCloakChances(chances, level = 2)
         val success = pickpocketSuccess(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), chances)
         val table = pickpocket.string("table")
         val multiplier = lootMultiplier(pickpocket, level)

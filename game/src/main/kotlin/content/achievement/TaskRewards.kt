@@ -11,8 +11,10 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -36,14 +38,33 @@ suspend fun Player.taskMaster(vararg sets: String, options: ChoiceOption.() -> U
         option<Happy>("Can I claim any rewards from you?") {
             claimTaskRewards(*sets)
         }
+        for (toggle in Tables.get("task_toggles").rows()) {
+            if (hasTaskReward(toggle.string("required")) && toggle.stringList("taskmasters").any { it in sets }) {
+                toggleOption(this@taskMaster, toggle)
+            }
+        }
         options()
         option<Idle>("Sorry, I was just leaving.")
     }
 }
 
+/**
+ * Option to swap where a teleport goes
+ */
+private fun ChoiceOption.toggleOption(player: Player, toggle: RowDefinition) {
+    val changed = player["${toggle.rowId}_toggled", false]
+    val name = toggle.rowId.toLowerSpaceCase().replaceFirstChar { it.uppercase() }
+    val destination = toggle.string(if (changed) "place" else "other")
+    option<Quiz>("Can you change my $name to $destination?") {
+        // TODO proper message
+        player["${toggle.rowId}_toggled"] = !changed
+        npc<Happy>("Of course. It will take you to $destination from now on.") // TODO proper message
+    }
+}
+
 suspend fun Player.claimTaskRewards(vararg sets: String) {
     for (set in sets) {
-        if (containsVarbit("task_rewards_claimed", set)) {
+        if (hasTaskReward(set)) {
             continue
         }
         val reward = Rows.get("task_rewards.$set")
@@ -53,7 +74,7 @@ suspend fun Player.claimTaskRewards(vararg sets: String) {
         claimTaskReward(set, reward)
         return
     }
-    val last = sets.lastOrNull { containsVarbit("task_rewards_claimed", it) }
+    val last = sets.lastOrNull { hasTaskReward(it) }
     if (last != null && replaceTaskReward(Rows.get("task_rewards.$last"))) {
         return
     }
@@ -62,7 +83,7 @@ suspend fun Player.claimTaskRewards(vararg sets: String) {
 
 private suspend fun Player.claimTaskReward(set: String, reward: RowDefinition) {
     val previous = reward.stringOrNull("previous")
-    if (previous != null && !containsVarbit("task_rewards_claimed", previous)) {
+    if (previous != null && !hasTaskReward(previous)) {
         npc<Neutral>("You'll need to claim the reward for the easier Tasks first. Speak to ${Rows.get("task_rewards.$previous").string("taskmaster")}.") // TODO proper message
         return
     }

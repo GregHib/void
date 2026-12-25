@@ -1,6 +1,7 @@
 package content.entity.death
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.TaskDrops
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.attackers
@@ -113,6 +114,9 @@ class NPCDeath(
             .map { it.toItem() }
             .filter { World.members || !it.def.members }
             .toMutableList()
+        if (killer is Player) {
+            TaskDrops.modify(killer, npc, drops)
+        }
         AuditLog.event(npc, "dropped", *drops.toTypedArray())
         if (killer is Player && killer.inDungeoneering) {
             for (item in drops) {

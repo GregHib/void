@@ -204,7 +204,7 @@ class Mining : Script {
     private fun diaryDoubleOre(player: Player, ore: String): Boolean {
         val level1 = ore == "copper_ore" || ore == "tin_ore" || ore == "iron_ore" || ore == "coal"
         val level2 = level1 || ore == "mithril_ore"
-        val level3 = level2 || ore == "adamant_ore"
+        val level3 = level2 || ore == "adamantite_ore"
         return when (player.equipped(EquipSlot.Chest).id) {
             "varrock_armour_1" if (level1 && random.nextInt(100) < 8) -> true
             "varrock_armour_2" if (level2 && random.nextInt(100) < 10) -> true

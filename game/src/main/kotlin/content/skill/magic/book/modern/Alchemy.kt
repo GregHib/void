@@ -49,34 +49,49 @@ class Alchemy : Script {
         }
     }
 
-    private fun alch(player: Player, spell: String, item: Item) {
-        player.tab(Tab.Inventory)
-        val coins = (item.def.cost * if (spell == "high_level_alchemy") 0.6 else 0.4).toInt()
-        if (player.hasClock("action_delay")) {
-            return
-        }
-        player.inventory.transaction {
-            removeItems(player, spell)
-            remove(item.id)
-            add("coins", coins)
-        }
-        when (player.inventory.transaction.error) {
-            is TransactionError.Deficient -> return
-            is TransactionError.Full -> player.inventoryFull("room in your inventory")
-            TransactionError.Invalid -> return
-            TransactionError.None -> {
-                player.start("action_delay", 3)
-                if (spell == "high_level_alchemy" && item.id.startsWith("magic_shortbow") && player.tile in Areas["seers_village_bank"]) {
-                    player["alch_aholic_task"] = true
-                }
-                AuditLog.event(player, "alched", item, coins, spell == "high_level_alchemy", player.tile)
-                val row = Rows.get("spells.$spell")
-                player.anim(Magic.animation(player, row))
-                player.gfx(Magic.graphic(player, row))
-                player.sound(spell)
-                player.exp(Skill.Magic, row.int("xp") / 10.0)
-                player.tab(Tab.MagicSpellbook)
+    companion object {
+        /**
+         * Turns an [item] into coins, without runes when [free]
+         */
+        fun alch(player: Player, spell: String, item: Item, free: Boolean = false): Boolean {
+            if (!free) {
+                player.tab(Tab.Inventory)
             }
+            val coins = (item.def.cost * if (spell == "high_level_alchemy") 0.6 else 0.4).toInt()
+            if (player.hasClock("action_delay")) {
+                return false
+            }
+            player.inventory.transaction {
+                if (!free) {
+                    removeItems(player, spell)
+                }
+                remove(item.id)
+                add("coins", coins)
+            }
+            when (player.inventory.transaction.error) {
+                is TransactionError.Deficient -> return false
+                is TransactionError.Full -> {
+                    player.inventoryFull("room in your inventory")
+                    return false
+                }
+                TransactionError.Invalid -> return false
+                TransactionError.None -> {
+                    player.start("action_delay", 3)
+                    if (spell == "high_level_alchemy" && item.id.startsWith("magic_shortbow") && player.tile in Areas["seers_village_bank"]) {
+                        player["alch_aholic_task"] = true
+                    }
+                    AuditLog.event(player, "alched", item, coins, spell == "high_level_alchemy", player.tile)
+                    val row = Rows.get("spells.$spell")
+                    player.anim(Magic.animation(player, row))
+                    player.gfx(Magic.graphic(player, row))
+                    player.sound(spell)
+                    player.exp(Skill.Magic, row.int("xp") / 10.0)
+                    if (!free) {
+                        player.tab(Tab.MagicSpellbook)
+                    }
+                }
+            }
+            return true
         }
     }
 }

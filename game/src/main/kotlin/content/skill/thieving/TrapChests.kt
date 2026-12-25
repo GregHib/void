@@ -1,9 +1,12 @@
 package content.skill.thieving
 
+import content.achievement.taskRewardWorn
 import content.entity.combat.hit.damage
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -15,6 +18,7 @@ import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class TrapChests(val tables: DropTables) : Script {
 
@@ -96,6 +100,10 @@ class TrapChests(val tables: DropTables) : Script {
             exp(Skill.Thieving, exp)
             val restock: Int = target.def.getOrNull("restock") ?: return@objectOperate
             target.replace("${name}_empty", ticks = restock)
+            // TODO without the cloak these chests teleport to a random location
+            if (taskRewardWorn("ardougne_cloak", EquipSlot.Cape) >= 3 && (target.id == "blood_rune_chest" || target.tile in Areas["ardougne"])) {
+                Teleport.teleport(this, "ardougne_north_bank_teleport", "modern")
+            }
         }
 
         objectOperate("Open", "trap_chest_empty") {
