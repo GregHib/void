@@ -6,6 +6,9 @@ items = "list<item>"
 id = 63
 items = [
     "silver_bolts",
+    "silver_bolts_p",
+    "silver_bolts_p+",
+    "silver_bolts_p++",
     "bronze_bolts",
     "bronze_bolts_p",
     "bronze_bolts_p+",
@@ -19,6 +22,9 @@ items = [
     "pearl_bolts",
     "pearl_bolts_e",
     "blurite_bolts",
+    "blurite_bolts_p",
+    "blurite_bolts_p+",
+    "blurite_bolts_p++",
     "jade_bolts",
     "jade_bolts_e",
     "steel_bolts",
