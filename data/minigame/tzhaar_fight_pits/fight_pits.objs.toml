@@ -1,0 +1,11 @@
+[hot_vent_door_fight_pits_arena]
+id = 9368
+examine = "A barrier of heat."
+
+[hot_vent_door_fight_pits_entrance]
+id = 9369
+examine = "A barrier of heat."
+
+[viewing_orb_fight_pits]
+id = 9391
+examine = "I spy with my little eye..."

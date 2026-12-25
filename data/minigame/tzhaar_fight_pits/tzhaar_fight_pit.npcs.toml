@@ -8,7 +8,6 @@ mage = 15
 range = 30
 style = "stab"
 max_hit_melee = 40
-hunt_mode = "cowardly"
 slayer_xp = 10.0
 categories = ["tz_haar"]
 examine = "Some kind of bat..."
@@ -43,7 +42,6 @@ def = 60
 mage = 60
 range = 120
 combat_def = "tok_xil"
-hunt_mode = "cowardly"
 slayer_xp = 40.0
 categories = ["tz_haar"]
 examine = "I don't like the look of those spines..."
@@ -51,3 +49,7 @@ examine = "I don't like the look of those spines..."
 [tok_xil_fight_pits_2]
 id = 2632
 clone = "tok_xil_fight_pits"
+
+[tzhaar_mej_kah]
+id = 2618
+examine = "This TzHaar-Mej runs the Fight Pit."

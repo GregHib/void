@@ -1,0 +1,9 @@
+[fight_pits_fighter]
+format = "boolean"
+
+[fight_pits_champion]
+format = "boolean"
+
+[fight_pits_reward]
+format = "int"
+persist = true
