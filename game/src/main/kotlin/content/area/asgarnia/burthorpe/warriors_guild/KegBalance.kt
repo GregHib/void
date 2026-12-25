@@ -159,7 +159,6 @@ class KegBalance : Script {
         if (!hurt) {
             return
         }
-        player.anim("warriors_guild_kegs_fall")
         player.gfx("warriors_guild_kegs_fall_$count")
         player.say("Ouch!")
         player.message("Some of the barrels hit you on their way to the floor.")
