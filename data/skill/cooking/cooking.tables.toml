@@ -531,6 +531,19 @@ cooked_message = "You successfully cook a shark."
 burnt = "burnt_shark"
 burnt_message = "You accidentally burn the shark."
 
+# https://runescape.wiki/w/Raw_baron_shark?oldid=4060747 TODO burn chances are assumed to match a shark's
+[.raw_baron_shark]
+level = 80
+xp = 2100
+chance_fire = [1, 201]
+chance_range = [1, 231]
+chance_cook_o_matic = [1, 231]
+chance_gauntlet = [15, 269]
+cooked = "baron_shark"
+cooked_message = "You successfully cook a baron shark."
+burnt = "burnt_shark"
+burnt_message = "You accidentally burn the baron shark."
+
 [.raw_shrimps]
 level = 1
 xp = 300

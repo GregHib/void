@@ -141,7 +141,7 @@ fun Player.potionEffects(potion: String): Boolean {
             runEnergy += (MAX_RUN_ENERGY / 100) * 5
             levels.boost(Skill.Constitution, 50, maximum = 50)
         }
-        // TODO juju cooking (no burn chance) and juju hunter (herblore habitat catch bonus) effects.
+        // Used on a potato and a vine flower
         "juju_cooking_potion", "juju_hunter_potion" -> {}
         // Used on something else rather than drunk, so drinking them does nothing.
         "compost_potion", "guthix_balance", "serum_207", "serum_208", "olive_oil", "sacred_oil" -> {}

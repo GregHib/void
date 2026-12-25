@@ -61,7 +61,7 @@ message = "You mix the draconic vine into your potion."
 [juju_guthix_gift_potion_finished]
 skill = "herblore"
 level = 75
-xp = 179.0
+xp = 170.0
 ticks = 2
 remove = ["samaden_potion_unf", "guthix_vine"]
 add = ["guthixs_gift_3"]
@@ -71,7 +71,7 @@ message = "You mix the guthix vine into your potion."
 [juju_zamorak_favour_potion_finished]
 skill = "herblore"
 level = 75
-xp = 179.0
+xp = 170.0
 ticks = 2
 remove = ["samaden_potion_unf", "zamorak_vine"]
 add = ["zamoraks_favour_3"]
@@ -81,7 +81,7 @@ message = "You mix the zamorak vine into your potion."
 [juju_saradomin_potion_finished]
 skill = "herblore"
 level = 75
-xp = 179.0
+xp = 170.0
 ticks = 2
 remove = ["samaden_potion_unf", "saradomin_vine"]
 add = ["saradomins_blessing_3"]
@@ -126,7 +126,7 @@ ticks = 2
 remove = ["ugune_potion_unf", "marble_vine"]
 add = ["juju_farming_potion_3"]
 animation = "mixing_potion"
-message = "You mix the ugune into your potion."
+message = "You mix the marble vine into your potion."
 
 [juju_hunter_potion_finished]
 skill = "herblore"
@@ -140,10 +140,10 @@ message = "You mix the corrupt vine into your potion."
 
 [juju_scentless_potion_finished]
 skill = "herblore"
-level = 54
-xp = 123.0
+level = 59
+xp = 135.0
 ticks = 2
 remove = ["argway_potion_unf", "shadow_vine"]
 add = ["scentless_potion_3"]
 animation = "mixing_potion"
-message = "You mix the erzille into your potion."
+message = "You mix the shadow vine into your potion."
