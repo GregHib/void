@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.moveCamera
 import world.gregs.voidps.engine.client.turnCamera
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
@@ -21,6 +22,8 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 
@@ -29,6 +32,10 @@ import world.gregs.voidps.type.Tile
  */
 class AssaultTutorial : Script {
     init {
+        interfaceOption("Close", "barbarian_assault_tutorial:close") {
+            close("barbarian_assault_tutorial")
+        }
+
         for (section in 1..SECTIONS) {
             interfaceOption("Select", "barbarian_assault_tutorial:section_$section") {
                 select(section)
@@ -73,9 +80,14 @@ class AssaultTutorial : Script {
                 NPCs.remove(npc)
             }
             clearCamera()
+            appearance.hidden = false
+            flagAppearance()
             tele(origin)
         }
-        tele(cutscene.instance.tile.add(31, 20))
+        // In the middle, so everyone being shown is close enough to be seen
+        tele(cutscene.instance.tile.add(31, 32))
+        appearance.hidden = true
+        flagAppearance()
         val cast = Rows.getOrNull("barbarian_assault_tutorial_npcs.region_$region")
         if (cast != null) {
             for ((index, id) in cast.npcList("npcs").withIndex()) {

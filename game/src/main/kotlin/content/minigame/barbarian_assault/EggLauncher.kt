@@ -31,6 +31,10 @@ import world.gregs.voidps.type.random
  */
 class EggLauncher : Script {
     init {
+        interfaceOption("Close", "egg_launcher:close") {
+            close("egg_launcher")
+        }
+
         objectOperate("Shoot", "egg_launcher_barbarian_assault") { (target) ->
             val wave = penanceWave ?: return@objectOperate
             if (wave.eggs.values.sum() == 0) {

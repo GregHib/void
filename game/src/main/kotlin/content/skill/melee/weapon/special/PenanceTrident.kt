@@ -27,7 +27,7 @@ class PenanceTrident : Script {
         }
 
         specialAttack("reap") { target, _ ->
-            anim("penance_trident_attack")
+            anim("penance_trident_special")
             if (random.nextInt(CHANCE) == 0 && reapable(target)) {
                 val left = target.levels.get(Skill.Constitution)
                 hit(target, damage = if (target is NPC) left else left / 3)

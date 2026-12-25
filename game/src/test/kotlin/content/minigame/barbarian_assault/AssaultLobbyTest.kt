@@ -366,4 +366,15 @@ class AssaultLobbyTest : WorldTest() {
         tick(50)
         assertEquals(40, player.levels.get(Skill.Prayer))
     }
+
+    @Test
+    fun `Interfaces have a working close button`() {
+        val player = soldier("player")
+        for (id in listOf("barbarian_assault_rewards", "horn_of_glory", "barbarian_assault_tutorial", "egg_launcher", "barbarian_assault_results")) {
+            player.open(id)
+            player.interfaceOption(id, "close", "Close")
+            tick()
+            assertFalse(player.hasOpen(id)) { id }
+        }
+    }
 }

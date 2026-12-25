@@ -3,6 +3,7 @@ package content.minigame.barbarian_assault
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.Colours
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -18,6 +19,10 @@ import world.gregs.voidps.type.random
  */
 class PenanceCalls : Script {
     init {
+        interfaceOption("Close", "horn_of_glory:close") {
+            close("horn_of_glory")
+        }
+
         for (option in listOf("style1", "style2", "style3", "style4", "red", "green", "blue", "tofu", "crackers", "worms", "meat")) {
             itemOption("Tell-$option", "attacker_horn*,defender_horn,collector_horn,healer_horn*") {
                 tell(this, it.option, it.item.id)

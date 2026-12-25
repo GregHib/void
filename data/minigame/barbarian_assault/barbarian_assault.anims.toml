@@ -28,9 +28,6 @@ id = 5101
 [penance_runner_death]
 id = 5102
 
-[penance_healer_attack]
-id = 5390
-
 [penance_healer_defend]
 id = 5105
 
@@ -102,6 +99,9 @@ id = 12759
 
 [penance_trident_attack]
 id = 12761
+
+[penance_trident_special]
+id = 12762
 
 [penance_master_horn_call]
 id = 12755

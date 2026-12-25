@@ -90,6 +90,8 @@ class PenanceQueen : Script {
             val queen = NPCs.add("penance_queen", wave.tile(TRAPDOOR))
             queen["penance_wave"] = wave
             queen["in_multi_combat"] = true
+            // "Each egg causes 300-400 life points" with nothing absorbed
+            queen["absorb_cannon"] = 0
             queen.anim("penance_queen_appear")
             wave.queen = queen
             for (x in 27..34) {

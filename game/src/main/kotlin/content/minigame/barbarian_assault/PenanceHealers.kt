@@ -142,7 +142,6 @@ class PenanceHealers : Script {
 
         private fun spray(healer: NPC, target: Character) {
             healer.face(target)
-            healer.anim("penance_healer_attack")
             healer["penance_sprayed"] = true
             if (target is NPC) {
                 healer["penance_heals_next"] = false

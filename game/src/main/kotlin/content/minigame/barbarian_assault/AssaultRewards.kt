@@ -8,6 +8,7 @@ import content.entity.player.dialogue.type.npc
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Rows
@@ -31,6 +32,10 @@ import world.gregs.voidps.type.random
  */
 class AssaultRewards(val drops: DropTables) : Script {
     init {
+        interfaceOption("Close", "barbarian_assault_rewards:close") {
+            close("barbarian_assault_rewards")
+        }
+
         npcOperate("Get-rewards", "commander_connad_barbarian_outpost") {
             if (get("barbarian_assault_tutorial", 0) <= AssaultTutorial.SECTIONS) {
                 // https://runescape.wiki/w/Transcript:Commander_Connad
@@ -41,6 +46,9 @@ class AssaultRewards(val drops: DropTables) : Script {
         }
 
         interfaceOpened("barbarian_assault_rewards") {
+            // The roles tab is the one marked as open
+            interfaces.sendVisibility("barbarian_assault_rewards", "armour", false)
+            interfaces.sendVisibility("barbarian_assault_rewards", "roles", true)
             // Read by the script which fills in the shop
             for (role in AssaultTeam.ROLES) {
                 sendVariable("barbarian_assault_${role}_level")
