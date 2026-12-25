@@ -1,5 +1,48 @@
 [balloon_map]
 id = 469
+type = "main_screen"
+
+[.flight]
+id = 12
+
+[.close]
+id = 13
+
+[.entrana]
+id = 17
+
+[.from_entrana]
+id = 25
+
+[.taverley]
+id = 18
+
+[.from_taverley]
+id = 22
+
+[.crafting_guild]
+id = 16
+
+[.from_crafting_guild]
+id = 20
+
+[.varrock]
+id = 19
+
+[.from_varrock]
+id = 21
+
+[.castle_wars]
+id = 14
+
+[.from_castle_wars]
+id = 24
+
+[.grand_tree]
+id = 15
+
+[.from_grand_tree]
+id = 23
 
 [balloon_side]
 id = 471
