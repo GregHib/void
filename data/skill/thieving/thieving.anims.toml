@@ -27,3 +27,9 @@ id = 5078
 ticks = 4
 walk = false
 run = false
+
+[blackjack_knock_out]
+id = 393
+
+[blackjack_unconscious]
+id = 838

@@ -4,3 +4,11 @@ persist = true
 format = "map"
 default = "unstarted"
 values = { unstarted = 0, started = 1, completed = 28 }
+
+# Villagers, bandits and thugs in Pollnivneach gain Lure at 1 and Knock-Out at 2
+[the_feud_blackjacking]
+id = 340
+persist = true
+format = "map"
+default = "unstarted"
+values = { unstarted = 0, lure = 1, completed = 2 }
