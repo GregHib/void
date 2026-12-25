@@ -44,6 +44,9 @@ internal class ConsumableItemsTest : WorldTest() {
             if (!definition.contains("heals") && !definition.contains("excess")) {
                 continue
             }
+            if (id.contains("_keg_") || id.startsWith("mind_bomb_")) {
+                continue // Ale effects are covered by MatureAleTest
+            }
             bases.add(id.substringBeforeLast('_'))
         }
 

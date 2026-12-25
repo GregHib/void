@@ -1,0 +1,102 @@
+# https://runescape.wiki/w/Brewing?oldid=3843317
+[brewing]
+level = "int"
+xp = "int"
+ingredient = "item"
+amount = "int"
+amount_default = 4
+glass = "item"
+mature_glass = "item"
+keg = "string"
+mature_keg = "string"
+
+[.dwarven_stout]
+level = 19
+xp = 2150
+ingredient = "hammerstone_hops"
+glass = "dwarven_stout"
+mature_glass = "dwarven_stout_m"
+keg = "dwarven_stout_keg"
+mature_keg = "dwarven_stout_m_keg"
+
+[.asgarnian_ale]
+level = 24
+xp = 2480
+ingredient = "asgarnian_hops"
+glass = "asgarnian_ale"
+mature_glass = "asgarnian_ale_m"
+keg = "asgarnian_ale_keg"
+mature_keg = "asgarnian_ale_m_keg"
+
+[.greenmans_ale]
+level = 29
+xp = 2810
+ingredient = "clean_harralander"
+glass = "greenmans_ale"
+mature_glass = "greenmans_ale_m"
+keg = "greenmans_ale_keg"
+mature_keg = "greenmans_ale_m_keg"
+
+[.wizards_mind_bomb]
+level = 34
+xp = 3140
+ingredient = "yanillian_hops"
+glass = "wizards_mind_bomb"
+mature_glass = "mature_wizards_mind_bomb"
+keg = "mind_bomb"
+mature_keg = "mind_bomb_m"
+
+[.dragon_bitter]
+level = 39
+xp = 3470
+ingredient = "krandorian_hops"
+glass = "dragon_bitter"
+mature_glass = "dragon_bitter_m"
+keg = "dragon_bitter_keg"
+mature_keg = "dragon_bitter_m_keg"
+
+[.moonlight_mead]
+level = 44
+xp = 3800
+ingredient = "bittercap_mushroom"
+glass = "moonlight_mead"
+mature_glass = "moonlight_mead_m"
+keg = "moonlight_mead_keg"
+mature_keg = "moonlight_mead_m_keg"
+
+[.axemans_folly]
+level = 49
+xp = 4130
+ingredient = "oak_roots"
+amount = 1
+glass = "axemans_folly"
+mature_glass = "axemans_folly_m"
+keg = "axemans_folly_keg"
+mature_keg = "axemans_folly_m_keg"
+
+[.chefs_delight]
+level = 54
+xp = 4460
+ingredient = "chocolate_dust"
+glass = "chefs_delight"
+mature_glass = "chefs_delight_m"
+keg = "chefs_delight_keg"
+mature_keg = "chefs_delight_m_keg"
+
+[.slayers_respite]
+level = 59
+xp = 4790
+ingredient = "wildblood_hops"
+glass = "slayers_respite"
+mature_glass = "slayers_respite_m"
+keg = "slayers_respite_keg"
+mature_keg = "slayer_respite_m_keg"
+
+[.cider]
+level = 14
+xp = 1820
+ingredient = "apple_mush"
+glass = "cider"
+mature_glass = "mature_cider"
+keg = "cider_keg"
+mature_keg = "cider_m_keg"

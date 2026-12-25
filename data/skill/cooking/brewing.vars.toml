@@ -1,0 +1,17 @@
+# "The stuff" has been added to the vat
+[brewing_vat_1_stuff]
+format = "boolean"
+persist = true
+
+[brewing_vat_2_stuff]
+format = "boolean"
+persist = true
+
+# Epoch minute of the next chance to ferment
+[brewing_vat_1_turn]
+format = "int"
+persist = true
+
+[brewing_vat_2_turn]
+format = "int"
+persist = true

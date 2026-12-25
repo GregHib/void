@@ -45,9 +45,11 @@ id = 2283
 
 [farming_fill_keg]
 id = 2284
+ticks = 6
 
 [farming_fill_glass]
 id = 2285
+ticks = 5
 
 [farming_turn_valve]
 id = 2286
@@ -78,3 +80,6 @@ id = 2569
 
 [pruning_all_fairy]
 id = 3337
+
+[human_applecrush]
+id = 2306

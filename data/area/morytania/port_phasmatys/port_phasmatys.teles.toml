@@ -98,3 +98,13 @@ near = { x = 3666, y = 3522, level = 1, width = 2 }
 option = "Climb-down"
 tile = { x = 3666, y = 3521, level = 1 }
 near = { x = 3666, y = 3516, width = 2 }
+
+[trapdoor_38_opened]
+option = "Climb-down"
+tile = { x = 3681, y = 3498 }
+to = { x = 3682, y = 9961 }
+
+[port_phasmatys_brewery_ladder]
+option = "Climb-up"
+tile = { x = 3682, y = 9962 }
+to = { x = 3681, y = 3497 }

@@ -166,7 +166,7 @@ examine = "Barley is growing in this farming patch."
 
 [barley_fullygrown]
 id = 8196
-harvest = "barley_malt"
+harvest = "barley"
 examine = "This patch is full of Barley."
 
 [barley_seed_watered]

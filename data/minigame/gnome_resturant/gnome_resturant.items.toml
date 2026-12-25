@@ -130,6 +130,31 @@ id = 9488
 clone = "wizard_blizzard_2"
 id = 9489
 
+# Shown in place of ingredients which are missing
+[bottle_dummy]
+id = 9491
+
+[lemon_dummy]
+id = 9492
+
+[orange_dummy]
+id = 9493
+
+[equa_leaves_dummy]
+id = 9494
+
+[milk_dummy]
+id = 9495
+
+[dwellberries_dummy]
+id = 9496
+
+[pineapple_dummy]
+id = 9497
+
+[chocolate_bar_dummy]
+id = 9507
+
 [wizard_blizzard_4]
 clone = "wizard_blizzard_2"
 id = 9508

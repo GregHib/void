@@ -333,6 +333,10 @@ limit = 1000
 weight = 0.028
 compostable = true
 kept = "Wilderness"
+farming_xp = 9.5
+farming_chance = "103-180"
+farming_protect_id = "compost"
+farming_protect_amount = 3
 examine = "A handful of Barley."
 
 [barley_noted]
@@ -344,10 +348,6 @@ price = 269
 limit = 1000
 weight = 0.028
 compostable = true
-farming_xp = 9.5
-farming_chance = "103-180"
-farming_protect_id = "compost"
-farming_protect_amount = 3
 examine = "A handful of barley malt."
 
 [barley_malt_noted]
