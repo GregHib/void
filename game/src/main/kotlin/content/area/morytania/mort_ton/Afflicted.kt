@@ -38,6 +38,10 @@ class Afflicted(val drops: DropTables) : Script {
             npc<Happy>("Thank you, I feel much better now!") // TODO proper message
         }
 
+        npcSpawn("afflicted*") {
+            huntMode = null // Dying clears the queue which would have restored it
+        }
+
         itemOnNPCOperate("serum_207_*,serum_208_*", "afflicted*") {
             if (inventory.replace(it.slot, it.item.id, it.item.def["excess"])) {
                 cure(it.target)

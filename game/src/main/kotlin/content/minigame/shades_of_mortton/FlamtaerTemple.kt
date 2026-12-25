@@ -71,7 +71,10 @@ class FlamtaerTemple : Script {
         }
 
         npcDeath("loar_shadow") {
-            val killer = killer
+            var killer = killer
+            if (killer is NPC && killer.ownerIndex != -1) {
+                killer = Players.indexed(killer.ownerIndex)
+            }
             if (killer is Player && tile in Areas["flamtaer_temple"]) {
                 killer["flamtaer_sanctity"] = (killer["flamtaer_sanctity", 0] + KILL_SANCTITY).coerceAtMost(MAX_SANCTITY)
             }

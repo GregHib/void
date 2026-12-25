@@ -1,6 +1,7 @@
 package content.area.morytania.mort_ton
 
 import WorldTest
+import content.entity.combat.hit.directHit
 import dialogueOption
 import itemOnItem
 import itemOnNpc
@@ -11,6 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.menu
+import world.gregs.voidps.engine.entity.character.mode.PauseMode
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.add
@@ -54,6 +56,23 @@ class MortTonTest : WorldTest() {
         player.closeMenu()
 
         tick(200)
+        assertFalse(player["razmire_keelgan_cured", false])
+    }
+
+    @Test
+    fun `Another dose of serum 207 lasts the full time`() {
+        val player = createPlayer(tile)
+        val razmire = createNPC("razmire_keelgan", tile.addY(1))
+        player.inventory.add("serum_207_2")
+
+        player.itemOnNpc(razmire, 0)
+        tick(150)
+        player.itemOnNpc(razmire, 0)
+        tick(100)
+        assertEquals("vial", player.inventory[0].id)
+        assertTrue(player["razmire_keelgan_cured", false])
+
+        tick(110)
         assertFalse(player["razmire_keelgan_cured", false])
     }
 
@@ -111,6 +130,37 @@ class MortTonTest : WorldTest() {
         tick(205)
         assertEquals(id, npc.transformId)
         assertEquals(null, npc.huntMode)
+    }
+
+    @Test
+    fun `Dying whilst cured doesn't stop the afflicted hunting`() {
+        val player = createPlayer(tile)
+        val npc = createNPC("afflicted", tile.addY(1))
+        player.inventory.add("serum_207_1")
+        player.itemOnNpc(npc, 0)
+        tick(1)
+        assertEquals("", npc.huntMode)
+
+        npc.levels.drain(Skill.Constitution, 300)
+        tickIf(20) { !npc.hide }
+        tickIf(60) { npc.hide }
+
+        assertEquals("afflicted", npc.transformId)
+        assertEquals(null, npc.huntMode)
+    }
+
+    @Test
+    fun `Shadows hit first by a familiar aren't left paused`() {
+        val player = createPlayer(tile)
+        val shade = createNPC("fiyr_shadow_shade_catacombs", tile.addY(1))
+        val familiar = createNPC("spirit_wolf_familiar", tile.add(1, 1))
+        familiar.ownerIndex = player.index
+
+        shade.directHit(familiar, 10, "melee")
+        tick(3)
+
+        assertEquals("fiyr_shade", shade.transformId)
+        assertTrue(shade.mode !is PauseMode)
     }
 
     @ParameterizedTest

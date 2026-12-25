@@ -64,7 +64,8 @@ class FuneralPyres(val drops: DropTables) : Script {
         if (!has(Skill.Firemaking, row.int("level"), message = true)) {
             return
         }
-        if (!inventory.remove(slot, logs)) {
+        // Someone else could have used it whilst arriving
+        if (!GameObjects.contains(pyre) || !inventory.remove(slot, logs)) {
             return
         }
         anim("take")

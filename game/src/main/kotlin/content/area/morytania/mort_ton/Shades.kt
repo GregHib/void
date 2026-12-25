@@ -6,7 +6,6 @@ import content.entity.effect.transform
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.data.Settings
-import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
@@ -20,7 +19,8 @@ import world.gregs.voidps.engine.queue.queue
 class Shades : Script {
     init {
         npcCombatDamage(SHADOWS) { (source) ->
-            if (rise(this)) {
+            // Familiars are retaliated against as normal
+            if (rise(this) && source is Player) {
                 source.mode = EmptyMode
                 fight(source)
             }
@@ -35,12 +35,10 @@ class Shades : Script {
         }
     }
 
-    private fun NPC.fight(target: Character) {
+    private fun NPC.fight(target: Player) {
         mode = PauseMode
         queue("shade_transform", 1) {
-            if (target is Player) {
-                interactPlayer(target, "Attack")
-            }
+            interactPlayer(target, "Attack")
         }
     }
 

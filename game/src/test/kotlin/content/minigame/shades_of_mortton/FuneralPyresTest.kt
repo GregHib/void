@@ -127,6 +127,26 @@ class FuneralPyresTest : WorldTest() {
     }
 
     @Test
+    fun `Only one of two players arriving together uses the pyre`() {
+        val first = mourner()
+        val second = mourner("second")
+        for (player in listOf(first, second)) {
+            player.tele(3462, 3284)
+            player.inventory.add("pyre_logs")
+        }
+        tick(2)
+
+        first.itemOnObject(pyre(), 0)
+        second.itemOnObject(pyre(), 0)
+        tick(5)
+
+        val players = listOf(first, second)
+        assertEquals(1, players.sumOf { it.inventory.count("pyre_logs") })
+        assertEquals(1, players.count { it.contains("funeral_pyre_logs_${pyreTile.id}") })
+        tick(55)
+    }
+
+    @Test
     fun `Unlit pyres are lost`() {
         val player = mourner()
         player.inventory.add("pyre_logs")

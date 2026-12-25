@@ -32,7 +32,8 @@ class MortTonSerums : Script {
             }
             set("${name}_cured", true)
             if (it.item.id.startsWith("serum_207")) {
-                softTimers.start("${name}_affliction", restart = true)
+                softTimers.clear("${name}_affliction")
+                softTimers.start("${name}_affliction")
                 return@itemOnNPCOperate
             }
             softTimers.stop("${name}_affliction")

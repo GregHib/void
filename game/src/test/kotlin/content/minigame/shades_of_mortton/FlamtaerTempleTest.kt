@@ -191,6 +191,20 @@ class FlamtaerTempleTest : WorldTest() {
     }
 
     @Test
+    fun `Familiar kills give their owner sanctity`() {
+        val player = builder(Tile(3500, 3316))
+        val shade = createNPC("loar_shadow", Tile(3501, 3316))
+        val familiar = createNPC("spirit_wolf_familiar", Tile(3500, 3317))
+        familiar.ownerIndex = player.index
+        shade["damage_dealers"] = mutableMapOf(familiar to 380)
+
+        shade.levels.drain(Skill.Constitution, 380)
+        tick(3)
+
+        assertEquals(20, player["flamtaer_sanctity", 0])
+    }
+
+    @Test
     fun `Sanctity drains over time`() {
         val player = builder()
         player["flamtaer_sanctity"] = 15
