@@ -93,10 +93,11 @@ y = [5926, 5936]
 x = [2880, 2943]
 y = [5504, 5567]
 
-# TODO only the middle was multicombat but the exact size is unverified
+# North and south edges are where the multicombat icon changes in https://youtu.be/Pu6FkJ0SXQU?t=9 and https://youtu.be/orwPan8qgCg?t=38
+# TODO unverified if it stopped before the east and west walls, it's only seen between x 2908 and 2924
 [clan_wars_quarry_multi]
-x = [2885, 2938]
-y = [5525, 5549]
+x = [2880, 2943]
+y = [5520, 5551]
 tags = ["multi_combat"]
 
 [clan_wars_quarry_south]
@@ -115,7 +116,8 @@ y = [5534, 5539]
 x = [2914, 2917]
 y = [5534, 5539]
 
-# TODO "the majority of the map is singleway", where it isn't is unverified: https://runescape.wiki/w/Clan_Wars?oldid=3861059
+# "entirely a single-combat zone" https://web.archive.org/web/20130127050714/http://tip.it/runescape/pages/view/clan_wars.htm
+# TODO "the majority of the map is singleway" suggests otherwise: https://runescape.wiki/w/Clan_Wars?oldid=3861059
 [clan_wars_forest]
 x = [2880, 2943]
 y = [5632, 5695]

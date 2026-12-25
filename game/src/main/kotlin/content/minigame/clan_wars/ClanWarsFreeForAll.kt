@@ -70,7 +70,10 @@ class ClanWarsFreeForAll : Script {
 
         // Overlay: covers both arenas including the lobby at y=5511
         entered("clan_wars_ffa") {
-            open("clan_wars")
+            // Some of the arenas used for wars overlap it on the map and have their own overlay
+            if (clanWar == null) {
+                open("clan_wars")
+            }
         }
 
         exited("clan_wars_ffa") {

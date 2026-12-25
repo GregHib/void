@@ -35,6 +35,7 @@ import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.Death
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -69,8 +70,7 @@ class PlayerDeath : Script {
             val onDeath = Death.killed(this@levelChanged)
             strongQueue("death") {
                 steps.clear()
-                val dealer = damageDealers.maxByOrNull { it.value }
-                val killer = dealer?.key
+                val killer = killer(this)
                 AuditLog.event(this, "died", tile, killer)
                 if (killer is Player) {
                     killer.logEvent("I killed $name.", "I killed the player $name.")
@@ -188,6 +188,17 @@ class PlayerDeath : Script {
     }
 
     companion object {
+        /**
+         * Who killed [player], a familiar's kill is credited to its owner so they get the loot
+         */
+        fun killer(player: Player): Character? {
+            val killer = player.killer
+            if (killer is NPC && killer.ownerIndex != -1) {
+                return Players.indexed(killer.ownerIndex)
+            }
+            return killer
+        }
+
         /**
          * Where the items of [player] are dropped after dying at [tile]
          */

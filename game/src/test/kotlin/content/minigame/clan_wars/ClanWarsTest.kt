@@ -9,9 +9,11 @@ import content.entity.combat.Target
 import content.entity.combat.hit.damage
 import content.entity.combat.hit.directHit
 import content.entity.player.bank.bank
+import content.skill.magic.jewellery.jewelleryTeleport
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.prayersBlocked
 import content.skill.ranged.Ammo
+import content.skill.summoning.FamiliarSpecialMoves
 import content.skill.summoning.follower
 import content.skill.summoning.summonFamiliar
 import content.social.clan.clan
@@ -19,6 +21,7 @@ import content.social.clan.ownClan
 import content.social.friend.FriendsList
 import continueDialogue
 import dialogueOption
+import interfaceOnItem
 import interfaceOption
 import itemOption
 import objectOption
@@ -50,6 +53,7 @@ import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -616,6 +620,96 @@ internal class ClanWarsTest : WorldTest() {
         assertEquals(allowed, red.clanWar == null)
     }
 
+    @ParameterizedTest
+    @CsvSource("0,true", "1,false")
+    fun `Void familiars only teleport their owner when items are kept`(itemLoss: Int, allowed: Boolean) {
+        val (red, blue) = started("item_loss" to itemLoss, extra = 1)
+        summon(red, "void_shifter_familiar")
+        assertEquals(allowed, FamiliarSpecialMoves.instant.getValue("void_shifter_familiar").invoke(red))
+        tick(5)
+        assertEquals(allowed, red.clanWar == null)
+
+        summon(blue, "void_shifter_familiar")
+        blue.directHit(red, blue.levels.get(Skill.Constitution) - 1)
+        assertEquals(allowed, blue.clanWar == null)
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,amulet_of_glory_3", "1,amulet_of_glory_4")
+    fun `Jewellery isn't used up when teleporting is blocked`(itemLoss: Int, remaining: String) {
+        val (red, _) = started("item_loss" to itemLoss, extra = 1)
+        red.equipment.set(EquipSlot.Amulet.index, "amulet_of_glory_4")
+        jewelleryTeleport(red, "worn_equipment", EquipSlot.Amulet.index, Areas["edgeville_teleport"])
+        tick(6)
+        assertEquals(remaining, red.equipment[EquipSlot.Amulet.index].id)
+        assertEquals(itemLoss == 0, red.clanWar == null)
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,true", "1,false")
+    fun `Potions can't be shared when they're banned`(banned: Int, allowed: Boolean) {
+        val (red, _) = started("no_potions" to banned, extra = 1)
+        val ally = red.clanWar!!.teams[0].fighters.last()
+        ally.tele(red.tile.addY(1))
+        red.levels.set(Skill.Magic, 84)
+        red.inventory.add("astral_rune", 3)
+        red.inventory.add("earth_rune", 12)
+        red.inventory.add("water_rune", 10)
+        red.inventory.add("super_strength_4")
+        red.open("lunar_spellbook")
+        red.interfaceOnItem("lunar_spellbook", "boost_potion_share", Item("super_strength_4"), red.inventory.indexOf("super_strength_4"))
+        tick(4)
+        assertEquals(allowed, red.levels.getOffset(Skill.Strength) > 0)
+        assertEquals(allowed, ally.levels.getOffset(Skill.Strength) > 0)
+        assertEquals(if (allowed) 0 else 1, red.inventory.count("super_strength_4"))
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,true", "1,false")
+    fun `Bunyips can't swallow food when it's banned`(banned: Int, allowed: Boolean) {
+        val (red, _) = started("no_food" to banned, extra = 1)
+        summon(red, "bunyip_familiar")
+        red.levels.set(Skill.Cooking, 99)
+        red.inventory.add("raw_shark")
+        assertEquals(allowed, FamiliarSpecialMoves.itemTarget.getValue("bunyip_familiar").invoke(red, Item("raw_shark")))
+        assertEquals(if (allowed) 0 else 1, red.inventory.count("raw_shark"))
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [0, 1])
+    fun `Items lost to a familiar go to its owner`(extra: Int) {
+        val (red, blue) = started("item_loss" to 1, extra = extra)
+        summon(red, "steel_titan_familiar")
+        blue.inventory.add("abyssal_whip")
+        val tile = blue.tile
+        blue.directHit(red.follower!!, blue.levels.get(Skill.Constitution))
+        tick(15)
+        // Dropped in the hall when it ends the war
+        val drop = floorItems(if (extra == 0) red.tile else tile).single { it.id == "abyssal_whip" }
+        assertEquals(red.name, drop.owner)
+    }
+
+    @Test
+    fun `Free-for-all overlay doesn't replace the war's`() {
+        val (red, _) = started("arena" to 4)
+        val offset = red.clanWar!!.offset
+        for (x in listOf(2739, 2740, 2739)) {
+            red.tele(Tile(x, 5530).add(offset))
+            assertTrue(red.hasOpen("clan_wars_battle"))
+        }
+    }
+
+    @Test
+    fun `Only the middle of the quarry is multicombat`() {
+        val (red, _) = started("arena" to 2)
+        val offset = red.clanWar!!.offset
+        assertFalse(red.inMultiCombat)
+        for (y in 5519..5552) {
+            red.tele(Tile(2911, y).add(offset))
+            assertEquals(y in 5520..5551, red.inMultiCombat, "y $y")
+        }
+    }
+
     @Test
     fun `A friend's war can't be watched once it has ended`() {
         val (red, blue) = started()
@@ -811,6 +905,13 @@ internal class ClanWarsTest : WorldTest() {
     }
 
     private fun floorItems(tile: Tile) = (tile.x - 20..tile.x + 20).flatMap { x -> (tile.y - 20..tile.y + 20).flatMap { y -> FloorItems.at(Tile(x, y)) } }
+
+    private fun summon(player: Player, familiar: String) {
+        player.levels.set(Skill.Summoning, 99)
+        player.summonFamiliar(NPCDefinitions.get(familiar), restart = false)
+        tick(4)
+        assertNotNull(player.follower)
+    }
 
     private fun leave(player: Player) {
         ClanWarsBattle.leave(player)

@@ -111,7 +111,7 @@ class ClanWarsBattle : Script {
      */
     private fun finishDeath(player: Player, death: Death.OnDeath) {
         if (death.dropItems) {
-            val killer = player.damageDealers.maxByOrNull { it.value }?.key
+            val killer = PlayerDeath.killer(player)
             player.dismissFamiliar()
             PlayerDeath.dropItems(player, killer, PlayerDeath.dropTile(player, killer, death, player.tile))
         }
