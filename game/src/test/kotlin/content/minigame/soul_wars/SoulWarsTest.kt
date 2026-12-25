@@ -10,6 +10,7 @@ import dialogueOption
 import itemOnNpc
 import itemOnObject
 import itemOption
+import npcOption
 import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -44,6 +45,7 @@ import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 
 internal class SoulWarsTest : WorldTest() {
 
@@ -419,6 +421,29 @@ internal class SoulWarsTest : WorldTest() {
         tick(6)
 
         assertFalse(SoulWars.gameActive())
+    }
+
+    @Test
+    fun `A player with the Slayer level can wound the enemy avatar, which fights back`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        keepActive(blue)
+        for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Constitution, Skill.Slayer)) {
+            player.experience.set(skill, 14_000_000.0)
+        }
+        player.levels.clear()
+        player.equipment.set(EquipSlot.Weapon.index, "abyssal_whip")
+        destruction["soul_wars_level"] = 90
+        player.tele(1967, 3247)
+        setRandom(Random(5))
+        // So that the few swings a player gets in before the avatar kills them land
+        destruction.levels.set(Skill.Defence, 1)
+
+        player.npcOption(destruction, "Attack")
+        tick(60)
+
+        assertTrue(destruction.levels.get(Skill.Constitution) < 10_000)
+        assertTrue(player.levels.get(Skill.Constitution) < 990 || player.dead || player.tile in Areas["soul_wars_blue_base_graveyard"])
     }
 
     private fun keepActive(players: List<Player>) {
