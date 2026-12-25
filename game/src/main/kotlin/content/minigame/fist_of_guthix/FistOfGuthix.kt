@@ -206,7 +206,6 @@ class FistOfGuthix : Script {
             val player = side.player
             waiting.remove(player)
             player["fist_of_guthix_match"] = match
-            player["minigame_type"] = "fist_of_guthix"
             player["in_pvp"] = true
             player.options.set(ATTACK_SLOT, "Attack")
             player.updateFamiliarPvpForm()
@@ -264,7 +263,8 @@ class FistOfGuthix : Script {
     private fun refreshRole(match: FogMatch, side: FogSide) {
         val hunted = match.hunted === side
         val player = side.player
-        player["fist_of_guthix_role"] = if (hunted) "hunted" else "hunter"
+        // Lets the client count elemental and catalytic runes (cs2 19) and tell the hunted to pick up a stone (cs2 955)
+        player["minigame_format"] = if (hunted) "fist_of_guthix" else "fist_of_guthix_hunter"
         player["fist_of_guthix_played_hunted"] = side.playedHunted
         player.interfaces.sendVisibility("fist_of_guthix", "hunting", !hunted)
         player.interfaces.sendVisibility("fist_of_guthix", "hunted_by", hunted)
@@ -492,14 +492,14 @@ class FistOfGuthix : Script {
         player.unblockTeleport()
         restore(side)
         player.clear("fist_of_guthix_match")
-        player.clear("minigame_type")
+        player.clear("minigame_format")
         player.clear("in_pvp")
         player.options.remove("Attack")
         player.updateFamiliarPvpForm()
         player.clearHint(HintType.PLAYER)
         player.clearHinted()
         player.close("fist_of_guthix")
-        for (variable in listOf("role", "charges", "opponent_charges", "opponent_combat", "time", "played_hunted", "opponent")) {
+        for (variable in listOf("charges", "opponent_charges", "opponent_combat", "time", "played_hunted", "opponent")) {
             player.clear("fist_of_guthix_$variable")
         }
         player.closeInterfaces()

@@ -22,6 +22,7 @@ import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -153,7 +154,8 @@ internal class FistOfGuthixTest : WorldTest() {
         val hunted = match.hunted.player
         val hunter = match.hunter.player
         assertTrue(hunted.tile.distanceTo(hunter.tile) > 40)
-        assertEquals("hunted", hunted["fist_of_guthix_role", ""])
+        assertEquals("fist_of_guthix", hunted["minigame_format", "none"])
+        assertEquals("fist_of_guthix_hunter", hunter["minigame_format", "none"])
         match.hunted.charges = 100
 
         hunted.directHit(hunter, 990, "instant_kill")
@@ -372,6 +374,31 @@ internal class FistOfGuthixTest : WorldTest() {
 
         assertTrue(hunted.tile in Areas["fist_of_guthix_centre"])
         assertFalse(hunted.inventory.contains("tele_orb"))
+    }
+
+    @Test
+    fun `Client is told the role it needs to count minigame runes`() {
+        val format = VariableDefinitions.get("minigame_format")!!
+
+        assertEquals(2, format.values.toInt("fist_of_guthix_hunter"))
+        assertEquals(3, format.values.toInt("fist_of_guthix"))
+    }
+
+    @Test
+    fun `Spells use elemental and catalytic runes until the game is over`() {
+        val match = hunt()
+        val hunter = match.hunter.player
+
+        assertTrue(hunter.removeSpellItems("wind_strike"))
+
+        assertEquals(999, hunter.inventory.count("elemental_rune"))
+        assertEquals(299, hunter.inventory.count("catalytic_rune"))
+
+        match.round = 1
+        match.ticks = 999
+        tickIf { hunter.fogMatch != null }
+
+        assertEquals("none", hunter["minigame_format", "none"])
     }
 
     @Test
