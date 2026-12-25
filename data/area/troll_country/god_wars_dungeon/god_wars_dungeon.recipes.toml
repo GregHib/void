@@ -1,0 +1,19 @@
+[armadyl_godsword]
+remove = ["armadyl_hilt", "godsword_blade"]
+add = ["armadyl_godsword"]
+message = "You attach the hilt to the blade and make an Armadyl godsword."
+
+[bandos_godsword]
+remove = ["bandos_hilt", "godsword_blade"]
+add = ["bandos_godsword"]
+message = "You attach the hilt to the blade and make a Bandos godsword."
+
+[saradomin_godsword]
+remove = ["saradomin_hilt", "godsword_blade"]
+add = ["saradomin_godsword"]
+message = "You attach the hilt to the blade and make a Saradomin godsword."
+
+[zamorak_godsword]
+remove = ["zamorak_hilt", "godsword_blade"]
+add = ["zamorak_godsword"]
+message = "You attach the hilt to the blade and make a Zamorak godsword."
