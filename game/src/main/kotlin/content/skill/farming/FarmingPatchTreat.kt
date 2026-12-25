@@ -24,10 +24,22 @@ class FarmingPatchTreat : Script {
         itemOnObjectOperate("watering_can_*", "*", handler = ::water)
     }
 
+    /**
+     * Patches tended for approval in Miscellania have their own handling
+     */
+    private fun farmed(player: Player, target: GameObject): Boolean {
+        if (target.id.startsWith("farming_")) {
+            return true
+        }
+        if (!target.id.startsWith("kingdom_patch_")) {
+            player.noInterest()
+        }
+        return false
+    }
+
     private suspend fun compost(player: Player, interact: ItemOnObjectInteract) {
         val target = interact.target
-        if (!target.id.startsWith("farming_")) {
-            player.noInterest()
+        if (!farmed(player, target)) {
             return
         }
         val id = target.def(player).stringId
@@ -59,8 +71,7 @@ class FarmingPatchTreat : Script {
 
     private suspend fun water(player: Player, interact: ItemOnObjectInteract) {
         val target = interact.target
-        if (!target.id.startsWith("farming_")) {
-            player.noInterest()
+        if (!farmed(player, target)) {
             return
         }
         if (!target.id.startsWith("farming_veg") && !target.id.startsWith("farming_flower") && !target.id.startsWith("farming_hops")) {
@@ -94,8 +105,7 @@ class FarmingPatchTreat : Script {
      */
     private fun rakeWith(player: Player, interact: ItemOnObjectInteract) {
         val target = interact.target
-        if (!target.id.startsWith("farming_")) {
-            player.noInterest()
+        if (!farmed(player, target)) {
             return
         }
         rake(player, target)
