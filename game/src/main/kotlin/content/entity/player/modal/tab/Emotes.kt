@@ -4,6 +4,7 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.statement
+import content.minigame.soul_wars.SoulWars
 import content.quest.questCompleted
 import content.quest.questStage
 import net.pearx.kasechange.toSnakeCase
@@ -46,6 +47,11 @@ class Emotes : Script {
         }
 
         interfaceOption(id = "emotes:*") {
+            if (SoulWars.team(this) != null) {
+                // https://runescape.wiki/w/Soul_Wars?oldid=4447092
+                message("This is a battleground, not a circus.")
+                return@interfaceOption
+            }
             val id = it.option.toSnakeCase()
             val componentId = InterfaceDefinitions.getComponent(it.id, it.component)!!
             if (componentId.index > 23 && !unlocked(id, it.option)) {

@@ -5,6 +5,8 @@ import WorldTest
 import containsMessage
 import content.entity.combat.Target
 import content.entity.combat.hit.damage
+import content.entity.player.effect.energy.runEnergy
+import itemOnNpc
 import itemOnObject
 import itemOption
 import objectOption
@@ -20,6 +22,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -235,6 +238,66 @@ internal class SoulWarsTest : WorldTest() {
 
         assertEquals(0, player.inventory.count("bones_soul_wars"))
         assertEquals(70, creation["soul_wars_level", 0])
+    }
+
+    @Test
+    fun `A bandage heals a tenth of life points and half the run energy`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        player.experience.set(Skill.Constitution, 13_034_431.0)
+        player.levels.set(Skill.Constitution, 500)
+        player.runEnergy = 0
+        player.inventory.add("bandages_soul_wars")
+
+        player.itemOption("Heal", "bandages_soul_wars")
+        tick(2)
+
+        assertEquals(599, player.levels.get(Skill.Constitution))
+        assertTrue(player.runEnergy in 5000..5200)
+        assertEquals(0, player.inventory.count("bandages_soul_wars"))
+    }
+
+    @Test
+    fun `A team can only have ten barricades up, and an explosive potion destroys one`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        repeat(11) { index ->
+            player.tele(1884 + index, 3210)
+            player.inventory.add("barricade_soul_wars")
+            player.itemOption("Set-up", "barricade_soul_wars")
+            tick(2)
+        }
+        val barricades = NPCs.filter { it.id == "soul_wars_barricade_blue" }
+        assertEquals(10, barricades.size)
+        assertEquals(1, player.inventory.count("barricade_soul_wars"))
+
+        player.tele(1884, 3211)
+        player.inventory.add("explosive_potion_soul_wars")
+        player.itemOnNpc(barricades.first { it.tile == Tile(1884, 3210) }, player.inventory.indexOf("explosive_potion_soul_wars"))
+        tick(3)
+
+        assertEquals(9, NPCs.count { it.id == "soul_wars_barricade_blue" })
+        assertEquals(0, player.inventory.count("explosive_potion_soul_wars"))
+    }
+
+    @Test
+    fun `Supply tables hand out bandages and one barricade at a time`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        player.tele(1809, 3254)
+        val bandages = createObject("soul_wars_bandage_table_blue", Tile(1810, 3254), ObjectShape.CENTRE_PIECE_STRAIGHT, 1)
+        val barricades = createObject("soul_wars_barricade_table_blue", Tile(1807, 3257), ObjectShape.CENTRE_PIECE_STRAIGHT, 0)
+
+        player.objectOption(bandages, "Take-from")
+        tick(2)
+        player.tele(1807, 3256)
+        player.objectOption(barricades, "Take-from")
+        tick(2)
+        player.objectOption(barricades, "Take-from")
+        tick(2)
+
+        assertEquals(1, player.inventory.count("bandages_soul_wars"))
+        assertEquals(1, player.inventory.count("barricade_soul_wars"))
     }
 
     private fun keepActive(players: List<Player>) {
