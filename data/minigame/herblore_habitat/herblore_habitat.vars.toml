@@ -86,3 +86,7 @@ persist = true
 [habitat_free_seeds]
 format = "boolean"
 persist = true
+
+# Last clue inspected on the trail being followed
+[jadinko_trail]
+format = "string"
