@@ -80,7 +80,7 @@ class FogResults : Script {
                 tied -> TIE_RATING
                 else -> (3 - levels / 20).coerceIn(2, 4)
             }
-            rate(player, if (won) change else -change)
+            val rated = rate(player, if (won) change else -change)
             if (tokens > 0) {
                 player.addOrDrop("fist_of_guthix_token", tokens)
             }
@@ -88,11 +88,11 @@ class FogResults : Script {
             val scores = "<black>You had ${side.charges} charges and your opponent had ${opponent.charges}."
             if (won) {
                 player.message("<dark_green>Congratulations, you won! $scores")
-                player.message("You have gained $change rating and $tokens ${"token".plural(tokens)}.")
+                player.message("You have gained $rated rating and $tokens ${"token".plural(tokens)}.")
             } else {
                 player.message("<red>You lost. $scores")
                 val reward = if (tokens > 0) " and been awarded $tokens Fist of Guthix ${"token".plural(tokens)} for good effort" else ""
-                player.message("You have lost $change rating$reward.")
+                player.message("You have lost ${-rated} rating$reward.")
             }
             // Players appear in the lobby first https://youtu.be/N2v0VC0J35M?t=370
             player.queue("fist_of_guthix_result", 2) {
@@ -110,8 +110,14 @@ class FogResults : Script {
             player.message("You forfeit and lose the game.")
         }
 
-        private fun rate(player: Player, change: Int) {
-            player["fist_of_guthix_rating"] = (player["fist_of_guthix_rating", 0] + change).coerceAtLeast(0)
+        /**
+         * @return how much the rating changed by, as it can't go below zero
+         */
+        private fun rate(player: Player, change: Int): Int {
+            val previous = player["fist_of_guthix_rating", 0]
+            val rating = (previous + change).coerceAtLeast(0)
+            player["fist_of_guthix_rating"] = rating
+            return rating - previous
         }
 
         private fun winnings(player: Player, charges: Int): Int {

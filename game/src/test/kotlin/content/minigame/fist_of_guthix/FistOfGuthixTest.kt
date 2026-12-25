@@ -532,6 +532,21 @@ internal class FistOfGuthixTest : WorldTest() {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource("50,2", "1,1", "0,0")
+    fun `Message shows the rating which was really lost`(rating: Int, lost: Int) {
+        val match = hunt()
+        val player = match.sides.first().player
+        player["fist_of_guthix_rating"] = rating
+        match.round = 1
+        match.ticks = 999
+
+        tick(10)
+
+        assertEquals(rating - lost, player["fist_of_guthix_rating", 0])
+        assertTrue(player.containsMessage("You have lost $lost rating and been awarded 1 Fist of Guthix token for good effort."))
+    }
+
     @Test
     fun `Forfeiting through a tunnel gives the win to the opponent`() {
         val match = hunt()
