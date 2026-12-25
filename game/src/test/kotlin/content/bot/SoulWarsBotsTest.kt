@@ -3,6 +3,7 @@ package content.bot
 import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
+import content.entity.combat.target
 import content.minigame.soul_wars.SoulWars
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,9 +14,13 @@ import org.koin.test.get
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.MapDefinitions
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
@@ -98,6 +103,8 @@ class SoulWarsBotsTest : WorldTest() {
         val bots = startGame(listOf("soul_wars_blue_slayer", "soul_wars_red_fighter_west_graveyard"))
         manager.remove(bots[1].bot)
         destruction["soul_wars_level"] = 80
+        // One bot on its own can go a whole game without getting through its defence
+        destruction.levels.set(Skill.Defence, 1)
         val full = destruction.levels.get(Skill.Constitution)
         until(1500, bots) { destruction.levels.get(Skill.Constitution) == full }
     }
@@ -108,6 +115,74 @@ class SoulWarsBotsTest : WorldTest() {
         val bots = startGame(listOf("soul_wars_blue_fighter_obelisk", "soul_wars_red_fighter_obelisk"))
         until(200, bots) { SoulWars.gameActive() }
         until(200, bots) { bots[0].tile !in Areas["soul_wars_blue_waiting_room"] || bots[1].tile !in Areas["soul_wars_red_waiting_room"] }
+    }
+
+    @Test
+    fun `Medics bandage wounded team-mates`() {
+        val bots = startGame(listOf("soul_wars_blue_medic", "soul_wars_red_fighter_west_graveyard", "soul_wars_blue_fighter_obelisk", "soul_wars_red_fighter_east_graveyard"))
+        val (medic, _, mate) = bots
+        for (other in bots.drop(1)) {
+            manager.remove(other.bot)
+        }
+        mate.inventory.clear()
+        mate.tele(Tile(1883, 3228))
+        until(1000, bots) { medic.inventory.count("bandages_soul_wars") < 18 }
+        mate.levels.set(Skill.Constitution, mate.levels.getMax(Skill.Constitution) / 2)
+        until(200, bots) { mate.levels.getPercent(Skill.Constitution) < 80 }
+    }
+
+    @Test
+    fun `Bots take a full set of bandages from either side of their table`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_obelisk", "soul_wars_red_fighter_obelisk"))
+        until(400, bots) { bots.any { it.inventory.count("bandages_soul_wars") < 10 || it.inventory.count("explosive_potion_soul_wars") < 2 } }
+    }
+
+    @Test
+    fun `Engineers set up barricades and blow up the enemy's`() {
+        val bots = startGame(listOf("soul_wars_blue_engineer", "soul_wars_red_fighter_west_graveyard"))
+        manager.remove(bots[1].bot)
+        val enemy = createNPC("soul_wars_barricade_red", Tile(1893, 3230))
+        until(2000, bots) { NPCs.none { it.id == "soul_wars_barricade_blue" && it.tile in Areas["soul_wars_blue_barricade_line"] } }
+        until(1000, bots) { NPCs.indexed(enemy.index) === enemy }
+    }
+
+    @Test
+    fun `Gravediggers bury bones to raise their avatar's level`() {
+        val bots = startGame(listOf("soul_wars_red_gravedigger", "soul_wars_blue_fighter_west_graveyard"))
+        manager.remove(bots[1].bot)
+        destruction["soul_wars_level"] = 50
+        repeat(5) {
+            FloorItems.add(Tile(1884 + it, 3226), "bones_soul_wars", disappearTicks = 3000)
+        }
+        until(3000, bots) { bots[0].inventory.count("bones_soul_wars") < 3 }
+        until(2000, bots) { bots[0].inventory.contains("bones_soul_wars") }
+        assertTrue(destruction["soul_wars_level", 100] > 50)
+    }
+
+    @Test
+    fun `Fighters don't chase anyone away from their post`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_west_graveyard", "soul_wars_red_fighter_obelisk"))
+        val (fighter, target) = bots
+        manager.remove(target.bot)
+        target["auto_retaliate"] = false
+        until(1000, bots) { fighter.tile !in Areas["soul_wars_west_graveyard_control"] }
+        tick(30)
+        target.tele(Tile(1844, 3224))
+        until(200, bots) { fighter.target != target }
+        // Kept just out of reach, further from the graveyard each time
+        for (x in 1850..1866 step 4) {
+            target.tele(Tile(x, 3220))
+            target.levels.set(Skill.Constitution, target.levels.getMax(Skill.Constitution))
+            tick(6)
+        }
+        assertTrue(fighter.tile in Areas["soul_wars_west_graveyard_guard"], describe(bots))
+        until(100, bots) { fighter.tile !in Areas["soul_wars_west_graveyard_control"] }
+    }
+
+    @Test
+    fun `Collectors carry prayer restores for a whole game`() {
+        val collector = spawn("soul_wars_blue_collector_jelly")
+        assertEquals(5, collector.inventory.count("super_restore_4"))
     }
 
     private fun startGame(roles: List<String>): List<Player> {

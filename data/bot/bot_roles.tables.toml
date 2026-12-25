@@ -474,7 +474,8 @@ weight = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
-# Soul Wars: fighters hold the obelisk and graveyards, collectors bring soul fragments and slayers go for the enemy avatar.
+# Soul Wars: fighters hold the obelisk and graveyards, collectors bring soul fragments, slayers go for the enemy avatar,
+# medics bandage team-mates, engineers set up barricades and gravediggers bury bones.
 # Roles alternate teams so both stay the same size.
 [.soul_wars_blue_fighter_obelisk]
 activity = "soul_wars_blue_fighter_obelisk"
@@ -642,6 +643,48 @@ activity = "soul_wars_red_slayer"
 weight = 5
 min = 1
 builds = [["bot_builds.soul_wars_slayer", 1]]
+combat_style = "slash"
+
+[.soul_wars_blue_medic]
+activity = "soul_wars_blue_medic"
+weight = 4
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.soul_wars_red_medic]
+activity = "soul_wars_red_medic"
+weight = 4
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.soul_wars_blue_engineer]
+activity = "soul_wars_blue_engineer"
+weight = 3
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.soul_wars_red_engineer]
+activity = "soul_wars_red_engineer"
+weight = 3
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.soul_wars_blue_gravedigger]
+activity = "soul_wars_blue_gravedigger"
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
+combat_style = "slash"
+
+[.soul_wars_red_gravedigger]
+activity = "soul_wars_red_gravedigger"
+weight = 2
+min = 1
+builds = [["bot_builds.melee_low", 1], ["bot_builds.melee_mid", 3], ["bot_builds.melee_high", 4], ["bot_builds.melee_elite", 2]]
 combat_style = "slash"
 
 [bot_builds]

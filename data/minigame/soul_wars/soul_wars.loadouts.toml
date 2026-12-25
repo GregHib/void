@@ -1,0 +1,39 @@
+# Castle Wars melee loadouts with enough prayer restores for a whole game, as collectors keep their protection prayer on.
+
+[soul_wars_collector_low]
+variance = 2
+weapon = { gear = "melee_low_weapons" }
+chest = { gear = "melee_low_bodies" }
+legs = { gear = "melee_low_legs" }
+shield = { gear = "melee_low_shields" }
+inventory = [{ id = "super_restore_4", min = 5 }]
+
+[soul_wars_collector_mid]
+variance = 2
+weapon = { gear = "melee_mid_weapons" }
+chest = { gear = "melee_mid_bodies" }
+legs = { gear = "melee_mid_legs" }
+shield = { gear = "melee_mid_shields" }
+feet = { gear = "melee_mid_feet", optional = true }
+amulet = { gear = "melee_mid_amulets", optional = true }
+inventory = [{ id = "super_restore_4", min = 5 }]
+
+[soul_wars_collector_high]
+variance = 2
+weapon = { gear = "melee_high_weapons" }
+chest = { gear = "melee_high_bodies" }
+legs = { gear = "melee_high_legs" }
+shield = { gear = "melee_high_shields", optional = true }
+feet = { gear = "melee_high_feet", optional = true }
+amulet = { gear = "melee_high_amulets", optional = true }
+inventory = [{ id = "super_restore_4", min = 5 }]
+
+[soul_wars_collector_elite]
+variance = 2
+weapon = { gear = "melee_elite_weapons" }
+chest = { gear = "melee_elite_bodies" }
+legs = { gear = "melee_elite_legs" }
+shield = { gear = "melee_elite_shields", optional = true }
+feet = { gear = "melee_elite_feet", optional = true }
+amulet = { gear = "melee_elite_amulets", optional = true }
+inventory = [{ id = "super_restore_4", min = 5 }]

@@ -11,6 +11,7 @@ import content.entity.combat.Target
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
@@ -23,6 +24,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.network.client.instruction.InteractFloorItem
 import world.gregs.voidps.network.client.instruction.InteractPlayer
+import world.gregs.voidps.type.Area
 import world.gregs.voidps.type.Tile
 
 data class BotFightPlayer(
@@ -38,6 +40,10 @@ data class BotFightPlayer(
      * switching to it mid-fight if one comes into range.
      */
     val priority: Condition? = null,
+    /**
+     * Area enemies have to be in to be attacked, finishing once there are none left inside it. Used along with [BotLeash]
+     */
+    val leash: String? = null,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Chasing comes before success, as there are no enemies nearby once a target has changed floor
@@ -57,7 +63,7 @@ data class BotFightPlayer(
             bot.chase = null
             return null
         }
-        val engaged = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
+        val engaged = engaged(bot)
         if (engaged != null && engaged !== bot.chase?.target) {
             bot.chase = BotChase(engaged)
         }
@@ -190,9 +196,12 @@ data class BotFightPlayer(
         return BehaviourState.Running
     }
 
-    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? = nearestEnemy(bot, radius, filter)
+    private fun pickTarget(bot: Bot, filter: Condition? = null): Player? = nearestEnemy(bot, radius, filter, leash?.let { Areas[it] })
 
     private fun handleNoTarget(): BehaviourState {
+        if (leash != null) {
+            return BehaviourState.Success
+        }
         if (success == null) {
             return BehaviourState.Failed(Reason.NoTarget)
         }
@@ -204,15 +213,23 @@ data class BotFightPlayer(
 
     companion object {
         /**
-         * The nearest attackable player within [radius] of [bot] which matches [filter]
+         * The player [bot] is attacking or on its way to attack
          */
-        fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null): Player? {
+        fun engaged(bot: Bot): Player? = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
+
+        /**
+         * The nearest attackable player within [radius] of [bot] which matches [filter] and is inside [area]
+         */
+        fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null, area: Area? = null): Player? {
             if (bot.combatContext?.hasEnemy(filter) == false) {
                 return null
             }
             // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
             val candidates = ArrayList<Player>(CANDIDATES)
             for (tile in Spiral.spiral(bot.player.tile, radius)) {
+                if (area != null && tile !in area) {
+                    continue
+                }
                 for (enemy in enemiesAt(bot, tile)) {
                     if (filter == null || filter.check(enemy)) {
                         candidates.add(enemy)

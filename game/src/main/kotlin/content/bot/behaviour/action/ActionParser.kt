@@ -47,7 +47,7 @@ sealed class ActionParser {
 
     object InteractPlayerParser : ActionParser() {
         override val required = setOf("option")
-        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority")
+        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority", "leash")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -61,7 +61,7 @@ sealed class ActionParser {
             val area = map["area"] as? String
             val chase = requirement(map, "chase").singleOrNull()
             val priority = requirement(map, "priority").singleOrNull()
-            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority)
+            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority, map["leash"] as? String)
         }
     }
 
@@ -74,6 +74,23 @@ sealed class ActionParser {
             val radius = map["radius"] as? Int ?: 10
             radiusCheck(radius)
             return BotIntercept(priority, radius, requirement(map, "if").singleOrNull(), requirement(map, "chase").singleOrNull())
+        }
+    }
+
+    object LeashParser : ActionParser() {
+        override val required = setOf("area")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotLeash(map["area"] as String)
+    }
+
+    object ItemOnPlayerParser : ActionParser() {
+        override val required = setOf("id", "target")
+        override val optional = setOf("radius", "if")
+
+        override fun parse(map: Map<String, Any>): BotAction {
+            val radius = map["radius"] as? Int ?: 10
+            radiusCheck(radius)
+            return BotItemOnPlayer(map["id"] as String, requirement(map, "target").single(), radius, requirement(map, "if").singleOrNull())
         }
     }
 
@@ -462,6 +479,7 @@ sealed class ActionParser {
             "floor_item" to InteractFloorItemParser,
             "item_on_object" to ItemOnObjectParser,
             "item_on_npc" to ItemOnNpcParser,
+            "item_on_player" to ItemOnPlayerParser,
             "item_on_item" to ItemOnItemParser,
             "go_to" to GoToParser,
             "tile" to WalkToParser,
@@ -472,6 +490,7 @@ sealed class ActionParser {
             "pray" to PrayParser,
             "clear_barricade" to ClearBarricadeParser,
             "intercept" to InterceptParser,
+            "leash" to LeashParser,
             "spec_attack" to SpecAttackParser,
             "drink_potion" to DrinkPotionParser,
             "eat" to EatFoodParser,

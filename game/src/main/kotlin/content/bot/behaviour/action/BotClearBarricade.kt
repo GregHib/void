@@ -19,7 +19,7 @@ import world.gregs.voidps.network.client.instruction.InteractNPC
 
 /**
  * Reactive action which clears the way when a bot that is trying to get somewhere hasn't moved for [stuckTicks]
- * and an npc matching [id] (a Castle Wars barricade) is within [radius] tiles.
+ * and an npc matching [id] (a barricade) is within [radius] tiles.
  * Prefers an explosive potion, then a tinderbox (burning barricades are left to burn down), otherwise attacks it.
  */
 data class BotClearBarricade(
@@ -92,6 +92,6 @@ data class BotClearBarricade(
     companion object {
         private const val COOLDOWN = "clear_barricade_tick"
         private const val RETRY_TICKS = 8
-        private val ITEMS = listOf("explosive_potion", "tinderbox")
+        private val ITEMS = listOf("explosive_potion", "explosive_potion_soul_wars", "tinderbox")
     }
 }

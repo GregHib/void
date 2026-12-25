@@ -1,92 +1,92 @@
 [soul_wars_blue_fighter_obelisk]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "melee", post = "obelisk" }
+fields = { team = "blue", enemy = "red", style = "melee", post = "obelisk", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_obelisk]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "melee", post = "obelisk" }
+fields = { team = "red", enemy = "blue", style = "melee", post = "obelisk", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_obelisk_ranged]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "ranged", post = "obelisk" }
+fields = { team = "blue", enemy = "red", style = "ranged", post = "obelisk", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_obelisk_ranged]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "ranged", post = "obelisk" }
+fields = { team = "red", enemy = "blue", style = "ranged", post = "obelisk", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_obelisk_magic]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "magic", post = "obelisk" }
+fields = { team = "blue", enemy = "red", style = "magic", post = "obelisk", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_obelisk_magic]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "magic", post = "obelisk" }
+fields = { team = "red", enemy = "blue", style = "magic", post = "obelisk", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_west_graveyard]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "melee", post = "west_graveyard" }
+fields = { team = "blue", enemy = "red", style = "melee", post = "west_graveyard", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_west_graveyard]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "melee", post = "west_graveyard" }
+fields = { team = "red", enemy = "blue", style = "melee", post = "west_graveyard", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_west_graveyard_ranged]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "ranged", post = "west_graveyard" }
+fields = { team = "blue", enemy = "red", style = "ranged", post = "west_graveyard", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_west_graveyard_ranged]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "ranged", post = "west_graveyard" }
+fields = { team = "red", enemy = "blue", style = "ranged", post = "west_graveyard", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_west_graveyard_magic]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "magic", post = "west_graveyard" }
+fields = { team = "blue", enemy = "red", style = "magic", post = "west_graveyard", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_west_graveyard_magic]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "magic", post = "west_graveyard" }
+fields = { team = "red", enemy = "blue", style = "magic", post = "west_graveyard", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_east_graveyard]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "melee", post = "east_graveyard" }
+fields = { team = "blue", enemy = "red", style = "melee", post = "east_graveyard", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_east_graveyard]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "melee", post = "east_graveyard" }
+fields = { team = "red", enemy = "blue", style = "melee", post = "east_graveyard", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_east_graveyard_ranged]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "ranged", post = "east_graveyard" }
+fields = { team = "blue", enemy = "red", style = "ranged", post = "east_graveyard", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_east_graveyard_ranged]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "ranged", post = "east_graveyard" }
+fields = { team = "red", enemy = "blue", style = "ranged", post = "east_graveyard", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_fighter_east_graveyard_magic]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "blue", enemy = "red", style = "magic", post = "east_graveyard" }
+fields = { team = "blue", enemy = "red", style = "magic", post = "east_graveyard", held_min = 0, held_max = 5 }
 
 [soul_wars_red_fighter_east_graveyard_magic]
 template = "soul_wars_fighter"
 timeout = 3000
-fields = { team = "red", enemy = "blue", style = "magic", post = "east_graveyard" }
+fields = { team = "red", enemy = "blue", style = "magic", post = "east_graveyard", held_min = 25, held_max = 30 }
 
 [soul_wars_blue_collector_pyrefiend]
 template = "soul_wars_collector"
@@ -117,3 +117,33 @@ fields = { team = "blue", enemy = "red", avatar = "destruction" }
 template = "soul_wars_slayer"
 timeout = 3000
 fields = { team = "red", enemy = "blue", avatar = "creation" }
+
+[soul_wars_blue_medic]
+template = "soul_wars_medic"
+timeout = 3000
+fields = { team = "blue", enemy = "red" }
+
+[soul_wars_red_medic]
+template = "soul_wars_medic"
+timeout = 3000
+fields = { team = "red", enemy = "blue" }
+
+[soul_wars_blue_engineer]
+template = "soul_wars_engineer"
+timeout = 3000
+fields = { team = "blue", enemy = "red" }
+
+[soul_wars_red_engineer]
+template = "soul_wars_engineer"
+timeout = 3000
+fields = { team = "red", enemy = "blue" }
+
+[soul_wars_blue_gravedigger]
+template = "soul_wars_gravedigger"
+timeout = 3000
+fields = { team = "blue", enemy = "red", home = "west_graveyard", held_min = 0, held_max = 5 }
+
+[soul_wars_red_gravedigger]
+template = "soul_wars_gravedigger"
+timeout = 3000
+fields = { team = "red", enemy = "blue", home = "east_graveyard", held_min = 25, held_max = 30 }

@@ -164,4 +164,10 @@ roles = [
     "bot_roles.soul_wars_red_collector_jelly",
     "bot_roles.soul_wars_blue_slayer",
     "bot_roles.soul_wars_red_slayer",
+    "bot_roles.soul_wars_blue_medic",
+    "bot_roles.soul_wars_red_medic",
+    "bot_roles.soul_wars_blue_engineer",
+    "bot_roles.soul_wars_red_engineer",
+    "bot_roles.soul_wars_blue_gravedigger",
+    "bot_roles.soul_wars_red_gravedigger",
 ]

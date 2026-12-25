@@ -93,11 +93,33 @@ y = [3248, 3256]
 x = [1886, 1894]
 y = [3165, 3165]
 
-# The supply tables at the back of each base
+# The supply tables at the back of each base, with room to stand on every side of them
 [soul_wars_blue_supplies]
-x = [1801, 1813]
-y = [3250, 3257]
+x = [1799, 1815]
+y = [3246, 3258]
 
 [soul_wars_red_supplies]
-x = [1960, 1972]
-y = [3204, 3211]
+x = [1958, 1974]
+y = [3203, 3214]
+
+# How far from their post bots will chase anyone
+[soul_wars_west_graveyard_guard]
+x = [1830, 1853]
+y = [3206, 3229]
+
+[soul_wars_east_graveyard_guard]
+x = [1921, 1944]
+y = [3233, 3256]
+
+[soul_wars_obelisk_guard]
+x = [1872, 1900]
+y = [3217, 3245]
+
+# The far side of the obelisk from each base, where the enemy comes from. Open enough to walk round a barricade
+[soul_wars_blue_barricade_line]
+x = [1895, 1898]
+y = [3226, 3238]
+
+[soul_wars_red_barricade_line]
+x = [1873, 1876]
+y = [3226, 3238]
