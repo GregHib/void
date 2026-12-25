@@ -2,6 +2,7 @@ package content.achievement
 
 import WorldTest
 import dialogueOption
+import interfaceOption
 import itemOnNpc
 import npcOption
 import objectOption
@@ -11,6 +12,8 @@ import set
 import skipDialogues
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
@@ -128,7 +131,7 @@ class ArdougneTasksTest : WorldTest() {
     @Test
     fun `Monkeys get put back in the cage`() {
         val player = createPlayer(Tile(2608, 3277))
-        player.equipment.set(EquipSlot.Weapon.index, "karamjan_monkey_greegree")
+        player.equipment.set(EquipSlot.Weapon.index, "monkey_greegree")
         val minder = createNPC("monkey_minder_ardougne", Tile(2608, 3278))
 
         player.npcOption(minder, "Talk-to")
@@ -181,5 +184,44 @@ class ArdougneTasksTest : WorldTest() {
         tick(4)
 
         assertTrue(player["star_seeker_task", false])
+    }
+
+    @Test
+    fun `Zooknock makes a greegree from a talisman and remains`() {
+        skipMissing(true)
+        val player = createPlayer(emptyTile)
+        player.inventory.add("monkey_bones")
+        val zooknock = createNPC("zooknock", emptyTile.addX(1))
+        player.itemOnNpc(zooknock, 0)
+        tick(2)
+        player.skipDialogues()
+        assertEquals(1, player.inventory.count("monkey_bones"))
+
+        player.inventory.add("monkey_talisman")
+        player.itemOnNpc(zooknock, 0)
+        tick(2)
+        player.skipDialogues()
+
+        assertEquals(1, player.inventory.count("monkey_greegree"))
+        assertEquals(0, player.inventory.count("monkey_bones"))
+        assertEquals(0, player.inventory.count("monkey_talisman"))
+    }
+
+    @Test
+    fun `Watchtower teleport only counts once it's cast`() {
+        val player = createPlayer(emptyTile)
+        player.interfaceOption("modern_spellbook", "watchtower_teleport", "Cast")
+        tick(9)
+        assertEquals(emptyTile, player.tile)
+        assertFalse(player["who_wants_to_watch_the_watchtower_task", false])
+
+        player.experience.set(Skill.Magic, Level.experience(Skill.Magic, 58))
+        player.levels.set(Skill.Magic, 58)
+        player.inventory.add("law_rune", 2)
+        player.inventory.add("earth_rune", 2)
+        player.interfaceOption("modern_spellbook", "watchtower_teleport", "Cast")
+        tick(9)
+
+        assertTrue(player["who_wants_to_watch_the_watchtower_task", false])
     }
 }

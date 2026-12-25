@@ -31,7 +31,7 @@ class SpecimenCleaning(val drops: DropTables) : Script {
 
     init {
         objectOperate("Take", "vm_dig_site_specimen_rocks") {
-            if (!questCompleted("dig_site")) {
+            if (!questCompleted("the_dig_site")) {
                 message("You need to have completed The Dig Site to help with the finds.") // TODO proper message
                 return@objectOperate
             }
@@ -64,7 +64,7 @@ class SpecimenCleaning(val drops: DropTables) : Script {
         }
 
         objectOperate("Open", "vm_workmens_gate") { (target) ->
-            if (!questCompleted("dig_site")) {
+            if (!questCompleted("the_dig_site")) {
                 message("You can't go through there, it's for Dig Site workmen only.")
                 return@objectOperate
             }

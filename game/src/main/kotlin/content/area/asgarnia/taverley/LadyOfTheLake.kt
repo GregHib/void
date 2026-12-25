@@ -61,9 +61,20 @@ class LadyOfTheLake : Script {
 
     private suspend fun Player.reclaim() {
         val enhanced = hasTaskReward("seers_village_hard") && !ownsItem("enhanced_excalibur")
-        if (!enhanced && ownsItem("excalibur")) {
+        val original = !ownsItem("excalibur")
+        if (!enhanced && !original) {
             npc<Neutral>("But you already have it.") // TODO proper message
             return
+        }
+        var sword = if (enhanced) "enhanced_excalibur" else "excalibur"
+        if (enhanced && original) {
+            choice("Which sword do you seek?") {
+                // TODO proper message
+                option("Enhanced Excalibur.")
+                option("Excalibur.") {
+                    sword = "excalibur"
+                }
+            }
         }
         npc<Neutral>("... But you have already proved thyself to be worthy of wielding it once already. I shall return it to you if you can prove yourself to still be worthy.")
         player<Quiz>("... And how can I do that?")
@@ -71,13 +82,13 @@ class LadyOfTheLake : Script {
         npc<Neutral>("500 coins ought to do it.")
         inventory.transaction {
             remove("coins", 500)
-            add("excalibur")
+            add(sword)
         }
         when (inventory.transaction.error) {
             TransactionError.None -> {
                 player<Neutral>("Ok, here you go.")
                 npc<Happy>("You are still worthy to wield Excalibur! And thanks for the cash! I felt like getting a new haircut!")
-                item("excalibur", "The lady of the Lake hands you Excalibur.")
+                item(sword, "The lady of the Lake hands you Excalibur.")
             }
             is TransactionError.Full -> player<Sad>("Sorry, I don't seem to have enough inventory space.")
             else -> {

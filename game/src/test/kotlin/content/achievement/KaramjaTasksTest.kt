@@ -104,4 +104,19 @@ class KaramjaTasksTest : WorldTest() {
 
         assertEquals(1, player.inventory.count("wrapped_oomlie"))
     }
+
+    @Test
+    fun `The hidden wall can be passed from both sides`() {
+        val player = createPlayer(Tile(2836, 9600))
+        player["dragon_slayer"] = "completed"
+        val wall = GameObjects.find(Tile(2836, 9600), "crandor_hidden_wall")
+
+        player.objectOption(wall, "Open")
+        tick(4)
+        assertEquals(Tile(2836, 9599), player.tile)
+
+        player.objectOption(wall, "Open")
+        tick(4)
+        assertEquals(Tile(2836, 9600), player.tile)
+    }
 }

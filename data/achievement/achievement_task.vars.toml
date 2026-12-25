@@ -527,7 +527,7 @@ format = "boolean"
 [museum_quests_told]
 persist = true
 format = "bitwise"
-values = [ "defender_of_varrock", "demon_slayer", "dig_site", "glorious_memories", "the_grand_tree", "hazeel_cult", "in_aid_of_the_myreque", "making_history", "meeting_history", "merlins_crystal", "observatory_quest", "priest_in_peril", "rune_mysteries", "shield_of_arrav", "temple_of_ikov", "what_lies_below" ]
+values = [ "defender_of_varrock", "demon_slayer", "the_dig_site", "glorious_memories", "the_grand_tree", "hazeel_cult", "in_aid_of_the_myreque", "making_history", "meeting_history", "merlins_crystal", "observatory_quest", "priest_in_peril", "rune_mysteries", "shield_of_arrav", "temple_of_ikov", "what_lies_below" ]
 
 [museum_clerk_rewards]
 persist = true

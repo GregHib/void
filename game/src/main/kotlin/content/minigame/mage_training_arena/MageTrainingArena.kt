@@ -96,15 +96,7 @@ class MageTrainingArena : Script {
             it.teleport = lobby
         }
 
-        for (type in listOf("modern", "ancient", "lunar", "dungeoneering", "jewellery", "tablet", "scroll", "home_teleport", "ectophial", "skull_sceptre", "lyre")) {
-            teleportTakeOff(type) {
-                if (!contains("mage_training_arena_room")) {
-                    return@teleportTakeOff true
-                }
-                message("You can't teleport out of the training arena!")
-                false
-            }
-        }
+        blockTeleports("You can't teleport out of the training arena!") { contains("mage_training_arena_room") }
 
         adminCommand("pizazz", intArg("amount", desc = "Points to add, negative to remove"), stringArg("room", optional = true, autofill = Tables.get("mta_rooms").rows().map { it.rowId }.toSet() + "all"), desc = "Add Pizazz Points to one room or all four") { args ->
             val amount = args[0].toInt()

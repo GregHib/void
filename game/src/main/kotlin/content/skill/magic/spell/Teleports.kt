@@ -84,9 +84,9 @@ class Teleports : Script {
         itemOption("Read", "*_teleport", handler = ::teleport)
         itemOption("Break", "*_teleport", handler = ::teleport)
 
-        teleportRemoveItems("modern") { removeSpellItems(it) }
+        teleportRemoveItems("modern", ::castSpell)
         teleportRemoveItems("ancient") { removeSpellItems(it) }
-        teleportRemoveItems("lunar") { removeSpellItems(it) }
+        teleportRemoveItems("lunar", ::castSpell)
         teleportRemoveItems("dungeoneering") { removeSpellItems(it) }
 
         teleportTakeOff("modern") {
@@ -115,6 +115,18 @@ class Teleports : Script {
         val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
         player.message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
         return false
+    }
+
+    private fun castSpell(player: Player, spell: String): Boolean {
+        if (!player.removeSpellItems(spell)) {
+            return false
+        }
+        when (spell) {
+            "ardougne_teleport" -> player["ardougne_express_task"] = true
+            "watchtower_teleport" -> player["who_wants_to_watch_the_watchtower_task"] = true
+            "ourania_teleport" -> player["ourania_mania_task"] = true
+        }
+        return true
     }
 
     fun removeItem(player: Player, item: String): Boolean = player.inventory.remove(item)

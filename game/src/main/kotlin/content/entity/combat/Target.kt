@@ -109,6 +109,10 @@ object Target {
                 if (message) source.message("That player is still under the protection of the lever's magic.") // TODO proper message
                 return false
             }
+            if (source.hasClock("wilderness_lever_immunity")) {
+                if (message) source.message("You can't attack while under the protection of the lever's magic.") // TODO proper message
+                return false
+            }
             val sourceTeam = CastleWars.playingTeam(source)
             val targetTeam = CastleWars.playingTeam(target)
             if (sourceTeam != null || targetTeam != null) {

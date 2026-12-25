@@ -189,4 +189,18 @@ class TaskRewardsTest : WorldTest() {
         interfaceOption("skill_stat_advance", skill, "Select", optionIndex = 0)
         interfaceOption("skill_stat_advance", "confirm", "Confirm")
     }
+
+    @Test
+    fun `Lost rewards are replaced with the best one earned`() {
+        val player = createPlayer(emptyTile, "best")
+        player.addVarbit("task_rewards_claimed", "varrock_easy")
+        player.addVarbit("task_rewards_claimed", "varrock_medium")
+        val npc = createNPC("rat_burgiss", emptyTile.addX(1))
+        player.npcOption(npc, "Talk-to")
+        tick(2)
+        player.claim()
+
+        assertEquals(0, player.inventory.count("varrock_armour_1"))
+        assertEquals(1, player.inventory.count("varrock_armour_2"))
+    }
 }

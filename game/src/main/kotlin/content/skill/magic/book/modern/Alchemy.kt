@@ -27,33 +27,37 @@ import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 class Alchemy : Script {
     init {
         onItem("modern_spellbook:*_level_alchemy") { item, id ->
-            if (tile in Areas["mage_training_arena_alchemists_playground"]) {
-                message("You can only alch items from the cupboards!")
-                return@onItem
-            }
-            if (item.def.contains("destroy")) {
-                message("This spell can not be cast on this item.")
-                return@onItem
-            }
-            val spell = id.substringAfter(":")
-            if (item.def.cost >= get("alchemy_warning_limit", Settings["magic.alchemy.warningLimit", 25_000])) {
-                choice("The item you are about to alch has a high value.") {
-                    option("I wish to continue.") {
-                        alch(this, spell, item)
-                    }
-                    option("I do not want to alch this item.")
-                }
-                return@onItem
-            }
-            alch(this, spell, item)
+            cast(this, id.substringAfter(":"), item)
         }
     }
 
     companion object {
         /**
-         * Turns an [item] into coins, without runes when [free]
+         * Turns an [item] into coins when it's allowed to be, without runes when [free]
          */
-        fun alch(player: Player, spell: String, item: Item, free: Boolean = false): Boolean {
+        suspend fun cast(player: Player, spell: String, item: Item, free: Boolean = false): Boolean {
+            if (player.tile in Areas["mage_training_arena_alchemists_playground"]) {
+                player.message("You can only alch items from the cupboards!")
+                return false
+            }
+            if (item.def.contains("destroy")) {
+                player.message("This spell can not be cast on this item.")
+                return false
+            }
+            if (item.def.cost < player["alchemy_warning_limit", Settings["magic.alchemy.warningLimit", 25_000]]) {
+                return alch(player, spell, item, free)
+            }
+            var cast = false
+            player.choice("The item you are about to alch has a high value.") {
+                option("I wish to continue.") {
+                    cast = alch(player, spell, item, free)
+                }
+                option("I do not want to alch this item.")
+            }
+            return cast
+        }
+
+        private fun alch(player: Player, spell: String, item: Item, free: Boolean): Boolean {
             if (!free) {
                 player.tab(Tab.Inventory)
             }

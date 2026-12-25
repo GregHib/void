@@ -3,6 +3,7 @@ package content.achievement
 import WorldTest
 import content.area.misthalin.varrock.museum.kudos
 import content.entity.combat.hit.directHit
+import content.entity.player.bank.bank
 import content.skill.farming.Farming
 import dialogueOption
 import interfaceOption
@@ -18,6 +19,7 @@ import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -320,5 +322,94 @@ class MissingFeaturesTest : WorldTest() {
             tick()
         }
         use(Tile(2810, 9314), "ancient_gate_3_closed", "Open") { player.tile.y <= 9313 }
+    }
+
+    @Test
+    fun `Archery tickets aren't lost without room for them`() {
+        val player = createPlayer(emptyTile)
+        player["archery_competition_shot"] = 11
+        player["archery_competition_score"] = 300
+        player.inventory.add("bronze_dagger", 28)
+        ItemDefinitions.definitions.asSequence()
+            .filter { it.stringId.isNotEmpty() && it.stringId != "archery_ticket" && it.stringId != "bronze_dagger" }
+            .forEach { if (player.bank.spaces > 0) player.bank.add(it.stringId) }
+        assertEquals(0, player.bank.spaces)
+        val judge = createNPC("competition_judge", emptyTile.addX(1))
+
+        player.npcOption(judge, "Talk-to")
+        tick(2)
+        player.skipDialogues()
+        assertEquals(300, player["archery_competition_score", 0])
+
+        player.inventory.remove("bronze_dagger")
+        player.npcOption(judge, "Talk-to")
+        tick(2)
+        player.skipDialogues()
+        assertEquals(30, player.inventory.count("archery_ticket"))
+        assertEquals(0, player["archery_competition_shot", 0])
+    }
+
+    @Test
+    fun `A jade vine which wasn't killed can be fought again`() {
+        val player = createPlayer(Tile(2628, 3315))
+        player.level(Skill.Slayer, 59)
+        player.inventory.add("secateurs")
+        player.equipment.set(EquipSlot.Weapon.index, "rune_hatchet")
+        player["farming_jade_vine_patch_ardougne"] = "jade_vine_life7"
+        val patch = GameObjects.find(Tile(2629, 3314), "farming_jade_vine_patch_ardougne")
+        player.objectOption(patch, "Attack")
+        tickIf { player["farming_jade_vine_patch_ardougne", ""] != "jade_vine_fight" }
+        tick()
+
+        NPCs.remove(NPCs.at(player.tile.regionLevel).first { it.id == "wild_jade_vine" })
+        tick(2)
+
+        assertEquals("jade_vine_life7", player["farming_jade_vine_patch_ardougne", ""])
+    }
+
+    @Test
+    fun `Caleb enchants gauntlets, for free the first time`() {
+        skipMissing(true)
+        val player = createPlayer(emptyTile)
+        val caleb = createNPC("caleb", emptyTile.addX(1))
+        fun enchant() {
+            player.npcOption(caleb, "Talk-to")
+            tick(2)
+            player.skipDialogues()
+            player.dialogueOption(3)
+            player.skipDialogues()
+        }
+        player.inventory.add("family_gauntlets")
+        enchant()
+        assertEquals(1, player.inventory.count("cooking_gauntlets"))
+        assertEquals("cooking_gauntlets", player["family_gauntlets_enchantment", ""])
+
+        player.inventory.remove("cooking_gauntlets")
+        player.inventory.add("chaos_gauntlets")
+        enchant()
+        player.dialogueOption(1)
+        player.skipDialogues()
+        assertEquals(1, player.inventory.count("chaos_gauntlets"))
+
+        player.inventory.add("coins", 25_000)
+        enchant()
+        player.dialogueOption(1)
+        player.skipDialogues()
+        assertEquals(1, player.inventory.count("cooking_gauntlets"))
+        assertEquals(0, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Museum finds need The Dig Site`() {
+        val player = createPlayer(emptyTile)
+        val rocks = createObject("vm_dig_site_specimen_rocks", emptyTile.addY(1))
+        player.objectOption(rocks, "Take")
+        tick(2)
+        assertEquals(0, player.inventory.count("uncleaned_find"))
+
+        player["the_dig_site"] = "completed"
+        player.objectOption(rocks, "Take")
+        tick(2)
+        assertEquals(1, player.inventory.count("uncleaned_find"))
     }
 }

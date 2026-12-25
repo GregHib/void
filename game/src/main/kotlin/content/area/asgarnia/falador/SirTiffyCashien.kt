@@ -21,7 +21,7 @@ class SirTiffyCashien : Script {
             choice {
                 option<Quiz>("Can I buy some armours?") {
                     npc<Happy>("Of course, dontchaknow.") // TODO proper message
-                    openShop(if (questCompleted("the_slug_menace")) "proselyte_temple_knight_armoury" else "initiate_temple_knight_armoury")
+                    openShop(if (questCompleted("slug_menace")) "proselyte_temple_knight_armoury" else "initiate_temple_knight_armoury")
                 }
                 option<Neutral>("Goodbye.") {
                     npc<Happy>("Ta-ta for now!")

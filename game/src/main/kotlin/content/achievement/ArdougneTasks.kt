@@ -54,21 +54,6 @@ class ArdougneTasks : Script {
             }
         }
 
-        teleportRemoveItems("modern") { spell ->
-            when (spell) {
-                "ardougne_teleport" -> set("ardougne_express_task", true)
-                "watchtower_teleport" -> set("who_wants_to_watch_the_watchtower_task", true)
-            }
-            true
-        }
-
-        teleportRemoveItems("lunar") { spell ->
-            if (spell == "ourania_teleport") {
-                set("ourania_mania_task", true)
-            }
-            true
-        }
-
         objTeleportLand("Enter", "yanille_magic_portal_3") { _, _ ->
             set("nice_view_task", true)
         }

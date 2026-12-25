@@ -14,7 +14,8 @@ class CrandorHiddenWall : Script {
             }
             message("You know from your boat accident there is more behind this wall...")
             set("back_cran_door_task", true)
-            walkOverDelay(if (tile.y > target.tile.y) target.tile.addY(-1) else target.tile.addY(1))
+            // The wall is on the south edge of its tile
+            walkOverDelay(if (tile.y >= target.tile.y) target.tile.addY(-1) else target.tile)
         }
     }
 }

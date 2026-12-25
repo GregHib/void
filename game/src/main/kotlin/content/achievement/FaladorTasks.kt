@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.equals
 
 /**
  * What counts: "Falador achievements" page of the RuneScape Wiki, January 2011
@@ -49,8 +50,11 @@ class FaladorTasks : Script {
             set("the_stonemasons_task", true)
         }
 
-        objTeleportLand("Climb-down", "rat_pits_manhole_port_sarim") { _, _ ->
-            set("fun_for_the_whole_family_task", true)
+        objTeleportLand("Climb-down", "rat_pits_manhole_port_sarim") { target, _ ->
+            // Varrock's manhole is the same object
+            if (target.tile.equals(3018, 3232)) {
+                set("fun_for_the_whole_family_task", true)
+            }
         }
 
         objTeleportLand("Climb-up", "dark_wizards_tower_staircase_up") { _, _ ->

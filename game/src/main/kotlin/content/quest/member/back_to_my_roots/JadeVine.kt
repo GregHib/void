@@ -11,6 +11,7 @@ import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -31,9 +32,18 @@ class JadeVine : Script {
     init {
         // A fight which was left has to be started again
         playerSpawn {
-            if (get("farming_jade_vine_patch_ardougne", "weeds_3") == "jade_vine_fight") {
-                set("farming_jade_vine_patch_ardougne", "jade_vine_life7")
+            regrow()
+        }
+
+        playerDespawn {
+            val vine: NPC = remove("wild_jade_vine_fight") ?: return@playerDespawn
+            if (vine.index != -1) {
+                NPCs.remove(vine)
             }
+        }
+
+        npcDespawn("wild_jade_vine") {
+            owner?.regrow()
         }
 
         objectOperate("Prune", "jade_vine_branches_#") { (target) ->
@@ -86,6 +96,15 @@ class JadeVine : Script {
         }
     }
 
+    /**
+     * Lets a vine which wasn't killed be fought again
+     */
+    private fun Player.regrow() {
+        if (get("farming_jade_vine_patch_ardougne", "weeds_3") == "jade_vine_fight") {
+            set("farming_jade_vine_patch_ardougne", "jade_vine_life7")
+        }
+    }
+
     private fun Player.fight(patch: GameObject) {
         if (!equipped(EquipSlot.Weapon).id.endsWith("hatchet")) {
             message("You'll need to be wielding a hatchet to fight the vine!")
@@ -97,6 +116,7 @@ class JadeVine : Script {
         }
         set("farming_jade_vine_patch_ardougne", "jade_vine_fight")
         val vine = NPCs.add("wild_jade_vine", patch.tile, ticks = TimeUnit.MINUTES.toTicks(10), owner = this)
+        set("wild_jade_vine_fight", vine)
         vine.interactPlayer(this, "Attack")
     }
 }

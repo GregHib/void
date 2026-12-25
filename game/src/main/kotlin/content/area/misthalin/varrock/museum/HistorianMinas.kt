@@ -201,7 +201,7 @@ class HistorianMinas : Script {
         val TALES = mapOf(
             "defender_of_varrock" to 5,
             "demon_slayer" to 5,
-            "dig_site" to 5,
+            "the_dig_site" to 5,
             "glorious_memories" to 10,
             "the_grand_tree" to 5,
             "hazeel_cult" to 5,

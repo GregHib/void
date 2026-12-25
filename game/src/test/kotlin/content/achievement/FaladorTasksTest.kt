@@ -2,6 +2,7 @@ package content.achievement
 
 import WorldTest
 import content.entity.combat.hit.directHit
+import content.entity.npc.shop.shop
 import dialogueOption
 import interfaceOption
 import itemOnItem
@@ -242,5 +243,37 @@ class FaladorTasksTest : WorldTest() {
 
         assertTrue(player["a_knight_in_the_darkness_task", false])
         player.tele(emptyTile)
+    }
+
+    @Test
+    fun `Only Port Sarim's manhole counts for the rat pits task`() {
+        skipMissing(true)
+        for ((tile, expected) in listOf(Tile(3267, 3400) to false, Tile(3018, 3232) to true)) {
+            val player = createPlayer(tile.addX(1))
+            val manhole = GameObjects.find(tile, "rat_pits_manhole_port_sarim")
+
+            player.objectOption(manhole, "Climb-down")
+            tickIf { player.tile.y < 5000 }
+
+            assertTrue(player.tile.y > 5000, "Was at ${player.tile}")
+            assertEquals(expected, player["fun_for_the_whole_family_task", false])
+        }
+    }
+
+    @Test
+    fun `Sir Tiffy sells proselyte armour after The Slug Menace`() {
+        for ((stage, shop) in listOf("unstarted" to "initiate_temple_knight_armoury", "completed" to "proselyte_temple_knight_armoury")) {
+            val player = createPlayer(emptyTile)
+            player["slug_menace"] = stage
+            val tiffy = createNPC("sir_tiffy_cashien", emptyTile.addX(1))
+
+            player.npcOption(tiffy, "Talk-to")
+            tick(2)
+            player.skipDialogues()
+            player.dialogueOption(1)
+            player.skipDialogues()
+
+            assertEquals(shop, player.shop())
+        }
     }
 }

@@ -74,8 +74,10 @@ suspend fun Player.claimTaskRewards(vararg sets: String) {
         claimTaskReward(set, reward)
         return
     }
-    val last = sets.lastOrNull { hasTaskReward(it) }
-    if (last != null && replaceTaskReward(Rows.get("task_rewards.$last"))) {
+    // Whoever is asked, a lost reward is replaced with the best one earned in the area
+    val area = Rows.get("task_rewards.${sets.first()}").int("area")
+    val last = Tables.get("task_rewards").rows().filter { it.int("area") == area && hasTaskReward(it.rowId) }.maxByOrNull { it.int("difficulty") }
+    if (last != null && replaceTaskReward(last)) {
         return
     }
     npc<Neutral>("Sorry, you're not owed any achievement rewards at the moment. Look at your Achievement System for things to do to earn more.")

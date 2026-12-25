@@ -25,7 +25,8 @@ class SkullSceptre : Script {
             } else if (it.add.any { item -> item.id == "runed_sceptre" }) {
                 item("runed_sceptre", "The two halves of the sceptre fit perfectly. It appears to be designed to have something on top.")
             } else if (it.add.any { item -> item.id == "skull_sceptre" }) {
-                val index = inventory.indexOf("skull_sceptre")
+                // Others in the inventory have been used, or are just as full
+                val index = inventory.items.indexOfFirst { item -> item.id == "skull_sceptre" && item.charges() == 10 }
                 if (taskRewardWorn("varrock_armour", EquipSlot.Chest) == 0) {
                     inventory.discharge(this, index, 5)
                 }

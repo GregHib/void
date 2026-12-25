@@ -21,7 +21,7 @@ class MonkeyMinder : Script {
 
     init {
         npcOperate("Talk-to", "monkey_minder_ardougne*") { (target) ->
-            if (equipped(EquipSlot.Weapon).id == "karamjan_monkey_greegree") {
+            if (equipped(EquipSlot.Weapon).id == "monkey_greegree") {
                 caged(target)
                 return@npcOperate
             }

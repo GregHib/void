@@ -138,13 +138,15 @@ class ArcheryCompetition : Script {
     private suspend fun Player.finish() {
         val score = get("archery_competition_score", 0)
         val tickets = score / 10
+        val banked = tickets > 0 && !inventory.add("archery_ticket", tickets)
+        if (banked && !bank.add("archery_ticket", tickets)) {
+            npc<Neutral>("competition_judge", "You don't have room for your tickets. Come back when you've got some space.") // TODO proper message
+            return
+        }
         shot = 0
         set("archery_competition_score", 0)
         npc<Happy>("competition_judge", "Well done. Your score is: $score. For that score you will receive $tickets Archery tickets.")
-        if (tickets == 0) {
-            return
-        }
-        if (!inventory.add("archery_ticket", tickets) && bank.add("archery_ticket", tickets)) {
+        if (banked) {
             statement("Your reward was sent to your bank.")
         }
     }

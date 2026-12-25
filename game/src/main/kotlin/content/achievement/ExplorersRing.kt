@@ -99,7 +99,7 @@ class ExplorersRing : Script {
     /**
      * Free casts of an explorer's ring, 30 low alchemy, 15 high alchemy and 27 superheat a day
      */
-    private fun cast(player: Player, interact: InterfaceOption) {
+    private suspend fun cast(player: Player, interact: InterfaceOption) {
         val spell = player["explorers_ring_spell", ""]
         val limit = LIMITS[spell] ?: return
         if (interact.item.isEmpty() || !player.has(Skill.Magic, LEVELS.getValue(spell), message = true)) {
@@ -109,7 +109,7 @@ class ExplorersRing : Script {
             player.message("You have used up all your ${TITLES.getValue(spell).lowercase()} charges for today.") // TODO proper message
             return
         }
-        val cast = if (spell == "superheat_item") SuperheatItem.superheat(player, interact.item, free = true) else Alchemy.alch(player, spell, interact.item, free = true)
+        val cast = if (spell == "superheat_item") SuperheatItem.superheat(player, interact.item, free = true) else Alchemy.cast(player, spell, interact.item, free = true)
         if (cast) {
             player.useDailyPerk("explorers_ring_$spell", limit)
         }
