@@ -497,3 +497,9 @@ remove = ["bowl", "cooked_sweetcorn"]
 add = ["sweetcorn_bowl"]
 ticks = 2
 message = "You put the cooked sweetcorn into the bowl."
+
+[raw_swamp_paste]
+remove = ["pot_of_flour", "swamp_tar"]
+add = ["raw_swamp_paste", "empty_pot"]
+ticks = 1
+message = "You mix the flour with the swamp tar. It mixes into a paste."
