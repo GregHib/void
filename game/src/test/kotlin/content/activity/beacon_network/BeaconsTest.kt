@@ -21,6 +21,7 @@ import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
@@ -365,6 +366,48 @@ class BeaconsTest : WorldTest() {
 
         use(player, open, "Close")
         assertNotNull(GameObjects.findOrNull(chest.tile, "beacon_chest_chaos_temple"))
+    }
+
+    @Test
+    fun `Chests opened by someone else still need the elite varrock armour`() {
+        val player = volunteer()
+        val open = createObject("beacon_chest_chaos_temple_opened", emptyTile.addY(1))
+        player.tele(emptyTile)
+        player.inventory.add("yew_logs_noted", 20)
+
+        player.itemOnObject(open, player.inventory.indexOf("yew_logs_noted"))
+        tick(3)
+        assertTrue(player.containsMessage("You need to claim the reward for the elite set Tasks in Varrock to use this chest."))
+        assertEquals("empty", player["beacon_chest_chaos_temple_logs", "empty"])
+        assertEquals(20, player.inventory.count("yew_logs_noted"))
+
+        player["beacon_chest_chaos_temple_logs"] = "yew_logs"
+        use(player, open, "Take-logs")
+        assertEquals("yew_logs", player["beacon_chest_chaos_temple_logs", "empty"])
+        assertEquals(0, player.inventory.count("yew_logs"))
+    }
+
+    @Test
+    fun `Keepers don't mind drained prayer or summoning points`() {
+        for ((npc, skill, level) in listOf(
+            Triple("brother_fintan", Skill.Prayer, 53),
+            Triple("nanuq", Skill.Summoning, 81),
+        )) {
+            val player = volunteer()
+            player.tele(emptyTile)
+            val keeper = createNPC(npc, emptyTile.addY(1))
+            player.experience.set(skill, Level.experience(level - 1))
+            player.levels.set(skill, level)
+            player.npcOption(keeper, "Information")
+            tick(2)
+            assertFalse(player.hasOpen("beacon_map"), npc)
+
+            player.experience.set(skill, Level.experience(level))
+            player.levels.set(skill, 1)
+            player.npcOption(keeper, "Information")
+            tick(2)
+            assertTrue(player.hasOpen("beacon_map"), npc)
+        }
     }
 
     private fun volunteer(): Player {

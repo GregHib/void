@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasMax
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
@@ -250,7 +251,7 @@ class Beacons : Script {
      * https://runescape.wiki/w/Transcript:Nanuq
      */
     private suspend fun Player.brokenWindbreak() {
-        if (!has(Skill.Summoning, 81)) {
+        if (!hasMax(Skill.Summoning, 81)) {
             statement("The beacon won't stay alight until the windbreak has been repaired.") // TODO proper message
             return
         }

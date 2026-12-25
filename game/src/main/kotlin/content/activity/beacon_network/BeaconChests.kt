@@ -58,7 +58,7 @@ class BeaconChests : Script {
             if (shout != null) {
                 npc<Angry>("${keeper}_3", shout)
             }
-            message("You need to claim the reward for the elite set Tasks in Varrock to use this chest.")
+            refuse()
             return
         }
         anim("open_chest")
@@ -66,7 +66,14 @@ class BeaconChests : Script {
         GameObjects.replace(target, "${target.id}_opened", ticks = OPEN_TICKS)
     }
 
+    private fun Player.refuse() = message("You need to claim the reward for the elite set Tasks in Varrock to use this chest.")
+
+    // Open chests are shared by everyone, so the armour has to be checked again when using one
     private fun Player.take(target: GameObject) {
+        if (!equips("varrock_armour_4")) {
+            refuse()
+            return
+        }
         val logs = stored(target)
         if (logs == "empty") {
             return
@@ -82,6 +89,10 @@ class BeaconChests : Script {
     }
 
     private fun Player.store(target: GameObject, item: Item) {
+        if (!equips("varrock_armour_4")) {
+            refuse()
+            return
+        }
         val logs = if (item.isNote) item.noted?.id else item.id
         if (logs == null || Tables.intOrNull("beacon_logs.$logs.blaze") == null) {
             message("You can't put that in there.")

@@ -10,7 +10,7 @@ import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasMax
 
 /**
  * https://runescape.wiki/w/Transcript:Nanuq
@@ -19,7 +19,7 @@ class Nanuq : Script {
 
     init {
         npcOperate("Talk-to", "nanuq_2") {
-            if (has(Skill.Summoning, 81)) {
+            if (hasMax(Skill.Summoning, 81)) {
                 chatter()
             } else {
                 growl()

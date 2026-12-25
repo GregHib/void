@@ -27,7 +27,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.male
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasMax
 import world.gregs.voidps.engine.inv.equips
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
@@ -140,12 +140,12 @@ class BeaconKeepers : Script {
             "ube_wilderness" -> get("beacon_ube_fruit", false)
             "waldo_wilderness" -> !Settings["grandExchange.tutorial.required", false] || questCompleted("grand_exchange_tutorial")
             "gjalp" -> get("unlocked_emote_stomp", false)
-            "brother_fintan" -> get("edgeville_monastery_order_member", false) && has(Skill.Prayer, 53)
+            "brother_fintan" -> get("edgeville_monastery_order_member", false) && hasMax(Skill.Prayer, 53)
             "stubthumb" -> get("beacon_stubthumb_hat", false)
             "doronbol" -> catspeak() && questCompleted("a_tail_of_two_cats")
             "crate_wilderness" -> get("beacon_crate_eel", false)
             "egg" -> questCompleted("troll_romance") && questCompleted("my_arms_big_adventure")
-            "nanuq" -> has(Skill.Summoning, 81)
+            "nanuq" -> hasMax(Skill.Summoning, 81)
             else -> true
         }
 
