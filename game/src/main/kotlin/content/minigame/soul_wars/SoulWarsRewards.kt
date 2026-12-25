@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -186,7 +187,12 @@ class SoulWarsRewards(val drops: DropTables) : Script {
         }
         dec("zeal", GAMBLE_COST)
         // https://youtu.be/uxe2a9vgi8Y?t=21
-        message("You gamble $GAMBLE_COST Zeal and receive: ${items.joinToString { "${it.amount} ${it.def.name.lowercase().plural(it.amount)}" }}.")
+        message("You gamble $GAMBLE_COST Zeal and receive: ${items.joinToString { "${it.amount} ${named(it)}" }}.")
+    }
+
+    private fun named(item: Item): String {
+        val name = item.def.name.lowercase()
+        return if (name.last().isLetter()) name.plural(item.amount) else name
     }
 
     companion object {
