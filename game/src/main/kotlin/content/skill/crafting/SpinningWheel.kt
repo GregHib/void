@@ -124,6 +124,10 @@ class SpinningWheel : Script {
             }
             val xp = row.int("xp") / 10.0
             exp(Skill.Crafting, xp)
+            if (item == "bowstring" && tile in Areas["seers_village_spinning_wheel"]) {
+                Tasks.count(this, "another_string_to_your_bow_task", 5)
+                Tasks.step(this, "the_long_of_it_task", item)
+            }
             if (item == "ball_of_wool" && tile in Areas["lumbridge"]) {
                 Tasks.step(this, "building_up_strength_task", item)
             }

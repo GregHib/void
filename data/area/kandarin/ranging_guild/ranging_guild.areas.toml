@@ -14,3 +14,8 @@ tags = ["teleport"]
 x = [2689, 2699]
 y = [3422, 3429]
 level = 0
+
+[ranging_guild_towers]
+x = [2646, 2690]
+y = [3406, 3450]
+level = 2

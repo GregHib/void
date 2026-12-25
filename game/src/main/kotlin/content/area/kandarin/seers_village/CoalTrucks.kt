@@ -50,6 +50,9 @@ class CoalTrucks : Script {
             }
             val total = stored + amount
             storeCoalTruckCount(total)
+            if (total >= 120) {
+                set("king_coal_task", true)
+            }
             sound("coalfill")
             message("You put the coal in the truck.")
             if (total >= capacity) {

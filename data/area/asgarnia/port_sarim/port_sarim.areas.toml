@@ -40,3 +40,8 @@ x = [2995, 2996]
 y = [3177, 3178]
 level = 0
 tags = ["prayer_altar"]
+
+[thurgos_anvil]
+x = [2995, 3003]
+y = [3141, 3148]
+level = 0

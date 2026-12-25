@@ -95,7 +95,7 @@ class ItemOnItemDefinitions {
                         skill = skill,
                         level = level,
                         xp = xp,
-                        requires = requires,
+                        requires = requires.toList(), // Copied as the ingredients are added to the list below
                         one = oneOf,
                         remove = remove,
                         add = add,

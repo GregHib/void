@@ -31,6 +31,7 @@ class Emotes : Script {
         const val GOBLIN_EMOTES_STAGE = 7
 
         private val MUSICIAN_TILE = Tile(2630, 3196)
+        private val TIFFY_TILE = Tile(2997, 3373)
 
         val unlockableEmotes = listOf(
             "glass_box", "climb_rope", "lean", "glass_wall", "idea", "stomp", "flap", "slap_head", "zombie_walk", "zombie_dance",
@@ -80,6 +81,9 @@ class Emotes : Script {
                             set("living_on_a_prayer_task", true)
                         }
                     }
+                    if (id == "salute" || id == "goblin_salute") {
+                        saluteTiffy()
+                    }
                     if (id == "flap" || id == "slap_head" || id == "idea" || id == "stomp") {
                         Tasks.step(this, "unlocking_your_emotions_task", id, ordered = false)
                     }
@@ -91,6 +95,14 @@ class Emotes : Script {
 
         slotChanged("worn_equipment", EquipSlot.Cape) {
             set("unlocked_emote_skillcape", it.item.def.contains(Params.SKILLCAPE_SKILL) || it.item.id == "quest_point_cape")
+        }
+    }
+
+    private fun Player.saluteTiffy() {
+        val legs = equipped(EquipSlot.Legs).id
+        val initiate = equipped(EquipSlot.Hat).id == "initiate_sallet" && equipped(EquipSlot.Chest).id == "initiate_hauberk" && (legs == "initiate_cuisse" || legs == "initiate_tasset")
+        if (initiate && tile.within(TIFFY_TILE, 5)) {
+            set("look_spiffy_for_tiffy_task", true)
         }
     }
 

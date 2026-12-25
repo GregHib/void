@@ -121,6 +121,9 @@ class Mining : Script {
                         val xp = ore.int("xp") / 10.0
                         ShootingStarHandler.extraOreHandler(this, item, xp)
                         val added = addOre(this, item, target)
+                        if (added > 0 && target.id == "mineral_deposit_gold") {
+                            set("concentration_is_key_task", true)
+                        }
                         if (added > 0 || item == "stardust") {
                             exp(Skill.Mining, xp * added)
                         }

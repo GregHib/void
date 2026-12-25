@@ -39,6 +39,7 @@ class Seaman : Script {
                         player<Shifty>("Or I could pay you nothing at all...")
                         npc<Quiz>("Mmmm, nothing at all, you say...")
                         npc<Happy>("Yes, why not - jump aboard then.")
+                        set("these_arent_the_coins_youre_looking_for_task", true)
                         travel("You board the ship.")
                     }
                 }

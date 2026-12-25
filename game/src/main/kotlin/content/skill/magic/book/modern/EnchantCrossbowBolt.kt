@@ -1,5 +1,6 @@
 package content.skill.magic.book.modern
 
+import content.achievement.Tasks
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -7,6 +8,7 @@ import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -95,6 +97,9 @@ class EnchantCrossbowBolt : Script {
             }
             TransactionError.None -> {
                 closeInterfaces()
+                if (type == "diamond" && tile in Areas["tasks_seers_village"]) {
+                    Tasks.step(this, "make_a_bolt_for_it_task", "diamond_bolts_e")
+                }
                 anim("enchanted_tipping")
                 gfx("enchanted_tipping")
                 sound("enchanted_tipping")

@@ -11,6 +11,7 @@ import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.Follow
@@ -116,6 +117,9 @@ class Pyrelord(val stepValidator: StepValidator) : Script {
                 return@itemOnNPCOperate
             }
             exp(Skill.Firemaking, row.int("xp") / 10.0 + 10)
+            if (item.id == "maple_logs" && target.tile in Areas["seers_village"]) {
+                set("familiar_fire_familiarity_task", true)
+            }
             val colour = row.string("colour")
             val life = 100 + random.nextInt(100)
             GameObjects.add("fire_$colour", target.tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, rotation = 0, ticks = life)

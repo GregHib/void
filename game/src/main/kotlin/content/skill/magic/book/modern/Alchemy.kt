@@ -66,6 +66,9 @@ class Alchemy : Script {
             TransactionError.Invalid -> return
             TransactionError.None -> {
                 player.start("action_delay", 3)
+                if (spell == "high_level_alchemy" && item.id.startsWith("magic_shortbow") && player.tile in Areas["seers_village_bank"]) {
+                    player["alch_aholic_task"] = true
+                }
                 AuditLog.event(player, "alched", item, coins, spell == "high_level_alchemy", player.tile)
                 val row = Rows.get("spells.$spell")
                 player.anim(Magic.animation(player, row))

@@ -41,4 +41,8 @@ spawns = [
   { id = "competition_judge", x = 2669, y = 3418, members = true },
   { id = "ticket_merchant", x = 2659, y = 3429 },
   { id = "ticket_merchant", x = 2659, y = 3431 },
+  { id = "tower_archer_north", x = 2667, y = 3443, level = 2, members = true },
+  { id = "tower_archer_east", x = 2683, y = 3429, level = 2, members = true },
+  { id = "tower_archer_south", x = 2653, y = 3427, level = 2, members = true },
+  { id = "tower_archer_west", x = 2667, y = 3413, level = 2, members = true },
 ]

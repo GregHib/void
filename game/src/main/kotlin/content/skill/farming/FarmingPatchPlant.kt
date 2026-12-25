@@ -100,6 +100,10 @@ class FarmingPatchPlant : Script {
         player.message("You plant ${if (amount == 1) "a" else amount} ${item.def.name.lowercase().plural(amount)} in the $patchName.", type = ChatType.Filter)
         val crop: String = item.def.getOrNull("farming_crop") ?: return
         player[variable] = "${crop}_0"
+        when {
+            crop == "jute" && variable == "farming_hops_patch_seers_village" -> player["jute_alors_task"] = true
+            crop == "sweetcorn" && variable.startsWith("farming_veg_patch_falador") && player["farming_flower_patch_falador", "weeds_3"].startsWith("scarecrow") -> player["stoic_sweetcorn_guardian_task"] = true
+        }
         // Growth is otherwise only kicked off by raking or composting, which leaves a crop
         // planted into an already clear patch never growing at all.
         player.timers.startIfAbsent("farming_tick")

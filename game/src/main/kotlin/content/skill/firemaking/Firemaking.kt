@@ -140,7 +140,7 @@ class Firemaking : Script {
             player.message("The fire catches and the logs begin to burn.", ChatType.Filter)
             player.exp(Skill.Firemaking, row.int("xp") / 10.0)
             spawnFire(player, floorItem.tile, row)
-            completeTasks(player, floorItem.id)
+            completeTasks(player, floorItem.id, bow)
             if (bow != null && floorItem.id == "oak_logs") {
                 player.barbarianTaskDone("bow")
             }
@@ -153,12 +153,12 @@ class Firemaking : Script {
         player.clearAnim()
     }
 
-    private fun completeTasks(player: Player, log: String) {
+    private fun completeTasks(player: Player, log: String, bow: String?) {
         when {
             log == "logs" && player.tile in Areas["lumbridge_swamp"] -> player["camping_trip_task"] = true
             log == "willow_logs" && player.tile in Areas["lumbridge_castle_portcullis"] -> player["willow_the_wisp_of_smoke_task"] = true
             log == "yew_logs" && player.tile in Areas["lumbridge_castle_portcullis"] -> player["are_yew_as_fired_up_as_i_am_task"] = true
-            log == "magic_logs" && player.tile in Areas["seers_village"] -> player["twisted_fire_starter_task"] = true
+            bow == null && log == "magic_logs" && player.tile in Areas["seers_village"] -> player["twisted_fire_starter_task"] = true
         }
     }
 

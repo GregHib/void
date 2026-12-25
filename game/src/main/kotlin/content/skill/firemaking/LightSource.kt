@@ -30,6 +30,9 @@ class LightSource : Script {
                 return@itemOnItem
             }
             message("You light the ${source.string("type")}.", ChatType.Game)
+            if (tile in Areas["rimmington_chemist"] && (toItem.id == "bullseye_lantern_oil" || toItem.id == "sapphire_lantern_oil" || toItem.id == "emerald_lantern")) {
+                set("blinded_with_science_task", true)
+            }
         }
 
         itemOption("Extinguish") { (item) ->

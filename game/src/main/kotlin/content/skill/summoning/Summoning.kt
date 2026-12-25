@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
@@ -79,6 +80,9 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
         updateFamiliarPvpForm()
         updateFamiliarInterface()
         if (!restart) {
+            if (familiarNpc.id == "ibis_familiar" && tile in Areas["gerrants_fish_shop"]) {
+                set("banned_for_life_task", true)
+            }
             timers.start("familiar_timer")
             timers.start("summoning_drain")
         }

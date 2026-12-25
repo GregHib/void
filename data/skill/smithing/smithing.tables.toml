@@ -678,3 +678,8 @@ xp = 375
 [.steel_warhammer]
 level = 39
 xp = 1125
+
+# Source: "Blurite limbs" page of the RuneScape Wiki, January 2011
+[.blurite_limbs]
+level = 13
+xp = 170

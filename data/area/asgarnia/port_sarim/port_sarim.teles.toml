@@ -110,7 +110,7 @@ option = "Climb-down"
 tile = { x = 3013, y = 3203, level = 1 }
 delta = { level = -1 }
 
-[10321]
+[rat_pits_manhole_port_sarim]
 option = "Climb-down"
 tile = { x = 3018, y = 3232 }
 to = { x = 2962, y = 9650 }

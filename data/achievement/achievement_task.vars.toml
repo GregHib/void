@@ -240,3 +240,79 @@ values = [ "rune_bolts_unf", "runite_bolts" ]
 [family_gauntlets_enchantment]
 persist = true
 format = "string"
+
+[climbing_the_walls_steps]
+format = "bitwise"
+values = [ "grapple", "jump" ]
+
+# White Knight reputation
+[black_knight_kills]
+persist = true
+format = "int"
+
+[chain_store_steps]
+persist = true
+format = "bitwise"
+values = [ "buy", "wear" ]
+
+[mastering_the_elements_steps]
+persist = true
+format = "bitwise"
+values = [ "fire", "water", "air", "earth" ]
+
+[all_your_bass_steps]
+persist = true
+format = "bitwise"
+values = [ "raw_bass", "bass" ]
+
+[sniper_training_steps]
+format = "bitwise"
+values = [ "north", "east", "south", "west" ]
+
+[its_a_trap_no_wait_its_a_pie_steps]
+persist = true
+format = "bitwise"
+values = [ "raw_salmon", "raw_tuna", "raw_potato", "pastry_dough", "pie_shell", "raw_admiral_pie", "admiral_pie" ]
+
+[make_a_bolt_for_it_steps]
+persist = true
+format = "bitwise"
+values = [ "adamant_bolts_unf", "diamond_bolt_tips", "adamant_bolts", "diamond_bolts", "diamond_bolts_e" ]
+
+[the_long_of_it_steps]
+persist = true
+format = "bitwise"
+values = [ "flax", "bowstring", "magic_longbow_u", "magic_longbow" ]
+
+[plentypotionentiary_steps]
+persist = true
+format = "bitwise"
+values = [ "super_ranging_potion_3", "extreme_ranging_3", "drink" ]
+
+[see_yew_at_five_progress]
+persist = true
+format = "int"
+
+[gonna_need_a_bigger_range_progress]
+persist = true
+format = "int"
+
+[gonna_need_a_bigger_boat_progress]
+persist = true
+format = "int"
+
+[reflax_actions_progress]
+persist = true
+format = "int"
+
+[another_string_to_your_bow_progress]
+persist = true
+format = "int"
+
+[bunch_of_flours_progress]
+persist = true
+format = "int"
+
+[happy_hour_progress]
+persist = true
+format = "int"

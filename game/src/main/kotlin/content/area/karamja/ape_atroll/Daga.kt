@@ -39,7 +39,7 @@ class Daga : Script {
                         option("Yes.") {
                             player<Neutral>("Yes, please.")
                             inventory.transaction {
-                                remove("coin", 100_000)
+                                remove("coins", 100_000)
                                 add("dragon_scimitar")
                             }
                             when (inventory.transaction.error) {

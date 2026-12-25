@@ -1,5 +1,6 @@
 package content.skill.agility.shortcut
 
+import content.achievement.Tasks
 import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.statement
 import content.skill.melee.weapon.Weapon
@@ -93,6 +94,7 @@ class Grapple : Script {
             clearGfx()
             clearAnim()
             tele(3006, 3394, 1)
+            Tasks.step(this, "climbing_the_walls_task", "grapple")
         }
 
         objectOperate("Grapple", "falador_wall_south") {
@@ -121,6 +123,7 @@ class Grapple : Script {
             delay(1)
             anim("jump_land")
             tele(3006, 3395, 0)
+            Tasks.step(this, "climbing_the_walls_task", "jump")
         }
 
         objectOperate("Jump", "falador_wall_jump_south") {
@@ -133,6 +136,7 @@ class Grapple : Script {
             delay(1)
             anim("jump_land")
             tele(3005, 3393, 0)
+            Tasks.step(this, "climbing_the_walls_task", "jump")
         }
 
         objectApproach("Grapple", "catherby_crossbow_tree") { (target) ->
@@ -163,6 +167,7 @@ class Grapple : Script {
             areaGfx("big_splash", Tile(2841, 3428), 6)
             sound("grapple_splash", delay = 6)
             exactMoveDelay(Tile(2841, 3432), delay = 160, direction = Direction.NORTH)
+            set("island_hopper_task", true)
         }
 
         objectApproach("Grapple", "catherby_rocks") {

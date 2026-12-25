@@ -1,5 +1,6 @@
 package content.skill.prayer.bone
 
+import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
 import content.skill.prayer.PrayerConfigs.PRAYERS
 import content.skill.prayer.PrayerConfigs.USING_QUICK_PRAYERS
@@ -35,15 +36,40 @@ class PrayerAltars : Script {
         objectOperate("Pray", "prayer_altar_*") { (target) ->
             completeTasks(target)
             pray()
+            if (target.id == "prayer_altar_falador_castle") {
+                offerSwitch()
+            }
         }
 
         objectOperate("Pray-at", "prayer_altar_*") { (target) ->
             completeTasks(target)
             pray()
+            if (target.id == "prayer_altar_falador_castle") {
+                offerSwitch()
+            }
         }
 
         objectOperate("Check", "prayer_altar_chaos_varrock") {
             message("An altar to the evil god Zamorak.")
+        }
+    }
+
+    /**
+     * Source: "Falador achievements" page of the RuneScape Wiki, January 2011
+     */
+    private suspend fun Player.offerSwitch() {
+        if (!isCurses()) {
+            return
+        }
+        choice("Would you like to switch to the normal Prayer book?") {
+            // TODO proper message, and the option at Senntisten to enable this
+            option("Yes.") {
+                if (praying("turmoil")) {
+                    set("altar_ed_state_task", true)
+                }
+                switchBook()
+            }
+            option("No.")
         }
     }
 
@@ -76,6 +102,10 @@ class PrayerAltars : Script {
             set("prayer_point_power_task", true)
             message("You recharge your Prayer points.")
         }
+        switchBook()
+    }
+
+    private suspend fun Player.switchBook() {
         clear(getActivePrayerVarKey())
         this[USING_QUICK_PRAYERS] = false
         val curses = !isCurses()

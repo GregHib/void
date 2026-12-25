@@ -19,6 +19,9 @@ class Filling : Script {
             while (inventory.contains(item.id)) {
                 anim("take")
                 inventory.replace(item.id, item.def["full"])
+                if (target.id == "waterpump_falador" && item.id == "bucket") {
+                    set("fill_yer_bucket_task", true)
+                }
                 delay(if (item.id == "vase") 3 else 1)
                 message("You fill the ${item.def.name.substringBefore(" (").lowercase()} from the ${target.def.name.lowercase()}", ChatType.Filter)
             }
