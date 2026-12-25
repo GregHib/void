@@ -10,11 +10,13 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.drop.ItemDrop
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -232,6 +234,13 @@ class MarasamawTest : WorldTest() {
         for ((species, seeds) in expected) {
             val rolled = (0 until 20_000).flatMap { drops.getValue(Tables.string("jadinkos.$species.seeds")).roll() }.map { it.id }.filter { it != "nothing" && it.isNotEmpty() }
             assertEquals(seeds, rolled.toSet(), species)
+        }
+        // Seeds are shown as a pile when found
+        for (row in Tables.get("jadinkos").rows()) {
+            for (drop in drops.getValue(row.string("seeds")).drops) {
+                val seed = (drop as ItemDrop).id
+                assertTrue(ItemDefinitions.contains("${seed}_5"), seed)
+            }
         }
     }
 }

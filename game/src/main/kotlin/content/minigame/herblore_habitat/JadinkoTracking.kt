@@ -159,7 +159,7 @@ class JadinkoTracking(val drops: DropTables) : Script {
         recordJadinko(jadinko.rowId)
         for (seed in seeds) {
             // https://youtu.be/-z0Es9bMqeM?t=149
-            item(seed.id, "You find a ${seed.def.name.lowercase().replace("blossom", "vine blossom")} when searching the bush.")
+            item("${seed.id}_5", "You find a ${seed.def.name.lowercase().replace("blossom", "vine blossom")} when searching the bush.")
         }
     }
 }

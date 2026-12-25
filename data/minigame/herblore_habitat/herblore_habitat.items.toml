@@ -712,3 +712,43 @@ weight = 0.226
 slot = "Legs"
 examine = "Camouflage for the herblore habitat."
 kept = "Reclaim"
+
+# Piles of five, shown when a seed is found https://youtu.be/KqcXmWZEeMM?t=10
+[apple_tree_seed_5]
+id = 5231
+
+[banana_tree_seed_5]
+id = 5235
+
+[orange_tree_seed_5]
+id = 5239
+
+[erzille_seed_5]
+id = 19901
+
+[ugune_seed_5]
+id = 19906
+
+[argway_seed_5]
+id = 19911
+
+[shengo_seed_5]
+id = 19916
+
+[samaden_seed_5]
+id = 19921
+
+[red_blossom_seed_5]
+id = 19926
+
+[blue_blossom_seed_5]
+id = 19931
+
+[green_blossom_seed_5]
+id = 19936
+
+[lergberry_seed_5]
+id = 19941
+
+[kalferberry_seed_5]
+id = 19946

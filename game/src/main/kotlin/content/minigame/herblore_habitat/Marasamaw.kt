@@ -207,7 +207,7 @@ class Marasamaw(val drops: DropTables) : Script {
         recordJadinko(jadinko.rowId)
         for (seed in seeds) {
             // https://youtu.be/KqcXmWZEeMM?t=10
-            item(seed.id, "You find a ${seed.def.name} in the marasamaw plant trap.")
+            item("${seed.id}_5", "You find a ${seed.def.name} in the marasamaw plant trap.")
         }
     }
 }
