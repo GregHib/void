@@ -27,3 +27,28 @@ drops = [
 drops = [
     { id = "dragon_defender", variable = "warriors_guild_defender_tier", within_min = 7, within_max = 8, default = 0 },
 ]
+
+# https://runescape.wiki/w/Cyclossus?oldid=3293146
+[cyclossus_drop_table]
+type = "all"
+drops = [
+    { id = "big_bones" },
+    { table = "cyclossus_main" },
+    { table = "hard_clue_scroll", roll = 128 },
+]
+
+[cyclossus_main]
+roll = 128
+drops = [
+    { id = "dragon_defender", chance = 24 },
+    { id = "coins", min = 1963, max = 2092, chance = 40 },
+    { id = "cyclopean_helmet", chance = 8 },
+    { id = "blood_rune", min = 18, max = 21, chance = 8 },
+    { id = "shark", chance = 8 },
+    { id = "rune_sq_shield", chance = 2 },
+    { id = "rune_med_helm", chance = 2 },
+    { id = "shield_left_half", chance = 1 },
+    { id = "snapdragon_seed", chance = 2 },
+    { id = "torstol_seed", chance = 1 },
+    { id = "silver_ore_noted", amount = 100, chance = 1 },
+]

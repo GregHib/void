@@ -4,3 +4,12 @@ persist = true
 
 [warriors_guild_cyclops_paid]
 format = "boolean"
+
+[warriors_guild_kegs]
+format = "int"
+
+[warriors_guild_dummy_round]
+format = "int"
+
+[warriors_guild_dusted_hands]
+format = "boolean"

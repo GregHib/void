@@ -225,3 +225,18 @@ attack_bonus = 4
 immune_poison = true
 drop_table = "animated_rune_armour"
 examine = "Animated rune armour."
+
+[cyclossus]
+id = 3478
+hitpoints = 3280
+att = 130
+str = 130
+def = 130
+style = "crush"
+max_hit_melee = 94
+attack_speed = 7
+slayer_xp = 350.0
+categories = ["cyclopes"]
+drop_table = "cyclossus"
+combat_def = "cyclossus"
+examine = "A big, mean cyclops."
