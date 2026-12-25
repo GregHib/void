@@ -4,7 +4,9 @@ import content.activity.evil_tree.evilTreeMagic
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.bank
 import content.entity.player.dialogue.type.statement
+import content.entity.proj.shoot
 import content.skill.constitution.drink.jujuBank
+import content.skill.firemaking.Firemaking.Companion.firemakingBonus
 import content.skill.summoning.familiarBoost
 import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.Script
@@ -99,7 +101,8 @@ class Woodcutting(val drops: DropTables) : Script {
                 val xp = log.int("xp") / 10.0
                 player.exp(Skill.Woodcutting, xp)
                 tryDropNest(player, ivy)
-                if (!addLog(player, log.rowId) || deplete(player, log, target)) {
+                val burnt = hatchet.id == "inferno_adze" && burnLog(player, log.rowId)
+                if ((!burnt && !addLog(player, log.rowId)) || deplete(player, log, target)) {
                     break
                 }
                 if (ivy) {
@@ -128,6 +131,21 @@ class Woodcutting(val drops: DropTables) : Script {
 
         val dropTile = player.tile.toCuboid(1).random(player) ?: player.tile
         FloorItems.add(tile = dropTile, id = drop.id, amount = drop.amount.first, disappearTicks = 50)
+    }
+
+    /**
+     * The heat of an inferno adze will sometimes burn [log] as it's cut, giving the experience for lighting it too.
+     * https://runescape.wiki/w/Inferno_adze?oldid=3918234
+     */
+    private fun burnLog(player: Player, log: String): Boolean {
+        val xp = Tables.intOrNull("firemaking.$log.xp") ?: return false
+        if (random.nextInt(100) >= 30) {
+            return false
+        }
+        player.exp(Skill.Firemaking, xp / 10.0 * player.firemakingBonus())
+        player.shoot("inferno_adze_burning_log", player.tile.addX(2))
+        player.message("You chop some ${log.toLowerSpaceCase()}. The heat of the inferno adze incinerates them.")
+        return true
     }
 
     fun addLog(player: Player, log: String): Boolean {

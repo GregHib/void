@@ -1,0 +1,7 @@
+[inferno_adze_burning_log]
+id = 1776
+delay = 30
+time_offset = 20
+height = 35
+end_height = 30
+curve = 25
