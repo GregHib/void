@@ -89,6 +89,7 @@ class TzhaarFightCave(
             val offset = instanceOffset()
             tele(entrance.add(offset))
             walkTo(centre.add(offset))
+            set("tzhaar_wars_task", true)
             startWave(this, startWave, start = true)
         }
 

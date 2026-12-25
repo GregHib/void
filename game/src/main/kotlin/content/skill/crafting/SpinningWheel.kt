@@ -128,6 +128,9 @@ class SpinningWheel : Script {
                 Tasks.count(this, "another_string_to_your_bow_task", 5)
                 Tasks.step(this, "the_long_of_it_task", item)
             }
+            if (item == "crossbow_string" && (tile in Areas["yanille"] || tile in Areas["witchaven"])) {
+                Tasks.step(this, "almost_made_in_ardougne_task", item)
+            }
             if (item == "ball_of_wool" && tile in Areas["lumbridge"]) {
                 Tasks.step(this, "building_up_strength_task", item)
             }

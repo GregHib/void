@@ -1,6 +1,7 @@
 package content.area.kandarin.ourania
 
 import com.github.michaelbull.logging.InlineLogger
+import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.start
@@ -11,6 +12,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.entity.item.drop.ItemDrop
+import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
@@ -54,6 +56,10 @@ class OuraniaAltar(val drops: DropTables) : Script {
                 }
                 TransactionError.None -> {
                     exp(Skill.Runecrafting, experience)
+                    set("i_know_a_shortcut_task", true)
+                    if (follower?.id == "abyssal_titan_familiar" && beastOfBurden.contains("pure_essence")) {
+                        set("abyssal_valet_task", true)
+                    }
                     anim("bind_runes")
                     gfx("bind_runes")
                     sound("bind_runes")

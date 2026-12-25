@@ -110,6 +110,10 @@ examine = "A rocky outcrop."
 id = 2491
 examine = "This rock contains essence (the source of all rune stones)."
 
+[rune_essence_rocks_lunar_isle]
+id = 16684
+examine = "This rock contains essence (the source of all rune stones)."
+
 [gold_rocks_crandor_1]
 clone = "gold_rocks_old_1"
 id = 2609

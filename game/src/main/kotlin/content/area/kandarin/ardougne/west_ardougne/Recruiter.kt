@@ -16,6 +16,7 @@ class Recruiter : Script {
             npc<Angry>("w_ardougnecitizen3", "King Tyras is scum!")
             npc<Shock>("Tyras will be informed of these words of treason!")
             sound("plague_tomato")
+            set("red_revolution_task", true)
             FloorItems.add(target.tile, "tomato", disappearTicks = 300)
             statement("Someone throws a tomato at the recruiter.")
         }

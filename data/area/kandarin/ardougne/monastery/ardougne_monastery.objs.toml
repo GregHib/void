@@ -1,3 +1,27 @@
 [dresser_ardougne_monastery]
 id = 373
 examine = "The perfect accompaniment to a bedroom."
+
+[party_balloon_yellow]
+id = 115
+examine = "A Party Balloon."
+
+[party_balloon_red]
+id = 116
+examine = "A Party Balloon."
+
+[party_balloon_blue]
+id = 117
+examine = "A Party Balloon."
+
+[party_balloon_green]
+id = 118
+examine = "A Party Balloon."
+
+[party_balloon_purple]
+id = 119
+examine = "A Party Balloon."
+
+[party_balloon_white]
+id = 120
+examine = "A Party Balloon."

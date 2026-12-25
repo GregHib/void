@@ -119,6 +119,9 @@ class CharterShip(val teles: ObjectTeleports) : Script {
             choice {
                 option("Ok") {
                     if (inventory.remove("coins", price)) {
+                        if (currentLocation == "shipyard") {
+                            set("shipping_out_from_the_shipyard_task", true)
+                        }
                         jingle("sailing_theme_short")
                         open("fade_out")
                         delay(4)

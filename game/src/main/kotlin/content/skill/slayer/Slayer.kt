@@ -187,6 +187,9 @@ fun completeAssignment(player: Player) {
         player.slayerStreak.rem(10) == 0 -> points /= 3
         else -> points /= 15
     }
+    if (points >= 75 && (player.slayerMaster == "duradel" || player.slayerMaster == "lapalok")) {
+        player["ten_in_a_row_task"] = true
+    }
     player.slayerPoints += points
     player.inc("slayer_tasks_completed")
     player.clear("slayer_target")

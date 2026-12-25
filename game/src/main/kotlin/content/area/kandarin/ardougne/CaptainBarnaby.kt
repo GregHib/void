@@ -65,6 +65,7 @@ class CaptainBarnaby : Script {
     private suspend fun Player.travel() {
         message("You pay 30 coins and board the ship.")
         boatTravel("ardougne_to_brimhaven", 5, Tile(2775, 3234, 1))
+        set("going_on_a_summer_holiday_task", true)
         statement("The ship arrives at Brimhaven.")
     }
 }

@@ -1,5 +1,6 @@
 package content.area.karamja.brimhaven.agility_arena
 
+import content.achievement.Tasks
 import content.achievement.tasks
 import content.area.karamja.brimhaven.agility_arena.BrimhavenAgilityArena.Companion.arenaExp
 import content.entity.player.dialogue.Neutral
@@ -76,6 +77,9 @@ class PirateJackie : Script {
                 return
             }
             else -> return
+        }
+        if (item == "clean_snapdragon") {
+            Tasks.step(this, "its_a_snap_task", "snapdragon")
         }
         if (item != null) {
             message("You have been granted a ${ItemDefinitions.get(item).name.removePrefix("Clean ").lowercase()}.")

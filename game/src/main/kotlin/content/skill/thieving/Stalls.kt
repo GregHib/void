@@ -7,6 +7,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.toIntRange
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
@@ -51,6 +52,9 @@ class Stalls(val drops: DropTables) : Script {
             inventoryFull()
             return
         }
+        if (target.tile in Areas["ardougne"]) {
+            set("yoink_task", true)
+        }
         start("thieving", 2)
         set("stall_level", level)
         anim("take")
@@ -81,6 +85,9 @@ class Stalls(val drops: DropTables) : Script {
                 }
                 TransactionError.None -> for (item in drops) {
                     Stole.stole(this, target, item)
+                    if (target.id == "fish_stall" && item.id != "raw_lobster") {
+                        set("grand_theft_fish_task", true)
+                    }
                 }
                 else -> {}
             }

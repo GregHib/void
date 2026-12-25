@@ -139,6 +139,26 @@ class Grapple : Script {
             Tasks.step(this, "climbing_the_walls_task", "jump")
         }
 
+        objectApproach("Grapple", "karamja_strong_tree") {
+            if (!hasRequirements(ranged = 42, agility = 53, strength = 21)) {
+                return@objectApproach
+            }
+            steps.clear()
+            // TODO proper animations and rope objects, the crossing swings between the trees on either bank
+            val north = tile.y > 3134
+            val direction = if (north) Direction.SOUTH else Direction.NORTH
+            walkToDelay(if (north) Tile(2874, 3142) else Tile(2873, 3127))
+            face(direction)
+            delay()
+            anim("crossbow_accurate")
+            sound("grapple_shoot")
+            delay(3)
+            anim("water_obelisk_swim")
+            exactMoveDelay(if (north) Tile(2873, 3127) else Tile(2874, 3142), delay = 200, direction = direction)
+            clearAnim()
+            set("quick_as_a_shot_task", true)
+        }
+
         objectApproach("Grapple", "catherby_crossbow_tree") { (target) ->
             if (!hasRequirements(ranged = 39, agility = 36, strength = 22)) {
                 return@objectApproach
@@ -215,6 +235,7 @@ class Grapple : Script {
                 dest = target.tile.add(direction)
             }
             tele(dest.copy(level = 1))
+            set("sandys_secret_getaway_task", true)
         }
 
         objectOperate("Jump", "yanille_grapple_wall_jump") { (target) ->

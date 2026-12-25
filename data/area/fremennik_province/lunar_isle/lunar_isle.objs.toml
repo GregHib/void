@@ -17,3 +17,11 @@ examine = "A way up."
 [lunar_isle_boat_ladder_top]
 id = 16961
 examine = "A way down."
+
+[lunar_isle_mine_ladder]
+id = 36306
+examine = "I can climb down this."
+
+[lunar_isle_mine_ladder_top]
+id = 16640
+examine = "I can climb this."

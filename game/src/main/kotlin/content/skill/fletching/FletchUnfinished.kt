@@ -101,6 +101,9 @@ fun Player.fletchLog(
         if (addItem == "magic_longbow_u" && tile in Areas["seers_village"]) {
             Tasks.step(this, "the_long_of_it_task", addItem)
         }
+        if (addItem == "yew_stock" && (tile in Areas["yanille"] || tile in Areas["witchaven"])) {
+            Tasks.step(this, "almost_made_in_ardougne_task", addItem)
+        }
         animate()
         fletchLog(addItem, unf, logId, amount - 1, animate, hasTool, onMissingTool)
     }

@@ -828,3 +828,15 @@ cooked = "stew"
 cooked_message = "You cook some stew."
 burnt = "burnt_stew"
 burnt_message = "You accidentally burn the stew."
+
+# TODO level, experience and burn chances are unknown
+[.wrapped_oomlie]
+level = 50
+xp = 1100
+type = "roast"
+chance_fire = [91, 437]
+chance_range = [91, 437]
+chance_cook_o_matic = [91, 437]
+chance_gauntlet = [91, 437]
+cooked = "cooked_oomlie_wrap"
+burnt = "burnt_oomlie_wrap"

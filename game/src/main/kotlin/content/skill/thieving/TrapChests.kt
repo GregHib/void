@@ -61,6 +61,10 @@ class TrapChests(val tables: DropTables) : Script {
             }
             sound("locked")
             delay(1)
+            when (target.id) {
+                "nature_chest" -> set("a_natural_thief_task", true)
+                "blood_rune_chest" -> set("blood_bank_withdrawal_task", true)
+            }
             message("You open the chest.", type = ChatType.Filter)
             anim("human_lockedchest")
             sound("chest_open")

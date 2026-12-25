@@ -37,6 +37,7 @@ class Vine : Script {
                 }
 
                 message("You hack your way through the vines.")
+                set("the_roots_of_all_evil_task", true)
                 target.replace("${target.id}_cut", ticks = TimeUnit.SECONDS.toTicks(2))
 
                 val direction = target.tile.delta(tile)

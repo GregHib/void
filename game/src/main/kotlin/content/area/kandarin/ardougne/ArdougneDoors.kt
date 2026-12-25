@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.type.equals
 
 class ArdougneDoors : Script {
 
@@ -26,6 +27,9 @@ class ArdougneDoors : Script {
         }
 
         objectOperate("Pick-lock", "ardougne_locked_door_closed,ardougne_house_locked_door_closed,ardougne_castle_locked_door_closed") { (target) ->
+            if (target.tile.equals(2672, 3301)) {
+                set("breaking_and_entering_task", true)
+            }
             if (tile.x > target.tile.x) {
                 message("The door is already unlocked.")
                 message("You go through the door.", ChatType.Filter)

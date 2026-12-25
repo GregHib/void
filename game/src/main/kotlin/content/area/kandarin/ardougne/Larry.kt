@@ -110,6 +110,7 @@ internal suspend fun Player.larryReward(chuck: Boolean = false) {
                 return@option
             }
             set("penguin_points", 0)
+            set("p_p_p_pick_up_some_prizes_task", true)
             if (chuck) {
                 npc<Happy>("There you are! A hefty reward of ${amount.toDigitGroupString()} coins.")
             } else {
@@ -123,6 +124,7 @@ internal suspend fun Player.larryReward(chuck: Boolean = false) {
             val amount = levels.get(skill) * 25 * points
             exp(skill, amount.toDouble())
             set("penguin_points", 0)
+            set("p_p_p_pick_up_some_prizes_task", true)
             statement("You have been awarded ${amount.toDigitGroupString()} ${skill.name} experience!")
             npc<Happy>("Well done finding those penguins. Keep up the hard work, they'll keep moving around.")
         }

@@ -86,5 +86,6 @@ class Yrsa : Script {
             return
         }
         openDressingRoom("yrsas_shoe_store")
+        set("you_really_dont_need_any_more_shoes_task", true)
     }
 }

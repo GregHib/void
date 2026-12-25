@@ -152,9 +152,11 @@ class CustomsOfficer : Script {
         message("You pay 30 coins and board the ship.")
         if (officer.tile in Areas["brimhaven"]) {
             boatTravel("brimhaven_to_ardougne", 5, Tile(2683, 3268, 1))
+            set("avast_ardougne_task", true)
             statement("The ship arrives at Ardougne.")
         } else {
             boatTravel("karamja_to_port_sarim", 7, Tile(3032, 3217, 1))
+            set("put_to_port_in_port_sarim_task", true)
             statement("The ship arrives at Port Sarim.")
         }
     }

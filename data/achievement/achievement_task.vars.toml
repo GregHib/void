@@ -316,3 +316,45 @@ format = "int"
 [happy_hour_progress]
 persist = true
 format = "int"
+
+[almost_made_in_ardougne_steps]
+persist = true
+format = "bitwise"
+values = [ "sinew", "crossbow_string", "yew_stock", "rune_limbs", "rune_crossbow_u", "rune_crossbow" ]
+
+[beachcomber_progress]
+persist = true
+format = "int"
+
+[a_palm_for_each_finger_progress]
+persist = true
+format = "int"
+
+[why_wont_you_die_progress]
+persist = true
+format = "int"
+
+[why_did_the_lobster_blush_progress]
+persist = true
+format = "int"
+
+[only_takes_a_little_vial_progress]
+persist = true
+format = "int"
+
+[defeating_deadly_dagannoths_progress]
+persist = true
+format = "int"
+
+[its_a_snap_steps]
+persist = true
+format = "bitwise"
+values = [ "snapdragon", "super_restore_3" ]
+
+[fremennik_name]
+persist = true
+format = "string"
+
+[balmung_reclaimed]
+persist = true
+format = "boolean"

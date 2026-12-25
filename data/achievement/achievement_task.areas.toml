@@ -23,3 +23,50 @@ y = [3071, 3391]
 [tasks_fremennik]
 x = [2496, 2496, 2815, 2815, 2611, 2611]
 y = [3530, 3910, 3910, 3597, 3597, 3530]
+
+[cairn_isle]
+x = [2752, 2773]
+y = [2963, 2993]
+
+[tzhaar_city]
+x = [2432, 2495]
+y = [5120, 5183]
+
+[pothole_dungeon]
+x = [2816, 2879]
+y = [9472, 9535]
+
+[brimhaven_dungeon]
+x = [2624, 2751]
+y = [9408, 9599]
+
+[windswept_tree]
+x = [2743, 2754]
+y = [3728, 3741]
+
+[rellekka_shore]
+x = [2688, 2730]
+y = [3720, 3740]
+
+[rellekka_furnace]
+x = [2611, 2621]
+y = [3662, 3670]
+level = 0
+
+[witchaven]
+x = [2688, 2751]
+y = [3264, 3311]
+
+[lunar_isle_mine]
+x = [2304, 2367]
+y = [10304, 10367]
+
+[ardougne_monkey_cage]
+x = [2597, 2607]
+y = [3278, 3282]
+level = 0
+
+[barbarian_outpost_anvil]
+x = [2495, 2509]
+y = [3478, 3492]
+level = 0

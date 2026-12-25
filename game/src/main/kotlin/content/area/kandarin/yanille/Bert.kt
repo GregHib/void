@@ -210,6 +210,7 @@ class Bert : Script {
                 }
                 npc<Happy>("I'll ge' on wit' movin' it. Thankee fer makin' sure Sandy go' it in t'neck fer 'is double dealin's!")
                 startSandCooldown()
+                set("by_the_bucketload_task", true)
                 item(item = "bucket_of_sand", text = "Bert delivers the sand to your bank.")
             }
             option<Bored>("I'll see you another time.")

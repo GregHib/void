@@ -31,6 +31,7 @@ class WizardCromperty : Script {
                 if (questCompleted("rune_mysteries")) {
                     option<Quiz>("Can you teleport me to the Rune Essence Mine?") {
                         EssenceMine.teleport(target, this)
+                        set("the_essence_of_magic_task", true)
                     }
                 }
             }
@@ -39,6 +40,7 @@ class WizardCromperty : Script {
         npcOperate("Teleport", "wizard_cromperty_*") { (target) ->
             if (questCompleted("rune_mysteries")) {
                 EssenceMine.teleport(target, this)
+                set("the_essence_of_magic_task", true)
             } else {
                 message("You need to have completed the Rune Mysteries Quest to use this feature.")
             }

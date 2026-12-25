@@ -243,6 +243,9 @@ class NetTrap : Script {
             for (item in loot) {
                 inventory.add(item)
             }
+            if (creature.rowId.contains("red_salamander") || loot.contains("red_salamander")) {
+                set("its_my_newt_task", true)
+            }
             exp(Skill.Hunter, creature.int("xp") / 10.0)
             message("You've caught a ${creature.rowId.toLowerSpaceCase()}.", ChatType.Filter)
         }

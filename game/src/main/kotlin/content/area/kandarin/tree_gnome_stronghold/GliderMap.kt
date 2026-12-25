@@ -32,6 +32,9 @@ class GliderMap : Script {
                 else -> return@interfaceOption
             }
             tele(target)
+            if (it.component == "gandius") {
+                set("falling_with_style_task", true)
+            }
             open("fade_in")
             clear("gnome_glider_journey")
         }
