@@ -24,7 +24,7 @@ drops = [
 roll = 5000
 drops = [
     { id = "cave_goblin_skull", chance = 1250, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "goblin_champions_scroll", members = true, lacks = "goblin_champions_scroll" },
+    { id = "goblin_champions_scroll", members = true, variable = "champion_defeated_goblin", equals = false, default = false },
 ]
 
 [cave_goblin_miner_drop_table]

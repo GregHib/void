@@ -34,6 +34,6 @@ drops = [
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 1250 },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
     { id = "starved_ancient_effigy", chance = 10 },
 ]

@@ -50,7 +50,7 @@ drops = [
 [undead_lumberjack_tertiary]
 roll = 5000
 drops = [
-    { id = "zombie_champions_scroll", members = true, lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", members = true, variable = "champion_defeated_zombie", equals = false, default = false },
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
     { id = "guthix_balance_1", chance = 156 },
 ]

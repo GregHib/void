@@ -8,6 +8,6 @@ drops = [
 [undead_one_tertiary]
 roll = 5000
 drops = [
-    { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
-    { id = "zombie_champions_scroll", members = true, lacks = "zombie_champions_scroll" },
+    { id = "skeleton_champions_scroll", members = true, variable = "champion_defeated_skeleton", equals = false, default = false },
+    { id = "zombie_champions_scroll", members = true, variable = "champion_defeated_zombie", equals = false, default = false },
 ]

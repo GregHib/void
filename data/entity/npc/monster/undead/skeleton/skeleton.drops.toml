@@ -158,7 +158,7 @@ drops = [
 [skeleton_tertiary]
 roll = 5000
 drops = [
-    { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
+    { id = "skeleton_champions_scroll", members = true, variable = "champion_defeated_skeleton", equals = false, default = false },
 ]
 
 [skeleton_charms]
@@ -173,7 +173,7 @@ drops = [
 [skeleton_armed_tertiary]
 roll = 5000
 drops = [
-    { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
+    { id = "skeleton_champions_scroll", members = true, variable = "champion_defeated_skeleton", equals = false, default = false },
     { table = "medium_clue_scroll", chance = 29 },
     { table = "medium_clue_scroll", chance = 29 },
 ]
@@ -181,7 +181,7 @@ drops = [
 [skeleton_catacombs_tertiary]
 roll = 5000
 drops = [
-    { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
+    { id = "skeleton_champions_scroll", members = true, variable = "champion_defeated_skeleton", equals = false, default = false },
     { table = "medium_clue_scroll", chance = 29 },
     { table = "medium_clue_scroll", chance = 29 },
 ]
@@ -229,14 +229,14 @@ drops = [
 roll = 5000
 drops = [
     { table = "medium_clue_scroll", chance = 29 },
-    { id = "skeleton_champions_scroll", lacks = "skeleton_champions_scroll" },
+    { id = "skeleton_champions_scroll", variable = "champion_defeated_skeleton", equals = false, default = false },
     { table = "medium_clue_scroll", chance = 29 },
 ]
 
 [skeleton_unarmed_tertiary]
 roll = 5000
 drops = [
-    { id = "skeleton_champions_scroll", members = true, lacks = "skeleton_champions_scroll" },
+    { id = "skeleton_champions_scroll", members = true, variable = "champion_defeated_skeleton", equals = false, default = false },
     { table = "medium_clue_scroll", chance = 29 },
     { table = "medium_clue_scroll", chance = 29 },
 ]

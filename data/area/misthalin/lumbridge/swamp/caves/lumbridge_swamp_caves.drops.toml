@@ -29,7 +29,7 @@ roll = 5000
 drops = [
     { id = "cave_goblin_skull", chance = 1250, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
     { table = "easy_clue_scroll", chance = 39 },
-    { id = "goblin_champions_scroll", members = true, lacks = "goblin_champions_scroll" },
+    { id = "goblin_champions_scroll", members = true, variable = "champion_defeated_goblin", equals = false, default = false },
 ]
 
 [wall_beast_drop_table]
@@ -73,7 +73,7 @@ drops = [
 [cave_goblin_tertiary]
 roll = 5000
 drops = [
-    { id = "goblin_champions_scroll", lacks = "goblin_champions_scroll" },
+    { id = "goblin_champions_scroll", variable = "champion_defeated_goblin", equals = false, default = false },
 ]
 
 [wall_beast_secondary]

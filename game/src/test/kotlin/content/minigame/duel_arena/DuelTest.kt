@@ -7,6 +7,7 @@ import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.player.bank.bank
 import content.entity.player.inv.item.tradeable
+import content.skill.prayer.PrayerConfigs
 import content.skill.summoning.commandFamiliarAttack
 import content.skill.summoning.follower
 import content.skill.summoning.summonFamiliar
@@ -28,6 +29,7 @@ import walk
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.menu
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.Despawn
@@ -398,6 +400,23 @@ internal class DuelTest : WorldTest() {
         tick()
         assertTrue(player.inventory.contains("shark"))
         assertTrue(player.containsMessage("You cannot eat during this duel."))
+    }
+
+    @Test
+    fun `No prayer rule blocks prayers until the duel ends`() {
+        val (player, opponent) = fight(staked = false, rules = listOf("no_prayer"))
+        player.levels.set(Skill.Prayer, 10)
+        player.open("prayer_list")
+        player.interfaceOption("prayer_list", "regular_prayers", "Activate", slot = 0)
+        tick()
+        assertFalse(player.containsVarbit(PrayerConfigs.ACTIVE_PRAYERS, "thick_skin"))
+        assertTrue(player.containsMessage("You can't use prayers in this duel."))
+
+        DuelEnd.finish(player.duel!!, winner = player, loser = opponent, DuelEnd.Result.Forfeit)
+        tick()
+        player.interfaceOption("prayer_list", "regular_prayers", "Activate", slot = 0)
+        tick()
+        assertTrue(player.containsVarbit(PrayerConfigs.ACTIVE_PRAYERS, "thick_skin"))
     }
 
     @Test

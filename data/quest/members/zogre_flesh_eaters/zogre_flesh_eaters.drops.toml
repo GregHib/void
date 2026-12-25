@@ -10,7 +10,7 @@ drops = [
 [slash_bash_tertiary]
 roll = 5000
 drops = [
-    { id = "zombie_champions_scroll", members = true, lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", members = true, variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zogre_human_brentle_vahn_drop_table]
@@ -25,7 +25,7 @@ drops = [
 [zogre_human_brentle_vahn_tertiary]
 roll = 5000
 drops = [
-    { id = "zombie_champions_scroll", members = true, lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", members = true, variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zogre_human_brentle_vahn_secondary]
@@ -86,5 +86,5 @@ drops = [
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]

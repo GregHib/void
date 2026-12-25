@@ -1,0 +1,113 @@
+[earth_warrior_champion_attack]
+id = 2951
+
+[earth_warrior_champion_defend]
+id = 2952
+
+[earth_warrior_champion_death]
+id = 2946
+
+[ghoul_champion_club]
+id = 2967
+
+[ghoul_champion_throw]
+id = 2968
+
+[giant_champion_attack]
+id = 6368
+
+[giant_champion_defend]
+id = 6370
+
+[giant_champion_death]
+id = 6369
+
+[goblin_champion_cast]
+id = 6134
+
+[goblin_champion_drain]
+id = 6135
+
+[hobgoblin_champion_throw]
+id = 12408
+
+[hobgoblin_champion_drain]
+id = 12410
+
+[hobgoblin_champion_defend]
+id = 164
+
+[hobgoblin_champion_death]
+id = 2958
+
+[imp_champion_stab]
+id = 5285
+
+[imp_champion_throw]
+id = 2955
+
+[lesser_demon_champion_slash]
+id = 4680
+
+[lesser_demon_champion_cast]
+id = 4630
+
+[lesser_demon_champion_defend]
+id = 4676
+
+[lesser_demon_champion_death]
+id = 4677
+
+[skeleton_champion_attack]
+id = 5512
+
+[skeleton_champion_defend]
+id = 5513
+
+[skeleton_champion_death]
+id = 5514
+
+[banshee_champion_attack]
+id = 5498
+
+[aberrant_spectre_champion_attack]
+id = 12519
+
+[champion_mummy_whip]
+id = 12515
+
+[champion_mummy_cast]
+id = 12516
+
+[champion_mummy_defend]
+id = 12517
+
+[champion_mummy_death]
+id = 12518
+
+[leprechaun_champion_attack]
+id = 5488
+
+[leprechaun_champion_defend]
+id = 5492
+
+[leprechaun_champion_death]
+id = 5490
+
+[glophren_cast]
+id = 5496
+
+[banner_carrier_spawn]
+id = 12527
+
+[banner_carrier_despawn]
+id = 12528
+
+[throw_calling_beads]
+id = 12529
+
+[champions_portcullis_open]
+id = 2976
+
+[champions_cage_raise]
+id = 3047

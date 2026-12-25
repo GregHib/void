@@ -46,5 +46,5 @@ drops = [
 [imp_tertiary]
 roll = 5000
 drops = [
-    { id = "imp_champions_scroll", members = true, lacks = "imp_champions_scroll" }
+    { id = "imp_champions_scroll", members = true, variable = "champion_defeated_imp", equals = false, default = false }
 ]

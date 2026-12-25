@@ -304,5 +304,5 @@ drops = [
 roll = 5000
 drops = [
     { id = "starved_ancient_effigy", chance = 29 },
-    { id = "mummy_champions_scroll", lacks = "mummy_champions_scroll" },
+    { id = "mummy_champions_scroll", variable = "champion_defeated_mummy", equals = false, default = false },
 ]

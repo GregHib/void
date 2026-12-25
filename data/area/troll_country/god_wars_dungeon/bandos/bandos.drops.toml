@@ -73,6 +73,6 @@ roll = 5000
 drops = [
     { id = "kebab", chance = 833 },
     { table = "hard_clue_scroll", chance = 39 },
-    { id = "goblin_champions_scroll", lacks = "goblin_champions_scroll" },
+    { id = "goblin_champions_scroll", variable = "champion_defeated_goblin", equals = false, default = false },
     { table = "elite_clue_scroll", chance = 29 },
 ]

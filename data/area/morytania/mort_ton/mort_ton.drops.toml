@@ -10,7 +10,7 @@ drops = [
 roll = 5000
 drops = [
     { table = "easy_clue_scroll", chance = 39 },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll", members = true },
+    { id = "zombie_champions_scroll", members = true, variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [loar_shade_drop_table]
