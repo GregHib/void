@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 
 /**
  * Dying in a game, the time spent as a ghost and the barriers out of the graveyards
@@ -27,13 +28,12 @@ class SoulWarsDeath : Script {
             died(onDeath)
         }
 
-        for (graveyard in GRAVEYARDS) {
-            entered("soul_wars_$graveyard") {
-                if (contains("soul_wars_ghost") && !softTimers.contains("soul_wars_ghost")) {
-                    softTimers.start("soul_wars_ghost")
-                    // Death stops every timer
-                    softTimers.start("soul_wars_activity")
-                }
+        // Entering the graveyard isn't enough to go by, as a player can die in the one they come back to
+        moved {
+            if (contains("soul_wars_ghost") && !softTimers.contains("soul_wars_ghost") && GRAVEYARDS.any { tile in Areas["soul_wars_$it"] }) {
+                softTimers.start("soul_wars_ghost")
+                // Death stops every timer
+                softTimers.start("soul_wars_activity")
             }
         }
 
@@ -80,7 +80,9 @@ class SoulWarsDeath : Script {
     private fun Player.died(onDeath: OnDeath) {
         val team = SoulWars.team(this) ?: return
         onDeath.dropItems = false
-        onDeath.teleport = respawn(team).random()
+        val graveyard = respawn(team)
+        // Somewhere other than where they died, or they wouldn't have moved
+        onDeath.teleport = graveyard.filter { it != tile }.random(random)
         dropSupplies()
         set("soul_wars_ghost", true)
         // "Dying raises the bar by 50%" https://runescape.wiki/w/Soul_Wars/Guide?oldid=4194845

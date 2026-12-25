@@ -4,6 +4,7 @@ import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.combat.target
 import content.entity.effect.clearTransform
+import content.entity.effect.toxin.curePoison
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
@@ -47,6 +48,10 @@ import world.gregs.voidps.type.random
  */
 class SoulWars : Script {
     init {
+        npcSpawn("nomad_soul_wars,avatar_of_*_soul_wars") {
+            npcs[id] = this
+        }
+
         npcSpawn("nomad_soul_wars") {
             softTimers.start("soul_wars_rotation")
         }
@@ -368,6 +373,7 @@ class SoulWars : Script {
             val avatar = avatar(team)
             avatar["soul_wars_level"] = 100
             if (!avatar.dead) {
+                avatar.damageDealers.clear()
                 avatar.levels.clear()
             }
         }
@@ -408,7 +414,12 @@ class SoulWars : Script {
         private val SANCTUARIES = listOf("soul_wars_east_graveyard", "soul_wars_west_graveyard", "soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard")
         private val items = listOf("bones_soul_wars", "soul_fragment", "bandages_soul_wars", "barricade_soul_wars", "explosive_potion_soul_wars")
 
-        fun nomad(): NPC = NPCs.findBySpawn(Tile(1892, 3177), "nomad_soul_wars")
+        /**
+         * Nomad and the avatars as they spawned, pets and familiars called where they stand would hide them from a search by tile
+         */
+        private val npcs = mutableMapOf<String, NPC>()
+
+        fun nomad(): NPC = npcs.getValue("nomad_soul_wars")
 
         fun waiting(team: String): MutableList<Player> = nomad().getOrPut("${team}_waiting") { mutableListOf() }
 
@@ -421,11 +432,7 @@ class SoulWars : Script {
         /**
          * The Avatar of Creation fights for blue, the Avatar of Destruction for red
          */
-        fun avatar(team: String): NPC = if (team == "blue") {
-            NPCs.findBySpawn(Tile(1805, 3208), "avatar_of_creation_soul_wars")
-        } else {
-            NPCs.findBySpawn(Tile(1965, 3249), "avatar_of_destruction_soul_wars")
-        }
+        fun avatar(team: String): NPC = npcs.getValue(if (team == "blue") "avatar_of_creation_soul_wars" else "avatar_of_destruction_soul_wars")
 
         /**
          * The team [player] is currently playing a game for, if any.
@@ -529,7 +536,10 @@ class SoulWars : Script {
             }
             waiting(team).remove(this)
             playing(team).remove(this)
-            clear("soul_wars_playing")
+            if (remove<Boolean>("soul_wars_playing") == true) {
+                // Dying to it outside would cost them their items
+                curePoison()
+            }
             clear("soul_wars_priority")
             clear("soul_wars_late")
             clear("soul_wars_ghost")

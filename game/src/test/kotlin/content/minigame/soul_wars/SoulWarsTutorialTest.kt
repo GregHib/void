@@ -7,6 +7,7 @@ import content.quest.instanceOffset
 import dialogueOption
 import floorItemOption
 import itemOnObject
+import itemOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -128,6 +129,39 @@ internal class SoulWarsTutorialTest : WorldTest() {
         assertTrue(Instances.owner(first.tile) != null)
         assertTrue(Instances.owner(second.tile) != null)
         assertTrue(Instances.owner(first.tile) != Instances.owner(second.tile))
+    }
+
+    @Test
+    fun `A lost soul fragment can be won from Zimberfizz again`() {
+        val lobbyNomad = createNPC("nomad_soul_wars", Tile(1892, 3177))
+        val player = createPlayer(Tile(1891, 3177))
+        player.open(player.interfaces.gameFrame)
+        player.talk(lobbyNomad, choices = listOf(1, 1))
+        tick(22)
+        player["soul_wars_tutorial_stage"] = 3
+        fun imp() = NPCs.first { it.id == "zimberfizz_tutorial_ruins" && Instances.owner(it.tile) == Instances.owner(player.tile) }
+        fun fragment(tile: Tile) = FloorItems.at(tile).firstOrNull { it.id == "soul_fragment_tutorial" }
+
+        val tile = imp().tile
+        imp().directHit(player, 100)
+        tick(8)
+        // However long they take to pick it up
+        tick(600)
+        player.tele(tile)
+        player.floorItemOption(fragment(tile)!!, "Take")
+        tick(3)
+        assertEquals(5, player["soul_wars_tutorial_stage", 0])
+
+        player.itemOption("Destroy", "soul_fragment_tutorial")
+        player.dialogueOption("confirm")
+        tick(3)
+        assertEquals(0, player.inventory.count("soul_fragment_tutorial"))
+        assertEquals(3, player["soul_wars_tutorial_stage", 0])
+        val again = imp().tile
+        imp().directHit(player, 100)
+        tick(8)
+        assertEquals(4, player["soul_wars_tutorial_stage", 0])
+        assertTrue(fragment(again) != null)
     }
 
     @Test
