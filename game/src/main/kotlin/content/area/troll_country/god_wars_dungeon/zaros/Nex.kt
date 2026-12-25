@@ -7,6 +7,7 @@ import content.entity.combat.hit.hit
 import content.entity.effect.transform
 import content.entity.proj.shoot
 import content.skill.prayer.Prayer
+import content.skill.prayer.setDrain
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
@@ -186,6 +187,7 @@ class Nex : Script {
         // https://web.archive.org/web/20110220195550/http://forum.tip.it:80/topic/287441-nex/page__st__80
         for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)) {
             nex.levels.clear(skill)
+            nex.setDrain(skill, 0, 0)
         }
         val row = phases.first { it.rowId == phase }
         shout(nex, row.string("shout"), row.string("voice"))

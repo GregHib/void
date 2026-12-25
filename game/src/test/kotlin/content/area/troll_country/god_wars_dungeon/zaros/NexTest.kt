@@ -15,7 +15,9 @@ import content.entity.effect.stun
 import content.entity.effect.stunned
 import content.entity.effect.toxin.poison
 import content.entity.effect.transform
+import content.skill.prayer.Prayer
 import content.skill.prayer.PrayerConfigs
+import content.skill.prayer.setDrain
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
@@ -810,7 +812,9 @@ class NexTest : WorldTest() {
         val (player, nex) = fight("smoke")
         val defence = nex.levels.get(Skill.Defence)
         nex.levels.drain(Skill.Defence, 100)
+        nex.setDrain(Skill.Defence, 10, 10)
         assertEquals(defence - 100, nex.levels.get(Skill.Defence))
+        assertEquals(80, Prayer.effectiveLevelModifier(nex, Skill.Defence, accuracy = false, level = 100))
         val fumus = NPCs.add("fumus", Tile(2913, 5215))
         fumus["nex_exposed"] = true
         tick()
@@ -821,6 +825,7 @@ class NexTest : WorldTest() {
 
         assertEquals("shadow", nex["nex_phase", ""])
         assertEquals(defence, nex.levels.get(Skill.Defence))
+        assertEquals(100, Prayer.effectiveLevelModifier(nex, Skill.Defence, accuracy = false, level = 100))
     }
 
     @ParameterizedTest
