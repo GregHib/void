@@ -139,3 +139,7 @@ level = 89
 [.antique_lamp_elite_fremennik_tasks_30k]
 experience = 30000
 level = 86
+
+[.antique_lamp_varrock_museum]
+level = 10
+experience = 500

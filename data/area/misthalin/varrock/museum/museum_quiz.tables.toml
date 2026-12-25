@@ -1,0 +1,510 @@
+# Source: "Natural history quiz" page of the RuneScape Wiki, January 2011
+[museum_quiz]
+display = "string"
+question = "string"
+answers = "list<string>"
+correct = "int"
+
+[.lizard_1]
+display = "lizard"
+question = "How does a lizard regulate body heat?"
+answers = ["Chilli sauce", "Fire", "Sunlight"]
+correct = 3
+
+[.lizard_2]
+display = "lizard"
+question = "Who discovered how to kill lizards?"
+answers = ["Admiral Bake", "The Slayer Masters", "The Wise Old Man"]
+correct = 2
+
+[.lizard_3]
+display = "lizard"
+question = "How many eyes does a lizard have?"
+answers = ["Two", "Three", "Six"]
+correct = 2
+
+[.lizard_4]
+display = "lizard"
+question = "What order do lizards belong to?"
+answers = ["Mammal", "Squamata", "Insecta"]
+correct = 2
+
+[.lizard_5]
+display = "lizard"
+question = "What happens when a lizard becomes cold?"
+answers = ["It becomes sleepy", "It becomes aggressive", "It explodes"]
+correct = 1
+
+[.lizard_6]
+display = "lizard"
+question = "Lizard skin is made of the same substance as?"
+answers = ["Hair", "Bone", "Wood"]
+correct = 1
+
+[.battle_tortoise_1]
+display = "battle_tortoise"
+question = "What is the name of the oldest tortoise ever recorded?"
+answers = ["Healthorg", "Mibbiwocket", "Snookums"]
+correct = 2
+
+[.battle_tortoise_2]
+display = "battle_tortoise"
+question = "What is a tortoise's favourite food?"
+answers = ["Sharks", "Kebabs", "Vegetables"]
+correct = 3
+
+[.battle_tortoise_3]
+display = "battle_tortoise"
+question = "Name the explorer who discovered the world's oldest tortoise."
+answers = ["Admiral Bake", "Captain Cook", "Ensign Chef"]
+correct = 1
+
+[.battle_tortoise_4]
+display = "battle_tortoise"
+question = "How does the tortoise protect itself?"
+answers = ["Thick skin", "Magic", "Hard shell"]
+correct = 3
+
+[.battle_tortoise_5]
+display = "battle_tortoise"
+question = "If a tortoise had twenty rings on its shell, how old would it be?"
+answers = ["Ten years", "Twenty years", "Sixty years"]
+correct = 2
+
+[.battle_tortoise_6]
+display = "battle_tortoise"
+question = "Which race breeds tortoises for battle?"
+answers = ["Gnomes", "Orks", "Elves"]
+correct = 1
+
+[.dragon_1]
+display = "dragon"
+question = "What is considered a delicacy by dragons?"
+answers = ["Adventurers", "Runite", "Cheese"]
+correct = 2
+
+[.dragon_2]
+display = "dragon"
+question = "What is the best defence against a dragon's attack?"
+answers = ["Anti-dragon-breath shield", "Rune plate", "Cats"]
+correct = 1
+
+[.dragon_3]
+display = "dragon"
+question = "How long do dragons live?"
+answers = ["Fifty years", "Forever", "Unknown"]
+correct = 3
+
+[.dragon_4]
+display = "dragon"
+question = "Which of these is not a type of dragon?"
+answers = ["Coloured", "Elemental", "Ferrous"]
+correct = 2
+
+[.dragon_5]
+display = "dragon"
+question = "What is the favoured territory of a dragon?"
+answers = ["Swamps", "Old battle sites", "Lumbridge Castle"]
+correct = 2
+
+[.dragon_6]
+display = "dragon"
+question = "Approximately how many feet tall do dragons stand?"
+answers = ["Twelve", "Six", "Ten"]
+correct = 1
+
+[.wyvern_1]
+display = "wyvern"
+question = "How did the wyverns die out?"
+answers = ["Climate change", "Disease", "Marauding adventurers"]
+correct = 1
+
+[.wyvern_2]
+display = "wyvern"
+question = "How many legs does a wyvern have?"
+answers = ["Two", "Five", "Six"]
+correct = 1
+
+[.wyvern_3]
+display = "wyvern"
+question = "Where have wyvern bones been found?"
+answers = ["Ape Atoll", "Al Kharid", "Asgarnia"]
+correct = 3
+
+[.wyvern_4]
+display = "wyvern"
+question = "Which genus does the wyvern theoretically belong to?"
+answers = ["Invertebrates", "Reptiles", "Mammals"]
+correct = 2
+
+[.wyvern_5]
+display = "wyvern"
+question = "What are the wyverns' closest relations?"
+answers = ["Lizards", "Snakes", "Dragons"]
+correct = 3
+
+[.wyvern_6]
+display = "wyvern"
+question = "What is the ambient temperature of wyvern bones?"
+answers = ["Room temperature", "Below room temperature", "Above room temperature"]
+correct = 2
+
+[.snail_1]
+display = "snail"
+question = "What is special about the shell of the giant Morytanian snail?"
+answers = ["It glows in the dark", "It is very tasty", "It is resistant to acid"]
+correct = 3
+
+[.snail_2]
+display = "snail"
+question = "How do Morytanian snails capture their prey?"
+answers = ["Aggressive marketing", "Spitting acid", "Hex them until they glow"]
+correct = 2
+
+[.snail_3]
+display = "snail"
+question = "Which of these is a snail byproduct?"
+answers = ["Fireproof oil", "A musical instrument", "Snail-a-cola"]
+correct = 1
+
+[.snail_4]
+display = "snail"
+question = "What does 'Adchatina Acidia' mean?"
+answers = ["Giant acid-spitting snail", "Acid-spitting snail", "Giant cheese-spitting snail"]
+correct = 2
+
+[.snail_5]
+display = "snail"
+question = "How do snail move?"
+answers = ["Flapping their wings", "Contracting and stretching", "Hopping about"]
+correct = 2
+
+[.snail_6]
+display = "snail"
+question = "What is the 'trapdoor', which snails use to cover the entrance to their shells called?"
+answers = ["An operculum", "A caldarium", "A tavernium"]
+correct = 1
+
+[.snake_1]
+display = "snake"
+question = "What is snake venom adapted from?"
+answers = ["Ear wax", "Stomach acid", "Saliva"]
+correct = 2
+
+[.snake_2]
+display = "snake"
+question = "Aside from their noses, what do snakes use to smell?"
+answers = ["Tongue", "Eyes", "Ears"]
+correct = 1
+
+[.snake_3]
+display = "snake"
+question = "If a snake sticks its tongue out at you, what is it doing?"
+answers = ["Being rude", "Seeing how you taste", "Seeing how you smell"]
+correct = 3
+
+[.snake_4]
+display = "snake"
+question = "If some snakes use venom to kill their prey, what do other snakes use?"
+answers = ["Fire", "Constriction", "Magic"]
+correct = 2
+
+[.snake_5]
+display = "snake"
+question = "Lizards and snakes belong to the same order - what is it?"
+answers = ["Squamata", "Insecta", "Sarcopteryhii"]
+correct = 1
+
+[.snake_6]
+display = "snake"
+question = "Which habitat do snakes prefer?"
+answers = ["The desert", "The ocean", "Anywhere"]
+correct = 3
+
+[.seaslug_1]
+display = "seaslug"
+question = "We assume that sea slugs have a stinging organ on their soft skin - what is it called?"
+answers = ["Nematocysts", "Hematocysts", "Pematocysts"]
+correct = 1
+
+[.seaslug_2]
+display = "seaslug"
+question = "Why has the museum never examined a live sea slug?"
+answers = ["The sea slugs are shy", "The researchers keep vanishing", "Sea slugs are extinct"]
+correct = 2
+
+[.seaslug_3]
+display = "seaslug"
+question = "What do we think the sea slug feeds upon?"
+answers = ["Blood", "Seaweed", "Insects"]
+correct = 2
+
+[.seaslug_4]
+display = "seaslug"
+question = "What are the two fangs presumed to be used for?"
+answers = ["Defence or display", "Attacking prey", "Latching on to objects"]
+correct = 1
+
+[.seaslug_5]
+display = "seaslug"
+question = "Off which coastline would you find sea slugs?"
+answers = ["Karamja", "Miscellania", "Ardougne"]
+correct = 3
+
+[.seaslug_6]
+display = "seaslug"
+question = "In what way are sea slugs similar to snails?"
+answers = ["They eat lettuce", "They move very slowly", "They have a hard shell"]
+correct = 3
+
+[.monkey_1]
+display = "monkey"
+question = "Which type of primates do monkeys belong to?"
+answers = ["Simian", "Hominid", "Lagomorpha"]
+correct = 1
+
+[.monkey_2]
+display = "monkey"
+question = "Which have the lighter colour: Karamjan or Harmless monkeys?"
+answers = ["They are the same", "Karamjan", "Harmless"]
+correct = 3
+
+[.monkey_3]
+display = "monkey"
+question = "Monkeys love bananas. What else do they like to eat?"
+answers = ["Chili", "Seaweed", "Bitternuts"]
+correct = 3
+
+[.monkey_4]
+display = "monkey"
+question = "There are two known families of monkeys. One is Karamjan, the other is...?"
+answers = ["Pointless", "Harmless", "Hairless"]
+correct = 2
+
+[.monkey_5]
+display = "monkey"
+question = "What colour mohawk do Karamjan monkeys have?"
+answers = ["Red", "Blue", "Green"]
+correct = 1
+
+[.monkey_6]
+display = "monkey"
+question = "What have Karamjan monkeys taken a deep dislike to?"
+answers = ["Seaweed", "Chili", "Taxes"]
+correct = 1
+
+[.kalphite_queen_1]
+display = "kalphite_queen"
+question = "Kalphites are ruled by a...?"
+answers = ["King", "Pasha", "Caliph"]
+correct = 2
+
+[.kalphite_queen_2]
+display = "kalphite_queen"
+question = "What is the lowest caste in kalphite society?"
+answers = ["Prince", "Soldier", "Worker"]
+correct = 3
+
+[.kalphite_queen_3]
+display = "kalphite_queen"
+question = "What are the armoured plates on a kalphite called?"
+answers = ["Hauberk", "Lamellae", "Shield"]
+correct = 2
+
+[.kalphite_queen_4]
+display = "kalphite_queen"
+question = "Are kalphites carnivores, herbivores, or omnivores?"
+answers = ["Omnivores", "Herbivores", "Carnivores"]
+correct = 3
+
+[.kalphite_queen_5]
+display = "kalphite_queen"
+question = "What are kalphites assumed to have evolved from?"
+answers = ["Scarab beetles", "Penguins", "Dragons"]
+correct = 1
+
+[.kalphite_queen_6]
+display = "kalphite_queen"
+question = "Name the prominent figure in kalphite mythology?"
+answers = ["Postie Pete", "Scabaras", "Jorral the Historian"]
+correct = 2
+
+[.terrorbird_1]
+display = "terrorbird"
+question = "What is a terrorbird's preferred food?"
+answers = ["Anything", "Pizza", "Vegetables"]
+correct = 1
+
+[.terrorbird_2]
+display = "terrorbird"
+question = "Who use terrorbirds as mounts?"
+answers = ["Dwarves", "Gnomes", "Goblins"]
+correct = 2
+
+[.terrorbird_3]
+display = "terrorbird"
+question = "Where do terrorbirds get most of their water?"
+answers = ["Streams and rivers", "Licking trees", "Eating plants"]
+correct = 3
+
+[.terrorbird_4]
+display = "terrorbird"
+question = "How many claws do terrorbirds have?"
+answers = ["Two", "Four", "Six"]
+correct = 2
+
+[.terrorbird_5]
+display = "terrorbird"
+question = "What do terrorbirds eat to aid digestion?"
+answers = ["Blurite", "Stones", "Paper"]
+correct = 2
+
+[.terrorbird_6]
+display = "terrorbird"
+question = "How many teeth do terrorbirds have?"
+answers = ["28", "14", "0"]
+correct = 3
+
+[.penguine_1]
+display = "penguine"
+question = "Which sense do penguins rely on when hunting?"
+answers = ["Smell", "Taste", "Sight"]
+correct = 3
+
+[.penguine_2]
+display = "penguine"
+question = "Which skill seems unusual for the penguins to possess?"
+answers = ["Planning, a reference to Cold War", "Fishing", "Sleeping"]
+correct = 1
+
+[.penguine_3]
+display = "penguine"
+question = "How do penguins keep warm?"
+answers = ["A layer of fat", "Vigorous exercise", "Magic"]
+correct = 1
+
+[.penguine_4]
+display = "penguine"
+question = "What is the preferred climate for penguins?"
+answers = ["Cold", "Hot", "Damp"]
+correct = 1
+
+[.penguine_5]
+display = "penguine"
+question = "Describe the behaviour of penguins?"
+answers = ["Social", "Asocial", "Hive"]
+correct = 1
+
+[.penguine_6]
+display = "penguine"
+question = "When do penguins fast?"
+answers = ["Just before dawn", "During breeding", "During the night"]
+correct = 2
+
+[.mole_1]
+display = "mole"
+question = "What habitat do mole prefer?"
+answers = ["Subterranean", "Any", "Subaquatic"]
+correct = 1
+
+[.mole_2]
+display = "mole"
+question = "Why are moles considered to be an agricultural pest?"
+answers = ["They dig holes", "They eat food meant for livestock", "They attack farmers"]
+correct = 1
+
+[.mole_3]
+display = "mole"
+question = "Who discovered giant moles?"
+answers = ["Sir Tiffy Cashien", "Ak-Haranu", "Wyson the Gardener"]
+correct = 3
+
+[.mole_4]
+display = "mole"
+question = "What would you call a group of young moles?"
+answers = ["A litter", "A mess", "A labour"]
+correct = 3
+
+[.mole_5]
+display = "mole"
+question = "What is a mole's favourite food?"
+answers = ["Insects and other invertebrates", "Humans and gnomes", "Seeds and plant roots"]
+correct = 1
+
+[.mole_6]
+display = "mole"
+question = "Which family do moles belong to?"
+answers = ["The Malpidae family", "The Talpidae family", "The Falpidae family"]
+correct = 2
+
+[.camel_1]
+display = "camel"
+question = "What is produced by feeding chilli to a camel?"
+answers = ["An irate camel", "Toxic dung A reference to The Feud", "An undead bactrian"]
+correct = 2
+
+[.camel_2]
+display = "camel"
+question = "If an ugthanki had one, how many does a bactrian have?"
+answers = ["One", "Two referring to the number of humps.", "Four"]
+correct = 2
+
+[.camel_3]
+display = "camel"
+question = "Camels:herbivore, carnivore or omnivore?"
+answers = ["Herbivore", "Carnivore", "Omnivore"]
+correct = 3
+
+[.camel_4]
+display = "camel"
+question = "What is the usual mood for a camel?"
+answers = ["Annoyed", "Bemused", "Cheerful"]
+correct = 1
+
+[.camel_5]
+display = "camel"
+question = "Where would you find an ugthanki?"
+answers = ["Al Kharid", "Morytania", "Nowhere"]
+correct = 1
+
+[.camel_6]
+display = "camel"
+question = "Which camel byproduct is known to be very nutritious?"
+answers = ["Milk", "Dung", "Meat"]
+correct = 1
+
+[.leech_1]
+display = "leech"
+question = "What is the favoured habitat of leeches?"
+answers = ["Water", "Desert", "Trees"]
+correct = 1
+
+[.leech_2]
+display = "leech"
+question = "What shape is the inside of a leech's mouth?"
+answers = ["Star-shaped", "'X'-shaped", "'Y'-shaped"]
+correct = 3
+
+[.leech_3]
+display = "leech"
+question = "Which of these is not eaten by leeches?"
+answers = ["Meat", "Apples", "Blood"]
+correct = 2
+
+[.leech_4]
+display = "leech"
+question = "What contributed to the giant growth of Morytanian leeches?"
+answers = ["Environment", "Healthy living", "Magic"]
+correct = 1
+
+[.leech_5]
+display = "leech"
+question = "What is special about the Morytanian leeches?"
+answers = ["They sing", "They attack by jumping", "They have legs"]
+correct = 2
+
+[.leech_6]
+display = "leech"
+question = "How does a leech change when it feeds?"
+answers = ["It turns blue", "It starts singing", "It doubles in size"]
+correct = 3

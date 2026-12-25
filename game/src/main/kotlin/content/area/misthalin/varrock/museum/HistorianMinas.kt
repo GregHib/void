@@ -8,6 +8,7 @@ import content.entity.player.dialogue.type.ChoiceOption
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.inventory
@@ -181,6 +182,39 @@ class HistorianMinas : Script {
 
         player<Neutral>("I have some information that might be of use in your displays.")
         npc<Happy>("That's grand! We're always glad to have more facts. Now, tell me what you know...")
+        // TODO proper messages, setting up the displays and the antique lamps for some of them
+        val tale = TALES.entries.firstOrNull { !containsVarbit("museum_quests_told", it.key) && questCompleted(it.key) }
+        if (tale != null) {
+            addVarbit("museum_quests_told", tale.key)
+            addKudos(tale.value)
+            npc<Happy>("That's excellent, I'll get a display put up straight away!")
+            return@option
+        }
         player<Confused>("On second thoughts, you seem to have everything I know covered here!")
+    }
+
+    private companion object {
+        /**
+         * Kudos for telling Minas about finished quests
+         * Source: "Kudos" page of the RuneScape Wiki, January 2011
+         */
+        val TALES = mapOf(
+            "defender_of_varrock" to 5,
+            "demon_slayer" to 5,
+            "dig_site" to 5,
+            "glorious_memories" to 10,
+            "the_grand_tree" to 5,
+            "hazeel_cult" to 5,
+            "in_aid_of_the_myreque" to 5,
+            "making_history" to 5,
+            "meeting_history" to 5,
+            "merlins_crystal" to 5,
+            "observatory_quest" to 5,
+            "priest_in_peril" to 5,
+            "rune_mysteries" to 5,
+            "shield_of_arrav" to 5,
+            "temple_of_ikov" to 5,
+            "what_lies_below" to 5,
+        )
     }
 }

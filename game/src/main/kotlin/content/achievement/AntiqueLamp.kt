@@ -14,7 +14,7 @@ import world.gregs.voidps.engine.inv.remove
 class AntiqueLamp : Script {
 
     init {
-        itemOption("Rub", "antique_lamp_*_tasks*") { (item, slot) ->
+        itemOption("Rub", "antique_lamp_*_tasks*,antique_lamp_varrock_museum") { (item, slot) ->
             val lamp = Rows.getOrNull("task_lamps.${item.id}") ?: return@itemOption
             val skill = skillLamp()
             val level = lamp.int("level")

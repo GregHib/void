@@ -26,18 +26,11 @@ object Tasks {
 
     // Remove a task from here when its content is added
     private val missing = setOf(
-        "it_belongs_in_a_museum_task",
-        "kudos_on_the_kudos_task",
-        "engage_task",
         "it_all_adze_up_task", // Inferno adze is a reward from All Fired Up
         "nomadness_task",
         "double_jointed_task",
         "gone_fishing_task",
-        "creator_and_destroyer_task",
-        "arriving_in_style_task",
         "meeting_history_again_task",
-        "are_you_chicken_task",
-        "it_just_croaked_task",
         "vine_detta_task",
         "catching_some_rays_task",
         "a_periodic_table_task",

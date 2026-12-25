@@ -4,3 +4,6 @@ type = "main_screen"
 
 [.result]
 id = 32
+
+[.close]
+id = 40

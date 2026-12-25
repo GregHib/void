@@ -290,3 +290,25 @@ id = 38
 
 [.lvl0_level_down_1]
 id = 39
+
+[museum_quiz]
+id = 533
+type = "main_screen"
+
+[.number]
+id = 25
+
+[.question]
+id = 28
+
+[.answer_1]
+id = 29
+
+[.answer_2]
+id = 30
+
+[.answer_3]
+id = 31
+
+[.close]
+id = 32
