@@ -447,8 +447,9 @@ class SoulWars : Script {
                 set("soul_wars_late", true)
             }
             waiting(team).add(this)
-            open("soul_wars_waiting")
+            // The overlay draws itself from the values it has when it opens
             refresh(this)
+            open("soul_wars_waiting")
             return true
         }
 
@@ -504,6 +505,7 @@ class SoulWars : Script {
             start("soul_wars_activity_grace", ACTIVITY_GRACE_TICKS)
             softTimers.start("soul_wars_activity")
             close("soul_wars_waiting")
+            refresh(this)
             open("soul_wars")
             levels.clear()
             runEnergy = MAX_RUN_ENERGY
@@ -519,7 +521,7 @@ class SoulWars : Script {
         }
 
         private val STATUS = listOf(
-            "soul_wars_game_active",
+            "soul_wars_game_running",
             "soul_wars_lobby_minutes",
             "soul_wars_blue_players",
             "soul_wars_red_players",
@@ -553,7 +555,7 @@ class SoulWars : Script {
             val nomad = nomad()
             val active = gameActive()
             val minutes = nomad["soul_wars_minutes", 0]
-            player["soul_wars_game_active"] = active
+            player["soul_wars_game_running"] = if (active) 1 else 0
             player["soul_wars_lobby_minutes"] = if (active) 0 else minutes
             player["soul_wars_blue_players"] = playing("blue").size
             player["soul_wars_red_players"] = playing("red").size

@@ -11,3 +11,37 @@ type = "all"
 drops = [
     { id = "soul_fragment" },
 ]
+
+# https://runescape.wiki/w/Soul_Wars/Rewards?oldid=4462228 lists what players were given, the chances are unknown
+[soul_wars_gamble_drop_table]
+roll = 28
+drops = [
+    { id = "babydragon_bones_noted", amount = 23 },
+    { id = "wyvern_bones_noted", min = 11, max = 23 },
+    { id = "wolf_bones_noted", min = 18, max = 39 },
+    { id = "dagannoth_hide_noted", amount = 5 },
+    { id = "big_bones_noted", amount = 60 },
+    { id = "marigolds_noted", min = 6, max = 8 },
+    { id = "larupia_fur_noted", min = 4, max = 12 },
+    { id = "bones_noted", min = 209, max = 290 },
+    { id = "dragon_bones_noted", amount = 11 },
+    { id = "coins", min = 20000, max = 250000 },
+    { id = "unicorn_horn_noted", amount = 22 },
+    { id = "kyatt_fur_noted", min = 4, max = 9 },
+    { id = "vampyre_dust_noted", min = 19, max = 28 },
+    { id = "evil_turnip_noted", amount = 7 },
+    { id = "carved_evil_turnip_noted", amount = 7 },
+    { id = "thin_snail_noted", amount = 20 },
+    { id = "proboscis", amount = 12 },
+    { id = "desert_goat_horn_noted", amount = 6 },
+    { id = "dagannoth_bones_noted", min = 3, max = 5 },
+    { id = "ogre_coffin_key_noted", amount = 42 },
+    { id = "red_flowers_noted", amount = 9 },
+    { id = "green_dragonhide_noted", amount = 10 },
+    { id = "potato_cactus_noted", min = 18, max = 19 },
+    { id = "bagged_plant_1_noted", amount = 20 },
+    { id = "graahk_fur_noted", min = 5, max = 21 },
+    { id = "snake_hide_noted", amount = 10 },
+    { id = "white_berries_noted", amount = 14 },
+    { id = "cactus_spine_noted", amount = 18 },
+]

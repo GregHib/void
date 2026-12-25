@@ -1,0 +1,102 @@
+# Zeal rewards (interface 276) https://runescape.wiki/w/Soul_Wars/Rewards?oldid=4462228
+# Experience is rate * floor(level^2 / 600) per Zeal, Slayer has a curve of its own
+# Charms are bought in bundles whose size depends on combat level: 12, 83, 100, 111, 125 and 136 and over
+[soul_wars_rewards]
+cost = "int"
+skill = "skill"
+rate = "int"
+item = "item"
+amounts = "list<int>"
+trophy = "item"
+stuffed = "item"
+
+[.attack]
+cost = 1
+skill = "attack"
+rate = 525
+
+[.strength]
+cost = 1
+skill = "strength"
+rate = 525
+
+[.defence]
+cost = 1
+skill = "defence"
+rate = 525
+
+[.constitution]
+cost = 1
+skill = "constitution"
+rate = 525
+
+[.ranged]
+cost = 1
+skill = "ranged"
+rate = 480
+
+[.magic]
+cost = 1
+skill = "magic"
+rate = 480
+
+[.prayer]
+cost = 1
+skill = "prayer"
+rate = 270
+
+[.slayer]
+cost = 1
+skill = "slayer"
+rate = 45
+
+[.gold_charm]
+cost = 4
+item = "gold_charm"
+amounts = [14, 14, 34, 41, 47, 52]
+
+[.green_charm]
+cost = 5
+item = "green_charm"
+amounts = [9, 15, 22, 27, 31, 34]
+
+[.crimson_charm]
+cost = 12
+item = "crimson_charm"
+amounts = [9, 15, 22, 26, 30, 34]
+
+[.blue_charm]
+cost = 30
+item = "blue_charm"
+amounts = [9, 12, 29, 36, 41, 45]
+
+# A pet costs the Slayer level of its creature in Zeal, and the creature's trophy
+[.creeping_hand]
+cost = 5
+item = "creeping_hand_2"
+trophy = "crawling_hand"
+stuffed = "crawling_hand_stuffed"
+
+[.minitrice]
+cost = 25
+item = "minitrice_2"
+trophy = "cockatrice_head"
+stuffed = "cockatrice_head_stuffed"
+
+[.baby_basilisk]
+cost = 40
+item = "baby_basilisk_2"
+trophy = "basilisk_head"
+stuffed = "basilisk_head_stuffed"
+
+[.baby_kurask]
+cost = 70
+item = "baby_kurask_2"
+trophy = "kurask_head"
+stuffed = "kurask_head_stuffed"
+
+[.abyssal_minion]
+cost = 85
+item = "abyssal_minion_2"
+trophy = "abyssal_head"
+stuffed = "abyssal_head_stuffed"
