@@ -17,6 +17,8 @@ import content.entity.player.inv.item.tradeable
 import content.entity.player.kept.ItemsKeptOnDeath
 import content.entity.player.logEvent
 import content.entity.proj.shoot
+import content.minigame.clan_wars.ClanWarStage
+import content.minigame.clan_wars.clanWar
 import content.minigame.clan_wars.losesItemsInWar
 import content.quest.instance
 import content.quest.instanceLogout
@@ -93,10 +95,7 @@ class PlayerDeath : Script {
                 clear(getActivePrayerVarKey())
                 dismissFamiliar()
                 if (onDeath.dropItems) {
-                    // Instance exit tile only applies while actually inside one; a leftover
-                    // value would send the grave and every dropped item to that old tile.
-                    val tile = if (instance() != null) instanceLogout() ?: tile else tile
-                    dropItems(this, killer, tile)
+                    dropItems(this, killer, dropTile(this, killer, onDeath, tile))
                 }
                 levels.clear()
                 runEnergy = MAX_RUN_ENERGY
@@ -111,94 +110,6 @@ class PlayerDeath : Script {
             }
         }
     }
-
-    fun dropItems(player: Player, killer: Character?, tile: Tile) {
-        if (player.isAdmin()) {
-            return
-        }
-        if (!Settings["combat.dropItemsOnDeath", true]) {
-            return
-        }
-        val items = ItemsKeptOnDeath.getAllOrdered(player)
-        val kept = ItemsKeptOnDeath.kept(player, items)
-
-        // Remove kept so they aren't dropped
-        for (item in kept) {
-            if (player.inventory.remove(item.id, item.amount) || player.equipment.remove(item.id, item.amount)) {
-                continue
-            }
-        }
-
-        // Only the shields being dropped lose their charges, a protected one stays charged
-        DragonfireShield.releaseCharges(player)
-
-        // inFullPvp covers wilderness + the Clan Wars FFA dangerous arena: no grave, drops go to the killer.
-        val pvpDrop = player.inFullPvp
-        // Spawn grave
-        val time = when {
-            pvpDrop && killer is Player -> 0
-            // Clan wars never have gravestones
-            player.losesItemsInWar -> 0
-            tile in Areas["corporeal_beasts_lair"] -> TimeUnit.SECONDS.toTicks(210)
-            else -> Gravestone.spawn(player, tile)
-        }
-        // Drop everything
-        drop(player, Item("bones"), tile, pvpDrop, killer, time)
-        drop(player, player.inventory, tile, pvpDrop, killer, time)
-        drop(player, player.equipment, tile, pvpDrop, killer, time)
-        // Clear everything
-        player.inventory.clear()
-        player.equipment.clear()
-
-        // Return kept items
-        for (item in kept) {
-            AuditLog.event(player, "kept", item)
-            val charges = charges(item)
-            player.inventory.transaction {
-                val index = add(item.id, item.amount)
-                if (charges != null && index != -1 && !inventory.stackable(item.id)) {
-                    setCharge(index, charges)
-                }
-            }
-        }
-    }
-
-    fun drop(player: Player, inventory: Inventory, tile: Tile, inWilderness: Boolean, killer: Character?, time: Int) {
-        for (item in inventory.items) {
-            if (item.isEmpty()) {
-                continue
-            }
-            drop(player, item, tile, inWilderness, killer, time)
-        }
-    }
-
-    fun drop(
-        player: Player,
-        item: Item,
-        tile: Tile,
-        inWilderness: Boolean,
-        killer: Character?,
-        time: Int,
-    ) {
-        AuditLog.event(player, "lost", item)
-        if (inWilderness && killer is Player) {
-            // PvP bot kills: drops stay private to the killer until despawn — never revealed to others.
-            // Real players keep the standard 180-tick private window before becoming public loot.
-            val reveal = if (player.isBot) FloorItems.NEVER else 180
-            if (item.tradeable) {
-                FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = reveal, disappearTicks = 240, owner = killer)
-            } else {
-                FloorItems.add(tile, "coins", item.amount * item.def.cost, revealTicks = reveal, disappearTicks = 240, owner = killer)
-            }
-        } else {
-            FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = time, disappearTicks = time + 60, owner = player)
-        }
-    }
-
-    /**
-     * The charges [item] holds in its amount, which would be lost if only its id and amount were carried over
-     */
-    private fun charges(item: Item): Int? = if (ItemDefinitions.chargeable(item.def)) item.charges() else null
 
     // TODO get correct graphic heights, delays and curves
 
@@ -274,5 +185,107 @@ class PlayerDeath : Script {
                 npc.directHit(source, random.nextInt(maxHit))
             }
         }
+    }
+
+    companion object {
+        /**
+         * Where the items of [player] are dropped after dying at [tile]
+         */
+        fun dropTile(player: Player, killer: Character?, death: Death.OnDeath, tile: Tile): Tile = when {
+            // Instance exit tile only applies while actually inside one; a leftover
+            // value would send the grave and every dropped item to that old tile.
+            player.instance() != null -> player.instanceLogout() ?: tile
+            // TODO unverified, nobody can get back to the arena once the last kill has ended the war
+            killer is Player && player.clanWar?.stage == ClanWarStage.Finished -> death.teleport ?: tile
+            else -> tile
+        }
+
+        fun dropItems(player: Player, killer: Character?, tile: Tile) {
+            if (player.isAdmin()) {
+                return
+            }
+            if (!Settings["combat.dropItemsOnDeath", true]) {
+                return
+            }
+            val items = ItemsKeptOnDeath.getAllOrdered(player)
+            val kept = ItemsKeptOnDeath.kept(player, items)
+
+            // Remove kept so they aren't dropped
+            for (item in kept) {
+                if (player.inventory.remove(item.id, item.amount) || player.equipment.remove(item.id, item.amount)) {
+                    continue
+                }
+            }
+
+            // Only the shields being dropped lose their charges, a protected one stays charged
+            DragonfireShield.releaseCharges(player)
+
+            // inFullPvp covers wilderness + the Clan Wars FFA dangerous arena: no grave, drops go to the killer.
+            val pvpDrop = player.inFullPvp
+            // Spawn grave
+            val time = when {
+                pvpDrop && killer is Player -> 0
+                // Clan wars never have gravestones
+                player.losesItemsInWar -> 0
+                tile in Areas["corporeal_beasts_lair"] -> TimeUnit.SECONDS.toTicks(210)
+                else -> Gravestone.spawn(player, tile)
+            }
+            // Drop everything
+            drop(player, Item("bones"), tile, pvpDrop, killer, time)
+            drop(player, player.inventory, tile, pvpDrop, killer, time)
+            drop(player, player.equipment, tile, pvpDrop, killer, time)
+            // Clear everything
+            player.inventory.clear()
+            player.equipment.clear()
+
+            // Return kept items
+            for (item in kept) {
+                AuditLog.event(player, "kept", item)
+                val charges = charges(item)
+                player.inventory.transaction {
+                    val index = add(item.id, item.amount)
+                    if (charges != null && index != -1 && !inventory.stackable(item.id)) {
+                        setCharge(index, charges)
+                    }
+                }
+            }
+        }
+
+        fun drop(player: Player, inventory: Inventory, tile: Tile, inWilderness: Boolean, killer: Character?, time: Int) {
+            for (item in inventory.items) {
+                if (item.isEmpty()) {
+                    continue
+                }
+                drop(player, item, tile, inWilderness, killer, time)
+            }
+        }
+
+        fun drop(
+            player: Player,
+            item: Item,
+            tile: Tile,
+            inWilderness: Boolean,
+            killer: Character?,
+            time: Int,
+        ) {
+            AuditLog.event(player, "lost", item)
+            if (inWilderness && killer is Player) {
+                // PvP bot kills: drops stay private to the killer until despawn — never revealed to others.
+                // Real players keep the standard 180-tick private window before becoming public loot.
+                val reveal = if (player.isBot) FloorItems.NEVER else 180
+                if (item.tradeable) {
+                    FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = reveal, disappearTicks = 240, owner = killer)
+                } else {
+                    FloorItems.add(tile, "coins", item.amount * item.def.cost, revealTicks = reveal, disappearTicks = 240, owner = killer)
+                }
+            } else {
+                FloorItems.add(tile, item.id, item.amount, charges = charges(item) ?: 0, revealTicks = time, disappearTicks = time + 60, owner = player)
+            }
+        }
+
+        /**
+         * The charges [item] holds in its amount, which would be lost if only its id and amount were carried over
+         */
+        private fun charges(item: Item): Int? = if (ItemDefinitions.chargeable(item.def)) item.charges() else null
     }
 }

@@ -89,7 +89,7 @@ class ClanWarsPortal : Script {
             option("Watch a friend's war.") {
                 val friend = Players.find(nameEntry("Enter the name of a friend:"))
                 val war = friend?.clanWar
-                if (friend == null || war == null || !friend(friend) || war.stage == ClanWarStage.Setup) {
+                if (friend == null || war == null || !friend(friend) || war.stage == ClanWarStage.Setup || war.stage == ClanWarStage.Finished) {
                     message("That friend isn't in a clan war.")
                     return@option
                 }

@@ -5,8 +5,10 @@ import content.skill.magic.spell.spellBook
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.summoning.dismissFamiliar
+import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 
@@ -25,8 +27,7 @@ class ClanWarsRestrictions : Script {
         }
 
         combatPrepare("magic") { _ ->
-            val war = clanWar ?: return@combatPrepare true
-            if (allowedSpell(war)) {
+            if (allowedSpell(this, spell)) {
                 return@combatPrepare true
             }
             message("You can't use that spell in this war.") // TODO proper message
@@ -52,14 +53,23 @@ class ClanWarsRestrictions : Script {
         return false
     }
 
-    private fun Player.allowedSpell(war: ClanWar): Boolean = when (war.rule("magic")) {
-        0 -> true
-        1 -> spellBook == "modern_spellbook"
-        2 -> spell == "bind" || spell == "snare" || spell == "entangle"
-        else -> false
-    }
-
     companion object {
+        /**
+         * Whether the rules of the war [player] is fighting in let them cast [spell]
+         */
+        fun allowedSpell(player: Player, spell: String): Boolean {
+            val war = player.clanWar ?: return true
+            if (war.fighting(player) == null) {
+                return true
+            }
+            return when (war.rule("magic")) {
+                0 -> true
+                1 -> player.spellBook == "modern_spellbook"
+                2 -> spell == "bind" || spell == "snare" || spell == "entangle"
+                else -> false
+            }
+        }
+
         // TODO proper messages
         fun apply(player: Player, war: ClanWar) {
             if (war.rule("no_food") == 1) {
@@ -67,6 +77,9 @@ class ClanWarsRestrictions : Script {
             }
             if (war.rule("no_potions") == 1) {
                 player["no_drinks_message"] = "Potions have been disabled during this war."
+                // Would boost levels again every 15 seconds
+                player.timers.stop("overload")
+                player.softTimers.stop("overload_hits")
                 // "Boosted stats will be reset (excluding Prayer boosts)." cs2 1784
                 for (skill in Skill.all) {
                     if (skill != Skill.Prayer && player.levels.getOffset(skill) > 0) {
@@ -81,6 +94,8 @@ class ClanWarsRestrictions : Script {
             }
             if (war.rule("no_summoning") == 1) {
                 player["no_summoning_message"] = "Summoning has been disabled during this war."
+                // Drops what it's carrying where it's standing, which is still the hall
+                player.follower?.tele(player.tile)
                 player.dismissFamiliar()
             }
         }

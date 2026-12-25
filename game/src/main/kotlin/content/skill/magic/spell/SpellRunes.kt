@@ -2,6 +2,7 @@ package content.skill.magic.spell
 
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.minigame.castle_wars.CastleWars
+import content.minigame.clan_wars.ClanWarsRestrictions
 import content.skill.magic.book.lunar.checkSpellbookSwapCast
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.cache.definition.data.InterfaceComponentDefinition
@@ -37,6 +38,13 @@ object SpellRunes {
     }
 
     fun Transaction.removeItems(player: Player, spell: String, message: Boolean = true) {
+        if (!ClanWarsRestrictions.allowedSpell(player, spell)) {
+            error = TransactionError.Deficient(0)
+            if (message) {
+                player.message("You can't use that spell in this war.") // TODO proper message
+            }
+            return
+        }
         val component = InterfaceDefinitions.getComponent(player.spellBook, spell)
         if (component == null || !player.has(Skill.Magic, component.magicLevel, message = message)) {
             error = TransactionError.Deficient(0)

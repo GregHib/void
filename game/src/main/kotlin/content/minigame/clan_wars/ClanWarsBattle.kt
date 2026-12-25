@@ -2,10 +2,12 @@ package content.minigame.clan_wars
 
 import content.entity.combat.attackers
 import content.entity.combat.damageDealers
+import content.entity.death.PlayerDeath
 import content.entity.player.bank.bank
 import content.entity.player.inv.item.addOrDrop
 import content.entity.world.music.playTrack
 import content.quest.instanceOffset
+import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
 import content.skill.summoning.updateFamiliarPvpForm
 import content.social.clan.clan
@@ -61,6 +63,10 @@ class ClanWarsBattle : Script {
         }
 
         playerDespawn {
+            val death: Death.OnDeath? = get("clan_wars_death")
+            if (dead && death != null) {
+                finishDeath(this, death)
+            }
             leave(this)
         }
 
@@ -98,6 +104,18 @@ class ClanWarsBattle : Script {
                 }
             }
         }
+    }
+
+    /**
+     * The rest of a death is skipped when logging out part way through it, which would save everything the player carries
+     */
+    private fun finishDeath(player: Player, death: Death.OnDeath) {
+        if (death.dropItems) {
+            val killer = player.damageDealers.maxByOrNull { it.value }?.key
+            player.dismissFamiliar()
+            PlayerDeath.dropItems(player, killer, PlayerDeath.dropTile(player, killer, death, player.tile))
+        }
+        player.levels.clear()
     }
 
     companion object {
@@ -270,6 +288,8 @@ class ClanWarsBattle : Script {
         /**
          * Everything carried on being in a war is undone, but levels, prayer and energy are left as they are.
          * https://youtu.be/SxQPm-157os?t=348
+         * "If you are poisoned, and you leave the clan wars arena, you will remain poisoned."
+         * https://runescape.wiki/w/Clan_Wars?oldid=3861059#Trivia
          */
         private fun restore(player: Player) {
             player.options.remove("Attack")

@@ -17,6 +17,8 @@ import content.skill.summoning.summonFamiliar
 import content.social.clan.clan
 import content.social.clan.ownClan
 import content.social.friend.FriendsList
+import continueDialogue
+import dialogueOption
 import interfaceOption
 import itemOption
 import objectOption
@@ -33,6 +35,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.game.pathfinder.StepValidator
 import playerOption
 import set
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.ui.open
@@ -56,6 +59,7 @@ import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.instance.Instances
+import world.gregs.voidps.engine.suspend.Suspension
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -396,14 +400,32 @@ internal class ClanWarsTest : WorldTest() {
     }
 
     @Test
-    fun `Items are lost when the final blow ends the war`() {
+    fun `Items lost to the final blow can be collected in the hall`() {
         val (red, blue) = started("item_loss" to 1)
         blue.inventory.add("abyssal_whip")
-        val tile = blue.tile
         kill(blue, red)
         assertEquals(8, blue["clan_wars_result", 0])
         assertTrue(blue.inventory.isEmpty())
-        assertEquals(1, FloorItems.at(tile.zone).flatten().count { it.id == "abyssal_whip" })
+        val drop = floorItems(red.tile).single { it.id == "abyssal_whip" }
+        assertTrue(drop.tile in Areas["clan_wars"])
+        assertEquals(red.name, drop.owner)
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,0", "0,3", "1,0", "1,3")
+    fun `Logging out while dying doesn't change what's lost`(itemLoss: Int, ticks: Int) {
+        val (red, blue) = started("item_loss" to itemLoss, extra = 1)
+        blue.inventory.add("abyssal_whip")
+        val tile = blue.tile
+        blue.directHit(red, blue.levels.get(Skill.Constitution))
+        tick(ticks)
+        assertTrue(blue.dead)
+        Despawn.player(blue)
+        assertEquals(1 - itemLoss, blue.inventory.count("abyssal_whip"))
+        assertEquals(itemLoss, FloorItems.at(tile).count { it.id == "abyssal_whip" && it.owner == red.name })
+        assertTrue(blue.levels.get(Skill.Constitution) > 0)
+        assertTrue(blue.tile in Areas["clan_wars"])
+        assertLeft(blue)
     }
 
     @Test
@@ -520,6 +542,96 @@ internal class ClanWarsTest : WorldTest() {
         red.itemOption("Eat", "shark")
         tick(2)
         assertEquals(0, red.inventory.count("shark"))
+    }
+
+    @Test
+    fun `Familiars dismissed by the rules drop what they carry in the arena`() {
+        val (red, blue) = setup { red ->
+            red.levels.set(Skill.Summoning, 99)
+            red.summonFamiliar(NPCDefinitions.get("pack_yak_familiar"), restart = false)
+            tick(4)
+            assertTrue(red.beastOfBurden.add("shark"))
+        }
+        red.interfaceOption("clan_wars_setup", "no_summoning", "Toggle")
+        acceptBoth(red, blue)
+        assertNull(red.follower)
+        val shark = floorItems(red.tile).single { it.id == "shark" }
+        assertTrue(reachable(red, shark.tile))
+    }
+
+    @Test
+    fun `Overloads wear off when potions are banned`() {
+        val (red, blue) = setup { red ->
+            red.levels.set(Skill.Constitution, 990)
+            red.inventory.add("overload_4")
+            red.itemOption("Drink", "overload_4")
+            tick(2)
+            assertTrue(red.levels.getOffset(Skill.Attack) > 0)
+        }
+        red.interfaceOption("clan_wars_setup", "no_potions", "Toggle")
+        acceptBoth(red, blue)
+        tick(60)
+        assertFalse(red.timers.contains("overload"))
+        assertEquals(0, red.levels.getOffset(Skill.Attack))
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,true", "1,false", "2,false", "3,false")
+    fun `Magic rule applies to spells which aren't attacks`(rule: Int, allowed: Boolean) {
+        val (red, _) = started("magic" to rule)
+        red.levels.set(Skill.Magic, 99)
+        red.levels.set(Skill.Defence, 99)
+        red.inventory.add("astral_rune", 4)
+        red.inventory.add("death_rune", 2)
+        red.inventory.add("earth_rune", 10)
+        red.open("lunar_spellbook")
+        red.interfaceOption("lunar_spellbook", "vengeance", "Cast")
+        tick()
+        assertEquals(allowed, red.contains("vengeance"))
+        assertEquals(!allowed, red.containsMessage("You can't use that spell in this war."))
+        assertEquals(if (allowed) 0 else 4, red.inventory.count("astral_rune"))
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,true", "1,false")
+    fun `Being teleported by others is only blocked when items are lost`(itemLoss: Int, allowed: Boolean) {
+        val (red, _) = started("item_loss" to itemLoss, extra = 1)
+        red["tele_other_target"] = "lumbridge"
+        red.open("teleport_other")
+        red.continueDialogue("teleport_other", "continue", "Continue", 0)
+        tick(6)
+        assertEquals(allowed, red.tile in Areas["lumbridge_teleport"])
+        assertEquals(allowed, red.clanWar == null)
+    }
+
+    @ParameterizedTest
+    @CsvSource("0,true", "1,false")
+    fun `Ring of life isn't used up when teleporting is blocked`(itemLoss: Int, allowed: Boolean) {
+        val (red, blue) = started("item_loss" to itemLoss, extra = 1)
+        red.equipment.set(EquipSlot.Ring.index, "ring_of_life")
+        val health = red.levels.get(Skill.Constitution)
+        red.directHit(blue, health - 1)
+        tick(8)
+        assertEquals(allowed, red.equipment[EquipSlot.Ring.index].isEmpty())
+        assertEquals(allowed, red.clanWar == null)
+    }
+
+    @Test
+    fun `A friend's war can't be watched once it has ended`() {
+        val (red, blue) = started()
+        val outsider = createPlayer(hall.addX(1).addY(1), "outsider")
+        outsider.friends[blue.accountName] = ClanRank.Friend
+        outsider.objectOption(GameObjects.find(Tile(3270, 3673), "clan_wars_challenge_portal"), "Enter")
+        tickIf { outsider.dialogue == null }
+        outsider.dialogueOption("line1")
+        tick()
+        blue.directHit(red, blue.levels.get(Skill.Constitution))
+        tick(3)
+        assertEquals(ClanWarStage.Finished, blue.clanWar?.stage)
+        (outsider.suspension as Suspension.NameEntry).resume(blue.name)
+        tick()
+        assertNull(outsider.clanWar)
+        assertTrue(outsider.containsMessage("That friend isn't in a clan war."))
     }
 
     @ParameterizedTest
@@ -697,6 +809,8 @@ internal class ClanWarsTest : WorldTest() {
             .filter { it.id.startsWith(id) }
             .minByOrNull { it.tile.distanceTo(tile) }
     }
+
+    private fun floorItems(tile: Tile) = (tile.x - 20..tile.x + 20).flatMap { x -> (tile.y - 20..tile.y + 20).flatMap { y -> FloorItems.at(Tile(x, y)) } }
 
     private fun leave(player: Player) {
         ClanWarsBattle.leave(player)
