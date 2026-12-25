@@ -94,7 +94,7 @@ drops = [
 [paladin_pickpocket_rare]
 roll = 1000
 drops = [
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [hero_pickpocket]
@@ -107,7 +107,7 @@ drops = [
     { id = "diamond", chance = 10 },
     { id = "fire_orb", chance = 20 },
     { id = "gold_ore", chance = 10 },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 [woman_drop_table]
 type = "all"
@@ -228,7 +228,7 @@ drops = [
     { id = "nature_talisman", chance = 6 },
     { id = "loop_half_of_a_key", chance = 6 },
     { id = "tooth_half_of_a_key", chance = 6 },
-    { id = "court_summons", chance = 6 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 6 },
     { id = "grimy_lantadyme", chance = 2 },
     { id = "grimy_cadantine", chance = 2 },
     { id = "grimy_kwuarm", chance = 2 },
@@ -259,5 +259,5 @@ drops = [
 [knight_of_ardougne_secondary]
 roll = 1024
 drops = [
-    { id = "court_summons", chance = 32 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 32 },
 ]

@@ -37,7 +37,7 @@ drops = [
   { id = "limpwurt_root", chance = 176 },
   { id = "beer", chance = 96 },
   { id = "body_talisman", chance = 32 },
-  { id = "court_summons", chance = 2, members = true },
+  { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 2, members = true },
   { id = "iron_2h_sword", chance = 5 },
   { id = "mithril_arrow", chance = 5 },
   { id = "steel_dagger", chance = 5 },

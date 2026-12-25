@@ -1,0 +1,752 @@
+# One row per case, in the order of varbit 7904 (court_case). Experience, rewards and batches:
+# https://runescape.wiki/w/Court_Cases?oldid=3823739 (29 January 2011).
+# defend/prosecute: the jurors (interface 987 numbering, 1 ranger - 12 elderly citizen) a winning summary is aimed at,
+# from each case's page of the same date. print: guessed fingerprint set (script 3437) whose matching slot is the culprit.
+[court_cases]
+title = "string"
+batch = "int"
+xp = "int"
+rewards = "list<item>"
+amounts = "list<int>"
+defend = "list<int>"
+prosecute = "list<int>"
+suspects = "list<string>"
+culprit = "int"
+print = "int"
+orb = "boolean"
+defendant = "string"
+crime = "string"
+summons = "list<string>"
+report_1 = "list<string>"
+report_2 = "list<string>"
+report_3 = "list<string>"
+
+[.1]
+title = "Mugger v. Roger Murray"
+batch = 1
+xp = 2000
+defend = [10, 5]
+prosecute = [8]
+defendant = "alleged Mugger (level: 6)"
+crime = "Assault and Battery"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Mugger (level: 6) vs Roger Murray. Please present yourself to the court clerk at your earliest convenience."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Mugger (level: 6)", "", "<col=800000>Case Background:</col> The alleged mugger was arrested by local authorities in Edgeville after a man claimed he'd been beaten and mugged. The victim, Roger Murray, assisted the local authorities in locating his attacker and identified him as the assailant.", "", "On arrest, the following were found on the alleged mugger's person:", "", "<col=800000>1 face mask</col>", "", "<col=800000>1 nightstick</col>", "", "<col=800000>1 fingerprint</col>, extracted from the nightstick", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+report_3 = ["Background", "", "<col=800000>Suspect:</col> Mugger (level: 6)", "", "<col=800000>Background:</col> Little is known about the alleged mugger. He has been sighted in various large cities before the attack, but no records of previous aggression exist.", "", "<col=800000>Victim:</col> Roger Murray", "<col=800000>Background:</col> Murray is known around Edgeville for being a poor gambler. He tends to make unwise bets on long odds and will, more often than not, lose. The victim claims that he had won money before being attacked by the suspect.", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+
+[.2]
+title = "River troll v. The People"
+batch = 1
+xp = 3500
+rewards = ["shark_noted"]
+amounts = [20]
+defend = [7]
+prosecute = [9]
+defendant = "the river troll"
+crime = "disturbing the peace of Catherby"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of River troll vs The People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Character Background", "", "<col=800000>Suspect:</col> River Troll", "", "<col=800000>Background:</col> The river troll is highly territorial, like most trolls. He is protective of what he considers to be his home, and generally defaults to violence when resolving problems.", "", "<col=800000>Victim(s):</col> Catherby residents", "", "<col=800000>Background:</col> Catherby is the most popular fishing location in the world. This river troll has made Catherby its home, and the residents are tired of cleaning up the mess.", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> River Troll", "", "<col=800000>Case Background:</col> Reports were received from the Catherby Constabulary about fishermen being disturbed by whirlpools, and sightings of a violent river troll. No one was hurt, but the beach was strewn with trash. On arrest, the following articles were found near the river troll:", "", "<col=800000>1 Raw tuna", "</col>", "<col=800000>1 Half-key", "</col>", "<col=800000>3 Spinach rolls", "</col>", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+
+[.3]
+title = "Drunken Dwarf v. The People"
+batch = 1
+xp = 5000
+rewards = ["gold_ore_noted", "kebab"]
+amounts = [20, 1]
+defend = [3, 6]
+prosecute = [9]
+suspects = ["Botros", "Drunken Dwarf", "Kebab Seller"]
+culprit = 2
+print = 6
+defendant = "the Drunken Dwarf"
+crime = "assault"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Drunken Dwarf vs The People. Please present yourself to the court clerk at your earliest convenience."]
+report_2 = ["Suspect: Drunken Dwarf", "", "Case Background: A man named Botros reported to local authorities that he had been attacked by a drunken dwarf while woodcutting in Seers' Village. Botros reported that said dwarf threw rockes at him, and refused to leave him alone until they had a conversation. The Drunken Dwarf was tracked down to Al Kharid, where he was buying a kebab. The kebab seller made a statement that the dwarf was a great customer, and had never given him any trouble. In fact, the dwarf often gave kebabs to those in need.", "", "On arrest, the following items were found on the dwarf's preson:", "", "1 Empty beer glass", "", "1 Kebab.", "", "A rock was found at the scene of the alleged crime. A fingerprint was extracted from it.", "", "There is no need to interview witnesses in preparation for this case."]
+report_3 = ["Suspect: Drunken Dwarf", "", "Background: The Drunken Dwarf hails from the city of Keldagrim, but appears to travel the world spreading good cheer. His favourite frink is beer, and his favourite food is kebab.", "", "Victim: Botros", "", "Background:Botros keeps to himself and doesn't like talking to others. He generally trains woodcutting in Lumbridge or Seers' Village. Occasionally, he likes to throw caution to the wind and train fishing instead.", "", "Witness: Kebab seller", "", "Background: The kebab seller works in Al Kharid and runs a prosperous business selling kebabs. One of his best customers is the Drunken Dwarf.", "", "There is no need to interview witnesses in preparation for this case."]
+
+[.4]
+title = "Evil Twin v. Good Twin"
+batch = 1
+xp = 6500
+rewards = ["uncut_sapphire_noted"]
+amounts = [5]
+prosecute = [4]
+suspects = ["Arresting officer", "Molly", "Moira"]
+culprit = 3
+print = 3
+defendant = "Moira"
+crime = "identity theft"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Evil Twin vs Good Twin.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Moira", "", "<col=800000>Case Background:</col> Molly caught her sister, Moira, in a trap, in an attempt to bring her to justice. Previously, Molly had been mistaken as Moira, and had been accused of burglaries that Moira had committed.", "A fingerprint was extracted from the scene of one of these burglaries.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+report_3 = ["Character Backgrounds", "", "<col=800000>Suspect:</col> Moira", "", "<col=800000>Background:</col> Moira has always been a bad seed. Ever since she was a child, she enjoyed hurting others and stealing from them.", "", "<col=800000>Victim:</col> Molly", "", "<col=800000>Background:</col> Because Molly and Moira are identical twins, Molly often received the blame for crimes committed by Moira. Molly has finally tired of this and wants Moira to be put away so she can live a normal, crime-free life.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+
+[.5]
+title = "Rick Turpentine v. The (Rich) People"
+batch = 1
+xp = 8000
+rewards = ["uncut_ruby_noted"]
+amounts = [3]
+defend = [5, 10]
+prosecute = [9]
+suspects = ["Rick Turpentine", "Richard Maney", "Oliver B'Gard"]
+culprit = 1
+print = 1
+defendant = "Rick Turpentine"
+crime = "assault and theft"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Rick Turpentine v. The (Rich) People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Rick Turpentine", "", "<col=800000>Case Background:</col> Rick Turpentine is accused of assaulting the citizens of Gielinor and stealing from them. Enough evidence was gathered to arrest him after he allegedly assaulted Richard Maney in Falador. Mr Turpentine claims he was redistributing wealth, and cites Oliver B'Gard as one of the beneficiaries of his schemes.", "", "On arrest, the following were found on the alleged highwayman's person:", "", "<col=800000>1 Face mask</col>", "", "<col=800000>1 Crossbow</col>", "", "<col=800000>1 Gold watch</col>", "", "A fingerprint was extracted from the gold watch. The watch also had an engraving: 'To my dear Rich'.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+report_3 = ["Character Background", "", "<col=800000>Suspect:</col> Rick Turpentine", "", "<col=800000>Background:</col> Rick was born to a prosperous family who fell on hard times. As he grew older, he felt it unfair that others could become rich while his family was poor, and he came upon a scheme to redistribute the wealth of Gielinor.", "", "<col=800000>Victim:</col> Richard Maney", "", "<col=800000>Background:</col> Maney is a successful businessman who was visiting Falador for a welcome respite when he was attacked.", "", "<col=800000>Character Witness:</col> Oliver B'Gard", "", "<col=800000>Background:</col> Oliver is one of the many poor citizens of Gielinor. He subsists by begging for free stuff and stealing things from market stalls. Mr Turpentine has been Oliver's benefactor on several occasions.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+
+[.6]
+title = "The Mime v. The People"
+batch = 2
+xp = 9000
+rewards = ["mystery_box_court_cases"]
+amounts = [1]
+defendant = "the Mime"
+crime = "mimicry and loitering"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of The Mime vs The People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Fingerprint Report", "", "The accused was wearing gloves at the time of the arrest. No fingerprints were found at the scene of the crime."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> The Mime", "", "<col=800000>Case Background:</col> The constabulary was unable to get a clear answer from the Mime with regard to the charges. Reports of mimicry and loitering were received from anonymous tipsters. The Mime was initially found passed out near the Party Room in Falador. Cause of unconsciousness was undetermined. One witness was found, Party Peter, who had observed the Mime in the Party Room before the tips were called in. Party Pete found nothing offensive in the Mime's actions.", "", "<col=800000>There is no further need for interviews of this witness.</col>", "", "<col=800000>The Mime is present at the courthouse, ready for interviewing.</col>"]
+report_3 = ["Character Background", "", "<col=800000>Suspect:</col> The Mime", "", "<col=800000>Background:</col> The true identity of the Mime is unknown, as he refuses to remove his mask during questioning, as is his right.", "", "<col=800000>Victim:</col> Unknown", "", "<col=800000>Background:</col> Anonymous reports of mimicry and loitering were made to the Falador constabulary. The Mime was found unconscious near the Party Room. An arrest was made to facilitate further questioning.", "", "<col=800000>Witness:</col> Party Pete", "", "<col=800000>Background:</col> Party Pete owns and operates the Party Room in Falador. He made a statement that he saw the Mime dancing shortly before his arrest. He may have observed a confrontation between the Mime and another patron, but he was uncertain as to the context.", "", "<col=800000>There is no further need for interviews of this witness.</col>", "", "<col=800000>The Mime is present at the courthouse, ready for interviewing.</col>"]
+
+[.7]
+title = "The Frog Prince v. The People"
+batch = 2
+xp = 9000
+rewards = ["mystery_box_court_cases"]
+amounts = [1]
+defend = [11, 7]
+prosecute = [1]
+defendant = "the Frog Prince"
+crime = "falsely claiming royal birth"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of The Frog Prince vs The People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Fingerprint Report", "", "There was no crime scene to collect fingerprints from. Suspect is a frog and has no fingerprints to speak of. The ink slid off his fingers, anyway."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Frog Prince", "", "<col=800000>Case Background:</col> Flora filed suit against the frog for claiming he was of royal birth in order to obtain a kiss. On arrest, the following was found on the frog's person:", "", "<col=800000>1 Crown</col>", "", "The following was supplied by Flora:", "", "<col=800000>1 Princess dress</col>", "", "<col=800000>Highly recommended that further interviews are conducted with the Frog Prince, Flora, and the arresting officer.</col>", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+report_3 = ["Character Background", "", "<col=800000>Suspect:</col> Frog Prince", "", "<col=800000>Background:</col> The frog claims to be from another plane of existence. He's very vague about its location, and claims no one may travel to it except for him.", "", "<col=800000>Victim:</col> Flora", "", "<col=800000>Background:</col> Flora is a farmer. She was born in Rimmington, but her work takes her all over the world. She dreams of a life of easy and prosperity.", "", "<col=800000>Highly recommended that further interviews are conducted with the Frog Prince, Flora, and the arresting offier.</col>", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+
+[.8]
+title = "The Gravedigger v. The People"
+batch = 2
+xp = 9000
+rewards = ["mystery_box_court_cases"]
+amounts = [1]
+defend = [8]
+prosecute = [12]
+orb = true
+defendant = "Leo the gravedigger"
+crime = "graverobbing"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of The Gravedigger v. The People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Character Background", "", "<col=800000>Suspect:</col> Leo", "", "<col=800000>Background:</col> Leo is the gravedigger for anyone who dies in RuneScape. Those who know him report that he is odd, but largely harmless.", "", "<col=800000>Victim:</col> Grieving families", "", "<col=800000>Background:</col> When adventurers began reporting Leo and his grave antics, the investigation discovered that the gravestones did not indicate the correct coffins. The families of the mixed-up-dead brought suit against Leo.", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Leo", "", "<col=800000>Case Background:</col> Adventurers have sent reports that Leo tried to persuade them to 'tidy' some graves. These graves had been disturbed, and their coffins had become mixed up. On arrest, the following items were found on the alleged graverobber's person:", "", "<col=800000>1 Muddy shovel</col>", "", "<col=800000>2 Muddy boots</col>", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+
+[.9]
+title = "EVIL DAVE v. The People"
+batch = 2
+xp = 9000
+rewards = ["spicy_stew"]
+amounts = [5]
+defend = [5, 10]
+prosecute = [1]
+defendant = "EVIL DAVE"
+crime = "evilness"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of EVIL DAVE vs The People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Fingerprint Report", "", "Since the Defendant confessed on the spot to being evil, no fingerprints were necessary."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> 'Evil' Dave", "", "<col=800000>Case Background:</col> Various reports have been received of an evil sorceror residing in Edgeville. Reports vary to the degree of evilness, but the number of reports prompted an investigation and arrest.", "", "On arrest, the following were found at the scene of the crime:", "", "<col=800000>Hellrats</col>", "", "<col=800000>Evil stew</col>", "", "<col=800000>Fluffy pants.</col>", "", "Defendant claimed officers were invading his BASEMENT OF DOOM, though no 'doom' was found on the premises.", "", "<col=800000>Highly recommended that further interviews are conducted with the following witnesses:</col>", "", "<col=800000>Evil Dave (courthouse)</col>", "", "<col=800000>Evil Dave's mum, Doris (Edgeville)</col>", "", "<col=800000>Aris (Varrock)</col>", "", "<col=800000>Oziach (Edgeville)</col>", "", "<col=800000>Arresting Officer (courthouse)</col>"]
+report_3 = ["Character Background", "", "<col=800000>Suspect:</col> 'Evil' Dave", "", "<col=800000>Background:</col> Dave was involved in the attempt to summon the demon Agrith Naar, which was narrowly foiled; however, he also helped the Culinaromancer by recreating his famed Evil Stew. Dave lives in a self-proclaimed BASEMENT OF DOOM and continues to try and summon demons, badly."]
+
+[.10]
+title = "The Sandwich Lady v. The People"
+batch = 2
+xp = 9000
+rewards = ["mystery_box_court_cases"]
+amounts = [1]
+defend = [4]
+prosecute = [9]
+suspects = ["Market Guard", "Victim", "Sandwich Lady"]
+culprit = 3
+print = 4
+defendant = "the Sandwich Lady"
+crime = "assault with a baguette"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of The Sandwich Lady vs The People. Please present yourself to the court clerk at your earliest convenience."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Sandwich Lady", "", "<col=800000>Case Background:</col> The Sandwich Lady was arrested by local authorities in Ardougne after a man came forward saying that he had been beaten with a baguette.", "", "The victim, Simon Sez, assisted the local authorities in locating and identifying his attacker.", "", "Mr. Sez says that the Sandwich Lady was offering him a free sandwich and then proceeded to beat him with a baguette.", "", "The Sandwich Lady maintains that Mr. Sez was trying to steal from her, and that she was only defending herself.", "On arrest, the following items were found on the Defendant's person:", "", "<col=800000>1 baguette</col>", "", "<col=800000>1 coin purse</col>", "", "<col=800000>1 fingerprint</col> extracted from the baguette", "", "On the victim's person the following item was found:", "", "<col=800000>1 cake</col>", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+report_3 = ["Character background", "", "<col=800000>Suspect:</col> The Sandwich Lady", "", "<col=800000>Background:</col> The Sandwich Lady is a popular business woman, who travels the world offering her wares to hungry adventurers. Background interviews were conducted with some of her customers, and all of which were consistent with her being a generous woman.", "", "<col=800000>Victim:</col> Simon Sez", "", "<col=800000>Background:</col> Sez is a citizen of Ardougne. His main focus is on woodcutting, but he enjoys spending time in Ardougne market, looking at sellers' wares (although he sadly can't afford any).", "", "<col=800000>There is no need to interview witnesses in preparation for this case.</col>"]
+
+[.11]
+title = "Party Pete v. His Neighbours"
+batch = 2
+xp = 9000
+rewards = ["rainbow_afro"]
+amounts = [1]
+defend = [6]
+prosecute = [12]
+orb = true
+defendant = "Party Pete"
+crime = "disturbing the peace"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Party Pete v. His Neighbours.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Character Background", "", "<col=800000>Suspect:</col> Party Pete", "", "<col=800000>Background:</col> Owner and operator of the Party Room in Falador. Party Pete is known for his love of good times and loud music.", "", "<col=800000>Victim:</col> Ikis Krum (aka 'The Man')", "", "<col=800000>Background:</col> Little was on record about Krum before this complaint. He is a peaceful citizen of Gielinor who enjoys peace and quiet.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Party Pete", "", "<col=800000>Case Background:</col> A man from Falador, later identified as Ikis Krum, filed a noise complaint against Party Pete and his Party Room. Mr. Krum alledges that the noise was so loud that he couldn't sleep at night. Party Pete maintains the magic amplifiers weren't turned all the way to 11.", "", "<col=800000>Interviews should be conducted with:</col>", "", "Party Pete", "", "Ikis Krum", "", "Megan the Barmaid", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+
+[.12]
+title = "Miss Schism v. Draynor Village"
+batch = 2
+xp = 9000
+rewards = ["humble_pie"]
+amounts = [1]
+defend = [4, 8]
+prosecute = [5]
+suspects = ["Bank Guard", "Miss Schism", "Wise Old Man"]
+culprit = 2
+print = 7
+defendant = "Miss Schism"
+crime = "slander and obstructing an investigation"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Miss Schism vs Draynor Village.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Suspect:</col> Miss Schism", "", "<col=800000>Case Background:</col> Miss Schism was arrested for slander and for intervening with an ongoing investigation into the Draynor Village bank robbery.", "", "On arrest, the following were found on the suspect's person:", "", "<col=800000>1 Draynor Manor Restoration Fund Leaflet</col>", "", "Officers involved in the bank robbery case extracted an unidentified fingerprint from the Wise Old Man's house, a location involved in their investigation.", "", "<col=800000>The following people need to be interviewed:</col>", "", "Bank Guard (Draynor Village)", "", "Miss Schism (courthouse)", "", "Morgan (Draynor Village)"]
+report_3 = ["Character Background", "", "<col=800000>Suspect:</col> Miss Schism", "", "<col=800000>Background:</col> Miss Schism has lived her whole life in Draynor Village. As far as the court is aware, she has never even left the village. She spends most days outside, observing goings-on and gossiping to passers-by.", "", "<col=800000>Victim:</col> Bank guard", "", "<col=800000>Background:</col> The bank guard is involved in an investigation into the Draynor Village bank robbery. Details of the case cannot be dealt with since the inquiry is ongoing; however, he reports that Miss Schism compromised the investigation by contaminating a crime scene and informing other villagers of the investigation's details."]
+
+[.13]
+title = "Sawmill Man v. The People"
+batch = 2
+xp = 9000
+rewards = ["teak_plank_noted"]
+amounts = [30]
+defend = [6]
+prosecute = [6]
+defendant = "Bill, the sawmill owner"
+crime = "monopolising the plank industry"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Sawmill Man v. The People.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Evidence: Statements", "", "Submitted to the court as evidence.", "", "File 1:", "", "CONFIDENTIAL", "", "Patent: Sawmill Bill's Supersteady Plankmaker", "", "The Supersteady Plankmaker was designed and built by Bill for the creation of wooden planks. Its design is patented and protected for business security.", "", "Protection methods: The sawmill is to remain locked to everyone aside from selected staff. No one is to take equipment out of the mill without the mill owner's permission.", "", "File 2:", "", "Dear Arnie,", "", "Thank you for alerting me to Will's actions. I fear I'll have to take action against his opening of a competing mill. He knows too many trade secrets, and he helped construct my patented Supersteady Plankmaker. I will inform you of what I'm going to do.", "", "Your friend,", "", "Bill"]
+report_2 = ["Evidence: Circumstances", "", "<col=800000>Suspect:</col> Bill", "", "<col=800000>Case Background:</col> Will, a mill worker, is bringing suit against Bill, the mill owner, for monopolising the plank industry ang erecting insurmountable barriers to entry. Will planned to leave the mill and open his own near Taverley; however, every time he tried to buy land, Bill prevented it by making a much higher offer. Bill maintains that he was protecting his business, and that Will was stealing trade secrets by opening a competing business.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+report_3 = ["Character Background", "", "<col=800000>Suspect:</col> Bill", "", "<col=800000>Background:</col> Bill, the mill owner, has been in the business for years. He's been the sole wholesale provider of planks to the adventurers of RuneScape.", "", "<col=800000>Victim:</col> Will, a mill worker", "", "<col=800000>Background:</col> Will has been learning his trade at the mill for years. He's a loyal worker, but is ready to start his own business.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+
+[.14]
+title = "Ernest v. Professor Oddenstein"
+batch = 2
+xp = 10000
+rewards = ["feather", "red_feather", "yellow_feather", "blue_feather", "raw_bird_meat_noted"]
+amounts = [100, 15, 15, 15, 20]
+defend = [8, 12]
+prosecute = [9]
+orb = true
+defendant = "Professor Oddenstein"
+crime = "unlawfully turning Ernest into a chicken"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Ernest vs Professor Oddenstein. Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["<col=800000>Suspect:</col> Oddenstein", "<col=800000>Background:</col> The professor, a successful inventor, has opened a portal into another dimension. He is cagey about his current project, codenamed 'The Pouletmorph Machine'.", "", "<col=800000>Victim:</col> Ernest", "<col=800000>Background:</col> Appears to be eager but gullible. He is currently engaged to Veronica.", "", "<col=800000>Witness 1:</col> Veronica", "<col=800000>Background:</col> Veronica is eager to get married but has trouble keeping track of Ernest.", "", "<col=800000>Witness 2:</col> Ava", "<col=800000>Background:</col> Rather cynical and hard to get a straight answer from. Doesn't seem to work closely with Oddenstein, and is more interested in her own experiments.", "", "<col=800000>Highly recommended that further interviews are conducted by lawyers attending the case.</col>"]
+report_2 = ["<col=800000>Suspect:</col> Professor Oddenstein", "<col=800000>Case Background:</col> Ernest is bringing suit against Prof. Oddenstein for unlawfully turning him (Ernest) into a chicken.", "", "Initial investigation was conducted. Four people were interviewed:", "<col=800000>Prof. Oddenstein (courthouse)</col>", "<col=800000>Assistant Ava (Draynor Manor)</col>", "<col=800000>Veronica (outside Draynor Manor)</col>", "<col=800000>Ernest (courthouse)</col>", "", "Little conclusive evidence was gathered.", "", "<col=800000>Highly recommended that further interviews are conducted by lawyers attending the case.</col>"]
+
+[.15]
+title = "H.A.M. v. Dorgeshuun"
+batch = 2
+xp = 15000
+rewards = ["cave_goblin_wire", "uncut_ruby_noted"]
+amounts = [100, 5]
+defend = [4]
+prosecute = [7]
+orb = true
+defendant = "the H.A.M. Group"
+crime = "wrongful imprisonment"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of H.A.M. vs Dorgeshuun.", "", "Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["Witness Report", "", "<col=800000>Plantiff:</col>Gamdin", "", "<col=800000>Background:</col>This was Gamdin's first time on the surface. He was exploring and buying souvenirs for family back home.", "", "<col=800000>Defendant:</col>Vidar Ilknot", "", "<col=800000>Background:</col> This H.A.M. member will represent several members who claim to have lost items. Mr Ilknot says that he saw Gamdin pickpocketing another member, so threw Gamdin in jail as punishment.", "", "<col=800000>It is highly recommended that further interviews are conducted with Gamdin and Vidar.</col>", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+report_2 = ["Circumstances and Evidence", "", "<col=800000>Plaintiff:</col> Gamdin", "", "<col=800000>Defendants:</col> H.A.M. Group", "", "<col=800000>Case Background:</col> The plaintiff claims that the H.A.M. Group wrongfully imprisoned and assaulted him, based only on his race.", "", "The H.A.M. Group allege that Gamdin broke into their sanctum and proceeded to pickpocket its members. He was put in their jail, but was not assaulted. Many humans are put in jail for that same crime.", "", "<col=800000>All witnesses are present at the courthouse, ready for interviewing.</col>"]
+
+[.16]
+title = "Barbarians v. Wizards"
+batch = 2
+xp = 20000
+rewards = ["dagannoth_hide_noted", "law_rune"]
+amounts = [10, 50]
+defend = [7]
+prosecute = [2]
+defendant = "the barbarians"
+crime = "the destruction of the Mage Training Arena"
+summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Barbarians v. Wizards. Please present yourself to the court clerk at your earliest convenience."]
+report_1 = ["colour=#800000|Defendants: The Fremennik", "", "colour=#800000|Background: The Fremennik are a nation of disparate tribes, all scattered about the world. Largely, the Fremennik call themselves by the names of their tribe.", "", "colour=#800000|Victims: The Wizards", "", "colour=#800000|Background: The wizards are those who train their magical ability and use runes to channel these powers. They are based mostly in the Wizards' Tower, the Mage Training Arena and the Wizards' Guild.", "", "colour=#800000|Interviews are recommended with the following:", "", "Baba Yaga (Lunar Isle)", "", "Entrance guardian (Mage Training Arena)", "", "Olaf the Bard (Rellekka)", "", "Barbarian woman (jail cell)", "", "Wizard (jail cell)"]
+report_2 = ["<col=800000>Defendants:</col> The Fremennik", "", "<col=800000>Case Background:</col> It is a matter of historical fact that the Fremennik - referred to as barbarians by many mainland peoples - invaded Misthalin and Asgarnia several generations ago. The wizards of these two regions have now banded together to demand reparations from the Fremennik for damages incurred during the invasion, specifically the destruction of the Mage Training Arena."]
+
+# Fingerprints the magnifying glass finds at a crime scene. print: guessed fingerprint set (script 3437); the
+# gravestone's set matches nobody shown.
+[court_scene_prints]
+suspects = "list<string>"
+print = "int"
+
+[.amplifier]
+suspects = ["Megan", "Party Pete", "Ikis Krum"]
+print = 5
+
+[.sack]
+suspects = ["Ernest", "Prof. Oddenstein", "Veronica"]
+print = 8
+
+[.jade]
+suspects = ["Vidar Ilknot", "Gamdin", "H.A.M. member"]
+print = 9
+
+[.gravestone]
+suspects = ["Leo"]
+print = 5
+
+[.mausoleum]
+suspects = ["Leo"]
+print = 2
+
+# Mystery box rewards and their messages, from the earliest record of the page:
+# https://runescape.wiki/w/Mystery_box_(Court_Cases)?oldid=15595586
+# The page says the reward depends on total level but not how, so every row is equally likely (guess).
+# 1-5000 coins is handled in code.
+[court_mystery_box]
+item = "item"
+amount = "int"
+message = "string"
+
+[.1]
+item = "nature_rune"
+amount = 20
+message = "20 nature runes! Excellent!"
+
+[.2]
+item = "strawberry_seed"
+amount = 5
+message = "5 Strawberry seeds! Awesome!"
+
+[.3]
+item = "pure_essence_noted"
+amount = 30
+message = "30 pure essence! Awesome!"
+
+[.4]
+item = "adamant_platebody"
+amount = 1
+message = "an adamant platebody! Excellent!"
+
+[.5]
+item = "fire_talisman"
+amount = 1
+message = "a fire talisman! Excellent!"
+
+[.6]
+item = "water_talisman"
+amount = 1
+message = "a water talisman! Excellent!"
+
+[.7]
+item = "mithril_scimitar"
+amount = 1
+message = "a mithril scimitar! Excellent!"
+
+[.8]
+item = "ruby"
+amount = 1
+message = "a ruby! Excellent!"
+
+[.9]
+item = "law_rune"
+amount = 20
+message = "20 Law Runes! Excellent!"
+
+[.10]
+item = "oak_plank_noted"
+amount = 10
+message = "10 oak planks! Awesome!"
+
+[.11]
+item = "teak_plank_noted"
+amount = 30
+message = "skilling resources! Awesome!"
+
+[.12]
+item = "mahogany_plank_noted"
+amount = 30
+message = "skilling resources! Awesome!"
+
+[.13]
+item = "raw_lobster_noted"
+amount = 60
+message = "skilling resources! Awesome!"
+
+[.14]
+item = "raw_shark_noted"
+amount = 30
+message = "skilling resources! Excellent!"
+
+[.15]
+item = "raw_monkfish_noted"
+amount = 30
+message = "skilling resources! Awesome!"
+
+[.16]
+item = "yew_logs_noted"
+amount = 100
+message = "skilling resources! Awesome!"
+
+[.17]
+item = "magic_logs_noted"
+amount = 60
+message = "skilling resources! Excellent!"
+
+[.18]
+item = "mithril_ore_noted"
+amount = 40
+message = "skilling resources! Awesome!"
+
+[.19]
+item = "adamantite_ore_noted"
+amount = 40
+message = "skilling resources! Excellent!"
+
+[.20]
+item = "green_dragonhide_noted"
+amount = 16
+message = "skilling resources! Excellent!"
+
+[.21]
+item = "black_dragonhide_noted"
+amount = 16
+message = "skilling resources! Excellent!"
+
+[.22]
+item = "battlestaff_noted"
+amount = 10
+message = "skilling resources! Excellent!"
+
+[.23]
+item = "uncut_dragonstone_noted"
+amount = 4
+message = "skilling resources! Excellent!"
+
+[.24]
+item = "uncut_ruby_noted"
+amount = 6
+message = "skilling resources! Awesome!"
+
+[.25]
+item = "uncut_diamond_noted"
+amount = 6
+message = "skilling resources! Excellent!"
+
+[.26]
+item = "coal_noted"
+amount = 40
+message = "skilling resources! Excellent!"
+
+[.27]
+item = "coal_noted"
+amount = 80
+message = "skilling resources! Awesome!"
+
+[.28]
+item = "grimy_toadflax_noted"
+amount = 8
+message = "skilling resources! Excellent!"
+
+[.29]
+item = "grimy_kwuarm_noted"
+amount = 8
+message = "skilling resources! Excellent!"
+
+[.30]
+item = "grimy_torstol_noted"
+amount = 8
+message = "skilling resources! Awesome!"
+
+# Crime scenes shown by the viewing orb: a private copy of the region with the scene's objects and people added.
+# The cache places none of them on the map. Objects marked "map" stand where the object they replace is in the
+# real place; every other tile is a guess.
+[court_scenes]
+region = "int"
+level = "int"
+start = "tile"
+place = "string"
+
+[.8]
+region = 7758
+level = 0
+start = { x = 1928, y = 5002 }
+place = ""
+
+[.11]
+region = 12084
+level = 0
+start = { x = 3046, y = 3372 }
+place = " at the Party Room in Falador"
+
+[.14]
+region = 12340
+level = 2
+start = { x = 3109, y = 3364, level = 2 }
+place = " at the top floor of Draynor Manor"
+
+[.15]
+region = 12694
+level = 0
+start = { x = 3171, y = 9623 }
+place = ""
+
+[court_scene_objects]
+case = "int"
+obj = "obj"
+tile = "tile"
+shape = "int"
+rotation = "int"
+
+# Leo's graveyard: graves and mausoleum from the map
+[.grave_1]
+case = 8
+obj = "court_scene_grave_1"
+tile = { x = 1924, y = 4996 }
+shape = 10
+rotation = 0
+
+[.grave_2]
+case = 8
+obj = "court_scene_grave_2"
+tile = { x = 1926, y = 4999 }
+shape = 10
+rotation = 0
+
+[.grave_3]
+case = 8
+obj = "court_scene_grave_3"
+tile = { x = 1928, y = 4996 }
+shape = 10
+rotation = 0
+
+[.grave_4]
+case = 8
+obj = "court_scene_grave_4"
+tile = { x = 1930, y = 4999 }
+shape = 10
+rotation = 0
+
+[.grave_5]
+case = 8
+obj = "court_scene_grave_5"
+tile = { x = 1932, y = 4996 }
+shape = 10
+rotation = 0
+
+[.mausoleum]
+case = 8
+obj = "court_scene_mausoleum"
+tile = { x = 1927, y = 5004 }
+shape = 10
+rotation = 0
+
+# Party Room: chest, lever and drawers from the map
+[.chest]
+case = 11
+obj = "court_scene_chest"
+tile = { x = 3054, y = 3376 }
+shape = 10
+rotation = 1
+
+[.lever]
+case = 11
+obj = "court_scene_lever"
+tile = { x = 3054, y = 3378 }
+shape = 10
+rotation = 3
+
+[.drawers]
+case = 11
+obj = "court_scene_drawers"
+tile = { x = 3058, y = 3379 }
+shape = 10
+rotation = 0
+
+[.books]
+case = 11
+obj = "court_scene_books"
+tile = { x = 3048, y = 3364 }
+shape = 10
+rotation = 2
+
+[.amplifier]
+case = 11
+obj = "court_scene_amplifier"
+tile = { x = 3046, y = 3379 }
+shape = 10
+rotation = 0
+
+[.frozen_1]
+case = 11
+obj = "court_scene_frozen_1"
+tile = { x = 3048, y = 3378 }
+shape = 10
+rotation = 0
+
+[.frozen_2]
+case = 11
+obj = "court_scene_frozen_2"
+tile = { x = 3052, y = 3382 }
+shape = 10
+rotation = 0
+
+[.frozen_3]
+case = 11
+obj = "court_scene_frozen_3"
+tile = { x = 3043, y = 3378 }
+shape = 10
+rotation = 0
+
+[.frozen_4]
+case = 11
+obj = "court_scene_frozen_4"
+tile = { x = 3046, y = 3382 }
+shape = 10
+rotation = 0
+
+[.frozen_5]
+case = 11
+obj = "court_scene_frozen_5"
+tile = { x = 3049, y = 3374 }
+shape = 10
+rotation = 0
+
+[.frozen_6]
+case = 11
+obj = "court_scene_frozen_6"
+tile = { x = 3051, y = 3380 }
+shape = 10
+rotation = 0
+
+[.frozen_7]
+case = 11
+obj = "court_scene_frozen_7"
+tile = { x = 3040, y = 3376 }
+shape = 10
+rotation = 0
+
+[.frozen_8]
+case = 11
+obj = "court_scene_frozen_8"
+tile = { x = 3044, y = 3373 }
+shape = 10
+rotation = 0
+
+[.frozen_9]
+case = 11
+obj = "court_scene_frozen_9"
+tile = { x = 3049, y = 3381 }
+shape = 10
+rotation = 0
+
+[.frozen_10]
+case = 11
+obj = "court_scene_frozen_10"
+tile = { x = 3041, y = 3382 }
+shape = 10
+rotation = 0
+
+# Draynor Manor: the professor's machine from the map
+[.machine_1]
+case = 14
+obj = "court_scene_machine_1"
+tile = { x = 3112, y = 3365, level = 2 }
+shape = 10
+rotation = 3
+
+[.machine_2]
+case = 14
+obj = "court_scene_machine_2"
+tile = { x = 3111, y = 3368, level = 2 }
+shape = 10
+rotation = 2
+
+[.machine_3]
+case = 14
+obj = "court_scene_machine_3"
+tile = { x = 3112, y = 3367, level = 2 }
+shape = 10
+rotation = 3
+
+[.machine_4]
+case = 14
+obj = "court_scene_machine_4"
+tile = { x = 3112, y = 3368, level = 2 }
+shape = 10
+rotation = 3
+
+[.machine_5]
+case = 14
+obj = "court_scene_machine_5"
+tile = { x = 3111, y = 3366, level = 2 }
+shape = 10
+rotation = 1
+
+[.manor_door]
+case = 14
+obj = "court_scene_manor_door"
+tile = { x = 3108, y = 3364, level = 2 }
+shape = 0
+rotation = 0
+
+[.sack]
+case = 14
+obj = "court_scene_sack"
+tile = { x = 3109, y = 3368, level = 2 }
+shape = 10
+rotation = 0
+
+[.feather]
+case = 14
+obj = "court_scene_feather"
+tile = { x = 3110, y = 3366, level = 2 }
+shape = 22
+rotation = 0
+
+# H.A.M. hideout: the cell door from the map
+[.prison_door]
+case = 15
+obj = "court_scene_prison_door"
+tile = { x = 3171, y = 9621 }
+shape = 0
+rotation = 1
+
+[.receipt]
+case = 15
+obj = "court_scene_receipt"
+tile = { x = 3170, y = 9625 }
+shape = 22
+rotation = 0
+
+[court_scene_npcs]
+case = "int"
+npc = "npc"
+tile = "tile"
+direction = "dir"
+
+[.ikis_krum]
+case = 11
+npc = "court_frozen_ikis_krum"
+tile = { x = 3044, y = 3366 }
+direction = "NORTH"
+
+[.gamdin]
+case = 15
+npc = "court_gamdin_scene"
+tile = { x = 3170, y = 9618 }
+direction = "NORTH"
+
+[.vidar]
+case = 15
+npc = "court_vidar_ilknot"
+tile = { x = 3169, y = 9624 }
+direction = "SOUTH"
+
+[.member]
+case = 15
+npc = "court_ham_member"
+tile = { x = 3167, y = 9626 }
+direction = "EAST"
+
+[.member_female]
+case = 15
+npc = "court_ham_member_female"
+tile = { x = 3174, y = 9625 }
+direction = "WEST"
+
+[.guard]
+case = 15
+npc = "court_ham_guard"
+tile = { x = 3172, y = 9623 }
+direction = "SOUTH"

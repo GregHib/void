@@ -101,7 +101,7 @@ drops = [
   { id = "law_rune", amount = 90 },
   { id = "super_defence_4", chance = 12 },
   { id = "super_attack_3", chance = 12 },
-  { id = "court_summons", chance = 2 },
+  { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 2 },
 ]
 
 [iron_dragon_tertiary]
@@ -291,7 +291,7 @@ drops = [
   { id = "cosmic_talisman" },
   { id = "diamond" },
   { id = "perfect_green_dragon_scale" },
-  { id = "court_summons" },
+  { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [steel_dragon_drop_table]
@@ -334,7 +334,7 @@ drops = [
   { id = "adamant_2h_sword", chance = 7 },
   { id = "adamant_sq_shield" },
   { id = "super_strength_3", chance = 7 },
-  { id = "court_summons", chance = 7 },
+  { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 7 },
 ]
 
 [steel_dragon_tertiary]
@@ -467,7 +467,7 @@ drops = [
   { id = "grimy_cadantine_noted", chance = 39 },
   { id = "grimy_lantadyme_noted", chance = 39 },
   { id = "grimy_dwarf_weed_noted", chance = 39 },
-  { id = "court_summons", chance = 4 },
+  { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 4 },
   { table = "rare_drop_table", chance = 16 },
 ]
 

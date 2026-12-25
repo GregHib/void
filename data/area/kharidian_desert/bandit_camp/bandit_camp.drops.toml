@@ -50,5 +50,5 @@ drops = [
     { id = "steel_bar", chance = 32 },
     { id = "grimy_dwarf_weed", chance = 6 },
     { id = "uncut_diamond", chance = 6 },
-    { id = "court_summons", chance = 2 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 2 },
 ]

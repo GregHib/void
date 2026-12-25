@@ -1,0 +1,38 @@
+[court_jury_1_ready]
+id = 6900
+
+[court_jury_2_ready]
+id = 6901
+
+[court_jury_3_ready]
+id = 6902
+
+[court_jury_4_ready]
+id = 6903
+
+[court_jury_1_nod]
+id = 6904
+
+[court_jury_2_nod]
+id = 6905
+
+[court_jury_3_nod]
+id = 6906
+
+[court_jury_4_nod]
+id = 6907
+
+[court_jury_1_shake]
+id = 6908
+
+[court_jury_2_shake]
+id = 6909
+
+[court_jury_3_shake]
+id = 6910
+
+[court_jury_4_shake]
+id = 6911
+
+[court_judge_gavel]
+id = 6898

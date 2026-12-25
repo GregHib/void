@@ -37,7 +37,7 @@ drops = [
     { id = "black_kiteshield", chance = 27 },
     { id = "gold_ore_noted", min = 1, max = 3, chance = 18 },
     { id = "cosmic_talisman", members = true },
-    { id = "court_summons", chance = 3, members = true },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 3, members = true },
 ]
 
 [lesser_demon_tertiary]

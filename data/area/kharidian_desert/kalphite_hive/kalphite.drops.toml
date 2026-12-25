@@ -48,7 +48,7 @@ drops = [
     { id = "steel_hatchet", chance = 28 },
     { id = "mithril_longsword", chance = 28 },
     { id = "silver_ore", amount = 100, chance = 14 },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [kalphite_guardian_tertiary]

@@ -1964,7 +1964,7 @@ wander_range = 2
 #[.955]
 #wander_range = 0
 
-[.barbarian_seers_village_4]
+[.drunken_dwarf]
 wander_range = 10000
 max_range = 10000
 
@@ -30004,19 +30004,19 @@ max_range = 15
 #wander_range = 0
 #max_range = 10
 
-[.barbarian_seers_village_2]
+[.court_mugger]
 wander_range = 12
 
-[.barbarian_seers_village_3]
+[.court_river_troll]
 max_range = 5
 
-[.estate_agent_seers_village_2]
+[.court_oliver_bgard]
 wander_range = 8
 
-[.wizard_seers_village_3]
+[.court_richard_maney]
 wander_range = 4
 
-[.clerk_seers_village]
+[.court_clerk]
 wander_range = 0
 
 #[.11462]
@@ -30031,17 +30031,17 @@ wander_range = 0
 #[.11465]
 #wander_range = 0
 
-[.barbarian_seers_village]
+[.court_cell_1]
 wander_range = 0
 max_range = 0
 
-[.wizard_seers_village]
+[.court_cell_2]
 wander_range = 0
 
-[.arresting_officer_seers_village]
+[.court_cell_3]
 wander_range = 0
 
-[.estate_agent_seers_village]
+[.court_cell_4]
 wander_range = 0
 
 #[.11470]
@@ -32294,16 +32294,16 @@ max_range = 16
 #[.12177]
 #wander_range = 0
 
-[.barbarian_seers_village_6]
+[.court_mime]
 wander_range = 0
 
-[.barbarian_seers_village_10]
+[.court_gamdin]
 wander_range = 0
 
 #[.12191]
 #wander_range = 0
 
-[.wizard_seers_village_8]
+[.court_vidar_ilknot]
 wander_range = 0
 
 #[.12193]
@@ -32377,24 +32377,24 @@ wander_range = 0
 #[.12229]
 #wander_range = 0
 
-[.barbarian_seers_village_11]
+[.court_barbarian]
 wander_range = 12
 
-[.wizard_seers_village_7]
+[.court_ernest]
 wander_range = 0
 
-[.barbarian_seers_village_8]
+[.court_party_pete]
 wander_range = 5
 max_range = 7
 
 #[.12236]
 #wander_range = 0
 
-[.wizard_seers_village_6]
+[.court_will]
 wander_range = 5
 max_range = 30
 
-[.barbarian_seers_village_9]
+[.court_sawmill_operator]
 wander_range = 0
 
 #[.12242]

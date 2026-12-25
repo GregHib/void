@@ -65,7 +65,7 @@ drops = [
     { id = "perfect_shell", min = 1, max = 3, chance = 8 },
     { id = "humerus_bone", chance = 8 },
     { id = "rune_warhammer", chance = 4 },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
     { id = "mithril_ore_noted", min = 3, max = 9, chance = 8 },
     { id = "coal_noted", min = 6, max = 16, chance = 12 },
     { id = "cabbage_noted", min = 2, max = 54, chance = 24 },
