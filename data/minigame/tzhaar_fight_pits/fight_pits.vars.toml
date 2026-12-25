@@ -7,3 +7,9 @@ format = "boolean"
 [fight_pits_reward]
 format = "int"
 persist = true
+
+[fight_pits_waiting]
+format = "boolean"
+
+[fight_pits_winnings]
+format = "int"

@@ -3,9 +3,10 @@ package content.minigame.fight_pits
 import content.area.karamja.tzhaar_city.TzHaar
 import content.entity.combat.Combat
 import content.entity.combat.hit.directHit
+import content.entity.combat.target
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
-import content.entity.player.inv.item.addOrDrop
+import content.entity.player.inv.item.drop
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -15,7 +16,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.character.jingle
-import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -26,6 +27,8 @@ import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.engine.queue.weakQueue
 import world.gregs.voidps.engine.timer.Timer
@@ -62,11 +65,11 @@ class FightPits : Script {
         }
 
         objectOperate("Pass", "hot_vent_door_fight_pits_arena") { (target) ->
-            if (!fighter) {
+            if (tile.y > target.tile.y) {
                 message("The heat prevents you passing through.")
                 return@objectOperate
             }
-            leave(defeated = false)
+            // Leaving the area is what takes a fighter out of the fight, so a walk that is cut short changes nothing
             target.anim("hot_vent_door_pass")
             walkOverDelay(target.tile.addY(1))
         }
@@ -92,14 +95,6 @@ class FightPits : Script {
             leave(defeated = true)
         }
 
-        combatPrepare { target ->
-            if (target is Player && fighter && mejKah()["fight_pits_minute", -1] < 1) {
-                message("You're not allowed to attack yet!")
-                return@combatPrepare false
-            }
-            true
-        }
-
         timerStart("fight_pits_damage") { 1 }
 
         timerTick("fight_pits_damage") {
@@ -110,23 +105,19 @@ class FightPits : Script {
             Timer.CONTINUE
         }
 
-        // Hits close dialogues, so wait for any still on their way from the fight to land
+        // The last fighter is only champion once the hits still on their way from the fight have landed;
+        // one of them could kill, and any of them would close the dialogue.
         timerStart("fight_pits_champion") { HIT_DELAY }
 
         timerTick("fight_pits_champion") {
-            if (fighter) {
-                announce("Well done, you were the last person in the pit and won that fight! The next round will start soon, wait for my signal before fighting.")
-            }
+            crown()
             Timer.CANCEL
         }
 
-        npcTimerStart("fight_pits_creature") { 5 }
-
-        npcTimerTick("fight_pits_creature") {
-            if (mode !is CombatMovement) {
-                Combat.combat(this, fighters().randomOrNull() ?: return@npcTimerTick Timer.CONTINUE)
+        huntPlayer("tz_kih_fight_pits,tz_kek_fight_pits,tok_xil_fight_pits", "fight_pits") { target ->
+            if (target.fighter) {
+                Combat.combat(this, target)
             }
-            Timer.CONTINUE
         }
     }
 
@@ -146,6 +137,7 @@ class FightPits : Script {
         set("fight_pits_minute", minute + 1)
         when (minute + 1) {
             1 -> for (player in fighters()) {
+                player.clear("fight_pits_waiting")
                 player.announce("FIGHT!")
             }
             KIH_MINUTE -> spawn("tz_kih_fight_pits")
@@ -178,6 +170,7 @@ class FightPits : Script {
         }
         refreshFoes()
         for (player in fighters()) {
+            player["fight_pits_waiting"] = true
             player.announce("Please wait for the signal before fight.")
         }
     }
@@ -185,23 +178,31 @@ class FightPits : Script {
     private fun NPC.endRound() {
         set("fight_pits_minute", -1)
         for (npc in NPCs.at(Tile(2368, 5120).regionLevel)) {
-            if (npc.softTimers.contains("fight_pits_creature")) {
+            if (npc.id.endsWith("_fight_pits")) {
                 NPCs.remove(npc)
             }
         }
-        val champion = fighters().firstOrNull() ?: return
-        champion.softTimers.stop("fight_pits_damage")
-        val title = "JalYt-${TzHaar.caste(champion)}-${champion.name}"
-        set("fight_pits_champion", title)
-        champion["fight_pits_champion"] = true
-        champion.appearance.skull = RED_SKULL
-        champion.flagAppearance()
+        val survivor = fighters().firstOrNull() ?: return
+        survivor.softTimers.stop("fight_pits_damage")
         val pot = get("fight_pits_pot", 0)
-        champion.inc("fight_pits_reward", if (champion.equipped(EquipSlot.Cape).id == "fire_cape") pot * 2 else pot)
-        champion["fight_pits_foes_remaining"] = 0
-        champion.interfaces.sendText("fight_pits", "champion", "Current Champion: $title")
-        champion.jingle("fight_pits_champion")
-        champion.softTimers.start("fight_pits_champion")
+        survivor["fight_pits_winnings"] = if (survivor.equipped(EquipSlot.Cape).id == "fire_cape") pot * 2 else pot
+        survivor.softTimers.start("fight_pits_champion")
+    }
+
+    private fun Player.crown() {
+        val winnings = remove<Int>("fight_pits_winnings") ?: 0
+        if (!fighter || dead) {
+            return
+        }
+        val title = "JalYt-${TzHaar.caste(this)}-$name"
+        mejKah()["fight_pits_champion"] = title
+        set("fight_pits_champion", true)
+        appearance.skull = RED_SKULL
+        flagAppearance()
+        inc("fight_pits_reward", winnings)
+        interfaces.sendText("fight_pits", "champion", "Current Champion: $title")
+        jingle("fight_pits_champion")
+        announce("Well done, you were the last person in the pit and won that fight! The next round will start soon, wait for my signal before fighting.")
     }
 
     /**
@@ -212,17 +213,24 @@ class FightPits : Script {
             return
         }
         clear("fight_pits_fighter")
+        clear("fight_pits_waiting")
+        clear("fight_pits_winnings")
         clear("in_pvp")
         options.remove("Attack")
         softTimers.stop("fight_pits_damage")
+        softTimers.stop("fight_pits_champion")
         close("fight_pits")
+        loseCreatures()
         if (remove<Boolean>("fight_pits_champion") == true) {
             appearance.skull = -1
             flagAppearance()
         }
         val reward = remove<Int>("fight_pits_reward") ?: 0
         if (reward > 0) {
-            addOrDrop("tokkul", reward)
+            // Left in the waiting room when there's no space, as nobody can go back into the pit for it
+            if (!inventory.add("tokkul", reward)) {
+                drop(lobby, "tokkul", reward)
+            }
             announce("Well done in the pit, here take TokKul as reward.")
         }
         val mejKah = mejKah()
@@ -238,6 +246,17 @@ class FightPits : Script {
         }
     }
 
+    /**
+     * Creatures only fight those still in the fight
+     */
+    private fun Player.loseCreatures() {
+        for (npc in NPCs.at(Tile(2368, 5120).regionLevel)) {
+            if (npc.id.endsWith("_fight_pits") && npc.target == this) {
+                npc.mode = EmptyMode
+            }
+        }
+    }
+
     private fun refreshFoes() {
         val fighters = fighters()
         for (player in fighters) {
@@ -250,7 +269,6 @@ class FightPits : Script {
         repeat(WAVE_SIZE) {
             val npc = NPCs.add(id, spawnTile(size))
             npc["in_multi_combat"] = true
-            npc.softTimers.start("fight_pits_creature")
         }
     }
 

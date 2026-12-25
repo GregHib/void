@@ -3,6 +3,7 @@ package content.minigame.fight_pits
 import WorldTest
 import containsMessage
 import content.entity.combat.hit.directHit
+import content.entity.combat.target
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -13,12 +14,17 @@ import org.junit.jupiter.api.Test
 import playerOption
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.CombatDefinitions
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -122,6 +128,62 @@ internal class FightPitsTest : WorldTest() {
         tick(5)
 
         assertNotNull(winner.dialogue)
+    }
+
+    @Test
+    fun `Two fighters dying together leaves no champion`() {
+        val (winner, loser) = startRound()
+
+        loser.directHit(loser.levels.get(Skill.Constitution))
+        winner.directHit(winner.levels.get(Skill.Constitution))
+        tick(8)
+
+        assertTrue(winner.tile in Areas["fight_pits_lobby"])
+        assertEquals(-1, winner.appearance.skull)
+        assertEquals(0, winner.inventory.count("tokkul"))
+        assertEquals(0, winner["fight_pits_reward", 0])
+    }
+
+    @Test
+    fun `Reward is left in the waiting room when the inventory is full`() {
+        val (winner, loser) = startRound()
+        winner.inventory.add("bronze_dagger", 28)
+
+        loser.directHit(loser.levels.get(Skill.Constitution))
+        tick(8)
+        winner.tele(2399, 5167)
+        winner.passArenaVent()
+
+        assertEquals(90, FloorItems.at(Tile(2399, 5171)).first { it.id == "tokkul" }.amount)
+    }
+
+    @Test
+    fun `Anyone inside the pit can walk out`() {
+        val player = createPlayer(Tile(2399, 5167))
+
+        player.passArenaVent()
+
+        assertEquals(Tile(2399, 5169), player.tile)
+    }
+
+    @Test
+    fun `Tz-Kih arrive after five minutes and go for the fighters`() {
+        val (winner, loser) = startRound()
+
+        tick(minute * 5 + 10)
+
+        val creatures = NPCs.at(Tile(2368, 5120).regionLevel).filter { it.id == "tz_kih_fight_pits" }
+        assertEquals(10, creatures.size)
+        assertTrue(creatures.any { it.target == winner || it.target == loser })
+    }
+
+    @Test
+    fun `Pit creatures can attack`() {
+        val combat: CombatDefinitions = get()
+        for (id in listOf("tz_kih_fight_pits", "tz_kek_fight_pits", "tok_xil_fight_pits")) {
+            val def = NPCDefinitions.get(id)
+            assertTrue(combat.get(def["combat_def", id]).attacks.isNotEmpty(), id)
+        }
     }
 
     @Test

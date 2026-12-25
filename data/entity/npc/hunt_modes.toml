@@ -62,6 +62,16 @@ check_not_combat_self = true
 check_not_too_strong = true
 check_not_busy = true
 
+# Fight pit creatures go for anyone in the pit, whoever else is fighting them
+[fight_pits]
+type = "player"
+check_visual = "line_of_sight"
+check_not_too_strong = false
+check_not_combat = false
+check_not_combat_self = true
+check_not_busy = false
+check_afk = false
+
 # Attacking tzhaar crafters
 [tzhaar_hunter]
 type = "player"
