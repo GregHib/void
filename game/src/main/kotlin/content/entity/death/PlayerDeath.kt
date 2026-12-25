@@ -17,6 +17,7 @@ import content.entity.player.inv.item.tradeable
 import content.entity.player.kept.ItemsKeptOnDeath
 import content.entity.player.logEvent
 import content.entity.proj.shoot
+import content.minigame.clan_wars.losesItemsInWar
 import content.quest.instance
 import content.quest.instanceLogout
 import content.skill.prayer.getActivePrayerVarKey
@@ -136,6 +137,8 @@ class PlayerDeath : Script {
         // Spawn grave
         val time = when {
             pvpDrop && killer is Player -> 0
+            // Clan wars never have gravestones
+            player.losesItemsInWar -> 0
             tile in Areas["corporeal_beasts_lair"] -> TimeUnit.SECONDS.toTicks(210)
             else -> Gravestone.spawn(player, tile)
         }

@@ -1,0 +1,73 @@
+# Arenas in the order of enum 1604
+[clan_wars_arenas]
+corner = "tile"          # South-west of the area of the map to copy
+width = "int"            # Zones to copy
+height = "int"
+barrier_y = "int"
+barrier_x = "list<int>"  # Pairs of first and last x, left open where viewing areas are in the way
+barrier = "list<obj>"    # Repeated along the row
+barrier_rotation = "int"
+barrier_anim = "list<string>"
+barrier_ticks = "int"    # Length of the animation
+barrier_sunk = "obj"
+views = "list<tile>"     # North-west, north-east, south-west, south-east and centre. TODO unverified
+
+[.classic]
+corner = { x = 3264, y = 3712 }
+width = 8
+height = 16
+barrier_y = 3776
+barrier_x = [3269, 3317]
+barrier = ["clan_wars_barrier_classic_1", "clan_wars_barrier_classic_2", "clan_wars_barrier_classic_3"]
+barrier_anim = ["clan_wars_barrier_classic_1", "clan_wars_barrier_classic_2", "clan_wars_barrier_classic_3"]
+barrier_ticks = 3
+views = [{ x = 3280, y = 3805 }, { x = 3305, y = 3805 }, { x = 3280, y = 3747 }, { x = 3305, y = 3747 }, { x = 3292, y = 3776 }]
+
+[.plateau]
+corner = { x = 2816, y = 5888 }
+width = 16
+height = 8
+barrier_y = 5921
+barrier_x = [2856, 2907]
+barrier = ["clan_wars_barrier_plateau"]
+barrier_anim = ["clan_wars_barrier_stalagmites"]
+barrier_ticks = 7
+views = [{ x = 2869, y = 5933 }, { x = 2894, y = 5933 }, { x = 2869, y = 5909 }, { x = 2894, y = 5909 }, { x = 2881, y = 5921 }]
+
+[.quarry]
+corner = { x = 2880, y = 5504 }
+width = 8
+height = 8
+# TODO row is unverified, this is the middle of the map
+barrier_y = 5537
+barrier_x = [2885, 2904, 2911, 2912, 2919, 2938]
+barrier = ["clan_wars_barrier_quarry"]
+barrier_anim = ["clan_wars_barrier_rock"]
+barrier_ticks = 7
+barrier_sunk = "clan_wars_barrier_quarry_sunk"
+views = [{ x = 2898, y = 5549 }, { x = 2925, y = 5549 }, { x = 2898, y = 5523 }, { x = 2925, y = 5523 }, { x = 2911, y = 5536 }]
+
+[.forest]
+corner = { x = 2880, y = 5632 }
+width = 8
+height = 8
+barrier_y = 5666
+barrier_x = [2884, 2924, 2935, 2939]
+barrier = ["clan_wars_barrier_forest"]
+barrier_anim = ["clan_wars_barrier_tree"]
+barrier_ticks = 7
+views = [{ x = 2897, y = 5677 }, { x = 2926, y = 5677 }, { x = 2897, y = 5650 }, { x = 2926, y = 5650 }, { x = 2911, y = 5663 }]
+
+[.turrets]
+corner = { x = 2688, y = 5504 }
+width = 8
+height = 16
+# TODO row is unverified, this is the middle of the map
+barrier_y = 5567
+barrier_x = [2692, 2747]
+barrier = ["clan_wars_barrier_turrets"]
+barrier_rotation = 1
+barrier_anim = ["clan_wars_barrier_wall"]
+barrier_ticks = 7
+barrier_sunk = "clan_wars_barrier_turrets_sunk"
+views = [{ x = 2705, y = 5597 }, { x = 2734, y = 5597 }, { x = 2705, y = 5538 }, { x = 2734, y = 5538 }, { x = 2719, y = 5567 }]

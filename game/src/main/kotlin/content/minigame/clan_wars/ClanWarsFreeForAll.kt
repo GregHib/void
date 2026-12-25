@@ -61,11 +61,6 @@ class ClanWarsFreeForAll : Script {
             set(key, if (get(key, 0) == 1) 0 else 1)
         }
 
-        // Clan Wars challenge portal - not yet implemented
-        objectOperate("Enter", "clan_wars_challenge_portal") {
-            message("Clan Wars is still under construction.")
-        }
-
         // Exit portal - reads varbit 5279 to determine which arena the player entered from
         objectOperate("Leave", "clan_wars_portal_ffa_safe_exit") {
             tele(outside)

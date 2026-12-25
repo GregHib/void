@@ -1,0 +1,4 @@
+# The player being challenged, or -1 when only reading the rules, which swaps the accept button for watch and fight
+[clan_wars_challenge]
+id = 1149
+format = "int"

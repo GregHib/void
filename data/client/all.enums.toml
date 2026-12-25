@@ -302,6 +302,12 @@ id = 3492
 [clan_wars_arenas]
 id = 1604
 
+[clan_wars_kill_targets]
+id = 1605
+
+[clan_wars_time_limits]
+id = 1800
+
 [items_lost_on_death]
 id = 616
 

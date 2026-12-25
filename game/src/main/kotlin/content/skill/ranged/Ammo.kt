@@ -10,6 +10,7 @@ import content.entity.effect.toxin.poisonImmune
 import content.entity.effect.toxin.poisoned
 import content.entity.player.equip.Equipment
 import content.minigame.castle_wars.CastleWars
+import content.minigame.clan_wars.clanWarTeam
 import content.skill.slayer.undead
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.cache.definition.Params
@@ -77,6 +78,13 @@ object Ammo {
         player.equipment.remove(ammo, required)
         if (!player.equipment.contains(ammo)) {
             player.message("That was your last one!")
+        }
+
+        if (player.clanWarTeam != null) {
+            // Collected automatically and returned when the player leaves
+            val fired: MutableMap<String, Int> = player.getOrPut("clan_wars_ammo") { mutableMapOf() }
+            fired[ammo] = (fired[ammo] ?: 0) + required
+            return
         }
 
         if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {

@@ -1,0 +1,4 @@
+# Set while inside an arena, which won't exist any more if the player logs in after a crash
+[clan_wars_inside]
+format = "boolean"
+persist = true

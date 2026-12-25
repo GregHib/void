@@ -1,3 +1,61 @@
 [clan_wars_ffa_portal]
 id = 5279
 format = "int"
+
+# Rules of a war; key minus the "clan_wars_" prefix is the rule name used by content.minigame.clan_wars.ClanWar
+
+# 0 = knock-out, 1-10 = kills needed (enum 1605), 15 = most kills at the end
+[clan_wars_victory]
+id = 5280
+format = "int"
+
+# 0 = none, 1-12 = minutes (enum 1800)
+[clan_wars_time_limit]
+id = 5281
+format = "int"
+
+[clan_wars_ignore_stragglers]
+id = 5282
+format = "int"
+
+[clan_wars_item_loss]
+id = 5283
+format = "int"
+
+[clan_wars_no_melee]
+id = 5284
+format = "int"
+
+[clan_wars_no_ranged]
+id = 5285
+format = "int"
+
+# 0 = every spell, 1 = standard spellbook, 2 = binding spells, 3 = none
+[clan_wars_magic]
+id = 5286
+format = "int"
+
+[clan_wars_no_summoning]
+id = 5287
+format = "int"
+
+[clan_wars_no_food]
+id = 5288
+format = "int"
+
+[clan_wars_no_potions]
+id = 5289
+format = "int"
+
+[clan_wars_no_prayer]
+id = 5290
+format = "int"
+
+# Row in clan_wars_arenas
+[clan_wars_arena]
+id = 5292
+format = "int"
+
+[clan_wars_accepted]
+id = 5293
+format = "boolean"

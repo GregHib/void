@@ -34,3 +34,129 @@ y = [5508, 5511]
 [clan_wars_ffa_dangerous_lobby]
 x = [3002, 3012]
 y = [5508, 5511]
+
+# Arenas are copied into an instance for each war, areas are where they are on the map.
+# TODO the tiles clans arrive at are unverified, they are placed beside the exit portals and inside the viewing areas
+
+[clan_wars_classic]
+x = [3264, 3327]
+y = [3712, 3839]
+
+# All multicombat since 15 June 2009: https://runescape.wiki/w/Clan_Wars?oldid=3861059
+[clan_wars_classic_multi]
+x = [3264, 3327]
+y = [3712, 3839]
+tags = ["multi_combat"]
+
+[clan_wars_classic_south]
+x = [3296, 3301]
+y = [3722, 3725]
+
+[clan_wars_classic_north]
+x = [3288, 3293]
+y = [3826, 3829]
+
+[clan_wars_classic_south_viewing]
+x = [3318, 3321]
+y = [3763, 3773]
+
+[clan_wars_classic_north_viewing]
+x = [3318, 3321]
+y = [3778, 3788]
+
+[clan_wars_plateau]
+x = [2840, 2911]
+y = [5888, 5951]
+
+[clan_wars_plateau_multi]
+x = [2840, 2911]
+y = [5888, 5951]
+tags = ["multi_combat"]
+
+[clan_wars_plateau_south]
+x = [2879, 2886]
+y = [5901, 5904]
+
+[clan_wars_plateau_north]
+x = [2879, 2886]
+y = [5937, 5940]
+
+[clan_wars_plateau_south_viewing]
+x = [2850, 2853]
+y = [5905, 5914]
+
+[clan_wars_plateau_north_viewing]
+x = [2850, 2852]
+y = [5926, 5936]
+
+[clan_wars_quarry]
+x = [2880, 2943]
+y = [5504, 5567]
+
+# TODO only the middle was multicombat but the exact size is unverified
+[clan_wars_quarry_multi]
+x = [2885, 2938]
+y = [5525, 5549]
+tags = ["multi_combat"]
+
+[clan_wars_quarry_south]
+x = [2887, 2893]
+y = [5516, 5519]
+
+[clan_wars_quarry_north]
+x = [2928, 2934]
+y = [5554, 5557]
+
+[clan_wars_quarry_south_viewing]
+x = [2906, 2909]
+y = [5534, 5539]
+
+[clan_wars_quarry_north_viewing]
+x = [2914, 2917]
+y = [5534, 5539]
+
+# TODO "the majority of the map is singleway", where it isn't is unverified: https://runescape.wiki/w/Clan_Wars?oldid=3861059
+[clan_wars_forest]
+x = [2880, 2943]
+y = [5632, 5695]
+
+[clan_wars_forest_south]
+x = [2888, 2894]
+y = [5642, 5645]
+
+[clan_wars_forest_north]
+x = [2927, 2932]
+y = [5681, 5684]
+
+[clan_wars_forest_south_viewing]
+x = [2890, 2896]
+y = [5657, 5663]
+
+[clan_wars_forest_north_viewing]
+x = [2926, 2932]
+y = [5663, 5669]
+
+[clan_wars_turrets]
+x = [2688, 2751]
+y = [5504, 5631]
+
+[clan_wars_turrets_multi]
+x = [2688, 2751]
+y = [5504, 5631]
+tags = ["multi_combat"]
+
+[clan_wars_turrets_south]
+x = [2727, 2732]
+y = [5512, 5515]
+
+[clan_wars_turrets_north]
+x = [2705, 2710]
+y = [5620, 5623]
+
+[clan_wars_turrets_south_viewing]
+x = [2700, 2745]
+y = [5506, 5506]
+
+[clan_wars_turrets_north_viewing]
+x = [2694, 2739]
+y = [5629, 5629]

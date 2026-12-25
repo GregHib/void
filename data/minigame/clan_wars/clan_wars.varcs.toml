@@ -1,0 +1,54 @@
+[clan_wars_opponent_accepted]
+id = 259
+format = "boolean"
+
+[clan_wars_started]
+id = 260
+format = "boolean"
+
+# Unset values are -1 in the client, so 0 has to be sent
+[clan_wars_players]
+id = 261
+format = "int"
+default = -1
+
+[clan_wars_opponents]
+id = 262
+format = "int"
+default = -1
+
+[clan_wars_kills]
+id = 263
+format = "int"
+default = -1
+
+[clan_wars_opponent_kills]
+id = 264
+format = "int"
+default = -1
+
+# The client clears the caller the first time an overlay opens unless this is set
+[clan_wars_caller_set]
+id = 266
+format = "boolean"
+
+# Which of the results in cs2 1816 to show
+[clan_wars_result]
+id = 268
+format = "int"
+
+# Struct with the model of the viewing orb
+[clan_wars_orb_model]
+id = 269
+format = "int"
+
+# Ticks until the war starts, then minutes until it ends
+[clan_wars_clock]
+id = 270
+format = "int"
+default = -1
+
+# Shows the name of the player's clan instead of "This clan"
+[clan_wars_own_clan]
+id = 271
+format = "boolean"

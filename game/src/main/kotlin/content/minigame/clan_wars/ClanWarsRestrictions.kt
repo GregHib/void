@@ -1,0 +1,95 @@
+package content.minigame.clan_wars
+
+import content.skill.magic.spell.spell
+import content.skill.magic.spell.spellBook
+import content.skill.prayer.PrayerConfigs
+import content.skill.prayer.getActivePrayerVarKey
+import content.skill.summoning.dismissFamiliar
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+
+/**
+ * Combat rules picked when setting up a war.
+ */
+class ClanWarsRestrictions : Script {
+
+    init {
+        combatPrepare("melee") { _ ->
+            allowed("no_melee", "Melee")
+        }
+
+        combatPrepare("range") { _ ->
+            allowed("no_ranged", "Ranged")
+        }
+
+        combatPrepare("magic") { _ ->
+            val war = clanWar ?: return@combatPrepare true
+            if (allowedSpell(war)) {
+                return@combatPrepare true
+            }
+            message("You can't use that spell in this war.") // TODO proper message
+            clear("spell")
+            false
+        }
+
+        teleportTakeOff("*") {
+            // "Players may not teleport." cs2 1784, only shown for wars where items are lost
+            if (!losesItemsInWar) {
+                return@teleportTakeOff true
+            }
+            message("You can't teleport away from a war.") // TODO proper message
+            false
+        }
+    }
+
+    private fun Player.allowed(rule: String, style: String): Boolean {
+        if (clanWar?.rule(rule) != 1) {
+            return true
+        }
+        message("$style has been turned off for this war.") // TODO proper message
+        return false
+    }
+
+    private fun Player.allowedSpell(war: ClanWar): Boolean = when (war.rule("magic")) {
+        0 -> true
+        1 -> spellBook == "modern_spellbook"
+        2 -> spell == "bind" || spell == "snare" || spell == "entangle"
+        else -> false
+    }
+
+    companion object {
+        // TODO proper messages
+        fun apply(player: Player, war: ClanWar) {
+            if (war.rule("no_food") == 1) {
+                player["no_food_message"] = "Food has been disabled during this war."
+            }
+            if (war.rule("no_potions") == 1) {
+                player["no_drinks_message"] = "Potions have been disabled during this war."
+                // "Boosted stats will be reset (excluding Prayer boosts)." cs2 1784
+                for (skill in Skill.all) {
+                    if (skill != Skill.Prayer && player.levels.getOffset(skill) > 0) {
+                        player.levels.clear(skill)
+                    }
+                }
+            }
+            if (war.rule("no_prayer") == 1) {
+                player["no_prayer_message"] = "Prayer has been disabled during this war."
+                player.clear(player.getActivePrayerVarKey())
+                player[PrayerConfigs.USING_QUICK_PRAYERS] = false
+            }
+            if (war.rule("no_summoning") == 1) {
+                player["no_summoning_message"] = "Summoning has been disabled during this war."
+                player.dismissFamiliar()
+            }
+        }
+
+        fun clear(player: Player) {
+            player.clear("no_food_message")
+            player.clear("no_drinks_message")
+            player.clear("no_prayer_message")
+            player.clear("no_summoning_message")
+        }
+    }
+}
