@@ -29,7 +29,13 @@ class KingdomResources : Script {
             sendInventory("misc_resources_collected")
         }
 
+        // Only for display, otherwise the copy would be saved with the account
+        playerDespawn {
+            inventories.clear("misc_resources_collected")
+        }
+
         interfaceClosed("kingdom_resources") {
+            inventories.clear("misc_resources_collected")
             queue("kingdom_delivery") {
                 npc<Neutral>("advisor_ghrim_2", "I shall tell your subjects to deliver your resources to your bank right away, Your Royal Highness.")
                 manage()
@@ -52,9 +58,18 @@ class KingdomResources : Script {
             return resources(player).any { quantity(player, it) > 0 }
         }
 
+        suspend fun Player.nothingCollected() {
+            npc<Neutral>("advisor_ghrim_2", "I'm afraid your subjects have not collected anything.")
+        }
+
         suspend fun Player.collectResources() {
             val points = get("kingdom_points", 0)
             val items = gather(this)
+            if (items.isEmpty()) {
+                // Too little work to give a whole fish or log of each type
+                nothingCollected()
+                return
+            }
             val needed = items.keys.count { !bank.contains(it) } - bank.spaces
             if (needed > 0) {
                 npc<Neutral>("advisor_ghrim_2", "I'm afraid you will need $needed more free ${if (needed == 1) "space" else "spaces"} in your bank to hold all the items your subjects have collected.")

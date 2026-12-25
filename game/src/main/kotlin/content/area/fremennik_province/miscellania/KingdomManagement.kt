@@ -69,8 +69,11 @@ class KingdomManagement : Script {
     }
 
     private fun Player.idle(): Int {
-        val total = if (Kingdom.etceteria(this)) 15 else 10
-        return total - Tables.get("kingdom_jobs").rows().sumOf { get("kingdom_${it.rowId}", 0) }
+        val etceteria = Kingdom.etceteria(this)
+        val total = if (etceteria) 15 else 10
+        return total - Tables.get("kingdom_jobs").rows()
+            .filter { etceteria || !it.bool("etceteria") }
+            .sumOf { get("kingdom_${it.rowId}", 0) }
     }
 
     private fun Player.assign(job: String, change: Int) {
@@ -78,7 +81,7 @@ class KingdomManagement : Script {
             return
         }
         val workers = get("kingdom_$job", 0) + change
-        if (workers !in 0..MAX_WORKERS || change > idle()) {
+        if (workers !in 0..MAX_WORKERS || (change > 0 && change > idle())) {
             return
         }
         set("kingdom_$job", workers)

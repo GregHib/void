@@ -178,7 +178,8 @@ class Mining : Script {
                 return 1
             }
         }
-        if (KingdomHelp.donate(player, ore)) {
+        // Stars can land on Miscellania but aren't one of the King's rocks
+        if (!target.id.startsWith("crashed_star_tier_") && KingdomHelp.donate(player, ore)) {
             return 1
         }
         var amount = when (target.id) {

@@ -3,6 +3,7 @@ package content.area.fremennik_province.miscellania
 import content.area.fremennik_province.miscellania.KingdomResources.Companion.collectResources
 import content.area.fremennik_province.miscellania.KingdomResources.Companion.hasResources
 import content.area.fremennik_province.miscellania.KingdomResources.Companion.manage
+import content.area.fremennik_province.miscellania.KingdomResources.Companion.nothingCollected
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -44,7 +45,7 @@ class AdvisorGhrim : Script {
             if (hasResources(this)) {
                 collectResources()
             } else {
-                npc<Neutral>("I'm afraid your subjects have not collected anything.")
+                nothingCollected()
             }
         }
 

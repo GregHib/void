@@ -3,6 +3,7 @@ package content.area.fremennik_province.miscellania
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.quest.miniquest.barbarian_training.BarbarianTraining
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
@@ -115,6 +116,42 @@ class KingdomHelpTest : WorldTest() {
 
             assertEquals(33, player["kingdom_approval", 0], option)
             assertTrue(player.containsMessage("give it to Fisherman Frodi"), option)
+        }
+    }
+
+    @Test
+    fun `Fishing barehanded for Frodi doesn't train strength`() {
+        val player = createPlayer(Tile(2577, 3850))
+        player["throne_of_miscellania"] = "completed"
+        player["barbarian_training_barehand"] = BarbarianTraining.STARTED
+        player.levels.set(Skill.Fishing, 99)
+        player.levels.set(Skill.Strength, 99)
+        val spot = createNPC("fishing_spot_miscellania", Tile(2576, 3850))
+
+        player.npcOption(spot, "Harpoon")
+        tickIf { player["kingdom_approval", 32] == 32 }
+
+        assertEquals(0.1, player.experience.get(Skill.Fishing))
+        assertEquals(0.1, player.experience.get(Skill.Strength))
+    }
+
+    @Test
+    fun `Gems from a star on Miscellania are kept`() {
+        // Regents and strangers, neither owes the King anything for a star
+        for (regent in listOf(true, false)) {
+            val player = createPlayer(Tile(2531, 3886), "star_$regent")
+            if (regent) {
+                player["throne_of_miscellania"] = "completed"
+            }
+            player.levels.set(Skill.Mining, 99)
+            player.inventory.add("bronze_pickaxe")
+            val star = createObject("crashed_star_tier_1", Tile(2531, 3887))
+
+            player.objectOption(star, "Mine")
+            tickIf { !player.inventory.contains("uncut_sapphire") }
+
+            assertEquals(32, player["kingdom_approval", 32])
+            assertFalse(player.containsMessage("Miner Magnus"))
         }
     }
 

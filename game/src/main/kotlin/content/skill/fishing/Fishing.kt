@@ -164,9 +164,10 @@ class Fishing : Script {
                     if (bait != "empty_box_fish" && !player.inventory.remove(bait)) {
                         break@fishing
                     }
-                    player.exp(Skill.Fishing, if (KingdomHelp.donates(player, item)) KingdomHelp.EXPERIENCE else experience.toDouble())
+                    val donates = KingdomHelp.donates(player, item)
+                    player.exp(Skill.Fishing, if (donates) KingdomHelp.EXPERIENCE else experience.toDouble())
                     if (tackle == BAREHAND) {
-                        player.exp(Skill.Strength, experience / 10.0)
+                        player.exp(Skill.Strength, if (donates) KingdomHelp.EXPERIENCE else experience / 10.0)
                         player.anim("barehand_${item.removePrefix("raw_")}")
                         player.barbarianTaskDone("barehand")
                     }

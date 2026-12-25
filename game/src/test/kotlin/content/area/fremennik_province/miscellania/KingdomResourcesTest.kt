@@ -10,6 +10,7 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.add
@@ -100,9 +101,36 @@ class KingdomResourcesTest : WorldTest() {
         assertEquals(546, player.inventories.inventory("misc_resources_collected").count("coal"))
 
         player.close("kingdom_resources")
+        assertFalse(player.inventories.contains("misc_resources_collected"))
         tick(2)
         player.skipDialogues()
         assertTrue(player.hasOpen("kingdom_management"))
+    }
+
+    @Test
+    fun `Collected list isn't saved when disconnecting with it open`() {
+        val ghrim = ghrim()
+        val player = regent()
+        player["kingdom_mining"] = 10
+        player.collect(ghrim)
+        assertTrue(player.inventories.contains("misc_resources_collected"))
+
+        Despawn.player(player)
+
+        assertFalse(player.inventories.contains("misc_resources_collected"))
+        assertEquals(546, player.bank.count("coal"))
+    }
+
+    @Test
+    fun `Too little work for a whole fish is kept`() {
+        val ghrim = ghrim()
+        val player = regent(points = 15)
+        player["kingdom_fishing"] = 1
+
+        player.collect(ghrim)
+
+        assertEquals(15, player["kingdom_points", 0])
+        assertFalse(player.hasOpen("kingdom_resources"))
     }
 
     @Test

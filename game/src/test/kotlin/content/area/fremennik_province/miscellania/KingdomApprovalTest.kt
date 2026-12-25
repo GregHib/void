@@ -2,11 +2,13 @@ package content.area.fremennik_province.miscellania
 
 import WorldTest
 import content.entity.combat.hit.directHit
+import content.skill.thieving.Stole
 import dialogueOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
 import skipDialogues
+import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -75,6 +77,11 @@ class KingdomApprovalTest : WorldTest() {
             assertEquals(96, player["kingdom_approval", 0], stall)
             assertEquals(27, player.inventory.spaces, stall)
         }
+    }
+
+    @Test
+    fun `Theft handlers are removed with the rest of the scripts`() {
+        assertTrue(Script.interfaces.contains(Stole))
     }
 
     @Test

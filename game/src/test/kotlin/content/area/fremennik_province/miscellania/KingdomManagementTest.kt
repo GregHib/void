@@ -80,6 +80,33 @@ class KingdomManagementTest : WorldTest() {
     }
 
     @Test
+    fun `Etceterian jobs don't hold up subjects without Royal Trouble`() {
+        val player = regent(royalTrouble = false)
+        player["kingdom_herbs"] = 10
+        player["kingdom_farm"] = 5
+
+        player.press("herbs_remove", "Remove")
+        assertEquals(9, player["kingdom_herbs", 0])
+        assertEquals(1, player["kingdom_idle", 0])
+
+        player.press("mining_add", "Add", 2)
+        assertEquals(1, player["kingdom_mining", 0])
+        assertEquals(0, player["kingdom_idle", 0])
+    }
+
+    @Test
+    fun `Too many subjects at work can still be taken away`() {
+        val player = regent(royalTrouble = false)
+        player["kingdom_herbs"] = 10
+        player["kingdom_mining"] = 5
+
+        player.press("mining_remove", "Remove", 5)
+
+        assertEquals(0, player["kingdom_mining", 0])
+        assertEquals(0, player["kingdom_idle", 0])
+    }
+
+    @Test
     fun `Choose what each job gathers`() {
         val player = regent()
 
