@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
@@ -128,6 +129,9 @@ class FamiliarUtilitySpecials : Script {
             "void_spinner_familiar",
             "void_torcher_familiar",
         ) {
+            if (!Teleport.takeOff(this, "*", "")) {
+                return@instant false
+            }
             queue("call_to_arms", 1) {
                 anim("call_to_arms")
                 gfx("call_to_arms")
