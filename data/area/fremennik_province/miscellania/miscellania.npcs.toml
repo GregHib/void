@@ -417,7 +417,7 @@ max_hit_melee = 80
 slayer_xp = 85.0
 categories = ["sea_snakes"]
 respawn_delay = 50
-drop_table = "sea_snake_hatchling"
+drop_table = "sea_snake_young"
 examine = "Snake, snake, oh, it's a young snake..."
 max_hit_crush = 80
 

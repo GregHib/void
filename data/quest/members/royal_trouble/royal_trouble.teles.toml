@@ -1,0 +1,11 @@
+# The rope is the hole's transformed object 15202; the rock at 15200 is visual only.
+[15202]
+option = "Climb-down"
+tile = { x = 2620, y = 3865 }
+to = { x = 2619, y = 10265 }
+
+# The map object is 15193, but its rope state resolves to object 15191.
+[15191]
+option = "Climb-up"
+tile = { x = 2618, y = 10265 }
+to = { x = 2620, y = 3864 }

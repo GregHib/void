@@ -22,10 +22,18 @@ drops = [
     { id = "rabbit_bone" },
 ]
 
-[sea_snake_hatchling_drop_table]
+[sea_snake_young_drop_table]
 type = "all"
 drops = [
     { id = "big_bones" },
+    { table = "sea_snake_hatchling_secondary" },
+    { table = "medium_clue_scroll", roll = 128 },
+    { table = "sea_snake_hatchling_tertiary" },
+]
+
+[sea_snake_hatchling_drop_table]
+type = "all"
+drops = [
     { id = "bones" },
     { table = "sea_snake_hatchling_secondary" },
     { table = "medium_clue_scroll", roll = 128 },

@@ -15,7 +15,7 @@ import world.gregs.voidps.type.random
 
 class WildernessObelisk : Script {
 
-    val obelisks = Areas.tagged("obelisk")
+    val obelisks = Areas.tagged("wilderness_obelisk")
 
     init {
         objectOperate("Activate", "wilderness_obelisk_*") { (target) ->

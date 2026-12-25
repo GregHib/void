@@ -4,3 +4,12 @@ persist = true
 format = "map"
 default = "unstarted"
 values = { unstarted = 0, completed = 30 }
+
+# Workaround to let players access the caves and kill sea snakes for Slayer tasks.
+# Without access, players might not progress in Slayer or complete/cancel the task.
+[royal_trouble_miscellania]
+id = 2141
+persist = true
+format = "map"
+default = "completed"
+values = { completed = 120 }
