@@ -99,12 +99,11 @@ class Blurberry : Script {
             return
         }
         player<Happy>("Here you go.")
-        if (!taste("fruit_blast", "Fruit Blast")) {
+        if (!taste("fruit_blast", "Fruit Blast", "pineapple" to 3, "orange" to 2, "lemon" to 1, "lime" to 1)) {
             return
         }
         npc<Happy>("Hmmm... not bad, not bad at all.")
         npc<Quiz>("Now can you make me a Pineapple Punch? I can give you what you need, but again I won't be able to give you any more if you make a mistake.")
-        give("pineapple" to 3, "orange" to 2, "lemon" to 1, "lime" to 1)
         statement("Blurberry gives you three pineapples, a pair of oranges, a lemon and a lime.")
         npc<Neutral>("Let me know when it's done.")
     }
@@ -120,12 +119,11 @@ class Blurberry : Script {
             return
         }
         player<Happy>("Here you go.")
-        if (!taste("pineapple_punch", "Pineapple Punch")) {
+        if (!taste("pineapple_punch", "Pineapple Punch", "vodka" to 2, "gin" to 1, "lemon" to 1, "pineapple" to 1, "lime" to 2, "orange" to 1)) {
             return
         }
         npc<Happy>("Not bad, not bad at all.... I can certainly sell drinks of that quality.")
         npc<Happy>("Okay then let's try something with some real booze in it! Make me a Wizard Blizzard.")
-        give("vodka" to 2, "gin" to 1, "lemon" to 1, "pineapple" to 1, "lime" to 2, "orange" to 1)
         statement("Blurberry gives you some vodka, gin, a lemon, a pineapple, a pair of limes and an orange.")
     }
 
@@ -140,14 +138,13 @@ class Blurberry : Script {
             return
         }
         player<Happy>("Here, try some.")
-        if (!taste("wizard_blizzard", "Wizard Blizzard")) {
+        if (!taste("wizard_blizzard", "Wizard Blizzard", "vodka" to 1, "lime" to 4, "equa_leaves" to 1)) {
             return
         }
         npc<Happy>("Well that is both Wizardy and Blizzardy. You're quite a bartender.")
         npc<Neutral>("Okay, let's test you once more. Make me a SGG, then we'll see if you have what it takes.")
         player<Quiz>("A what?")
         npc<Neutral>("A Short Green Guy, and don't bring me a gnome. Here's all you need.")
-        give("vodka" to 1, "lime" to 4, "equa_leaves" to 1)
         player<Neutral>("Ok, I'll try my best.")
         npc<Happy>("I'm sure you'll make a great barman.")
     }
@@ -198,7 +195,10 @@ class Blurberry : Script {
         }
     }
 
-    private suspend fun Player.taste(drink: String, name: String): Boolean {
+    /**
+     * Hands over the ingredients for the next cocktail straight away, so they aren't lost by leaving the conversation.
+     */
+    private suspend fun Player.taste(drink: String, name: String, vararg next: Pair<String, Int>): Boolean {
         if (!inventory.remove(drink)) {
             return false
         }
@@ -211,6 +211,7 @@ class Blurberry : Script {
                 else -> "completed"
             },
         )
+        give(*next)
         statement("You give Blurberry the $name. He takes a sip...")
         return true
     }

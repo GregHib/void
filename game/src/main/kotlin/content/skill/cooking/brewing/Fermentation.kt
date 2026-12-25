@@ -32,6 +32,13 @@ class Fermentation : Script {
             if (restart) 0 else TimeUnit.MINUTES.toTicks(1)
         }
 
+        // Death stops every timer
+        timerStop("brewing") {
+            if (dead && vats.any { fermenting(it) }) {
+                timers.start("brewing")
+            }
+        }
+
         timerTick("brewing") {
             for (vat in vats) {
                 catchUp(vat)

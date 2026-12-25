@@ -204,6 +204,19 @@ internal class BrewingTest : WorldTest() {
     }
 
     @Test
+    fun `Keep fermenting after death`() {
+        random(roll = 127)
+        val player = brewer(keldagrim)
+        start(player, "dwarven_stout", 1)
+        player.levels.set(Skill.Constitution, 0)
+        tick(10)
+        assertFalse(player.dead)
+        turns(player, 2)
+        assertEquals("dwarven_stout_normal", player["brewing_vat_1", "empty"])
+        assertFalse(player.timers.contains("brewing"))
+    }
+
+    @Test
     fun `Ingredients are only accepted in order`() {
         val player = brewer(keldagrim)
         for (item in listOf("barley_malt", "the_stuff", "hammerstone_hops", "ale_yeast")) {

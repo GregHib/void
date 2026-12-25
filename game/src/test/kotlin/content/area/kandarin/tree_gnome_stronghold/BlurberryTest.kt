@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import skipDialogues
+import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -56,6 +57,20 @@ internal class BlurberryTest : WorldTest() {
         talk(player, "blurberry")
         assertEquals("completed", player["blurberry_training", ""])
         assertTrue(player.inventory.isEmpty())
+    }
+
+    @Test
+    fun `Leaving early doesn't lose the next ingredients`() {
+        val player = createPlayer(Tile(2481, 3490, 1))
+        player["blurberry_training"] = "fruit_blast"
+        player.inventory.add("fruit_blast")
+        player.npcOption(NPCs.find(player.tile.regionLevel, "blurberry"), "Talk-to")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue(2)
+        assertEquals("pineapple_punch", player["blurberry_training", ""])
+        player.closeDialogue()
+        tick(2)
+        assertItems(player, "pineapple" to 3, "orange" to 2, "lemon" to 1, "lime" to 1)
     }
 
     @Test
