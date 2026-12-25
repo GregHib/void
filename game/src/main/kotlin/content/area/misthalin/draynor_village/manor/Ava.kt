@@ -1,5 +1,6 @@
 package content.area.misthalin.draynor_village.manor
 
+import content.activity.court_cases.CourtCases
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -22,6 +23,9 @@ class Ava : Script {
 
     init {
         npcOperate("Talk-to", "ava_2") {
+            if (CourtCases.onCase(this, 14)) {
+                return@npcOperate
+            }
             if (!questCompleted("animal_magnetism")) {
                 return@npcOperate
             }

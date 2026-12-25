@@ -68,6 +68,9 @@ class KissTheFrog : Script {
         // region as well as the numbered `frog_N_frogland` variants; `frog_*_frogland` would miss the
         // bare frogs, so talking to them gave "Nothing interesting happens".
         npcOperate("Talk-to", "frog_*frogland") { (frog) ->
+            if (frog.id.startsWith("court_cell")) {
+                return@npcOperate
+            }
             if (get<String>("random_event") != "kiss_the_frog") {
                 return@npcOperate
             }

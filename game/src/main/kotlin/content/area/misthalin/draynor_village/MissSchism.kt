@@ -10,6 +10,9 @@ class MissSchism : Script {
     init {
 
         npcOperate("Talk-to", "miss_schism") { (target) ->
+            if (target.id.startsWith("court_cell")) {
+                return@npcOperate
+            }
             npc<Shock>("Oooh, my dear, have you heard the news?")
             choice {
                 option<Bored>("Okay, tell me about the news.") {
