@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import walk
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -49,7 +50,11 @@ internal class BlackjackingTest : WorldTest() {
         tick()
 
         assertTrue(thug.mode is Follow)
-        tick(18)
+        player.walk(emptyTile.addX(5))
+        tick(8)
+        assertTrue(thug.mode is Follow)
+        assertTrue(thug.tile.within(player.tile, 1), "thug ${thug.tile} player ${player.tile}")
+        tick(12)
         assertFalse(thug.mode is Follow)
     }
 
