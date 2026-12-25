@@ -354,6 +354,7 @@ id = 376
 
 [misc_resources_collected]
 id = 390
+stack = "Always"
 
 [skill_guide_thieving_other]
 id = 415

@@ -45,6 +45,7 @@ kept = "Reclaim"
 
 [ghrims_book]
 id = 3901
+book = "ghrims_book"
 tradeable = false
 weight = 1.0
 aka = ["managing_thine_kingdom_for_noobes"]

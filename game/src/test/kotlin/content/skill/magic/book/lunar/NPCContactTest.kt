@@ -61,6 +61,24 @@ class NPCContactTest : WorldTest() {
     }
 
     @Test
+    fun `Regents can manage their kingdom without reaching the coffers`() {
+        for (regent in listOf(true, false)) {
+            val player = createPlayer(Tile(100, 100), "regent_$regent")
+            if (regent) {
+                player["throne_of_miscellania"] = "completed"
+            }
+            createNPC("advisor_ghrim", Tile(2499, 3857, 1))
+            player.open("npc_contact")
+
+            player.interfaceOption("npc_contact", "advisor_ghrim_head", "Advisor Ghrim")
+            tick(2)
+
+            assertEquals(regent, player.dialogue != null)
+            assertEquals(regent, player["kingdom_remote", false])
+        }
+    }
+
+    @Test
     fun `Closing the interface after casting starts no dialogue`() {
         val player = createPlayer(Tile(100, 100))
         player.levels.set(Skill.Magic, 67)

@@ -1,0 +1,243 @@
+[kingdom_jobs]
+etceteria = "boolean"
+
+[.wood]
+etceteria = false
+
+[.herbs]
+etceteria = false
+
+[.fishing]
+etceteria = false
+
+[.mining]
+etceteria = false
+
+[.hardwood]
+etceteria = true
+
+[.farm]
+etceteria = true
+
+# What the subjects gather. The quantity is workers * rate * points / 2048, [percent] of it being each of the [items].
+# A [table] is rolled for each one instead of giving [items] and [bonus] is rolled once per [bonus_every], counting from [bonus_offset].
+# Rates: https://oldschool.runescape.wiki/w/Calculator:Miscellania_loot
+# These match the most one day gives in https://runescape.wiki/w/Managing_Miscellania?oldid=3745236#Rewards
+# except mahogany which is 204 there and 223 here, and both hardwoods which are 121 each there and 131 here.
+[kingdom_resources]
+job = "string"
+rate = "int"
+items = "list<item>"
+percent = "list<int>"
+table = "string"
+bonus = "string"
+bonus_every = "int"
+bonus_offset = "int"
+
+[.maple]
+job = "wood"
+rate = 160
+items = [ "maple_logs" ]
+percent = [ 100 ]
+bonus = "kingdom_nests"
+bonus_every = 100
+bonus_offset = 0
+
+[.coal]
+job = "mining"
+rate = 98
+items = [ "coal" ]
+percent = [ 100 ]
+bonus = "kingdom_gems"
+bonus_every = 200
+bonus_offset = 100
+
+[.raw_fish]
+job = "fishing"
+rate = 158
+items = [ "raw_tuna", "raw_swordfish" ]
+percent = [ 50, 15 ]
+bonus = "kingdom_fishing_finds"
+bonus_every = 200
+bonus_offset = 0
+
+[.cooked_fish]
+job = "fishing"
+rate = 158
+items = [ "tuna", "swordfish" ]
+percent = [ 50, 15 ]
+bonus = "kingdom_fishing_finds"
+bonus_every = 200
+bonus_offset = 0
+
+[.herbs]
+job = "herbs"
+rate = 11
+table = "kingdom_herbs"
+bonus = "kingdom_herb_seeds"
+bonus_every = 100
+bonus_offset = 0
+
+[.flax]
+job = "herbs"
+rate = 224
+items = [ "flax" ]
+percent = [ 100 ]
+bonus = "kingdom_herb_seeds"
+bonus_every = 600
+bonus_offset = 0
+
+[.mahogany]
+job = "hardwood"
+rate = 40
+items = [ "mahogany_logs" ]
+percent = [ 100 ]
+bonus = "kingdom_nests"
+bonus_every = 350
+bonus_offset = 0
+
+[.teak]
+job = "hardwood"
+rate = 54
+items = [ "teak_logs" ]
+percent = [ 100 ]
+bonus = "kingdom_nests"
+bonus_every = 350
+bonus_offset = 0
+
+[.both]
+job = "hardwood"
+rate = 47
+items = [ "teak_logs", "mahogany_logs" ]
+percent = [ 50, 50 ]
+bonus = "kingdom_nests"
+bonus_every = 350
+bonus_offset = 0
+
+[.seeds]
+job = "farm"
+rate = 86
+table = "kingdom_seeds"
+bonus = "kingdom_tree_seeds"
+bonus_every = 200
+bonus_offset = 0
+
+# Resources gathered on the islands which are handed straight to a subject for approval points.
+# Points: https://runescape.wiki/w/Managing_Miscellania?oldid=3745236#Approval_rating
+# 1 point is 0.79%; 1% per 1.285 coal or fish, per 3 maple logs, per 0.43 teak logs and around 5% per gem.
+# TODO mahogany is listed as unknown so is assumed to be the same as teak
+[kingdom_help]
+row_id = "item"
+clone = "clone"
+subject = "npc"
+etceteria = "boolean"
+points = "int"
+chance = "int"
+message = "string"
+refusal = "string"
+
+[.coal]
+subject = "miner_magnus_miscellania"
+etceteria = false
+points = 1
+chance = 100
+message = "You manage to mine some coal, and give it to Miner Magnus."
+refusal = "Hey! These are the King's coal rocks. You'll need his approval to make use of them."
+
+[.uncut_sapphire]
+subject = "miner_magnus_miscellania"
+etceteria = false
+points = 6
+chance = 100
+message = "You find a sapphire, and give it to Miner Magnus." # TODO proper message
+refusal = "Hey! These are the King's coal rocks. You'll need his approval to make use of them."
+
+[.uncut_emerald]
+clone = "uncut_sapphire"
+message = "You find an emerald, and give it to Miner Magnus." # TODO proper message
+
+[.uncut_ruby]
+clone = "uncut_sapphire"
+message = "You find a ruby, and give it to Miner Magnus." # TODO proper message
+
+[.uncut_diamond]
+clone = "uncut_sapphire"
+message = "You find a diamond, and give it to Miner Magnus." # TODO proper message
+
+[.maple_logs]
+subject = "lumberjack_leif_miscellania"
+etceteria = false
+points = 1
+chance = 50
+message = "You get some maple logs and give them to Lumberjack Leif."
+refusal = "Hey! These are the King's trees. You'll need his approval to make use of them."
+
+[.raw_lobster]
+subject = "fisherman_frodi_miscellania"
+etceteria = false
+points = 1
+chance = 100
+message = "You catch a lobster and give it to Fisherman Frodi."
+refusal = "Hey! This is the King's fishing spot. You'll need his approval to make use of it."
+
+[.raw_tuna]
+clone = "raw_lobster"
+message = "You catch a tuna and give it to Fisherman Frodi."
+
+[.raw_swordfish]
+clone = "raw_lobster"
+message = "You catch a swordfish and give it to Fisherman Frodi."
+
+# https://runescape.wiki/w/Carpenter_Kjallak?oldid=3551801
+[.teak_logs]
+subject = "carpenter_kjallak_miscellania"
+etceteria = true
+points = 3
+chance = 100
+message = "You get some teak logs and give them to carpenter Kjallak."
+refusal = "Hey! This is the Queen's forest. You'll need her approval to make use of it."
+
+[.mahogany_logs]
+clone = "teak_logs"
+message = "You get some mahogany logs and give them to carpenter Kjallak."
+
+# Patches which can be tended for a point of approval per step.
+# Flax and herbs need level 30 Herblore: https://runescape.wiki/w/Managing_Miscellania?oldid=3745236#Approval_rating
+# TODO the level needed for Etceteria's patches is unknown
+[kingdom_patches]
+clone = "clone"
+subject = "npc"
+etceteria = "boolean"
+steps = "int"
+herblore = "int"
+refusal = "string"
+done = "string"
+
+[.flax]
+subject = "gardener_gunnhild_miscellania"
+etceteria = false
+steps = 3
+herblore = 30
+refusal = "Hey! These are the King's patches. You'll need his approval to make use of them."
+done = "This patch doesn't need weeding right now."
+
+[.herbs]
+clone = "flax"
+
+[.weedy]
+subject = "farmer_fromund_miscellania"
+etceteria = true
+steps = 3
+herblore = 1
+refusal = "Hey! This is the Queen's farm. You'll need her approval to make use of it."
+done = "This patch doesn't need weeding right now."
+
+[.dry]
+clone = "weedy"
+steps = 2
+done = "This patch doesn't need watering."
+
+[.barren]
+clone = "weedy"
+steps = 1
+done = "This patch has already been treated with compost." # TODO proper message
