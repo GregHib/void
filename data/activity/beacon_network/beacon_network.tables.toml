@@ -1,0 +1,153 @@
+# Levels and experience: https://web.archive.org/web/20110201/http://www.runescape.com/kbase/viewarticle.ws?article_id=790
+# experience is in tenths, index is the beacons place in the network from the River Salve
+[beacons]
+row_id = "obj"
+index = "int"
+level = "int"
+xp = "int"
+keeper = "npc"
+
+[.beacon_river_salve]
+index = 1
+level = 43
+xp = 2162
+keeper = "blaze_sharpeye_paterdomus_temple"
+
+[.beacon_rag_and_bone_man]
+index = 2
+level = 43
+xp = 2358
+keeper = "squire_fyre_silvarea"
+
+[.beacon_jolly_boar_inn]
+index = 3
+level = 48
+xp = 1938
+keeper = "orry_wilderness"
+
+[.beacon_varrock_palace]
+index = 4
+level = 53
+xp = 1785
+keeper = "ube_wilderness"
+
+[.beacon_grand_exchange]
+index = 5
+level = 59
+xp = 1943
+keeper = "waldo_wilderness"
+
+[.beacon_edgeville]
+index = 6
+level = 62
+xp = 867
+keeper = "gjalp"
+
+[.beacon_monastery]
+index = 7
+level = 68
+xp = 2244
+keeper = "brother_fintan"
+
+[.beacon_goblin_village]
+index = 8
+level = 72
+xp = 1948
+keeper = "stubthumb"
+
+[.beacon_burthorpe]
+index = 9
+level = 76
+xp = 1953
+keeper = "doronbol"
+
+[.beacon_death_plateau]
+index = 10
+level = 79
+xp = 2499
+keeper = "crate_wilderness"
+
+[.beacon_trollheim]
+index = 11
+level = 83
+xp = 2010
+keeper = "egg"
+
+[.beacon_god_wars]
+index = 12
+level = 87
+xp = 2550
+keeper = "nanuq"
+
+[.beacon_chaos_temple]
+index = 13
+level = 89
+xp = 1989
+
+[.beacon_frozen_waste_plateau]
+index = 14
+level = 92
+xp = 1479
+
+# Extra experience for lighting a beacon, by how many are alight once it catches
+[beacon_network]
+bonus_xp = "list<int>"
+
+[.beacon_network]
+bonus_xp = [6084, 16224, 19874, 21496, 21496, 25146, 25552, 27580, 28391, 30419, 31230, 32447, 33664, 48671]
+
+# Ticks twenty logs blaze for before the fire starts to die out
+# https://runescape.wiki/w/All_Fired_Up_(minigame)?oldid=37325619
+[beacon_logs]
+row_id = "item"
+blaze = "int"
+
+[.logs]
+blaze = 560
+
+[.achey_tree_logs]
+blaze = 600
+
+[.oak_logs]
+blaze = 665
+
+[.willow_logs]
+blaze = 705
+
+[.teak_logs]
+blaze = 740
+
+[.arctic_pine_logs]
+blaze = 775
+
+[.maple_logs]
+blaze = 845
+
+[.mahogany_logs]
+blaze = 890
+
+[.eucalyptus_logs]
+blaze = 890
+
+[.yew_logs]
+blaze = 950
+
+[.magic_logs]
+blaze = 1025
+
+[beacon_rewards]
+row_id = "item"
+beacons = "int"
+count = "string"
+
+[.ring_of_fire]
+beacons = 6
+count = "six"
+
+[.flame_gloves]
+beacons = 10
+count = "ten"
+
+[.inferno_adze]
+beacons = 14
+count = "all fourteen"

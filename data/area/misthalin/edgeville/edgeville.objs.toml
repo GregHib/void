@@ -185,29 +185,6 @@ examine = "A good source of books."
 id = 30823
 examine = "A chest of drawers."
 
-[firedup_multi_5]
-id = 38452
-
-[firedup_multi_6]
-id = 38453
-examine = "Probably used as a warning beacon."
-
-[firedup_multi_7]
-id = 38454
-examine = "Probably used as a warning beacon."
-
-[edgeville_chest]
-id = 55349
-examine = "A chest for storing logs."
-
-[unlit_beacon_edgeville]
-id = 38437
-examine = "Probably used as a warning beacon."
-
-[edgeville_pile_of_logs]
-id = 38447
-examine = "Specially cut logs for use with a beacon."
-
 [edgeville_whetstone]
 id = 26820
 examine = "A whetstone for sharpening."

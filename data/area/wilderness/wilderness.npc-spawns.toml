@@ -361,7 +361,7 @@ spawns = [
     { id = "orry_wilderness", x = 3280, y = 3524, members = true },
     { id = "ube_wilderness", x = 3234, y = 3526, members = true },
     { id = "waldo_wilderness", x = 3172, y = 3535, members = true },
-    { id = "crate_wilderness", x = 2945, y = 3621, members = true },
+    { id = "crate_wilderness", x = 2946, y = 3621, members = true },
     { id = "rogue_wilderness", x = 3285, y = 3940, members = true },
     { id = "greater_demon", x = 3286, y = 3882 },
     { id = "green_dragon", x = 2982, y = 3618 },

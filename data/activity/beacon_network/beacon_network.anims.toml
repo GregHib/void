@@ -1,0 +1,21 @@
+# Used for loading a different fire in As a First Resort, the 2011 animation for the beacons is unverified
+[beacon_add_logs]
+id = 8687
+
+[beacon_light]
+id = 10256
+
+[beacon_human_release_macaw]
+id = 10252
+
+[beacon_goblin_release_macaw]
+id = 10233
+
+[beacon_bear_release_macaw]
+id = 10234
+
+[beacon_cat_release_macaw]
+id = 10235
+
+[beacon_troll_release_macaw]
+id = 10236

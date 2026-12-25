@@ -5,5 +5,5 @@ spawns = [
   { id = "monk_paterdomus_temple", x = 3402, y = 3492, members = true },
   { id = "dead_monk_paterdomus_temple", x = 3401, y = 3492, members = true },
   { id = "tool_leprechaun_ardougne", x = 3449, y = 3474, members = true },
-  { id = "blaze_sharpeye_paterdomus_temple", x = 3394, y = 3469, members = true },
+  { id = "blaze_sharpeye_paterdomus_temple", x = 3399, y = 3467, members = true },
 ]

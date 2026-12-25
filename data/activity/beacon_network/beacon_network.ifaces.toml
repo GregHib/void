@@ -1,0 +1,6 @@
+[beacon_map]
+id = 575
+type = "main_screen"
+
+[.close]
+id = 31
