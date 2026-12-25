@@ -2,16 +2,16 @@ package content.skill.hunter
 
 import content.entity.gfx.areaGfx
 import content.entity.proj.shoot
+import world.gregs.voidps.cache.definition.Params
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.definition.Rows
-import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -25,6 +25,7 @@ import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 import kotlin.math.abs
@@ -32,11 +33,14 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class RabbitSnare : Script {
-    private val warrenRadius = 18
+    // Neighbouring holes of a warren are at most 9 tiles apart, different warrens at least 14
+    private val neighbourRadius = 10
+
+    // TODO how long a hole stays empty is a guess
     private val holeEmptyTicks = 10
     private val clientTicks = 30
 
-    // Client ticks per tile; the catch graphics only line up with multiples of 10
+    // Client ticks per tile; a guess, the catch graphics only line up with multiples of 10
     private val runSpeed = 10
 
     init {
@@ -62,14 +66,27 @@ class RabbitSnare : Script {
             Traps.investigate(this, NPCs.find(target.tile, "hunting_snare_trap_npc"))
         }
 
+        itemOnObjectOperate("*", "rabbit_snare") {
+            when {
+                it.item.id == "unlit_torch" -> message("I should light the torch before using it to smoke the trap.")
+                it.item.id == "lit_torch" -> Traps.smoke(this, "rabbit_snare", it.target.tile)
+                it.item.def.contains(Params.HEALS) -> message("There isn't really anywhere to put any bait on this trap.")
+                else -> noInterest()
+            }
+        }
+
         objectOperate("Flush", "rabbit_hole") { (target) ->
             flush(target)
         }
 
         itemOption("Release", "ferret") { (item) ->
             inventory.remove(item.id)
-            message("You release the ferret and it darts away.", ChatType.Filter)
+            message("You release the ferret and it darts away.", ChatType.Filter) // TODO proper message
         }
+
+        npcTimerStart("rabbit_snare") { get("rabbit_arrival", 0) / clientTicks }
+
+        npcTimerTick("rabbit_snare") { catch() }
 
         npcDespawn("hunting_snare_trap_npc") {
             Traps.despawn(this, "rabbit_snare", "The snare that you placed has fallen over.")
@@ -80,6 +97,10 @@ class RabbitSnare : Script {
         Traps.lay(this, "rabbit_snare", "set_snare", floorItem)
     }
 
+    /**
+     * https://runescape.wiki/w/Hunter?oldid=3941437#Rabbit_Snaring
+     * https://oldschool.runescape.wiki/w/Rabbit_hole?oldid=15159121
+     */
     private suspend fun Player.flush(hole: GameObject) {
         if (!inventory.contains("ferret")) {
             message("I'm too big to get in there to scare the rabbits out myself.")
@@ -89,12 +110,18 @@ class RabbitSnare : Script {
             return
         }
         if (exits(hole.tile).isEmpty()) {
+            message("There are no rabbits left to scare out of the warren.") // TODO proper message
             return
         }
-        anim("lay_trap_small")
+        anim("lay_trap_small") // TODO animation is a guess
         delay(2)
-        // Ferret stays 190/256 of the time at level 1 up to 255/256 at 99
+        if (!inventory.contains("ferret")) {
+            return
+        }
+        // Ferret stays 191/256 of the time at level 1 up to always at 99
+        // https://oldschool.runescape.wiki/w/Ferret?oldid=15206912
         if (!Level.success(levels.get(Skill.Hunter), 190..255)) {
+            // TODO whether a rabbit still runs when the ferret is lost is unknown
             inventory.remove("ferret")
             message("There is no sign of your ferret. It seems to have run away.")
             return
@@ -102,6 +129,7 @@ class RabbitSnare : Script {
         val holes = warren(hole.tile)
         val exits = exits(hole.tile)
         if (exits.isEmpty()) {
+            message("There are no rabbits left to scare out of the warren.") // TODO proper message
             return
         }
         message("You place a ferret down the rabbit hole. A second later, a rabbit runs out from the other side of the warren.")
@@ -114,32 +142,35 @@ class RabbitSnare : Script {
         if (snare == null) {
             return
         }
+        // TODO a snare the rabbit reaches always catches it, whether it can fail is unknown
         val npc = NPCs.findOrNull(snare.tile, "hunting_snare_trap_npc") ?: return
         npc["caught"] = true
-        // The three catch graphics only differ in how long the last frame is held, so that
-        // whichever part of a tick the rabbit arrives on the snare is replaced as one ends.
-        val offset = arrival % clientTicks
-        val variant = if (offset == 0) 0 else 3 - offset / 10
-        // World actions run the tick after their delay
-        World.queue("rabbit_snare_${snare.tile.id}", arrival / clientTicks - 1) {
-            if (!set(snare, npc)) {
-                return@queue
-            }
-            areaGfx("rabbit_caught_$variant", snare.tile, delay = offset)
-            World.queue("rabbit_caught_${snare.tile.id}", (offset + 90 + variant * 10) / clientTicks - 1) {
-                if (set(snare, npc)) {
-                    snare.replace("rabbit_snare_caught")
-                    npc.despawn(100)
-                    Players.findByAccount(npc["owner", ""])?.message("Something has been caught in your trap!")
-                }
-            }
-        }
+        npc["rabbit_arrival"] = arrival
+        npc.softTimers.start("rabbit_snare")
     }
 
     /**
-     * Whether the [snare] the rabbit was running at is still standing
+     * Plays the catch as the rabbit reaches the snare, then swaps the snare for a full one.
+     * The three catch graphics only differ in how long the last frame is held, so that
+     * whichever part of a tick the rabbit arrives on the snare is replaced as one ends.
      */
-    private fun set(snare: GameObject, npc: NPC) = GameObjects.getLayer(snare.tile, ObjectLayer.GROUND)?.id == "rabbit_snare" && NPCs.findOrNull(snare.tile, "hunting_snare_trap_npc") === npc
+    private fun NPC.catch(): Int {
+        val snare = GameObjects.getLayer(tile, ObjectLayer.GROUND)
+        if (snare?.id != "rabbit_snare") {
+            return Timer.CANCEL
+        }
+        val offset = get("rabbit_arrival", 0) % clientTicks
+        val variant = if (offset == 0) 0 else 3 - offset / 10
+        if (remove<Boolean>("rabbit_running") == null) {
+            set("rabbit_running", true)
+            areaGfx("rabbit_caught_$variant", tile, delay = offset)
+            return (offset + 90 + variant * 10) / clientTicks
+        }
+        snare.replace("rabbit_snare_caught")
+        despawn(100)
+        owner?.message("Something has been caught in your trap!")
+        return Timer.CANCEL
+    }
 
     /**
      * Holes around [hole] which still have a rabbit to flush out
@@ -147,22 +178,26 @@ class RabbitSnare : Script {
     private fun exits(hole: Tile) = warren(hole).filter { GameObjects.getLayer(it, ObjectLayer.GROUND)?.id == "rabbit_hole" }
 
     /**
-     * Holes of the warren around [hole], without the hole itself.
-     * Holes of one warren are at most 18 tiles apart, different warrens are at least 19.
+     * Holes of the warren [hole] is part of, without the hole itself.
      */
     private fun warren(hole: Tile): List<Tile> {
-        val holes = mutableListOf<Tile>()
-        for (tile in hole.toCuboid(warrenRadius)) {
-            val id = GameObjects.getLayer(tile, ObjectLayer.GROUND)?.id ?: continue
-            if (tile != hole && (id == "rabbit_hole" || id == "rabbitless_hole")) {
-                holes.add(tile)
+        val holes = mutableListOf(hole)
+        var index = 0
+        while (index < holes.size) {
+            for (tile in holes[index++].toCuboid(neighbourRadius)) {
+                val id = GameObjects.getLayer(tile, ObjectLayer.GROUND)?.id ?: continue
+                if ((id == "rabbit_hole" || id == "rabbitless_hole") && tile !in holes) {
+                    holes.add(tile)
+                }
             }
         }
+        holes.remove(hole)
         return holes
     }
 
     /**
      * First empty snare on or beside the straight run from [from] to [to].
+     * TODO how close to the run a snare has to be is a guess
      */
     private fun snare(from: Tile, to: Tile): GameObject? {
         val steps = max(abs(to.x - from.x), abs(to.y - from.y))
@@ -219,6 +254,7 @@ class RabbitSnare : Script {
         message("You dismantle the trap.", ChatType.Filter)
         if (caught) {
             exp(Skill.Hunter, creature.int("xp") / 10.0)
+            // https://runescape.wiki/w/Hunter?oldid=3941437#Rabbit_Snaring
             message("You've caught a white rabbit.", ChatType.Filter)
         }
     }

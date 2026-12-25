@@ -142,6 +142,7 @@ examine = "There's something caught in it."
 id = 19336
 examine = "There's something caught in it."
 
+# Source: https://oldschool.runescape.wiki/w/Rabbit_hole?oldid=15159121
 [rabbit_hole]
 id = 19337
 examine = "Who knows what lies within..."

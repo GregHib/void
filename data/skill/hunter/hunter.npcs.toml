@@ -30,10 +30,8 @@ hunt_range = 2
 [hunting_imptrap_npc_off]
 id = 5102
 
-[hunting_snare_trap_npc]
+[hunting_snare_trap_npc] # rabbit snare
 id = 5106
-hunt_mode = "hunter_trap"
-hunt_range = 2
 
 [hunting_snare_trap_npc_off] # rabbit snare
 id = 5107
