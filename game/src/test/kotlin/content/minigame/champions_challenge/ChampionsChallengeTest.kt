@@ -346,6 +346,23 @@ internal class ChampionsChallengeTest : WorldTest() {
     }
 
     @Test
+    fun `Cannons can't be set up in the arena`() {
+        val player = player()
+        player["dwarf_cannon"] = "completed"
+        challenge(player, "imp")
+        for (part in listOf("cannon_base", "cannon_stand", "cannon_barrels", "cannon_furnace")) {
+            player.inventory.add(part)
+        }
+        descend(player)
+        enterArena(player)
+        player.itemOption("Set-up", "cannon_base")
+        tick(2)
+        assertTrue(player.containsMessage("It is not permitted to set up a cannon here."))
+        assertFalse(player.contains("cannon_tile"))
+        assertTrue(player.inventory.contains("cannon_base"))
+    }
+
+    @Test
     fun `Leon and Glophren issue challenges in turn`() {
         val player = player()
         defeat(player, lesser.take(9))
