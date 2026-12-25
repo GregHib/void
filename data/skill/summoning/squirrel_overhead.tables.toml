@@ -1,0 +1,24 @@
+# Random overhead lines for the squirrel followers summoned by Squirrel ears.
+
+[squirrel_overhead]
+lines = "list<string>"
+
+[.fluffy_easter_2010]
+lines = [
+    "The Easter Bunny seems so happy now.",
+    "Do you have any hazelnuts?",
+    "Running on the big wheel is herd work!",
+    "The Easter Bird told me to say hello to you. Hello!",
+    "Where did I hide those nuts?",
+    "DOG!",
+]
+
+[.charlie_easter_2010]
+lines = [
+    "Dae ye hae any iron brew on ye pal?",
+    "Ye've go' a face like fizz, pal. Whut's up?",
+    "That burd daen the choclit is giving it laldy!",
+    "Watch oot fir mah squirrely wrath!",
+    "Hoi. Ya wantin' a square go? I'll gie ye a kickin'.",
+    "DOG!",
+]
