@@ -8,6 +8,7 @@ import content.area.wilderness.inWilderness
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
+import content.minigame.barbarian_assault.PenanceAttackers
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
@@ -286,6 +287,7 @@ object Target {
      */
     fun damageLimitModifiers(source: Character, target: Character, damage: Int, type: String = "", weapon: Item = Item.EMPTY, spell: String = ""): Int = when (target) {
         is NPC if target.id == "salarin_the_twisted" -> SalarinTheTwisted.damage(damage, type, weapon, spell)
+        is NPC if source is Player && (target.id.startsWith("penance_fighter_wave_") || target.id.startsWith("penance_ranger_wave_")) -> PenanceAttackers.damage(source, damage, type, spell)
         is NPC if (target.id.startsWith("turoth") || target.id.startsWith("kurask")) -> when {
             type == "magic" && spell != "magic_dart" -> 0
             type == "range" && source.ammo != "broad_tipped_bolts" && source.ammo != "broad_arrow" && source.ammo != "broad_arrows" -> 0
