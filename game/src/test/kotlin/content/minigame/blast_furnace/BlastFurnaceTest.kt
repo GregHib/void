@@ -395,6 +395,22 @@ class BlastFurnaceTest : WorldTest() {
     }
 
     @Test
+    fun `Teleporting home gives up the station`() {
+        val worker = worker(Skill.Agility, Tile(1948, 4966))
+        worker.objectOption(pedals, "Pedal")
+        tick(4)
+        assertTrue(worker.hasClock("blast_furnace_pedalling"))
+        worker.interfaceOption("modern_spellbook", "lumbridge_home_teleport", "Cast")
+        tickIf { worker.tile == Tile(1947, 4966) }
+        tick(3)
+
+        val xp = worker.experience.get(Skill.Agility)
+        tick(3)
+        assertEquals(xp, worker.experience.get(Skill.Agility))
+        assertFalse(worker.hasClock("blast_furnace_pedalling"))
+    }
+
+    @Test
     fun `Coke is shovelled into the stove`() {
         val worker = worker(Skill.Firemaking, Tile(1950, 4963))
         worker.inventory.add("spade")

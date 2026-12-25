@@ -60,8 +60,10 @@ class BlastFurnaceStations : Script {
      */
     private suspend fun Player.work(clock: String, animation: String, action: Player.(NPC) -> Boolean) {
         walkTrigger { clearAnim() }
+        val station = tile
         var ticks = 0
-        while (true) {
+        // Home teleports don't cancel the pause
+        while (tile == station) {
             val foreman = BlastFurnace.foreman() ?: return
             if (!action(foreman)) {
                 clearWalkTrigger()
