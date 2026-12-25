@@ -41,6 +41,10 @@ class CourtTrial : Script {
             if (!get("court_in_trial", false)) {
                 return@objectApproach
             }
+            if (get("court_verdict_given", false)) {
+                leave(this)
+                return@objectApproach
+            }
             if (get("court_reward", 0) != 0) {
                 npc<Happy>("court_judge", "That was a well-presented case. You may leave when you like.")
                 return@objectApproach
@@ -70,6 +74,16 @@ class CourtTrial : Script {
 
         objectOperate("Exit", "court_gate") {
             leave(this)
+        }
+
+        // TODO proper message
+        blockTeleports("You can't teleport out of the courtroom.") { get("court_in_trial", false) }
+
+        // The case was dropped in the middle of its trial.
+        variableSet("court_case") { _, _, to ->
+            if (to == null && get("court_in_trial", false)) {
+                leave(this)
+            }
         }
     }
 
@@ -246,11 +260,21 @@ class CourtTrial : Script {
             if (!player["court_in_trial", false] || player["court_reward", 0] != 0) {
                 return
             }
+            if (player["court_verdict_given", false]) {
+                leave(player)
+                return
+            }
             val side = if (CourtCases.prosecuting(player)) "prosecute" else "defend"
             if (!trial.actedSummary) {
                 player["court_juror_persuaded"] = Tables.intListOrNull("court_cases.$case.$side").orEmpty().contains(player["court_juror", 0])
             }
             val verdict = verdict(player, trial)
+            // Settled before it's announced, so walking away from the judge doesn't allow another summary.
+            if (verdict == Verdict.Won) {
+                player["court_reward"] = case
+            } else {
+                player["court_verdict_given"] = true
+            }
             player["court_stand"] = 0
             with(trial) {
                 player.summary(verdict)
@@ -265,6 +289,7 @@ class CourtTrial : Script {
 
         fun leave(player: Player) {
             player["court_in_trial"] = false
+            player["court_verdict_given"] = false
             player["court_stand"] = 0
             player.clearInstance()
             player.tele(courthouse)
@@ -283,6 +308,7 @@ class CourtTrial : Script {
             player["court_juror_persuaded"] = false
             player["court_told_evidence"] = false
             player["court_told_summary"] = false
+            player["court_verdict_given"] = false
         }
 
         private fun react(player: Player, anim: String, line: String) {

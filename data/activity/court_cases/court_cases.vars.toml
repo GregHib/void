@@ -33,9 +33,13 @@ format = "boolean"
 [court_told_summary]
 format = "boolean"
 
-# A fingerprint found at a crime scene: its court_scene_prints row and whether it was matched.
+# A fingerprint found at a crime scene: its court_scene_prints row and the result of matching it (1 matched, 2 failed).
 [court_scene_print]
 format = "string"
 
-[court_scene_matched]
+[court_scene_result]
+format = "int"
+
+# A verdict against the player has been given; the trial is over once they next act.
+[court_verdict_given]
 format = "boolean"

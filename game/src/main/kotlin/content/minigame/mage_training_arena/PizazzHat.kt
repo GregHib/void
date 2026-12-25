@@ -29,7 +29,7 @@ class PizazzHat : Script {
 
     init {
         npcOperate("Talk-to", "entrance_guardian") {
-            if (CourtCases.onCase(this, 16)) {
+            if (CourtCases.onCase(this, 16) && !get("court_interviewed_4", false)) {
                 return@npcOperate
             }
             player<Neutral>("Hi.")

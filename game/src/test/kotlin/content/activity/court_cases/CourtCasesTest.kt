@@ -16,6 +16,7 @@ import org.junit.jupiter.api.TestFactory
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -151,6 +152,23 @@ internal class CourtCasesTest : WorldTest() {
 
         assertTrue(player.inventory.contains("barrister_wig"))
         assertTrue(player["court_wig_given", false])
+    }
+
+    @Test
+    fun `A wrong crime scene fingerprint is reported as failed`() {
+        val player = lawyer("court-print")
+        player["court_case"] = 11
+        player["court_side"] = "defend"
+        player["court_scene_print"] = "amplifier"
+        player.open("court_fingerprints")
+        tick()
+
+        player.interfaceOption("court_fingerprints", "print_1", "Magnify")
+        player.interfaceOption("court_fingerprints", "confirm", "Confirm")
+        tick()
+
+        assertEquals(2, player["court_scene_result", 0])
+        assertFalse(player["court_found_1", false])
     }
 
     @TestFactory

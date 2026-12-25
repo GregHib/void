@@ -15,7 +15,7 @@ class Doris : Script {
 
     init {
         npcOperate("Talk-to", "doris_edgeville") {
-            if (CourtCases.onCase(this, 9)) {
+            if (CourtCases.onCase(this, 9) && !get("court_interviewed_2", false)) {
                 return@npcOperate
             }
             npc<Scared>("What are you doing in my house?")

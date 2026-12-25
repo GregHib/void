@@ -48,7 +48,7 @@ class Fingerprints : Script {
             val scene = get("court_scene_print", "") != ""
             close("court_fingerprints")
             if (scene) {
-                set("court_scene_matched", matched)
+                set("court_scene_result", if (matched) 1 else 2)
                 return@interfaceOption
             }
             set("court_print_confirmed", selected)

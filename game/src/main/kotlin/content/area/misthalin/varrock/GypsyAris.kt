@@ -37,7 +37,7 @@ class GypsyAris : Script {
 
     init {
         npcOperate("Talk-to", "gypsy_aris") { (target) ->
-            if (CourtCases.onCase(this, 9)) {
+            if (CourtCases.onCase(this, 9) && !get("court_interviewed_3", false)) {
                 return@npcOperate
             }
             when (quest("demon_slayer")) {

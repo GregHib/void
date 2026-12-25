@@ -151,7 +151,7 @@ class BarbariansVWizards :
         }
 
         npcOperate("Talk-to", "entrance_guardian") {
-            if (!CourtCases.onCase(this, CASE)) {
+            if (!CourtCases.onCase(this, CASE) || get("court_interviewed_4", false)) {
                 return@npcOperate
             }
             if (!CourtCases.interviewing(this, CASE)) {

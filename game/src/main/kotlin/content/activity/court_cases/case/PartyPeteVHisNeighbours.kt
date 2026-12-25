@@ -83,16 +83,16 @@ class PartyPeteVHisNeighbours :
                 return@itemOnObjectOperate
             }
             player<Neutral>("Hmm, the dial is turned up quite high. There's a fingerprint on the dial!")
-            clear("court_scene_matched")
+            clear("court_scene_result")
             set("court_scene_print", "amplifier")
             open("court_fingerprints")
         }
 
-        variableSet("court_scene_matched") { _, _, to ->
-            if (to !is Boolean || !CourtCases.onCase(this, CASE)) {
+        variableSet("court_scene_result") { _, _, to ->
+            if (to !is Int || !CourtCases.onCase(this, CASE)) {
                 return@variableSet
             }
-            if (to) {
+            if (to == 1) {
                 set("court_found_1", true)
                 message("You have discovered a matching fingerprint.")
             } else {

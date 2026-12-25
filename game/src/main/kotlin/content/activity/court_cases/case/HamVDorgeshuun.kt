@@ -83,10 +83,22 @@ class HamVDorgeshuun :
             if (!CourtCases.onCase(this, CASE)) {
                 return@itemOnNPCOperate
             }
-            set("court_found_2", true)
             player<Neutral>("I can see what he's carrying. He has a piece of jade in his pocket and there's a fingerprint on it!")
+            clear("court_scene_result")
             set("court_scene_print", "jade")
             open("court_fingerprints")
+        }
+
+        variableSet("court_scene_result") { _, _, to ->
+            if (to !is Int || !CourtCases.onCase(this, CASE)) {
+                return@variableSet
+            }
+            if (to == 1) {
+                set("court_found_2", true)
+                message("You have discovered a matching fingerprint.")
+            } else {
+                message("You fail to identify a matching fingerprint.") // TODO proper message
+            }
         }
 
         itemOnNPCOperate("magnifying_glass_court_cases", "court_ham_member,court_ham_member_female") {

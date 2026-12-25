@@ -43,14 +43,14 @@ class ErnestVProfessorOddenstein :
         }
 
         npcOperate("Talk-to", "ava_2") {
-            if (!CourtCases.onCase(this, CASE) || !CourtCases.interviewing(this, CASE)) {
+            if (!CourtCases.onCase(this, CASE) || get("court_interviewed_3", false) || !CourtCases.interviewing(this, CASE)) {
                 return@npcOperate
             }
             avaInterview()
         }
 
         npcOperate("Talk-to", "veronica") {
-            if (!CourtCases.onCase(this, CASE) || !CourtCases.interviewing(this, CASE)) {
+            if (!CourtCases.onCase(this, CASE) || get("court_interviewed_4", false) || !CourtCases.interviewing(this, CASE)) {
                 return@npcOperate
             }
             set("court_interviewed_4", true)
@@ -80,7 +80,7 @@ class ErnestVProfessorOddenstein :
             }
             statement("You find a fingerprint on the chickenfeed.")
             set("court_scene_print", "sack")
-            set("court_scene_matched", false)
+            clear("court_scene_result")
             open("court_fingerprints")
         }
 
@@ -91,10 +91,15 @@ class ErnestVProfessorOddenstein :
             player<Neutral>("The sack says 'chickenfeed'. Odd to have that in a laboratory.")
         }
 
-        variableSet("court_scene_matched") { _, _, to ->
-            if (to == true && CourtCases.onCase(this, CASE)) {
+        variableSet("court_scene_result") { _, _, to ->
+            if (to !is Int || !CourtCases.onCase(this, CASE)) {
+                return@variableSet
+            }
+            if (to == 1) {
                 set("court_found_1", true)
                 message("You have discovered a matching fingerprint.")
+            } else {
+                message("You fail to identify a matching fingerprint.") // TODO proper message
             }
         }
     }

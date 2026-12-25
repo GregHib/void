@@ -97,7 +97,7 @@ class CourtCases : Script {
             player["court_side"] = "none"
             player["court_print_confirmed"] = 0
             player["court_scene_notes"] = 0
-            player["court_scene_matched"] = false
+            player["court_scene_result"] = 0
             for (i in 1..5) {
                 player["court_interviewed_$i"] = false
                 player["court_found_$i"] = false

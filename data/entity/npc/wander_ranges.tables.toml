@@ -30019,17 +30019,17 @@ wander_range = 4
 [.court_clerk]
 wander_range = 0
 
-#[.11462]
-#wander_range = 0
+[.court_judge]
+wander_range = 0
 
-#[.11463]
-#wander_range = 0
+[.court_jury]
+wander_range = 0
 
-#[.11464]
-#wander_range = 0
+[.court_defender]
+wander_range = 0
 
-#[.11465]
-#wander_range = 0
+[.court_prosecutor]
+wander_range = 0
 
 [.court_cell_1]
 wander_range = 0
@@ -30044,20 +30044,20 @@ wander_range = 0
 [.court_cell_4]
 wander_range = 0
 
-#[.11470]
-#wander_range = 0
+[.court_stand_1]
+wander_range = 0
 
-#[.11471]
-#wander_range = 0
+[.court_stand_2]
+wander_range = 0
 
-#[.11472]
-#wander_range = 0
+[.court_stand_3]
+wander_range = 0
 
-#[.11473]
-#wander_range = 0
+[.court_stand_4]
+wander_range = 0
 
-#[.11474]
-#wander_range = 0
+[.court_stand_5]
+wander_range = 0
 
 [.dealga]
 wander_range = 1
@@ -32300,17 +32300,17 @@ wander_range = 0
 [.court_gamdin]
 wander_range = 0
 
-#[.12191]
-#wander_range = 0
+[.court_gamdin_scene]
+wander_range = 0
 
 [.court_vidar_ilknot]
 wander_range = 0
 
-#[.12193]
-#wander_range = 0
+[.court_ham_member]
+wander_range = 0
 
-#[.12194]
-#wander_range = 0
+[.court_ham_guard]
+wander_range = 0
 
 [.captain_ethar_pest_control]
 wander_range = 0
@@ -32374,8 +32374,8 @@ wander_range = 0
 #wander_range = 0
 #max_range = 50
 
-#[.12229]
-#wander_range = 0
+[.court_ham_member_female]
+wander_range = 0
 
 [.court_barbarian]
 wander_range = 12
@@ -32387,8 +32387,8 @@ wander_range = 0
 wander_range = 5
 max_range = 7
 
-#[.12236]
-#wander_range = 0
+[.court_frozen_ikis_krum]
+wander_range = 0
 
 [.court_will]
 wander_range = 5
@@ -32397,38 +32397,38 @@ max_range = 30
 [.court_sawmill_operator]
 wander_range = 0
 
-#[.12242]
-#wander_range = 0
+[.court_stand_6]
+wander_range = 0
 
-#[.12243]
-#wander_range = 0
+[.court_stand_7]
+wander_range = 0
 
-#[.12244]
-#wander_range = 0
+[.court_stand_8]
+wander_range = 0
 
-#[.12245]
-#wander_range = 0
+[.court_stand_9]
+wander_range = 0
 
-#[.12246]
-#wander_range = 0
+[.court_stand_10]
+wander_range = 0
 
-#[.12247]
-#wander_range = 0
+[.court_stand_11]
+wander_range = 0
 
-#[.12248]
-#wander_range = 0
+[.court_stand_12]
+wander_range = 0
 
-#[.12249]
-#wander_range = 0
+[.court_stand_13]
+wander_range = 0
 
-#[.12250]
-#wander_range = 0
+[.court_stand_14]
+wander_range = 0
 
-#[.12251]
-#wander_range = 0
+[.court_stand_15]
+wander_range = 0
 
-#[.12252]
-#wander_range = 0
+[.court_stand_16]
+wander_range = 0
 
 #[.12262]
 #wander_range = 0

@@ -1,5 +1,6 @@
 package content.activity.court_cases
 
+import content.area.wilderness.inWilderness
 import content.entity.player.inv.item.addOrDrop
 import content.quest.clearInstance
 import content.quest.instanceOffset
@@ -9,6 +10,7 @@ import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -40,6 +42,11 @@ class CrimeScene : Script {
                 message("You can't take a follower into the crime scene.") // TODO proper message
                 return@itemOption
             }
+            // Guess: the orb is no way out of a fight.
+            if (inWilderness || hasClock("under_attack")) {
+                message("You can't view the crime scene from here.") // TODO proper message
+                return@itemOption
+            }
             enter(case)
         }
 
@@ -61,9 +68,13 @@ class CrimeScene : Script {
             }
         }
 
-        itemOnObjectOperate("magnifying_glass_court_cases", "*") {
-            if (get("court_viewing_scene", false)) {
-                message("Nothing interesting happens.")
+        // TODO proper message
+        blockTeleports("You can't teleport out of the crime scene.") { get("court_viewing_scene", false) }
+
+        // The case was dropped while viewing its scene.
+        variableSet("court_case") { _, _, to ->
+            if (to == null && get("court_viewing_scene", false)) {
+                leave()
             }
         }
 

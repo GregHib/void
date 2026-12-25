@@ -35,7 +35,7 @@ class EvilDaveVThePeople :
         }
 
         npcOperate("Talk-to", "doris_edgeville") {
-            if (!CourtCases.onCase(this, CASE) || !CourtCases.interviewing(this, CASE)) {
+            if (!CourtCases.onCase(this, CASE) || get("court_interviewed_2", false) || !CourtCases.interviewing(this, CASE)) {
                 return@npcOperate
             }
             set("court_interviewed_2", true)
@@ -43,7 +43,7 @@ class EvilDaveVThePeople :
         }
 
         npcOperate("Talk-to", "gypsy_aris") {
-            if (!CourtCases.onCase(this, CASE) || !CourtCases.interviewing(this, CASE)) {
+            if (!CourtCases.onCase(this, CASE) || get("court_interviewed_3", false) || !CourtCases.interviewing(this, CASE)) {
                 return@npcOperate
             }
             set("court_interviewed_3", true)
@@ -51,7 +51,7 @@ class EvilDaveVThePeople :
         }
 
         npcOperate("Talk-to", "oziach") { (target) ->
-            if (!CourtCases.onCase(this, CASE) || !CourtCases.interviewing(this, CASE)) {
+            if (!CourtCases.onCase(this, CASE) || get("court_interviewed_4", false) || !CourtCases.interviewing(this, CASE)) {
                 return@npcOperate
             }
             player<Neutral>("Good day to you.")

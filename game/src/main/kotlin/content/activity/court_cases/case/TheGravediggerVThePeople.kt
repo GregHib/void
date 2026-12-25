@@ -77,13 +77,13 @@ class TheGravediggerVThePeople :
         }
 
         // Only Leo is offered for either print, his own on the mausoleum and nobody's on the gravestone.
-        variableSet("court_scene_matched") { _, _, to ->
+        variableSet("court_scene_result") { _, _, to ->
             if (!CourtCases.onCase(this, CASE)) {
                 return@variableSet
             }
-            if (to == true) {
+            if (to == 1) {
                 message("You have discovered a matching fingerprint")
-            } else if (to == false) {
+            } else if (to == 2) {
                 queue("court_gravestone_print") {
                     player<Neutral>("That makes no sense! This fingerprint doesn't match any of the suspects' fingerprints.")
                 }
@@ -164,7 +164,7 @@ class TheGravediggerVThePeople :
 
     private fun Player.fingerprintMatch(row: String) {
         // Cleared so the result of matching the same print twice is still heard.
-        clear("court_scene_matched")
+        clear("court_scene_result")
         set("court_scene_print", row)
         open("court_fingerprints")
     }

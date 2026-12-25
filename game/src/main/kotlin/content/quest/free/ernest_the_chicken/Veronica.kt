@@ -12,7 +12,7 @@ import world.gregs.voidps.engine.Script
 class Veronica : Script {
     init {
         npcOperate("Talk-to", "veronica") {
-            if (CourtCases.onCase(this, 14)) {
+            if (CourtCases.onCase(this, 14) && !get("court_interviewed_4", false)) {
                 return@npcOperate
             }
             when (quest("ernest_the_chicken")) {

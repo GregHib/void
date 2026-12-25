@@ -23,7 +23,7 @@ class Oziach : Script {
 
     init {
         npcOperate("Talk-to", "oziach") { (target) ->
-            if (CourtCases.onCase(this, 9)) {
+            if (CourtCases.onCase(this, 9) && !get("court_interviewed_4", false)) {
                 return@npcOperate
             }
             npc<Happy>("What can I do for ye, mighty dragon slayer?")

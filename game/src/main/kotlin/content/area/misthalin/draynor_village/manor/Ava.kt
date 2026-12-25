@@ -23,7 +23,7 @@ class Ava : Script {
 
     init {
         npcOperate("Talk-to", "ava_2") {
-            if (CourtCases.onCase(this, 14)) {
+            if (CourtCases.onCase(this, 14) && !get("court_interviewed_3", false)) {
                 return@npcOperate
             }
             if (!questCompleted("animal_magnetism")) {
