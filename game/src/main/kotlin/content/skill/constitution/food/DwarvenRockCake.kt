@@ -3,10 +3,14 @@ package content.skill.constitution.food
 import content.entity.combat.hit.directHit
 import content.entity.combat.killer
 import content.entity.player.bank.bank
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.sound
@@ -93,8 +97,16 @@ class DwarvenRockCake : Script {
             Timer.CANCEL
         }
 
+        timerStop("rock_cake_cooling") {
+            // Death stops all timers but doesn't stop banked or kept cakes from cooling
+            if (dead && contains("rock_cake_cooling")) {
+                softTimers.start("rock_cake_cooling")
+            }
+        }
+
         npcDeath("icefiend,icefiend_normal") {
-            val player = killer as? Player ?: return@npcDeath
+            val killer = killer
+            val player = (if (killer is NPC) Players.indexed(killer.ownerIndex) else killer as? Player) ?: return@npcDeath
             if (cool(player.inventory)) {
                 player.message("The dying breath of the icefiend cools your hot rock cake.")
             }
@@ -123,9 +135,12 @@ class DwarvenRockCake : Script {
         if (!FloorItems.remove(item)) {
             return
         }
+        // Queued on the world so the cake is still dropped if the player disconnects while juggling it
+        World.queue("rock_cake_drop_${accountName}_${GameLoop.tick}", 10) {
+            FloorItems.add(item.tile, item.id, item.amount, disappearTicks = 300, owner = this)
+        }
         sound("rock_cake_burn_fingers")
         animDelay("hot_cake_juggle")
-        FloorItems.add(item.tile, item.id, item.amount, disappearTicks = 300, owner = this)
         sound("rock_cake_drop")
         say("Ow! Ow! That's hot!")
         message("You burn your hands on the hot rock cake then drop it.")

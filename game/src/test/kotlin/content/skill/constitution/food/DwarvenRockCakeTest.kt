@@ -3,6 +3,8 @@ package content.skill.constitution.food
 import WorldTest
 import containsMessage
 import content.entity.combat.hit.damage
+import content.entity.combat.hit.directHit
+import content.entity.combat.killer
 import content.entity.player.bank.bank
 import floorItemOption
 import interfaceOnFloorItem
@@ -13,8 +15,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
@@ -75,6 +79,19 @@ class DwarvenRockCakeTest : WorldTest() {
     }
 
     @Test
+    fun `Eating doesn't take credit from whoever kills you`() {
+        val player = createPlayer(emptyTile)
+        val opponent = createPlayer(emptyTile.addY(1))
+        player.inventory.add("dwarven_rock_cake")
+
+        player.itemOption("Eat", "dwarven_rock_cake")
+        player.directHit(opponent, 5)
+
+        assertEquals(85, player.hitpoints)
+        assertEquals(opponent, player.killer)
+    }
+
+    @Test
     fun `Bare hands are burnt and drop the cake`() {
         val player = take()
         val tile = emptyTile.addY(1)
@@ -85,6 +102,19 @@ class DwarvenRockCakeTest : WorldTest() {
         assertFalse(player.inventory.contains("dwarven_rock_cake"))
         assertEquals(player.name, FloorItems.first(tile, "dwarven_rock_cake").owner)
         assertTrue(player.hitpoints in 80..81) // Might have regenerated since
+    }
+
+    @Test
+    fun `Cake is still dropped when disconnecting while burnt`() {
+        val player = take()
+        val tile = emptyTile.addY(1)
+        assertTrue(FloorItems.at(tile).isEmpty())
+
+        Despawn.player(player)
+        Players.remove(player)
+        tick(13)
+
+        assertEquals(player.name, FloorItems.first(tile, "dwarven_rock_cake").owner)
     }
 
     @Test
@@ -154,6 +184,38 @@ class DwarvenRockCakeTest : WorldTest() {
         assertTrue(player.inventory.contains("dwarven_rock_cake_cooled"))
         assertFalse(player.inventory.contains("dwarven_rock_cake"))
         assertTrue(player.bank.contains("dwarven_rock_cake"))
+    }
+
+    @Test
+    fun `Icefiend killed by a familiar cools its owner's cakes`() {
+        val player = createPlayer(Tile(3004, 3476))
+        player.inventory.add("dwarven_rock_cake")
+        val familiar = createNPC("spirit_wolf_familiar", Tile(3005, 3477))
+        familiar.ownerIndex = player.index
+        val icefiend = createNPC("icefiend", Tile(3004, 3477))
+        tick()
+
+        icefiend.damage(1000, source = familiar)
+        tick(8)
+
+        assertTrue(player.inventory.contains("dwarven_rock_cake_cooled"))
+    }
+
+    @Test
+    fun `Cakes keep cooling after death`() {
+        val player = take("leather_gloves")
+        player.bank.add("dwarven_rock_cake")
+
+        player.directHit(1000)
+        tick(10)
+        assertFalse(player.dead)
+        assertTrue(player.softTimers.contains("rock_cake_cooling"))
+
+        player.softTimers.clear("rock_cake_cooling")
+        player["rock_cake_cooling"] = epochSeconds() - 10
+        player.softTimers.start("rock_cake_cooling")
+        tick(2)
+        assertTrue(player.bank.contains("dwarven_rock_cake_cooled"))
     }
 
     @Test

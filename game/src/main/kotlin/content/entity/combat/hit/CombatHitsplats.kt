@@ -51,8 +51,11 @@ class CombatHitsplats : Script {
             if (Settings["combat.showSoak", true] || soak <= 0) {
                 soak = -1
             }
-            val dealers = target.damageDealers
-            dealers[source] = dealers.getOrDefault(source, 0) + damage
+            // Hurting yourself shouldn't take credit for the kill away from whoever finishes you off
+            if (source != target) {
+                val dealers = target.damageDealers
+                dealers[source] = dealers.getOrDefault(source, 0) + damage
+            }
             val maxHit = source["max_hit", 0]
             val mark = Weapon.mark(type)
             val critical = mark.id < 3 && damage > 10 && maxHit > 0 && damage > (maxHit * 0.9)
