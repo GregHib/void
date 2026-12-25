@@ -104,8 +104,7 @@ class WallSafes(val drops: DropTables) : Script {
     }
 
     private suspend fun Player.springTrap() {
-        val spikes = GameObjects.findOrNull(tile, "roguesden_trap_floor_spikes")
-            ?: GameObjects.add("roguesden_trap_floor_spikes", tile, ticks = 20) // Guessed duration
+        val spikes = GameObjects.add("roguesden_trap_floor_spikes", tile, ticks = 20) // Guessed duration
         // The client drops an animation sent in the same tick as the object it's for
         delay(1)
         spikes.anim("floor_spikes")
