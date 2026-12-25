@@ -21,10 +21,6 @@ class Ranged : Script {
             !(specialAttack && !SpecialAttack.hasEnergy(this))
         }
 
-        combatSwing(style = "scorch") { target ->
-            swing(this, target)
-        }
-
         combatSwing(style = "range") { target ->
             swing(this, target)
         }
@@ -81,10 +77,6 @@ class Ranged : Script {
             }
             "fixed_device" -> {
                 // TODO
-            }
-            "salamander" -> {
-                time = 0
-                character.gfx("salamander_${character.attackType}")
             }
         }
         val type = character.weapon.def.getOrNull("weapon_type") ?: style ?: ""

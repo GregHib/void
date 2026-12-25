@@ -25,18 +25,6 @@ class Ammo : Script {
             !(fightStyle != "range" && weapon.def["weapon_style", 0] == 21 && !checkAmmo(this)) // Salamanders
         }
 
-        combatSwing(style = "blaze") { target ->
-            if (weapon.def["weapon_style", 0] == 21) { // Salamanders
-                Ammo.remove(this, target, ammo, Ammo.requiredAmount(weapon, false))
-            }
-        }
-
-        combatSwing(style = "melee") { target ->
-            if (weapon.def["weapon_style", 0] == 21) { // Salamanders
-                Ammo.remove(this, target, ammo, Ammo.requiredAmount(weapon, false))
-            }
-        }
-
         combatPrepare("range") {
             if (!checkAmmo(this)) {
                 sound("out_of_ammo")
