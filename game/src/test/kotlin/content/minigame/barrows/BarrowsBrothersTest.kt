@@ -12,7 +12,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class BarrowsBrotherLifecycleTest : WorldTest() {
+class BarrowsBrothersTest : WorldTest() {
 
     @Test
     fun `Poison damage doesn't keep an idle brother spawned`() {
@@ -21,7 +21,7 @@ class BarrowsBrotherLifecycleTest : WorldTest() {
         val health = brother.levels.get(Skill.Constitution)
 
         player.poison(brother, 100)
-        tick(BarrowsBrotherLifecycle.IDLE_TICKS + 2)
+        tick(BarrowsBrothers.IDLE_TICKS + 2)
 
         assertTrue(brother.levels.get(Skill.Constitution) < health)
         assertNull(NPCs.indexed(brother.index))
@@ -32,14 +32,14 @@ class BarrowsBrotherLifecycleTest : WorldTest() {
         val player = createPlayer(Tile(3200, 3200))
         val brother = createBrother()
 
-        tick(BarrowsBrotherLifecycle.IDLE_TICKS / 2)
+        tick(BarrowsBrothers.IDLE_TICKS / 2)
         brother.directHit(player, 10, "melee")
-        tick(BarrowsBrotherLifecycle.IDLE_TICKS / 2 + 2)
+        tick(BarrowsBrothers.IDLE_TICKS / 2 + 2)
 
         assertNotNull(NPCs.indexed(brother.index))
     }
 
     private fun createBrother(): NPC = createNPC("dharok_the_wretched", Tile(3300, 3300)) {
-        it.despawn(BarrowsBrotherLifecycle.IDLE_TICKS)
+        it.despawn(BarrowsBrothers.IDLE_TICKS)
     }
 }

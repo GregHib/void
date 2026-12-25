@@ -6,18 +6,20 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.timer.toTicks
 import java.util.concurrent.TimeUnit
 
-class BarrowsBrotherLifecycle : Script {
+class BarrowsBrothers : Script {
     init {
-        npcCombatAttack(BROTHERS) {
+        val brothers = "ahrim_the_blighted,dharok_the_wretched,guthan_the_infested,karil_the_tainted,torag_the_corrupted,verac_the_defiled"
+        npcCombatAttack(brothers) {
             refreshDespawn()
         }
-        npcCombatDamage(BROTHERS) { (_, type) ->
-            // Poison keeps ticking long after the fight is over, so it mustn't keep a brother spawned
+
+        npcCombatDamage(brothers) { (_, type) ->
             if (type != "poison") {
                 refreshDespawn()
             }
         }
-        npcDespawn(BROTHERS) {
+
+        npcDespawn(brothers) {
             clearHinted()
             val player = owner ?: return@npcDespawn
             val variable = "${id.substringBefore("_the_")}_spawn"
@@ -34,7 +36,6 @@ class BarrowsBrotherLifecycle : Script {
     }
 
     companion object {
-        internal const val BROTHERS = "ahrim_the_blighted,dharok_the_wretched,guthan_the_infested,karil_the_tainted,torag_the_corrupted,verac_the_defiled"
         internal val IDLE_TICKS = TimeUnit.SECONDS.toTicks(60)
     }
 }

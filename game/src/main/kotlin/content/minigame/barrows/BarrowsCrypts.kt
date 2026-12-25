@@ -5,8 +5,8 @@ import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
 import content.entity.player.stat.KillTracker
-import content.minigame.barrows.BarrowsBrotherLifecycle.Companion.BROTHERS
-import content.minigame.barrows.BarrowsBrotherLifecycle.Companion.IDLE_TICKS
+import content.minigame.barrows.BarrowsBrothers.Companion.BROTHERS
+import content.minigame.barrows.BarrowsBrothers.Companion.IDLE_TICKS
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.*
