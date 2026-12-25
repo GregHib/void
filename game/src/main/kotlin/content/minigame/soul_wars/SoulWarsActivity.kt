@@ -1,5 +1,6 @@
 package content.minigame.soul_wars
 
+import content.bot.isBot
 import content.minigame.soul_wars.SoulWars.Companion.leave
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -30,7 +31,8 @@ class SoulWarsActivity : Script {
     }
 
     private fun Player.drain(): Int {
-        if (SoulWars.team(this) == null) {
+        // Bots make up the numbers, and holding quiet ground is as useful as anything else they do
+        if (SoulWars.team(this) == null || isBot) {
             return Timer.CANCEL
         }
         // "After two minutes, this bar will begin to decrease"

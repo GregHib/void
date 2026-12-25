@@ -34,11 +34,14 @@ data class BotClearBarricade(
         if (player.dead || (condition != null && !condition.check(player))) {
             return null
         }
-        val tick = GameLoop.tick
-        if (tick - player.steps.last <= stuckTicks || tick - player[COOLDOWN, 0] < RETRY_TICKS) {
+        if (!trying(bot, player)) {
+            player.clear(SINCE)
             return null
         }
-        if (!trying(bot, player)) {
+        val tick = GameLoop.tick
+        // Counted from when it wanted to go somewhere, or a bot stood about beside a barricade would seem stuck as it set off
+        val since: Int = player.getOrPut(SINCE) { tick }
+        if (tick - maxOf(player.steps.last, since) <= stuckTicks || tick - player[COOLDOWN, 0] < RETRY_TICKS) {
             return null
         }
         val barricade = nearest(player) ?: return null
@@ -91,6 +94,7 @@ data class BotClearBarricade(
 
     companion object {
         private const val COOLDOWN = "clear_barricade_tick"
+        private const val SINCE = "clear_barricade_since"
         private const val RETRY_TICKS = 8
         private val ITEMS = listOf("explosive_potion", "explosive_potion_soul_wars", "tinderbox")
     }

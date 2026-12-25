@@ -27,7 +27,7 @@ sealed class ActionParser {
 
     object InteractNpcParser : ActionParser() {
         override val required = setOf("id", "option")
-        override val optional = setOf("delay", "success", "radius", "loot_over_value")
+        override val optional = setOf("delay", "success", "radius", "loot_over_value", "shared")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -38,7 +38,7 @@ sealed class ActionParser {
             radiusCheck(radius)
             return if (option == "Attack") {
                 val lootOverValue = map["loot_over_value"] as? Int ?: 0
-                BotFightNpc(id, delay, success, radius, lootOverValue)
+                BotFightNpc(id, delay, success, radius, lootOverValue, map["shared"] as? Boolean ?: false)
             } else {
                 BotInteractNpc(option, id, delay, success, radius)
             }
@@ -178,7 +178,7 @@ sealed class ActionParser {
     }
 
     object CastSpellParser : ActionParser() {
-        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority")
+        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority", "leash")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val delay = map["delay"] as? Int ?: 0
@@ -189,7 +189,7 @@ sealed class ActionParser {
             val kite = map["kite"] as? Boolean ?: true
             val area = map["area"] as? String
             val priority = requirement(map, "priority").singleOrNull()
-            return BotCastSpell(delay, success, radius, family, kite, area, priority)
+            return BotCastSpell(delay, success, radius, family, kite, area, priority, map["leash"] as? String)
         }
     }
 

@@ -17,9 +17,54 @@ actions = [
     { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
     { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 10 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
     { object = { option = "Take-from", id = "soul_wars_potion_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "explosive_potion_soul_wars", min = 2 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
+    # The graveyards are part of the ground around them, so a fighter who comes back to life at their post has to be told to leave
+    { object = { option = "Pass", id = "soul_wars_graveyard_barrier_*", radius = 5, if = { area = { ids = "soul_wars_west_graveyard,soul_wars_east_graveyard" } }, success = { area = { ids = "soul_wars_west_graveyard,soul_wars_east_graveyard", present = false } } } },
     { go_to = { area = "soul_wars_${post}_control", spread = true } },
     { item_on_npc = { id = "explosive_potion_soul_wars", npc = "soul_wars_barricade_${enemy}", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion_soul_wars" }] }, { npc_nearby = { id = "soul_wars_barricade_${enemy}", radius = 10 } }] }, success = { any = [{ npc_nearby = { id = "soul_wars_barricade_${enemy}", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion_soul_wars", max = 0 }] }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
     { player = { option = "Attack", leash = "soul_wars_${post}_guard", chase = { area = { id = "soul_wars" } }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { item_on_player = { id = "bandages_soul_wars", radius = 8, target = { skill_percent = { id = "constitution", max_percent = 60 } }, if = { inventory = [{ id = "bandages_soul_wars", min = 3 }] } } },
+    # Bones left at a graveyard their team holds are buried on the spot, which can raise their own avatar's level
+    { floor_item = { option = "Take", id = "bones_soul_wars", radius = 8, if = { all = [{ floor_item_nearby = { id = "bones_soul_wars", radius = 8 } }, { all = [{ area = { id = "soul_wars_${post}_control" } }, { area = { id = "soul_wars_obelisk_control", present = false } }, { variable = { id = "soul_wars_${post}_control", min = "$held_min", max = "$held_max", default = 15 } }] }] }, success = { any = [{ inventory = [{ id = "bones_soul_wars", min = 5 }] }, { floor_item_nearby = { id = "bones_soul_wars", radius = 8, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { interface = { option = "Bury", id = "inventory:inventory:bones_soul_wars", if = { all = [{ inventory = [{ id = "bones_soul_wars" }] }, { all = [{ area = { id = "soul_wars_${post}_control" } }, { area = { id = "soul_wars_obelisk_control", present = false } }, { variable = { id = "soul_wars_${post}_control", min = "$held_min", max = "$held_max", default = 15 } }] }] }, success = { inventory = [{ id = "bones_soul_wars", max = 0 }] } } },
+    { wait = { ticks = 5, max_ticks = 20, if = { area = { id = "soul_wars_${post}_control" } } } },
+    { restart = { success = { area = { id = "soul_wars", present = false } } } },
+]
+reactive = [
+    # Holding the ground matters more than a kill, so they let go of anyone who runs from it
+    { leash = { area = "soul_wars_${post}_guard" } },
+    # Gets unstuck from barricades in the way: explosive potion, otherwise attacking it
+    { clear_barricade = { id = "soul_wars_barricade_*" } },
+    { interface = { option = "Heal", id = "inventory:inventory:bandages_soul_wars", if = { all = [{ inventory = [{ id = "bandages_soul_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },
+    { spec_attack = { chance = 25 } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { pickup_ammo = { radius = 8, if = { enemies_nearby = { radius = 10, max = 0 } } } },
+    { equip_loadout = {} },
+    { interface = { option = "Turn Run mode on", id = "energy_orb:run_background", if = { all = [{ variable = { id = "movement", equals = "walk", default = "walk" } }, { variable = { id = "energy", min = 3001, default = 10000 } }] } } },
+    { pray = { id = "protect_from_melee", cooldown = 12, if = { attacker_style = { equals = "melee" } } } },
+    { pray = { id = "protect_from_missiles", cooldown = 12, if = { attacker_style = { equals = "ranged" } } } },
+    { pray = { id = "protect_from_magic", cooldown = 12, if = { attacker_style = { equals = "magic" } } } },
+]
+
+# Mages are fighters who cast spells.
+[soul_wars_mage]
+setup = [
+    { loadout = [{ id = "castle_wars_magic_low", weight = 1 }, { id = "castle_wars_magic_mid", weight = 3 }, { id = "castle_wars_magic_high", weight = 8 }, { id = "castle_wars_magic_elite", weight = 3 }] },
+]
+actions = [
+    { wait = { ticks = 5, max_ticks = 40, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] } } },
+    { object = { option = "Pass", id = "soul_wars_${team}_barrier", radius = 15, if = { all = [{ area = { id = "soul_wars_lobby" } }, { area = { id = "soul_wars_${team}_waiting_room", present = false } }] }, success = { area = { ids = "soul_wars_${team}_waiting_room,soul_wars" } } } },
+    { restart = { wait_if = { area = { id = "soul_wars_${team}_waiting_room" } }, success = { area = { id = "soul_wars" } } } },
+    # The barriers stay shut to the dead for fifteen seconds
+    { wait = { ticks = 26, if = { variable = { id = "soul_wars_ghost", equals = true, default = false } } } },
+    # Bandages are taken from the table at the back of their base, a few at a time
+    { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
+    { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 10 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
+    { object = { option = "Take-from", id = "soul_wars_potion_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "explosive_potion_soul_wars", min = 2 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
+    # The graveyards are part of the ground around them, so a fighter who comes back to life at their post has to be told to leave
+    { object = { option = "Pass", id = "soul_wars_graveyard_barrier_*", radius = 5, if = { area = { ids = "soul_wars_west_graveyard,soul_wars_east_graveyard" } }, success = { area = { ids = "soul_wars_west_graveyard,soul_wars_east_graveyard", present = false } } } },
+    { go_to = { area = "soul_wars_${post}_control", spread = true } },
+    { item_on_npc = { id = "explosive_potion_soul_wars", npc = "soul_wars_barricade_${enemy}", radius = 10, if = { all = [{ inventory = [{ id = "explosive_potion_soul_wars" }] }, { npc_nearby = { id = "soul_wars_barricade_${enemy}", radius = 10 } }] }, success = { any = [{ npc_nearby = { id = "soul_wars_barricade_${enemy}", radius = 10, max = 0 } }, { inventory = [{ id = "explosive_potion_soul_wars", max = 0 }] }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { cast_spell = { leash = "soul_wars_${post}_guard", kite = false, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
     { item_on_player = { id = "bandages_soul_wars", radius = 8, target = { skill_percent = { id = "constitution", max_percent = 60 } }, if = { inventory = [{ id = "bandages_soul_wars", min = 3 }] } } },
     # Bones left at a graveyard their team holds are buried on the spot, which can raise their own avatar's level
     { floor_item = { option = "Take", id = "bones_soul_wars", radius = 8, if = { all = [{ floor_item_nearby = { id = "bones_soul_wars", radius = 8 } }, { all = [{ area = { id = "soul_wars_${post}_control" } }, { area = { id = "soul_wars_obelisk_control", present = false } }, { variable = { id = "soul_wars_${post}_control", min = "$held_min", max = "$held_max", default = 15 } }] }] }, success = { any = [{ inventory = [{ id = "bones_soul_wars", min = 5 }] }, { floor_item_nearby = { id = "bones_soul_wars", radius = 8, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
@@ -95,9 +140,9 @@ actions = [
     { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
     { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 10 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
     { go_to = { area = "soul_wars_${enemy}_avatar", spread = true, if = { variable = { id = "soul_wars_${enemy}_avatar_level", max = 95, default = 100 } } } },
-    { npc = { option = "Attack", id = "avatar_of_${avatar}_soul_wars", radius = 12, delay = 1, success = { any = [{ variable = { id = "soul_wars_${enemy}_avatar_level", min = 96, default = 100 } }, { area = { id = "soul_wars_${enemy}_avatar", present = false } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { npc = { option = "Attack", id = "avatar_of_${avatar}_soul_wars", shared = true, radius = 12, delay = 1, success = { any = [{ variable = { id = "soul_wars_${enemy}_avatar_level", min = 96, default = 100 } }, { area = { id = "soul_wars_${enemy}_avatar", present = false } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
     { go_to = { area = "soul_wars_obelisk_control", spread = true, if = { variable = { id = "soul_wars_${enemy}_avatar_level", min = 96, default = 100 } } } },
-    { player = { option = "Attack", chase = { area = { id = "soul_wars" } }, radius = 12, delay = 1, success = { any = [{ enemies_nearby = { radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { player = { option = "Attack", chase = { area = { id = "soul_wars" } }, radius = 12, delay = 1, success = { any = [{ variable = { id = "soul_wars_${enemy}_avatar_level", max = 95, default = 100 } }, { enemies_nearby = { radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
     { wait = { ticks = 5, max_ticks = 20 } },
     { restart = { success = { area = { id = "soul_wars", present = false } } } },
 ]
@@ -197,8 +242,8 @@ actions = [
     { wait = { ticks = 26, if = { variable = { id = "soul_wars_ghost", equals = true, default = false } } } },
     { go_to = { area = "soul_wars_${team}_supplies", if = { all = [{ area = { id = "soul_wars_${team}_base" } }, { not = { inventory = [{ id = "bandages_soul_wars", min = 4 }] } }] } } },
     { object = { option = "Take-from", id = "soul_wars_bandage_table_${team}", radius = 10, delay = 1, if = { area = { id = "soul_wars_${team}_supplies" } }, success = { any = [{ inventory = [{ id = "bandages_soul_wars", min = 6 }] }, { area = { id = "soul_wars_${team}_supplies", present = false } }] } } },
-    { go_to = { area = "soul_wars_obelisk_control", spread = true, if = { inventory = [{ id = "bones_soul_wars", max = 2 }] } } },
-    { floor_item = { option = "Take", id = "bones_soul_wars", radius = 8, if = { floor_item_nearby = { id = "bones_soul_wars", radius = 8 } }, success = { any = [{ inventory = [{ id = "bones_soul_wars", min = 5 }] }, { floor_item_nearby = { id = "bones_soul_wars", radius = 8, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
+    { go_to = { area = "soul_wars_obelisk_control", scatter = true, if = { inventory = [{ id = "bones_soul_wars", max = 2 }] } } },
+    { floor_item = { option = "Take", id = "bones_soul_wars", radius = 12, if = { floor_item_nearby = { id = "bones_soul_wars", radius = 12 } }, success = { any = [{ inventory = [{ id = "bones_soul_wars", min = 5 }] }, { floor_item_nearby = { id = "bones_soul_wars", radius = 12, max = 0 } }, { area = { ids = ["soul_wars_blue_base_graveyard", "soul_wars_red_base_graveyard", "soul_wars_west_graveyard", "soul_wars_east_graveyard"] } }, { area = { id = "soul_wars", present = false } }] } } },
     { go_to = { area = "soul_wars_${home}_control", if = { all = [{ inventory = [{ id = "bones_soul_wars", min = 3 }] }, { variable = { id = "soul_wars_${home}_control", min = "$held_min", max = "$held_max", default = 15 } }] } } },
     { go_to = { area = "soul_wars_${team}_base", if = { all = [{ inventory = [{ id = "bones_soul_wars", min = 3 }] }, { not = { variable = { id = "soul_wars_${home}_control", min = "$held_min", max = "$held_max", default = 15 } } }] } } },
     { interface = { option = "Bury", id = "inventory:inventory:bones_soul_wars", if = { all = [{ inventory = [{ id = "bones_soul_wars" }] }, { any = [{ area = { id = "soul_wars_${team}_base" } }, { all = [{ area = { id = "soul_wars_${home}_control" } }, { variable = { id = "soul_wars_${home}_control", min = "$held_min", max = "$held_max", default = 15 } }] }] }] }, success = { inventory = [{ id = "bones_soul_wars", max = 0 }] } } },

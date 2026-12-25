@@ -5,8 +5,10 @@ import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
 import content.entity.combat.target
 import content.minigame.soul_wars.SoulWars
+import content.skill.magic.spell.spell
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -154,6 +156,9 @@ class SoulWarsBotsTest : WorldTest() {
         repeat(5) {
             FloorItems.add(Tile(1884 + it, 3226), "bones_soul_wars", disappearTicks = 3000)
         }
+        // From the far corner they're out of sight
+        until(600, bots) { bots[0].tile !in Areas["soul_wars_obelisk_control"] && bots[0].inventory.count("bones_soul_wars") == 0 }
+        bots[0].tele(Tile(1893, 3238))
         until(3000, bots) { bots[0].inventory.count("bones_soul_wars") < 3 }
         until(2000, bots) { bots[0].inventory.contains("bones_soul_wars") }
         assertTrue(destruction["soul_wars_level", 100] > 50)
@@ -183,6 +188,100 @@ class SoulWarsBotsTest : WorldTest() {
     fun `Collectors carry prayer restores for a whole game`() {
         val collector = spawn("soul_wars_blue_collector_jelly")
         assertEquals(5, collector.inventory.count("super_restore_4"))
+    }
+
+    @Test
+    fun `Fighters leave the graveyard they come back to life in when it's their post`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_west_graveyard", "soul_wars_red_fighter_obelisk"))
+        manager.remove(bots[1].bot)
+        until(1000, bots) { bots[0].tile !in Areas["soul_wars_west_graveyard_control"] }
+
+        bots[0].tele(Tile(1842, 3218))
+
+        until(100, bots) { bots[0].tile in Areas["soul_wars_west_graveyard"] }
+        assertTrue(bots[0].tile in Areas["soul_wars_west_graveyard_control"], describe(bots))
+    }
+
+    @Test
+    fun `Magic fighters cast spells`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_obelisk_magic", "soul_wars_red_fighter_obelisk"))
+        val (mage, target) = bots
+        manager.remove(target.bot)
+        until(1000, bots) { mage.tile !in Areas["soul_wars_obelisk_control"] }
+        target.tele(Tile(1884, 3226))
+
+        until(100, bots) { mage.target != target }
+        until(20, bots) { mage.spell.isBlank() && !mage.contains("autocast") }
+    }
+
+    @Test
+    fun `Engineers leave the barricade they set up standing`() {
+        val bots = startGame(listOf("soul_wars_blue_engineer", "soul_wars_red_fighter_west_graveyard"))
+        manager.remove(bots[1].bot)
+        fun barricade() = NPCs.firstOrNull { it.id == "soul_wars_barricade_blue" }
+        until(2000, bots) { barricade() == null }
+        val barricade = barricade()
+
+        until(600, bots) { bots[0].tile !in Areas["soul_wars_blue_supplies"] }
+
+        assertEquals(barricade, barricade())
+    }
+
+    @Test
+    fun `Slayers attack the avatar together`() {
+        val bots = startGame(listOf("soul_wars_blue_slayer", "soul_wars_red_fighter_obelisk", "soul_wars_blue_slayer", "soul_wars_red_fighter_obelisk"))
+        for (index in listOf(1, 3)) {
+            manager.remove(bots[index].bot)
+        }
+        destruction["soul_wars_level"] = 80
+        for (skill in listOf(Skill.Attack, Skill.Magic, Skill.Ranged, Skill.Strength)) {
+            destruction.levels.set(skill, 1)
+        }
+
+        until(1500, bots) { bots[0].target != destruction || bots[2].target != destruction }
+    }
+
+    @Test
+    fun `Slayers leave a fight at the obelisk once the avatar can be wounded`() {
+        val bots = startGame(listOf("soul_wars_blue_slayer", "soul_wars_red_fighter_obelisk"))
+        val (slayer, target) = bots
+        manager.remove(target.bot)
+        until(1000, bots) { slayer.tile !in Areas["soul_wars_obelisk_control"] }
+        target.tele(Tile(1884, 3226))
+        until(200, bots) { slayer.target != target }
+
+        destruction["soul_wars_level"] = 80
+
+        until(200, bots) {
+            // Never beaten, so the fight wouldn't end by itself
+            target.levels.set(Skill.Constitution, 5000)
+            slayer.tile !in Areas["soul_wars_red_avatar"]
+        }
+    }
+
+    @Test
+    fun `Bots holding quiet ground aren't thrown out`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_west_graveyard", "soul_wars_red_fighter_east_graveyard"))
+
+        tick(900)
+
+        assertTrue(bots.all { SoulWars.team(it) != null }, describe(bots))
+    }
+
+    @Test
+    fun `Bots attack anyone they can reach from the ground they guard`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_west_graveyard_magic", "soul_wars_red_fighter_obelisk"))
+        val (mage, target) = bots
+        manager.remove(target.bot)
+        until(1000, bots) { mage.tile !in Areas["soul_wars_west_graveyard_control"] }
+        tick(30)
+        mage.tele(Tile(1846, 3218))
+        target.tele(Tile(1854, 3218))
+        assertFalse(target.tile in Areas["soul_wars_west_graveyard_guard"])
+
+        until(60, bots) { mage.target != target }
+
+        assertTrue(mage.tile in Areas["soul_wars_west_graveyard_guard"])
     }
 
     private fun startGame(roles: List<String>): List<Player> {

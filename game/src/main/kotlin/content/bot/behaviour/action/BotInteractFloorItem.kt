@@ -9,6 +9,7 @@ import content.bot.behaviour.condition.Condition
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.item.floor.FloorItem
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.event.wildcardEquals
@@ -49,7 +50,7 @@ data class BotInteractFloorItem(
     }
 
     private fun interact(player: Player, item: FloorItem, world: BotWorld): BehaviourState? {
-        if (!wildcardEquals(id, item.id)) {
+        if (!wildcardEquals(id, item.id) || !visible(player, item)) {
             return null
         }
         val index = item.def.floorOptions.indexOf(option)
@@ -71,5 +72,12 @@ data class BotInteractFloorItem(
             return BehaviourState.Wait(delay, BehaviourState.Running)
         }
         return BehaviourState.Running
+    }
+
+    companion object {
+        /**
+         * Drops belong to one player at first, and nobody else can see them until they're revealed
+         */
+        fun visible(player: Player, item: FloorItem) = item.owner == null || item.owner == player.name
     }
 }

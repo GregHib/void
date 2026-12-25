@@ -41,7 +41,7 @@ data class BotFightPlayer(
      */
     val priority: Condition? = null,
     /**
-     * Area enemies have to be in to be attacked, finishing once there are none left inside it. Used along with [BotLeash]
+     * Area enemies have to be in, or in reach from, to be attacked. Finishes once there are none left. Used along with [BotLeash]
      */
     val leash: String? = null,
 ) : BotAction {
@@ -54,6 +54,10 @@ data class BotFightPlayer(
         val state = fight(bot, world)
         if (state == BehaviourState.Success) {
             bot.chase = null
+            // Combat carries on by itself, and nothing else can start until it's over
+            if (engaged(bot) != null) {
+                bot.player.mode = EmptyMode
+            }
         }
         return state
     }
@@ -218,7 +222,7 @@ data class BotFightPlayer(
         fun engaged(bot: Bot): Player? = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
 
         /**
-         * The nearest attackable player within [radius] of [bot] which matches [filter] and is inside [area]
+         * The nearest attackable player within [radius] of [bot] which matches [filter] and is inside [area], or can be attacked without moving
          */
         fun nearestEnemy(bot: Bot, radius: Int, filter: Condition? = null, area: Area? = null): Player? {
             if (bot.combatContext?.hasEnemy(filter) == false) {
@@ -227,7 +231,7 @@ data class BotFightPlayer(
             // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
             val candidates = ArrayList<Player>(CANDIDATES)
             for (tile in Spiral.spiral(bot.player.tile, radius)) {
-                if (area != null && tile !in area) {
+                if (area != null && tile !in area && !BotLeash.inReach(bot.player, tile)) {
                     continue
                 }
                 for (enemy in enemiesAt(bot, tile)) {
