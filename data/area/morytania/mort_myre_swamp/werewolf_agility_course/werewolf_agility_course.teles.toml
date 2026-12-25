@@ -1,0 +1,9 @@
+[werewolf_course_trapdoor_opened]
+option = "Climb-down"
+tile = { x = 3543, y = 3462 }
+to = { x = 3549, y = 9865 }
+
+[werewolf_course_ladder]
+option = "Climb-up"
+tile = { x = 3549, y = 9864 }
+to = { x = 3543, y = 3463 }
