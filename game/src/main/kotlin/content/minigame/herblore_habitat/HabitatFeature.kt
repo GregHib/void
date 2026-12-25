@@ -1,0 +1,46 @@
+package content.minigame.herblore_habitat
+
+import content.entity.gfx.areaGfx
+import net.pearx.kasechange.toLowerSpaceCase
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
+import world.gregs.voidps.engine.client.ui.closeMenu
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.type.Tile
+
+/**
+ * Building is free, needs no tools and gives no experience
+ * https://runescape.wiki/w/Herblore_Habitat/Construction?oldid=3687633
+ */
+class HabitatFeature : Script {
+
+    init {
+        objectOperate("Build", "habitat_feature_*") {
+            open("habitat_feature_build")
+        }
+
+        interfaceOption("Confirm", "habitat_feature_build:*") {
+            val feature = it.component
+            if (get("habitat_feature", "none") == feature) {
+                // https://runescape.wiki/w/Transcript:Papa_Mambo
+                message("You already have that feature in place. No need to build it again.")
+                return@interfaceOption
+            }
+            val level = Tables.intOrNull("habitat_features.$feature.level") ?: 1
+            if (levels.get(Skill.Construction) < level) {
+                val name = feature.toLowerSpaceCase()
+                message("You need a Construction level of $level to build${if (feature == "tall_grass" || feature == "standing_stones") "" else name.an()} $name.")
+                return@interfaceOption
+            }
+            closeMenu()
+            set("habitat_feature", feature)
+        }
+
+        variableSet("habitat_feature") { _, _, _ ->
+            areaGfx("habitat_feature_build", Tile(2952, 2909))
+        }
+    }
+}

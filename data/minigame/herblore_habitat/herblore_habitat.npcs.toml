@@ -1,0 +1,20 @@
+# Invisible owner of a planted marasamaw, listed beside the rest of the habitat's npcs
+[marasamaw_trap_npc]
+id = 13102
+hunt_mode = "marasamaw_plant"
+hunt_range = 8
+
+[common_jadinko_visitor]
+id = 13108
+
+[amphibious_draconic_jadinko_visitor]
+id = 13120
+
+[aquatic_igneous_jadinko_visitor]
+id = 13132
+
+[carrion_cannibal_jadinko_visitor]
+id = 13144
+
+[god_jadinko_visitor]
+id = 13156

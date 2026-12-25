@@ -1,0 +1,274 @@
+# Attraction is taken from the text of the requirements interface in the cache (client script 2988)
+# Levels and experience https://runescape.wiki/w/Herblore_Habitat?oldid=3875073
+# TODO chances are unverified
+[jadinkos]
+level = "int"
+xp = "int"             # xp * 0.1
+vine = "item"
+seeds = "string"       # drop table rolled on a catch
+flower = "string"      # colour, or "any"
+feature = "string"
+bush = "string"
+tree = "string"
+juju = "boolean"
+juju_default = false
+group = "string"       # spawns shared with other species
+value = "int"          # value which makes those spawns appear as this species
+tracked = "boolean"    # hides in bushes rather than being trapped
+tracked_default = false
+god = "boolean"
+god_default = false
+colour = "string"      # of the message when attracted
+chance = "range"
+caught_obj = "obj"
+catching_obj = "obj"
+wilted_obj = "obj"
+
+[.common]
+level = 70
+xp = 3500
+vine = "withered_vine"
+seeds = "jadinko_common_seeds"
+flower = "any"
+group = "common"
+value = 1
+chance = [30, 150]
+caught_obj = "marasamaw_plant_common"
+catching_obj = "marasamaw_plant_catching_common"
+wilted_obj = "marasamaw_plant_wilted_common"
+
+# https://youtu.be/QYKl41457hU?t=175
+[.shadow]
+level = 71
+xp = 4750
+vine = "shadow_vine"
+seeds = "jadinko_shadow_seeds"
+flower = "red"
+feature = "abandoned_house"
+tracked = true
+colour = "8f5fc8"
+
+[.igneous]
+level = 74
+xp = 4650
+vine = "marble_vine"
+seeds = "jadinko_igneous_seeds"
+flower = "blue"
+feature = "thermal_vent"
+bush = "lergberry"
+tree = "orange"
+group = "aquatic_igneous"
+value = 2
+chance = [25, 145]
+caught_obj = "marasamaw_plant_igneous"
+catching_obj = "marasamaw_plant_catching_igneous"
+wilted_obj = "marasamaw_plant_wilted_igneous"
+
+[.cannibal]
+level = 75
+xp = 4750
+vine = "plant_teeth"
+seeds = "jadinko_cannibal_seeds"
+flower = "green"
+feature = "tall_grass"
+bush = "kalferberry"
+juju = true
+group = "carrion_cannibal"
+value = 2
+chance = [20, 140]
+caught_obj = "marasamaw_plant_cannibal"
+catching_obj = "marasamaw_plant_catching_cannibal"
+wilted_obj = "marasamaw_plant_wilted_cannibal"
+
+[.aquatic]
+level = 76
+xp = 4750
+vine = "aquatic_vine"
+seeds = "jadinko_aquatic_seeds"
+flower = "red"
+feature = "pond"
+bush = "kalferberry"
+tree = "apple"
+juju = true
+group = "aquatic_igneous"
+value = 1
+chance = [15, 135]
+caught_obj = "marasamaw_plant_aquatic"
+catching_obj = "marasamaw_plant_catching_aquatic"
+wilted_obj = "marasamaw_plant_wilted_aquatic"
+
+[.amphibious]
+level = 77
+xp = 4850
+vine = "oily_vine"
+seeds = "jadinko_amphibious_seeds"
+flower = "blue"
+feature = "pond"
+bush = "lergberry"
+group = "amphibious_draconic"
+value = 1
+chance = [15, 130]
+caught_obj = "marasamaw_plant_amphibious"
+catching_obj = "marasamaw_plant_catching_amphibious"
+wilted_obj = "marasamaw_plant_wilted_amphibious"
+
+[.carrion]
+level = 78
+xp = 5050
+vine = "pungent_vine"
+seeds = "jadinko_carrion_seeds"
+flower = "green"
+feature = "boneyard"
+bush = "kalferberry"
+group = "carrion_cannibal"
+value = 1
+chance = [15, 130]
+caught_obj = "marasamaw_plant_carrion"
+catching_obj = "marasamaw_plant_catching_carrion"
+wilted_obj = "marasamaw_plant_wilted_carrion"
+
+# https://youtu.be/QYKl41457hU?t=104
+[.diseased]
+level = 78
+xp = 5805
+vine = "corrupt_vine"
+seeds = "jadinko_diseased_seeds"
+feature = "boneyard"
+tree = "banana"
+tracked = true
+colour = "cc8844"
+
+# https://youtu.be/QYKl41457hU?t=270
+[.camouflaged]
+level = 79
+xp = 6000
+vine = "striped_vine"
+seeds = "jadinko_camouflaged_seeds"
+feature = "standing_stones"
+bush = "lergberry"
+juju = true
+tracked = true
+colour = "a6cc00"
+
+[.draconic]
+level = 80
+xp = 5250
+vine = "draconic_vine"
+seeds = "jadinko_draconic_seeds"
+flower = "red"
+feature = "dark_pit"
+bush = "lergberry"
+juju = true
+group = "amphibious_draconic"
+value = 2
+chance = [15, 130]
+caught_obj = "marasamaw_plant_draconic"
+catching_obj = "marasamaw_plant_catching_draconic"
+wilted_obj = "marasamaw_plant_wilted_draconic"
+
+# The feature, bush and tree of the god jadinkos are different for every player and change each week
+# https://youtu.be/QYKl41457hU?t=220 TODO colours of the Saradomin and Guthix messages
+[.saradomin]
+level = 81
+xp = 6000
+vine = "saradomin_vine"
+seeds = "jadinko_saradomin_seeds"
+flower = "blue"
+juju = true
+god = true
+group = "god"
+value = 1
+colour = "3366ff"
+chance = [15, 130]
+caught_obj = "marasamaw_plant_saradomin"
+catching_obj = "marasamaw_plant_catching_saradomin"
+wilted_obj = "marasamaw_plant_wilted_saradomin"
+
+[.guthix]
+level = 81
+xp = 6000
+vine = "guthix_vine"
+seeds = "jadinko_guthix_seeds"
+flower = "green"
+juju = true
+god = true
+group = "god"
+value = 2
+colour = "33aa33"
+chance = [15, 130]
+caught_obj = "marasamaw_plant_guthix"
+catching_obj = "marasamaw_plant_catching_guthix"
+wilted_obj = "marasamaw_plant_wilted_guthix"
+
+[.zamorak]
+level = 81
+xp = 6000
+vine = "zamorak_vine"
+seeds = "jadinko_zamorak_seeds"
+flower = "red"
+juju = true
+god = true
+group = "god"
+value = 3
+colour = "ff3300"
+chance = [15, 130]
+caught_obj = "marasamaw_plant_zamorak"
+catching_obj = "marasamaw_plant_catching_zamorak"
+wilted_obj = "marasamaw_plant_wilted_zamorak"
+
+[jadinko_groups]
+slots = "int"
+visitor = "npc"
+
+[.common]
+slots = 10
+visitor = "common_jadinko_visitor"
+
+[.amphibious_draconic]
+slots = 9
+visitor = "amphibious_draconic_jadinko_visitor"
+
+[.aquatic_igneous]
+slots = 9
+visitor = "aquatic_igneous_jadinko_visitor"
+
+[.carrion_cannibal]
+slots = 9
+visitor = "carrion_cannibal_jadinko_visitor"
+
+[.god]
+slots = 6
+visitor = "god_jadinko_visitor"
+
+# https://runescape.wiki/w/Herblore_Habitat?oldid=3875073#Construction
+[habitat_features]
+level = "int"
+cost = "int"
+
+[.boneyard]
+level = 56
+cost = 56000
+
+[.abandoned_house]
+level = 57
+cost = 57000
+
+[.thermal_vent]
+level = 59
+cost = 59000
+
+[.tall_grass]
+level = 62
+cost = 62000
+
+[.pond]
+level = 65
+cost = 65000
+
+[.standing_stones]
+level = 70
+cost = 70000
+
+[.dark_pit]
+level = 80
+cost = 80000

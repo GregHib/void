@@ -1,0 +1,128 @@
+# Types of seed https://runescape.wiki/w/Herblore_Habitat?oldid=3875073#Jadinkos
+# TODO rates are unverified, 17 in 256 for the diseased jadinko fits the 14 seeds from 200 catches recorded at
+# https://runescape.wiki/w/Diseased_jadinko?oldid=3881713
+[vine_blossom_seeds]
+roll = 3
+drops = [
+    { id = "red_blossom_seed", chance = 1 },
+    { id = "blue_blossom_seed", chance = 1 },
+    { id = "green_blossom_seed", chance = 1 },
+]
+
+[vine_bush_seeds]
+roll = 2
+drops = [
+    { id = "lergberry_seed", chance = 1 },
+    { id = "kalferberry_seed", chance = 1 },
+]
+
+[vine_herb_seeds]
+roll = 5
+drops = [
+    { id = "erzille_seed", chance = 1 },
+    { id = "argway_seed", chance = 1 },
+    { id = "ugune_seed", chance = 1 },
+    { id = "shengo_seed", chance = 1 },
+    { id = "samaden_seed", chance = 1 },
+]
+
+[habitat_fruit_tree_seeds]
+roll = 3
+drops = [
+    { id = "apple_tree_seed", chance = 1 },
+    { id = "banana_tree_seed", chance = 1 },
+    { id = "orange_tree_seed", chance = 1 },
+]
+
+[jadinko_common_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 14 },
+    { table = "vine_herb_seeds", chance = 16 },
+    { table = "vine_blossom_seeds", chance = 17 },
+]
+
+[jadinko_shadow_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 8 },
+    { table = "vine_herb_seeds", chance = 5 },
+    { table = "vine_blossom_seeds", chance = 4 },
+]
+
+[jadinko_diseased_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 8 },
+    { table = "vine_herb_seeds", chance = 5 },
+    { table = "vine_blossom_seeds", chance = 4 },
+]
+
+[jadinko_camouflaged_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 16 },
+    { table = "vine_herb_seeds", chance = 4 },
+    { table = "vine_blossom_seeds", chance = 4 },
+]
+
+[jadinko_igneous_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 13 },
+]
+
+[jadinko_cannibal_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 12 },
+]
+
+[jadinko_aquatic_seeds]
+roll = 256
+drops = [
+    { table = "vine_blossom_seeds", chance = 12 },
+]
+
+[jadinko_amphibious_seeds]
+roll = 256
+drops = [
+    { table = "habitat_fruit_tree_seeds", chance = 20 },
+]
+
+[jadinko_carrion_seeds]
+roll = 256
+drops = [
+    { table = "vine_herb_seeds", chance = 30 },
+]
+
+[jadinko_draconic_seeds]
+roll = 256
+drops = [
+    { table = "vine_herb_seeds", chance = 10 },
+    { table = "vine_bush_seeds", chance = 4 },
+]
+
+[jadinko_saradomin_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 6 },
+    { table = "vine_herb_seeds", chance = 5 },
+    { table = "vine_blossom_seeds", chance = 4 },
+]
+
+[jadinko_guthix_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 6 },
+    { table = "vine_herb_seeds", chance = 5 },
+    { table = "vine_blossom_seeds", chance = 4 },
+]
+
+[jadinko_zamorak_seeds]
+roll = 256
+drops = [
+    { table = "vine_bush_seeds", chance = 6 },
+    { table = "vine_herb_seeds", chance = 5 },
+    { table = "vine_blossom_seeds", chance = 4 },
+]

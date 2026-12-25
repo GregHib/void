@@ -1,0 +1,75 @@
+[habitat_feature_build]
+id = 459
+type = "main_screen"
+
+[.pond]
+id = 68
+
+[.none]
+id = 69
+
+[.tall_grass]
+id = 70
+
+[.abandoned_house]
+id = 71
+
+[.thermal_vent]
+id = 72
+
+[.standing_stones]
+id = 73
+
+[.dark_pit]
+id = 74
+
+[.boneyard]
+id = 75
+
+[jadinko_requirements]
+id = 72
+type = "main_screen"
+
+[habitat_potion_store]
+id = 513
+type = "main_screen"
+
+[.juju_hunter_potion]
+id = 7
+
+[.juju_farming_potion]
+id = 10
+
+[.saradomins_blessing]
+id = 13
+
+[.guthixs_gift]
+id = 16
+
+[.zamoraks_favour]
+id = 19
+
+[.scentless_potion]
+id = 22
+
+[habitat_potion_store_side]
+id = 74
+type = "overlay_tab"
+
+[.juju_hunter_potion]
+id = 12
+
+[.juju_farming_potion]
+id = 5
+
+[.saradomins_blessing]
+id = 16
+
+[.guthixs_gift]
+id = 3
+
+[.zamoraks_favour]
+id = 19
+
+[.scentless_potion]
+id = 1

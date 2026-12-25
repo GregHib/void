@@ -35344,6 +35344,105 @@ wander_range = 10
 [.common_jadinko_kharazi_jungle_10]
 wander_range = 10
 
+[.draconic_jadinko_kharazi_jungle]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_2]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_3]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_4]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_5]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_6]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_7]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_8]
+wander_range = 10
+
+[.draconic_jadinko_kharazi_jungle_9]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_2]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_3]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_4]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_5]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_6]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_7]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_8]
+wander_range = 10
+
+[.igneous_jadinko_kharazi_jungle_9]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_2]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_3]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_4]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_5]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_6]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_7]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_8]
+wander_range = 10
+
+[.cannibal_jadinko_kharazi_jungle_9]
+wander_range = 10
+
+[.zamorak_jadinko_kharazi_jungle]
+wander_range = 5
+
+[.zamorak_jadinko_kharazi_jungle_2]
+wander_range = 5
+
+[.zamorak_jadinko_kharazi_jungle_3]
+wander_range = 5
+
+[.zamorak_jadinko_kharazi_jungle_4]
+wander_range = 5
+
+[.zamorak_jadinko_kharazi_jungle_5]
+wander_range = 5
+
+[.zamorak_jadinko_kharazi_jungle_6]
+wander_range = 5
+
 #[.13166]
 #wander_range = 0
 

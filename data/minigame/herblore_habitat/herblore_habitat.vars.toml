@@ -9,3 +9,80 @@ persist = true
 [farming_vine_herb_patch_herblore_habitat_protect]
 format = "boolean"
 persist = true
+
+# Everything which decides what the player attracts, used to tell when any of it changes
+[habitat_setup]
+format = "string"
+
+# Species of jadinko currently attracted
+[jadinkos_attracted]
+format = "list"
+values = [ "common", "shadow", "igneous", "cannibal", "aquatic", "amphibious", "carrion", "diseased", "camouflaged", "draconic", "saradomin", "guthix", "zamorak" ]
+
+# Species of jadinko caught this week
+[jadinkos_caught]
+format = "list"
+persist = true
+values = [ "common", "shadow", "igneous", "cannibal", "aquatic", "amphibious", "carrion", "diseased", "camouflaged", "draconic", "saradomin", "guthix", "zamorak" ]
+
+[jadinko_week]
+format = "int"
+persist = true
+
+[jadinko_reward_claimed]
+format = "boolean"
+persist = true
+
+[god_jadinko_reward_claimed]
+format = "boolean"
+persist = true
+
+[jadinko_saradomin_feature]
+format = "string"
+persist = true
+
+[jadinko_saradomin_bush]
+format = "string"
+persist = true
+
+[jadinko_saradomin_tree]
+format = "string"
+persist = true
+
+[jadinko_guthix_feature]
+format = "string"
+persist = true
+
+[jadinko_guthix_bush]
+format = "string"
+persist = true
+
+[jadinko_guthix_tree]
+format = "string"
+persist = true
+
+[jadinko_zamorak_feature]
+format = "string"
+persist = true
+
+[jadinko_zamorak_bush]
+format = "string"
+persist = true
+
+[jadinko_zamorak_tree]
+format = "string"
+persist = true
+
+# Species Papa Mambo is keeping away
+[jadinko_ward]
+format = "string"
+persist = true
+
+# Minutes left of the ward
+[jadinko_ward_minutes]
+format = "int"
+persist = true
+
+[habitat_free_seeds]
+format = "boolean"
+persist = true
