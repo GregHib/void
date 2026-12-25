@@ -47,7 +47,20 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
         }
 
         entered("fishing_trawler_port") {
+            forbidSummoning()
             board()
+        }
+
+        exited("fishing_trawler_port") {
+            clear("no_summoning_message")
+            // Anyone who got off before the ship left stays behind
+            if (!atSea(this)) {
+                clear("fishing_trawler_crew")
+            }
+        }
+
+        entered("fishing_trawler") {
+            forbidSummoning()
         }
 
         npcTimerStart("fishing_trawler") { 1 }
@@ -61,15 +74,18 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
         }
 
         playerDespawn {
-            if (atSea(this)) {
-                tele(Areas["fishing_trawler_shore"])
-            }
+            washAshore()
         }
 
         // Anyone the server stopped with aboard has no trip to come back to
         playerSpawn {
+            washAshore()
+        }
+
+        // https://runescape.wiki/w/Fishing_Trawler?oldid=3802035 is marked as a safe activity
+        playerDeath {
             if (atSea(this)) {
-                tele(Areas["fishing_trawler_shore"])
+                it.dropItems = false
             }
         }
 
@@ -82,6 +98,16 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
         objectOperate("Operate", "fishing_trawler_winch") {
             // https://youtu.be/MumksJj1CO4?t=312
             message("It seems the winch is jammed - I can't move it.")
+        }
+    }
+
+    private fun Player.forbidSummoning() {
+        set("no_summoning_message", "You can't summon a familiar on the trawler.") // TODO proper message
+    }
+
+    private fun Player.washAshore() {
+        if (atSea(this)) {
+            tele(Areas["fishing_trawler_shore"].let { it.random(this) ?: it.random() })
         }
     }
 
@@ -140,6 +166,9 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
     }
 
     private suspend fun Player.sailOut() {
+        if (!get("fishing_trawler_crew", false)) {
+            return
+        }
         TrawlerCatch.discard(this)
         set("fishing_trawler_sailed", true)
         journey("port_khazard_to_sea", "You sail out to Sea.")
@@ -176,6 +205,7 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
     }
 
     private fun Player.goAshore() {
+        clear("no_summoning_message")
         clear("fishing_trawler_crew")
         close("fishing_trawler_overlay")
         clearCamera()
@@ -204,7 +234,9 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
         }
         val water = inc("trawler_water", TrawlerLeaks.open())
         TrawlerLeaks.spring(crew.size)
-        if (water >= capacity(crew.size)) {
+        // The ship doesn't shrink when some of the crew leave
+        val size = getOrPut("trawler_crew_size") { crew.size }
+        if (water >= capacity(size)) {
             crew.forEach(TrawlerWreck::sink)
             return dock()
         }
@@ -224,7 +256,7 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
         }
         shout()
         for (player in crew) {
-            player.refresh(this, crew.size, step)
+            player.refresh(this, size, step)
             player.tire()
         }
         return STEP_TICKS
@@ -238,6 +270,7 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
         clear("trawler_water")
         clear("trawler_catch")
         clear("trawler_flooded")
+        clear("trawler_crew_size")
         TrawlerLeaks.reset()
         TrawlerNet.reset()
         val waiting = Players.filter { it.tile in Areas["fishing_trawler_port"] }

@@ -3,8 +3,11 @@ package content.minigame.fishing_trawler
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.entity.combat.hit.directHit
 import content.entity.player.bank.bank
+import content.skill.summoning.follower
 import dialogueOption
+import equipItem
 import interfaceOnItem
 import interfaceOption
 import itemOnItem
@@ -29,6 +32,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
@@ -37,12 +41,14 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.Inventory
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FishingTrawlerTest : WorldTest() {
@@ -181,6 +187,102 @@ class FishingTrawlerTest : WorldTest() {
         tickIf { murphy.contains("trawler_step") }
         assertTrue(late.containsMessage("Trawler will leave in 1 minute."))
         assertTrue(murphy["trawler_departure", 0] > 0)
+    }
+
+    @Test
+    fun `Leaving as the ship sets sail stays ashore`() {
+        val player = fisher()
+        board(player)
+        player.skipDialogues()
+        player.levels.set(Skill.Magic, 99)
+        Teleport.teleport(player, Tile(3213, 3424), "modern")
+        murphy["trawler_departure"] = 1
+        tickIf { !murphy.contains("trawler_step") }
+        assertTrue(player["fishing_trawler_crew", false])
+        tick(30)
+        assertEquals(Tile(3213, 3424), player.tile)
+        assertFalse(player["fishing_trawler_crew", false])
+        assertFalse(player.hasOpen("fishing_trawler_overlay"))
+        assertFalse(player.contains("no_summoning_message"))
+    }
+
+    @Test
+    fun `Losing crew doesn't sink the ship`() {
+        val player = fisher()
+        val other = fisher("other")
+        sail(player, other)
+        murphy["trawler_water"] = 110
+        TrawlerWreck.sink(other)
+        step()
+        assertTrue(player["fishing_trawler_crew", false])
+        assertEquals(2, player["fishing_trawler_crew_size", 0])
+    }
+
+    @Test
+    fun `Dying at sea is safe`() {
+        val player = fisher()
+        player.inventory.add("rope", 10)
+        sail(player)
+        player.directHit(player.levels.get(Skill.Constitution))
+        tick(10)
+        assertFalse(FishingTrawler.atSea(player))
+        assertFalse(player["fishing_trawler_crew", false])
+        assertEquals(10, player.inventory.count("rope"))
+    }
+
+    @Test
+    fun `Dying on the barrel is safe`() {
+        val player = fisher()
+        player.inventory.add("rope", 10)
+        sail(player)
+        TrawlerWreck.sink(player)
+        tick(2)
+        player.levels.set(Skill.Constitution, 20)
+        player.tele(1950, 4826)
+        player.objectOption(at(Tile(1950, 4827))!!, "Climb-on")
+        tick(2)
+        player.skipDialogues()
+        tick(10)
+        assertFalse(player.containsMessage("You make it to the shore tired and weary."))
+        assertFalse(FishingTrawler.atSea(player))
+        assertEquals(10, player.inventory.count("rope"))
+    }
+
+    @Test
+    fun `Familiars can't be summoned aboard`() {
+        val player = fisher()
+        player.levels.set(Skill.Summoning, 99)
+        player.experience.set(Skill.Summoning, 14000000.0)
+        player.inventory.add("spirit_wolf_pouch")
+        board(player)
+        player.skipDialogues()
+        player.itemOption("Summon", "spirit_wolf_pouch")
+        tick(4)
+        assertTrue(player.containsMessage("You can't summon a familiar on the trawler."))
+        sail(player)
+        player.itemOption("Summon", "spirit_wolf_pouch")
+        tick(4)
+        assertNull(player.follower)
+        assertTrue(player.inventory.contains("spirit_wolf_pouch"))
+        player.tele(3221, 3218)
+        tick()
+        player.itemOption("Summon", "spirit_wolf_pouch")
+        tick(4)
+        assertNotNull(player.follower)
+    }
+
+    @Test
+    fun `Changing weapon doesn't stop a player swimming`() {
+        val player = fisher()
+        player.inventory.add("bronze_sword")
+        sail(player)
+        TrawlerWreck.sink(player)
+        tick(2)
+        val swimming = player.appearance.emote
+        player.equipItem("bronze_sword")
+        tick()
+        assertTrue(player.equipment.contains("bronze_sword"))
+        assertEquals(swimming, player.appearance.emote)
     }
 
     @Test
@@ -445,8 +547,14 @@ class FishingTrawlerTest : WorldTest() {
     fun `Logging out leaves the crew`() {
         val player = fisher()
         sail(player)
+        // Would pick the south east corner, which is water
+        setRandom(object : FakeRandom() {
+            private var picks = 0
+            override fun nextInt(from: Int, until: Int) = if (picks++ < 2) (if (picks == 1) until - 1 else from) else from
+        })
         Despawn.player(player)
         assertTrue(player.tile in Areas["fishing_trawler_shore"])
+        assertFalse(player.tile == Tile(2675, 3221))
     }
 
     @Test

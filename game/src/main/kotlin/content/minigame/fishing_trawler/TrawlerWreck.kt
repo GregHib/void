@@ -25,10 +25,14 @@ class TrawlerWreck : Script {
     init {
         objectOperate("Climb-on", "fishing_trawler_barrel") {
             statement("You climb onto the floating barrel and begin to kick your way to the shore.")
+            // Taken before reaching shore as dying is only safe at sea
+            directHit(20)
+            if (dead) {
+                return@objectOperate
+            }
             tele(Areas["fishing_trawler_shore"].let { it.random(this) ?: it.random() })
             // https://youtu.be/sl6i7lK_re0?t=78
             message("You make it to the shore tired and weary.")
-            directHit(20)
         }
 
         objectOperate("Climb-on", "fishing_trawler_barrel_2,fishing_trawler_barrel_3") {
