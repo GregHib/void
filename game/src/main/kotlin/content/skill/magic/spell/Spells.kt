@@ -1,6 +1,7 @@
 package content.skill.magic.spell
 
 import content.area.wilderness.inMultiCombat
+import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.skill.melee.weapon.multiTargets
 import world.gregs.voidps.engine.Script
@@ -23,7 +24,7 @@ class Spells : Script {
             if (spell.endsWith("_burst") || spell.endsWith("_barrage")) {
                 val targets = multiTargets(this, target, 9)
                 for (targ in targets) {
-                    targ.directHit(this, random.nextInt(0..damage), type, weapon, spell)
+                    targ.directHit(this, Target.damageLimitModifiers(this, targ, random.nextInt(0..damage), type, weapon, spell), type, weapon, spell)
                 }
             }
         }

@@ -44,7 +44,8 @@ class NexBlood : Script {
         }
 
         npcDeath("blood_reaver") {
-            if (get("nex_summoned", false)) {
+            // Also those which are already collapsing
+            if (contains("nex_summoned")) {
                 it.respawn = false
             }
         }

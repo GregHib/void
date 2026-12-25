@@ -15,7 +15,11 @@ import content.entity.effect.stun
 import content.entity.effect.stunned
 import content.entity.effect.toxin.poison
 import content.entity.effect.transform
+import content.skill.magic.spell.spell
+import content.skill.prayer.Prayer
 import content.skill.prayer.PrayerConfigs
+import content.skill.prayer.setDrain
+import content.skill.ranged.ammo
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
@@ -36,6 +40,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.charge
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.map.Overlap
 import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
@@ -112,6 +117,66 @@ class NexTest : WorldTest() {
 
         assertEquals(next, nex["nex_phase", ""])
         assertEquals(100, player.hit(nex, offensiveType = "range", damage = 100))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "barrage,false",
+        "chinchompa,false",
+        "dragon_bolts,false",
+        "retribution,false",
+        "barrage,true",
+        "chinchompa,true",
+        "dragon_bolts,true",
+        "retribution,true",
+    )
+    fun `Mages are shielded from indirect hits until called on`(attack: String, exposed: Boolean) {
+        val (player, nex) = fight("smoke")
+        val glacies = NPCs.add("glacies", far.addX(1))
+        nex.tele(far.addX(2))
+        tick()
+        glacies["nex_exposed"] = exposed
+        setRandom(object : FakeRandom() {
+            override fun nextDouble() = 0.0
+            override fun nextInt(until: Int) = until - 1
+            override fun nextInt(from: Int, until: Int) = until - 1
+        })
+
+        when (attack) {
+            "barrage" -> {
+                player.spell = "ice_barrage"
+                player.hit(nex, offensiveType = "magic", damage = 200)
+            }
+            "chinchompa" -> player.hit(nex, weapon = Item("red_chinchompa"), offensiveType = "range", damage = 200)
+            "dragon_bolts" -> {
+                player.ammo = "dragon_bolts_e"
+                player.hit(glacies, weapon = Item("rune_crossbow"), offensiveType = "range", damage = 0)
+            }
+            "retribution" -> {
+                player.addVarbit(PrayerConfigs.ACTIVE_PRAYERS, "retribution")
+                player.levels.set(Skill.Prayer, 99)
+                player.levels.set(Skill.Constitution, 0)
+            }
+        }
+        tick(5)
+
+        assertEquals(exposed, glacies.levels.get(Skill.Constitution) < 6000)
+    }
+
+    @ParameterizedTest
+    @CsvSource("true,18000", "false,17980")
+    fun `Recoil can't hurt Nex until her mage dies`(barrier: Boolean, health: Int) {
+        val (player, nex) = fight("shadow")
+        nex.levels.set(Skill.Constitution, 18000)
+        nex["nex_barrier"] = barrier
+        player.equipment.set(EquipSlot.Ring.index, "ring_of_recoil")
+        player.equipment.charge(player, EquipSlot.Ring.index, 400)
+
+        nex.hit(player, offensiveType = "damage", delay = 0, damage = 100)
+        tick()
+
+        assertEquals(890, player.levels.get(Skill.Constitution))
+        assertEquals(health, nex.levels.get(Skill.Constitution))
     }
 
     @ParameterizedTest
@@ -467,6 +532,25 @@ class NexTest : WorldTest() {
         assertFalse(nex.visuals.hits.needsReset())
     }
 
+    @ParameterizedTest
+    @CsvSource("true", "false")
+    fun `Summoned reavers stay dead`(collapsing: Boolean) {
+        val (player, nex) = fight("blood")
+        nex["nex_barrier"] = true // No new reavers
+        val reaver = NPCs.add("blood_reaver", nex.tile.addX(4))
+        reaver["nex_summoned"] = true
+        tick()
+
+        if (collapsing) {
+            special(nex, player, "siphon")
+        }
+        reaver.levels.set(Skill.Constitution, 10)
+        reaver.directHit(player, 10)
+        tick(50)
+
+        assertTrue(NPCs.at(far.regionLevel).none { it.id == "blood_reaver" })
+    }
+
     @Test
     fun `Blood attacks heal without a hitsplat`() {
         val (player, nex) = fight("blood")
@@ -791,7 +875,9 @@ class NexTest : WorldTest() {
         val (player, nex) = fight("smoke")
         val defence = nex.levels.get(Skill.Defence)
         nex.levels.drain(Skill.Defence, 100)
+        nex.setDrain(Skill.Defence, 10, 10)
         assertEquals(defence - 100, nex.levels.get(Skill.Defence))
+        assertEquals(80, Prayer.effectiveLevelModifier(nex, Skill.Defence, accuracy = false, level = 100))
         val fumus = NPCs.add("fumus", Tile(2913, 5215))
         fumus["nex_exposed"] = true
         tick()
@@ -802,6 +888,7 @@ class NexTest : WorldTest() {
 
         assertEquals("shadow", nex["nex_phase", ""])
         assertEquals(defence, nex.levels.get(Skill.Defence))
+        assertEquals(100, Prayer.effectiveLevelModifier(nex, Skill.Defence, accuracy = false, level = 100))
     }
 
     @ParameterizedTest

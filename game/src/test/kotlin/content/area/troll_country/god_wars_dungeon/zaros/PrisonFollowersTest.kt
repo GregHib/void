@@ -3,6 +3,7 @@ package content.area.troll_country.god_wars_dungeon.zaros
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.effect.stunned
@@ -50,6 +51,23 @@ class PrisonFollowersTest : WorldTest() {
         Hunt.hunt(npc, player, "ancient_prison")
         tick(2)
         assertEquals(player, npc.target)
+    }
+
+    @ParameterizedTest
+    @CsvSource("ancient_warrior", "ancient_ranger", "ancient_mage_god_wars_dungeon", "blood_reaver")
+    fun `Followers come back after being killed`(id: String) {
+        val player = createPlayer(tile)
+        val npc = createNPC(id, tile.addX(2))
+
+        npc.levels.set(Skill.Constitution, 10)
+        npc.directHit(player, 10)
+        tick(10)
+        assertTrue(npc.hide)
+        tick(30)
+
+        assertFalse(npc.hide)
+        assertFalse(npc.dead)
+        assertEquals(npc.levels.getMax(Skill.Constitution), npc.levels.get(Skill.Constitution))
     }
 
     @Test
