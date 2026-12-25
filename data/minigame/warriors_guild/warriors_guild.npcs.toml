@@ -67,7 +67,7 @@ slayer_xp = 100.0
 categories = ["hill_giants", "cyclopes"]
 respawn_delay = 30
 examine = "A one-eyed woman eater."
-drop_table = "cyclops"
+drop_table = "warriors_guild_cyclops"
 combat_def = "cyclops"
 
 [cyclopse_hammer_steel]
@@ -83,7 +83,7 @@ slayer_xp = 55.0
 categories = ["hill_giants", "cyclopes"]
 respawn_delay = 30
 examine = "A one-eyed man eater."
-drop_table = "cyclops"
+drop_table = "warriors_guild_cyclops"
 combat_def = "cyclops"
 
 [cyclopse_club_lepard]
@@ -91,7 +91,7 @@ id = 4291
 clone = "cyclopse_hammer_steel"
 hitpoints = 750
 def = 26
-drop_table = "cyclops"
+drop_table = "warriors_guild_cyclops"
 combat_def = "cyclops"
 categories = ["cyclopes", "hill_giants"]
 
@@ -102,21 +102,21 @@ hitpoints = 750
 att = 47
 str = 50
 def = 26
-drop_table = "cyclops"
+drop_table = "warriors_guild_cyclops"
 combat_def = "cyclops"
 categories = ["cyclopes", "hill_giants"]
 
 [cyclopse_club_mohawk]
 id = 6079
 clone = "cyclopse_hammer"
-drop_table = "cyclops"
+drop_table = "warriors_guild_cyclops"
 combat_def = "cyclops"
 categories = ["cyclopes", "hill_giants"]
 
 [cyclopse_knife]
 id = 4292
 clone = "cyclopse_hammer"
-drop_table = "cyclops"
+drop_table = "warriors_guild_cyclops"
 combat_def = "cyclops"
 categories = ["cyclopes", "hill_giants"]
 
@@ -225,3 +225,18 @@ attack_bonus = 4
 immune_poison = true
 drop_table = "animated_rune_armour"
 examine = "Animated rune armour."
+
+[cyclossus]
+id = 3478
+hitpoints = 3280
+att = 130
+str = 130
+def = 130
+style = "crush"
+max_hit_melee = 94
+attack_speed = 7
+slayer_xp = 350.0
+categories = ["cyclopes"]
+drop_table = "cyclossus"
+combat_def = "cyclossus"
+examine = "A big, mean cyclops."

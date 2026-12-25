@@ -1,0 +1,33 @@
+[warriors_guild_stab]
+id = 679
+
+[warriors_guild_blunt]
+id = 680
+
+[warriors_guild_slash]
+id = 681
+
+[warriors_guild_magic]
+id = 682
+
+[warriors_guild_kegs_fall_5]
+id = 684
+
+[warriors_guild_kegs_fall_4]
+id = 685
+
+[warriors_guild_kegs_fall_3]
+id = 686
+
+[warriors_guild_kegs_fall_2]
+id = 687
+
+[warriors_guild_kegs_fall_1]
+id = 688
+
+[warriors_guild_shot]
+id = 690
+
+[warriors_guild_stunned]
+id = 80
+height = 96

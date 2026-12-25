@@ -60,7 +60,7 @@ interface TargetStrategy {
     )
 
     companion object {
-        fun noRun(character: Character) = character is Player && (character.equipped(EquipSlot.Weapon).id == "stone_bowl" || character.equipped(EquipSlot.Hat).id.contains("bedsheet"))
+        fun noRun(character: Character) = character is Player && (character.equipped(EquipSlot.Weapon).id == "stone_bowl" || character.equipped(EquipSlot.Hat).id.contains("bedsheet") || character.equipped(EquipSlot.Hat).id.endsWith("_barrel") || character.equipped(EquipSlot.Hat).id.endsWith("_barrels"))
 
         operator fun <T : Any> invoke(source: Character, entity: T): TargetStrategy = when (entity) {
             is Tile -> TileTargetStrategy(entity)

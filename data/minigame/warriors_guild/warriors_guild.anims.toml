@@ -1,0 +1,53 @@
+[warriors_guild_dummy_pop]
+id = 4164
+
+[warriors_guild_armour_rise]
+id = 4166
+
+[warriors_guild_defend_blunt]
+id = 4168
+
+[warriors_guild_defend_stab]
+id = 4169
+
+[warriors_guild_defend_slash]
+id = 4170
+
+[warriors_guild_defend_magic]
+id = 4171
+
+[warriors_guild_fail_blunt]
+id = 4172
+
+[warriors_guild_fail_stab]
+id = 4173
+
+[warriors_guild_fail_slash]
+id = 4174
+
+[warriors_guild_fail_magic]
+id = 4175
+
+[warriors_guild_keg_lift]
+id = 4180
+
+[warriors_guild_shot_standing]
+id = 15079
+
+[warriors_guild_shot_step]
+id = 15080
+
+[warriors_guild_shot_spin]
+id = 15078
+
+[cyclossus_attack]
+id = 15083
+
+[cyclossus_defend]
+id = 15084
+
+[cyclossus_death]
+id = 15085
+
+[cyclossus_blink_attack]
+id = 15086

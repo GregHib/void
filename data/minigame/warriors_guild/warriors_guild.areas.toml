@@ -7,3 +7,32 @@ tags = ["teleport"]
 x = [2816, 2879]
 y = [3520, 3583]
 tags = ["no_cannon"]
+
+[warriors_guild_cyclops_room]
+x = [2847, 2878, 2878, 2837, 2837, 2847]
+y = [3533, 3533, 3557, 3557, 3543, 3543]
+level = 2
+
+[warriors_guild_building]
+x = [2837, 2876]
+y = [3533, 3557]
+
+[warriors_guild_dummy_room]
+x = [2854, 2861]
+y = [3548, 3555]
+level = 0
+
+[warriors_guild_catapult_room]
+x = [2837, 2847]
+y = [3542, 3556]
+level = 1
+
+[warriors_guild_keg_room]
+x = [2861, 2877]
+y = [3536, 3543]
+level = 1
+
+[warriors_guild_catapult_target]
+x = [2842, 2842]
+y = [3545, 3545]
+level = 1
