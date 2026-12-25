@@ -1,6 +1,7 @@
 package content.skill.magic.book.ancient
 
 import content.entity.effect.freeze
+import content.entity.effect.frozen
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.Character
@@ -21,6 +22,10 @@ class IceSpells : Script {
         if (ticks <= 0) {
             return
         }
-        source.freeze(target, ticks)
+        val wasAlreadyFrozen = target.frozen
+        val applied = source.freeze(target, ticks)
+        if (applied && !wasAlreadyFrozen) {
+            target["just_frozen"] = true
+        }
     }
 }
