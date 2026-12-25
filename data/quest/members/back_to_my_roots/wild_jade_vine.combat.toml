@@ -1,0 +1,9 @@
+# TODO magic attacks and binding
+[wild_jade_vine]
+death_anim = "wild_jade_vine_death"
+
+[wild_jade_vine.melee]
+range = 1
+anim = "wild_jade_vine_attack"
+target_hit = { offense = "crush", max = 158 }
+impact_poison = 70

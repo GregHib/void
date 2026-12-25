@@ -1,0 +1,14 @@
+[wild_jade_vine]
+id = 3409
+attack_speed = 4
+hitpoints = 2500
+att = 130
+str = 130
+def = 80
+style = "crush"
+max_hit_melee = 158
+hunt_mode = "aggressive"
+combat_def = "wild_jade_vine"
+slayer_level = 59
+slayer_xp = 2500.0
+examine = "A sentient plant - ready, willing and able to kill."
