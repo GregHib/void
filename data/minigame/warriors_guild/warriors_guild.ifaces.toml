@@ -1,3 +1,58 @@
 [warriors_guild]
 id = 1057
+type = "game_screen_overlay"
 
+[.tags]
+id = 34
+
+[warriors_guild_token_options]
+id = 1058
+
+[.single]
+id = 2
+
+[.all]
+id = 3
+
+[.balance]
+id = 22
+
+[.strength]
+id = 23
+
+[.combat]
+id = 24
+
+[.attack]
+id = 25
+
+[.defence]
+id = 26
+
+[.accept]
+id = 44
+
+[.close]
+id = 69
+
+[warriors_guild_catapult_key]
+id = 410
+
+[warriors_guild_defence_style]
+id = 411
+type = "worn_equipment_tab"
+
+[.stab]
+id = 0
+
+[.blunt]
+id = 1
+
+[.slash]
+id = 2
+
+[.magic]
+id = 3
+
+[warriors_guild_dummy_key]
+id = 412

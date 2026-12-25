@@ -45,6 +45,10 @@ class Equipping : Script {
                 message("You should return the falcon to Matthias instead of just dropping it.")
                 return@itemOption
             }
+            if (item.id.endsWith("_barrel") || item.id.endsWith("_barrels")) {
+                message("You can't remove the kegs from your head; you'd drop them!")
+                return@itemOption
+            }
             val cloak = item.id.endsWith("_cloak_castle_wars")
             if ((cloak || item.id.startsWith("saradomin_team") || item.id.startsWith("zamorak_team")) && (tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"])) {
                 message("You can't remove your team's colours.")
@@ -121,6 +125,16 @@ class Equipping : Script {
         if (item.id.startsWith("bedsheet") && player.tile !in Areas["port_phasmatys"]) {
             player.message("I'll only wear the bedsheet inside Port Phasmatys!")
             return
+        }
+        if (item.id == "defensive_shield") {
+            if (player.tile !in Areas["warriors_guild_catapult_target"]) {
+                player.message("You may not equip this shield outside the target area in the Warriors' Guild.")
+                return
+            }
+            if (player.has(EquipSlot.Weapon)) {
+                player.message("You will need to make sure your sword hand is free to equip this shield.")
+                return
+            }
         }
         if (!equip(player, item, slot)) {
             player.inventoryFull()

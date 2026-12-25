@@ -1,0 +1,108 @@
+# Varps 787, 788, 791, 793 and 2030. The overlay (1057) and token options (1058) read these directly.
+[warriors_guild_defence_style]
+id = 2247
+format = "list"
+values = ["magic", "stab", "blunt", "slash"]
+
+[warriors_guild_keg_1]
+id = 2252
+format = "boolean"
+
+[warriors_guild_keg_2]
+id = 2253
+format = "boolean"
+
+[warriors_guild_keg_3]
+id = 2254
+format = "boolean"
+
+[warriors_guild_keg_4]
+id = 2255
+format = "boolean"
+
+[warriors_guild_keg_5]
+id = 2256
+format = "boolean"
+
+# Order the five tag locations are shown in on the overlay, each 1-5
+[warriors_guild_tag_1]
+id = 8648
+format = "int"
+
+[warriors_guild_tag_2]
+id = 8649
+format = "int"
+
+[warriors_guild_tag_3]
+id = 8650
+format = "int"
+
+[warriors_guild_tag_4]
+id = 8651
+format = "int"
+
+[warriors_guild_tag_5]
+id = 8652
+format = "int"
+
+[warriors_guild_tagged_1]
+id = 8655
+format = "boolean"
+
+[warriors_guild_tagged_2]
+id = 8656
+format = "boolean"
+
+[warriors_guild_tagged_3]
+id = 8657
+format = "boolean"
+
+[warriors_guild_tagged_4]
+id = 8658
+format = "boolean"
+
+[warriors_guild_tagged_5]
+id = 8659
+format = "boolean"
+
+[warriors_guild_token_type]
+id = 8661
+format = "list"
+persist = true
+values = ["all", "attack", "defence", "strength", "combat", "balance"]
+
+[warriors_guild_strength_tokens]
+id = 8662
+format = "int"
+persist = true
+
+[warriors_guild_defence_tokens]
+id = 8663
+format = "int"
+persist = true
+
+[warriors_guild_attack_tokens]
+id = 8664
+format = "int"
+persist = true
+
+[warriors_guild_combat_tokens]
+id = 8665
+format = "int"
+persist = true
+
+[warriors_guild_balance_tokens]
+id = 8666
+format = "int"
+persist = true
+
+[warriors_guild_single_token_type]
+id = 8668
+format = "list"
+persist = true
+values = ["none", "attack", "defence", "strength", "combat", "balance"]
+
+[warriors_guild_all_tokens]
+id = 8669
+format = "boolean"
+persist = true

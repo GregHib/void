@@ -1,3 +1,119 @@
 [magical_animator]
 id = 15621
 examine = "A device for bringing suits of armour to life."
+
+[warriors_guild_catapult]
+id = 15616
+examine = "A large, dwarven-made catapult."
+
+[warriors_guild_catapult_stab]
+id = 15617
+
+[warriors_guild_catapult_magic]
+id = 15618
+
+[warriors_guild_catapult_blunt]
+id = 15619
+
+[warriors_guild_catapult_slash]
+id = 15620
+
+[warriors_guild_dummy_accurate]
+id = 15624
+examine = "Hit me with an accurate attack."
+
+[warriors_guild_dummy_slash]
+id = 15625
+examine = "Hit me with a slash attack."
+
+[warriors_guild_dummy_aggressive]
+id = 15626
+examine = "Hit me with an aggressive attack."
+
+[warriors_guild_dummy_controlled]
+id = 15627
+examine = "Hit me with a controlled attack."
+
+[warriors_guild_dummy_crush]
+id = 15628
+examine = "Hit me with a crush attack."
+
+[warriors_guild_dummy_stab]
+id = 15629
+examine = "Hit me with a stab attack."
+
+[warriors_guild_dummy_defensive]
+id = 15630
+examine = "Hit me with a defensive attack."
+
+[warriors_guild_hole_accurate]
+id = 15631
+
+[warriors_guild_hole_slash]
+id = 15632
+
+[warriors_guild_hole_aggressive]
+id = 15633
+
+[warriors_guild_hole_controlled]
+id = 15634
+
+[warriors_guild_hole_crush]
+id = 15635
+
+[warriors_guild_hole_stab]
+id = 15636
+
+[warriors_guild_hole_defensive]
+id = 15637
+
+[warriors_guild_dummy_scroll]
+id = 15656
+examine = "Information about the dummies."
+
+[warriors_guild_catapult_scroll]
+id = 15657
+examine = "Information about the catapult."
+
+[18lb_shot_pile]
+id = 15664
+examine = "A pile of 18lb shot."
+
+[22lb_shot_pile]
+id = 15665
+examine = "A pile of 22lb shot."
+
+[warriors_guild_keg]
+id = 15668
+examine = "A keg of ale."
+
+[warriors_guild_keg_2]
+id = 15669
+
+[warriors_guild_keg_3]
+id = 15670
+
+[warriors_guild_keg_4]
+id = 15671
+
+[warriors_guild_keg_5]
+id = 15672
+
+[warriors_guild_keg_1]
+id = 15673
+
+[warriors_guild_signpost]
+id = 56887
+examine = "Kamfreena's cyclops tally."
+
+[warriors_guild_tag_keg]
+id = 56888
+
+[warriors_guild_tag_barrel]
+id = 56890
+
+[warriors_guild_tag_boxes]
+id = 56891
+
+[warriors_guild_tag_shelves]
+id = 56892
