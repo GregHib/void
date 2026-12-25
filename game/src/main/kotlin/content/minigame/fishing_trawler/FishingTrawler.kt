@@ -314,7 +314,7 @@ class FishingTrawler(private val patrols: PatrolDefinitions) : Script {
 
         private const val STEP_TICKS = 5
 
-        // TODO 1,200 ticks to match the 12 minutes shown, but footage has each of them last only 50 seconds
+        // A real 12 minutes as the overlay says, though in footage each minute shown lasts only 50 seconds
         private const val STEPS = 240
         private const val MINUTES = 12
 
