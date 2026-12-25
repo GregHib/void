@@ -454,3 +454,81 @@ format = "int"
 [hamper_swordfish]
 persist = true
 format = "int"
+
+[creature_creation_placed]
+persist = true
+format = "bitwise"
+values = [ "feather", "eye_of_newt", "cowhide", "unicorn_horn", "red_spiders_eggs", "raw_sardine", "raw_swordfish", "raw_chicken", "raw_jubbly", "raw_lobster", "giant_frog_legs", "raw_cave_eel" ]
+
+[museum_quiz_lizard]
+persist = true
+format = "int"
+
+[museum_quiz_battle_tortoise]
+persist = true
+format = "int"
+
+[museum_quiz_dragon]
+persist = true
+format = "int"
+
+[museum_quiz_wyvern]
+persist = true
+format = "int"
+
+[museum_quiz_snail]
+persist = true
+format = "int"
+
+[museum_quiz_snake]
+persist = true
+format = "int"
+
+[museum_quiz_seaslug]
+persist = true
+format = "int"
+
+[museum_quiz_monkey]
+persist = true
+format = "int"
+
+[museum_quiz_kalphite_queen]
+persist = true
+format = "int"
+
+[museum_quiz_terrorbird]
+persist = true
+format = "int"
+
+[museum_quiz_penguine]
+persist = true
+format = "int"
+
+[museum_quiz_mole]
+persist = true
+format = "int"
+
+[museum_quiz_camel]
+persist = true
+format = "int"
+
+[museum_quiz_leech]
+persist = true
+format = "int"
+
+[museum_quiz_started]
+persist = true
+format = "boolean"
+
+[museum_quiz_rewarded]
+persist = true
+format = "boolean"
+
+[museum_quests_told]
+persist = true
+format = "bitwise"
+values = [ "defender_of_varrock", "demon_slayer", "dig_site", "glorious_memories", "the_grand_tree", "hazeel_cult", "in_aid_of_the_myreque", "making_history", "meeting_history", "merlins_crystal", "observatory_quest", "priest_in_peril", "rune_mysteries", "shield_of_arrav", "temple_of_ikov", "what_lies_below" ]
+
+[museum_clerk_rewards]
+persist = true
+format = "int"

@@ -30,6 +30,17 @@ class ArdougneTasks : Script {
             }
         }
 
+        npcDeath("unicow,swordchick,frogeel") {
+            val killer = killer
+            if (killer is Player) {
+                when (id) {
+                    "unicow" -> killer["creator_and_destroyer_task"] = true
+                    "swordchick" -> killer["are_you_chicken_task"] = true
+                    "frogeel" -> killer["it_just_croaked_task"] = true
+                }
+            }
+        }
+
         npcDeath("shadow_warrior") {
             val killer = killer
             if (killer is Player) {
