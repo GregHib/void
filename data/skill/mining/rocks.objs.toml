@@ -2186,3 +2186,7 @@ examine = "A rocky outcrop."
 clone = "runite_rocks_old_1"
 id = 45070
 examine = "A rocky outcrop."
+
+[rubium_vein]
+id = 29746
+examine = "A vein of a volatile red ore."
