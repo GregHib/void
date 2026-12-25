@@ -25,19 +25,19 @@ import java.util.concurrent.TimeUnit
 object Tasks {
 
     // Remove a task from here when its content is added
-    private val missing = setOf(
-        "it_all_adze_up_task", // Inferno adze is a reward from All Fired Up
-        "nomadness_task",
-        "double_jointed_task",
-        "gone_fishing_task",
-        "catching_some_rays_task",
-        "a_periodic_table_task",
-        "they_like_me_they_really_like_me_task",
-        "thats_not_a_knife_task",
-        "flawless_victory_task",
-        "family_values_task",
-        "child_of_saradomin_task",
-        "are_you_being_served_task",
+    internal val missing = setOf(
+        "it_all_adze_up_task", // #1531
+        "nomadness_task", // #1516
+        "double_jointed_task", // #1532
+        "gone_fishing_task", // #1530
+        "catching_some_rays_task", // #1530
+        "a_periodic_table_task", // #1526
+        "they_like_me_they_really_like_me_task", // #1533
+        "thats_not_a_knife_task", // #1533
+        "flawless_victory_task", // #1520
+        "family_values_task", // #1511
+        "child_of_saradomin_task", // #1511
+        "are_you_being_served_task", // #1511
     )
 
     fun isCompleted(player: Player, id: String): Boolean {

@@ -7,6 +7,7 @@ import itemOption
 import objectOption
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.definition.StructDefinitions
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -16,6 +17,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class TaskSystemTest : WorldTest() {
@@ -195,5 +197,12 @@ class TaskSystemTest : WorldTest() {
         player["window_shopping_task"] = true
 
         assertTrue(player.containsVarbit("unlocked_music_${get<MusicTracks>().get("the_task_at_hand")!!.index!! / 32}", "the_task_at_hand"))
+    }
+
+    @Test
+    fun `Every skipped task exists`() {
+        for (task in Tasks.missing) {
+            assertNotNull(VariableDefinitions.get(task), task)
+        }
     }
 }
