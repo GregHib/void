@@ -3143,6 +3143,7 @@ req_items = "304 coins (plus up to 30 more to buy the ales), pot of flour, egg, 
 req_combat = "None."
 points = 1
 reward = "Increased access to the Culinaromancer's chest"
+variables = ["rfd_rohak"]
 xp = "1,000 Cooking XP<br>1,000 Slayer XP"
 
 [recruitment_drive]

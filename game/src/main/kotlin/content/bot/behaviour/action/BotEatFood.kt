@@ -36,7 +36,8 @@ data class BotEatFood(
         val inventory = player.inventory
         for (index in inventory.indices) {
             val item = inventory[index]
-            if (item.isEmpty()) {
+            // Rock cakes hurt and are never used up
+            if (item.isEmpty() || item.id.startsWith("dwarven_rock_cake")) {
                 continue
             }
             val option = item.def.options.indexOf("Eat")

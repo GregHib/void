@@ -2,3 +2,9 @@
 id = 1850
 format = "list"
 values = ["unstarted", "started", "stage2", "stage3", "stage4", "completed"]
+
+# Whether the old dwarf under White Wolf Mountain has introduced himself as Rohak
+[rfd_rohak]
+id = 1890
+format = "list"
+values = ["unstarted", "completed"]

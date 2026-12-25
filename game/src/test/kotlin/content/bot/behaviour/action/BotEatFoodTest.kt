@@ -45,9 +45,11 @@ class BotEatFoodTest {
         ItemDefinitions.set(
             arrayOf(
                 ItemDefinition(id = 100, options = arrayOf("Eat"), stringId = "shark"),
+                ItemDefinition(id = 101, options = arrayOf("Eat"), stringId = "dwarven_rock_cake"),
             ),
             mapOf(
                 "shark" to 0,
+                "dwarven_rock_cake" to 1,
             ),
         )
         player.experience.set(Skill.Strength, Level.experience(Skill.Strength, 80))
@@ -76,6 +78,25 @@ class BotEatFoodTest {
 
         assertEquals(BehaviourState.Wait(1, BehaviourState.Running), state)
         assertEquals(100, instruction?.itemId)
+    }
+
+    @Test
+    fun `Doesn't eat rock cakes`() {
+        player.inventory.add("dwarven_rock_cake")
+        player.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 99))
+        player.levels.set(Skill.Constitution, 99)
+        player.levels.drain(Skill.Constitution, multiplier = 0.6)
+        var called = false
+        val world = FakeWorld(execute = { _, _ ->
+            called = true
+            true
+        })
+
+        val state = BotEatFood(50)
+            .update(bot, world, BehaviourFrame(FakeBehaviour()))
+
+        assertEquals(BehaviourState.Success, state)
+        assertFalse(called)
     }
 
     @Test

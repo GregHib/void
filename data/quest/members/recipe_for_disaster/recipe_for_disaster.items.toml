@@ -442,6 +442,7 @@ kept = "Wilderness"
 
 [dwarven_rock_cake_cooled]
 id = 7510
+heals = 0
 tradeable = false
 weight = 0.453
 examine = "Cool and heavy as a brick. Only for dwarf consumption."
