@@ -8,6 +8,9 @@ import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.areaSound
+import world.gregs.voidps.engine.entity.character.mode.DefaultMode
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -122,28 +125,35 @@ class Marasamaw(val drops: DropTables) : Script {
         // The player may have stopped attracting it on the way
         if (jadinko.tile != tile || species(jadinko, player)?.rowId != row.rowId) {
             clear("sprung")
-            jadinko.clear("lured")
+            release(jadinko)
             return
         }
         despawn(100)
         val trap = GameObjects.getLayer(tile, ObjectLayer.GROUND)
         if (trap == null) {
-            jadinko.clear("lured")
+            release(jadinko)
             return
         }
         val success = Level.success(player.levels.get(Skill.Hunter), Traps.chance(this, row))
         jadinko.anim("jadinko_trapped")
         val catching = if (success) trap.replace(row.obj("catching_obj")) else trap
         jadinko.delay(1)
-        jadinko.clear("lured")
+        release(jadinko)
         if (!success) {
             catching.replace(row.obj("wilted_obj"))
             return
         }
         clear("bait")
+        // Whoever else can see it finds another back where this one came from
+        jadinko.tele(jadinko["spawn_tile", jadinko.tile])
         hideJadinko(player, jadinko)
         catching.replace(row.obj("caught_obj"))
         areaSound("box_trap_catch", tile)
+    }
+
+    private fun release(jadinko: NPC) {
+        jadinko.clear("lured")
+        jadinko.mode = DefaultMode.get(jadinko) ?: EmptyMode
     }
 
     private fun species(jadinko: NPC, player: Player): RowDefinition? = Rows.getOrNull("jadinkos.${jadinko.def(player).stringId.removeSuffix("_jadinko")}")

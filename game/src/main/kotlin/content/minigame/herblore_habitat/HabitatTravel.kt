@@ -48,24 +48,26 @@ class HabitatTravel : Script {
                 damage(40)
                 return@objectOperate
             }
+            clearAnim()
             tele(target.tile.add(inwards(target)).copy(level = 1))
         }
 
         objectOperate("Climb-down", "habitat_vine_ground_climb_down") { (target) ->
             anim("habitat_vine_climb")
             delay(2)
+            clearAnim()
             tele(target.tile.add(inwards(target).inverse()).copy(level = 0))
         }
 
         objectOperate("Climb-up", "habitat_vine_top_climb_up") { (target) ->
-            anim("habitat_vine_climb_up")
+            anim("climb_up")
             delay(2)
             tele(target.tile.copy(level = 2))
             exp(Skill.Agility, 10.0)
         }
 
         objectOperate("Climb-down", "habitat_vine_top_climb_down") { (target) ->
-            anim("habitat_vine_climb_down")
+            anim("climb_down")
             delay(2)
             tele(target.tile.add(inwards(target).inverse()).copy(level = 1))
             exp(Skill.Agility, 10.0)
@@ -98,8 +100,12 @@ class HabitatTravel : Script {
         if (tile != start) {
             walkToDelay(start)
         }
+        face(if (north) Direction.NORTH else Direction.SOUTH)
+        // The animation itself carries the player over
         anim("habitat_vine_climb")
-        exactMoveDelay(Tile(x, fence.tile.y + if (north) 1 else -1), delay = 59, direction = if (north) Direction.NORTH else Direction.SOUTH)
+        delay(2)
+        clearAnim()
+        tele(x, fence.tile.y + if (north) 1 else -1)
     }
 
     private fun inwards(vine: GameObject) = if (vine.tile.x < MIDDLE) Direction.EAST else Direction.WEST

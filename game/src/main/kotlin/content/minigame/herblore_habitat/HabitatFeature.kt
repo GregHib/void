@@ -36,11 +36,11 @@ class HabitatFeature : Script {
                 return@interfaceOption
             }
             closeMenu()
+            // https://youtu.be/QYKl41457hU?t=128
+            anim("construction_build")
+            delay(1)
+            areaGfx("smokepuff_large", Tile(2951, 2908))
             set("habitat_feature", feature)
-        }
-
-        variableSet("habitat_feature") { _, _, _ ->
-            areaGfx("habitat_feature_build", Tile(2952, 2909))
         }
     }
 }

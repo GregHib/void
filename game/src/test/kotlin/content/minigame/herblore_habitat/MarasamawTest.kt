@@ -76,6 +76,9 @@ class MarasamawTest : WorldTest() {
             tickIf(limit = 60) { trap(start)?.id != "marasamaw_plant_${row.rowId}" }
             assertEquals(0, player["jadinko_${row.string("group")}_1", 0])
             assertFalse(npc.hide)
+            assertFalse(npc.contains("lured"))
+            tick()
+            assertEquals(start.addY(3), npc.tile)
 
             player.objectOption(trap(start)!!, "Check")
             tick(5)

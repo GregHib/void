@@ -2,7 +2,6 @@ package content.minigame.herblore_habitat
 
 import FakeRandom
 import WorldTest
-import equipItem
 import interfaceOption
 import itemOnObject
 import itemOption
@@ -10,11 +9,13 @@ import objectOption
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import set
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -40,8 +41,7 @@ class HabitatTravelTest : WorldTest() {
     @Test
     fun `Teleport with a worn mask`() {
         val player = createPlayer(Tile(3221, 3218))
-        player.inventory.add("witchdoctor_mask")
-        player.equipItem("witchdoctor_mask", option = "Wear")
+        player.equipment.set(EquipSlot.Hat.index, "witchdoctor_mask")
         tick()
         player.itemOption("Teleport", "witchdoctor_mask", id = "worn_equipment", component = "hat_slot", optionIndex = 1, inventory = "worn_equipment", slot = EquipSlot.Hat.index)
         tick(10)

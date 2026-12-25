@@ -213,6 +213,7 @@ class JadinkoAttractionTest : WorldTest() {
         assertTrue(player.containsMessage("You need a Construction level of 80 to build a dark pit."))
 
         player.interfaceOption("habitat_feature_build", "pond", "Confirm")
+        tick(3)
         assertEquals("pond", player["habitat_feature", "none"])
         assertEquals("habitat_feature_pond", patch.def(player).stringId)
         assertEquals(0.0, player.experience.get(Skill.Construction))
@@ -222,6 +223,7 @@ class JadinkoAttractionTest : WorldTest() {
         player.interfaceOption("habitat_feature_build", "pond", "Confirm")
         assertTrue(player.containsMessage("You already have that feature in place. No need to build it again."))
         player.interfaceOption("habitat_feature_build", "none", "Confirm")
+        tick(3)
         assertEquals("habitat_feature_empty", patch.def(player).stringId)
     }
 }
