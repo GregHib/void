@@ -4,8 +4,30 @@ death_anim = "human_death"
 
 [ancient_ranger.range]
 range = 6
+projectile = { id = "rune_arrow" } # A plain arrow https://youtu.be/Kq5Gg7ZFqs8?t=229 and rune are the only ones they drop https://runescape.wiki/w/Ancient_ranger?oldid=3816585
 target_hit = { offense = "range", max = 650 }
 anim = "ancient_ranger_attack"
+# Three binding arrows in around 74 shots https://youtu.be/FsWSDzAehR4?t=98 and https://youtu.be/dLtnzXiovWU?t=19
+chance = 24
+
+[ancient_ranger.binding_arrow]
+clone = "ancient_ranger.range"
+chance = 1
+
+[ancient_warrior]
+defend_anim = "human_defend"
+death_anim = "human_death"
+
+[ancient_warrior.melee]
+range = 1
+# TODO how often dust is used is estimated from two in around 125 attacks https://youtu.be/gtPDvQBBVRg?t=125 https://youtu.be/i4Eca-f8MJw?t=116 https://youtu.be/FsWSDzAehR4?t=33 and https://youtu.be/Kq5Gg7ZFqs8
+chance = 59
+anim = "sword_lunge"
+target_hit = { offense = "crush", max = 402 }
+
+[ancient_warrior.dust]
+range = 1
+anim = "sword_lunge"
 
 [blood_reaver]
 death_anim = "blood_reaver_death"
@@ -21,6 +43,4 @@ death_anim = "human_death"
 
 [ancient_mage.magic]
 range = 6
-target_hit = { offense = "magic", max = 207 }
-impact_poison = 88
 anim = "ancient_mage_attack"

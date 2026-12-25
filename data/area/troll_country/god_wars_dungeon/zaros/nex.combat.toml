@@ -1,0 +1,103 @@
+# Damage of everything but melee is dealt in the phase scripts, as a cast rolls once for the whole room
+[nex]
+defend_anim = "nex_defend"
+death_anim = "nex_death"
+
+[nex.melee]
+range = 1
+anim = "nex_melee"
+# https://runescape.wiki/w/Nex?oldid=3832207
+target_hit = { offense = "slash", max = 369 }
+
+[nex.smoke]
+range = 8
+condition = "nex_smoke"
+anim = "nex_cast_multi"
+gfx = "nex_smoke_cast"
+
+[nex.shadow]
+range = 8
+condition = "nex_shadow"
+anim = "nex_cast_multi"
+
+[nex.blood]
+range = 8
+condition = "nex_blood"
+anim = "nex_cast"
+
+[nex.ice]
+range = 8
+condition = "nex_ice"
+anim = "nex_cast"
+
+[nex.zaros]
+range = 8
+condition = "nex_zaros"
+anim = "nex_cast_multi"
+gfx = "nex_smoke_cast"
+
+# Specials are only picked by "next_attack"
+[nex.virus]
+range = 8
+condition = "nex_special"
+say = "Let the virus flow through you!"
+anim = "nex_cast_multi"
+
+[nex.no_escape]
+range = 8
+condition = "nex_special"
+say = "There is..."
+anim = "nex_dash"
+gfx = "nex_dash"
+
+[nex.drag]
+range = 8
+condition = "nex_special"
+anim = "nex_cast"
+
+[nex.embrace_darkness]
+range = 8
+condition = "nex_special"
+say = "Embrace darkness!"
+anim = "nex_awaken"
+gfx = "nex_awaken"
+
+[nex.shadow_traps]
+range = 8
+condition = "nex_special"
+say = "Fear the shadow!"
+anim = "nex_summon"
+gfx = "nex_summon"
+
+[nex.siphon]
+range = 8
+condition = "nex_special"
+say = "A siphon will solve this!"
+anim = "nex_siphon"
+gfx = "nex_siphon"
+
+[nex.blood_sacrifice]
+range = 8
+condition = "nex_special"
+say = "I demand a blood sacrifice!"
+
+[nex.containment]
+range = 8
+condition = "nex_special"
+say = "Contain this!"
+anim = "nex_summon"
+
+[nex.ice_prison]
+range = 8
+condition = "nex_special"
+say = "Die now, in a prison of ice!"
+anim = "nex_cast_multi"
+
+# https://runescape.wiki/w/Fumus?oldid=3755465
+[nex_mage]
+death_anim = "human_death"
+defend_anim = "human_defend"
+
+[nex_mage.magic]
+range = 12
+anim = "ancient_mage_attack"

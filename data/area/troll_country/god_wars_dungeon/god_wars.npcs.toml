@@ -10,30 +10,39 @@ examine = "An ancient spirit of nature."
 
 [ancient_warrior]
 id = 13456
+god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "He looks angry and dangerous!"
 drop_table = "ancient_warrior"
-combat_def = "guard"
+combat_def = "ancient_warrior"
 hitpoints = 1500
 att = 388
 str = 388
 def = 1
 max_hit_crush = 402
-hunt_mode = "cowardly"
+attack_speed = 5 # https://youtu.be/FsWSDzAehR4?t=33
+hunt_mode = "ancient_prison"
 
 [ancient_ranger]
 id = 13457
+god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "A dangerous ranger."
 drop_table = "ancient_ranger"
+immune_poison = true
 hitpoints = 1300
 att = 1
 str = 1
 def = 1
 range = 636
 max_hit_range = 650
-hunt_mode = "cowardly"
+attack_speed = 3 # https://youtu.be/FsWSDzAehR4?t=98 and https://youtu.be/dLtnzXiovWU?t=50
+hunt_mode = "ancient_prison"
 
 [blood_reaver]
 id = 13458
+god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "A strange and twisted creature."
 drop_table = "blood_reaver"
 att = 1
@@ -41,11 +50,14 @@ str = 1
 def = 199
 mage = 199
 max_hit_magic = 146
-hitpoints = 1470
-hunt_mode = "cowardly"
+# https://runescape.wiki/w/Blood_reaver?oldid=3843198
+hitpoints = 1010
+hunt_mode = "ancient_prison"
 
 [ancient_mage_god_wars_dungeon]
 id = 13459
+god = "zaros"
+respawn_delay = 25 # TODO unknown, the same as the followers of the other gods
 examine = "A mage well practised in the art of ancient spellcasting."
 drop_table = "ancient_mage"
 hitpoints = 1200
@@ -54,8 +66,9 @@ str = 1
 def = 183
 mage = 183
 max_hit_magic = 207
+attack_speed = 5
 combat_def = "ancient_mage"
-hunt_mode = "cowardly"
+hunt_mode = "ancient_prison"
 
 [nanuq]
 id = 8076

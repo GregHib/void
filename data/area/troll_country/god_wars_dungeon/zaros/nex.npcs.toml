@@ -1,0 +1,62 @@
+# Combat stats aren't recorded anywhere, levels are estimated from her combat level of 1001
+# https://runescape.wiki/w/Nex?oldid=3832207
+[nex]
+id = 13447
+examine = "Even the gods fear it."
+hitpoints = 30000
+att = 400
+str = 260
+def = 260
+mage = 400
+range = 400
+attack_speed = 4
+attack_range = 8
+combat_def = "nex"
+drop_table = "nex"
+categories = ["boss"]
+immune_poison = true
+immune_stun = true
+# She picks her own targets
+retaliates = false
+
+[nex_soul_split]
+clone = "nex"
+id = 13448
+
+[nex_deflect_melee]
+clone = "nex"
+id = 13449
+
+[nex_wrath]
+clone = "nex"
+id = 13450
+
+# https://runescape.wiki/w/Fumus?oldid=3755465
+[fumus]
+id = 13451
+examine = "A mage who has mastered the art of smoke magic."
+hitpoints = 6000
+att = 1
+str = 1
+def = 200
+mage = 285
+attack_range = 12
+combat_def = "nex_mage"
+drop_table = "nex_mage"
+retaliates = false
+immune_deflect = true # https://youtu.be/V7oVEpZ6cis?t=165
+
+[umbra]
+clone = "fumus"
+id = 13452
+examine = "A mage who has mastered the art of shadow magic."
+
+[cruor]
+clone = "fumus"
+id = 13453
+examine = "A mage who has mastered the art of blood magic."
+
+[glacies]
+clone = "fumus"
+id = 13454
+examine = "A mage who has mastered the art of ice magic."

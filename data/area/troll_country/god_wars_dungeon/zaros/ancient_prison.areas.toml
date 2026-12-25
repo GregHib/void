@@ -1,0 +1,43 @@
+[ancient_prison]
+x = [2848, 2943]
+y = [5184, 5247]
+level = 0
+tags = ["multi_combat", "no_random_events", "no_cannon", "no_cannon_zaros"]
+
+# Bank room between the big door and Nex
+[zaros_chamber]
+x = [2900, 2907]
+y = [5201, 5206]
+level = 0
+
+[nex_chamber]
+x = [2911, 2939]
+y = [5189, 5218]
+level = 0
+
+# Followers only drop frozen key pieces inside their own god's stronghold, past its obstacle
+# https://runescape.wiki/w/Frozen_key?oldid=3892968
+[armadyl_stronghold]
+x = [2826, 2878, 2878, 2858, 2852, 2850, 2845, 2845, 2826]
+y = [5256, 5256, 5276, 5278, 5282, 5287, 5290, 5296, 5296]
+level = 2
+
+[bandos_stronghold]
+x = [2816, 2847, 2847, 2850, 2850, 2863, 2863, 2816]
+y = [5312, 5312, 5330, 5332, 5341, 5350, 5367, 5367]
+level = 2
+
+[saradomin_stronghold]
+x = [2912, 2938]
+y = [5275, 5302]
+level = 1
+
+[saradomin_stronghold_lower]
+x = [2908, 2925]
+y = [5262, 5275]
+level = 0
+
+[zamorak_stronghold]
+x = [2880, 2943]
+y = [5335, 5368]
+level = 2
