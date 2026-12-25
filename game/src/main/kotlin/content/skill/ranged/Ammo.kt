@@ -1,6 +1,7 @@
 package content.skill.ranged
 
 import content.bot.isBot
+import content.bot.isStandIn
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.effect.freeze
@@ -79,7 +80,7 @@ object Ammo {
             player.message("That was your last one!")
         }
 
-        if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
+        if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !player.isStandIn && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
             FloorItems.add(target.tile, ammo, required, revealTicks = 100, disappearTicks = 200, owner = player)
         }
     }
@@ -129,7 +130,8 @@ object Ammo {
                 damage = (damage * 1.15).toInt()
             }
             source.ammo == "dragon_bolts_e" && !Equipment.dragonFireImmune(target) && chance(source, target, "dragons_breath", 0.06) -> {
-                target.directHit(source, source.levels.get(Skill.Ranged) * 2, "dragonfire", weapon)
+                val breath = Target.damageLimitModifiers(source, target, source.levels.get(Skill.Ranged) * 2, "dragonfire", weapon)
+                target.directHit(source, breath, "dragonfire", weapon)
             }
             source.ammo == "onyx_bolts_e" && !target.undead && chance(source, target, "life_leech", if (target is Player) 0.1 else 0.11) -> {
                 damage = (damage * 1.2).toInt()

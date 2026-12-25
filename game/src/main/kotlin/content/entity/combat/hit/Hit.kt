@@ -29,6 +29,18 @@ object Hit {
     private val logger = InlineLogger()
 
     /**
+     * Some creatures can't be hurt by vengeance or deflect curses
+     * https://runescape.wiki/w/Deflection_curses?oldid=3844954
+     */
+    fun blocksReflect(creature: Character, target: Character): Boolean {
+        if (creature !is NPC || !creature.def["immune_deflect", false]) {
+            return false
+        }
+        target.message("You are unable to reflect damage back to this creature.")
+        return true
+    }
+
+    /**
      * @return true if [chance] of hitting was successful
      */
     fun success(source: Character, target: Character, offensiveType: String, weapon: Item, special: Boolean, defensiveType: String = offensiveType): Boolean = random.nextDouble() < chance(source, target, offensiveType, weapon, special, defensiveType)

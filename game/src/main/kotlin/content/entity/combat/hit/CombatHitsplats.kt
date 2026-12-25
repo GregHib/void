@@ -23,7 +23,10 @@ class CombatHitsplats : Script {
 
     fun hit(target: Character, it: CombatDamage) {
         var (source, type, damage, _, spell, _) = it
-        if (type == "healed") {
+        // Everything landing while Nex siphons heals her, even misses are purple
+        // https://youtu.be/K4wxNdm3NK8?t=220
+        val siphoned = target["nex_siphoning", false]
+        if (type == "healed" || siphoned && damage > 0) {
             val actual = target.levels.restore(Skill.Constitution, damage)
             if (actual > 0) {
                 target.hit(
@@ -36,7 +39,7 @@ class CombatHitsplats : Script {
             target.hit(
                 source = source,
                 amount = 0,
-                mark = HitSplat.Mark.Missed,
+                mark = if (siphoned) HitSplat.Mark.Healed else HitSplat.Mark.Missed,
             )
         } else {
             if (type == "magic" && Tables.intOrNull("spells.$spell.max_hit") == -1) {
@@ -54,7 +57,7 @@ class CombatHitsplats : Script {
             val dealers = target.damageDealers
             dealers[source] = dealers.getOrDefault(source, 0) + damage
             val maxHit = source["max_hit", 0]
-            val mark = Weapon.mark(type)
+            val mark = if (siphoned) HitSplat.Mark.Healed else Weapon.mark(type)
             val critical = mark.id < 3 && damage > 10 && maxHit > 0 && damage > (maxHit * 0.9)
             target.hit(
                 source = source,
@@ -68,7 +71,9 @@ class CombatHitsplats : Script {
     }
 
     fun Character.hit(source: Character, amount: Int, mark: HitSplat.Mark, delay: Int = 0, critical: Boolean = false, soak: Int = -1) {
-        val after = (levels.get(Skill.Constitution) - amount).coerceAtLeast(0)
+        // Healing is applied before the hitsplat, damage after
+        val change = if (mark == HitSplat.Mark.Healed) 0 else amount
+        val after = (levels.get(Skill.Constitution) - change).coerceAtLeast(0)
         val percentage = levels.getPercent(Skill.Constitution, after, 255.0).toInt()
         val sourceIndex = when {
             this is NPC && ownerIndex != -1 -> ownerIndex

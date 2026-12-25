@@ -1,10 +1,12 @@
 package content.entity.combat
 
 import content.area.kandarin.yanille.SalarinTheTwisted
+import content.area.troll_country.god_wars_dungeon.zaros.Nex
 import content.area.wilderness.Wilderness
 import content.area.wilderness.inPvp
 import content.area.wilderness.inSingleCombat
 import content.area.wilderness.inWilderness
+import content.bot.isStandIn
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
@@ -285,6 +287,7 @@ object Target {
      * Limits maximum amount of damage on NPCs (while still allowing Guthans to work)
      */
     fun damageLimitModifiers(source: Character, target: Character, damage: Int, type: String = "", weapon: Item = Item.EMPTY, spell: String = ""): Int = when (target) {
+        is NPC if (target.id == "nex" || target.def["combat_def", ""] == "nex_mage") -> Nex.damage(source, target, damage, type)
         is NPC if target.id == "salarin_the_twisted" -> SalarinTheTwisted.damage(damage, type, weapon, spell)
         is NPC if (target.id.startsWith("turoth") || target.id.startsWith("kurask")) -> when {
             type == "magic" && spell != "magic_dart" -> 0
@@ -292,7 +295,7 @@ object Target {
             Hit.meleeType(type) && !weapon.id.startsWith("leaf_bladed") -> 0
             else -> damage
         }
-        is NPC if target.id.startsWith("frost_dragon") && target.hasClock("orb_protection") -> {
+        is NPC if target.id.startsWith("frost_dragon") && target.hasClock("orb_protection") && type != "deflect" -> {
             source.directHit(damage, "deflect", source = target)
             0
         }
@@ -344,4 +347,13 @@ var Character.damageDealers: MutableMap<Character, Int>
     set(value) = set("damage_dealers", value)
 
 val Character.killer: Character?
-    get() = damageDealers.maxByOrNull { it.value }?.key
+    get() = damageDealers.filterKeys { !standIn(it) }.maxByOrNull { it.value }?.key
+
+/**
+ * Bots making up the numbers and their familiars don't take kills from real players
+ */
+private fun standIn(character: Character): Boolean = when (character) {
+    is Player -> character.isStandIn
+    is NPC -> character.ownerIndex != -1 && Players.indexed(character.ownerIndex)?.isStandIn == true
+    else -> false
+}

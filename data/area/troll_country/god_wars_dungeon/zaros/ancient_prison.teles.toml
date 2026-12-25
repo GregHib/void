@@ -1,0 +1,9 @@
+[godwars_prison_hole_rope]
+option = "Climb-down"
+tile = { x = 2883, y = 5270, level = 2 }
+to = { x = 2855, y = 5221 }
+
+[godwars_prison_rope]
+option = "Climb"
+tile = { x = 2855, y = 5222 }
+to = { x = 2885, y = 5274, level = 2 }

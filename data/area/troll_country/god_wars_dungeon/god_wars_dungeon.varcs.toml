@@ -1,6 +1,7 @@
-[godwars_darkness]
+# Brightness of the screen, 255 is fully lit
+# Accounts can still have the older "godwars_darkness" saved as a boolean, don't reuse that name
+[godwars_brightness]
 id = 1435
 persist = true
-format = "map"
-default = "false"
-values = { "true" = 100, "false" = 255 }
+format = "int"
+default = 255

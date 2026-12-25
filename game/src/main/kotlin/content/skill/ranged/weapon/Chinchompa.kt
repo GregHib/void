@@ -1,6 +1,7 @@
 package content.skill.ranged.weapon
 
 import content.area.wilderness.inMultiCombat
+import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.skill.melee.weapon.multiTargets
 import world.gregs.voidps.engine.Script
@@ -21,7 +22,7 @@ class Chinchompa : Script {
             if (weapon.id.endsWith("chinchompa") && damage > 0 && target.inMultiCombat) {
                 val targets = multiTargets(this, target, if (target is Player) 9 else 11)
                 for (targ in targets) {
-                    targ.directHit(this, random.nextInt(0..damage), type, weapon, spell)
+                    targ.directHit(this, Target.damageLimitModifiers(this, targ, random.nextInt(0..damage), type, weapon, spell), type, weapon, spell)
                 }
             }
         }

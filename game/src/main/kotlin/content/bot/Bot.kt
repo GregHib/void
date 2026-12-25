@@ -63,6 +63,12 @@ data class Bot(val player: Player) : Character by player {
      */
     var buildLevels: Map<Skill, Int> = emptyMap()
 
+    /**
+     * Makes up the numbers for real players, see [content.bot.allocation.BotSpawnConfig.fillAreas].
+     * Never gets credit for kills and leaves nothing behind for others to pick up.
+     */
+    var standIn: Boolean = false
+
     fun noTask() = frames.isEmpty()
 
     /**
@@ -116,6 +122,9 @@ data class Bot(val player: Player) : Character by player {
 
 val Player.isBot: Boolean
     get() = contains("bot")
+
+val Player.isStandIn: Boolean
+    get() = isBot && bot.standIn
 
 val Player.bot: Bot
     get() = get("bot")!!
