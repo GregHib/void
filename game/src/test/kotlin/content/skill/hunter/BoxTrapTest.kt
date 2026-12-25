@@ -13,9 +13,12 @@ import org.junit.jupiter.api.assertNull
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.remove
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
@@ -52,6 +55,42 @@ class BoxTrapTest : WorldTest() {
         assertFalse(npc.hide)
         assertTrue(npc.tile.within(start.addY(2), 1))
         assertFalse(npc.contains("caught"))
+    }
+
+    @Test
+    fun `Monkeys need a banana and 95 summoning`() {
+        for ((bait, summoning) in listOf(false to 95, true to 94, true to 95)) {
+            val player = createPlayer()
+            val start = player.tile
+            player.inventory.add("box_trap")
+            player.levels.set(Skill.Hunter, 99)
+            player.levels.set(Skill.Summoning, summoning)
+            player.experience.set(Skill.Summoning, Level.experience(Skill.Summoning, summoning))
+            player.itemOption("Lay", "box_trap")
+            tick(3)
+            if (bait) {
+                player.inventory.add("banana")
+                player.itemOnObject(GameObjects.at(start).first { it.id == "box_trap" }, player.inventory.indexOf("banana"))
+                tick(3)
+            }
+            val monkey = createNPC("monkey_brown", start.addY(2))
+            tick(22)
+
+            val trap = GameObjects.at(start).firstOrNull { it.id == "box_trap_monkey_brown" }
+            assertEquals(bait && summoning == 95, trap != null)
+            if (trap != null) {
+                player.objectOption(trap, "Check")
+                tick(3)
+                assertEquals(1, player.inventory.items.count { it.id.startsWith("baby_monkey") })
+                assertTrue(player["boxing_clever_task", false])
+                assertTrue(FloorItems.at(start).isEmpty())
+            } else {
+                GameObjects.at(start).first { it.id.startsWith("box_trap") }.remove()
+                NPCs.remove(monkey)
+                NPCs.remove(NPCs.find(start, "hunting_box_trap_npc"))
+                tick()
+            }
+        }
     }
 
     @Test

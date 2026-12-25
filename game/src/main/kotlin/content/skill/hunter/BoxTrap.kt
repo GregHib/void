@@ -29,6 +29,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.type.random
 
 class BoxTrap : Script {
     init {
@@ -46,7 +47,7 @@ class BoxTrap : Script {
             dismantleTrap(target, null)
         }
 
-        objectOperate("Check", "box_trap_ferret,box_trap_chinchompa,box_trap_carnivorous_chinchompa,box_trap_pawya,box_trap_grenwall") { (target) ->
+        objectOperate("Check", "box_trap_ferret,box_trap_chinchompa,box_trap_carnivorous_chinchompa,box_trap_pawya,box_trap_grenwall,box_trap_monkey_brown") { (target) ->
             dismantleTrap(target, creature = Rows.get("creatures.${target.id.removePrefix("box_trap_")}"))
         }
 
@@ -60,7 +61,7 @@ class BoxTrap : Script {
             when {
                 it.item.id == "unlit_torch" -> message("I should light the torch before using it to smoke the trap.")
                 it.item.id == "lit_torch" -> Traps.smoke(this, "box_trap", it.target.tile)
-                it.item.id == "papaya_fruit" || it.item.id == "raw_pawya_meat" -> bait(it.item, it.target)
+                it.item.id == "papaya_fruit" || it.item.id == "raw_pawya_meat" || it.item.id == "banana" -> bait(it.item, it.target)
                 it.item.def.contains(Params.HEALS) -> message("I don't think I'd catch much using that as bait.")
                 else -> noInterest()
             }
@@ -77,6 +78,9 @@ class BoxTrap : Script {
                 return@huntNPC
             }
             if (target.id == "ferret" && !player.questCompleted("eagles_peak")) {
+                return@huntNPC
+            }
+            if (target.id == "monkey_brown" && !player.has(Skill.Summoning, 95)) {
                 return@huntNPC
             }
             val required = creature.itemOrNull("bait")
@@ -170,7 +174,8 @@ class BoxTrap : Script {
             message("This is not your trap.")
             return
         }
-        val loot = creature?.itemList("loot") ?: emptyList()
+        val monkey = creature?.rowId == "monkey_brown"
+        val loot = if (monkey) listOf(BABY_MONKEYS.random(random)) else creature?.itemList("loot") ?: emptyList()
         val bait: String? = npc["bait"]
         val items = mutableListOf("box_trap")
         if (loot.isEmpty() && bait != null) {
@@ -193,6 +198,9 @@ class BoxTrap : Script {
         }
         collapse(npc, target)
         message("You dismantle the trap.", ChatType.Filter)
+        if (monkey) {
+            set("boxing_clever_task", true)
+        }
         if (creature != null) {
             exp(Skill.Hunter, creature.int("xp") / 10.0)
             message("You've caught a ${creature.rowId.toLowerSpaceCase()}!", ChatType.Filter)
@@ -203,5 +211,23 @@ class BoxTrap : Script {
         dec("trap_count")
         NPCs.remove(npc)
         GameObjects.remove(target)
+    }
+
+    private companion object {
+        /**
+         * TODO which colours can be caught where is unknown
+         */
+        val BABY_MONKEYS = listOf(
+            "baby_monkey_grey_and_beige",
+            "baby_monkey_brown_and_beige",
+            "baby_monkey_black_and_brown",
+            "baby_monkey_beige",
+            "baby_monkey_tan_and_beige",
+            "baby_monkey_grey_and_white",
+            "baby_monkey_blue_and_grey",
+            "baby_monkey_black_and_white",
+            "baby_monkey_orange",
+            "baby_monkey_blue_and_white",
+        )
     }
 }

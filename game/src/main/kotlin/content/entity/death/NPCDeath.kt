@@ -106,6 +106,9 @@ class NPCDeath(
     }
 
     fun dropLoot(npc: NPC, killer: Character?, tile: Tile) {
+        if (npc["caught", false]) {
+            return // In a hunter's trap
+        }
         val table = tables.get("${npc.def["drop_table", npc.id]}_drop_table") ?: return
         val combatLevel = npc.def.combat
         val drops = table.roll(maximumRoll = if (combatLevel > 0) combatLevel * 10 else -1, player = killer as? Player, multiplier = Settings["world.itemDropRate", 1.0])
