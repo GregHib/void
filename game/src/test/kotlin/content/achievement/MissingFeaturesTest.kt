@@ -412,4 +412,22 @@ class MissingFeaturesTest : WorldTest() {
         tick(2)
         assertEquals(1, player.inventory.count("uncleaned_find"))
     }
+
+    @Test
+    fun `Tower of Life's ladders lead to the top floor and in and out of the basement`() {
+        val player = createPlayer(Tile(2646, 3221, 2))
+        player.objectOption(GameObjects.find(Tile(2647, 3221, 2), "creature_creation_ladder"), "Climb-up")
+        tickIf { player.tile.level == 2 }
+        assertEquals(3, player.tile.level)
+
+        player.tele(2647, 3214, 0)
+        tick(2)
+        player["tower_of_life_trapdoor"] = true
+        player.objectOption(GameObjects.find(Tile(2647, 3213)) { it.def(player).stringId == "trapdoor_76_opened" }, "Climb-down")
+        tickIf { player.tile.y < 4000 }
+
+        player.objectOption(GameObjects.find(Tile(3038, 4375), "creature_creation_ladder"), "Climb-up")
+        tickIf { player.tile.y > 4000 }
+        assertEquals(Tile(2647, 3214), player.tile)
+    }
 }

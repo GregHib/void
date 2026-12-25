@@ -162,11 +162,11 @@ class Gertrude : Script {
     }
 
     private suspend fun Player.giveKitten() {
-        if (inventory.contains("pet_kitten") || bank.contains("pet_kitten")) {
+        if (KITTENS.any { inventory.contains(it) || bank.contains(it) }) {
             npc<Sad>("It looks like you've already got a kitten with you. Come back when you'd like another.")
             return
         }
-        if (get("pet_active_item", "") == "pet_kitten") {
+        if (get("pet_active_item", "") in KITTENS) {
             // rs3: Aren't you still raising that other kitten?
             npc<Sad>("You've already got one of my kittens following you about. Look after that one first.")
             return
@@ -276,5 +276,7 @@ class Gertrude : Script {
 
     private companion object {
         const val CHOICE_PRICE = 100
+
+        val KITTENS = setOf("pet_kitten", "pet_kitten_2", "pet_kitten_3", "pet_kitten_4", "pet_kitten_5", "pet_kitten_6")
     }
 }

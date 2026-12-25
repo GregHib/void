@@ -5,6 +5,8 @@ import containsMessage
 import content.area.misthalin.lumbridge.castle.Hamper
 import content.entity.combat.Target
 import content.entity.player.bank.bank
+import content.entity.player.effect.energy.MAX_RUN_ENERGY
+import content.entity.player.effect.energy.runEnergy
 import dialogueOption
 import intEntry
 import interfaceOption
@@ -19,6 +21,9 @@ import skipDialogues
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -45,6 +50,11 @@ class TaskPerksTest : WorldTest() {
     }
 
     private fun Player.reward(vararg sets: String) = sets.forEach { addVarbit("task_rewards_claimed", it) }
+
+    private fun Player.wornOption(option: String, slot: String, item: String) {
+        val index = (1..5).first { ItemDefinitions.get(item).getOrNull<String>("worn_option_$it") == option }
+        interfaceOption("worn_equipment", slot, "*", index, Item(item))
+    }
 
     @Test
     fun `Daily perks reset at midnight`() {
@@ -386,5 +396,67 @@ class TaskPerksTest : WorldTest() {
             assertEquals(emptyTile, player.tile, item)
             assertTrue(player.containsMessage("You can't teleport out of the training arena!"), item)
         }
+    }
+
+    @Test
+    fun `Explorer's ring restores run energy as many times a day as its level`() {
+        setCurrentTime { TimeUnit.DAYS.toMillis(5) }
+        for ((level, uses) in listOf(1 to 1, 2 to 2, 3 to 3, 4 to 3)) {
+            val player = createPlayer(emptyTile)
+            val ring = "explorers_ring_$level"
+            player.inventory.add(ring)
+            repeat(uses) {
+                player.runEnergy = 0
+                player.itemOption("Run-replenish", ring)
+                tick()
+                assertTrue(player.runEnergy >= MAX_RUN_ENERGY / 2, "$ring use $it")
+            }
+            player.runEnergy = 0
+            player.itemOption("Run-replenish", ring)
+            tick()
+            assertTrue(player.runEnergy < MAX_RUN_ENERGY / 2, "$ring had too many uses")
+        }
+    }
+
+    @Test
+    fun `Explorer's ring is recharged the next day without logging out`() {
+        setCurrentTime { TimeUnit.DAYS.toMillis(5) }
+        val player = createPlayer(emptyTile)
+        player.equipment.set(EquipSlot.Ring.index, "explorers_ring_1")
+        player.wornOption("Run-replenish", "ring_slot", "explorers_ring_1")
+        tick()
+        assertEquals(1, player.dailyPerkUsed("explorers_ring_run"))
+
+        setCurrentTime { TimeUnit.DAYS.toMillis(6) }
+        player.runEnergy = 0
+        player.wornOption("Run-replenish", "ring_slot", "explorers_ring_1")
+        tick()
+        assertTrue(player.runEnergy >= MAX_RUN_ENERGY / 2)
+    }
+
+    @Test
+    fun `Falador shield finds the mole anywhere in its lair`() {
+        for (mole in NPCs.filter { it.id == "giant_mole" }) {
+            NPCs.remove(mole)
+        }
+        tick()
+        val player = createPlayer(emptyTile)
+        player.equipment.set(EquipSlot.Shield.index, "falador_shield_4")
+        fun find() {
+            player.wornOption("Find-mole", "shield_slot", "falador_shield_4")
+            tick()
+        }
+        find()
+        assertTrue(player.containsMessage("You need to be in the giant mole's lair"))
+
+        player.tele(1752, 5237)
+        tick(2)
+        find()
+        assertTrue(player.containsMessage("Your shield can't find the giant mole"))
+
+        val mole = createNPC("giant_mole", Tile(1752, 5150))
+        assertNotEquals(player.tile.regionLevel, mole.tile.regionLevel)
+        find()
+        assertTrue(player.containsMessage("Your shield points to the south"))
     }
 }

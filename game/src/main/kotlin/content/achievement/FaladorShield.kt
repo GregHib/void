@@ -21,9 +21,14 @@ class FaladorShield : Script {
         }
 
         itemOption("Find-mole", "falador_shield_4", "worn_equipment") {
-            val mole = if (tile in Areas["giant_mole_lair"]) NPCs.findOrNull(tile.regionLevel) { it.id == "giant_mole" } else null
-            if (mole == null) {
+            val lair = Areas["giant_mole_lair"]
+            if (tile !in lair) {
                 message("You need to be in the giant mole's lair to do that.") // TODO proper message
+                return@itemOption
+            }
+            val mole = NPCs.firstOrNull { it.id == "giant_mole" && it.tile in lair && !it.dead && !it.hide }
+            if (mole == null) {
+                message("Your shield can't find the giant mole.") // TODO proper message
                 return@itemOption
             }
             // TODO proper message

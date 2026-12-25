@@ -50,15 +50,7 @@ class CreatureCreation : Script {
             if (target.tile == TRAPDOOR) {
                 anim("climb_down")
                 delay(1)
-                tele(3038, 4374)
-            }
-        }
-
-        objectOperate("Climb-up", "creature_creation_ladder") { (target) ->
-            if (target.tile == Tile(3038, 4375)) {
-                anim("climb_up")
-                delay(1)
-                tele(TRAPDOOR.addY(1))
+                tele(3038, 4376)
             }
         }
 

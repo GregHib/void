@@ -1,8 +1,4 @@
-[explorers_ring_last_use]
-format = "long"
-persist = true
-
-[explorers_ring_charges]
+[explorers_ring_run_daily]
 format = "int"
 persist = true
 

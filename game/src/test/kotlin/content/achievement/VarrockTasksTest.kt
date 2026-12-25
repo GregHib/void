@@ -1,6 +1,7 @@
 package content.achievement
 
 import WorldTest
+import content.entity.player.bank.bank
 import dialogueOption
 import interfaceOption
 import itemOnItem
@@ -11,6 +12,7 @@ import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import skipDialogues
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
@@ -236,6 +238,31 @@ class VarrockTasksTest : WorldTest() {
         assertEquals(1, player.inventory.count("pet_kitten_3"))
         assertEquals(0, player.inventory.count("coins"))
         assertTrue(player["a_lick_of_paint_task", false])
+    }
+
+    @Test
+    fun `Gertrude only gives one kitten at a time whatever its colour`() {
+        for (setup in listOf("inventory", "bank", "following")) {
+            val player = createPlayer(emptyTile)
+            player["gertrudes_cat"] = "completed"
+            player.equipment.set(EquipSlot.Ring.index, "ring_of_charos_a")
+            player.inventory.add("coins", 100)
+            when (setup) {
+                "inventory" -> player.inventory.add("pet_kitten_2")
+                "bank" -> player.bank.add("pet_kitten_2")
+                else -> player["pet_active_item"] = "pet_kitten_2"
+            }
+            val gertrude = createNPC("gertrude", emptyTile.addX(1))
+
+            player.npcOption(gertrude, "Talk-to")
+            tick(2)
+            player.skipDialogues()
+            player.dialogueOption(1)
+            player.skipDialogues()
+
+            assertEquals(100, player.inventory.count("coins"), setup)
+            assertEquals(null, player.dialogue, setup)
+        }
     }
 
     @Test

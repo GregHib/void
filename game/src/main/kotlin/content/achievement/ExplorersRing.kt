@@ -13,9 +13,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
-import world.gregs.voidps.engine.inv.discharge
 import world.gregs.voidps.engine.inv.sendInventory
-import java.util.concurrent.TimeUnit
 
 /**
  * Source: "Explorer's ring 1" to "Explorer's ring 4" pages of the RuneScape Wiki, January 2011
@@ -23,25 +21,17 @@ import java.util.concurrent.TimeUnit
 class ExplorersRing : Script {
 
     init {
-        playerSpawn {
-            val lastUse: Long = this["explorers_ring_last_use"] ?: return@playerSpawn
-            if (lastUse != -1L && lastUse != TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis())) {
-                this["explorers_ring_charges"] = when {
-                    hasTaskReward("lumbridge_draynor_medium") -> 3
-                    hasTaskReward("lumbridge_draynor_easy") -> 2
-                    else -> 1
-                }
+        itemOption("Run-replenish", "explorers_ring_#", "*") { (item) ->
+            // One charge a day for each level of the ring, up to three
+            val charges = item.id.removePrefix("explorers_ring_").toInt().coerceAtMost(3)
+            if (!useDailyPerk("explorers_ring_run", charges)) {
+                message("Your ring has no charges left for today.") // TODO proper message
+                return@itemOption
             }
-        }
-
-        itemOption("Run-replenish", "explorers_ring_*", "*") {
-            if (inventories.inventory(it.inventory).discharge(this, it.slot)) {
-                anim("run_replenish")
-                gfx("run_replenish")
-                runEnergy += MAX_RUN_ENERGY / 2
-                set("explorers_ring_last_use", TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis()))
-                message("You feel refreshed as the ring revitalises you and a charge is used up.")
-            }
+            anim("run_replenish")
+            gfx("run_replenish")
+            runEnergy += MAX_RUN_ENERGY / 2
+            message("You feel refreshed as the ring revitalises you and a charge is used up.")
         }
 
         itemOption("Cabbage-port", "explorers_ring_#", "*") {
