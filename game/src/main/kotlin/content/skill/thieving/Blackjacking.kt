@@ -21,6 +21,7 @@ import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -50,11 +51,20 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
             }
         }
 
-        npcTimerStart("blackjack_lured") { 17 } // Unknown duration
+        npcTimerStart("blackjack_lured") { 1 }
 
-        npcTimerTick("blackjack_lured") { Timer.CANCEL }
+        npcTimerTick("blackjack_lured") {
+            // Follow would teleport the victim after a player who has left
+            if (dead || inc("blackjack_lure_ticks") >= 17 || !near(lurer())) { // Unknown duration
+                Timer.CANCEL
+            } else {
+                Timer.CONTINUE
+            }
+        }
 
         npcTimerStop("blackjack_lured") {
+            clear("blackjack_lurer")
+            clear("blackjack_lure_ticks")
             resume()
         }
 
@@ -62,8 +72,11 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
 
         npcTimerTick("blackjack_knocked_out") { Timer.CANCEL }
 
-        npcTimerStop("blackjack_knocked_out") {
+        npcTimerStop("blackjack_knocked_out") { death ->
             clear("blackjack_pickpockets")
+            if (death) {
+                return@npcTimerStop
+            }
             clearAnim()
             say("Arghh my head.")
             resume()
@@ -73,8 +86,8 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
         npcTimerStart("blackjack_retaliate") { 2 }
 
         npcTimerTick("blackjack_retaliate") {
-            val attacker: Player? = remove("blackjack_attacker")
-            if (attacker != null) {
+            val attacker = Players.indexed(remove("blackjack_attacker") ?: -1)
+            if (!dead && attacker != null && near(attacker)) {
                 interactPlayer(attacker, "Attack")
             }
             Timer.CANCEL
@@ -87,10 +100,11 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
         }
         player<Neutral>("Psst. Come here, I want to show you something.")
         npc<Quiz>("What is it?")
-        if (target.softTimers.contains("blackjack_knocked_out") || target.attacking) {
+        if (target.softTimers.contains("blackjack_knocked_out") || target.attacking || underAttack || !target.near(this)) {
             return
         }
         target.softTimers.start("blackjack_lured")
+        target["blackjack_lurer"] = index
         target.mode = Follow(target, this)
     }
 
@@ -118,7 +132,7 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
             target.anim(combatDefinitions.get(def["combat_def", "human"]).attacks.values.first().anim)
             directHit(target, blackjack.int("damage"))
             if (def.options.contains("Attack")) {
-                target["blackjack_attacker"] = this
+                target["blackjack_attacker"] = index
                 target.softTimers.start("blackjack_retaliate")
             }
             delay(2)
@@ -147,7 +161,7 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
      */
     private fun Player.watched(target: NPC, type: String): Boolean {
         for (npc in NPCs.at(target.tile.regionLevel)) {
-            if (npc == target || npc.softTimers.contains("blackjack_knocked_out") || !npc.tile.within(target.tile, 15)) {
+            if (npc == target || npc.dead || npc.hide || npc.softTimers.contains("blackjack_knocked_out") || !npc.tile.within(target.tile, 15)) {
                 continue
             }
             if (Tables.stringOrNull("pickpocket.${npc.def(this).stringId}.type") == type && lineOfSight.hasLineOfSight(npc, target)) {
@@ -166,8 +180,15 @@ class Blackjacking(val combatDefinitions: CombatDefinitions, val lineOfSight: Li
         return chance > random.nextInt(255)
     }
 
+    private fun NPC.lurer(): Player? = Players.indexed(get("blackjack_lurer", -1))
+
+    /**
+     * Alive, visible and close enough to [player] for the two to still be dealing with each other
+     */
+    private fun NPC.near(player: Player?): Boolean = player != null && !dead && !hide && tile.level == player.tile.level && tile.within(player.tile, 15)
+
     private fun NPC.resume() {
-        if (mode is Follow || mode == PauseMode) {
+        if (!dead && (mode is Follow || mode == PauseMode)) {
             mode = EmptyMode
         }
     }

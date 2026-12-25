@@ -56,14 +56,19 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         if (hasClock("food_delay") || hasClock("action_delay")) {
             return
         }
-        if (hasClock("under_attack") || target.attacking) {
+        if (hasClock("under_attack")) {
             message("You can't pickpocket during combat.")
             return
         }
         val def = target.def(this)
         val type = Tables.stringOrNull("pickpocket.${def.stringId}.type") ?: return
         val name = def.name
-        val knockedOut = target.softTimers.contains("blackjack_knocked_out")
+        // A blackjacking victim that has turned on someone can't be pickpocketed
+        if (target.attacking && Rows.getOrNull("blackjacking.$type") != null) {
+            message("You can't pickpocket during combat.")
+            return
+        }
+        val knockedOut = target.softTimers.contains("blackjack_knocked_out") && target["blackjack_pickpockets", 0] > 0
         if (type == "villager" && !knockedOut && def.options.contains("Knock-Out")) {
             message("You need to knock the $name out first.") // Unknown message
             return
@@ -122,7 +127,7 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         } else {
             target.face(this)
             target.say("What do you think you're doing?")
-            val combat = combatDefinitions.get(target.transformDef["combat_def", target.id])
+            val combat = combatDefinitions.get(def["combat_def", target.id])
             target.anim(combat.attacks.values.first().anim)
             anim(combatDefinitions.get("human").defendAnim)
             if (HamHideout.isHamMember(target)) {

@@ -3,6 +3,7 @@ package content.skill.thieving
 import FakeRandom
 import WorldTest
 import content.entity.combat.attacking
+import content.entity.effect.stunned
 import dialogueContinue
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.entity.character.mode.Follow
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -72,6 +74,69 @@ internal class BlackjackingTest : WorldTest() {
         assertEquals(120, player.inventory.count("coins"))
         assertEquals(285.0, player.experience.get(Skill.Thieving))
         assertFalse(thug.softTimers.contains("blackjack_knocked_out"))
+    }
+
+    @Test
+    fun `Lured victim stays behind when the player leaves`() {
+        val player = thief()
+        val thug = thug()
+        val start = thug.tile
+
+        player.npcOption(thug, "Lure")
+        tick()
+        player.dialogueContinue(2)
+        tick()
+        player.tele(emptyTile.addX(40))
+        tick(2)
+
+        assertFalse(thug.mode is Follow)
+        assertTrue(thug.tile.within(start, 2))
+    }
+
+    @Test
+    fun `A third pickpocket isn't guaranteed`() {
+        roll { 0 }
+        val player = thief()
+        val other = thief()
+        val thug = thug()
+
+        player.npcOption(thug, "Knock-Out")
+        tick(3)
+        roll { it }
+        player.npcOption(thug, "Pickpocket")
+        other.npcOption(thug, "Pickpocket")
+        tick(1)
+        thug["blackjack_pickpockets"] = 0
+        tick(2)
+        player.npcOption(thug, "Pickpocket")
+        tick(3)
+
+        assertEquals(60, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Failed pickpocket on a bandit stuns`() {
+        roll { it }
+        val player = thief()
+        val bandit = createNPC("bandit_pollnivneach", emptyTile.addY(1))
+
+        player.npcOption(bandit, "Pickpocket")
+        tick(4)
+
+        assertTrue(player.stunned)
+    }
+
+    @Test
+    fun `Dead victims don't count as witnesses`() {
+        roll { 0 }
+        val player = thief()
+        val thug = thug()
+        thug(y = 3).dead = true
+
+        player.npcOption(thug, "Knock-Out")
+        tick(3)
+
+        assertTrue(thug.softTimers.contains("blackjack_knocked_out"))
     }
 
     @Test
