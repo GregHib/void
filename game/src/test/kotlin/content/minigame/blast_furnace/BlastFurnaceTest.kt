@@ -39,6 +39,7 @@ import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.visual.VisualMask
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -402,7 +403,11 @@ class BlastFurnaceTest : WorldTest() {
         assertTrue(worker.hasClock("blast_furnace_pedalling"))
         worker.interfaceOption("modern_spellbook", "lumbridge_home_teleport", "Cast")
         tickIf { worker.tile == Tile(1947, 4966) }
-        tick(3)
+        tick()
+        // The client loops the animation until it's sent an empty one
+        assertTrue(worker.visuals.flagged(VisualMask.PLAYER_ANIMATION_MASK))
+        assertEquals(-1, worker.visuals.animation.stand)
+        tick(2)
 
         val xp = worker.experience.get(Skill.Agility)
         tick(3)

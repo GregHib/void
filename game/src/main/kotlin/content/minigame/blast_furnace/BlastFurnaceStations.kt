@@ -64,11 +64,9 @@ class BlastFurnaceStations : Script {
         var ticks = 0
         // Home teleports don't cancel the pause
         while (tile == station) {
-            val foreman = BlastFurnace.foreman() ?: return
+            val foreman = BlastFurnace.foreman() ?: break
             if (!action(foreman)) {
-                clearWalkTrigger()
-                clearAnim()
-                return
+                break
             }
             start(clock, 2)
             if (ticks++ % 10 == 0) {
@@ -76,6 +74,8 @@ class BlastFurnaceStations : Script {
             }
             pause(1)
         }
+        clearWalkTrigger()
+        clearAnim()
     }
 
     private fun Player.pedal(): Boolean {
