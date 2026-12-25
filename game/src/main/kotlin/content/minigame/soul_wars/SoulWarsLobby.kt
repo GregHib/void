@@ -105,7 +105,8 @@ class SoulWarsLobby : Script {
      */
     private fun combatItem(item: Item): Boolean {
         val id = item.id
-        if (id.endsWith("_rune") || id.endsWith("_pouch") || id.endsWith("_scroll")) {
+        // The guide says to use its Game-help option "within the game"
+        if (id.endsWith("_rune") || id.endsWith("_pouch") || id.endsWith("_scroll") || id == "soul_wars_guide") {
             return true
         }
         if (item.def.noted) {

@@ -4,7 +4,11 @@ import FakeRandom
 import WorldTest
 import containsMessage
 import content.entity.combat.Target
+import content.entity.combat.damageDealers
 import content.entity.combat.hit.damage
+import content.entity.combat.hit.directHit
+import content.entity.effect.toxin.poison
+import content.entity.effect.toxin.poisoned
 import content.entity.player.effect.energy.runEnergy
 import dialogueOption
 import itemOnNpc
@@ -462,6 +466,97 @@ internal class SoulWarsTest : WorldTest() {
 
         assertTrue(destruction.levels.get(Skill.Constitution) < 10_000)
         assertTrue(player.levels.get(Skill.Constitution) < 990 || player.dead || player.tile in Areas["soul_wars_blue_base_graveyard"])
+    }
+
+    @Test
+    fun `Another npc spawning where Nomad or an avatar does isn't mistaken for them`() {
+        createNPC("cow", Tile(1892, 3177))
+        createNPC("cow", Tile(1805, 3208))
+        createNPC("cow", Tile(1965, 3249))
+
+        assertEquals(nomad, SoulWars.nomad())
+        assertEquals(creation, SoulWars.avatar("blue"))
+        assertEquals(destruction, SoulWars.avatar("red"))
+    }
+
+    @Test
+    fun `Poison doesn't follow a player out of a game`() {
+        val (blue, red) = startGame(1)
+        red[0].poison(blue[0], 60)
+        assertTrue(blue[0].poisoned)
+
+        finishGame()
+
+        assertFalse(blue[0].poisoned)
+        assertFalse(blue[0].timers.contains("poison"))
+    }
+
+    @Test
+    fun `A player who dies in a graveyard is only a ghost for fifteen seconds`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        assertTrue(player.tile in Areas["soul_wars_blue_base_graveyard"])
+
+        // Nobody can be attacked in there, but poison still hurts
+        player.directHit(player.levels.get(Skill.Constitution), "poison")
+        tick(9)
+
+        assertTrue(player.contains("soul_wars_ghost"))
+        assertTrue(player.softTimers.contains("soul_wars_activity"))
+        tick(26)
+        assertFalse(player.contains("soul_wars_ghost"))
+        assertTrue(player.softTimers.contains("soul_wars_activity"))
+    }
+
+    @Test
+    fun `Barricades set up at the same moment can't share a tile or go over the limit`() {
+        val (blue, _) = startGame(2)
+        for (player in blue) {
+            player.tele(1884, 3210)
+            player.inventory.add("barricade_soul_wars")
+        }
+        for (player in blue) {
+            player.itemOption("Set-up", "barricade_soul_wars")
+        }
+        tick(2)
+        assertEquals(1, NPCs.at(Tile(1884, 3210)).count { it.id == "soul_wars_barricade_blue" })
+
+        for (x in 1885..1892) {
+            createNPC("soul_wars_barricade_blue", Tile(x, 3210))
+        }
+        for ((index, player) in blue.withIndex()) {
+            player.tele(1884 + index, 3207)
+            player.inventory.add("barricade_soul_wars")
+        }
+        for (player in blue) {
+            player.itemOption("Set-up", "barricade_soul_wars")
+        }
+        tick(2)
+        assertEquals(10, NPCs.count { it.id == "soul_wars_barricade_blue" })
+    }
+
+    @Test
+    fun `The guide book can be taken into a game`() {
+        val player = join("blue") { it.inventory.add("soul_wars_guide") }
+
+        assertEquals(listOf(player), SoulWars.waiting("blue"))
+    }
+
+    @Test
+    fun `Damage done to an avatar isn't remembered in the next game`() {
+        val (blue, _) = startGame(1)
+        destruction.damageDealers[blue[0]] = 9000
+
+        finishGame()
+
+        assertTrue(destruction.damageDealers.isEmpty())
+    }
+
+    private fun finishGame() {
+        nomad["soul_wars_minutes"] = 19
+        nomad["soul_wars_rotations"] = 19
+        tick(6)
+        assertFalse(SoulWars.gameActive())
     }
 
     private fun keepActive(players: List<Player>) {

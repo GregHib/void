@@ -146,7 +146,7 @@ class SoulWarsTutorial : Script {
             say("I hate this job.")
             for (player in killers(3)) {
                 player["soul_wars_tutorial_stage"] = 4
-                val item = FloorItems.add(tile, "soul_fragment_tutorial", revealTicks = FloorItems.NEVER, disappearTicks = FRAGMENT_TICKS, owner = player)
+                val item = FloorItems.add(tile, "soul_fragment_tutorial", owner = player)
                 player.markHint(item.tile)
                 player.objective()
             }
@@ -170,6 +170,16 @@ class SoulWarsTutorial : Script {
             }
             set("soul_wars_tutorial_stage", 5)
             hint("soul_wars_tutorial_nomad_ruins")
+            objective()
+        }
+
+        // "You can find another in the western ruins."
+        destroyed("soul_fragment_tutorial") {
+            if (get("soul_wars_tutorial_stage", 0) !in 5..9) {
+                return@destroyed
+            }
+            set("soul_wars_tutorial_stage", 3)
+            hint("zimberfizz_tutorial_ruins")
             objective()
         }
 
@@ -441,7 +451,6 @@ class SoulWarsTutorial : Script {
 
     companion object {
         private val TEMPLATE = Region(55, 84)
-        private const val FRAGMENT_TICKS = 500
         private const val ENEMY_BASE_TICKS = 200
         private val START = Tile(3535, 5395)
         private val AVATAR = Tile(3535, 5386)

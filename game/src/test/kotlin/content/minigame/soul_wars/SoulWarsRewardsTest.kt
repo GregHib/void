@@ -53,6 +53,28 @@ internal class SoulWarsRewardsTest : WorldTest() {
     }
 
     @Test
+    fun `Constitution experience goes by level rather than life points`() {
+        val player = shopper(zeal = 2)
+        player.experience.set(Skill.Constitution, 13_034_431.0)
+
+        player.interfaceOption("soul_wars_rewards", "constitution", "Buy-1")
+        tick()
+
+        assertEquals(13_034_431.0 + 8400, player.experience.get(Skill.Constitution))
+        assertEquals(1, player["zeal", 0])
+    }
+
+    @Test
+    fun `Constitution experience isn't sold at level ten`() {
+        val player = shopper(zeal = 5)
+
+        player.interfaceOption("soul_wars_rewards", "constitution", "Buy-1")
+        tick()
+
+        assertEquals(5, player["zeal", 0])
+    }
+
+    @Test
     fun `Slayer experience follows its own curve`() {
         val player = shopper(zeal = 2)
         player.experience.set(Skill.Slayer, 13_034_431.0)

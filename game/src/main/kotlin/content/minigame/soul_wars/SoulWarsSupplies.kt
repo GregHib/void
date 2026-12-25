@@ -6,6 +6,7 @@ import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.intEntry
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
@@ -19,12 +20,18 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.addToLimit
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.type.Tile
 
 /**
  * Bandages, barricades and explosive potions from the tables in each base's supply area
  * https://runescape.wiki/w/Soul_Wars?oldid=4447092
  */
 class SoulWarsSupplies : Script {
+    /**
+     * The tick each tile was last given a barricade and by which team, as npcs only appear at the end of the tick
+     */
+    private val placed = mutableMapOf<Tile, Pair<Int, String>>()
+
     init {
         objectOperate("Take-from", "soul_wars_bandage_table_*") {
             takeBandages(1)
@@ -102,18 +109,21 @@ class SoulWarsSupplies : Script {
      */
     private fun Player.setUp() {
         val team = SoulWars.team(this) ?: return
+        placed.values.removeIf { it.first != GameLoop.tick }
         val blocked = SoulWars.sheltered(this) || tile in Areas["soul_wars_blue_avatar"] || tile in Areas["soul_wars_red_avatar"]
-        if (blocked || GameObjects.getLayer(tile, ObjectLayer.GROUND) != null || NPCs.at(tile).any { it.id.startsWith("soul_wars_barricade_") }) {
+        if (blocked || GameObjects.getLayer(tile, ObjectLayer.GROUND) != null || NPCs.at(tile).any { it.id.startsWith("soul_wars_barricade_") } || tile in placed) {
             message("You can't set up a barricade here.")
             return
         }
-        if (NPCs.count { it.id == "soul_wars_barricade_$team" && !it.dead } >= TEAM_BARRICADES) {
+        val standing = NPCs.count { it.id == "soul_wars_barricade_$team" && !it.dead }
+        if (standing + placed.values.count { it.second == team } >= TEAM_BARRICADES) {
             message("Your team has already set up $TEAM_BARRICADES barricades.") // TODO proper message
             return
         }
         if (!inventory.remove("barricade_soul_wars")) {
             return
         }
+        placed[tile] = GameLoop.tick to team
         anim("castle_wars_barricade_setup")
         NPCs.add("soul_wars_barricade_$team", tile)
     }

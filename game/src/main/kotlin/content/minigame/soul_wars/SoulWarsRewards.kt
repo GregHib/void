@@ -113,7 +113,8 @@ class SoulWarsRewards(val drops: DropTables) : Script {
     }
 
     private fun Player.experience(skill: Skill, rate: Int): Int {
-        val level = levels.getMax(skill)
+        // Constitution is counted in life points
+        val level = if (skill == Skill.Constitution) levels.getMax(skill) / 10 else levels.getMax(skill)
         return when {
             level < 25 -> 0
             skill != Skill.Slayer -> level * level / 600 * rate
