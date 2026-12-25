@@ -92,7 +92,8 @@ class SoulWarsLobby : Script {
         }
         val illegal = (inventory.items.asSequence() + equipment.items.asSequence() + beastOfBurden.items.asSequence()).any { it.isNotEmpty() && !combatItem(it) }
         if (illegal) {
-            message("You can't take food or non-combat items into the game.") // TODO proper message
+            // https://youtu.be/1NzTzw0PM5w?t=4
+            message("You cannot take non-combat items into the arena.")
             return false
         }
         return true

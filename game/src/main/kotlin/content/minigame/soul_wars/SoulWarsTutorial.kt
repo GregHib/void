@@ -292,7 +292,8 @@ class SoulWarsTutorial : Script {
         if (level < 99) {
             statement("As you have level $level Slayer, you would need to channel more soul fragments into the soul obelisk to weaken the enemy avatar enough to attack it.")
         } else {
-            statement("As you have level $level Slayer, the enemy avatar is now weak enough for you to attack it.") // TODO proper message
+            // https://runescape.wiki/w/Soul_Wars?oldid=4447092#Trivia
+            statement("As you have $level Slayer, you would now be able to attack the enemy avatar!")
         }
         flash(null)
         player<Quiz>("Say, do you think the enemy avatar minds us weakening it like this?")
@@ -455,7 +456,7 @@ class SoulWarsTutorial : Script {
             open("fade_out")
             build()
             set("blocked_equip_slots", setOf(EquipSlot.Cape))
-            set("blocked_equip_message", "You can't remove your team's colours.") // TODO proper message
+            set("blocked_equip_message", "You cannot remove your team cape.") // https://youtu.be/TB9w84reIJ8?t=299
             set("soul_wars_tutorial_stage", 0)
             set("soul_wars_red_avatar_level", 100)
             set("soul_wars_obelisk_control", SoulWars.NEUTRAL)

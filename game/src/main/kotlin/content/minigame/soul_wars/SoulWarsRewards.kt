@@ -3,6 +3,7 @@ package content.minigame.soul_wars
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.an
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -91,7 +92,8 @@ class SoulWarsRewards(val drops: DropTables) : Script {
         val row = Rows.getOrNull("soul_wars_rewards.$reward") ?: return
         val skill = row.skillOrNull("skill") ?: return
         if (get("zeal", 0) < amount) {
-            message("You don't have enough Zeal.")
+            // https://youtu.be/Hobd2pkUu_4?t=527
+            message("You do not have enough Zeal points for that.")
             return
         }
         if (experience(skill, row.int("rate")) <= 0) {
@@ -122,12 +124,13 @@ class SoulWarsRewards(val drops: DropTables) : Script {
     private fun Player.buyCharms(row: RowDefinition) {
         val amount = charms(row)
         if (amount <= 0) {
-            message("Your combat level is too low to be given charms.")
+            // https://youtu.be/TXH4fi6UkFs?t=86
+            message("Your combat stats are not high enough to purchase this item.")
             return
         }
         val cost = row.int("cost")
         if (get("zeal", 0) < cost) {
-            message("You don't have enough Zeal.")
+            message("You do not have enough Zeal points for that.")
             return
         }
         if (!inventory.add(row.item("item"), amount)) {
@@ -168,7 +171,7 @@ class SoulWarsRewards(val drops: DropTables) : Script {
 
     private fun Player.gamble() {
         if (get("zeal", 0) < GAMBLE_COST) {
-            message("You need $GAMBLE_COST Zeal to gamble.")
+            message("You do not have enough Zeal points for that.")
             return
         }
         val items = drops.getValue("soul_wars_gamble_drop_table").roll(player = this).map { it.toItem() }
@@ -182,10 +185,17 @@ class SoulWarsRewards(val drops: DropTables) : Script {
             return
         }
         dec("zeal", GAMBLE_COST)
+        // https://youtu.be/uxe2a9vgi8Y?t=21
+        message("You gamble $GAMBLE_COST Zeal and receive: ${items.joinToString { "${it.amount} ${it.def.name.lowercase().plural(it.amount)}" }}.")
     }
 
     companion object {
         private const val GAMBLE_COST = 2
-        private val CHARM_LEVELS = listOf(13, 83, 100, 111, 125, 136)
+
+        /**
+         * Combat levels at which the charm bundles grow, fitted to what players reported in early 2009.
+         * The reports don't agree on whether Summoning counts, and none pin down 30 or 50.
+         */
+        private val CHARM_LEVELS = listOf(15, 30, 50, 68, 85, 100, 111, 125, 136)
     }
 }

@@ -71,7 +71,7 @@ internal class SoulWarsRewardsTest : WorldTest() {
         player.interfaceOption("soul_wars_rewards", "gold_charm", "Buy")
         tick()
 
-        assertEquals(52, player.inventory.count("gold_charm"))
+        assertEquals(53, player.inventory.count("gold_charm"))
         assertEquals(4, player["zeal", 0])
     }
 

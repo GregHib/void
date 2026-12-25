@@ -499,7 +499,7 @@ class SoulWars : Script {
             }
             set("soul_wars_team", team)
             set("blocked_equip_slots", setOf(EquipSlot.Cape))
-            set("blocked_equip_message", "You can't remove your team's colours.") // TODO proper message
+            set("blocked_equip_message", "You cannot remove your team cape.") // https://youtu.be/TB9w84reIJ8?t=299
             val nomad = nomad()
             if (gameActive() && nomad["soul_wars_minutes", 0] >= gameMinutes / 2) {
                 set("soul_wars_late", true)

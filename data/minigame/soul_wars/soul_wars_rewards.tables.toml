@@ -53,22 +53,22 @@ rate = 45
 [.gold_charm]
 cost = 4
 item = "gold_charm"
-amounts = [14, 14, 34, 41, 47, 52]
+amounts = [2, 6, 10, 14, 23, 34, 41, 47, 53]
 
 [.green_charm]
 cost = 5
 item = "green_charm"
-amounts = [9, 15, 22, 27, 31, 34]
+amounts = [2, 4, 7, 9, 15, 22, 27, 31, 34]
 
 [.crimson_charm]
 cost = 12
 item = "crimson_charm"
-amounts = [9, 15, 22, 26, 30, 34]
+amounts = [2, 4, 7, 9, 15, 22, 26, 30, 34]
 
 [.blue_charm]
 cost = 30
 item = "blue_charm"
-amounts = [9, 12, 29, 36, 41, 45]
+amounts = [2, 5, 8, 12, 19, 29, 36, 41, 45]
 
 # A pet costs the Slayer level of its creature in Zeal, and the creature's trophy
 [.creeping_hand]

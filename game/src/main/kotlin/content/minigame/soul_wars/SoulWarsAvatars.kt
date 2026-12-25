@@ -88,7 +88,8 @@ class SoulWarsAvatars : Script {
             return
         }
         if (!canBury(team)) {
-            message("You can only bury these in your own base or in a graveyard your team controls.") // TODO proper message
+            // https://youtu.be/_xTzOuqy3so?t=151
+            message("You can only bury these bones in a graveyard that your team controls.")
             return
         }
         if (!inventory.remove(slot, item.id)) {

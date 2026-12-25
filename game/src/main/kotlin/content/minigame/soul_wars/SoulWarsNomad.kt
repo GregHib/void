@@ -60,7 +60,9 @@ class SoulWarsNomad : Script {
         choice {
             option<Quiz>("Could you give me the demonstration?") {
                 if (equipped(EquipSlot.Cape).isNotEmpty()) {
-                    npc<Neutral>("nomad_soul_wars_2", "You'll need to take your cape off first.") // TODO proper message
+                    // https://youtu.be/LuGG5Gsem4Y?t=82
+                    npc<Neutral>("nomad_soul_wars_2", "I'm afraid that I can't allow capes, non-combat items, or food into the battleground. Rules are rules.")
+                    npc<Neutral>("nomad_soul_wars_2", "There is a bank chest here; deposit the items you don't need and speak with me again for a demonstration.")
                     return@option
                 }
                 npc<Neutral>("nomad_soul_wars_2", "Very well, I'll take us there now.")

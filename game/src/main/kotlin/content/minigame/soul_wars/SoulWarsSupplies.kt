@@ -39,12 +39,12 @@ class SoulWarsSupplies : Script {
         }
 
         objectOperate("Take-x", "soul_wars_potion_table_*") {
-            take("explosive_potion_soul_wars", intEntry("How many potions would you like?").coerceAtLeast(1), "the potions") // TODO proper message
+            take("explosive_potion_soul_wars", intEntry("How many explosive potions would you like?").coerceAtLeast(1), "the potions") // https://youtu.be/USlZJ04IlCE?t=466
         }
 
         objectOperate("Take-from", "soul_wars_barricade_table_*") {
             if (inventory.contains("barricade_soul_wars")) {
-                message("You can only carry one barricade at a time.") // TODO proper message
+                message("You can only carry one barricade at a time.") // https://youtu.be/XRZ7b1KusXE?t=47
                 return@objectOperate
             }
             take("barricade_soul_wars", 1, "the barricade")
@@ -129,7 +129,8 @@ class SoulWarsSupplies : Script {
 
     private suspend fun Player.takeBandages(amount: Int) {
         if (underAttack) {
-            message("You're too busy to be taking bandages now.")
+            // https://youtu.be/dscb8bcKZd8?t=326
+            message("You're a little busy to be taking bandages right now.")
             return
         }
         take("bandages_soul_wars", amount, "the bandages")
