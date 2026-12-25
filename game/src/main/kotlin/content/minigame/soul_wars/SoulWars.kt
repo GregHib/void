@@ -499,7 +499,7 @@ class SoulWars : Script {
             }
             set("soul_wars_team", team)
             set("blocked_equip_slots", setOf(EquipSlot.Cape))
-            set("blocked_equip_message", "You cannot remove your team cape.") // https://youtu.be/TB9w84reIJ8?t=299
+            set("blocked_equip_message", "You cannot equip a cape during this game.") // https://youtu.be/XRZ7b1KusXE?t=37
             val nomad = nomad()
             if (gameActive() && nomad["soul_wars_minutes", 0] >= gameMinutes / 2) {
                 set("soul_wars_late", true)

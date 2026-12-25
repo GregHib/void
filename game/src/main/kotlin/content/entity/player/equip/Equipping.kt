@@ -51,7 +51,8 @@ class Equipping : Script {
                 return@itemOption
             }
             if (item.slot == EquipSlot.Cape && (contains("soul_wars_team") || contains("soul_wars_tutorial"))) {
-                message("You can't remove your team's colours.") // TODO proper message
+                // https://youtu.be/TB9w84reIJ8?t=299
+                message("You cannot remove your team cape.")
                 return@itemOption
             }
             if (cloak) {
