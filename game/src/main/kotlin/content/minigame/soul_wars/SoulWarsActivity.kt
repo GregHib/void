@@ -56,7 +56,8 @@ class SoulWarsActivity : Script {
         val team = SoulWars.team(this) ?: return false
         return when (target) {
             is Player -> SoulWars.team(target) == SoulWars.enemy(team)
-            is NPC -> target == SoulWars.avatar(SoulWars.enemy(team))
+            // "Can be replenished when a player fights": the creatures count as well as the other team and its avatar
+            is NPC -> target == SoulWars.avatar(SoulWars.enemy(team)) || target.id == "soul_wars_jelly" || target.id == "pyrefiend_soul_wars"
             else -> false
         }
     }
