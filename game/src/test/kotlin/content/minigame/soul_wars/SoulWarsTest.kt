@@ -300,6 +300,36 @@ internal class SoulWarsTest : WorldTest() {
         assertEquals(1, player.inventory.count("barricade_soul_wars"))
     }
 
+    @Test
+    fun `Players waiting are added each minute while the teams stay equal`() {
+        val (blue, red) = startGame(1)
+        val lateBlue = join("blue")
+        val spare = join("blue")
+        val lateRed = join("red")
+
+        tick(105)
+
+        assertEquals(listOf(blue[0], lateBlue), SoulWars.playing("blue"))
+        assertEquals(listOf(red[0], lateRed), SoulWars.playing("red"))
+        assertEquals(listOf(spare), SoulWars.waiting("blue"))
+    }
+
+    @Test
+    fun `A player who dies as the game ends comes back to life in the camp`() {
+        val (blue, _) = startGame(1)
+        val player = blue[0]
+        player.tele(1886, 3228)
+
+        player.damage(player.levels.get(Skill.Constitution))
+        tick(2)
+        nomad["soul_wars_minutes"] = 19
+        tick(110)
+
+        assertFalse(SoulWars.gameActive())
+        assertFalse(player.tile in Areas["soul_wars"])
+        assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
+    }
+
     private fun keepActive(players: List<Player>) {
         for (player in players) {
             player.start("soul_wars_activity_grace", 3000)

@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.dungeonMembers
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.bot.chat.BotChat
+import content.minigame.soul_wars.SoulWars
 import content.social.clan.clan
 import content.social.ignore.ignores
 import world.gregs.voidps.cache.definition.data.QuickChatType
@@ -134,9 +135,9 @@ class QuickChat(
                     val int = (VariableDefinitions.get("slayer_target")!!.values as MapValues).values[player["slayer_target"]] ?: 0
                     return int(int)
                 }
+                QuickChatType.SoulWars -> return int(SoulWars.quickChat(definition.ids!!.first().first()))
                 QuickChatType.ClanRank,
                 QuickChatType.AverageCombatLevel,
-                QuickChatType.SoulWars,
                 -> return byteArrayOf(0)
                 else -> return data
             }

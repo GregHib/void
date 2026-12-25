@@ -70,8 +70,9 @@ class SoulWars : Script {
             tele(LOBBY)
         }
 
+        // Includes anyone who died as their game ended, and so comes back to life in a graveyard
         entered("soul_wars") {
-            if (!contains("soul_wars_team") && !dead) {
+            if (!contains("soul_wars_team")) {
                 recover()
             }
         }
@@ -184,7 +185,7 @@ class SoulWars : Script {
     private fun topUp() {
         for (team in TEAMS) {
             val missing = playing(enemy(team)).size - playing(team).size
-            for (player in byPriority(team).take(missing)) {
+            for (player in byPriority(team).take(missing.coerceAtLeast(0))) {
                 player.start(team)
             }
         }
@@ -408,6 +409,30 @@ class SoulWars : Script {
         }
 
         /**
+         * The avatar levels and health which quick chat phrases can report
+         */
+        fun quickChat(id: Int): Int {
+            if (!gameActive()) {
+                return 0
+            }
+            return when (id) {
+                850 -> avatar("blue")["soul_wars_level", 100]
+                851 -> avatar("red")["soul_wars_level", 100]
+                866 -> health(avatar("blue"))
+                867 -> health(avatar("red"))
+                else -> 0
+            }
+        }
+
+        private fun health(avatar: NPC): Int {
+            if (avatar.dead) {
+                return 0
+            }
+            val max = avatar.levels.getMax(Skill.Constitution)
+            return (avatar.levels.get(Skill.Constitution) * 100 + max - 1) / max
+        }
+
+        /**
          * Players in a graveyard, and ghosts, can't fight or be fought
          */
         fun sheltered(player: Player) = player.contains("soul_wars_ghost") || SANCTUARIES.any { player.tile in Areas[it] }
@@ -570,9 +595,7 @@ class SoulWars : Script {
             }
             for (team in TEAMS) {
                 val avatar = avatar(team)
-                val max = avatar.levels.getMax(Skill.Constitution)
-                val health = if (avatar.dead) 0 else (avatar.levels.get(Skill.Constitution) * 100 + max - 1) / max
-                player["soul_wars_${team}_avatar_health"] = health
+                player["soul_wars_${team}_avatar_health"] = health(avatar)
                 player["soul_wars_${team}_avatar_level"] = avatar["soul_wars_level", 100]
                 player["soul_wars_${team}_avatar_deaths"] = nomad["soul_wars_${team}_avatar_deaths", 0]
                 player.sendVariable("soul_wars_${team}_avatar_level")
