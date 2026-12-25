@@ -8,17 +8,19 @@ import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
-import content.entity.player.dialogue.type.statement
 import content.entity.player.inv.item.addOrDrop
+import content.quest.questComplete
 import content.quest.questJournal
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.timer.epochSeconds
@@ -230,13 +232,24 @@ class Clerk : Script {
         for ((index, item) in items.withIndex()) {
             addOrDrop(item, amounts[index])
         }
-        exp(side, Tables.int("court_cases.$case.xp").toDouble())
+        val xp = Tables.int("court_cases.$case.xp")
+        exp(side, xp.toDouble())
         set(CourtCases.completeVariable(case), true)
-        set("court_last_case", epochSeconds())
+        // https://runescape.wiki/w/Court_Cases?oldid=3823739 "you may only do one court case every 14 days (2 weeks) from
+        // Batch 2 (very rare), while Batch 1 (rare) can all be done with no delays"
+        if (Tables.int("court_cases.$case.batch") == 2) {
+            set("court_last_case", epochSeconds())
+        }
         set("court_reward", 0)
         CourtCases.clear(this)
-        // The case complete window isn't recorded; a statement stands in for it.
-        statement("You have completed ${Tables.string("court_cases.$case.title")}.") // TODO proper message
+        // The quest scroll with a gavel on it, reading "You have completed a court case!", "9000 Defence XP" and
+        // "Rainbow afro" in a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 214 s). How a stack of items is
+        // worded is a guess.
+        val lines = items.mapIndexed { index, item ->
+            val name = ItemDefinitions.get(item).name
+            if (amounts[index] == 1) name else "${amounts[index]} x $name"
+        }
+        questComplete("a court case", listOf("$xp ${side.name} XP") + lines, Item("gavel"))
     }
 
     private fun Player.earnedRewards(): List<String> = listOfNotNull(

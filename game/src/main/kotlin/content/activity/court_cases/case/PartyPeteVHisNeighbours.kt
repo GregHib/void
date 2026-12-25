@@ -7,9 +7,11 @@ import content.activity.court_cases.Verdict
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
+import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.quest.instanceOffset
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
@@ -64,10 +66,11 @@ class PartyPeteVHisNeighbours :
             if (!CourtCases.onCase(this, CASE)) {
                 return@itemOption
             }
+            // An item box in a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 70 s)
             if (inIkisKrumsHouse()) {
-                message("The bat hardly squeaks at all. The music is very quiet.")
+                item("bat_in_a_box", "The bat hardly squeaks at all. The music is very quiet.")
             } else {
-                message("The bat squeaks a great deal. The music is quite loud.")
+                item("bat_in_a_box", "The bat squeaks a great deal. The music is quite loud.")
             }
         }
 
@@ -96,7 +99,7 @@ class PartyPeteVHisNeighbours :
                 set("court_found_1", true)
                 message("You have discovered a matching fingerprint.")
             } else {
-                message("You fail to identify a matching fingerprint.") // TODO proper message
+                message("You fail to identify a matching fingerprint.")
             }
         }
     }
@@ -613,8 +616,12 @@ class PartyPeteVHisNeighbours :
 
     private fun Player.side() = if (CourtCases.prosecuting(this)) "Prosecution" else "Defence"
 
-    // TODO check the player's tile against Ikis Krum's house once the crime scene's tiles are set up.
-    private fun inIkisKrumsHouse() = false
+    // Taken to be the house beside where the orb sets the player down, south-west of the Party Room
+    // (youtu.be/ipHPp2-5IB8 at 57 s, 10 January 2011); nothing names it.
+    private fun Player.inIkisKrumsHouse(): Boolean {
+        val real = tile.minus(instanceOffset())
+        return real.x in 3034..3041 && real.y in 3362..3367
+    }
 
     companion object {
         private const val CASE = 11

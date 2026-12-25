@@ -14,7 +14,9 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.suspend.pauseInt
 
 /**
  * Evil Twin v. Good Twin.
@@ -428,8 +430,12 @@ class EvilTwinVGoodTwin :
         npc<Quiz>("court_judge", "What makes you believe this, Defence?")
         player<Neutral>("Moira was fingerprinted, but escaped briefly before she was arrested. There may be a chance, no matter how small, that she switched places with her sister in the commotion. By taking fresh fingerprints and comparing them to the one found at the old crime scene, we can be absolutely certain of who is who.")
         npc<Neutral>("court_judge", "If what you say is true, we will ask for an immediate verdict from the Jury. If Moira is in fact pretending to be Molly, I don't think anyone can disagree with a guilty verdict for identity theft.")
-        // Failing the new comparison isn't recorded; the earlier match stands in for it and the trial carries on.
-        if (!Fingerprints.matched(this)) {
+        // The comparison and its names as in a recording of 27 December 2010 (youtu.be/SD_Qzqvhk9o at 159 s). Failing it
+        // isn't recorded; the trial carries on.
+        clear("court_scene_result")
+        set("court_scene_print", "twins")
+        open("court_fingerprints")
+        if (pauseInt() != 1) {
             return false
         }
         statement("You identify Moira's fingerprint as belonging to the woman using the alias 'Molly'.")

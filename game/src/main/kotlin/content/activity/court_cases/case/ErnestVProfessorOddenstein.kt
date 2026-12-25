@@ -62,7 +62,7 @@ class ErnestVProfessorOddenstein :
                 return@itemOnObjectOperate
             }
             set("court_found_3", true)
-            message("You find some grey hair on the machine.")
+            statement("You find some grey hair on the machine.")
             player<Neutral>("The hair matches the description of Oddenstein's hair.")
         }
 
@@ -84,6 +84,15 @@ class ErnestVProfessorOddenstein :
             open("court_fingerprints")
         }
 
+        // Seen in a recording of 17 October 2010 (youtu.be/O5c9kHGeNDM at 81 s); that it is the machine's own option is
+        // inferred from https://runescape.wiki/w/Ernest_v._Professor_Oddenstein?oldid=3944495 "On the strange Machine it says"
+        objectOperate("Inspect", "court_scene_machine_*") {
+            if (!CourtCases.onCase(this, CASE)) {
+                return@objectOperate
+            }
+            player<Neutral>("It has 'Pouletmorph' scribbled on it.")
+        }
+
         objectOperate("Investigate", "court_scene_sack") {
             if (!CourtCases.onCase(this, CASE)) {
                 return@objectOperate
@@ -99,7 +108,7 @@ class ErnestVProfessorOddenstein :
                 set("court_found_1", true)
                 message("You have discovered a matching fingerprint.")
             } else {
-                message("You fail to identify a matching fingerprint.") // TODO proper message
+                message("You fail to identify a matching fingerprint.")
             }
         }
     }

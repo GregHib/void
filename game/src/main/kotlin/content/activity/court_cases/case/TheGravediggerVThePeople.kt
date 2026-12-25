@@ -48,7 +48,7 @@ class TheGravediggerVThePeople :
                 return@itemOnObjectOperate
             }
             set("court_found_1", true)
-            message("You look closely at the gravestone and observe a strange marking.")
+            statement("You look closely at the gravestone and observe a strange marking.")
             player<Neutral>("There's a fingerprint on this gravestone!")
             fingerprintMatch("gravestone")
         }
@@ -76,13 +76,20 @@ class TheGravediggerVThePeople :
             fingerprintMatch("mausoleum")
         }
 
-        // Only Leo is offered for either print, his own on the mausoleum and nobody's on the gravestone.
+        // youtu.be/yxNMGwQWj9E at 110 s (30 December 2010)
+        itemOnObjectOperate("magnifying_glass_court_cases", "court_scene_dirt") {
+            if (!CourtCases.onCase(this, CASE)) {
+                return@itemOnObjectOperate
+            }
+            player<Neutral>("This dirt matches both the dirt on the muddy boots and the shovel.")
+        }
+
         variableSet("court_scene_result") { _, _, to ->
             if (!CourtCases.onCase(this, CASE)) {
                 return@variableSet
             }
             if (to == 1) {
-                message("You have discovered a matching fingerprint")
+                message("You have discovered a matching fingerprint.")
             } else if (to == 2) {
                 queue("court_gravestone_print") {
                     player<Neutral>("That makes no sense! This fingerprint doesn't match any of the suspects' fingerprints.")
@@ -90,7 +97,7 @@ class TheGravediggerVThePeople :
             }
         }
 
-        // What the glass says about the dirt and the dead tree's object aren't recorded.
+        // What the glass says about the dead tree's object isn't recorded.
     }
 
     override fun evidence(player: Player): List<String> {

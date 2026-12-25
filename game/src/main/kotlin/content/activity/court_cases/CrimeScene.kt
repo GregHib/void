@@ -118,7 +118,8 @@ class CrimeScene : Script {
             message("You received a bat-in-a-box for this investigation. Use it to determine if the noise levels were over the legal limits.")
             return
         }
-        message("You won't be able to pick anything up in here, since you can't disturb the crime scene. Use your magnifying glass around the crime scene to investigate.")
+        message("You won't be able to pick anything up in here, since you can't disturb the crime scene.")
+        message("Use your magnifying glass around the crime scene to investigate.")
     }
 
     private fun Player.leave() {

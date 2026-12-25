@@ -426,12 +426,14 @@ class TheMimeVThePeople :
 
     override suspend fun Player.act(): Boolean {
         npc<Neutral>("court_judge", "We've had a request from the Mime's interpreter that you do it using emotes, so that he can better understand what is going on.")
-        val mime = emote("Choose an emote to represent the mime", listOf("Bow.", "Curtsey.", "Salute."), listOf("emote_bow", "emote_curtsy", "emote_salute"))
-        val party = emote("Choose an emote to represent the party", listOf("Laugh.", "Clap.", "Dance."), listOf("emote_laugh", "emote_clap", "emote_dance"))
-        val gesture = emote("Choose an emote to represent the rude gesture", listOf("Yawn.", "Raspberry.", "Blow kiss."), listOf("emote_yawn", "emote_raspberry", "emote_blow_kiss"))
-        val reaction = emote("Choose an emote to represent the boyfriend's reaction", listOf("Cheer.", "Laugh.", "Angry."), listOf("emote_cheer", "emote_laugh", "emote_angry"))
+        val mime = emote("Choose an emote to represent the Mime:", listOf("Bow.", "Curtsey.", "Salute."), listOf("emote_bow", "emote_curtsy", "emote_salute"))
+        val party = emote("Choose an emote to represent the party:", listOf("Laugh.", "Clap.", "Dance."), listOf("emote_laugh", "emote_clap", "emote_dance"))
+        val gesture = emote("Choose an emote to represent the rude gesture:", listOf("Yawn.", "Raspberry.", "Blow kiss."), listOf("emote_yawn", "emote_raspberry", "emote_blow_kiss"))
+        val reaction = emote("Choose an emote to for a happy ending:", listOf("Cheer.", "Laugh.", "Angry."), listOf("emote_cheer", "emote_laugh", "emote_angry"))
         val ending = if (CourtCases.prosecuting(this)) "emote_angry" else "emote_cheer"
-        return mime == "emote_bow" && party == "emote_dance" && gesture == "emote_raspberry" && reaction == ending
+        // Titles as shown in a recording of 14 November 2010 (youtu.be/EeGei5WHxKQ at 202 s), where bow, dance, blow kiss and
+        // cheer won; https://runescape.wiki/w/The_Mime_v._The_People?oldid=3842278 gives raspberry, so either gesture passes.
+        return mime == "emote_bow" && party == "emote_dance" && (gesture == "emote_raspberry" || gesture == "emote_blow_kiss") && reaction == ending
     }
 
     private suspend fun Player.emote(title: String, options: List<String>, emotes: List<String>): String? {

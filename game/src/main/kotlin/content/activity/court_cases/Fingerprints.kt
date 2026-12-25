@@ -5,6 +5,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.suspend.Suspension
 
 /**
  * Interface 986: the culprit's fingerprint is matched to one of three suspects. The client magnifies the suspect
@@ -21,7 +22,10 @@ class Fingerprints : Script {
             val suspects = Tables.stringList("$row.suspects")
             set("court_print", set)
             set("court_print_selected", 0)
-            interfaces.sendModel("court_fingerprints", "culprit_print", culprit[set - 1])
+            val nobody = Tables.boolOrNull("$row.nobody") == true
+            val shown = (1..3).map { model(set, it) }
+            interfaces.sendModel("court_fingerprints", "culprit_print", if (nobody) culprit.first { it !in shown } else culprit[set - 1])
+            Tables.stringOrNull("$row.label")?.let { interfaces.sendText("court_fingerprints", "culprit_name", it) }
             for (slot in 1..3) {
                 val name = suspects.getOrNull(slot - 1)
                 interfaces.sendVisibility("court_fingerprints", "print_$slot", name != null)
@@ -44,20 +48,35 @@ class Fingerprints : Script {
                 message("Magnify a suspect's fingerprint first.") // TODO proper message
                 return@interfaceOption
             }
-            val matched = selected == slot(get("court_print", 0))
-            val scene = get("court_scene_print", "") != ""
-            close("court_fingerprints")
-            if (scene) {
+            // One comparison for each print, and the wording, from a recording of 15 September 2011 (youtu.be/LGsAIsAzJ2g at
+            // 127 s and 142 s).
+            val scene = get("court_scene_print", "")
+            if (scene != "") {
+                val bit = 1 shl Tables.int("court_scene_prints.$scene.id")
+                val confirmed = get("court_scene_prints_confirmed", 0)
+                if (confirmed and bit != 0) {
+                    message("You have already confirmed a fingerprint match.")
+                    return@interfaceOption
+                }
+                set("court_scene_prints_confirmed", confirmed or bit)
+                val matched = selected == slot(get("court_print", 0)) && Tables.boolOrNull("court_scene_prints.$scene.nobody") != true
                 set("court_scene_result", if (matched) 1 else 2)
+                close("court_fingerprints")
                 return@interfaceOption
             }
+            if (get("court_print_confirmed", 0) != 0) {
+                message("You have already confirmed a fingerprint match.")
+                return@interfaceOption
+            }
+            close("court_fingerprints")
             set("court_print_confirmed", selected)
-            // TODO proper messages
-            message(if (matched) "You have discovered a matching fingerprint." else "You fail to identify a matching fingerprint.")
+            message(if (selected == slot(get("court_print", 0))) "You have discovered a matching fingerprint." else "You fail to identify a matching fingerprint.")
         }
 
         interfaceClosed("court_fingerprints") {
             clear("court_scene_print")
+            // A trial waiting on a new comparison carries on.
+            (suspension as? Suspension.IntEntry)?.resume(get("court_scene_result", 0))
         }
     }
 

@@ -97,7 +97,7 @@ class HamVDorgeshuun :
                 set("court_found_2", true)
                 message("You have discovered a matching fingerprint.")
             } else {
-                message("You fail to identify a matching fingerprint.") // TODO proper message
+                message("You fail to identify a matching fingerprint.")
             }
         }
 

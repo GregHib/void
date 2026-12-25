@@ -35,6 +35,15 @@ class CourtRewards : Script {
             message("Inside the box you find ${row.string("message")}")
         }
 
+        // https://runescape.wiki/w/Gavel?oldid=3857578 "The gavel will also give you an 'Order!' emote."
+        itemOption("Emote-Order!", "gavel", "worn_equipment") {
+            if (delayed) {
+                message("Please wait till you've finished performing your current emote.")
+                return@itemOption
+            }
+            animDelay("emote_order")
+        }
+
         // https://runescape.wiki/w/Humble_pie?oldid=3855538
         itemOption("Eat", "humble_pie") { (item, slot) ->
             val skill = skillLamp()

@@ -1,7 +1,9 @@
 # One row per case, in the order of varbit 7904 (court_case). Experience, rewards and batches:
 # https://runescape.wiki/w/Court_Cases?oldid=3823739 (29 January 2011).
 # defend/prosecute: the jurors (interface 987 numbering, 1 ranger - 12 elderly citizen) a winning summary is aimed at,
-# from each case's page of the same date. print: guessed fingerprint set (script 3437) whose matching slot is the culprit.
+# from each case's page of the same date. suspects and which of them matches are read off recordings of 2010-2012
+# (youtu.be/hKU971xuWrU 47 s, Z6bpi9YDJ78 28 s, SD_Qzqvhk9o 28 s, qOa4EXBbULU 28 s) and the case pages; cases 10 and 12
+# are unchecked. print: a fingerprint set (script 3437) with the match in that slot; which set each case used is a guess.
 [court_cases]
 title = "string"
 batch = "int"
@@ -27,6 +29,9 @@ batch = 1
 xp = 2000
 defend = [10, 5]
 prosecute = [8]
+suspects = ["Arresting officer", "Roger Murray", "Mugger (level: 6)"]
+culprit = 3
+print = 3
 defendant = "alleged Mugger (level: 6)"
 crime = "Assault and Battery"
 summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Mugger (level: 6) vs Roger Murray. Please present yourself to the court clerk at your earliest convenience."]
@@ -55,9 +60,9 @@ rewards = ["gold_ore_noted", "kebab"]
 amounts = [20, 1]
 defend = [3, 6]
 prosecute = [9]
-suspects = ["Botros", "Drunken Dwarf", "Kebab Seller"]
-culprit = 2
-print = 6
+suspects = ["Kebab Seller", "Botros", "Drunken Dwarf"]
+culprit = 3
+print = 5
 defendant = "the Drunken Dwarf"
 crime = "assault"
 summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Drunken Dwarf vs The People. Please present yourself to the court clerk at your earliest convenience."]
@@ -71,9 +76,9 @@ xp = 6500
 rewards = ["uncut_sapphire_noted"]
 amounts = [5]
 prosecute = [4]
-suspects = ["Arresting officer", "Molly", "Moira"]
-culprit = 3
-print = 3
+suspects = ["Molly", "Moira", "Arresting officer"]
+culprit = 2
+print = 7
 defendant = "Moira"
 crime = "identity theft"
 summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Evil Twin vs Good Twin.", "", "Please present yourself to the court clerk at your earliest convenience."]
@@ -88,9 +93,9 @@ rewards = ["uncut_ruby_noted"]
 amounts = [3]
 defend = [5, 10]
 prosecute = [9]
-suspects = ["Rick Turpentine", "Richard Maney", "Oliver B'Gard"]
-culprit = 1
-print = 1
+suspects = ["Richard Maney", "Rick Turpentine", "Oliver B'Gard"]
+culprit = 2
+print = 8
 defendant = "Rick Turpentine"
 crime = "assault and theft"
 summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the Seers' Village courthouse to work on the case of Rick Turpentine v. The (Rich) People.", "", "Please present yourself to the court clerk at your earliest convenience."]
@@ -264,35 +269,55 @@ summons = ["<col=800000>Court summons</col>", "", "You have been summoned to the
 report_1 = ["<col=800000>Defendants:</col> The Fremennik", "", "<col=800000>Background:</col> The Fremennik are a nation of disparate tribes, all scattered about the world. Largely, the Fremennik call themselves by the names of their tribe.", "", "<col=800000>Victims:</col> The Wizards", "", "<col=800000>Background:</col> The wizards are those who train their magical ability and use runes to channel these powers. They are based mostly in the Wizards' Tower, the Mage Training Arena and the Wizards' Guild.", "", "<col=800000>Interviews are recommended with the following:</col>", "", "Baba Yaga (Lunar Isle)", "", "Entrance guardian (Mage Training Arena)", "", "Olaf the Bard (Rellekka)", "", "Barbarian woman (jail cell)", "", "Wizard (jail cell)"]
 report_2 = ["<col=800000>Defendants:</col> The Fremennik", "", "<col=800000>Case Background:</col> It is a matter of historical fact that the Fremennik - referred to as barbarians by many mainland peoples - invaded Misthalin and Asgarnia several generations ago. The wizards of these two regions have now banded together to demand reparations from the Fremennik for damages incurred during the invasion, specifically the destruction of the Mage Training Arena."]
 
-# Fingerprints the magnifying glass finds at a crime scene. print: guessed fingerprint set (script 3437); the
-# gravestone's set matches nobody shown.
+# Fingerprints found during a case. Names, their order and the match are read off recordings: youtu.be/ipHPp2-5IB8 87 s
+# (10 January 2011), O5c9kHGeNDM 70 s, xQSpQ08nWkw 118 s, yxNMGwQWj9E 80 s and 92 s, SD_Qzqvhk9o 159 s (2010).
+# print: a fingerprint set (script 3437) with the match in that slot; which set each used is a guess.
+# nobody: the print belongs to none of the suspects. label: what the print is called in place of "Culprit".
 [court_scene_prints]
+id = "int"
 suspects = "list<string>"
 print = "int"
+nobody = "boolean"
+label = "string"
 
+# Names, their order and the match in the middle from a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 87 s)
 [.amplifier]
-suspects = ["Megan", "Party Pete", "Ikis Krum"]
-print = 5
+id = 1
+suspects = ["Party Pete", "Ikis Krum", "Megan the Barmaid"]
+print = 6
 
 [.sack]
-suspects = ["Ernest", "Prof. Oddenstein", "Veronica"]
+id = 2
+suspects = ["Ernest", "Prof. Oddenstein", "Ava"]
 print = 8
 
 [.jade]
-suspects = ["Vidar Ilknot", "Gamdin", "H.A.M. member"]
-print = 9
+id = 3
+suspects = ["Gamdin", "HAM Guard", "Vidar"]
+print = 10
 
 [.gravestone]
-suspects = ["Leo"]
+id = 4
+suspects = ["Leo", "Freaky Forester", "Sandwich Lady"]
 print = 5
+nobody = true
 
 [.mausoleum]
-suspects = ["Leo"]
-print = 2
+id = 5
+suspects = ["Freaky Forester", "Leo", "Sandwich Lady"]
+print = 9
 
-# Mystery box rewards and their messages, from the earliest record of the page:
-# https://runescape.wiki/w/Mystery_box_(Court_Cases)?oldid=15595586
-# The page says the reward depends on total level but not how, so every row is equally likely (guess).
+# The new comparison asked for in the twins' trial
+[.twins]
+id = 6
+suspects = ["Woman accusing defendant", "Woman on trial", "Arresting officer"]
+print = 2
+label = "Moira's fingerprint"
+
+# Mystery box rewards and their messages, as listed on 27 August 2011:
+# https://web.archive.org/web/20110827100818/http://runescape.wikia.com/wiki/Mystery_box
+# The noted "skilling resources" on later pages came with the update of 26 May 2015 and are left out.
+# No chances are recorded, so every row is equally likely (guess).
 # 1-5000 coins is handled in code.
 [court_mystery_box]
 item = "item"
@@ -349,106 +374,6 @@ item = "oak_plank_noted"
 amount = 10
 message = "10 oak planks! Awesome!"
 
-[.11]
-item = "teak_plank_noted"
-amount = 30
-message = "skilling resources! Awesome!"
-
-[.12]
-item = "mahogany_plank_noted"
-amount = 30
-message = "skilling resources! Awesome!"
-
-[.13]
-item = "raw_lobster_noted"
-amount = 60
-message = "skilling resources! Awesome!"
-
-[.14]
-item = "raw_shark_noted"
-amount = 30
-message = "skilling resources! Excellent!"
-
-[.15]
-item = "raw_monkfish_noted"
-amount = 30
-message = "skilling resources! Awesome!"
-
-[.16]
-item = "yew_logs_noted"
-amount = 100
-message = "skilling resources! Awesome!"
-
-[.17]
-item = "magic_logs_noted"
-amount = 60
-message = "skilling resources! Excellent!"
-
-[.18]
-item = "mithril_ore_noted"
-amount = 40
-message = "skilling resources! Awesome!"
-
-[.19]
-item = "adamantite_ore_noted"
-amount = 40
-message = "skilling resources! Excellent!"
-
-[.20]
-item = "green_dragonhide_noted"
-amount = 16
-message = "skilling resources! Excellent!"
-
-[.21]
-item = "black_dragonhide_noted"
-amount = 16
-message = "skilling resources! Excellent!"
-
-[.22]
-item = "battlestaff_noted"
-amount = 10
-message = "skilling resources! Excellent!"
-
-[.23]
-item = "uncut_dragonstone_noted"
-amount = 4
-message = "skilling resources! Excellent!"
-
-[.24]
-item = "uncut_ruby_noted"
-amount = 6
-message = "skilling resources! Awesome!"
-
-[.25]
-item = "uncut_diamond_noted"
-amount = 6
-message = "skilling resources! Excellent!"
-
-[.26]
-item = "coal_noted"
-amount = 40
-message = "skilling resources! Excellent!"
-
-[.27]
-item = "coal_noted"
-amount = 80
-message = "skilling resources! Awesome!"
-
-[.28]
-item = "grimy_toadflax_noted"
-amount = 8
-message = "skilling resources! Excellent!"
-
-[.29]
-item = "grimy_kwuarm_noted"
-amount = 8
-message = "skilling resources! Excellent!"
-
-[.30]
-item = "grimy_torstol_noted"
-amount = 8
-message = "skilling resources! Awesome!"
-
 # Crime scenes shown by the viewing orb: a private copy of the region with the scene's objects and people added.
 # The cache places none of them on the map. Objects marked "map" stand where the object they replace is in the
 # real place; every other tile is a guess.
@@ -464,10 +389,11 @@ level = 0
 start = { x = 1928, y = 5002 }
 place = ""
 
+# Outside the Party Room's south wall in a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 57 s)
 [.11]
 region = 12084
 level = 0
-start = { x = 3046, y = 3372 }
+start = { x = 3041, y = 3370 }
 place = " at the Party Room in Falador"
 
 [.14]
@@ -532,6 +458,14 @@ tile = { x = 1927, y = 5004 }
 shape = 10
 rotation = 0
 
+# Between the graves of the second row in a recording of 30 December 2010 (youtu.be/yxNMGwQWj9E at 110 s)
+[.dirt]
+case = 8
+obj = "court_scene_dirt"
+tile = { x = 1928, y = 4999 }
+shape = 10
+rotation = 0
+
 # Party Room: chest, lever and drawers from the map
 [.chest]
 case = 11
@@ -564,7 +498,8 @@ rotation = 2
 [.amplifier]
 case = 11
 obj = "court_scene_amplifier"
-tile = { x = 3046, y = 3379 }
+# Beside the chair on the north wall in the same recording (79 s)
+tile = { x = 3044, y = 3384 }
 shape = 10
 rotation = 0
 

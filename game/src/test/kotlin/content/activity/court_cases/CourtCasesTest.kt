@@ -66,7 +66,7 @@ internal class CourtCasesTest : WorldTest() {
 
         assertTrue(player.inventory.contains("case_report_2"))
         assertTrue(player.inventory.contains("case_report_3"))
-        assertFalse(player.inventory.contains("case_report_1"))
+        assertTrue(player.inventory.contains("case_report_1"))
     }
 
     @Test

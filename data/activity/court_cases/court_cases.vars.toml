@@ -40,6 +40,11 @@ format = "string"
 [court_scene_result]
 format = "int"
 
+# Crime scene fingerprints that have had their one comparison (bit per court_scene_prints id).
+[court_scene_prints_confirmed]
+format = "int"
+persist = true
+
 # A verdict against the player has been given; the trial is over once they next act.
 [court_verdict_given]
 format = "boolean"

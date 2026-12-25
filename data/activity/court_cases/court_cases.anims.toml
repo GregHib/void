@@ -36,3 +36,12 @@ id = 6911
 
 [court_judge_gavel]
 id = 6898
+
+[court_jury_4_verdict]
+id = 14174
+
+[emote_order]
+id = 14164
+ticks = 3
+walk = false
+run = false

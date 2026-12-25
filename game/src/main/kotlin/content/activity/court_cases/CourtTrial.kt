@@ -13,7 +13,10 @@ import content.quest.instanceOffset
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.moveCamera
+import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -52,9 +55,11 @@ class CourtTrial : Script {
             judge()
         }
 
-        npcOperate("Talk-to", "court_prosecutor,court_defender") { (target) ->
+        npcApproach("Talk-to", "court_prosecutor,court_defender") { (target) ->
+            approachRange(DESK_RANGE)
+            steps.clear()
             if (!get("court_in_trial", false)) {
-                return@npcOperate
+                return@npcApproach
             }
             if (get("court_reward", 0) != 0) {
                 player<Happy>("You presented a good case!")
@@ -62,9 +67,9 @@ class CourtTrial : Script {
                 player<Quiz>("What's with the balloons?")
                 npc<Neutral>(target.id, "Ah, the courthouse was built over the old Party Room.")
                 npc<Neutral>(target.id, "Balloons we can handle; it's when the dancing knights show up that it gets troublesome.")
-                return@npcOperate
+                return@npcApproach
             }
-            val case = cases[get("court_case", 0)] ?: return@npcOperate
+            val case = cases[get("court_case", 0)] ?: return@npcApproach
             player<Quiz>("Could you state your case for me?")
             npc<Neutral>(target.id, "Sure.")
             with(case) {
@@ -72,8 +77,16 @@ class CourtTrial : Script {
             }
         }
 
-        objectOperate("Exit", "court_gate") {
+        objectApproach("Exit", "court_gate") {
+            approachRange(DESK_RANGE)
+            steps.clear()
+            if (!get("court_in_trial", false)) {
+                return@objectApproach
+            }
+            open("fade_out")
+            delay(2)
             leave(this)
+            open("fade_in")
         }
 
         // TODO proper message
@@ -122,6 +135,8 @@ class CourtTrial : Script {
 
         private const val EVIDENCE_TOPICS = 5
         private const val JUDGE_RANGE = 5
+        private const val DESK_RANGE = 6
+        private const val REACTION_TICKS = 4
 
         // The verdict's arithmetic is a guess: the wiki only says choices are "good, inconsequential or severely damage"
         // a case and that a failed case is usually returned undecided.
@@ -129,12 +144,18 @@ class CourtTrial : Script {
 
         private val courtroom = Region(7234)
         private val courthouse = Tile(2736, 3469)
-        private val entrance = Tile(1820, 4240)
 
-        // Guessed tiles: behind the two desks, and beside the judge's bench.
+        // Prosecution at the west desk, Defence at the east desk and witnesses in the box east of the bench, as in
+        // a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 104 s and 154 s); the exact tiles are read off it.
         private val prosecutionDesk = Tile(1817, 4242)
         private val defenceDesk = Tile(1821, 4242)
         private val stand = Tile(1822, 4245)
+
+        // The view cuts to the jury while it reacts (same recording, 126 s); where the camera sits is a guess.
+        private val juryCamera = Tile(1820, 4242)
+        private val juryCentre = Tile(1815, 4242)
+        private const val JURY_CAMERA_HEIGHT = 400
+        private const val JURY_HEIGHT = 150
         private val juryVoice = Tile(1815, 4243)
         private val jury = listOf(Tile(1815, 4241), Tile(1814, 4241), Tile(1815, 4243), Tile(1814, 4243))
 
@@ -154,7 +175,11 @@ class CourtTrial : Script {
             NPCs.add(if (prosecuting) "court_defender" else "court_prosecutor", (if (prosecuting) defenceDesk else prosecutionDesk).add(offset), Direction.NORTH)
             NPCs.add("court_stand_$case", stand.add(offset), Direction.SOUTH)
             NPCs.add("court_jury", juryVoice.add(offset), Direction.EAST)
-            player.tele(entrance.add(offset))
+            // https://runescape.wiki/w/Court_Cases?oldid=3823739 "As prosecutor, you are only able to move between the two
+            // squares behind your table... As defender, you cannot move at all". Both are kept to one square here.
+            player.tele((if (prosecuting) prosecutionDesk else defenceDesk).add(offset))
+            player.face(Direction.NORTH)
+            player["no_movement_message"] = "You can't leave your desk during a trial." // TODO proper message
             player["court_in_trial"] = true
             player.open("fade_in")
             player.delay(2)
@@ -192,7 +217,8 @@ class CourtTrial : Script {
             }
             react(player, "nod", agreeing.random(random))
             player.message("The jury agrees with your argument.")
-            player.delay(2)
+            player.delay(REACTION_TICKS)
+            player.clearCamera()
         }
 
         /**
@@ -214,7 +240,8 @@ class CourtTrial : Script {
             )
             react(player, "shake", lines.random(random))
             player.message("The jury disagrees with your argument.")
-            player.delay(2)
+            player.delay(REACTION_TICKS)
+            player.clearCamera()
         }
 
         /**
@@ -223,7 +250,8 @@ class CourtTrial : Script {
         suspend fun juryUnsure(player: Player) {
             react(player, "shake", bored.random(random))
             player.message("The jury doesn't know what to think about your argument.")
-            player.delay(2)
+            player.delay(REACTION_TICKS)
+            player.clearCamera()
         }
 
         /**
@@ -232,7 +260,8 @@ class CourtTrial : Script {
         suspend fun juryNods(player: Player) {
             react(player, "nod", agreeing.random(random))
             player.message("The jury agrees with the argument.")
-            player.delay(2)
+            player.delay(REACTION_TICKS)
+            player.clearCamera()
         }
 
         /**
@@ -291,6 +320,8 @@ class CourtTrial : Script {
             player["court_in_trial"] = false
             player["court_verdict_given"] = false
             player["court_stand"] = 0
+            player.clear("no_movement_message")
+            player.clearCamera()
             player.clearInstance()
             player.tele(courthouse)
         }
@@ -313,6 +344,8 @@ class CourtTrial : Script {
 
         private fun react(player: Player, anim: String, line: String) {
             val offset = player.instanceOffset()
+            player.moveCamera(juryCamera.add(offset), JURY_CAMERA_HEIGHT)
+            player.turnCamera(juryCentre.add(offset), JURY_HEIGHT)
             for ((index, tile) in jury.withIndex()) {
                 GameObjects.findOrNull(tile.add(offset), "court_jury_${index + 1}")?.anim("court_jury_${index + 1}_$anim")
             }
@@ -485,10 +518,16 @@ class CourtTrial : Script {
             val prosecuting = CourtCases.prosecuting(player)
             val title = "${if (player.male) "Mr" else "Miss"} ${player.name}"
             player.npc<Neutral>("court_judge", "Would the Jury please pronounce their verdict?")
+            // The cache's name for this animation: the fourth group of jurors reads the result out.
+            // The verdict is read over a view of the jury (youtu.be/LGsAIsAzJ2g at 358 s, 15 September 2011)
+            player.moveCamera(juryCamera.add(player.instanceOffset()), JURY_CAMERA_HEIGHT)
+            player.turnCamera(juryCentre.add(player.instanceOffset()), JURY_HEIGHT)
+            GameObjects.findOrNull(jury.last().add(player.instanceOffset()), "court_jury_4")?.anim("court_jury_4_verdict")
             when (verdict) {
                 Verdict.Won -> {
                     val result = if (prosecuting) "GUILTY" else "NOT GUILTY"
                     player.statement(result)
+                    player.clearCamera()
                     player.message("Verdict: $result")
                     when {
                         prosecuting -> player.npc<Neutral>("court_judge", "You are hereby declared guilty by a Jury of your peers. You will be sentenced in due course.")
@@ -504,6 +543,7 @@ class CourtTrial : Script {
                 Verdict.Lost -> {
                     val result = if (prosecuting) "NOT GUILTY" else "GUILTY"
                     player.statement(result)
+                    player.clearCamera()
                     player.message("Verdict: $result")
                     if (prosecuting) {
                         player.npc<Sad>("court_judge", "Perhaps you should have researched your case more thoroughly, $title. You must present clear arguments for or against the defendant.")
@@ -513,6 +553,7 @@ class CourtTrial : Script {
                 }
                 Verdict.Undecided -> {
                     player.statement("UNDECIDED")
+                    player.clearCamera()
                     player.message("Verdict: UNDECIDED")
                     player.npc<Sad>("court_judge", "Perhaps you should have researched your case more thoroughly, $title. You must present clear arguments for or against the Defendant.")
                 }

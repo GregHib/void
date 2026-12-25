@@ -3,6 +3,7 @@ package content.activity.court_cases.case
 import content.activity.court_cases.CourtCase
 import content.activity.court_cases.CourtCases
 import content.activity.court_cases.CourtTrial
+import content.activity.court_cases.Fingerprints
 import content.activity.court_cases.Verdict
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -61,6 +62,13 @@ class MuggerVRogerMurray :
     private fun Player.side() = if (CourtCases.prosecuting(this)) "Prosecution" else "Defence"
 
     private suspend fun Player.fingerprint() {
+        // https://runescape.wiki/w/Mugger_v._Roger_Murray?oldid=3942421 "This will only be successful if the print was identified."
+        if (CourtCases.prosecuting(this) && !Fingerprints.matched(this)) {
+            player<Neutral>("Ladies and gentlemen, if I could draw your attention to Prosecution Evidence #1; a fingerprint found on the nightstick.")
+            player<Neutral>("You'll, uh, see a fingerprint. I'm not entirely certain who it belongs to.") // TODO proper message
+            CourtTrial.juryDisagrees(this)
+            return
+        }
         if (CourtCases.prosecuting(this)) {
             player<Neutral>("Ladies and gentlemen, if I could draw your attention to Prosecution Evidence #1; a fingerprint found on the nightstick.")
             player<Neutral>("You can see that the fingerprint found on the nightstick is clearly the Defendant's")
