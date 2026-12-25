@@ -66,6 +66,19 @@ type = "game_screen_overlay"
 [.obelisk_bar]
 id = 46
 
+# Hidden layers which make part of the overlay blink while they are shown
+[.flash_bar]
+id = 61
+
+[.flash_icons]
+id = 62
+
+[.flash_obelisk]
+id = 63
+
+[.flash_level]
+id = 67
+
 [soul_wars]
 id = 836
 type = "game_screen_overlay"

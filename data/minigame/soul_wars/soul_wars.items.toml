@@ -75,6 +75,7 @@ kept = "Reclaim"
 
 [soul_wars_guide]
 id = 14647
+book = "soul_wars_guide"
 tradeable = false
 weight = 0.001
 destroy = "Nomad should be able to give you a new copy."

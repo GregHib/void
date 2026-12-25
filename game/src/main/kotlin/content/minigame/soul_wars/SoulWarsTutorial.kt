@@ -16,8 +16,11 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHints
 import world.gregs.voidps.engine.client.markHint
+import world.gregs.voidps.engine.client.moveCamera
+import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.open
@@ -245,18 +248,23 @@ class SoulWarsTutorial : Script {
         npc<Neutral>("nomad_tutorial", "Right, now that Zimberfizz is no longer in the obelisk's capturable area, you outnumber the enemy! The soul obelisk will now begin to fall under your control.")
         interfaces.sendVisibility("soul_wars_demo", "obelisk_bar", true)
         set("soul_wars_obelisk_control", 10)
-        statement("Note the <blue>flashing</col> progress bar in the top-right of your screen. As you gain control over an area, this bar will fill with the colour of your team.")
+        flash("bar")
+        statement("Note the <blue>flashing<black> progress bar in the top-right of your screen. As you gain control over an area, this bar will fill with the colour of your team.")
         set("soul_wars_obelisk_control", 5)
         statement("Once the bar is filled with your team's colour, you gain control of the area.")
         set("soul_wars_obelisk_control", 0)
+        flash("obelisk")
         val obelisk = GameObjects.findOrNull(OBELISK, "soul_obelisk_tutorial")
         if (obelisk != null) {
             // Everyone taking the demonstration shares the obelisk, so it goes back to grey by itself
             GameObjects.replace(obelisk, "soul_obelisk_tutorial_blue", ticks = OBELISK_TICKS)
         }
         statement("You now have control over the soul obelisk; it has taken on your team's colour as a result. This is also shown by the flashing icon in the top-right of your screen.")
+        flash("icons")
         statement("The three flashing icons at the top-right of the screen tell you which team has control of the capturable areas.")
+        flash("bar")
         statement("The progress bar, however, will only be displayed if you are inside a capturable area.")
+        flash(null)
         npc<Neutral>("nomad_tutorial", "Right. Now, go use the soul fragment on the obelisk and see what happens.")
         set("soul_wars_tutorial_stage", 9)
         markHint(OBELISK)
@@ -265,6 +273,7 @@ class SoulWarsTutorial : Script {
 
     private suspend fun Player.charged() {
         npc<Happy>("nomad_tutorial", "Good job! Now that you have charged the obelisk, the enemy avatar will have been weakened.")
+        flash("level")
         statement("Note the flashing display in the top-right of the screen. See how the red avatar's level has decreased.")
         statement("The level shown here represents the Slayer level that is needed to attack the avatar.")
         val level = levels.getMax(Skill.Slayer)
@@ -273,6 +282,7 @@ class SoulWarsTutorial : Script {
         } else {
             statement("As you have level $level Slayer, the enemy avatar is now weak enough for you to attack it.") // TODO proper message
         }
+        flash(null)
         player<Quiz>("Say, do you think the enemy avatar minds us weakening it like this?")
         npc<Neutral>("nomad_tutorial", "Hmm, why don't we go find out?")
         enemyBase()
@@ -281,10 +291,18 @@ class SoulWarsTutorial : Script {
     private suspend fun Player.enemyBase() {
         clearHints()
         set("soul_wars_tutorial_stage", 12)
+        open("fade_out")
+        delay(4)
         tele(ENEMY_BASE)
         // Gone by himself if the player walks away part way through
         val nomad = NPCs.add("nomad_tutorial_enemy_base", ENEMY_BASE.addY(2), ticks = ENEMY_BASE_TICKS)
         delay(2)
+        // The camera lingers on the enemy avatar before turning back to the player, the angles are estimates
+        moveCamera(ENEMY_BASE.add(2, 4), 700)
+        turnCamera(ENEMY_AVATAR, 500)
+        open("fade_in")
+        delay(6)
+        clearCamera()
         npc<Neutral>("nomad_tutorial", "So, here we are in the enemy base.")
         player<Quiz>("Is that the enemy avatar over there?")
         npc<Neutral>("nomad_tutorial", "Yeah, and it looks like you made it pretty mad.")
@@ -354,6 +372,15 @@ class SoulWarsTutorial : Script {
     }
 
     /**
+     * Makes one [part] of the overlay blink, in place of any other
+     */
+    private fun Player.flash(part: String?) {
+        for (layer in listOf("bar", "icons", "obelisk", "level")) {
+            interfaces.sendVisibility("soul_wars_demo", "flash_$layer", layer == part)
+        }
+    }
+
+    /**
      * Moves the demonstration on to [stage], where Nomad waits as [nomad]
      */
     private fun Player.advance(stage: Int, nomad: String) {
@@ -396,6 +423,8 @@ class SoulWarsTutorial : Script {
         private const val FRAGMENT_TICKS = 500
         private const val ENEMY_BASE_TICKS = 200
         private val START = Tile(3535, 5395)
+        private val AVATAR = Tile(3535, 5386)
+        private val ENEMY_AVATAR = Tile(3695, 5427)
         private val OBELISK = Tile(3614, 5407)
         private val ENEMY_BASE = Tile(3690, 5415)
         private val GRAVEYARD = Tile(3547, 5401)
@@ -421,13 +450,22 @@ class SoulWarsTutorial : Script {
             set("soul_wars_tutorial_stage", 0)
             set("soul_wars_red_avatar_level", 100)
             set("soul_wars_obelisk_control", SoulWars.NEUTRAL)
+            open("fade_out")
+            delay(4)
             open("soul_wars_demo")
             tele(START)
+            delay(2)
+            // The camera shows the player beside their team's avatar, the angles are estimates
+            moveCamera(START.addY(4), 900)
+            turnCamera(AVATAR, 600)
+            open("fade_in")
             say("Huh?")
-            delay(3)
+            delay(4)
             say("Yikes!")
-            delay(3)
+            delay(4)
             say("Oh boy.")
+            delay(3)
+            clearCamera()
             val nomad = NPCs.filter { it.id == "soul_wars_tutorial_nomad_avatar" }.firstOrNull()
             if (nomad != null) {
                 markHint(nomad)
@@ -463,6 +501,7 @@ class SoulWarsTutorial : Script {
             clearHints()
             clearTransform()
             closeDialogue()
+            clearCamera()
             close("soul_wars_demo")
             equipment.remove(EquipSlot.Cape.index, "blue_cape_tutorial")
             inventory.removeToLimit("soul_fragment_tutorial", Int.MAX_VALUE)

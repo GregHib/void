@@ -42,7 +42,7 @@ internal class SoulWarsTutorialTest : WorldTest() {
         player.open(player.interfaces.gameFrame)
 
         player.talk(lobbyNomad, choices = listOf(1, 1))
-        tick(10)
+        tick(22)
         assertTrue(player.tile in Areas["soul_wars_tutorial"])
         assertEquals("blue_cape_tutorial", player.equipped(EquipSlot.Cape).id)
 
@@ -90,7 +90,7 @@ internal class SoulWarsTutorialTest : WorldTest() {
 
         player.tele(3611, 5403)
         player.talk(obelisk)
-        tick(4)
+        tick(14)
         player.skip()
         tick(6)
         assertEquals(13, player["soul_wars_tutorial_stage", 0])
