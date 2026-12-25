@@ -1,3 +1,7 @@
 [spearwall]
 id = 848
 examine = "A row of sharp pointy spears."
+
+[ranging_guild_target]
+id = 2513
+examine = "Hit the bullseye!"

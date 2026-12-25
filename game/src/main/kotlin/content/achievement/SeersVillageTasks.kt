@@ -21,6 +21,13 @@ import kotlin.math.atan2
 class SeersVillageTasks : Script {
 
     init {
+        // Prizes of the Ranging Guild's ticket merchant
+        bought("barb_bolttips,studded_body,rune_arrow,coif,green_dragonhide_body,adamant_javelin") {
+            if (shop() == "ranging_guild_ticket_exchange") {
+                set("what_no_cuddly_toy_task", true)
+            }
+        }
+
         gathering()
 
         making()
