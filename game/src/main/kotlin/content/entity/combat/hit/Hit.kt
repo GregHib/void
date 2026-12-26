@@ -22,7 +22,15 @@ import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.CLIENT_TICKS
+import content.area.wilderness.inMultiCombat
+import content.entity.effect.freeze
+import content.entity.effect.frozen
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.map.spiral
 import world.gregs.voidps.type.random
+import kotlin.random.nextInt
 import kotlin.math.floor
 
 object Hit {
@@ -167,22 +175,47 @@ fun Character.hit(
     if (target is Player) {
         target.closeInterfaces()
     }
+    val hitDelay = hitDelayTicks(delay)
     if (this is Player) {
         CombatApi.attack(this, CombatAttack(target, actualDamage, offensiveType, weapon, spell, special, delay))
     } else if (this is NPC) {
         CombatApi.attack(this, CombatAttack(target, actualDamage, offensiveType, weapon, spell, special, delay))
     }
     if (target is NPC) {
-        target.queue("hit", if (delay == 0) 0 else CLIENT_TICKS.toTicks(delay) + 1) {
+        target.queue("hit", hitDelay) {
             target.directHit(this@hit, actualDamage, offensiveType, weapon, spell, special)
+            applyMultiHits(this@hit, target, actualDamage, offensiveType, weapon, spell, special)
         }
     } else if (target is Player) {
-        target.strongQueue("hit", if (delay == 0) 0 else CLIENT_TICKS.toTicks(delay) + 1) {
+        target.strongQueue("hit", hitDelay) {
             target.directHit(this@hit, actualDamage, offensiveType, weapon, spell, special)
+            applyMultiHits(this@hit, target, actualDamage, offensiveType, weapon, spell, special)
         }
     }
     return actualDamage
 }
+
+private fun applyMultiHits(source: Character, target: Character, damage: Int, type: String, weapon: Item, spell: String, special: Boolean) {
+    if (!spell.endsWith("_burst") && !spell.endsWith("_barrage")) return
+    if (!target.inMultiCombat) return
+    val allowed = target.remove("multi_allowed") as? List<Character> ?: return
+    for (targ in allowed) {
+        if (targ.dead) continue
+        val multiDamage = if (damage > 0) random.nextInt(0..damage) else 0
+        if (targ is Player) {
+            if (spell.startsWith("ice_") && multiDamage > 0 && !targ.frozen) {
+                val ticks = Tables.int("spells.$spell.freeze_ticks")
+                if (ticks > 0) {
+                    source.freeze(targ, ticks)
+                    targ["just_frozen"] = true
+                }
+            }
+            targ.directHit(source, multiDamage, type, weapon, spell, special)
+        }
+    }
+}
+
+fun hitDelayTicks(delay: Int): Int = if (delay == 0) 0 else CLIENT_TICKS.toTicks(delay) + 1
 
 /**
  * Hits player without interrupting them

@@ -5,6 +5,8 @@ import content.entity.combat.damageDealers
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.choice
+import content.entity.player.combat.special.specialAttackEnergy
+import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
 import content.minigame.castle_wars.CastleWars.Companion.START_ROOM_MINUTES
 import content.minigame.castle_wars.CastleWarsFlag.Companion.clearFlagHint
 import content.minigame.castle_wars.CastleWarsFlag.Companion.showFlagHint
@@ -31,11 +33,14 @@ import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.discharge
 import world.gregs.voidps.engine.inv.equipment
+import content.entity.player.bank.bank
+import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.removeToLimit
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.encode.sendPlayerPriority
@@ -77,8 +82,12 @@ class CastleWars : Script {
                 in waitingList(team) -> "waiting_room"
                 else -> return@playerDeath
             }
+            specialAttackEnergy = MAX_SPECIAL_ATTACK
             onDeath.dropItems = false
             onDeath.teleport = Areas["castle_wars_${team}_${respawn}_teleport"].random()
+            if (respawn == "start_room") {
+                set("castle_wars_restart_start_timer", true)
+            }
         }
 
         entered("castle_wars") {
@@ -87,6 +96,14 @@ class CastleWars : Script {
 
         entered("castle_wars_basement") {
             removeIfTeamless()
+        }
+
+        moved { from ->
+            if (remove<Boolean>("castle_wars_restart_start_timer") == true && from.level == tile.level) {
+                strongQueue("restart_start_room", 3) {
+                    softTimers.start("castle_wars_start_room")
+                }
+            }
         }
 
         entered("castle_wars_saradomin_start_room") {
@@ -118,7 +135,7 @@ class CastleWars : Script {
                 return@timerTick TimeUnit.MINUTES.toTicks(1)
             }
             message("You took too long to leave the respawn room.") // TODO proper message
-            exit(team)
+            quit(team)
             Timer.CANCEL
         }
 
@@ -476,9 +493,14 @@ class CastleWars : Script {
                 equipment.remove(EquipSlot.Cape.index, "${team}_cloak_castle_wars")
                 equipment.remove(EquipSlot.Weapon.index, "${team}_flag")
             }
-            equipment.remove(EquipSlot.Weapon.index, "bronze_pickaxe")
             for (item in items) {
                 inventory.removeToLimit(item, 28)
+                bank.removeToLimit(item, Int.MAX_VALUE)
+                beastOfBurden.removeToLimit(item, Int.MAX_VALUE)
+            }
+            for (item in sharedItems) {
+                inventory.removeToLimit(item, 28)
+                beastOfBurden.removeToLimit(item, Int.MAX_VALUE)
             }
             removeDisguise()
         }
@@ -532,12 +554,15 @@ class CastleWars : Script {
             "toolkit_castle_wars",
             "barricade_castle_wars",
             "flare",
-            "bucket",
-            "tinderbox",
-            "bronze_pickaxe",
-            "bucket_of_water",
             "saradomin_flag",
             "zamorak_flag",
+        )
+
+        private val sharedItems = listOf(
+            "bronze_pickaxe",
+            "bucket",
+            "tinderbox",
+            "bucket_of_water",
         )
 
         internal fun startCountDown() {
@@ -625,10 +650,14 @@ class CastleWars : Script {
          * Players have to leave the room they spawn in within [START_ROOM_MINUTES] minutes or they're removed from the game
          */
         private fun Player.enterStartRoom() {
-            if (!contains("castle_wars_playing") || softTimers.contains("castle_wars_start_room")) {
+            if (!contains("castle_wars_playing")) {
                 return
             }
-            softTimers.start("castle_wars_start_room")
+            if (!softTimers.contains("castle_wars_start_room")) {
+                softTimers.start("castle_wars_start_room")
+            } else {
+                showStartRoomWarning(if (contains("castle_wars_start_room_warned")) START_ROOM_FINAL_WARNING else START_ROOM_WARNING)
+            }
         }
 
         private fun Player.showStartRoomWarning(text: String) {

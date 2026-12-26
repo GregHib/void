@@ -722,3 +722,7 @@ delay = 48
 curve = 16
 time_offset = -2
 multiplier = 10
+
+[ice_barrage_orb]
+id = 1677
+height = 0

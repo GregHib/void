@@ -68,7 +68,7 @@ to = { x = 2430, y = 9481 }
 [castle_wars_trapdoor]
 option = "Climb-down"
 tile = { x = 2399, y = 3099 }
-to = { x = 2399, y = 9498 }
+to = { x = 2399, y = 9500 }
 
 [castle_wars_trapdoor]
 option = "Climb-down"

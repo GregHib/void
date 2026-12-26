@@ -70,11 +70,30 @@ class CastleWarsFlag : Script {
         }
 
         entered("castle_wars_saradomin_castle") {
-            returnOwnFlag("saradomin")
+            if (tile != Tile(2426, 3087) && tile != Tile(2427, 3087)) {
+                returnOwnFlag("saradomin")
+            }
         }
 
         entered("castle_wars_zamorak_castle") {
-            returnOwnFlag("zamorak")
+            if (tile != Tile(2372, 3120) && tile != Tile(2373, 3120)) {
+                returnOwnFlag("zamorak")
+            }
+        }
+
+        moved { from ->
+            val team = playingTeam(this) ?: return@moved
+            val excluded = setOf(Tile(2372, 3120), Tile(2373, 3120), Tile(2426, 3087), Tile(2427, 3087))
+            if (tile in excluded) {
+                return@moved
+            }
+            if (from in excluded && tile in Areas["castle_wars_${team}_castle"]) {
+                returnOwnFlag(team)
+                return@moved
+            }
+            if (tile in CATAPULT_TILES.getValue(team) && from !in CATAPULT_TILES.getValue(team)) {
+                returnOwnFlag(team)
+            }
         }
 
         levelChanged(Skill.Constitution) { _, from, to ->
@@ -477,8 +496,20 @@ class CastleWarsFlag : Script {
 
         // The tiles beside each team's catapult
         private val CATAPULT_TILES = mapOf(
-            "saradomin" to setOf(Tile(2414, 3091), Tile(2415, 3091), Tile(2412, 3089), Tile(2412, 3088)),
-            "zamorak" to setOf(Tile(2387, 3118), Tile(2387, 3119), Tile(2385, 3116), Tile(2384, 3116)),
+            "saradomin" to setOf(
+                Tile(2424, 3089), Tile(2423, 3089), Tile(2422, 3089), Tile(2421, 3089),
+                Tile(2420, 3089), Tile(2419, 3089), Tile(2418, 3089), Tile(2417, 3089),
+                Tile(2417, 3090), Tile(2416, 3090), Tile(2416, 3091), Tile(2415, 3091),
+                Tile(2414, 3091), Tile(2412, 3089), Tile(2412, 3088), Tile(2412, 3087),
+                Tile(2413, 3087), Tile(2413, 3086)
+            ),
+            "zamorak" to setOf(
+                Tile(2375, 3118), Tile(2376, 3118), Tile(2377, 3118), Tile(2378, 3118),
+                Tile(2379, 3118), Tile(2380, 3118), Tile(2381, 3118), Tile(2382, 3118),
+                Tile(2382, 3117), Tile(2383, 3117), Tile(2383, 3116), Tile(2384, 3116),
+                Tile(2385, 3116), Tile(2387, 3118), Tile(2387, 3119), Tile(2387, 3120),
+                Tile(2386, 3120), Tile(2386, 3121)
+            ),
         )
     }
 }

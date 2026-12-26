@@ -21,7 +21,12 @@ import content.quest.instance
 import content.quest.instanceLogout
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
+import content.minigame.castle_wars.CastleWars
 import content.skill.summoning.dismissFamiliar
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHinted
 import world.gregs.voidps.engine.client.message
@@ -32,7 +37,6 @@ import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.Death
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
-import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.isAdmin
@@ -90,7 +94,10 @@ class PlayerDeath : Script {
                 timers.stopAll()
                 softTimers.stopAll()
                 clear(getActivePrayerVarKey())
-                dismissFamiliar()
+                val inCastleWars = CastleWars.playingTeam(this) != null
+                if (!inCastleWars) {
+                    dismissFamiliar()
+                }
                 if (onDeath.dropItems) {
                     // Instance exit tile only applies while actually inside one; a leftover
                     // value would send the grave and every dropped item to that old tile.
@@ -104,6 +111,19 @@ class PlayerDeath : Script {
                     tele(onDeath.teleport!!)
                 } else {
                     tele(respawnTile)
+                }
+                if (inCastleWars) {
+                    val familiarId = get<String>("follower_id")
+                    if (familiarId != null) {
+                        strongQueue("respawn_familiar", 2) {
+                            if (follower == null) {
+                                val def = NPCDefinitions.get(familiarId)
+                                summonFamiliar(def, restart = true)
+                            } else {
+                                follower?.tele(tile)
+                            }
+                        }
+                    }
                 }
                 face(Direction.SOUTH, update = false)
                 dead = false

@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.client.ui.ItemOption
 import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.interact.Interact
+import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnFloorItemInteract
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.sendInventory
 import world.gregs.voidps.engine.inv.swap
@@ -53,8 +54,7 @@ class Inventory : Script {
             if (attacking) {
                 mode = EmptyMode
             }
-            // Using an item breaks off whatever was being repeated, such as mining or fishing
-            if (equipOption != "Examine" && mode is Interact) {
+            if (equipOption != "Examine" && mode is Interact && (item.id != "barricade_castle_wars" || mode !is PlayerOnFloorItemInteract)) {
                 suspension = null
                 clearAnim()
                 mode = EmptyMode

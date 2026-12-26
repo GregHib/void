@@ -315,7 +315,7 @@ class CastleWarsCatapult : Script {
             val permille = if (questCompleted("catapult_construction")) BONUS_DAMAGE_PERMILLE else DAMAGE_PERMILLE
             val damage = (maximum * permille / 1000).coerceAtMost(target.levels.get(Skill.Constitution))
             val name = target.name
-            target.directHit(damage, source = source ?: target)
+            target.directHit(damage, source = target)
             name to damage
         }
         // https://youtu.be/gvDzJzAOnH8?t=270
