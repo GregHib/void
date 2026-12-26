@@ -34,13 +34,8 @@ import world.gregs.voidps.type.Tile
 
 class CastleWarsBarricade : Script {
     init {
-        // Attacks can't pass over a barricade, line of sight ignores this flag when the barricade itself is the target
         npcSpawn("castle_wars_barricade_*") {
             Collisions.add(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
-            // Engine also adds OBJECT via the NPC collisionFlag.
-            // OBJECT stops steps but is not a route blocker (PathFinder uses route-blocker flags),
-            // so players walk straight up to the barricade and stop. Do not swap it for FLOOR.
-            // Damage soak defaults to 10% of anything over 200 (500 -> 470). Barricades take full hits.
             set("absorb_melee", 0)
             set("absorb_stab", 0)
             set("absorb_slash", 0)
@@ -58,12 +53,6 @@ class CastleWarsBarricade : Script {
             Collisions.remove(tile.x, tile.y, tile.level, CollisionFlag.OBJECT_PROJECTILE_BLOCKER)
         }
 
-        // Standing on a barricade puts OBJECT on the start tile. Reach and line-of-sight both fail
-        // from that tile, so an Attack never lands and Interact clears the mode.
-        // Soft timers run before mode.tick. While on a barricade and attacking we drop OBJECT only
-        // for the Combat.combat call (it checks range and swings immediately), then put it straight
-        // back before mode.tick processes movement. No other player ever sees the gap, so the
-        // barricade keeps blocking, and the swing is repeated every attack cycle.
         timerStart("barricade_attack") { 0 }
 
         timerTick("barricade_attack") {
@@ -122,9 +111,6 @@ class CastleWarsBarricade : Script {
             if (!inventory.remove("barricade_castle_wars")) {
                 return@itemOption
             }
-            // Inventory.kt leaves a floor-item walk running. Turn it into a plain walk to the
-            // item tile so the player still gets there, the new barricade doesn't stop them,
-            // and the item is not picked up. Table pickups are cancelled before this runs.
             val itemTile = (mode as? PlayerOnFloorItemInteract)?.target?.tile
             placed[tile] = GameLoop.tick to team
             anim("castle_wars_barricade_setup")
