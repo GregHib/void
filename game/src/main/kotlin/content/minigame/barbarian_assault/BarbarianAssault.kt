@@ -23,7 +23,6 @@ import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
-import world.gregs.voidps.engine.entity.character.mode.move.Movement
 import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -202,7 +201,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     }
 
     /**
-     * Fighters and rangers go for whoever is closest, and roam the arena when there's nobody in sight
+     * Fighters and rangers go for anyone in sight, and otherwise roam the arena as healers do
      */
     private fun attack(wave: PenanceWave) {
         for (kind in listOf("fighter", "ranger")) {
@@ -212,13 +211,11 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
                 }
                 val target = wave.players
                     .filter { wave.alive(it) && it.tile.within(npc.tile, SIGHT) && lineOfSight.hasLineOfSight(npc, it) }
-                    .minByOrNull { it.tile.distanceTo(npc.tile) }
+                    .randomOrNull(random)
                 if (target != null) {
                     Combat.combat(npc, target)
-                } else if (npc.steps.isEmpty() && random.nextInt(ROAM_CHANCE) == 0) {
-                    val tile = npc.tile.toCuboid(ROAM).random()
-                    npc.mode = Movement(npc)
-                    npc.steps.queueStep(tile)
+                } else {
+                    PenanceRunners.roam(npc)
                 }
             }
         }
@@ -319,9 +316,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     companion object {
         private const val CALL_TICKS = 50 // "changes every 30 seconds" https://runescape.wiki/w/Barbarian_Assault/Gameplay?oldid=5062610
         private const val CHECK_TICKS = 10
-        private const val SIGHT = 15 // Guessed
-        private const val ROAM = 5 // Guessed
-        private const val ROAM_CHANCE = 4 // Guessed
+        private const val SIGHT = 15 // As far as healers see, only theirs is known
         private val BLOCKED = listOf("no_food_message", "no_summoning_message", "blocked_equip_slots", "blocked_equip_message", "in_multi_combat")
         private val SUPPLIES = listOf(
             "attacker_horn", "healer_horn", "defender_horn", "collector_horn", "collection_bag",

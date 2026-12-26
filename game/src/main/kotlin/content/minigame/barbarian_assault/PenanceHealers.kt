@@ -51,9 +51,13 @@ class PenanceHealers : Script {
         private const val POISON = 48
         private const val POISON_TICKS = 5 // "Unlike other monsters, Penance Healers tick poison damage every 3 seconds" https://oldschool.runescape.wiki/w/Penance_Healer
         private const val PLAYER_POISON = 28
-        private const val SIGHT = 15 // Guessed
-        private const val REST_TICKS = 10 // "It will wander for a short duration of time", guessed
-        private const val WANDER = 5 // Guessed
+
+        // https://docs.google.com/document/d/1g4QEFpU8VSQsRaXT-1hQePnj7gCUAelnacYxWmsV2tg "Healer Aggro"
+        private const val PLAYER_SIGHT = 15
+        private const val RUNNER_SIGHT = 5
+        private const val PLAYER_REST = 5
+        private const val RUNNER_REST = 3
+        private val SIDES = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
 
         /**
          * Only the latest poison counts: "using green eggs on penance healers will replace the healer's poison with a weaker
@@ -100,62 +104,68 @@ class PenanceHealers : Script {
         }
 
         /**
-         * "It will continue to alternate between targeting players and Runners. If there are no runners, the Penance Healer
-         * will cease chasing players and Runners and wander" https://oldschool.runescape.wiki/w/Penance_Healer
+         * "It will continue to alternate between targeting players and Runners"
+         * https://oldschool.runescape.wiki/w/Penance_Healer
          */
         private fun move(healer: NPC, wave: PenanceWave, lineOfSight: LineValidator) {
             val target: Character? = healer["penance_target"]
-            if (target != null) {
-                if (target.dead || target.index == -1 || target is Player && !wave.alive(target) || target is NPC && target !in wave.penance) {
-                    healer.clear("penance_target")
-                } else if (healer.tile != target.tile && healer.tile.within(target.tile, 1)) {
-                    healer.clear("penance_target")
-                    healer["penance_rest"] = wave.ticks + REST_TICKS
-                    spray(healer, target)
-                } else if (!PenanceRunners.step(healer, target.tile) && random.nextInt(4) == 0) {
-                    // Can't get to them, so look for someone else
-                    healer.clear("penance_target")
-                }
+            if (target != null && target.index != -1 && if (target is Player) wave.alive(target) else target in wave.penance) {
+                // "A healer will never lose aggro on a player or runner"
+                chase(healer, target, wave, lineOfSight)
                 return
             }
-            if (wave.ticks >= healer["penance_rest", 0]) {
-                val runners = wave.alive("runner")
-                val heals = healer["penance_heals_next", false]
-                val candidates: List<Character> = if (heals) {
-                    runners
-                } else if (runners.isEmpty() && healer["penance_sprayed", false]) {
-                    emptyList()
-                } else {
-                    wave.players.filter { wave.alive(it) }
-                }
-                val next = candidates.filter { it.tile.within(healer.tile, SIGHT) && lineOfSight.hasLineOfSight(healer, it) }.randomOrNull(random)
-                if (next != null) {
-                    healer["penance_target"] = next
-                    PenanceRunners.step(healer, next.tile)
-                    return
-                }
-                if (heals && runners.isEmpty()) {
-                    healer["penance_heals_next"] = false
-                }
+            healer.clear("penance_target")
+            val tagged: Int? = healer["penance_tagged"]
+            val rest = wave.ticks - (tagged ?: 0)
+            val candidates = when {
+                // On spawning, and when whoever it was after is gone
+                tagged == null || target != null -> players(healer, wave, lineOfSight)
+                // "The healer will random walk for 3 ticks before trying to target a player every tick"
+                healer["penance_healed", false] -> if (rest >= RUNNER_REST) players(healer, wave, lineOfSight) else emptyList()
+                // "The healer will random walk for 5 ticks before trying to target a runner", then "it will retry every 3 ticks"
+                rest >= PLAYER_REST && (rest - PLAYER_REST) % 3 == 0 -> wave.alive("runner").filter { sees(healer, it, RUNNER_SIGHT, lineOfSight) }
+                else -> emptyList()
             }
-            if (healer.steps.isEmpty() && random.nextInt(8) == 0) {
-                healer["penance_destination"] = healer.tile.toCuboid(WANDER).random()
+            val next = candidates.randomOrNull(random)
+            if (next != null) {
+                healer["penance_target"] = next
+                chase(healer, next, wave, lineOfSight)
+            } else if (tagged != null) {
+                PenanceRunners.roam(healer)
             }
-            PenanceRunners.step(healer, healer["penance_destination"] ?: return)
+        }
+
+        private fun players(healer: NPC, wave: PenanceWave, lineOfSight: LineValidator) = wave.players.filter { wave.alive(it) && sees(healer, it, PLAYER_SIGHT, lineOfSight) }
+
+        private fun sees(healer: NPC, target: Character, distance: Int, lineOfSight: LineValidator) = target.tile.within(healer.tile, distance) && lineOfSight.hasLineOfSight(healer, target)
+
+        /**
+         * Goes to whichever side of [target] is nearest
+         */
+        private fun chase(healer: NPC, target: Character, wave: PenanceWave, lineOfSight: LineValidator) {
+            val side = SIDES.map { (x, y) -> target.tile.add(x, y) }.minBy { it.distanceTo(healer.tile) }
+            if (healer.tile != side) {
+                PenanceRunners.step(healer, side)
+                return
+            }
+            if (!lineOfSight.hasLineOfSight(healer, target)) {
+                return
+            }
+            healer.clear("penance_target")
+            healer["penance_tagged"] = wave.ticks
+            healer["penance_healed"] = target is NPC
+            spray(healer, target)
         }
 
         private fun spray(healer: NPC, target: Character) {
             healer.face(target)
-            healer["penance_sprayed"] = true
             if (target is NPC) {
-                healer["penance_heals_next"] = false
                 // "They accomplish by breathing a white cloud onto them"
                 healer.gfx("penance_healer_heal")
                 areaSound("penance_healer_heal", healer.tile)
                 target.levels.clear(Skill.Constitution)
                 return
             }
-            healer["penance_heals_next"] = true
             // "They accomplish by breathing a green cloud of toxic gas. The poison starts at 28 life points"
             healer.gfx("penance_healer_poison")
             areaSound("penance_healer_poison", healer.tile)

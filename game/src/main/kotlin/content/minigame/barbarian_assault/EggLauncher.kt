@@ -149,7 +149,14 @@ class EggLauncher : Script {
         }
         wave.eggs[egg] = wave.eggs.getValue(egg) - 1
         update(wave)
-        val ticks = FLIGHT_TICKS + launcher.distanceTo(target.tile) / TILES_PER_TICK
+        val distance = launcher.distanceTo(target.tile)
+        val ticks = if (distance > 9) {
+            6
+        } else if (distance > 3) {
+            5
+        } else {
+            4
+        }
         player.start("egg_launcher", ticks)
         player.anim("egg_launcher_shoot")
         val cannon = NPCs.findOrNull(launcher, "egg_launcher_barbarian_assault")
@@ -157,7 +164,8 @@ class EggLauncher : Script {
         cannon?.anim("egg_launcher_fire")
         areaSound("egg_launcher_fire", launcher, radius = 10)
         launcher.shoot("${name(egg)}_egg_travel", target, delay = LAUNCH_CYCLES, flightTime = ticks * 30 - LAUNCH_CYCLES, height = 80, endHeight = 30, curve = 16)
-        target.queue("egg_launcher_impact", ticks) {
+        // Explosive eggs take a tick longer to do their damage
+        target.queue("egg_launcher_impact", if (egg == "red_egg") ticks + 1 else ticks) {
             impact(player, wave, target, egg)
         }
     }
@@ -237,9 +245,7 @@ class EggLauncher : Script {
         private val EGGS = mapOf("poison" to "green_egg", "explosive" to "red_egg", "stun" to "blue_egg", "omega" to "omega_egg")
         private val LOADED = listOf("green_egg", "blue_egg", "red_egg", "omega_egg")
         private const val MAXIMUM = 5
-        private const val RANGE = 15 // Guessed
-        private const val FLIGHT_TICKS = 4
-        private const val TILES_PER_TICK = 5
+        private const val RANGE = 15
         private const val LAUNCH_CYCLES = 50 // The kick of the cannon's animation
         private const val EXPLOSIVE = 35
         private const val SPLASH = 3

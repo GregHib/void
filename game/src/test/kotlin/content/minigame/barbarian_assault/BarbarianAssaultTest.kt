@@ -37,6 +37,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.DefaultMode
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
@@ -124,6 +125,11 @@ class BarbarianAssaultTest : WorldTest() {
     private fun PenanceWave.kill(npc: NPC) = npc.directHit(players.first(), npc.levels.get(Skill.Constitution), "instant_kill")
 
     private fun PenanceWave.obj(x: Int, y: Int, layer: Int): GameObject = GameObjects.getLayer(tile(Tile(x, y)), layer)!!
+
+    /**
+     * A runner about to take a turn in which it looks for bait
+     */
+    private fun PenanceWave.hunter(tile: Tile): NPC = spawnOf("runner", tile).also { it["penance_age"] = 9 }
 
     private fun PenanceWave.spawnOf(kind: String, tile: Tile): NPC {
         val npc = createNPC(row.npc(kind), tile)
@@ -297,7 +303,7 @@ class BarbarianAssaultTest : WorldTest() {
         assertTrue(wave.bait.single().good)
         wave.calls["defender"] = "worms"
         defender.tele(trap.add(-5, -5))
-        val runners = List(3) { wave.spawnOf("runner", trap.add(-2, 1)) }
+        val runners = List(3) { wave.hunter(trap.add(-2, 1)) }
         tickIf(20) { runners.any { !it.dead } }
         // All three share it and the trap is left broken
         assertEquals(0, wave.traps[trap])
@@ -313,12 +319,13 @@ class BarbarianAssaultTest : WorldTest() {
         val players = start()
         val wave = players.wave
         val tile = wave.tile(Tile(35, 25))
-        val runner = wave.spawnOf("runner", tile)
+        val runner = wave.hunter(tile)
         wave.bait.add(PenanceWave.Bait(FloorItems.add(tile.addX(1), "worms"), good = false))
         tickIf(20) { wave.bait.isNotEmpty() }
-        tick(4)
+        tick(8)
         assertFalse(runner.dead)
-        assertTrue(runner.tile.y > tile.y)
+        // Further than the five steps of a turn
+        assertTrue(runner.tile.y > tile.y + 5)
     }
 
     @Test
@@ -330,7 +337,7 @@ class BarbarianAssaultTest : WorldTest() {
         val far = PenanceWave.Bait(FloorItems.add(tile.add(5, 5), "tofu"), good = true)
         wave.bait.add(far)
         wave.bait.add(near)
-        val runner = wave.spawnOf("runner", tile)
+        val runner = wave.hunter(tile)
         tickIf(6) { runner.get<PenanceWave.Bait>("penance_bait") == null }
         assertEquals(far, runner.get<PenanceWave.Bait>("penance_bait"))
     }
@@ -342,8 +349,36 @@ class BarbarianAssaultTest : WorldTest() {
         val runner = wave.spawnOf("runner", wave.tile(Tile(31, 14)))
         tickIf(20) { wave.escaped == 0 }
         assertEquals(1, wave.escaped)
+        // Long enough to be heard
+        assertTrue(runner in wave.penance)
+        tick(4)
+        assertEquals(1, wave.escaped)
         assertEquals(0, wave.killed("runner"))
         assertFalse(runner in wave.penance)
+    }
+
+    @Test
+    fun `Healers only notice runners close by and never give up on a player`() {
+        val players = start()
+        val wave = players.wave
+        for (player in players) {
+            player.tele(wave.tile(Tile(49, 19)))
+        }
+        val healer = wave.spawnOf("healer", wave.tile(Tile(30, 28)))
+        healer["penance_tagged"] = wave.ticks
+        val runner = wave.spawnOf("runner", healer.tile.addX(7))
+        for (npc in listOf(healer, runner)) {
+            npc.start("movement_delay", 100)
+        }
+        players.wait(20)
+        assertNull(healer.get<Character>("penance_target"))
+        runner.tele(healer.tile.addX(4))
+        players.wait(5)
+        assertEquals(runner, healer.get<Character>("penance_target"))
+        // Out of sight and out of reach
+        healer["penance_target"] = players.healer
+        players.wait(20)
+        assertEquals(players.healer, healer.get<Character>("penance_target"))
     }
 
     @Test
@@ -448,7 +483,8 @@ class BarbarianAssaultTest : WorldTest() {
         val near = wave.spawnOf("healer", wave.tile(Tile(26, 38)))
         val far = wave.spawnOf("healer", wave.tile(Tile(28, 38)))
         for (npc in listOf(target, near, far)) {
-            npc["penance_rest"] = Int.MAX_VALUE
+            // Never gets to the end of its rest
+            npc["penance_tagged"] = Int.MAX_VALUE
             npc.start("movement_delay", 100)
         }
         wave.eggs["red_egg"] = 5
@@ -545,7 +581,8 @@ class BarbarianAssaultTest : WorldTest() {
 
         val healer = wave.spawnOf("healer", wave.tile(Tile(25, 38)))
         val runner = wave.spawnOf("runner", wave.tile(Tile(26, 38)))
-        healer["penance_rest"] = Int.MAX_VALUE
+        healer["penance_tagged"] = Int.MAX_VALUE
+        healer.start("movement_delay", 100)
         val defender = players.defender
         defender.tele(wave.tile(Tile(21, 33)))
         tick()
@@ -989,7 +1026,7 @@ class BarbarianAssaultTest : WorldTest() {
         val second = wave.spawnOf("fighter", attacker.tile.addX(-1))
         assertTrue(players.all { it.inMultiCombat })
         players.wait(8)
-        assertTrue(attacker.underAttack)
+        assertTrue(players.any { it.underAttack })
         assertTrue(Target.attackable(first, attacker))
         assertTrue(Target.attackable(second, attacker))
         assertTrue(Target.attackable(attacker, first))

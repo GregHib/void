@@ -23,7 +23,8 @@ import kotlin.math.sign
 
 /**
  * Runners head south for the lure cave, stopping to eat any bait the Defender has left within reach.
- * They take turns of five ticks wandering and looking for bait https://oldschool.runescape.wiki/w/Penance_Runner#Mechanics
+ * They take turns of five ticks looking for bait and wandering https://oldschool.runescape.wiki/w/Penance_Runner#Mechanics,
+ * exactly when and where to was worked out in https://solar754.github.io/BaSim
  */
 class PenanceRunners : Script {
     init {
@@ -54,15 +55,19 @@ class PenanceRunners : Script {
 
     companion object {
         private const val EXIT_Y = 14
-        private const val RETREAT_Y = 38
         private const val WALK = 5
-        private val EXIT = 29..32
-        private val COLUMNS = 14..45
+        private const val LEAVE_TICKS = 3
+        private const val ROAM = 60
 
         /**
          * 8x8 zones around a runner in the order it looks in them, the most recently dropped bait in each comes first
          */
         private val ZONES = listOf(1 to 1, 1 to 0, 1 to -1, 0 to 1, 0 to 0, 0 to -1, -1 to 1, -1 to 0, -1 to -1)
+
+        /**
+         * The ticks of a turn on which bait is looked for, which come around every third turn
+         */
+        private val HUNTS = listOf(listOf(3), listOf(1, 4), listOf(2, 5))
 
         fun isBait(id: String) = id == "crackers" || id == "tofu" || id == "worms"
 
@@ -73,11 +78,19 @@ class PenanceRunners : Script {
                 if (runner.stunned) {
                     continue
                 }
+                if (runner.contains("penance_leaving")) {
+                    leave(runner, wave)
+                    continue
+                }
+                if (runner.contains("penance_trapped")) {
+                    die(runner, wave, sprung)
+                    continue
+                }
                 val bait = move(runner, wave, lineOfSight) ?: continue
                 // Everything which gets to a piece of bait at once has some: "It is possible for multiple runners to be killed
                 // in one go" https://runescape.wiki/w/Penance_runner?oldid=4925928
                 eaten.add(bait)
-                eat(runner, wave, bait, sprung)
+                eat(runner, wave, bait)
             }
             for (bait in eaten) {
                 wave.bait.remove(bait)
@@ -94,40 +107,41 @@ class PenanceRunners : Script {
         private fun move(runner: NPC, wave: PenanceWave, lineOfSight: LineValidator): PenanceWave.Bait? {
             val age = runner.inc("penance_age")
             val phase = age % (WALK * 2)
-            val hunting = phase < WALK
             val local = wave.local(runner.tile)
-            if (age % WALK == 0 && local.y <= EXIT_Y) {
-                escape(runner, wave)
+            if (phase % WALK == 0 && local.y <= EXIT_Y) {
+                // https://oldschool.runescape.wiki/w/Transcript:Penance_Runner
+                runner.say("Raaa!")
+                runner["penance_leaving"] = LEAVE_TICKS
+                wave.escaped++
                 return null
             }
-            val target: PenanceWave.Bait? = runner["penance_bait"]
-            if (target != null) {
-                if (target !in wave.bait) {
-                    runner.clear("penance_bait")
-                } else if (runner.tile == target.item.tile) {
-                    runner.clear("penance_bait")
-                    return target
-                } else {
-                    step(runner, target.item.tile)
-                    return null
+            val retreating = age < runner["penance_retreat", 0]
+            if (phase == 0 && !retreating) {
+                runner["penance_hunt"] = runner["penance_hunt", 0] % HUNTS.size + 1
+            }
+            var target: PenanceWave.Bait? = runner["penance_bait"]
+            if (target == null && phase in (HUNTS.getOrNull(runner["penance_hunt", 0] - 1) ?: emptyList())) {
+                target = search(runner, wave, lineOfSight)
+                if (target != null) {
+                    runner["penance_bait"] = target
+                    runner["penance_destination"] = target.item.tile
+                    runner["penance_hunt"] = 0
                 }
             }
-            val sick = age < runner["penance_sick", 0]
-            // Looking for bait runs on a timer of its own, out of time with the five ticks
-            if (hunting && !sick && age % 3 == 0) {
-                val found = search(runner, wave, lineOfSight)
-                if (found != null) {
-                    runner["penance_bait"] = found
-                    if (found.item.tile == runner.tile) {
-                        runner.clear("penance_bait")
-                        return found
-                    }
-                    step(runner, found.item.tile)
-                    return null
-                }
+            if (target != null && target !in wave.bait) {
+                // Pauses before going on to where it used to be
+                runner.clear("penance_bait")
+                return null
             }
-            if (phase == WALK && age >= runner["penance_retreat", 0]) {
-                runner["penance_destination"] = wander(runner, wave, local)
+            if (target != null && runner.tile == target.item.tile) {
+                runner.clear("penance_bait")
+                return target
+            }
+            if (target == null && !retreating) {
+                when (phase) {
+                    0 -> runner["penance_destination"] = runner.tile
+                    WALK -> runner["penance_destination"] = wander(wave, local)
+                }
             }
             step(runner, runner["penance_destination"] ?: return null)
             return null
@@ -136,48 +150,55 @@ class PenanceRunners : Script {
         /**
          * South four times out of six, otherwise east or west, and along the southern wall towards the cave
          */
-        private fun wander(runner: NPC, wave: PenanceWave, local: Tile): Tile {
-            val south = canStep(runner, 0, -1)
+        private fun wander(wave: PenanceWave, local: Tile): Tile {
+            val x = local.x
+            val y = local.y
             val offset = when {
-                local.y <= EXIT_Y + 3 && local.x in EXIT -> Tile(local.x, EXIT_Y)
-                local.y <= EXIT_Y + 3 || !south && local.y < EXIT_Y + 8 -> {
-                    val exit = if (local.x < EXIT.first) EXIT.first else EXIT.last
-                    Tile(local.x + (exit - local.x).coerceIn(-WALK, WALK), local.y)
-                }
+                x <= 27 && (y == 16 || y == 17) -> Tile(30, 16)
+                x == 25 && y == 15 -> Tile(26, 16)
+                x in 28..32 && y <= 16 -> Tile(30, EXIT_Y)
+                x > 32 && (y == 15 || y == 16) -> Tile(31, 16)
                 else -> when (random.nextInt(6)) {
-                    4 -> Tile((local.x - WALK).coerceIn(COLUMNS), local.y)
-                    5 -> Tile((local.x + WALK).coerceIn(COLUMNS), local.y)
-                    else -> Tile(local.x, (local.y - WALK).coerceAtLeast(EXIT_Y))
+                    4 -> Tile((x - WALK).coerceAtLeast(14), y)
+                    5 -> Tile((x + WALK).coerceAtMost(if (wave.queenWave) 44 else 45), y)
+                    else -> Tile(x, y - WALK)
                 }
             }
             return wave.tile(offset)
         }
 
-        private fun escape(runner: NPC, wave: PenanceWave) {
-            // https://oldschool.runescape.wiki/w/Transcript:Penance_Runner
-            runner.say("Raaa!")
-            wave.escaped++
+        private fun leave(runner: NPC, wave: PenanceWave) {
+            if (runner.dec("penance_leaving") > 0) {
+                return
+            }
             wave.penance.remove(runner)
-            runner["penance_escaped"] = true
             NPCs.remove(runner)
         }
 
-        private fun eat(runner: NPC, wave: PenanceWave, bait: PenanceWave.Bait, sprung: MutableMap<Tile, Int>) {
-            val age: Int = runner["penance_age", 0]
-            if (!bait.good) {
-                runner.say("Blughhhh.")
-                val local = wave.local(runner.tile)
-                runner["penance_destination"] = wave.tile(Tile(local.x, RETREAT_Y))
-                // "They automatically run 5 squares back north" https://runescape.wiki/w/Barbarian_Assault/Strategies?oldid=5086565#Defender
-                runner["penance_retreat"] = age + WALK
-                // "The following hunting state is skipped, meaning the runner will always walk in a random direction"
-                val walk = age - age % (WALK * 2) + if (age % (WALK * 2) < WALK) WALK else WALK * 3
-                runner["penance_sick"] = walk + WALK * 2
+        private fun eat(runner: NPC, wave: PenanceWave, bait: PenanceWave.Bait) {
+            if (bait.good) {
+                runner.say("Chomp, chomp.")
+                val trap = wave.traps.entries.firstOrNull { (tile, charges) -> charges > 0 && tile.within(runner.tile, 1) } ?: return
+                runner["penance_trapped"] = trap.key
                 return
             }
-            runner.say("Chomp, chomp.")
-            runner["penance_destination"] = runner.tile
-            val trap = wave.traps.entries.firstOrNull { (tile, charges) -> charges > 0 && tile.within(runner.tile, 1) }?.key ?: return
+            runner.say("Blughhhh.")
+            // Starts its turn over, and doesn't look for bait again until it has next wandered
+            val phase = runner["penance_age", 0] % (WALK * 2)
+            if (phase >= WALK) {
+                runner.dec("penance_age", WALK)
+            }
+            val turn = runner["penance_age", 0] - phase % WALK
+            runner["penance_retreat"] = turn + WALK * 3
+            // "Will walk a considerable distance North" https://runescape.wiki/w/Barbarian_Assault/Gameplay?oldid=5062610#Defender
+            runner["penance_destination"] = wave.tile(Tile(wave.local(runner.tile).x, if (wave.queenWave) 30 else 38))
+        }
+
+        /**
+         * A tick after its last meal https://youtu.be/6r_1oR4SFFY?t=60
+         */
+        private fun die(runner: NPC, wave: PenanceWave, sprung: MutableMap<Tile, Int>) {
+            val trap: Tile = runner.remove("penance_trapped") ?: return
             sprung.merge(trap, 1, Int::plus)
             runner.say("Urghhh!")
             runner.directHit(wave.players("defender").firstOrNull() ?: runner, runner.levels.get(Skill.Constitution))
@@ -227,6 +248,19 @@ class PenanceRunners : Script {
             }
             npc.steps.queueStep(npc.tile.add(x, y), noCollision = true)
             return true
+        }
+
+        /**
+         * "For any game tick where a healer isn't targeting anything, there is a 1/8 chance that it picks an end tile to move to in
+         * a 60 tile radius around the healer spawn. This extends outside of the map"
+         * https://docs.google.com/document/d/1g4QEFpU8VSQsRaXT-1hQePnj7gCUAelnacYxWmsV2tg
+         */
+        fun roam(npc: NPC) {
+            if (random.nextInt(8) == 0) {
+                val spawn: Tile = npc["spawn_tile"] ?: return
+                npc["penance_destination"] = spawn.add(random.nextInt(-ROAM, ROAM + 1), random.nextInt(-ROAM, ROAM + 1))
+            }
+            step(npc, npc["penance_destination"] ?: return)
         }
 
         private fun canStep(npc: NPC, x: Int, y: Int) = get<StepValidator>().canTravel(
