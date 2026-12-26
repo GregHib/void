@@ -29,7 +29,7 @@ drops = [
     { id = "desert_goat_horn", amount = 3, chance = 6 },
     { id = "marrentill_tar", chance = 3 },
     { id = "cactus_seed" },
-    { id = "court_summons", chance = 2 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 2 },
     { id = "rune_warhammer", chance = 2 },
     { id = "waterskin_4", chance = 3 },
     { table = "rare_drop_table", chance = 6 },

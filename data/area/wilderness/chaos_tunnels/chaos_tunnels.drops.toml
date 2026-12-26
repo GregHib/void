@@ -113,7 +113,7 @@ drops = [
     { id = "pure_essence_noted", amount = 60, chance = 64 },
     { id = "law_rune", chance = 64 },
     { id = "mithril_bar", chance = 2048 },
-    { id = "court_summons", chance = 64 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 64 },
     { table = "rare_drop_table", chance = 512 },
 ]
 
@@ -185,7 +185,7 @@ drops = [
 roll = 256
 drops = [
     { table = "hard_clue_scroll", chance = 2 },
-    { id = "court_summons", chance = 2 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 2 },
     { id = "starved_ancient_effigy" },
 ]
 

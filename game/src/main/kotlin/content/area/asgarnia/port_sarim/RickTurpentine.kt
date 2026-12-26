@@ -17,7 +17,10 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class RickTurpentine : Script {
 
     init {
-        npcOperate("Talk-to", "rick_turpentine") {
+        npcOperate("Talk-to", "rick_turpentine") { (target) ->
+            if (target.id.startsWith("court_cell")) {
+                return@npcOperate
+            }
             menu()
         }
 

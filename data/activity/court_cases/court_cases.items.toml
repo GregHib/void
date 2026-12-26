@@ -4,7 +4,8 @@ tradeable = false
 weight = 0.02
 destroy = "Destroying this scroll will clear all the work you've done on the case. You won't be able to access the case again unless you get another court summons."
 examine = "A summons to the Seers' Village courthouse."
-kept = "Wilderness"
+# https://runescape.wiki/w/Court_summons?oldid=3942409 "If you die with the court summons in your inventory, it will disappear"
+kept = "Vanish"
 
 [case_report_1]
 id = 18758

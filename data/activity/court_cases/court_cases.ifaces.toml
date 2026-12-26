@@ -1,0 +1,100 @@
+[court_fingerprints]
+id = 986
+type = "main_screen"
+
+[.culprit_print]
+id = 1
+
+[.culprit_name]
+id = 2
+
+[.magnified_print]
+id = 3
+
+[.print_1]
+id = 7
+options = { Magnify = 0 }
+
+[.name_1]
+id = 8
+
+[.print_2]
+id = 10
+options = { Magnify = 0 }
+
+[.name_2]
+id = 11
+
+[.print_3]
+id = 13
+options = { Magnify = 0 }
+
+[.name_3]
+id = 14
+
+[.confirm]
+id = 16
+options = { Confirm = 0 }
+
+[.close]
+id = 20
+
+[court_jury]
+id = 987
+type = "main_screen"
+
+[.close]
+id = 1
+
+[.confirm]
+id = 13
+options = { "Confirm Selection" = 0 }
+
+[.juror_1]
+id = 19
+options = { Select = 0 }
+
+[.juror_2]
+id = 18
+options = { Select = 0 }
+
+[.juror_3]
+id = 20
+options = { Select = 0 }
+
+[.juror_4]
+id = 21
+options = { Select = 0 }
+
+[.juror_5]
+id = 22
+options = { Select = 0 }
+
+[.juror_6]
+id = 23
+options = { Select = 0 }
+
+[.juror_7]
+id = 24
+options = { Select = 0 }
+
+[.juror_8]
+id = 25
+options = { Select = 0 }
+
+[.juror_9]
+id = 26
+options = { Select = 0 }
+
+[.juror_10]
+id = 27
+options = { Select = 0 }
+
+[.juror_11]
+id = 28
+options = { Select = 0 }
+
+[.juror_12]
+id = 29
+options = { Select = 0 }
+

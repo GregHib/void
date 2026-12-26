@@ -24,7 +24,10 @@ import world.gregs.voidps.engine.inv.remove
 
 class EstateAgent : Script {
     init {
-        npcOperate("Talk-to", "estate_agent*") {
+        npcOperate("Talk-to", "estate_agent*") { (target) ->
+            if (target.id.startsWith("court_cell")) {
+                return@npcOperate
+            }
             npc<Neutral>("Hello. Welcome to the ${Settings["server.name"]} Housing Agency! What can I do for you?")
             choice {
                 if (!contains("house_location")) {

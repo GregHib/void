@@ -1,5 +1,6 @@
 package content.quest.free.ernest_the_chicken
 
+import content.activity.court_cases.CourtCases
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -11,6 +12,9 @@ import world.gregs.voidps.engine.Script
 class Veronica : Script {
     init {
         npcOperate("Talk-to", "veronica") {
+            if (CourtCases.onCase(this, 14) && !get("court_interviewed_4", false)) {
+                return@npcOperate
+            }
             when (quest("ernest_the_chicken")) {
                 "unstarted" -> {
                     npc<Neutral>("Can you please help me? I'm in a terrible spot of trouble.")
