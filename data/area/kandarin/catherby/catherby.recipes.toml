@@ -2,3 +2,24 @@
 remove = [{ id = "fishbowl_water" }, { id = "seaweed" }]
 add = ["fishbowl_seaweed"]
 message = "You carefully place the seaweed into the fishbowl."
+
+# https://runescape.wiki/w/Fish_food?oldid=3845470
+[guam_in_a_box]
+remove = ["ground_guam", "empty_box_fish"]
+add = ["guam_in_a_box"]
+message = "You put the ground Guam into the box."
+
+[seaweed_in_a_box]
+remove = ["ground_seaweed", "empty_box_fish"]
+add = ["seaweed_in_a_box"]
+message = "You put the ground Seaweed into the box."
+
+[fish_food_seaweed]
+remove = ["ground_seaweed", "guam_in_a_box"]
+add = ["fish_food"]
+message = "You put the ground Seaweed into the box and make Fish Food."
+
+[fish_food_guam]
+remove = ["ground_guam", "seaweed_in_a_box"]
+add = ["fish_food"]
+message = "You put the ground Guam into the box and make Fish Food."

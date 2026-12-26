@@ -13,6 +13,11 @@ class Filling : Script {
         itemOnObjectOperate(obj = "sink*,fountain*,well*,water_trough*,pump_and_drain*,pump_and_tub*,water_barrel_*,waterpump_*,castle_wars_tap") { (target, item) ->
             // The manor fountain has quest-specific piranha/poison handling instead of drinkable water.
             if (target.id == "fountain" && target.tile == Tile(3087, 3334)) return@itemOnObjectOperate
+            // https://runescape.wiki/w/Fishbowl?oldid=3871312
+            if (item.id == "fishbowl" && (target.id.startsWith("well") || target.id.startsWith("waterpump_"))) {
+                message("Nothing interesting happens.", ChatType.Engine)
+                return@itemOnObjectOperate
+            }
             if (!item.def.contains("full")) {
                 return@itemOnObjectOperate
             }

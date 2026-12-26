@@ -100,6 +100,14 @@ add = ["ground_fishing_bait"]
 animation = "pestle_and_mortar"
 message = "You grind the fishing bait."
 
+[ground_guam]
+ticks = 1
+requires = ["pestle_and_mortar"]
+remove = ["clean_guam"]
+add = ["ground_guam"]
+animation = "pestle_and_mortar"
+message = "You grind the guam."
+
 [ground_seaweed]
 ticks = 1
 requires = ["pestle_and_mortar"]
