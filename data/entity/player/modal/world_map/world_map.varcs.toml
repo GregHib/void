@@ -71,7 +71,7 @@ id = 940
 format = "int"
 
 [world_map_marker_type_5]
-id = 641
+id = 941
 format = "map"
 default = "yellow"
 values = {

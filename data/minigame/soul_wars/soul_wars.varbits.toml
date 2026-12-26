@@ -1,0 +1,9 @@
+[zeal]
+id = 5827
+format = "int"
+persist = true
+
+# How far through Nomad's demonstration a player is, which decides where they see him and Zimberfizz
+[soul_wars_tutorial_stage]
+id = 5842
+format = "int"
