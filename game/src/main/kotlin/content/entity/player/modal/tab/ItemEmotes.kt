@@ -35,6 +35,7 @@ class ItemEmotes : Script {
             animDelay("emote_fly_kite")
         }
 
+        // https://www.youtube.com/watch?v=w_U4MPWkIzM
         itemOption("Emote", "reindeer_hat", "worn_equipment") {
             if (delayed) {
                 message("Please wait till you've finished performing your current emote.")
@@ -43,8 +44,7 @@ class ItemEmotes : Script {
             gfx("emote_reindeer")
             gfx("emote_reindeer_2")
             animDelay("emote_reindeer")
-            message("You act like a reindeer.")
-            gfx("emote_reindeer_2")
+            message("You act like a reindeer.") // TODO proper message
         }
 
         itemOption("Recite-prayer", "prayer_book") {
@@ -247,33 +247,30 @@ class ItemEmotes : Script {
         val emoteTile = tile
         val emoteDirection = direction
         anim("emote_snowsplosion_start", override = true)
+        areaGfx("heimland_games_souvenir", emoteTile, rotation = emoteDirection.rotate(3))
+        // Hidden only once the start animation has been seen
+        delay(SNOWSPLOSION_LAUNCH_DELAY)
+        val wasHidden = appearance.hidden
         appearance.hidden = true
         flagAppearance()
-        try {
-            areaGfx("heimland_games_souvenir", emoteTile, rotation = emoteDirection.rotate(3))
-            delay(SNOWSPLOSION_LAUNCH_DELAY)
-            snowsplosionTargets.forEachIndexed { index, offset ->
-                val target = emoteTile.add(offset)
-                val launchDelay = (index % 4) * 2
-                val impactDelay = shoot(
-                    id = "snowsplosion_snowball",
-                    tile = target,
-                    delay = launchDelay,
-                    flightTime = 20,
-                    height = 50,
-                    endHeight = 0,
-                    curve = 8,
-                )
-                areaGfx("snowsplosion_snowball_impact", target, delay = impactDelay)
-            }
-            delay(SNOWSPLOSION_DURATION - SNOWSPLOSION_LAUNCH_DELAY)
-            appearance.hidden = false
-            flagAppearance()
-            animDelay("emote_snowsplosion_return", override = true)
-        } finally {
-            appearance.hidden = false
-            flagAppearance()
+        snowsplosionTargets.forEachIndexed { index, offset ->
+            val target = emoteTile.add(offset)
+            val launchDelay = (index % 4) * 2
+            val impactDelay = shoot(
+                id = "snowsplosion_snowball",
+                tile = target,
+                delay = launchDelay,
+                flightTime = 20,
+                height = 50,
+                endHeight = 0,
+                curve = 8,
+            )
+            areaGfx("snowsplosion_snowball_impact", target, delay = impactDelay)
         }
+        delay(SNOWSPLOSION_DURATION - SNOWSPLOSION_LAUNCH_DELAY)
+        appearance.hidden = wasHidden
+        flagAppearance()
+        animDelay("emote_snowsplosion_return", override = true)
     }
 
     companion object {
@@ -287,8 +284,12 @@ class ItemEmotes : Script {
             Delta(-2, 2),
             Delta(-2, 0),
         )
+
+        // Guessed
         private const val SNOWSPLOSION_LAUNCH_DELAY = 2
-        private const val SNOWSPLOSION_DURATION = 4
+
+        // Length of emote_snowsplosion_start
+        private const val SNOWSPLOSION_DURATION = 7
     }
 
     suspend fun yoyo(player: Player, option: String) {

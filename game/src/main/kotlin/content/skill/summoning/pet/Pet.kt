@@ -6,7 +6,6 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import content.skill.summoning.follower
-import content.skill.summoning.hasSquirrelMinions
 import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -58,7 +57,6 @@ var Player.pet: NPC?
 fun Player.summonPet(row: RowDefinition, itemId: String, restart: Boolean = false): Boolean {
     if (pet != null ||
         follower != null ||
-        hasSquirrelMinions() ||
         (!restart && get("pet_active_item", "").isNotBlank())
     ) {
         if (!restart) message("You already have a follower.")
@@ -291,7 +289,7 @@ private fun Player.deactivateSummoningOrb() {
 }
 
 private fun Player.canSummonPet(row: RowDefinition): Boolean {
-    if (pet != null || follower != null || hasSquirrelMinions() || get("pet_active_item", "").isNotBlank()) {
+    if (pet != null || follower != null || get("pet_active_item", "").isNotBlank()) {
         return false
     }
     // Mirror summonPet: the gating skill is row-driven (Slayer for Soul Wars

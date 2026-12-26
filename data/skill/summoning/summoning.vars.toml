@@ -1,11 +1,10 @@
-# Temporary NPC indexes for the squirrel minions owned by a player.
+# Squirrel ears minions
 
-[squirrel_minion_charlie_index]
+# Charlie takes the follower slot, Fluffy is tied to him
+[squirrel_fluffy_index]
 format = "int"
 persist = false
-transmit = false
 
-[squirrel_minion_fluffy_index]
+[squirrel_minion_cooldown]
 format = "int"
-persist = false
-transmit = false
+persist = true

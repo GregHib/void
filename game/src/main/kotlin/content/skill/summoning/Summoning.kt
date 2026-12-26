@@ -62,7 +62,7 @@ var Player.follower: NPC?
  * familiar timer
  */
 fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
-    if (follower != null || pet != null || hasSquirrelMinions()) {
+    if (follower != null || pet != null) {
         message("You already have a follower.")
         return
     }
@@ -98,6 +98,8 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
 fun Player.dismissFamiliar(removeNpc: Boolean = true) {
     dropBeastOfBurdenItems()
     removeFamiliarFarmingBoost()
+    // The squirrel ears minions share the follower slot; does nothing for other followers
+    timers.stop("squirrel_minions")
     if (removeNpc) {
         NPCs.remove(follower)
     }
@@ -355,7 +357,7 @@ class Summoning : Script {
                 message("You are not high enough level to use this pouch.")
                 return@itemOption
             }
-            if (follower != null || pet != null || hasSquirrelMinions()) {
+            if (follower != null || pet != null) {
                 message("You already have a follower.")
                 return@itemOption
             }

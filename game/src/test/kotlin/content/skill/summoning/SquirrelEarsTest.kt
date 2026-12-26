@@ -6,7 +6,6 @@ import content.skill.summoning.pet.pet
 import dialogueContinue
 import io.mockk.*
 import itemOption
-import messages
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -16,13 +15,17 @@ import org.junit.jupiter.api.Test
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.update.batch.ZoneBatchUpdates
+import world.gregs.voidps.engine.client.variable.PlayerVariables
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.GraphicDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.Despawn
-import world.gregs.voidps.engine.entity.Spawn
+import world.gregs.voidps.engine.entity.character.mode.Follow
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -48,99 +51,103 @@ class SquirrelEarsTest : WorldTest() {
             "Worn option: ${player.equipment[EquipSlot.Hat.index].def["worn_option_1", ""]}"
         }
 
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
-        assertTrue(player.hasSquirrelMinions())
-        val minions = NPCs.filter { it.ownerIndex == player.index }
+        val minions = player.squirrels()
         assertEquals(
             setOf("charlie_the_squirrel_pet_easter_2010", "fluffy_pet_easter_2010"),
             minions.map { it.id }.toSet(),
         )
-        assertTrue(minions.all { it.tile != player.tile && it.tile.distanceTo(player.tile) <= 8 })
-        assertEquals(2, minions.map { it.tile }.toSet().size)
         assertTrue(player.timers.contains("squirrel_minions"))
         assertFalse(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
     }
 
     @Test
-    fun `dismissal removes both minions and allows immediate resummoning`() {
+    fun `dismissing either squirrel removes both and starts the cooldown`() {
+        listOf(CHARLIE, FLUFFY).forEachIndexed { index, id ->
+            val player = createPlayer(Tile(3200, 3200 + index * 20), "dismiss_$id")
+            player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
+            player.summon()
+            tick(2)
+            val squirrel = NPCs.first { it.ownerIndex == player.index && it.id == id }
+            squirrel.tile = player.tile
+
+            player.npcOption(squirrel, "Dismiss")
+            tick(3)
+
+            assertEquals(0, player.squirrels().size)
+            assertTrue(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
+            assertFalse(player.timers.contains("squirrel_minions"))
+
+            player.summon()
+            tick()
+            assertEquals(0, player.squirrels().size)
+        }
+    }
+
+    @Test
+    fun `dismissing the follower also removes the squirrel tied to it`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
-        tick(TimeUnit.MINUTES.toTicks(1))
-        val squirrel = NPCs.first { it.ownerIndex == player.index && it.id == "charlie_the_squirrel_pet_easter_2010" }
-        squirrel.tile = player.tile
-
-        player.npcOption(squirrel, "Dismiss")
-        tick(3)
-
-        assertFalse(player.hasSquirrelMinions())
-        assertEquals(0, NPCs.count { it.ownerIndex == player.index && it.id in setOf("charlie_the_squirrel_pet_easter_2010", "fluffy_pet_easter_2010") })
-        assertFalse(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
-
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
-        assertTrue(player.hasSquirrelMinions())
+
+        player.dismissFamiliar()
+        tick()
+
+        assertEquals(0, player.squirrels().size)
+        assertTrue(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
+    }
+
+    @Test
+    fun `summoning twice in one tick only summons one pair`() {
+        val player = createPlayer(Tile(3200, 3200))
+        player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
+
+        player.summon()
+        player.summon()
+        tick()
+
+        assertEquals(2, player.squirrels().size)
+    }
+
+    @Test
+    fun `Charlie follows the player and Fluffy follows Charlie`() {
+        val player = createPlayer(Tile(3200, 3200))
+        player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
+        player.summon()
+        tick()
+        val charlie = player.follower!!
+        val fluffy = NPCs.first { it.id == FLUFFY && it.ownerIndex == player.index }
+
+        assertEquals(CHARLIE, charlie.id)
+        assertEquals(player, (charlie.mode as Follow).target)
+        assertEquals(charlie, (fluffy.mode as Follow).target)
+
+        player.tele(3200, 3240)
+        tick(5)
+
+        assertTrue(charlie.tile.distanceTo(player.tile) <= 2) { "Charlie at ${charlie.tile}" }
+        assertTrue(fluffy.tile.distanceTo(player.tile) <= 3) { "Fluffy at ${fluffy.tile}" }
     }
 
     @Test
     fun `squirrel minions block familiar and pet summoning`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
-        assertTrue(player.hasSquirrelMinions())
         player.summonFamiliar(NPCDefinitions.get("spirit_wolf_familiar"), restart = false)
-        assertNull(player.follower)
+        assertEquals(CHARLIE, player.follower?.id)
     }
 
     @Test
     fun `squirrel minions block ordinary pet summoning`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
         player.inventory.add("pet_kitten")
@@ -153,67 +160,25 @@ class SquirrelEarsTest : WorldTest() {
     }
 
     @Test
-    fun `player despawn removes squirrel minions without starting cooldown`() {
+    fun `logging out removes the squirrels and starts a saved cooldown`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
         Despawn.player(player)
         tick()
 
-        assertFalse(player.hasSquirrelMinions())
-        assertEquals(0, NPCs.count { it.ownerIndex == player.index && it.id.endsWith("_squirrel_pet_easter_2010") })
+        assertEquals(0, player.squirrels().size)
         assertFalse(player.timers.contains("squirrel_minions"))
-        assertFalse(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
-    }
-
-    @Test
-    fun `summoning fails when no safe spawn tile is available`() {
-        val player = createPlayer(Tile(3200, 3200))
-        (-1..1).flatMap { x ->
-            (-1..1).map { y -> x to y }
-        }.filterNot { pair -> pair.first == 0 && pair.second == 0 }
-            .forEach { pair -> createObject("inviswall", player.tile.add(pair.first, pair.second)) }
-        tick()
-
-        player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
-        tick()
-
-        assertFalse(player.hasSquirrelMinions())
-        assertTrue(player.containsMessage("You cannot summon your squirrels at this time."))
+        assertTrue((player.variables as PlayerVariables).data.containsKey("squirrel_minion_cooldown"))
     }
 
     @Test
     fun `squirrels use transcript dialogue for owner and other players`() {
         val owner = createPlayer(Tile(3200, 3200))
         owner.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        owner.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        owner.summon()
         tick()
         val fluffy = NPCs.first { it.ownerIndex == owner.index && it.id == "fluffy_pet_easter_2010" }
 
@@ -261,25 +226,17 @@ class SquirrelEarsTest : WorldTest() {
     fun `fluffy overhead timer starts and is stopped with minions`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
-        assertTrue(player.timers.contains("squirrel_minion_charlie_overhead"))
-        assertTrue(player.timers.contains("squirrel_minion_fluffy_overhead"))
+        assertTrue(player.timers.contains("squirrel_charlie_overhead"))
+        assertTrue(player.timers.contains("squirrel_fluffy_overhead"))
         assertTrue(
-            player.timers.remaining("squirrel_minion_charlie_overhead") in
+            player.timers.remaining("squirrel_charlie_overhead") in
                 (TimeUnit.SECONDS.toTicks(30) - 1)..TimeUnit.SECONDS.toTicks(60),
         )
         assertTrue(
-            player.timers.remaining("squirrel_minion_fluffy_overhead") in
+            player.timers.remaining("squirrel_fluffy_overhead") in
                 (TimeUnit.SECONDS.toTicks(30) - 1)..TimeUnit.SECONDS.toTicks(60),
         )
         val fluffy = NPCs.first { it.ownerIndex == player.index && it.id == "fluffy_pet_easter_2010" }
@@ -287,32 +244,24 @@ class SquirrelEarsTest : WorldTest() {
         player.npcOption(fluffy, "Dismiss")
         tick(3)
 
-        assertFalse(player.timers.contains("squirrel_minion_charlie_overhead"))
-        assertFalse(player.timers.contains("squirrel_minion_fluffy_overhead"))
+        assertFalse(player.timers.contains("squirrel_charlie_overhead"))
+        assertFalse(player.timers.contains("squirrel_fluffy_overhead"))
     }
 
     @Test
     fun `squirrels independently speak overhead while following`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
-        TimerApi.tick(player, "squirrel_minion_charlie_overhead")
-        val charlie = player.squirrelMinions.first { it.id == "charlie_the_squirrel_pet_easter_2010" }
-        val fluffy = player.squirrelMinions.first { it.id == "fluffy_pet_easter_2010" }
+        TimerApi.tick(player, "squirrel_charlie_overhead")
+        val charlie = player.squirrels().first { it.id == CHARLIE }
+        val fluffy = player.squirrels().first { it.id == FLUFFY }
         assertTrue(charlie.visuals.say.text.isNotEmpty())
         assertTrue(fluffy.visuals.say.text.isEmpty())
 
-        TimerApi.tick(player, "squirrel_minion_fluffy_overhead")
+        TimerApi.tick(player, "squirrel_fluffy_overhead")
         assertTrue(fluffy.visuals.say.text.isNotEmpty())
     }
 
@@ -320,26 +269,18 @@ class SquirrelEarsTest : WorldTest() {
     fun `lifetime expiry removes minions without timer lookup failure`() {
         val player = createPlayer(Tile(3200, 3200))
         player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
+        player.summon()
         tick()
 
         mockkObject(ZoneBatchUpdates)
         try {
             tick(TimeUnit.MINUTES.toTicks(2))
-            assertTrue(player.hasSquirrelMinions())
+            assertEquals(2, player.squirrels().size)
             assertFalse(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
 
             tick(TimeUnit.MINUTES.toTicks(1))
 
-            assertFalse(player.hasSquirrelMinions())
+            assertEquals(0, player.squirrels().size)
             assertFalse(player.timers.contains("squirrel_minions"))
             assertTrue(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
 
@@ -352,11 +293,8 @@ class SquirrelEarsTest : WorldTest() {
         }
     }
 
-    @Test
-    fun `cooldown prevents resummoning after logout and login`() {
-        val player = createPlayer(Tile(3200, 3200))
-        player.equipment.set(EquipSlot.Hat.index, "squirrel_ears")
-        player.itemOption(
+    private fun Player.summon() {
+        itemOption(
             "Summon Minion",
             "squirrel_ears",
             id = "worn_equipment",
@@ -365,24 +303,12 @@ class SquirrelEarsTest : WorldTest() {
             inventory = "worn_equipment",
             slot = EquipSlot.Hat.index,
         )
-        tick(TimeUnit.MINUTES.toTicks(3))
+    }
 
-        assertTrue(player.hasClock("squirrel_minion_cooldown", epochSeconds()))
-        Despawn.player(player)
-        Spawn.player(player)
+    private fun Player.squirrels(): List<NPC> = NPCs.filter { it.ownerIndex == index && (it.id == CHARLIE || it.id == FLUFFY) }
 
-        player.itemOption(
-            "Summon Minion",
-            "squirrel_ears",
-            id = "worn_equipment",
-            component = "hat_slot",
-            optionIndex = 1,
-            inventory = "worn_equipment",
-            slot = EquipSlot.Hat.index,
-        )
-        tick()
-
-        assertFalse(player.hasSquirrelMinions())
-        assertTrue(player.messages.any { it == "You have to wait 30 minutes before summoning your squirrels again." })
+    private companion object {
+        const val CHARLIE = "charlie_the_squirrel_pet_easter_2010"
+        const val FLUFFY = "fluffy_pet_easter_2010"
     }
 }
