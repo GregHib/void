@@ -5,7 +5,6 @@ import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
 import content.entity.player.stat.KillTracker
-import content.minigame.barrows.BarrowsBrothers.Companion.BROTHERS
 import content.minigame.barrows.BarrowsBrothers.Companion.IDLE_TICKS
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.Script
@@ -58,7 +57,8 @@ class BarrowsCrypts : Script {
             }
         }
 
-        npcSpawn(BROTHERS) {
+        val brothers = "ahrim_the_blighted,dharok_the_wretched,guthan_the_infested,karil_the_tainted,torag_the_corrupted,verac_the_defiled"
+        npcSpawn(brothers) {
             val brother = id.substringBefore("_the_")
             set("${brother}_set_effect", true)
             when (brother) {
@@ -68,7 +68,7 @@ class BarrowsCrypts : Script {
             }
         }
 
-        npcDeath(BROTHERS) {
+        npcDeath(brothers) {
             val player = killer as? Player ?: return@npcDeath
             val brother = id.substringBefore("_the_")
             player["${brother}_killed"] = true
