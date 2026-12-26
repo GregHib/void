@@ -151,7 +151,7 @@ class PartyPeteVHisNeighbours :
                 ikisKrum()
             }
             3 -> {
-                player<Neutral>("The ${side()} calls  Megan, the barmaid.")
+                player<Neutral>("The ${side()} calls Megan, the barmaid.")
                 megan()
             }
         }
@@ -261,7 +261,8 @@ class PartyPeteVHisNeighbours :
                     player<Quiz>("And you checked it throughout the night?")
                     npc<Neutral>("megan_falador", "Throughout the night? You try to serve, dance and check a complicated magical amplifier all night! I will say this: no one could have tampered with it while I was there, and our customers are too nice to do anything like that.")
                     player<Quiz>("Did you leave your position that night?")
-                    npc<Neutral>("megan_falador", "Well, I left a few times for a boogey, but not for long at")
+                    // The record of this line has lost its last word; "all." is a guess.
+                    npc<Neutral>("megan_falador", "Well, I left a few times for a boogey, but not for long at all.")
                 }
                 option("Your neighbour.") {
                     player<Quiz>("What can you tell me about your neighbour, Mr. Krum?")
@@ -311,7 +312,7 @@ class PartyPeteVHisNeighbours :
             }
             return
         }
-        player<Neutral>("Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #2: The magical amplifier")
+        player<Neutral>("Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #2: The magical amplifier.")
         choice("Select an option") {
             option("It amplifies sound.") {
                 player<Neutral>("This piece of equipment amplifies sound. It shows that Party Pete is determined to increase the volume of the noise coming from his Party Room.")
@@ -540,7 +541,7 @@ class PartyPeteVHisNeighbours :
                 }
                 option("The noise.") {
                     player<Quiz>("Was it particularly noisy on the night the complaint was filed?")
-                    npc<Neutral>("megan_falador", "It was certainly very busy, and there was a fair amount of chatter, but the music wasn't any louder; I should know, the magical amplifier is behind the counter where I")
+                    npc<Neutral>("megan_falador", "It was certainly very busy, and there was a fair amount of chatter, but the music wasn't any louder; I should know, the magical amplifier is behind the counter where I work.")
                     player<Quiz>("And you checked it throughout the night?")
                     npc<Neutral>("megan_falador", "Well, I wouldn't go that far. I had an eye on the bar, to make sure no one jumped over to help themselves to anything, but, really, the crowd are too good-natured to steal anything or tamper with the volume.")
                     player<Quiz>("Did you leave your position at all that night?")

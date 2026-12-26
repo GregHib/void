@@ -470,7 +470,7 @@ class TheMimeVThePeople :
         npc<Neutral>("court_prosecutor", "You teased the boyfriend, and he became angry with you.")
         npc<Neutral>("court_prosecutor", "Well, clearly, you shouldn't have danced with the girl. You then proceeded to taunt the boyfriend with mimicry and he called in the constabulary. I think that's pretty cut and dry.")
         CourtTrial.juryNods(this)
-        npc<Neutral>("court_prosecutor", "The Prosecution calls the arresting officer")
+        npc<Neutral>("court_prosecutor", "The Prosecution calls the arresting officer.")
         CourtTrial.stand(this, 2)
         npc<Quiz>("court_prosecutor", "So, you found the Defendant unconscious near the Party Room in Falador, correct?")
         npc<Neutral>("court_arresting_officer", "Yes, the Defendant was exactly where the anonymous tip said he would be. He didn't look injured, so we brought him in for further questioning, which he resisted. Further questioning of witnesses led us to believe the tipster had been correct.")

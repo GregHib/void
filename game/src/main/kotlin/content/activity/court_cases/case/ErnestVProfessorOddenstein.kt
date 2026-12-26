@@ -253,7 +253,8 @@ class ErnestVProfessorOddenstein :
     private suspend fun Player.ernestInterview() {
         player<Quiz>("Wait, you've brought charges against Oddenstein. Why are YOU in jail?")
         npc<Neutral>("court_ernest", "I'm considered a flight risk. The guards laughed after saying it, so I think it's yet another chicken joke. I've been hearing a lot of those recently.")
-        player<Neutral>("Okay then, I'm here to cross eggs-amine you before the")
+        // The record of this line has lost its last word; "trial." is a guess.
+        player<Neutral>("Okay then, I'm here to cross eggs-amine you before the trial.")
         npc<Neutral>("court_ernest", "Very good. That's a lovely chicken pun you have there. Just ask me your questions and move along.")
         var asking = true
         while (asking) {
@@ -352,7 +353,8 @@ class ErnestVProfessorOddenstein :
                 }
                 option("Marriage.") {
                     player<Quiz>("I understand you and Ernest are to be married. When's the happy day?")
-                    npc<Neutral>("veronica", "Any day now! We had to delay it AGAIN because of this trial silliness, but Ernest said that we'd get married afterwards. He promised: crossed his heart and hoped to")
+                    // The record of this line has lost its last word; "die." is a guess.
+                    npc<Neutral>("veronica", "Any day now! We had to delay it AGAIN because of this trial silliness, but Ernest said that we'd get married afterwards. He promised: crossed his heart and hoped to die.")
                     player<Quiz>("The wedding was delayed before?")
                     npc<Neutral>("veronica", "Yeah. Ernest and I have the worst luck. Every time we set a date, something happens and Ernest gets himself into trouble. Just recently, he got trapped in Daemonheim, but it turned out the door key was in his pocket the whole time. Silly Ernest. This time round, we were on our way to get married when he went into Draynor Manor. He was a sweetheart and eager to get directions from someone in there.")
                 }
@@ -477,7 +479,7 @@ class ErnestVProfessorOddenstein :
                         option("What was Ernest like as a chicken?") {
                             player<Quiz>("What was Ernest like as a chicken?")
                             npc<Neutral>("professor_oddenstein", "Annoying, mostly. He had a habit of pecking wires and clogging transport tubes with his feathers. I suppose it was nice to have something alive, rather than undead, about the mansion.")
-                            player<Neutral>("Aha! So, you admit: Ernest was a chicken! Ladies and Gentleman of the Jury, this confession proves the pitch- black depravity of the man. He enjoyed the company of a manchicken! Clearly, he made little attempt to turn him back...")
+                            player<Neutral>("Aha! So, you admit: Ernest was a chicken! Ladies and Gentleman of the Jury, this confession proves the pitch-black depravity of the man. He enjoyed the company of a manchicken! Clearly, he made little attempt to turn him back...")
                             npc<Neutral>("professor_oddenstein", "Now, hold up there...")
                             player<Neutral>("I think we've heard enough from you!")
                             CourtTrial.juryAgrees(this)
@@ -605,7 +607,8 @@ class ErnestVProfessorOddenstein :
                             player<Quiz>("Where do you stand on human test subjects?")
                             npc<Neutral>("professor_oddenstein", "Practicing on humans is akin to getting married: you can put it off again and again, but, ultimately, you will have to do it at some point. All you can do is make sure you are prepared and in the right frame of mind when you do.")
                             player<Quiz>("I take it you were prepared and in the right frame of mind with Ernest, then?")
-                            npc<Neutral>("professor_oddenstein", "More prepared than he was, it seems. Yes, I was prepared, and I believed that I could turn him back if things went")
+                            // The record of this line has lost its last word; "wrong." is a guess.
+                            npc<Neutral>("professor_oddenstein", "More prepared than he was, it seems. Yes, I was prepared, and I believed that I could turn him back if things went wrong.")
                             // The jury's reaction isn't recorded.
                             CourtTrial.juryUnsure(this)
                         }
@@ -758,7 +761,7 @@ class ErnestVProfessorOddenstein :
                             player<Quiz>("Did Professor Oddenstein talk to you about his work?")
                             npc<Neutral>("court_ernest", "We didn't talk for long before he chickened me, but he mentioned something about a machine that he'd been working on. He asked if I wanted to be a part of his latest experiment.")
                             player<Quiz>("And what did you say?")
-                            npc<Neutral>("court_ernest", "Virtually nothing! I was in the middle of replying when he yanked the lever. he didn't wait for me to reply at all.")
+                            npc<Neutral>("court_ernest", "Virtually nothing! I was in the middle of replying when he yanked the lever. He didn't wait for me to reply at all.")
                             // The jury's reaction isn't recorded.
                             CourtTrial.juryUnsure(this)
                         }
@@ -1157,7 +1160,8 @@ class ErnestVProfessorOddenstein :
         npc<Neutral>("court_prosecutor", "The Prosecution calls Ava.")
         CourtTrial.stand(this, 4)
         npc<Quiz>("court_prosecutor", "Miss Ava, I believe you observed some of the occurrences described by Ernest?")
-        npc<Neutral>("ava_2", "If you mean I saw a chicken running around the house,")
+        // The record of this line stops at "house,"; "then yes." is a guess.
+        npc<Neutral>("ava_2", "If you mean I saw a chicken running around the house, then yes.")
         npc<Quiz>("court_prosecutor", "Did the chicken have a name?")
         npc<Neutral>("ava_2", "Yes, the professor occasionally shouted 'Ernest, stop pecking the wires'!")
         CourtTrial.juryNods(this)

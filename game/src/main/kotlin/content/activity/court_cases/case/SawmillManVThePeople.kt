@@ -162,7 +162,7 @@ class SawmillManVThePeople :
                     player<Quiz>("You were finding land for Will, right?")
                     npc<Neutral>("estate_agent", "Yes, Will commissioned me to find somewhere cheap and away from the sawmill.")
                     player<Quiz>("What happened?")
-                    npc<Neutral>("estate_agent", "Well, Bill and I go a long way back. He started up his business when I did and we keep in touch; so I may have mentioned to him that Will was looking for land, which sent Bill into a rage! He insisted that I inform him of any  offers that Will made, so he could outbid him.")
+                    npc<Neutral>("estate_agent", "Well, Bill and I go a long way back. He started up his business when I did and we keep in touch; so I may have mentioned to him that Will was looking for land, which sent Bill into a rage! He insisted that I inform him of any offers that Will made, so he could outbid him.")
                     player<Quiz>("You agreed to that?")
                     npc<Neutral>("estate_agent", "I had to! Bill could put me out of business if he cuts off my customers' supply of planks.")
                 }

@@ -107,7 +107,7 @@ class CourtTrial : Script {
                 advice()
             }
             option<Neutral>("Your Honour, I'd like to present evidence.") {
-                evidence(this)
+                evidence(this, announce = false)
             }
             option("Your Honour, I'd like to call a witness.") {
                 player<Neutral>("Your Honour, I would like to call a witness.")
@@ -536,7 +536,6 @@ class CourtTrial : Script {
                         else -> player.npc<Neutral>("court_judge", "Very well. You are hereby declared 'not guilty' by a Jury of your peers. You are free to go.")
                     }
                     player.player<Happy>("Hurray!")
-                    player.message("Verdict: $result")
                     win(player)
                     return
                 }

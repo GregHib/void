@@ -650,7 +650,7 @@ class BarbariansVWizards :
         npc<Neutral>("court_barbarian", "Many people died, on both sides, filling our tales with noble, honourable deaths. We gained land and settled there, forming the Barbarian Village, as outsiders call it.")
         npc<Neutral>("court_prosecutor", "You and your people have gained considerably from the invasion, building on land that is soaked with the blood of wizards! Compensation is their right.")
         CourtTrial.juryNods(this)
-        npc<Neutral>("court_prosecutor", "The Prosection calls Wizard.")
+        npc<Neutral>("court_prosecutor", "The Prosecution calls Wizard.")
         CourtTrial.stand(this, 2)
         npc<Quiz>("court_prosecutor", "What was the result of the invasion?")
         npc<Neutral>("court_wizard", "The use of magic was almost lost to us! Runes were scarce and few wizards remained to pass their knowledge on to apprentices. The invasion nearly wiped us out.")

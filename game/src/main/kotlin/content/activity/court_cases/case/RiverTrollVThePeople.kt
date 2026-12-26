@@ -265,7 +265,7 @@ class RiverTrollVThePeople :
                     }
                     option("Catherby.") {
                         player<Quiz>("Catherby is a very busy beach isn't it?")
-                        npc<Neutral>("court_arresting_officer", "The most popular fishing location in the world, so they tell")
+                        npc<Neutral>("court_arresting_officer", "The most popular fishing location in the world, so they tell me. So, yes, it is very busy.")
                         player<Neutral>("These disturbances must really affect the town's business.")
                         npc<Neutral>("court_arresting_officer", "Yeah, definitely. That's why the community was keen to bring the case to court.")
                         CourtTrial.juryAgrees(this)
@@ -372,7 +372,7 @@ class RiverTrollVThePeople :
         npc<Neutral>("court_river_troll", "Dat's right.")
         npc<Neutral>("court_defender", "I think you would surely agree: if someone came into your home with pointy sticks, you would behave in a corresponding manner.")
         CourtTrial.juryNods(this)
-        npc<Neutral>("court_defender", "The Defence calls the arresting officer")
+        npc<Neutral>("court_defender", "The Defence calls the arresting officer.")
         CourtTrial.stand(this, 2)
         npc<Quiz>("court_defender", "Catherby is a very busy beach isn't it?")
         npc<Neutral>("court_arresting_officer", "The most popular fishing location in the world, an' we're proud of it!")

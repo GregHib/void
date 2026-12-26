@@ -71,7 +71,7 @@ class MuggerVRogerMurray :
         }
         if (CourtCases.prosecuting(this)) {
             player<Neutral>("Ladies and gentlemen, if I could draw your attention to Prosecution Evidence #1; a fingerprint found on the nightstick.")
-            player<Neutral>("You can see that the fingerprint found on the nightstick is clearly the Defendant's")
+            player<Neutral>("You can see that the fingerprint found on the nightstick is clearly the Defendant's.")
         } else {
             player<Neutral>("Ladies and Gentlemen of the Jury, the Prosecution has led us to assume that a fingerprint on a nightstick assumes guilt. I'd like to point out...")
             player<Neutral>("...that it would be entirely unusual if his fingerprint WASN'T there; the nightstick was taken from him on arrest! That neither proves nor disproves that he used the nightstick against the 'alleged' victim. It simply proves what we already knew: that the Defendant was carrying it at the time of the arrest.")
@@ -125,7 +125,7 @@ class MuggerVRogerMurray :
 
     private suspend fun Player.faceMask() {
         if (CourtCases.prosecuting(this)) {
-            player<Neutral>("Ladies and Gentlemen of the Jury. If I could draw your attention to Prosecution Evidence #3: a face mask")
+            player<Neutral>("Ladies and Gentlemen of the Jury. If I could draw your attention to Prosecution Evidence #3: a face mask.")
             statement("The Prosecution presents a mask as evidence.")
             choice {
                 option("The accused seems to wear a face mask all the time") {
@@ -134,7 +134,7 @@ class MuggerVRogerMurray :
                     npc<Neutral>("court_judge", "What point are you trying to make? You're boring the Jury to tears. Try presenting the evidence in a different manner.")
                 }
                 option("It's a black face mask, often worn by robbers.") {
-                    player<Neutral>("It's a black face mask, often worn during robberies")
+                    player<Neutral>("It's a black face mask, often worn during robberies.")
                     CourtTrial.juryDisagrees(this)
                     npc<Sad>("court_judge", "You expect us to believe that? The Jury is not going to side with you on this, I'm afraid.")
                 }
@@ -245,7 +245,7 @@ class MuggerVRogerMurray :
                 choice("Ask about:") {
                     option("The attack.") {
                         player<Quiz>("Could you tell me about the attack?")
-                        npc<Neutral>("court_arresting_officer", "The victim, Roger Murray, reported to us that he'd been attacked. He was in a dishevelled state and had strange bruises on his neck and back. He led us back to the site of the attack, where we completed a sweep or the area and found the Defendant nearby. The victim identified him as the mugger and we arrested him there and then")
+                        npc<Neutral>("court_arresting_officer", "The victim, Roger Murray, reported to us that he'd been attacked. He was in a dishevelled state and had strange bruises on his neck and back. He led us back to the site of the attack, where we completed a sweep of the area and found the Defendant nearby. The victim identified him as the mugger and we arrested him there and then.")
                         player<Quiz>("So, you found a weapon on the Defendant, and he was wearing a face mask?")
                         npc<Neutral>("court_arresting_officer", "The weapon weren't exactly an unexpected find. Our village is near the Wilderness, do most people are armed. The face mask was unusual, and made identification tricky.")
                         CourtTrial.juryUnsure(this)
@@ -305,7 +305,7 @@ class MuggerVRogerMurray :
 
     override suspend fun Player.summary(verdict: Verdict) {
         if (CourtCases.prosecuting(this)) {
-            player<Neutral>("Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is attacked the victim in an attempt to steal his winnings. This time, his victim came away with bruises. What if, next time, it's an elderly gentleman who can't get away so easily? Or a youth, playing in the street? For the safety of innocent citizens, this man must be put away!")
+            player<Neutral>("Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant attacked the victim in an attempt to steal his winnings. This time, his victim came away with bruises. What if, next time, it's an elderly gentleman who can't get away so easily? Or a youth, playing in the street? For the safety of innocent citizens, this man must be put away!")
             npc<Neutral>("court_judge", "Very well. Now, the Defence may present their case.")
             return
         }

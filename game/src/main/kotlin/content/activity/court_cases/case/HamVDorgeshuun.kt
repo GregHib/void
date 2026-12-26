@@ -100,11 +100,12 @@ class HamVDorgeshuun :
             }
         }
 
-        itemOnNPCOperate("magnifying_glass_court_cases", "court_ham_member,court_ham_member_female") {
+        itemOnNPCOperate("magnifying_glass_court_cases", "court_ham_member,court_ham_member_female") { (target) ->
             if (!CourtCases.onCase(this, CASE)) {
                 return@itemOnNPCOperate
             }
-            player<Neutral>("She's not doing anything relevant to the case.")
+            // Only the woman's line is recorded.
+            player<Neutral>("${if (target.id == "court_ham_member") "He" else "She"}'s not doing anything relevant to the case.")
         }
 
         itemOnNPCOperate("magnifying_glass_court_cases", "court_ham_guard") {
@@ -113,18 +114,11 @@ class HamVDorgeshuun :
             }
             player<Neutral>("Nope, no clues here.")
         }
-
-        itemOnObjectOperate("magnifying_glass_court_cases", "court_scene_door,court_scene_prison_door") {
-            if (!CourtCases.onCase(this, CASE)) {
-                return@itemOnObjectOperate
-            }
-            message("Nothing interesting happens.")
-        }
     }
 
     override fun evidence(player: Player): List<String> = buildList {
         if (player["court_found_1", false]) {
-            add("H.A.M gloves.")
+            add("H.A.M. gloves.")
         }
         if (player["court_found_2", false]) {
             add("Jade.")
@@ -148,7 +142,7 @@ class HamVDorgeshuun :
 
     override suspend fun Player.present(index: Int) {
         when (evidence(this).getOrNull(index - 1)) {
-            "H.A.M gloves." -> gloves()
+            "H.A.M. gloves." -> gloves()
             "Jade." -> jade()
             "Receipt." -> receipt()
         }
@@ -249,7 +243,7 @@ class HamVDorgeshuun :
         choice("Ask about:") {
             option("Would you describe the incident to me?") {
                 player<Quiz>("Would you describe the incident to me?")
-                npc<Sad>("court_gamdin", "I was exploring the river running through Lumbridge. I saw an interesting-looking mine-shaft, so went for a closer look. As I got near, a trapdoor opened and I was grabbed by someone in pink. Suddenly, I was underground and thrown into a jail cell. They interrogated me, beat me, and wanted to know why I was spying on them. Iwasn'T spying! I was just exploring the surface, getting souvernirs for my family.")
+                npc<Sad>("court_gamdin", "I was exploring the river running through Lumbridge. I saw an interesting-looking mine-shaft, so went for a closer look. As I got near, a trapdoor opened and I was grabbed by someone in pink. Suddenly, I was underground and thrown into a jail cell. They interrogated me, beat me, and wanted to know why I was spying on them. I wasn't spying! I was just exploring the surface, getting souvenirs for my family.")
             }
             option("You must have known that H.A.M. were in the area. Why'd you go there?") {
                 player<Quiz>("You must have known that H.A.M. were in the area, based on what Zanik told everyone. Why'd you go there?")
@@ -349,7 +343,7 @@ class HamVDorgeshuun :
         choice("Ask about:") {
             option("What items were missing?") {
                 player<Quiz>("What items were missing?")
-                npc<Neutral>("court_vidar_ilknot", "My fellow H.A.M. members reported the following missing: 1 hatchet, 1 pair of H.A.M. gloves, 1 steel pickaxe, and 1")
+                npc<Neutral>("court_vidar_ilknot", "My fellow H.A.M. members reported the following missing: 1 hatchet, 1 pair of H.A.M. gloves, 1 steel pickaxe, and 1 jade piece.")
                 player<Neutral>("That list doesn't exactly match what was found at the scene of the crime.")
                 npc<Angry>("court_vidar_ilknot", "He still stole from us! Hundreds of others attempt to steal from us, so they could have made off with the items.")
             }
@@ -522,7 +516,8 @@ class HamVDorgeshuun :
         choice("Ask about:") {
             option("Would you describe the incident to me?") {
                 player<Quiz>("Would you describe the incident to me?")
-                npc<Sad>("court_gamdin", "I was in Lumbridge when I strayed a little too near the river. I rested by a pile of stones, I heard a noise behind me and I was dragged into a deep tunnel by someone in pink. They searched my pockets and threw me into a jail Needless to say, the savages interrogated me and beat They thought I was spying, but I really wasn't. What would I have to gain by spying?")
+                // The record of this line has lost the words after "jail" and "beat"; "cell." and "me." are guesses.
+                npc<Sad>("court_gamdin", "I was in Lumbridge when I strayed a little too near the river. I rested by a pile of stones, I heard a noise behind me and I was dragged into a deep tunnel by someone in pink. They searched my pockets and threw me into a jail cell. Needless to say, the savages interrogated me and beat me. They thought I was spying, but I really wasn't. What would I have to gain by spying?")
                 CourtTrial.juryAgrees(this)
             }
             option("You must have known H.A.M. were in the area. Why'd you go there?") {
@@ -554,7 +549,7 @@ class HamVDorgeshuun :
                 npc<Confused>("court_gamdin", "I don't remember, and I can't imagine how they got in there. I might have found them on the floor of the cells, I guess.")
                 player<Quiz>("It seems a little unlikely that you would just pick up Vidar's gloves, Gamdin. Can you think of a better reasons why they would be in your pockets?")
                 npc<Quiz>("court_gamdin", "How do you know they're Vidar's?")
-                player<Neutral>("His initials are on them, I'rr. afraid, Gamdin. We can't really explain the reason for them being in Gamdin's pockets")
+                player<Neutral>("His initials are on them, I'm afraid, Gamdin. We can't really explain the reason for them being in Gamdin's pockets.")
                 CourtTrial.juryDisagrees(this)
             }
             option("Why did you want surface items?") {

@@ -164,7 +164,7 @@ class RickTurpentineVTheRichPeople :
                     player<Neutral>("I understand you've been given gifts from Mr Turpentine.")
                     npc<Neutral>("court_oliver_bgard", "Like an angel, he is. Rick would stop by my box an' leave gifts of gold or food so I might survive the night.")
                     player<Quiz>("Did you ever ask him where he got the gold or food from?")
-                    npc<Neutral>("court_oliver_bgard", "Society 'as done it's best to forget me, so I'll turn a blind eye to a small indiscretion if it means I get to live another")
+                    npc<Neutral>("court_oliver_bgard", "Society 'as done it's best to forget me, so I'll turn a blind eye to a small indiscretion if it means I get to live another day.")
                 }
                 option("Your background.") {
                     player<Quiz>("Can you tell me about your past?")
@@ -435,7 +435,7 @@ class RickTurpentineVTheRichPeople :
             choice("Ask about:") {
                 option("Wealth redistribution.") {
                     player<Neutral>("I understand you've been given gifts from Mr Turpentine to help ease your situation.")
-                    npc<Neutral>("court_oliver_bgard", "'Tis true, 'tis true. Rick would stop by my box an' leave gifts of gold or food so I might live another day. 'E is most")
+                    npc<Neutral>("court_oliver_bgard", "'Tis true, 'tis true. Rick would stop by my box an' leave gifts of gold or food so I might live another day. 'E is most kind.")
                     player<Quiz>("Did you ever ask him where he got the gold or food from?")
                     npc<Neutral>("court_oliver_bgard", "When you 'aven't eaten in days, you don't stop an' ask whether the food fell off the back of a wagon.")
                     player<Quiz>("If you found out that it was illegally obtained, would you still accept it?")

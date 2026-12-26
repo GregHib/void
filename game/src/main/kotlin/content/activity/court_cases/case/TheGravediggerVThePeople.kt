@@ -185,7 +185,7 @@ class TheGravediggerVThePeople :
             "court_scene_grave_4" -> "farming"
             else -> "pottery"
         }
-        statement("You peek into the coffin and observe the tools of the $profession profession..")
+        statement("You peek into the coffin and observe the tools of the $profession profession.")
         player<Neutral>("The mud around this grave has been recently disturbed, but nothing seems to be missing from the coffin. It's full of things I'd expect in a coffin.")
         if (CourtCases.prosecuting(this)) {
             player<Neutral>("Perhaps he didn't rob the graves, but he certainly wasn't up to any good.")
@@ -217,7 +217,7 @@ class TheGravediggerVThePeople :
     }
 
     private suspend fun Player.muddyBoots() {
-        player<Neutral>("Ladies and Gentlemen, if I could draw your attention to the Prosecution Evidence #2: Muddy boots")
+        player<Neutral>("Ladies and Gentlemen, if I could draw your attention to the Prosecution Evidence #2: Muddy boots.")
         if (CourtCases.prosecuting(this)) {
             statement("The Prosecution presents the muddy boots and shovel as evidence.")
             choice {

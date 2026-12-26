@@ -160,7 +160,7 @@ class TheFrogPrinceVThePeople :
 
     override suspend fun Player.present(index: Int) {
         if (CourtCases.prosecuting(this)) {
-            player<Neutral>("Ladies and Gentlemen, if I could draw your attention to the Prosecution Evidence #1: A princess dress")
+            player<Neutral>("Ladies and Gentlemen, if I could draw your attention to the Prosecution Evidence #1: A princess dress.")
             statement("The Prosecution presents the dress as evidence.")
             player<Neutral>("I present the so-called 'princess' dress, given to Flora for services rendered. What was the poor girl to think, except that, by kissing the frog, she would become a princess? Clearly the frog was trying to misdirect her with false promises.")
         } else {

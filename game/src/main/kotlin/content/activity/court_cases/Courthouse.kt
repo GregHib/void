@@ -28,7 +28,7 @@ class Courthouse : Script {
                 npc<Happy>("Working hard on a case? Keep up the good work!")
                 return@npcOperate
             }
-            npc<Neutral>("Welcome to the Seers' Village courthouse. Court is not in session today, so you're not allowed to go downstairs")
+            npc<Neutral>("Welcome to the Seers' Village courthouse. Court is not in session today, so you're not allowed to go downstairs.")
             message("You need to collect and read a court summons.")
         }
 
