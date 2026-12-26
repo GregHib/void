@@ -6,20 +6,18 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.equip.equipped
-import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import world.gregs.voidps.type.Tile
 
 /**
- * Reactive action which stops a bot inside [area] from chasing a player out of it, although it carries on with one it can
- * attack from where it is. Bots which are still on their way to the area aren't held back.
+ * Reactive action which stops a bot from chasing a player out of [area], although it carries on with one it can attack from
+ * where it is. Goes by where the target is, as a bot at the edge can already have taken a step out after them.
  */
 data class BotLeash(val area: String) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         val area = Areas[area]
         val target = BotFightPlayer.engaged(bot) ?: return null
-        if (bot.tile in area && target.tile !in area && !inReach(bot.player, target.tile)) {
+        if (target.tile !in area && !inReach(bot.player, target)) {
             bot.player.mode = EmptyMode
             bot.chase = null
         }
@@ -28,11 +26,11 @@ data class BotLeash(val area: String) : BotAction {
 
     companion object {
         /**
-         * Whether [player] can attack someone at [tile] without moving
+         * Whether [player] can attack [target] without moving
          */
-        fun inReach(player: Player, tile: Tile, magic: Boolean = player.contains("autocast")): Boolean {
-            val range = if (magic) MAGIC_RANGE else player.equipped(EquipSlot.Weapon).def["attack_range", 1]
-            return player.tile.distanceTo(tile) <= range
+        fun inReach(player: Player, target: Player, magic: Boolean = player.contains("autocast")): Boolean {
+            val movement = CombatMovement(player, target)
+            return if (magic) movement.arrived(MAGIC_RANGE) else movement.inAttackRange()
         }
 
         private const val MAGIC_RANGE = 10

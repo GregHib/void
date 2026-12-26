@@ -216,6 +216,8 @@ actions = [
     { restart = { success = { area = { id = "soul_wars", present = false } } } },
 ]
 reactive = [
+    # Holding the ground matters more than a kill, so they let go of anyone who runs from it
+    { leash = { area = "soul_wars_obelisk_guard" } },
     # Gets unstuck from barricades in the way: explosive potion, otherwise attacking it
     { clear_barricade = { id = "soul_wars_barricade_*" } },
     { interface = { option = "Heal", id = "inventory:inventory:bandages_soul_wars", if = { all = [{ inventory = [{ id = "bandages_soul_wars" }] }, { skill_percent = { id = "constitution", max_percent = 60 } }] } } },

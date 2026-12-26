@@ -231,10 +231,10 @@ data class BotFightPlayer(
             // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
             val candidates = ArrayList<Player>(CANDIDATES)
             for (tile in Spiral.spiral(bot.player.tile, radius)) {
-                if (area != null && tile !in area && !BotLeash.inReach(bot.player, tile)) {
-                    continue
-                }
                 for (enemy in enemiesAt(bot, tile)) {
+                    if (area != null && tile !in area && !BotLeash.inReach(bot.player, enemy)) {
+                        continue
+                    }
                     if (filter == null || filter.check(enemy)) {
                         candidates.add(enemy)
                     }

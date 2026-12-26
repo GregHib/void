@@ -185,11 +185,9 @@ data class BotCastSpell(
         }
         val area = leash?.let { Areas[it] }
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            if (area != null && tile !in area && !BotLeash.inReach(bot.player, tile, magic = true)) {
-                continue
+            val first = BotFightPlayer.enemiesAt(bot, tile).firstOrNull {
+                (area == null || tile in area || BotLeash.inReach(bot.player, it, magic = true)) && filter?.check(it) != false
             }
-            val enemies = BotFightPlayer.enemiesAt(bot, tile)
-            val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
             if (first != null) return first
         }
         return null

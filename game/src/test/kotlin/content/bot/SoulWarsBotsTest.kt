@@ -3,6 +3,7 @@ package content.bot
 import WorldTest
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
+import content.bot.behaviour.action.BotLeash
 import content.entity.combat.target
 import content.minigame.soul_wars.SoulWars
 import content.skill.magic.spell.spell
@@ -16,6 +17,7 @@ import org.koin.test.get
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.MapDefinitions
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -24,6 +26,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.type.Area
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 import world.gregs.voidps.type.setRandom
@@ -282,6 +285,86 @@ class SoulWarsBotsTest : WorldTest() {
         until(60, bots) { mage.target != target }
 
         assertTrue(mage.tile in Areas["soul_wars_west_graveyard_guard"])
+    }
+
+    @Test
+    fun `Fighters who have stepped off the ground they guard don't chase any further`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_west_graveyard", "soul_wars_red_fighter_obelisk"))
+        assertLetsGo(bots, Areas["soul_wars_west_graveyard_control"], Tile(1850, 3218), Tile(1855, 3218), Tile(1862, 3218))
+    }
+
+    @Test
+    fun `Engineers don't chase anyone away from the obelisk`() {
+        val bots = startGame(listOf("soul_wars_blue_engineer", "soul_wars_red_fighter_west_graveyard"))
+        assertLetsGo(bots, Areas["soul_wars_obelisk_guard"], Tile(1897, 3230), Tile(1901, 3230), Tile(1908, 3230))
+    }
+
+    /**
+     * Has the first of [bots] fight the second at [near], then moves them [out] of the ground it guards with its target further [away]
+     */
+    private fun assertLetsGo(bots: List<Player>, post: Area, near: Tile, out: Tile, away: Tile) {
+        val (bot, target) = bots
+        manager.remove(target.bot)
+        until(2000, bots) { bot.tile !in post }
+        until(300, bots) {
+            target.levels.set(Skill.Constitution, 5000)
+            if (target.tile != near) {
+                target.tele(near)
+            }
+            bot.mode !is CombatMovement
+        }
+        bot.tele(out)
+        target.tele(away)
+        // Teleporting ends a fight
+        bot.mode = CombatMovement(bot, target)
+
+        tick(2)
+
+        assertFalse(bot.mode is CombatMovement, describe(bots))
+        until(60, bots) { bot.tile !in post }
+    }
+
+    @Test
+    fun `Reach takes diagonals into account`() {
+        val fighter = createPlayer(Tile(1886, 3172), name = "sw_reach_${count++}")
+        val target = createPlayer(Tile(1887, 3173), name = "sw_reach_${count++}")
+        assertFalse(BotLeash.inReach(fighter, target))
+        assertTrue(BotLeash.inReach(fighter, target, magic = true))
+        target.tele(Tile(1887, 3172))
+        tick()
+        assertTrue(BotLeash.inReach(fighter, target))
+    }
+
+    @Test
+    fun `Players go into a game before bots who have waited longer`() {
+        val bots = listOf("soul_wars_blue_fighter_obelisk", "soul_wars_red_fighter_obelisk").map { spawn(it) }
+        until(100, bots) { bots.any { it["soul_wars_team", ""].isEmpty() } }
+        bots[0]["soul_wars_priority"] = 5
+        val player = waiting("blue")
+
+        until(200, bots) { !SoulWars.gameActive() }
+
+        assertEquals(listOf(player), SoulWars.playing("blue"))
+        assertEquals(listOf(bots[1]), SoulWars.playing("red"))
+    }
+
+    @Test
+    fun `A bot gives up its place to a player left waiting`() {
+        val bots = startGame(listOf("soul_wars_blue_fighter_obelisk", "soul_wars_red_fighter_obelisk"))
+        val player = waiting("blue")
+
+        until(110, bots) { SoulWars.team(player) == null }
+
+        assertEquals(listOf(player), SoulWars.playing("blue"))
+        assertEquals(listOf(bots[1]), SoulWars.playing("red"))
+        assertFalse(bots[0].tile in Areas["soul_wars"])
+        until(100, bots) { bots[0] !in SoulWars.waiting("blue") }
+    }
+
+    private fun waiting(team: String): Player {
+        val player = createPlayer(Areas["soul_wars_${team}_waiting_room"].random(), name = "sw_player_${count++}")
+        with(SoulWars) { player.joinWaitingRoom(team) }
+        return player
     }
 
     private fun startGame(roles: List<String>): List<Player> {

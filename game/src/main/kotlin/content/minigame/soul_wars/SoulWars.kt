@@ -1,5 +1,6 @@
 package content.minigame.soul_wars
 
+import content.bot.isBot
 import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.combat.target
@@ -215,18 +216,37 @@ class SoulWars : Script {
                 player.start(team)
             }
         }
-        if (playing("blue").size != playing("red").size) {
-            return
-        }
-        val pairs = minOf(waiting("blue").size, waiting("red").size)
-        for (team in TEAMS) {
-            for (player in byPriority(team).take(pairs)) {
-                player.start(team)
+        if (playing("blue").size == playing("red").size) {
+            val pairs = minOf(waiting("blue").size, waiting("red").size)
+            for (team in TEAMS) {
+                for (player in byPriority(team).take(pairs)) {
+                    player.start(team)
+                }
             }
+        }
+        for (team in TEAMS) {
+            replaceBots(team)
         }
     }
 
-    private fun byPriority(team: String) = waiting(team).sortedByDescending { it["soul_wars_priority", 0] }
+    /**
+     * Bots only make up the numbers, so they give their places to any players who would be left waiting
+     */
+    private fun replaceBots(team: String) {
+        val bots = playing(team).filter { it.isBot && !it.dead }
+        val players = byPriority(team).filter { !it.isBot }
+        for ((bot, player) in bots.zip(players)) {
+            bot.leave()
+            bot.resetCombat()
+            bot.tele(Areas["soul_wars_${team}_lobby_graveyard"])
+            player.start(team)
+        }
+    }
+
+    /**
+     * Players before bots, then whoever has waited longest
+     */
+    private fun byPriority(team: String) = waiting(team).sortedWith(compareBy<Player> { it.isBot }.thenByDescending { it["soul_wars_priority", 0] })
 
     /**
      * A team takes a graveyard or the obelisk by having more players stood around it than the other team
