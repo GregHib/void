@@ -9,3 +9,7 @@ examine = "He looks and smells like he's been in the wild for some time."
 [jack_meeting_history]
 id = 8015
 examine = "He's probably a handful for his parents."
+
+[sarah_meeting_history]
+id = 8003
+examine = "She doesn't look well."

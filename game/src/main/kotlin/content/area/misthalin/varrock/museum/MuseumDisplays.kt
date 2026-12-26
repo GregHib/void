@@ -1,20 +1,41 @@
 package content.area.misthalin.varrock.museum
 
+import content.entity.player.dialogue.Happy
+import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.type.npc
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.moveCamera
 import world.gregs.voidps.engine.client.turnCamera
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 
 class MuseumDisplays : Script {
     init {
+        interfaceOption(id = "museum_quiz:answer_#") {
+            answerQuestion(it.component.removePrefix("answer_").toInt())
+        }
+
         objectOperate("Study", "vm_plaque_*") { (target) ->
+            val display = target.id.removePrefix("vm_plaque_")
+            if (!get("museum_quiz_started", false)) {
+                message("This looks like some sort of quiz. I wonder if I can take part...")
+                return@objectOperate
+            }
+            if (get("museum_quiz_$display", 0) < QUESTIONS) {
+                askQuestion(display)
+                return@objectOperate
+            }
             when (target.id) {
                 "vm_plaque_lizard" -> message("The Giant Lizard (Lacertilia Giganteus)")
                 "vm_plaque_battle_tortoise" -> message("The Giant Tortoise (Testudines Giganteus)")
@@ -265,5 +286,46 @@ class MuseumDisplays : Script {
                 }
             }
         }
+    }
+
+    /**
+     * Two questions are kept for each of the three which have to be answered so that none come up twice
+     */
+    private fun Player.askQuestion(display: String) {
+        val number = get("museum_quiz_$display", 0) * 2 + random.nextInt(1, 3)
+        val question = Rows.getOrNull("museum_quiz.${display}_$number") ?: Rows.get("museum_quiz.${display}_1")
+        if (!open("museum_quiz")) {
+            return
+        }
+        set("museum_quiz_question", question.rowId)
+        // TODO models of the creature on display
+        interfaces.sendVisibility("museum_quiz", "panel", true)
+        interfaces.sendText("museum_quiz", "number", question.int("number").toString().padStart(2, '0'))
+        interfaces.sendText("museum_quiz", "question", question.string("question"))
+        for ((index, answer) in question.stringList("answers").withIndex()) {
+            interfaces.sendText("museum_quiz", "answer_${index + 1}", answer)
+        }
+    }
+
+    private suspend fun Player.answerQuestion(answer: Int) {
+        val question = Rows.getOrNull("museum_quiz.${get("museum_quiz_question", "")}") ?: return
+        close("museum_quiz")
+        if (question.int("correct") != answer) {
+            npc<Neutral>("orlando_smith", "Hmm, I don't think that's right, mate. Try again.")
+            return
+        }
+        if (inc("museum_quiz_${question.string("display")}") < QUESTIONS) {
+            npc<Happy>("orlando_smith", "Nice job, mate. That looks about right.")
+            return
+        }
+        addKudos(2)
+        npc<Happy>("orlando_smith", "Bonza, mate! I think that's all of them.")
+    }
+
+    companion object {
+        /**
+         * Right answers needed at each display
+         */
+        const val QUESTIONS = 3
     }
 }

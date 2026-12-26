@@ -1,5 +1,6 @@
 package content.skill.ranged
 
+import content.achievement.hasTaskReward
 import content.bot.isBot
 import content.entity.combat.Target
 import content.entity.combat.hit.directHit
@@ -140,7 +141,8 @@ object Ammo {
     }
 
     private fun chance(source: Player, target: Character, name: String, chance: Double): Boolean {
-        if (random.nextDouble() < chance) {
+        // TODO increase from the elite tasks of Seers' Village is unknown
+        if (random.nextDouble() < if (source.hasTaskReward("seers_village_elite")) chance * 1.1 else chance) {
             target.gfx(name)
             source.sound(name, delay = 40)
             return true

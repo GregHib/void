@@ -121,6 +121,9 @@ class Mining : Script {
                         val xp = ore.int("xp") / 10.0
                         ShootingStarHandler.extraOreHandler(this, item, xp)
                         val added = addOre(this, item, target)
+                        if (added > 0 && target.id == "mineral_deposit_gold") {
+                            set("concentration_is_key_task", true)
+                        }
                         if (added > 0 || item == "stardust") {
                             exp(Skill.Mining, xp * added)
                         }
@@ -201,7 +204,7 @@ class Mining : Script {
     private fun diaryDoubleOre(player: Player, ore: String): Boolean {
         val level1 = ore == "copper_ore" || ore == "tin_ore" || ore == "iron_ore" || ore == "coal"
         val level2 = level1 || ore == "mithril_ore"
-        val level3 = level2 || ore == "adamant_ore"
+        val level3 = level2 || ore == "adamantite_ore"
         return when (player.equipped(EquipSlot.Chest).id) {
             "varrock_armour_1" if (level1 && random.nextInt(100) < 8) -> true
             "varrock_armour_2" if (level2 && random.nextInt(100) < 10) -> true

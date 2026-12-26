@@ -1,5 +1,6 @@
 package content.entity.combat
 
+import content.achievement.taskRewardWorn
 import content.area.kandarin.yanille.SalarinTheTwisted
 import content.area.wilderness.Wilderness
 import content.area.wilderness.inPvp
@@ -23,6 +24,7 @@ import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
@@ -103,6 +105,14 @@ object Target {
             return duelAttackable(duel, source, target, message)
         }
         if (source is Player && target is Player) {
+            if (target.hasClock("wilderness_lever_immunity")) {
+                if (message) source.message("That player is still under the protection of the lever's magic.") // TODO proper message
+                return false
+            }
+            if (source.hasClock("wilderness_lever_immunity")) {
+                if (message) source.message("You can't attack while under the protection of the lever's magic.") // TODO proper message
+                return false
+            }
             val sourceTeam = CastleWars.playingTeam(source)
             val targetTeam = CastleWars.playingTeam(target)
             if (sourceTeam != null || targetTeam != null) {
@@ -296,6 +306,8 @@ object Target {
             source.directHit(damage, "deflect", source = target)
             0
         }
+        is NPC if source is Player && (target.id == "dagannoth_rex" || target.id == "dagannoth_prime" || target.id == "dagannoth_supreme") && source.taskRewardWorn("fremennik_sea_boots", EquipSlot.Feet) == 4 -> (damage * 1.1).toInt() // TODO amount is unknown
+        is NPC if source is Player && target.id.startsWith("wild_dog") && target.tile in Areas["brimhaven_dungeon"] && source.taskRewardWorn("karamja_gloves", EquipSlot.Hands) == 4 -> damage * 2
         is NPC if target.id == "harpie_bug_swarm" && source is Player && source.equipped(EquipSlot.Shield).id != "lit_bug_lantern" -> 0
         is NPC if target.id.startsWith("pheasant") -> target.levels.get(Skill.Constitution)
         is NPC if target.def.contains("damage_cap") -> damage.coerceAtMost(target.def["damage_cap"])

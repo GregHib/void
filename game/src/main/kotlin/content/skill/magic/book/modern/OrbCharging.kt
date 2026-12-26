@@ -26,6 +26,7 @@ class OrbCharging : Script {
             }
             val count = inventory.count("unpowered_orb")
             val (_, amount) = makeAmount(listOf("${type}_orb"), "Make", count, "How many would you like to charge?")
+            clear("water_orbs_charged")
             chargeOrb(type, amount)
         }
     }
@@ -43,6 +44,9 @@ class OrbCharging : Script {
         }
         if (inventory.transaction.error != TransactionError.None) {
             return
+        }
+        if (type == "water" && inc("water_orbs_charged") >= 5) {
+            set("water_palaver_task", true)
         }
         start("action_delay", 3)
         anim("charge_orb")

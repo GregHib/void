@@ -1,10 +1,12 @@
 package content.skill.fletching
 
+import content.achievement.Tasks
 import content.entity.player.dialogue.type.makeAmount
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -96,6 +98,12 @@ fun Player.fletchLog(
         message("You carefully cut the wood into $itemCreated.", ChatType.Game)
         val xp = unf.int("xp") / 10.0
         exp(Skill.Fletching, xp)
+        if (addItem == "magic_longbow_u" && tile in Areas["seers_village"]) {
+            Tasks.step(this, "the_long_of_it_task", addItem)
+        }
+        if (addItem == "yew_stock" && (tile in Areas["yanille"] || tile in Areas["witchaven"])) {
+            Tasks.step(this, "almost_made_in_ardougne_task", addItem)
+        }
         animate()
         fletchLog(addItem, unf, logId, amount - 1, animate, hasTool, onMissingTool)
     }

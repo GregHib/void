@@ -1,6 +1,7 @@
 package content.skill.runecrafting
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.taskRewardWorn
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -113,10 +114,11 @@ class Runecrafting : Script {
         val pure = rune.bool("pure_essence") || !player.inventory.contains("rune_essence")
         val essenceId = if (pure) "pure_essence" else "rune_essence"
         val essence = player.inventory.count(essenceId)
+        val count = multiplier(player, rune.intListOrNull("multipliers"))
+        val extra = extraRunes(player, id, essence)
         player.inventory.transaction {
             remove(essenceId, essence)
-            val count = multiplier(player, rune.intListOrNull("multipliers"))
-            add(id, essence * count)
+            add(id, essence * count + extra)
         }
         player.start("movement_delay", 3)
         when (player.inventory.transaction.error) {
@@ -129,10 +131,39 @@ class Runecrafting : Script {
                 player.gfx("bind_runes")
                 player.sound("bind_runes")
                 player.message("You bind the temple's power into ${id.toSentenceCase().plural()}.", ChatType.Filter)
+                if (extra > 0) {
+                    player.message("Your explorer's ring sparkles to life and creates some extra runes.", ChatType.Filter) // TODO proper message
+                }
+                completeTasks(player, id, essence * count)
             }
             else -> logger.warn { "Error binding runes $player $id ${player.levels.get(Skill.Runecrafting)} $essence" }
         }
         player.softTimers.stop("runecrafting")
+    }
+
+    /**
+     * One in ten essence makes another elemental rune when wearing the second explorer's ring or better
+     */
+    private fun extraRunes(player: Player, rune: String, essence: Int): Int {
+        if (rune !in ELEMENTAL_RUNES || player.taskRewardWorn("explorers_ring", EquipSlot.Ring) < 2) {
+            return 0
+        }
+        return (0 until essence).count { random.nextInt(10) == 0 }
+    }
+
+    private fun completeTasks(player: Player, rune: String, amount: Int) {
+        when (rune) {
+            "water_rune" if amount >= 100 -> player["not_waving_but_drowning_task"] = true
+            "earth_rune" if amount >= 100 -> player["a_ton_of_earth_task"] = true
+            "mind_rune" if amount >= 140 -> player["mass_production_task"] = true
+            "astral_rune" if amount >= 56 -> player["astronomical_task"] = true
+            "nature_rune" -> {
+                player["at_one_with_nature_task"] = true
+                if (amount >= 56) {
+                    player["at_one_plus_fifty_five_with_nature_task"] = true
+                }
+            }
+        }
     }
 
     private fun multiplier(player: Player, list: List<Int>?): Int {
@@ -146,5 +177,9 @@ class Runecrafting : Script {
             }
         }
         return multiplier
+    }
+
+    private companion object {
+        val ELEMENTAL_RUNES = setOf("air_rune", "water_rune", "earth_rune", "fire_rune")
     }
 }

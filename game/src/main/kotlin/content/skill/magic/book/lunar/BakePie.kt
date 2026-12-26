@@ -58,6 +58,7 @@ class BakePie : Script {
         if (player.inventory.transaction.error != TransactionError.None) {
             return
         }
+        player["easy_as_pie_task"] = true
         player.start("action_delay", 4)
         player.anim("lunar_cast_charge")
         player.gfx("bake_pie")

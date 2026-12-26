@@ -1,0 +1,19 @@
+[crandor_hidden_wall]
+id = 2606
+examine = "A suspicious looking wall."
+
+[crandor_climbing_rope]
+id = 25213
+examine = "It leads up to the surface of Crandor."
+
+[karamja_strong_tree]
+id = 17074
+examine = "It looks strong enough to hold a grapple."
+
+[leafy_palm_tree]
+id = 2975
+examine = "It has some large leaves."
+
+[sulphur_vent]
+id = 9374
+examine = "Hot sulphurous gases rise from it."

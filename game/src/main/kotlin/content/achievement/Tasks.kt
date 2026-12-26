@@ -2,8 +2,11 @@ package content.achievement
 
 import content.quest.questCompleted
 import world.gregs.voidps.cache.config.data.StructDefinition
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.BitwiseValues
 import world.gregs.voidps.engine.client.variable.BooleanValues
 import world.gregs.voidps.engine.client.variable.MapValues
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.QuestDefinitions
 import world.gregs.voidps.engine.data.definition.StructDefinitions
@@ -20,6 +23,24 @@ import java.util.Calendar.HOUR_OF_DAY
 import java.util.concurrent.TimeUnit
 
 object Tasks {
+
+    // Remove a task from here when its content is added
+    internal val missing = setOf(
+        "it_all_adze_up_task", // #1531
+        "nomadness_task", // #1516
+        "its_a_slightly_magical_stick_task", // #1535
+        "at_least_it_doesnt_need_walking_task", // #1536
+        "double_jointed_task", // #1532
+        "gone_fishing_task", // #1530
+        "catching_some_rays_task", // #1530
+        "a_periodic_table_task", // #1526
+        "they_like_me_they_really_like_me_task", // #1533
+        "thats_not_a_knife_task", // #1533
+        "flawless_victory_task", // #1520
+        "family_values_task", // #1511
+        "child_of_saradomin_task", // #1511
+        "are_you_being_served_task", // #1511
+    )
 
     fun isCompleted(player: Player, id: String): Boolean {
         val variable = VariableDefinitions.get(id)?.values ?: return false
@@ -56,25 +77,75 @@ object Tasks {
         return null
     }
 
-    fun hasRequirements(player: Player, definition: StructDefinition): Boolean {
+    /**
+     * Counts towards a [task] which needs an action doing [total] times
+     */
+    fun count(player: Player, task: String, total: Int) {
+        if (player[task, false]) {
+            return
+        }
+        val progress = "${task.removeSuffix("_task")}_progress"
+        if (player.inc(progress) >= total) {
+            player.clear(progress)
+            player[task] = true
+        }
+    }
+
+    /**
+     * Marks off a [step] of a [task] with several parts. When made from scratch ([ordered]) the last
+     * step only counts once all the others are done.
+     */
+    fun step(player: Player, task: String, step: String, ordered: Boolean = true) {
+        if (player[task, false]) {
+            return
+        }
+        val variable = "${task.removeSuffix("_task")}_steps"
+        val steps = (VariableDefinitions.get(variable)!!.values as BitwiseValues).values
+        if (ordered && step == steps.last() && !steps.dropLast(1).all { player.containsVarbit(variable, it) }) {
+            return
+        }
+        if (!player.addVarbit(variable, step)) {
+            return
+        }
+        if (!steps.all { player.containsVarbit(variable, it) }) {
+            player.message("Task updated.") // TODO proper message
+            return
+        }
+        player.clear(variable)
+        player[task] = true
+    }
+
+    /**
+     * Whether every task of [difficulty] which counts towards [area]'s set is done.
+     */
+    fun setCompleted(player: Player, area: Int, difficulty: Int): Boolean = forEach(area) {
+        val counts = definition["task_sprite_offset", -1] == area && definition["task_difficulty", 0] == difficulty
+        if (counts && !isCompleted(player, definition.stringId) && !isSkipped(definition.stringId)) {
+            return@forEach false
+        }
+        null
+    } ?: true
+
+    /**
+     * Tasks which can't be done yet because their content is missing don't block a set's reward
+     */
+    fun isSkipped(id: String): Boolean = id in missing && Settings["quests.requirements.skipMissing", false]
+
+    fun hasRequirements(player: Player, definition: StructDefinition, index: Int): Boolean {
         for (i in 1..10) {
             val req = definition["task_skill_$i", -1]
             val value = definition["task_level_$i", 1]
-            when (req) {
-                -1 -> break
-                63 -> return hasRequirements(player, definition.id)
-                62 -> {
-                    val quest = get<QuestDefinitions>().get(value)
-                    if (player.questCompleted(quest.stringId)) {
-                        return false
-                    }
-                }
+            val met = when (req) {
+                -1 -> return true
+                63 -> hasRequirements(player, index)
+                62 -> player.questCompleted(get<QuestDefinitions>().get(value).stringId)
                 else -> {
                     val skill = skills[req - 1]
-                    if (!player.hasMax(skill, value)) {
-                        return false
-                    }
+                    player.hasMax(skill, if (skill == Skill.Constitution) value * 10 else value)
                 }
+            }
+            if (!met) {
+                return false
             }
         }
         return true
@@ -115,22 +186,22 @@ object Tasks {
         12 -> player["penguin_hide_and_seek_explained", false]
         23 -> player["fairy_rings_unlocked", false]
         49 -> player["unlocked_emote_air_guitar", false]
-        59 -> player.questCompleted("into_the_abyss")
-        147, 167 -> player["fairy_rings_unlocked", false]
+        59 -> player.questCompleted("enter_the_abyss")
+        147, 167, 249, 294 -> player["fairy_rings_unlocked", false]
         107 -> player.getInt("dragon_slayer", "unstarted") >= 2 && player["dragon_slayer_received_shield", false] || player.questCompleted("dragon_slayer")
         219 -> player.combatLevel >= 100
         331 -> player.summoningCombatLevel >= 100
         276, 3011 -> player["quest_points", 0] >= 33
-        281 -> player["unlocked_emote_flap", false] && !player["unlocked_emote_slap_head", false] && !player["unlocked_emote_idea", false] && player["unlocked_emote_stomp", false]
+        281 -> player["unlocked_emote_flap", false] && player["unlocked_emote_slap_head", false] && player["unlocked_emote_idea", false] && player["unlocked_emote_stomp", false]
         289 -> player.combatLevel >= 40
         300 -> kudosCount(player) >= 153
         3000 -> minutes() >= player["varp_451", 0] && !(player["quest_points", 0] < player["varbit_456", 0] && player["total_xp_earned", 0.0] < player["varp_450", 0.0])
         3001 -> player.summoningCombatLevel >= 40
-        3002 -> player["penguins_found_weekly", 0] != 10 && player["penguin_points", 0] != 50 && player["penguin_hide_and_seek_explained", 0] != 0
-        3003 -> player["nurture_evil_tree_stage", 0] < 2
+        3002 -> player["penguins_found_weekly", 0] != 10 && player["penguin_points", 0] != 50 && player["penguin_hide_and_seek_explained", false]
+        3003 -> !player["nurture_evil_tree_stage", false]
         3007 -> !player["circus_magic", false] || !player["circus_agility", false] || !player["circus_ranged", false]
         3008 -> player["bork_defeated_day", 0] != days()
-        3010 -> minutes() < player["skeletal_horror_respawn_minute", 0]
+        3010 -> minutes() >= player["skeletal_horror_respawn_minute", 0]
         3013 -> player.summoningCombatLevel >= 40
         3015 -> player.hasMax(Skill.Attack, 65) || player.hasMax(Skill.Defence, 65)
         3031 -> player.summoningCombatLevel >= 48

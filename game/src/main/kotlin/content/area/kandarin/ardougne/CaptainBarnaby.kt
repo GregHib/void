@@ -1,5 +1,6 @@
 package content.area.kandarin.ardougne
 
+import content.achievement.karamjaFare
 import content.entity.obj.ship.boatTravel
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -22,10 +23,10 @@ class CaptainBarnaby : Script {
     init {
         npcOperate("Talk-to", "captain_barnaby_2") {
             npc<Quiz>("Do you want to go on a trip to Brimhaven?")
-            npc<Neutral>("The trip will cost you 30 coins.")
+            npc<Neutral>("The trip will cost you $karamjaFare coins.")
             choice {
                 option<Happy>("Yes please.") {
-                    if (!inventory.remove("coins", 30)) {
+                    if (!inventory.remove("coins", karamjaFare)) {
                         player<Sad>("Oh dear, I don't seem to have enough money.")
                         return@option
                     }
@@ -39,7 +40,7 @@ class CaptainBarnaby : Script {
             if (!questCompleted("pirates_treasure")) {
                 return@npcOperate message("You may only use the Pay-fare option after completing Pirate's Treasure.")
             }
-            if (!inventory.remove("coins", 30)) {
+            if (!inventory.remove("coins", karamjaFare)) {
                 message("You do not have enough money for that.")
                 return@npcOperate
             }
@@ -63,8 +64,9 @@ class CaptainBarnaby : Script {
     }
 
     private suspend fun Player.travel() {
-        message("You pay 30 coins and board the ship.")
+        message("You pay $karamjaFare coins and board the ship.")
         boatTravel("ardougne_to_brimhaven", 5, Tile(2775, 3234, 1))
+        set("going_on_a_summer_holiday_task", true)
         statement("The ship arrives at Brimhaven.")
     }
 }

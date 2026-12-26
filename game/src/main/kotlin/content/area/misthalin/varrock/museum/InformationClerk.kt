@@ -9,6 +9,9 @@ import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -17,6 +20,7 @@ class InformationClerk : Script {
     init {
         npcOperate("Talk-to", "information_clerk") {
             npc<Happy>("Welcome to Varrock Museum. How can I help you today?")
+            rewards()
             choice("What would you like to do?") {
                 map()
                 digsite()
@@ -96,5 +100,23 @@ class InformationClerk : Script {
         player<Quiz>("Would I qualify, then?")
         npc<Happy>("Why yes! You've helped us so much around the Museum and you have the necessary qualifications from the Earth Sciences exams you took. When the canal is ready, we'll let you know.")
         player<Happy>("Thank you, I'll look forward to it!")
+    }
+
+    /**
+     * Source: "Varrock Museum" page of the RuneScape Wiki, January 2011
+     */
+    private suspend fun Player.rewards() {
+        val claimed = get("museum_clerk_rewards", 0)
+        val (experience, skills) = when {
+            claimed == 0 && kudos >= 51 -> 1000.0 to listOf(Skill.Mining)
+            claimed == 1 && kudos >= 101 -> 2500.0 to listOf(Skill.Crafting, Skill.Mining)
+            claimed == 2 && kudos >= 151 -> 4000.0 to listOf(Skill.Crafting, Skill.Hunter, Skill.Prayer, Skill.Slayer, Skill.Smithing)
+            else -> return
+        }
+        npc<Happy>("You've been such a help to the Museum that we'd like to teach you something in return.") // TODO proper message
+        set("museum_clerk_rewards", claimed + 1)
+        for (skill in skills) {
+            exp(skill, experience)
+        }
     }
 }

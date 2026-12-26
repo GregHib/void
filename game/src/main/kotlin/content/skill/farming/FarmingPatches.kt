@@ -72,7 +72,7 @@ object FarmingPatches {
         // fruit_trees, calquat
         32 to listOf(
             "farming_fruit_tree_patch_catherby",
-            "patch_ardougne_jade_vine",
+            "farming_jade_vine_patch_ardougne",
             "farming_calquat_tree_patch_tai_bwo_wannai",
             "patch_herblore_habitat_fruit_tree",
             "farming_fruit_tree_patch_gnome_village",

@@ -56,6 +56,13 @@ class Teleports : Script {
                     tele(Areas["lumbridge_teleport"].random())
                     set("click_your_heels_three_times_task", true)
                     start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+                } else if (component == "edgeville_home_teleport") {
+                    tele(Areas["edgeville_home_teleport"].random())
+                    set("living_on_the_edge_task", true)
+                    start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+                } else if (component == "lunar_home_teleport") {
+                    tele(Areas["lunar_home_teleport"].random())
+                    start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
                 } else if (component == "home_teleport") {
                     val map = dungeonMap
                     if (map == null) {
@@ -70,26 +77,16 @@ class Teleports : Script {
         }
 
         // Registered under the book's type ("modern") because takeOff is keyed by type, not spell.
-        teleportTakeOff("modern") {
-            if (it != "lumbridge_home_teleport") {
-                return@teleportTakeOff true
-            }
-            val seconds = remaining("home_teleport_timeout", epochSeconds())
-            if (seconds > 0) {
-                val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
-                message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
-                false
-            } else {
-                !hasClock("teleport_delay")
-            }
-        }
+        teleportTakeOff("modern", ::canTeleportHome)
+        teleportTakeOff("ancient", ::canTeleportHome)
+        teleportTakeOff("lunar", ::canTeleportHome)
 
         itemOption("Read", "*_teleport", handler = ::teleport)
         itemOption("Break", "*_teleport", handler = ::teleport)
 
-        teleportRemoveItems("modern") { removeSpellItems(it) }
+        teleportRemoveItems("modern", ::castSpell)
         teleportRemoveItems("ancient") { removeSpellItems(it) }
-        teleportRemoveItems("lunar") { removeSpellItems(it) }
+        teleportRemoveItems("lunar", ::castSpell)
         teleportRemoveItems("dungeoneering") { removeSpellItems(it) }
 
         teleportTakeOff("modern") {
@@ -107,17 +104,47 @@ class Teleports : Script {
         teleportRemoveItems("tablet", ::removeItem)
     }
 
+    private fun canTeleportHome(player: Player, spell: String): Boolean {
+        if (!spell.endsWith("home_teleport")) {
+            return true
+        }
+        val seconds = player.remaining("home_teleport_timeout", epochSeconds())
+        if (seconds <= 0) {
+            return !player.hasClock("teleport_delay")
+        }
+        val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
+        player.message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
+        return false
+    }
+
+    private fun castSpell(player: Player, spell: String): Boolean {
+        if (!player.removeSpellItems(spell)) {
+            return false
+        }
+        when (spell) {
+            "ardougne_teleport" -> player["ardougne_express_task"] = true
+            "watchtower_teleport" -> player["who_wants_to_watch_the_watchtower_task"] = true
+            "ourania_teleport" -> player["ourania_mania_task"] = true
+        }
+        return true
+    }
+
     fun removeItem(player: Player, item: String): Boolean = player.inventory.remove(item)
 
     fun teleport(player: Player, option: ItemOption) {
-        val definition = Areas.getOrNull(option.item.id) ?: return
-        val type = if (definition.tags.contains("scroll")) "scroll" else "tablet"
+        val definition = Areas.getOrNull(player.destination(option.item.id)) ?: return
+        val type = if (Areas.getOrNull(option.item.id)?.tags?.contains("scroll") == true) "scroll" else "tablet"
         Teleport.teleport(player, definition.area.random(player)!!, type, spell = option.item.id)
     }
+
+    /**
+     * Some teleports can be changed by finishing tasks
+     */
+    private fun Player.destination(teleport: String) = if (get("${teleport}_toggled", false)) Tables.string("task_toggles.$teleport.area") else teleport
 
     fun Player.cast(id: String, component: String) {
         val xp = Tables.intOrNull("spells.$component.xp") ?: 0
         val book = id.removeSuffix("_spellbook")
-        Teleport.teleport(this, area = component, type = book, xp = xp / 10.0, spell = component)
+        Teleport.teleport(this, area = destination(component), type = book, xp = xp / 10.0, spell = component)
     }
 }

@@ -1,7 +1,11 @@
 package content.area.kandarin.ardougne
 
+import content.achievement.dailyPerkUsed
+import content.achievement.hasTaskReward
+import content.achievement.useDailyPerk
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
+import content.entity.player.dialogue.type.item
 import content.entity.proj.shoot
 import content.quest.questCompleted
 import content.skill.runecrafting.EssenceMine
@@ -9,6 +13,9 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
 
 class WizardCromperty : Script {
 
@@ -18,6 +25,12 @@ class WizardCromperty : Script {
             npc<Neutral>("You must be ElderCadence. My good friend Sedridor has told me about you. As both wizard and inventor, he has aided me in my great invention!")
             player<Neutral>("Hello there.")
             choice {
+                if (hasTaskReward("ardougne_medium")) {
+                    option<Quiz>("Do you have any spare essence?") {
+                        // TODO proper message
+                        giveEssence()
+                    }
+                }
                 option<Neutral>("Two jobs? That's got to be tough.") {
                     npc<Happy>("Not when you combine them it isn't! I invent MAGIC things!")
                     choice {
@@ -31,6 +44,7 @@ class WizardCromperty : Script {
                 if (questCompleted("rune_mysteries")) {
                     option<Quiz>("Can you teleport me to the Rune Essence Mine?") {
                         EssenceMine.teleport(target, this)
+                        set("the_essence_of_magic_task", true)
                     }
                 }
             }
@@ -39,10 +53,25 @@ class WizardCromperty : Script {
         npcOperate("Teleport", "wizard_cromperty_*") { (target) ->
             if (questCompleted("rune_mysteries")) {
                 EssenceMine.teleport(target, this)
+                set("the_essence_of_magic_task", true)
             } else {
                 message("You need to have completed the Rune Mysteries Quest to use this feature.")
             }
         }
+    }
+
+    private suspend fun Player.giveEssence() {
+        val amount = if (hasTaskReward("ardougne_hard")) 150 else 100
+        if (dailyPerkUsed("cromperty_essence") > 0) {
+            npc<Neutral>("I've given you all I can spare for today. Come back tomorrow!") // TODO proper message
+            return
+        }
+        if (!inventory.add("pure_essence_noted", amount)) {
+            npc<Neutral>("You don't have any space for it.") // TODO proper message
+            return
+        }
+        useDailyPerk("cromperty_essence", 1)
+        item("pure_essence", "Cromperty gives you $amount pure essence.") // TODO proper message
     }
 
     fun ChoiceOption.whatHaveYouInvented(target: NPC) {

@@ -139,6 +139,7 @@ class YanilleAgilityDungeon : Script {
                 sound("locked")
                 return@objectOperate
             }
+            set("you_could_just_knock_task", true)
             message("You attempt to pick the lock.")
             sound("locked")
             if (success(levels.get(Skill.Thieving))) {

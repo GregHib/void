@@ -502,3 +502,7 @@ att = 145
 str = 145
 def = 145
 examine = "Big, mean, dead doggy."
+
+[fossegrimen]
+id = 1273
+examine = "A powerful spirit that lives in this lake."

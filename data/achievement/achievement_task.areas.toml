@@ -1,0 +1,123 @@
+# Where the task list switches to an area's tasks. Bounds are approximate.
+# TODO exact borders between the areas are unknown
+[tasks_varrock]
+x = [3072, 3072, 3391, 3391, 3136, 3136]
+y = [3392, 3519, 3519, 3350, 3350, 3392]
+
+[tasks_falador]
+x = [2962, 2962, 2909, 2909, 2880, 2880, 3071, 3071]
+y = [3105, 3187, 3187, 3263, 3263, 3391, 3391, 3105]
+
+[tasks_seers_village]
+x = [2612, 2879]
+y = [3392, 3596]
+
+[tasks_karamja]
+x = [2752, 2752, 2815, 2815, 2908, 2908, 2961, 2961, 3007, 3007]
+y = [2880, 3263, 3263, 3199, 3199, 3186, 3186, 3104, 3104, 2880]
+
+[tasks_ardougne]
+x = [2368, 2751]
+y = [3071, 3391]
+
+[tasks_fremennik]
+x = [2496, 2496, 2815, 2815, 2611, 2611]
+y = [3530, 3910, 3910, 3597, 3597, 3530]
+
+[cairn_isle]
+x = [2752, 2773]
+y = [2963, 2993]
+
+[tzhaar_city]
+x = [2432, 2495]
+y = [5120, 5183]
+
+[pothole_dungeon]
+x = [2816, 2879]
+y = [9472, 9535]
+
+[brimhaven_dungeon]
+x = [2624, 2751]
+y = [9408, 9599]
+
+[windswept_tree]
+x = [2743, 2754]
+y = [3728, 3741]
+
+[rellekka_shore]
+x = [2688, 2730]
+y = [3720, 3740]
+
+[rellekka_furnace]
+x = [2611, 2621]
+y = [3662, 3670]
+level = 0
+
+[witchaven]
+x = [2688, 2751]
+y = [3264, 3311]
+
+[lunar_isle_mine]
+x = [2304, 2367]
+y = [10304, 10367]
+
+[ardougne_monkey_cage]
+x = [2600, 2606]
+y = [3276, 3282]
+level = 0
+
+[barbarian_outpost_anvil]
+x = [2495, 2509]
+y = [3478, 3492]
+level = 0
+
+[varrock_teleport_grand_exchange]
+x = [3162, 3165]
+y = [3459, 3462]
+level = 0
+
+[camelot_teleport_seers_village]
+x = [2724, 2727]
+y = [3483, 3486]
+level = 0
+
+# TODO exact tiles are unknown
+[watchtower_teleport_yanille]
+x = [2604, 2607]
+y = [3090, 3093]
+level = 0
+
+# TODO exact tiles are unknown
+[ring_of_life_ardougne]
+x = [2660, 2663]
+y = [3304, 3307]
+level = 0
+
+[ardougne_monastery_teleport]
+x = [2606, 2608]
+y = [3221, 3223]
+level = 0
+
+[ardougne_farm_teleport]
+x = [2663, 2665]
+y = [3374, 3376]
+level = 0
+
+[shilo_village_gem_mine_teleport]
+x = [2840, 2842]
+y = [9386, 9388]
+level = 0
+
+[cabbage_field_teleport]
+x = [3052, 3054]
+y = [3290, 3292]
+level = 0
+
+[ardougne_north_bank_teleport]
+x = [2614, 2618]
+y = [3332, 3334]
+level = 0
+
+[stronghold_of_security]
+x = [1856, 2047]
+y = [5184, 5247]

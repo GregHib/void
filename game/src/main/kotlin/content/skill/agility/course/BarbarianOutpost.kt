@@ -160,6 +160,7 @@ class BarbarianOutpost : Script {
                     agilityStage = 0
                     exp(Skill.Agility, 46.3)
                     inc("barbarian_course_laps")
+                    set("the_graceful_barbarian_task", true)
                 }
             } else {
                 agilityStage(5)

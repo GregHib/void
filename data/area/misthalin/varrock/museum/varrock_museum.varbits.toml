@@ -1,9 +1,11 @@
 [vm_digsite_symbol_old]
 id = 3646
+persist = true
 format = "boolean"
 
 [vm_digsite_symbol_anc]
 id = 3645
+persist = true
 format = "boolean"
 
 [vm_digsite_talisman]
@@ -16,10 +18,12 @@ format = "boolean"
 
 [vm_digsite_coin_senn]
 id = 3647
+persist = true
 format = "boolean"
 
 [vm_digsite_coin_sara]
 id = 3648
+persist = true
 format = "boolean"
 
 [vm_staff_of_armadyl]
@@ -80,4 +84,14 @@ format = "boolean"
 
 [vm_hazeel_cult_joined]
 id = 3667
+format = "boolean"
+
+[museum_kudos]
+id = 3637
+persist = true
+format = "int"
+
+[vm_digsite_pottery]
+id = 3649
+persist = true
 format = "boolean"

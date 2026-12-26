@@ -329,3 +329,7 @@ examine = "Somewhere to rest your head."
 [port_sarim_bed_5]
 id = 40190
 examine = "Ideal for late night conversations."
+
+[rat_pits_manhole_port_sarim]
+id = 10321
+examine = "It leads down."

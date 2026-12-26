@@ -189,3 +189,43 @@ x = [3195, 3198]
 y = [3352, 3359]
 level = 0
 tags = ["combat_chickens"]
+
+[varrock_lumber_yard]
+x = [3289, 3326]
+y = [3488, 3519]
+
+[varrock_palace_courtyard]
+x = [3200, 3225]
+y = [3456, 3469]
+level = 0
+
+[varrock_palace_tower_top]
+x = [3200, 3207]
+y = [3494, 3500]
+level = 3
+
+[varrock_church_top]
+x = [3252, 3260]
+y = [3480, 3489]
+level = 3
+
+[varrock_rune_shop_anvil]
+x = [3244, 3250]
+y = [3402, 3407]
+level = 0
+
+[varrock_grand_exchange_spirit_tree]
+x = [3183, 3192]
+y = [3502, 3512]
+
+[varrock_sewer_spider_lair]
+x = [3165, 3189]
+y = [9874, 9897]
+
+[paterdomus_limestone]
+x = [3365, 3378]
+y = [3493, 3506]
+
+[varrock_sewer_cobweb_corridor]
+x = [3205, 3215]
+y = [9896, 9900]

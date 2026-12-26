@@ -497,3 +497,20 @@ remove = ["bowl", "cooked_sweetcorn"]
 add = ["sweetcorn_bowl"]
 ticks = 2
 message = "You put the cooked sweetcorn into the bowl."
+
+# Source: "Spider on stick" page of the RuneScape Wiki, January 2011
+[spider_on_stick_raw]
+remove = ["spider_carcass", "skewer_stick"]
+add = ["spider_on_stick_raw"]
+message = "You pierce the spider carcass with the skewer stick."
+
+[spider_on_shaft_raw]
+remove = ["spider_carcass", "arrow_shaft"]
+add = ["spider_on_shaft_raw"]
+message = "You pierce the spider carcass with the arrow shaft."
+
+# Source: "Cooked oomlie wrap" page of the RuneScape Wiki, January 2011
+[wrapped_oomlie]
+remove = ["raw_oomlie", "palm_leaf"]
+add = ["wrapped_oomlie"]
+message = "You wrap the raw oomlie in the palm leaf."

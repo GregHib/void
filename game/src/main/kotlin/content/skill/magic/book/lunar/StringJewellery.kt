@@ -5,6 +5,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -51,6 +52,9 @@ class StringJewellery : Script {
         }
         if (player.inventory.transaction.error != TransactionError.None) {
             return
+        }
+        if (player.tile in Areas["falador_furnace"]) {
+            player["a_string_and_a_flare_task"] = true
         }
         player.start("action_delay", 4)
         player.anim("string_jewellery")

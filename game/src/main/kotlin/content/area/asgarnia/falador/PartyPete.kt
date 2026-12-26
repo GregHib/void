@@ -17,6 +17,7 @@ class PartyPete : Script {
 
     init {
         npcOperate("Talk-to", "party_pete") { (target) ->
+            set("going_along_with_the_fro_task", true)
             player<Happy>("Hi!")
             npc<Happy>("Hi! I'm Party Pete. Welcome to the Party Room!")
             menu(target)

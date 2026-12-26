@@ -33,7 +33,7 @@ class TutorialRestrictions : Script {
             experience.set(skill, Level.experience(skill, cap))
         }
 
-        for (type in listOf("ancient", "lunar", "tablet", "scroll", "jewellery")) {
+        for (type in listOf("ancient", "lunar", "tablet", "scroll", "jewellery", "lyre")) {
             teleportTakeOff(type) { !inTutorial }
         }
 

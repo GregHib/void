@@ -1,5 +1,6 @@
 package content.skill.farming
 
+import content.achievement.farmingExp
 import content.entity.player.inv.item.addOrDrop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -8,7 +9,6 @@ import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectIn
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
@@ -54,7 +54,7 @@ class FarmingPatchTreat : Script {
         player.sound("farming_compost")
         player.delay(2)
         player.message("You treat the ${interact.target.patchName()} with ${item.id}.")
-        player.exp(Skill.Farming, item.def["farming_xp", 0.0])
+        player.farmingExp(interact.target.id, item.def["farming_xp", 0.0])
     }
 
     private suspend fun water(player: Player, interact: ItemOnObjectInteract) {
@@ -131,7 +131,7 @@ class FarmingPatchTreat : Script {
                 player[obj.id] = next
                 player.addOrDrop("weeds")
                 player.timers.startIfAbsent("farming_tick")
-                player.exp(Skill.Farming, 8.0)
+                player.farmingExp(obj.id, 8.0)
                 rake(player, obj, count - 1)
             } else {
                 rake(player, obj, count)

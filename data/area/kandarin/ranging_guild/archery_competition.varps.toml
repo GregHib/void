@@ -1,0 +1,13 @@
+[archery_competition_shot]
+id = 156
+persist = true
+format = "int"
+
+[archery_competition_score]
+id = 157
+persist = true
+format = "int"
+
+[archery_competition_hit]
+id = 158
+format = "int"

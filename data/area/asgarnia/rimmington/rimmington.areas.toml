@@ -78,3 +78,8 @@ tags = ["farming_bush_patch"]
 x = [2954, 2958]
 y = [3202, 3205]
 level = 0
+
+[rimmington_chemist]
+x = [2929, 2936]
+y = [3207, 3214]
+level = 0

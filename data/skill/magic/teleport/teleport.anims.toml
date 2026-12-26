@@ -117,6 +117,10 @@ id = 2140
 id = 9603
 ticks = 4
 
+[teleport_lyre]
+id = 9600
+ticks = 6
+
 [teleport_fairy]
 id = 3265
 ticks = 3
@@ -157,4 +161,28 @@ ticks = 2
 
 [teleport_land_group_gatestone]
 id = 13285
+ticks = 2
+
+[teleport_ardougne_monastery]
+id = 12441
+ticks = 3
+
+[teleport_land_ardougne_monastery]
+id = 12442
+ticks = 2
+
+[teleport_ardougne_farm]
+id = 4454
+ticks = 4
+
+[teleport_land_ardougne_farm]
+id = 12438
+ticks = 2
+
+[teleport_explorers_ring]
+id = 9984
+ticks = 4
+
+[teleport_land_explorers_ring]
+id = 9986
 ticks = 2

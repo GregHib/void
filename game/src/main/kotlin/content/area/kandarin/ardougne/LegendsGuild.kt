@@ -36,6 +36,7 @@ class LegendsGuild : Script {
             }
         }
         if (found) {
+            set("brace_yourself_task", true)
             skillsNecklace()
         }
         return found
@@ -50,6 +51,7 @@ class LegendsGuild : Script {
             }
         }
         if (found) {
+            set("brace_yourself_task", true)
             combatBracelet()
         }
         return found

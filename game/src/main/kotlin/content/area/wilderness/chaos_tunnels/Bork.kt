@@ -93,6 +93,7 @@ class Bork : Script {
                 NPCs.remove(npc)
             }
             val killer = killer as? Player ?: return@npcDeath
+            killer["stick_a_bork_in_him_hes_done_task"] = true
             killer.delay = 2
             killer.queue.clear()
             killer.visuals.hits.clear()

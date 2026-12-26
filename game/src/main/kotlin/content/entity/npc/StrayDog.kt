@@ -131,6 +131,9 @@ class StrayDog(private val steps: StepValidator) : Script {
         if (!inventory.remove(itemId)) {
             return
         }
+        if (itemId == "bones") {
+            set("dog_and_bone_task", true)
+        }
         dog.stop(SHOOED_TIMER)
         dog.follow(this, fedFollowTicks)
         dog.say("Woof woof!")

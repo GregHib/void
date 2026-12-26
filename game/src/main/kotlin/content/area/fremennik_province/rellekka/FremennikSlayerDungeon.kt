@@ -57,6 +57,7 @@ class FremennikSlayerDungeon : Script {
             }
             exactMoveDelay(start.addX(direction.delta.x * 7), direction = direction, startDelay = 30, delay = 120)
             if (success) {
+                set("leap_of_faith_task", true)
                 message("Your feet skid as you land on the floor.")
             } else {
                 directHit(random.nextInt(70, 90)) // TODO proper values

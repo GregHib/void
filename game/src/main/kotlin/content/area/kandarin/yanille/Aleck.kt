@@ -1,5 +1,6 @@
 package content.area.kandarin.yanille
 
+import content.achievement.tasks
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -27,6 +28,7 @@ class Aleck : Script {
                     npc<Quiz>("Him? I think he might be crazy. Either that or he's seeking attention.")
                     npc<Confused>("He keeps trying to sell me these barmy looking weapons he's invented. I can't see them working, personally.")
                 }
+                tasks("ardougne_hard", "ardougne_elite")
             }
         }
     }

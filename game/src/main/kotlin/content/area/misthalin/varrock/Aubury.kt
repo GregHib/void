@@ -47,6 +47,7 @@ class Aubury : Script {
         npcApproach("Teleport", "aubury") { (target) ->
             approachRange(2)
             EssenceMine.teleport(target, this)
+            set("essential_facilitator_task", true)
         }
     }
 
@@ -61,6 +62,7 @@ class Aubury : Script {
     fun ChoiceOption.teleport(npc: NPC): Unit = option("Can you teleport me to the Rune Essence?") {
         npc<Idle>("Of course. By the way, if you end up making any runes from the essence you mine, I'll happily buy them from you.")
         EssenceMine.teleport(npc, this)
+        set("essential_facilitator_task", true)
     }
 
     fun ChoiceOption.packageForYou(): Unit = option<Idle>("I've been sent here with a package for you.") {

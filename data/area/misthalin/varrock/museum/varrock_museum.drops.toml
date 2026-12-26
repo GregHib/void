@@ -1,0 +1,38 @@
+# TODO chances are unknown
+[uncleaned_find]
+roll = 20
+drops = [
+    { id = "pottery" },
+    { id = "old_symbol" },
+    { id = "ancient_symbol" },
+    { id = "old_coin" },
+    { id = "ancient_coin" },
+    { id = "jewellery", chance = 2 },
+    { id = "old_chipped_vase", chance = 2 },
+    { id = "arrowheads_varrock_museum", chance = 2 },
+    { id = "clean_necklace" },
+    { id = "broken_glass", chance = 2 },
+    { id = "iron_dagger" },
+    { id = "uncut_jade" },
+    { id = "uncut_opal" },
+    { id = "bones", chance = 2 },
+]
+
+[museum_storage_crate]
+roll = 100
+drops = [
+    { id = "bowl", chance = 14 },
+    { id = "empty_pot", chance = 13 },
+    { id = "iron_bolts", min = 1, max = 5, chance = 12 },
+    { id = "iron_dagger", chance = 12 },
+    { id = "coins", min = 5, max = 40, chance = 6 },
+    { id = "bronze_limbs", chance = 6 },
+    { id = "wooden_stock", chance = 6 },
+    { id = "tin_ore", chance = 6 },
+    { id = "copper_ore", chance = 6 },
+    { id = "iron_arrowtips", amount = 6, chance = 6 },
+    { id = "iron_knife", chance = 4 },
+    { id = "iron_dart", min = 9, max = 48, chance = 4 },
+    { id = "antique_lamp_varrock_museum", chance = 3 },
+    { id = "mithril_ore", chance = 2 },
+]

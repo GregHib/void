@@ -1,0 +1,22 @@
+# North of the sheep pen, near the river
+# TODO exact size is unknown
+[meeting_history_present]
+x = [2583, 2593]
+y = [3354, 3368]
+
+[meeting_history_past_a]
+x = [3264, 3327]
+y = [5248, 5311]
+
+[meeting_history_past_b]
+x = [3328, 3391]
+y = [5184, 5247]
+
+# TODO exact arrival tiles are unknown
+[meeting_history_past_a_arrival]
+x = [3292, 3297]
+y = [5275, 5279]
+
+[meeting_history_past_b_arrival]
+x = [3356, 3361]
+y = [5211, 5215]

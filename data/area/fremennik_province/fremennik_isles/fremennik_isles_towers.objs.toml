@@ -1,0 +1,15 @@
+[jatizso_tower_ladder_up]
+id = 21395
+examine = "It leads up."
+
+[jatizso_tower_ladder_down]
+id = 21396
+examine = "It leads down."
+
+[neitiznot_tower_ladder_up]
+id = 21512
+examine = "It leads up."
+
+[neitiznot_tower_ladder_down]
+id = 21513
+examine = "It leads down."

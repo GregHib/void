@@ -1,5 +1,6 @@
 package content.entity.player.modal.tab
 
+import content.achievement.Tasks
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
@@ -18,6 +19,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.map.collision.blocked
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
 class Emotes : Script {
@@ -27,6 +29,9 @@ class Emotes : Script {
          * The Goblin emotes are unlocked partway through The Lost Tribe, which shares varbit 532 with the quest's progress.
          */
         const val GOBLIN_EMOTES_STAGE = 7
+
+        private val MUSICIAN_TILE = Tile(2630, 3196)
+        private val TIFFY_TILE = Tile(2997, 3373)
 
         val unlockableEmotes = listOf(
             "glass_box", "climb_rope", "lean", "glass_wall", "idea", "stomp", "flap", "slap_head", "zombie_walk", "zombie_dance",
@@ -72,6 +77,15 @@ class Emotes : Script {
                 else -> {
                     if (id == "air_guitar") {
                         jingle(id)
+                        if (tile.within(MUSICIAN_TILE, 8)) {
+                            set("living_on_a_prayer_task", true)
+                        }
+                    }
+                    if (id == "salute" || id == "goblin_salute") {
+                        saluteTiffy()
+                    }
+                    if (id == "flap" || id == "slap_head" || id == "idea" || id == "stomp") {
+                        Tasks.step(this, "unlocking_your_emotions_task", id, ordered = false)
                     }
                     gfx("emote_$id")
                     animDelay("emote_$id")
@@ -81,6 +95,14 @@ class Emotes : Script {
 
         slotChanged("worn_equipment", EquipSlot.Cape) {
             set("unlocked_emote_skillcape", it.item.def.contains(Params.SKILLCAPE_SKILL) || it.item.id == "quest_point_cape")
+        }
+    }
+
+    private fun Player.saluteTiffy() {
+        val legs = equipped(EquipSlot.Legs).id
+        val initiate = equipped(EquipSlot.Hat).id == "initiate_sallet" && equipped(EquipSlot.Chest).id == "initiate_hauberk" && (legs == "initiate_cuisse" || legs == "initiate_tasset")
+        if (initiate && tile.within(TIFFY_TILE, 5)) {
+            set("look_spiffy_for_tiffy_task", true)
         }
     }
 
@@ -97,9 +119,7 @@ class Emotes : Script {
                 statement("Complete the Task Master achievement to unlock this emote.")
                 return false
             }
-            if (!areaClear(this)) {
-                return false
-            }
+            return areaClear(this)
         }
         if (!get("unlocked_emote_$id", false)) {
             when (emote) {

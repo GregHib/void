@@ -1,5 +1,6 @@
 package content.area.asgarnia.falador
 
+import content.achievement.hasTaskReward
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -81,6 +83,9 @@ class EstateAgent : Script {
                 return@chooseRow
             }
             set("house_location", row.rowId)
+            if (tile in Areas["north_mithalin"]) {
+                set("relocation_relocation_relocation_task", true)
+            }
             npc<Happy>("Your house has been moved to $name.") // TODO proper messages
         }
     }
@@ -96,6 +101,9 @@ class EstateAgent : Script {
                 return@chooseRow
             }
             set("house_style", row.rowId)
+            if (tile in Areas["north_mithalin"] && (row.rowId == "fancy_stone" || row.rowId == "tropical_wood")) {
+                set("changing_rooms_task", true)
+            }
             npc<Happy>("Your house has been redecorated.") // TODO proper messages
         }
     }
@@ -108,7 +116,7 @@ class EstateAgent : Script {
         choice {
             for (row in rows.subList(page * 4, minOf(rows.size, page * 4 + 4))) {
                 val name = row.stringOrNull("name") ?: row.rowId.toSentenceCase()
-                option("$name (${row.int("cost").toDigitGroupString()})") {
+                option("$name (${cost(row).toDigitGroupString()})") {
                     block(row)
                 }
             }
@@ -123,6 +131,11 @@ class EstateAgent : Script {
     }
 
     /**
+     * Varrock's estate agent does it for half price after the area's elite tasks
+     */
+    private fun Player.cost(row: RowDefinition) = if (hasTaskReward("varrock_elite") && tile in Areas["north_mithalin"]) row.int("cost") / 2 else row.int("cost")
+
+    /**
      * Checks the construction level of [row] and takes its cost
      */
     private suspend fun Player.pay(row: RowDefinition): Boolean {
@@ -131,7 +144,7 @@ class EstateAgent : Script {
             npc<Sad>("I'm afraid you need a Construction level of $level for that.") // TODO proper messages
             return false
         }
-        val cost = row.int("cost")
+        val cost = cost(row)
         if (!inventory.remove("coins", cost)) {
             player<Sad>("I haven't got ${cost.toDigitGroupString()} coins on me.")
             npc<Neutral>("Well come back when you have it then.")

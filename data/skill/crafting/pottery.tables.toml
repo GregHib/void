@@ -6,13 +6,16 @@ products = "list<item>"
 products = ["pot_lid"]
 
 [.soft_clay]
-products = ["unfired_pot", "unfired_pie_dish", "unfired_bowl", "unfired_plant_pot", "unfired_pot_lid"]
+products = ["unfired_pot", "unfired_pie_dish", "unfired_bowl", "unfired_plant_pot", "unfired_pot_lid", "clay_ring_unfired"]
 
 [.unfired_pot]
 products = ["empty_pot"]
 
 [.unfired_pie_dish]
-products = ["bowl"]
+products = ["pie_dish"]
+
+[.clay_ring_unfired]
+products = ["clay_ring"]
 
 [.unfired_bowl]
 products = ["bowl"]
@@ -58,3 +61,16 @@ xp = 150
 [.plant_pot_empty]
 level = 19
 xp = 175
+
+[.pie_dish]
+level = 7
+xp = 100
+
+# Source: "Clay ring" page of the RuneScape Wiki, January 2011
+[.clay_ring_unfired]
+level = 4
+xp = 115
+
+[.clay_ring]
+level = 4
+xp = 85

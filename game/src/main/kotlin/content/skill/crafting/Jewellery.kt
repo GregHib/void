@@ -1,6 +1,7 @@
 package content.skill.crafting
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.Tasks
 import content.entity.player.dialogue.type.intEntry
 import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.Script
@@ -8,6 +9,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -120,6 +122,9 @@ class Jewellery : Script {
             when (inventory.transaction.error) {
                 TransactionError.None -> {
                     exp(Skill.Crafting, xp.toDouble())
+                    if (item.id == "ruby_amulet_unstrung" && tile in Areas["lumbridge"]) {
+                        Tasks.step(this, "building_up_strength_task", item.id)
+                    }
                     make(item, gem, amount - 1)
                 }
                 else -> logger.warn { "Error crafting jewellery ${inventory.transaction.error} $name $item $gem $amount ${inventory.items.toList()}" }

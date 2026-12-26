@@ -1,6 +1,7 @@
 package content.entity.death
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.TaskDrops
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.attackers
@@ -105,6 +106,9 @@ class NPCDeath(
     }
 
     fun dropLoot(npc: NPC, killer: Character?, tile: Tile) {
+        if (npc["caught", false]) {
+            return // In a hunter's trap
+        }
         val table = tables.get("${npc.def["drop_table", npc.id]}_drop_table") ?: return
         val combatLevel = npc.def.combat
         val drops = table.roll(maximumRoll = if (combatLevel > 0) combatLevel * 10 else -1, player = killer as? Player, multiplier = Settings["world.itemDropRate", 1.0])
@@ -113,6 +117,9 @@ class NPCDeath(
             .map { it.toItem() }
             .filter { World.members || !it.def.members }
             .toMutableList()
+        if (killer is Player) {
+            TaskDrops.modify(killer, npc, drops)
+        }
         AuditLog.event(npc, "dropped", *drops.toTypedArray())
         if (killer is Player && killer.inDungeoneering) {
             for (item in drops) {

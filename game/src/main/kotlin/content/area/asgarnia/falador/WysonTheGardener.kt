@@ -188,7 +188,7 @@ class WysonTheGardener : Script {
             message("You need to be on a members' world to use this feature.")
             return
         }
-        val seeds = faladorHardTasksComplete(this)
+        val seeds = Tasks.setCompleted(this, FALADOR_TASK_AREA, HARD_TASK_DIFFICULTY)
         if (seeds) {
             npc<Happy>("If I'm not mistaken, you've got some mole bits there! I'll trade them for bird nests, if you like. I also see that you're a shield holder; a champion of Falador, eh? I'll throw some special seeds into the bargain.")
         } else {
@@ -270,12 +270,5 @@ class WysonTheGardener : Script {
         private const val FALADOR_TASK_AREA = 3
         private const val HARD_TASK_DIFFICULTY = 4
         private val MOLE_PARTS = listOf("mole_claw", "mole_skin", "mole_nose")
-
-        fun faladorHardTasksComplete(player: Player): Boolean = Tasks.forEach(FALADOR_TASK_AREA) {
-            if (definition["task_difficulty", 0] == HARD_TASK_DIFFICULTY && !Tasks.isCompleted(player, definition.stringId)) {
-                return@forEach false
-            }
-            null
-        } ?: true
     }
 }

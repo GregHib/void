@@ -1,0 +1,9 @@
+[archery_target]
+id = 325
+type = "main_screen"
+
+[.result]
+id = 32
+
+[.close]
+id = 40

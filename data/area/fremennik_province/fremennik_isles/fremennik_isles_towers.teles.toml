@@ -1,0 +1,19 @@
+[jatizso_tower_ladder_up]
+option = "Climb-up"
+tile = { x = 2373, y = 3800 }
+to = { x = 2373, y = 3801, level = 2 }
+
+[jatizso_tower_ladder_down]
+option = "Climb-down"
+tile = { x = 2373, y = 3800, level = 2 }
+to = { x = 2373, y = 3801 }
+
+[neitiznot_tower_ladder_up]
+option = "Climb-up"
+tile = { x = 2363, y = 3799 }
+to = { x = 2363, y = 3800, level = 2 }
+
+[neitiznot_tower_ladder_down]
+option = "Climb-down"
+tile = { x = 2363, y = 3799, level = 2 }
+to = { x = 2363, y = 3800 }

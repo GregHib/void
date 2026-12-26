@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
@@ -79,6 +80,9 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
         updateFamiliarPvpForm()
         updateFamiliarInterface()
         if (!restart) {
+            if (familiarNpc.id == "ibis_familiar" && tile in Areas["gerrants_fish_shop"]) {
+                set("banned_for_life_task", true)
+            }
             timers.start("familiar_timer")
             timers.start("summoning_drain")
         }
@@ -207,6 +211,9 @@ private const val OBELISK_RENEW_GRAPHIC_TICKS = 2
  * infuse animation and graphic together.
  */
 suspend fun Player.renewSummoningPoints(obelisk: GameObject) {
+    if (obelisk.id == "small_obelisk_khazard_fight_arena") {
+        set("a_gift_from_khazard_task", true)
+    }
     if (levels.getOffset(Skill.Summoning) >= 0) {
         message("You already have full summoning points.")
     } else {
@@ -217,6 +224,9 @@ suspend fun Player.renewSummoningPoints(obelisk: GameObject) {
         areaGfx("summoning_renew_player", tile)
         sound("summoning_renew")
         message("You renew your summoning points at the obelisk.")
+        if (obelisk.tile in Areas["rellekka_small_obelisk"]) {
+            set("a_familiar_feeling_task", true)
+        }
     }
 }
 

@@ -35,6 +35,7 @@ class Pipes : Script {
                 return@objectOperate
             }
             squeezeThroughHorizontal(target, 3149, 3152, 3155, 10.0)
+            set("but_it_wont_warp_you_anywhere_task", true)
         }
     }
 

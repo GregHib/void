@@ -18,7 +18,12 @@ option = "Climb-down"
 tile = { x = 2652, y = 3219, level = 2 }
 to = { x = 2653, y = 3218, level = 1 }
 
-[17974]
+[creature_creation_ladder]
+option = "Climb-up"
+tile = { x = 3038, y = 4375 }
+to = { x = 2647, y = 3214 }
+
+[creature_creation_ladder]
 option = "Climb-up"
 tile = { x = 2647, y = 3221, level = 2 }
 delta = { x = 2, level = 1 }

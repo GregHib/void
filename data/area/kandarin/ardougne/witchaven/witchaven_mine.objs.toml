@@ -1,0 +1,26 @@
+[witchaven_mine_wooden_door]
+id = 29776
+examine = "A wooden door."
+
+[witchaven_mine_wooden_door_2]
+id = 29777
+examine = "A wooden door."
+
+[witchaven_mine_metal_door]
+id = 29775
+examine = "A metal door."
+
+[witchaven_mine_metal_door_2]
+id = 29778
+examine = "A metal door."
+
+[witchaven_dungeon_wall]
+id = 18430
+examine = "There's something odd about this wall."
+
+[witchaven_dungeon_passage]
+id = 18440
+examine = "It leads back to the dungeon."
+
+[witchaven_mine_rocks]
+id = 29745

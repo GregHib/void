@@ -3,13 +3,16 @@ package content.achievement
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
+import content.entity.world.music.unlockTrack
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.StructDefinitions
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -28,8 +31,7 @@ class TaskSystem : Script {
             if (this["unstable_foundations", ""] == "incomplete") {
                 set("unstable_foundations", "started")
             }
-            // Not persisted and only set by area events, which don't fire outside lumbridge and draynor on login
-            set("task_area", "dnd_activities")
+            updateArea()
         }
 
         interfaceOpened("task_system") {
@@ -48,20 +50,14 @@ class TaskSystem : Script {
             }
         }
 
-        entered("lumbridge") {
-            set("task_area", "lumbridge_draynor")
-        }
+        for (area in areas.keys) {
+            entered(area) {
+                updateArea()
+            }
 
-        exited("lumbridge") {
-            set("task_area", "dnd_activities")
-        }
-
-        entered("draynor") {
-            set("task_area", "lumbridge_draynor")
-        }
-
-        exited("draynor") {
-            set("task_area", "dnd_activities")
+            exited(area) {
+                updateArea()
+            }
         }
 
         interfaceOption("Close", "task_system:close_hint") {
@@ -143,6 +139,10 @@ class TaskSystem : Script {
         }
     }
 
+    private fun Player.updateArea() {
+        set("task_area", areas.entries.firstOrNull { tile in Areas[it.key] }?.value ?: "dnd_activities")
+    }
+
     fun pin(player: Player, slot: Int) {
         if (player["task_pin_slot", -1] == slot) {
             player.clear("task_pinned")
@@ -153,27 +153,7 @@ class TaskSystem : Script {
         }
     }
 
-    fun indexOfSlot(player: Player, slot: Int): Int? {
-        var count = 1
-        return Tasks.forEach(areaId(player)) {
-            val hideCompleted = Tasks.isCompleted(player, definition.stringId)
-            val hideMembers = definition["task_members", 0] == 1 && !World.members
-            if (hideCompleted || hideMembers) {
-                return@forEach null
-            }
-            if (count == player["task_pin_slot", -1]) {
-                val pinned = player["task_pinned", 4091]
-                if (count == slot) {
-                    return@forEach pinned
-                }
-                skip = pinned != index
-            }
-            if (count++ == slot) {
-                return@forEach index
-            }
-            null
-        }
-    }
+    fun indexOfSlot(player: Player, slot: Int): Int? = player["task_slot_$slot", NO_TASK].takeIf { it != NO_TASK }
 
     fun refreshSlots(player: Player) {
         var slot = 1
@@ -182,7 +162,8 @@ class TaskSystem : Script {
         Tasks.forEach(areaId(player)) {
             total++
             val pinned = pinned(player, slot)
-            if (player["task_pinned", -1] == index && !pinned || !Tasks.hasRequirements(player, definition)) {
+            val membersOnly = definition["task_members", 0] != 1 && !World.members // The param marks tasks free players can do
+            if (player["task_pinned", -1] == index && !pinned || membersOnly || !Tasks.hasRequirements(player, definition, index)) {
                 return@forEach null
             }
             if (Tasks.isCompleted(player, definition.stringId)) {
@@ -190,7 +171,7 @@ class TaskSystem : Script {
                 return@forEach null
             }
             if (pinned) {
-                player["task_slot_${slot++}"] = player["task_pinned", 4091]
+                player["task_slot_${slot++}"] = player["task_pinned", NO_TASK]
                 total--
                 skip = true
             } else if (slot < 7) {
@@ -200,7 +181,7 @@ class TaskSystem : Script {
         }
         if (slot < 7) {
             for (i in slot..6) {
-                player["task_slot_$i"] = 4091
+                player["task_slot_$i"] = NO_TASK
             }
         }
         player["task_progress_total"] = total
@@ -231,29 +212,47 @@ class TaskSystem : Script {
         } else {
             player.message("You have completed the Task '${definition["task_name", ""]}'!")
         }
-        val before = player["task_progress_current", 0]
         refreshSlots(player)
         val total = player.inc("task_progress_overall")
         player.message("You have now completed $total ${"Task".plural(total)} in total.")
-        val after = player["task_progress_current", 0]
-        val maximum = player["task_progress_total", -1]
-        if (before != after && after == maximum) {
-            val prettyName = when (area) {
-                1 -> "Lumbridge and Draynor"
-                else -> areaName
-            }
-            player.message("Congratulations! You have completed all of the $difficultyName Tasks in the $prettyName")
-            val npc = when {
-                area == 1 && difficulty == 1 -> "Explorer Jack in Lumbridge"
-                area == 1 && difficulty == 2 -> "Bob in Bob's Axes in Lumbridge"
-                area == 1 && difficulty == 3 -> "Ned in Draynor Village"
-                else -> "someone somewhere"
-            }
-            player.message("set. Speak to $npc to claim your reward.")
+        if (total == MUSIC_TASKS) {
+            player.unlockTrack("the_task_at_hand")
         }
+        val set = definition["task_sprite_offset", -1]
+        val reward = Tables.get("task_rewards").rows().firstOrNull { it.int("area") == set && it.int("difficulty") == difficulty } ?: return
+        if (!Tasks.setCompleted(player, set, difficulty)) {
+            return
+        }
+        val prettyName = when (area) {
+            1 -> "Lumbridge and Draynor"
+            else -> areaName
+        }
+        player.message("Congratulations! You have completed all of the $difficultyName Tasks in the $prettyName")
+        player.message("set. Speak to ${reward.string("taskmaster")} to claim your reward.")
     }
 
     /*
         Hints
      */
+
+    private companion object {
+        const val NO_TASK = 4091
+
+        // Source: "Achievements" page of the RuneScape Wiki, January 2011
+        const val MUSIC_TASKS = 350
+
+        // Checked in order as some of them overlap
+        val areas = mapOf(
+            "lumbridge" to "lumbridge_draynor",
+            "draynor" to "lumbridge_draynor",
+            "tasks_varrock" to "varrock",
+            "tasks_falador" to "falador",
+            "tasks_karamja" to "karamja",
+            "tasks_seers_village" to "seers_village",
+            "tasks_ardougne" to "ardougne",
+            "tasks_fremennik" to "fremennik",
+            "fremennik_isles" to "fremennik",
+            "lunar_isle" to "fremennik",
+        )
+    }
 }

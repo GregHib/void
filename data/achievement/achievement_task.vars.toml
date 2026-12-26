@@ -1,12 +1,4 @@
-[explorers_ring_last_use]
-format = "long"
-persist = true
-
-[explorers_ring_charges]
-format = "int"
-persist = true
-
-[falador_shield_charges]
+[explorers_ring_run_daily]
 format = "int"
 persist = true
 
@@ -53,7 +45,7 @@ values = [ "at_one_plus_fifty_five_with_nature", "the_power_of_lava", "boxing_cl
 [seers_village_easy]
 persist = true
 format = "list"
-values = [ "reflax_actions", "why", "stir_galahad", "la_morte_darthur", "bunch_of_flours", "happy_hour", "jute_alors", "sinclair_swirling", "grand_candle", "a_seer_ing_light", "mack_rolled" ]
+values = [ "reflax_actions", "why", "stir_galahad", "la_morte_darthur", "another_string_to_your_bow", "bunch_of_flours", "happy_hour", "jute_alors", "sinclair_swirling", "grand_candle", "a_seer_ing_light", "mack_rolled" ]
 
 [seers_village_medium]
 persist = true
@@ -198,5 +190,341 @@ persist = true
 format = "boolean"
 
 [five_a_day_progress]
+persist = true
+format = "int"
+
+[task_rewards_claimed]
+persist = true
+format = "bitwise"
+values = [ "lumbridge_draynor_beginner", "lumbridge_draynor_easy", "lumbridge_draynor_medium", "lumbridge_draynor_hard", "varrock_easy", "varrock_medium", "varrock_hard", "varrock_elite", "falador_easy", "falador_medium", "falador_hard", "falador_elite", "seers_village_easy", "seers_village_medium", "seers_village_hard", "seers_village_elite", "ardougne_easy", "ardougne_medium", "ardougne_hard", "ardougne_elite", "karamja_easy", "karamja_medium", "karamja_hard", "karamja_elite", "fremennik_easy", "fremennik_medium", "fremennik_hard", "fremennik_elite" ]
+
+[building_up_strength_steps]
+persist = true
+format = "bitwise"
+values = [ "ruby", "gold_bar", "ruby_amulet_unstrung", "wool", "ball_of_wool", "ruby_amulet", "amulet_of_strength" ]
+
+[have_your_cake_and_eat_it_steps]
+persist = true
+format = "bitwise"
+values = [ "uncooked_cake", "cake", "chocolate_cake" ]
+
+[pot_stop_steps]
+persist = true
+format = "bitwise"
+values = [ "unfired_bowl", "bowl" ]
+
+[unlocking_your_emotions_steps]
+persist = true
+format = "bitwise"
+values = [ "flap", "slap_head", "idea", "stomp" ]
+
+[red_red_pies_of_summer_steps]
+persist = true
+format = "bitwise"
+values = [ "pastry_dough", "pie_shell", "raw_summer_pie", "summer_pie" ]
+
+[a_bolt_from_the_blue_steps]
+persist = true
+format = "bitwise"
+values = [ "rune_bolts_unf", "runite_bolts" ]
+
+# Which enchantment Dimintheis returns lost gauntlets with
+[family_gauntlets_enchantment]
+persist = true
+format = "string"
+
+[climbing_the_walls_steps]
+format = "bitwise"
+values = [ "grapple", "jump" ]
+
+# White Knight reputation
+[black_knight_kills]
+persist = true
+format = "int"
+
+[chain_store_steps]
+persist = true
+format = "bitwise"
+values = [ "buy", "wear" ]
+
+[mastering_the_elements_steps]
+persist = true
+format = "bitwise"
+values = [ "fire", "water", "air", "earth" ]
+
+[all_your_bass_steps]
+persist = true
+format = "bitwise"
+values = [ "raw_bass", "bass" ]
+
+[sniper_training_steps]
+format = "bitwise"
+values = [ "north", "east", "south", "west" ]
+
+[its_a_trap_no_wait_its_a_pie_steps]
+persist = true
+format = "bitwise"
+values = [ "raw_salmon", "raw_tuna", "raw_potato", "pastry_dough", "pie_shell", "raw_admiral_pie", "admiral_pie" ]
+
+[make_a_bolt_for_it_steps]
+persist = true
+format = "bitwise"
+values = [ "adamant_bolts_unf", "diamond_bolt_tips", "adamant_bolts", "diamond_bolts", "diamond_bolts_e" ]
+
+[the_long_of_it_steps]
+persist = true
+format = "bitwise"
+values = [ "flax", "bowstring", "magic_longbow_u", "magic_longbow" ]
+
+[plentypotionentiary_steps]
+persist = true
+format = "bitwise"
+values = [ "super_ranging_potion_3", "extreme_ranging_3", "drink" ]
+
+[see_yew_at_five_progress]
+persist = true
+format = "int"
+
+[gonna_need_a_bigger_range_progress]
+persist = true
+format = "int"
+
+[gonna_need_a_bigger_boat_progress]
+persist = true
+format = "int"
+
+[reflax_actions_progress]
+persist = true
+format = "int"
+
+[another_string_to_your_bow_progress]
+persist = true
+format = "int"
+
+[bunch_of_flours_progress]
+persist = true
+format = "int"
+
+[happy_hour_progress]
+persist = true
+format = "int"
+
+[almost_made_in_ardougne_steps]
+persist = true
+format = "bitwise"
+values = [ "sinew", "crossbow_string", "yew_stock", "rune_limbs", "rune_crossbow_u", "rune_crossbow" ]
+
+[beachcomber_progress]
+persist = true
+format = "int"
+
+[a_palm_for_each_finger_progress]
+persist = true
+format = "int"
+
+[why_wont_you_die_progress]
+persist = true
+format = "int"
+
+[why_did_the_lobster_blush_progress]
+persist = true
+format = "int"
+
+[only_takes_a_little_vial_progress]
+persist = true
+format = "int"
+
+[defeating_deadly_dagannoths_progress]
+persist = true
+format = "int"
+
+[its_a_snap_steps]
+persist = true
+format = "bitwise"
+values = [ "snapdragon", "super_restore_3" ]
+
+[fremennik_name]
+persist = true
+format = "string"
+
+[balmung_reclaimed]
+persist = true
+format = "boolean"
+
+[varrock_teleport_toggled]
+persist = true
+format = "boolean"
+
+[camelot_teleport_toggled]
+persist = true
+format = "boolean"
+
+[watchtower_teleport_toggled]
+persist = true
+format = "boolean"
+
+[ring_of_life_toggled]
+persist = true
+format = "boolean"
+
+[ardougne_farm_teleport_daily]
+persist = true
+format = "int"
+
+[ardougne_cloak_summoning_daily]
+persist = true
+format = "int"
+
+[falador_shield_prayer_daily]
+persist = true
+format = "int"
+
+[explorers_ring_low_level_alchemy_daily]
+persist = true
+format = "int"
+
+[explorers_ring_high_level_alchemy_daily]
+persist = true
+format = "int"
+
+[explorers_ring_superheat_item_daily]
+persist = true
+format = "int"
+
+[bones_to_bananas_daily]
+persist = true
+format = "int"
+
+[bolt_enchant_daily]
+persist = true
+format = "int"
+
+[naff_battlestaves_daily]
+persist = true
+format = "int"
+
+[cromperty_essence_daily]
+persist = true
+format = "int"
+
+[geoffrey_flax_daily]
+persist = true
+format = "int"
+
+[dell_monti_pineapples_daily]
+persist = true
+format = "int"
+
+[dell_monti_apples_daily]
+persist = true
+format = "int"
+
+[tzhaar_banker_tokkul_daily]
+persist = true
+format = "int"
+
+[fight_cave_resurrection_daily]
+persist = true
+format = "int"
+
+[coal_truck_bank_daily]
+persist = true
+format = "int"
+
+[lumbridge_hamper_daily]
+persist = true
+format = "int"
+
+[hamper_plain_pizza]
+persist = true
+format = "int"
+
+[hamper_lobster]
+persist = true
+format = "int"
+
+[hamper_tuna]
+persist = true
+format = "int"
+
+[hamper_swordfish]
+persist = true
+format = "int"
+
+[creature_creation_placed]
+persist = true
+format = "bitwise"
+values = [ "feather", "eye_of_newt", "cowhide", "unicorn_horn", "red_spiders_eggs", "raw_sardine", "raw_swordfish", "raw_chicken", "raw_jubbly", "raw_lobster", "giant_frog_legs", "raw_cave_eel" ]
+
+[museum_quiz_lizard]
+persist = true
+format = "int"
+
+[museum_quiz_battle_tortoise]
+persist = true
+format = "int"
+
+[museum_quiz_dragon]
+persist = true
+format = "int"
+
+[museum_quiz_wyvern]
+persist = true
+format = "int"
+
+[museum_quiz_snail]
+persist = true
+format = "int"
+
+[museum_quiz_snake]
+persist = true
+format = "int"
+
+[museum_quiz_seaslug]
+persist = true
+format = "int"
+
+[museum_quiz_monkey]
+persist = true
+format = "int"
+
+[museum_quiz_kalphite_queen]
+persist = true
+format = "int"
+
+[museum_quiz_terrorbird]
+persist = true
+format = "int"
+
+[museum_quiz_penguine]
+persist = true
+format = "int"
+
+[museum_quiz_mole]
+persist = true
+format = "int"
+
+[museum_quiz_camel]
+persist = true
+format = "int"
+
+[museum_quiz_leech]
+persist = true
+format = "int"
+
+[museum_quiz_started]
+persist = true
+format = "boolean"
+
+[museum_quiz_rewarded]
+persist = true
+format = "boolean"
+
+[museum_quests_told]
+persist = true
+format = "bitwise"
+values = [ "defender_of_varrock", "demon_slayer", "the_dig_site", "glorious_memories", "the_grand_tree", "hazeel_cult", "in_aid_of_the_myreque", "making_history", "meeting_history", "merlins_crystal", "observatory_quest", "priest_in_peril", "rune_mysteries", "shield_of_arrav", "temple_of_ikov", "what_lies_below" ]
+
+[museum_clerk_rewards]
 persist = true
 format = "int"

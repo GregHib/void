@@ -34,6 +34,7 @@ xp = 70
 [.rune_bolts_unf]
 level = 69
 xp = 100
+product = "runite_bolts"
 
 [.silver_bolts_unf]
 level = 43

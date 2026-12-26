@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -67,6 +68,10 @@ class DairyChurn : Script {
                 FloorItems.add(tile, "bucket", disappearTicks = 300, owner = this)
             }
             exp(Skill.Cooking, row.int("xp") / 10.0)
+            when {
+                obj.id == "dairy_churn_sinclair_mansion" -> set("sinclair_swirling_task", true)
+                product == "cheese" && tile in Areas["rellekka_dairy_churn"] -> set("fremmental_task", true)
+            }
             val name = product.toLowerSpaceCase()
             message("You make${name.an()} $name.")
             churn(obj, row, amount - 1)

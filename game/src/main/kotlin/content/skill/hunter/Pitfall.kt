@@ -102,6 +102,9 @@ class Pitfall : Script {
                 else -> dir == Direction.NORTH || dir == Direction.EAST
             }
             set(target.id, if (flip) "inverse" else "caught")
+            if (attacker.id == "horned_graahk") {
+                set("hunters_of_the_horned_graahk_task", true)
+            }
             CombatApi.stop(attacker, this)
         }
 
@@ -179,6 +182,9 @@ class Pitfall : Script {
                 inventory.add(item)
             }
             exp(Skill.Hunter, creature.int("xp") / 10.0)
+            if (creature.rowId == "sabre_toothed_kyatt") {
+                set("big_game_hunter_task", true)
+            }
         }
     }
 }

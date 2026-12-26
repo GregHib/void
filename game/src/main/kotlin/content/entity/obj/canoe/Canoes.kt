@@ -114,6 +114,9 @@ class Canoes : Script {
                 }
             }
             set("canoe_state_$location", canoe)
+            if (canoe == "waka" && location == "edgeville") {
+                set("waka_waka_waka_task", true)
+            }
             clearAnim()
             exp(
                 Skill.Woodcutting,

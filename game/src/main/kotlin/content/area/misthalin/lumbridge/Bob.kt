@@ -1,5 +1,6 @@
 package content.area.misthalin.lumbridge
 
+import content.achievement.tasks
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -34,6 +35,7 @@ class Bob : Script {
                 option<Sad>("Can you repair my items for me?") {
                     npc<Quiz>("Of course I can, though the material may cost you. Just hand me the item and I'll have a look.")
                 }
+                tasks("lumbridge_draynor_easy")
             }
         }
 
