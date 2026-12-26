@@ -17,7 +17,6 @@ import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
-import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -55,11 +54,14 @@ class AssaultTutorial : Script {
         statement("-- ${row.string("title")} --") // https://youtu.be/7TQprvnmWNA?t=95
         val origin = tile
         val region = row.int("region")
+        val lines = row.stringList("lines")
         if (region == 0) {
-            narrate(row, null)
+            narrate(lines, null)
         } else {
+            val hall = lines.takeWhile { !it.startsWith("look: ") }
+            narrate(hall, null)
             val cutscene = show(region, origin)
-            narrate(row, cutscene)
+            narrate(lines.drop(hall.size), cutscene)
             cutscene.end()
         }
         if (get("logged_out", false)) {
@@ -104,8 +106,8 @@ class AssaultTutorial : Script {
         return cutscene
     }
 
-    private suspend fun Player.narrate(row: RowDefinition, cutscene: Cutscene?) {
-        for (line in row.stringList("lines")) {
+    private suspend fun Player.narrate(lines: List<String>, cutscene: Cutscene?) {
+        for (line in lines) {
             val (type, text) = line.split(": ", limit = 2)
             when (type) {
                 "look" -> look(text, cutscene ?: continue)

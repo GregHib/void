@@ -256,6 +256,7 @@ logs = [{ x = 29, y = 47 }, { x = 30, y = 46 }]
 hammer = { x = 32, y = 47 }
 launchers = [{ x = 21, y = 34 }]
 
+# The blackboards show longer upgrades over two lines https://youtu.be/sUtUvVA_Ugw?t=507
 [barbarian_assault_roles]
 partner = "string"
 horns = "list<item>"
@@ -278,13 +279,13 @@ upgrades = ["Lure range 5", "Lure range 6", "Lure range 8", "Lure range 10"]
 partner = "attacker"
 horns = ["collector_horn", "collector_horn", "collector_horn", "collector_horn", "collector_horn"]
 icons = ["collector_lvl_1", "collector_lvl_2", "collector_lvl_3", "collector_lvl_4", "collector_lvl_5"]
-upgrades = ["Egg conversion", "Egg convert success 40%", "Egg convert success 60%", "Egg convert success 85%"]
+upgrades = ["Egg conversion", "Egg convert<br>success 40%", "Egg convert<br>success 60%", "Egg convert<br>success 85%"]
 
 [.healer]
 partner = "defender"
 horns = ["healer_horn", "healer_horn_2", "healer_horn_3", "healer_horn_4", "healer_horn_5"]
 icons = ["healer_lvl_1", "healer_lvl_2", "healer_lvl_3", "healer_lvl_4", "healer_lvl_5"]
-upgrades = ["Heal 150 points, more run energy", "Heal 200 points, more run energy", "Heal 250 points, more run energy", "Heal 350 points, more run energy"]
+upgrades = ["Heal 150 points,<br>more run energy", "Heal 200 points,<br>more run energy", "Heal 250 points,<br>more run energy", "Heal 350 points,<br>more run energy"]
 
 # What each role can be told, the option on their partner's horn and how both of their overlays show it
 # Wording from https://youtu.be/6r_1oR4SFFY and https://youtu.be/EgpCfOAtDVY, the Collector's "Style 1" is the interface's own

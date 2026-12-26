@@ -1,5 +1,5 @@
 # Captain Cain's training, wording from https://oldschool.runescape.wiki/w/Transcript:Barbarian_Assault_tutorial
-# Lines start with who says them, or show an item or where the camera looks
+# Lines start with who says them, or show an item or where the camera looks. Those before the first look are said in the hall
 [barbarian_assault_tutorial]
 title = "string"
 region = "int"
@@ -27,7 +27,6 @@ lines = [
 title = "Getting Started"
 region = 10322
 lines = [
-    "look: lobby_outpost",
     "cain: You will notice a ladder in the centre of this room. If you go down it you will find the briefing rooms. It's within these that you can sign up a team of four other players to enter the game with.",
     "look: lobby",
     "cain: Heading down the ladder...",
@@ -216,9 +215,6 @@ distance = "int"
 distance_default = 5
 height = "int"
 height_default = 900
-
-[.lobby_outpost]
-focus = { x = 33, y = 10 }
 
 [.lobby]
 focus = { x = 33, y = 45 }
