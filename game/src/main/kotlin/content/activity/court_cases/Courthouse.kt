@@ -32,6 +32,12 @@ class Courthouse : Script {
             message("You need to collect and read a court summons.")
         }
 
+        // The people held in the cells can't be reached, so they are spoken to through the bars.
+        npcApproach("Talk-to", "court_cell_*") { interact ->
+            approachRange(1)
+            interact.operate()
+        }
+
         objectOperate("Climb-down", "courthouse_stairs") {
             if (!CourtCases.unlocked(this) || get("court_case", 0) == 0 || get("court_reward", 0) != 0) {
                 statement("Court is not in session today.")

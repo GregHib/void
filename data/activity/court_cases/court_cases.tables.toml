@@ -679,7 +679,7 @@ direction = "EAST"
 [.member_female]
 case = 15
 npc = "court_ham_member_female"
-tile = { x = 3174, y = 9625 }
+tile = { x = 3172, y = 9625 }
 direction = "WEST"
 
 [.guard]
