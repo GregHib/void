@@ -131,12 +131,12 @@ class TzhaarFightCave(
             }
         }
 
-        npcCombatAttack("tz_kih,tz_kih_spawn_point") { (target, damage) ->
+        npcCombatAttack("tz_kih,tz_kih_spawn_point,tz_kih_fight_pits,tz_kih_fight_pits_2") { (target, damage) ->
             target.levels.drain(Skill.Prayer, damage.coerceAtLeast(0) / 10 + 1)
         }
 
         // Recoil is a "damage" type hit so it isn't reduced by protection prayers
-        npcCombatDamage("tz_kek,tz_kek_spawn_point,tz_kek_spawn", "melee") { (source) ->
+        npcCombatDamage("tz_kek,tz_kek_spawn_point,tz_kek_spawn,tz_kek_fight_pits,tz_kek_fight_pits_2", "melee") { (source) ->
             source.damage(10)
         }
 

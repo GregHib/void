@@ -6146,8 +6146,8 @@ max_range = 50
 [.tzhaar_mej_jal]
 wander_range = 1
 
-#[.2618]
-#wander_range = 1
+[.tzhaar_mej_kah]
+wander_range = 0
 
 [.tzhaar_ket_zuh]
 wander_range = 0

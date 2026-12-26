@@ -102,6 +102,10 @@ object Target {
         if (duel != null) {
             return duelAttackable(duel, source, target, message)
         }
+        if (target is Player && target["fight_pits_waiting", false]) {
+            if (message) (source as? Player)?.message("You're not allowed to attack yet!")
+            return false
+        }
         if (source is Player && target is Player) {
             val sourceTeam = CastleWars.playingTeam(source)
             val targetTeam = CastleWars.playingTeam(target)
