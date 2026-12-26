@@ -4,6 +4,7 @@ import content.skill.summoning.follower
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.ui.open
@@ -222,7 +223,8 @@ class AssaultRooms : Script {
                 return "You need ${AssaultTeam.size} players in your team to start the wave."
             }
             if (AssaultTeam.size >= AssaultTeam.ROLES.size && team.missing.isNotEmpty()) {
-                return "Your team still needs a ${team.missing.first().toTitleCase()}."
+                val missing = team.missing.first().toTitleCase()
+                return "Your team still needs${missing.an()} $missing."
             }
             for (member in team.members) {
                 val role = team.roles[member] ?: return "${member.name} needs to choose a role."

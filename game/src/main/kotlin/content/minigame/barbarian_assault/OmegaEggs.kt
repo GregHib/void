@@ -2,6 +2,7 @@ package content.minigame.barbarian_assault
 
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.name
@@ -115,7 +116,8 @@ class OmegaEggs : Script {
                 "spiked_and_poisoned_egg" -> "poisoned, spiked eggs"
                 else -> "omega eggs"
             }
-            player.message("You only need to pass $name to a ${receiver.replaceFirstChar { it.uppercase() }}.")
+            val role = receiver.replaceFirstChar { it.uppercase() }
+            player.message("You only need to pass $name to${role.an()} $role.")
             return
         }
         player.inventory.transaction {
