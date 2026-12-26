@@ -1,0 +1,50 @@
+# Nomad stands at each stop of the demonstration, each player sees only the one for the stage they have reached
+[soul_wars_tutorial_nomad_avatar]
+id = 8602
+
+[soul_wars_tutorial_nomad_supplies]
+id = 8603
+
+[soul_wars_tutorial_nomad_ruins]
+id = 8604
+
+[soul_wars_tutorial_nomad_obelisk]
+id = 8605
+
+[soul_wars_tutorial_nomad_graveyard]
+id = 8606
+
+[nomad_tutorial]
+id = 8607
+examine = "He runs the game around here."
+
+[nomad_tutorial_enemy_base]
+id = 8608
+examine = "He runs the game around here."
+
+# https://runescape.wiki/w/Zimberfizz?oldid=4292797 "100 LP", "hit very fast zeros"
+[zimberfizz_tutorial_ruins]
+id = 8609
+hitpoints = 100
+combat_def = "zimberfizz_tutorial"
+respawn_delay = 2
+examine = "Nomad's unfortunate minion."
+
+[zimberfizz_tutorial]
+id = 8610
+examine = "Nomad's unfortunate minion."
+
+[zimberfizz_tutorial_obelisk]
+id = 8611
+clone = "zimberfizz_tutorial_ruins"
+
+[zimberfizz_tutorial_watching]
+id = 8612
+examine = "Nomad's unfortunate minion."
+
+[avatar_of_creation_tutorial]
+id = 8614
+examine = "A being of unsurpassed vitality."
+
+[avatar_of_destruction_tutorial]
+id = 8615

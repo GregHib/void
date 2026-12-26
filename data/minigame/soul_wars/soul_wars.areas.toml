@@ -1,0 +1,125 @@
+[soul_wars_lobby]
+x = [1860, 1920]
+y = [3150, 3199]
+tags = ["no_random_events"]
+
+[soul_wars_blue_waiting_room]
+x = [1870, 1879]
+y = [3158, 3166]
+
+[soul_wars_red_waiting_room]
+x = [1900, 1909]
+y = [3158, 3166]
+
+# The two fenced graveyards in the camp, where players are put when a game ends
+[soul_wars_blue_lobby_graveyard]
+x = [1884, 1888]
+y = [3166, 3174]
+
+[soul_wars_red_lobby_graveyard]
+x = [1892, 1896]
+y = [3166, 3174]
+
+[soul_wars]
+x = [1792, 1983]
+y = [3200, 3279]
+tags = ["multi_combat", "no_cannon", "no_random_events"]
+
+[soul_wars_blue_base_graveyard]
+x = [1816, 1822]
+y = [3220, 3230]
+
+[soul_wars_red_base_graveyard]
+x = [1952, 1958]
+y = [3234, 3244]
+
+[soul_wars_west_graveyard]
+x = [1841, 1843]
+y = [3217, 3219]
+
+[soul_wars_east_graveyard]
+x = [1932, 1934]
+y = [3244, 3246]
+
+# The ground around each graveyard and the obelisk which a team has to outnumber the other on to take it
+[soul_wars_west_graveyard_control]
+x = [1837, 1846]
+y = [3213, 3222]
+
+[soul_wars_east_graveyard_control]
+x = [1928, 1937]
+y = [3240, 3249]
+
+[soul_wars_obelisk_control]
+x = [1879, 1893]
+y = [3224, 3238]
+
+[soul_wars_blue_avatar]
+x = [1800, 1815]
+y = [3200, 3223]
+
+[soul_wars_red_avatar]
+x = [1960, 1975]
+y = [3240, 3263]
+
+# Approximate, everything on a team's side of the battlefield
+[soul_wars_blue_base]
+x = [1792, 1832]
+y = [3200, 3279]
+
+[soul_wars_red_base]
+x = [1943, 1983]
+y = [3200, 3279]
+
+# Where the creatures which drop soul fragments live, for bots
+[soul_wars_pyrefiend_west]
+x = [1839, 1854]
+y = [3243, 3256]
+
+[soul_wars_pyrefiend_east]
+x = [1919, 1933]
+y = [3203, 3216]
+
+[soul_wars_jelly_south]
+x = [1873, 1893]
+y = [3204, 3212]
+
+[soul_wars_jelly_north]
+x = [1889, 1905]
+y = [3248, 3256]
+
+# The path in front of the two waiting rooms, where bots arrive within sight of both barriers
+[soul_wars_bot_spawn]
+x = [1886, 1894]
+y = [3165, 3165]
+
+# The supply tables at the back of each base, with room to stand on every side of them
+[soul_wars_blue_supplies]
+x = [1799, 1815]
+y = [3246, 3258]
+
+[soul_wars_red_supplies]
+x = [1958, 1974]
+y = [3203, 3214]
+
+# How far from their post bots will chase anyone
+[soul_wars_west_graveyard_guard]
+x = [1830, 1853]
+y = [3206, 3229]
+
+[soul_wars_east_graveyard_guard]
+x = [1921, 1944]
+y = [3233, 3256]
+
+[soul_wars_obelisk_guard]
+x = [1872, 1900]
+y = [3217, 3245]
+
+# The far side of the obelisk from each base, where the enemy comes from. Open enough to walk round a barricade
+[soul_wars_blue_barricade_line]
+x = [1895, 1898]
+y = [3226, 3238]
+
+[soul_wars_red_barricade_line]
+x = [1873, 1876]
+y = [3226, 3238]

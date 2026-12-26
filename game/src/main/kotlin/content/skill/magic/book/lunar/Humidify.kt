@@ -1,5 +1,6 @@
 package content.skill.magic.book.lunar
 
+import content.minigame.soul_wars.SoulWars
 import content.skill.magic.spell.removeSpellItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -18,6 +19,11 @@ class Humidify : Script {
     init {
         interfaceOption("Cast", "lunar_spellbook:humidify") {
             val spell = it.component
+            if (SoulWars.team(this) != null) {
+                // https://runescape.wiki/w/Soul_Wars?oldid=2334460
+                message("You're here to crush souls, not to play with pretty clouds!")
+                return@interfaceOption
+            }
             if (hasClock("action_delay")) {
                 return@interfaceOption
             }

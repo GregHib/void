@@ -1,51 +1,7 @@
-[soul_wars_jelly]
-id = 8599
-drop_table = "jelly"
-combat_def = "jelly"
-hitpoints = 750
-att = 45
-str = 45
-def = 120
-mage = 45
-max_hit_magic = 50
-examine = "There's always room for jelly."
-
+# Nomad and Zimberfizz are shown by the Nomad's Requiem varbit, both are in the camp until the quest is finished
 [nomad_soul_wars]
 id = 8525
-
-[avatar_of_destruction_soul_wars]
-id = 8596
-examine = "The essence of ruination."
-drop_table = "empty"
-hitpoints = 10
-att = 486
-str = 486
-def = 835
-max_hit_crush = 500
-combat_def = "avatar_of_destruction"
-hunt_mode = "cowardly"
-
-[avatar_of_creation_soul_wars]
-id = 8597
-examine = "A being of unsurpassed vitality."
-drop_table = "empty"
-hitpoints = 10
-att = 446
-str = 446
-def = 939
-max_hit_crush = 460
-combat_def = "avatar_of_creation"
-hunt_mode = "cowardly"
-
-[pyrefiend_soul_wars]
-id = 8598
-drop_table = "pyrefiend"
-combat_def = "pyrefiend"
-hitpoints = 450
-att = 52
-str = 30
-def = 22
-max_hit_magic = 40
+examine = "He runs the game around here."
 
 [zimberfizz]
 id = 8527
@@ -53,6 +9,7 @@ examine = "Nomad's unfortunate minion."
 
 [nomad_soul_wars_2]
 id = 8591
+examine = "He runs the game around here."
 
 [zimberfizz_2]
 id = 8592
@@ -60,4 +17,63 @@ examine = "Nomad's unfortunate minion."
 
 [zimberfizz_3]
 id = 8526
-examine = "Nomad's unfortunate minion."
+examine = "Minion no more!"
+
+# https://runescape.wiki/w/Avatar_of_Destruction?oldid=4404015
+[avatar_of_destruction_soul_wars]
+id = 8596
+examine = "The essence of ruination."
+hitpoints = 10000
+att = 486
+str = 486
+def = 835
+max_hit_crush = 500
+combat_def = "avatar_of_destruction"
+immune_poison = true
+respawn_delay = 60 # About 36 seconds: https://youtu.be/_Voy58Z3B8k?t=85
+
+# https://runescape.wiki/w/Avatar_of_Creation?oldid=4455072
+[avatar_of_creation_soul_wars]
+id = 8597
+examine = "A being of unsurpassed vitality."
+hitpoints = 10000
+att = 446
+str = 446
+def = 939
+max_hit_crush = 460
+combat_def = "avatar_of_creation"
+immune_poison = true
+respawn_delay = 60 # About 36 seconds: https://youtu.be/_Voy58Z3B8k?t=85
+
+[pyrefiend_soul_wars]
+id = 8598
+clone = "pyrefiend_large"
+drop_table = "pyrefiend_soul_wars"
+max_hit_magic = 40
+
+[soul_wars_jelly]
+id = 8599
+clone = "jelly"
+drop_table = "soul_wars_jelly"
+max_hit_magic = 50
+examine = "There's always room for jelly."
+
+# https://runescape.wiki/w/Barricade_(Castle_Wars)?oldid=4441210
+[soul_wars_barricade_blue]
+id = 8600
+retaliates = false
+hitpoints = 500
+immune_poison = true
+solid = true
+blocks_players = true
+
+[soul_wars_barricade_red]
+id = 8601
+retaliates = false
+hitpoints = 500
+immune_poison = true
+solid = true
+blocks_players = true
+
+[soul_wars_ghost]
+id = 8623

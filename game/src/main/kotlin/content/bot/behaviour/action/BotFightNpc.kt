@@ -26,6 +26,10 @@ data class BotFightNpc(
     val success: Condition? = null,
     val radius: Int = 10,
     val lootOverValue: Int = 0,
+    /**
+     * Joins in with others who are already fighting the npc
+     */
+    val shared: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame) = when {
         success?.check(bot.player) == true -> BehaviourState.Success
@@ -60,7 +64,7 @@ data class BotFightNpc(
                 if (index == -1) {
                     continue
                 }
-                if (npc.dead || (npc.underAttack && npc.attacker != player)) {
+                if (npc.dead || (!shared && npc.underAttack && npc.attacker != player)) {
                     continue
                 }
                 // Skip targets behind walls or inside closed buildings

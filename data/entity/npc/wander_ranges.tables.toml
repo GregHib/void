@@ -52171,3 +52171,36 @@ wander_range = 0
 
 [.leprechaun_panic]
 wander_range = 0
+
+[.avatar_of_creation_tutorial]
+wander_range = 0
+
+[.avatar_of_destruction_tutorial]
+wander_range = 0
+
+[.soul_wars_tutorial_nomad_avatar]
+wander_range = 0
+
+[.soul_wars_tutorial_nomad_supplies]
+wander_range = 0
+
+[.soul_wars_tutorial_nomad_ruins]
+wander_range = 0
+
+[.soul_wars_tutorial_nomad_obelisk]
+wander_range = 0
+
+[.soul_wars_tutorial_nomad_graveyard]
+wander_range = 0
+
+[.nomad_tutorial_enemy_base]
+wander_range = 0
+
+[.zimberfizz_tutorial_ruins]
+wander_range = 0
+
+[.zimberfizz_tutorial_obelisk]
+wander_range = 0
+
+[.zimberfizz_tutorial_watching]
+wander_range = 0

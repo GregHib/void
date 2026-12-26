@@ -66,6 +66,14 @@ class BotFloorItemNearbyTest {
     }
 
     @Test
+    fun `Ignores item only someone else can see`() {
+        FloorItems.add(player.tile, "bandage", 1, owner = "someone_else")
+        FloorItems.run()
+
+        assertFalse(BotFloorItemNearby("bandage", 3, min = 1).check(player))
+    }
+
+    @Test
     fun `Wildcard id matches`() {
         drop("bandage")
 

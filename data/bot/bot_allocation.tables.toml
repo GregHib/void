@@ -128,3 +128,46 @@ roles = [
     "bot_roles.castle_wars_saradomin_skirmisher_centre_ranged",
     "bot_roles.castle_wars_zamorak_skirmisher_centre_ranged",
 ]
+
+[.soul_wars]
+mode = "weighted"
+count_setting = "bots.minigame.soul_wars.count"
+spawn_seconds = 2
+spawn_seconds_setting = "bots.minigame.soul_wars.spawnSeconds"
+spawn_areas = ["soul_wars_bot_spawn"]
+refill = true
+restock_areas = ["soul_wars_lobby"]
+restock_on_death = false
+# Role order breaks ties between equally full roles, alternating teams keeps both the same size
+roles = [
+    "bot_roles.soul_wars_blue_fighter_obelisk",
+    "bot_roles.soul_wars_red_fighter_obelisk",
+    "bot_roles.soul_wars_blue_fighter_obelisk_ranged",
+    "bot_roles.soul_wars_red_fighter_obelisk_ranged",
+    "bot_roles.soul_wars_blue_fighter_obelisk_magic",
+    "bot_roles.soul_wars_red_fighter_obelisk_magic",
+    "bot_roles.soul_wars_blue_fighter_west_graveyard",
+    "bot_roles.soul_wars_red_fighter_west_graveyard",
+    "bot_roles.soul_wars_blue_fighter_west_graveyard_ranged",
+    "bot_roles.soul_wars_red_fighter_west_graveyard_ranged",
+    "bot_roles.soul_wars_blue_fighter_west_graveyard_magic",
+    "bot_roles.soul_wars_red_fighter_west_graveyard_magic",
+    "bot_roles.soul_wars_blue_fighter_east_graveyard",
+    "bot_roles.soul_wars_red_fighter_east_graveyard",
+    "bot_roles.soul_wars_blue_fighter_east_graveyard_ranged",
+    "bot_roles.soul_wars_red_fighter_east_graveyard_ranged",
+    "bot_roles.soul_wars_blue_fighter_east_graveyard_magic",
+    "bot_roles.soul_wars_red_fighter_east_graveyard_magic",
+    "bot_roles.soul_wars_blue_collector_pyrefiend",
+    "bot_roles.soul_wars_red_collector_pyrefiend",
+    "bot_roles.soul_wars_blue_collector_jelly",
+    "bot_roles.soul_wars_red_collector_jelly",
+    "bot_roles.soul_wars_blue_slayer",
+    "bot_roles.soul_wars_red_slayer",
+    "bot_roles.soul_wars_blue_medic",
+    "bot_roles.soul_wars_red_medic",
+    "bot_roles.soul_wars_blue_engineer",
+    "bot_roles.soul_wars_red_engineer",
+    "bot_roles.soul_wars_blue_gravedigger",
+    "bot_roles.soul_wars_red_gravedigger",
+]

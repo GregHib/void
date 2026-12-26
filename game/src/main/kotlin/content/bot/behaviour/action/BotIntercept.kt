@@ -5,8 +5,6 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.condition.Condition
-import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
-import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.network.client.instruction.InteractPlayer
 
@@ -32,7 +30,7 @@ data class BotIntercept(
         if (following != null && following.update(bot, world, radius) != null) {
             return null
         }
-        val engaged = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
+        val engaged = BotFightPlayer.engaged(bot)
         if (engaged != null && priority.check(engaged)) {
             follow(bot, engaged)
             return null
