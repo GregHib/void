@@ -1,10 +1,12 @@
 package content.entity.player.effect.energy
 
+import content.minigame.fist_of_guthix.fogMatch
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.sendRunEnergy
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -58,11 +60,13 @@ class Energy : Script {
 
     fun getRestoreAmount(player: Player): Int {
         val agility = player.levels.get(Skill.Agility)
+        // https://www.tip.it/runescape/pages/view/fist_of_guthix.htm
+        val multiplier = if (player.fogMatch != null && player.tile in Areas["fist_of_guthix_charge_28"]) 3 else 1
         // Approximations based on wiki
         return when (player["movement", "walk"]) {
             "rest" -> Interpolation.interpolate(agility, 168, 310, 1, 99)
             "music" -> Interpolation.interpolate(agility, 240, 400, 1, 99)
-            else -> Interpolation.interpolate(agility, 27, 157, 1, 99)
+            else -> Interpolation.interpolate(agility, 27, 157, 1, 99) * multiplier
         }
     }
 

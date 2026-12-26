@@ -1,0 +1,6 @@
+[fist_of_guthix_opponent_name]
+id = 1582
+params = [
+    "component",
+    "tooltip"
+]

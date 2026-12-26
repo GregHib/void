@@ -98,6 +98,11 @@ class Player(
     override var delay: Int = 0
     override var dead: Boolean = false
 
+    /**
+     * Hidden from every other player, while still seeing themselves
+     */
+    var unseen: Boolean = false
+
     override var queue: ActionQueue<*> = ActionQueue(this)
 
     /**

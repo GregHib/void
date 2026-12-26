@@ -111,6 +111,9 @@ default = "karils_crossbow_shoot"
 [.salamander]
 default = "salamander_scorch"
 
+[.stone_of_power]
+defend = "stone_of_power_defend"
+
 [.chaotic_maul]
 default = "chaotic_maul_attack"
 defend = "chaotic_maul_defend"

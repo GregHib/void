@@ -1,5 +1,8 @@
+# Combat rewards last five hours of combat over their five stages, battle robes last six
+# https://runescape.wiki/w/Rune_berserker_shield?oldid=5096265 https://runescape.wiki/w/Battle_robe_armour?oldid=5045760
 [stone_of_power]
 id = 12845
+weapon_type = "stone_of_power"
 tradeable = false
 weight = 30.0
 slot = "Weapon"
@@ -9,6 +12,7 @@ examine = "A stone used to gather energy."
 
 [stone_of_power_2]
 id = 12846
+weapon_type = "stone_of_power"
 tradeable = false
 weight = 30.0
 slot = "Weapon"
@@ -18,6 +22,7 @@ examine = "A stone used to gather energy."
 
 [stone_of_power_3]
 id = 12847
+weapon_type = "stone_of_power"
 tradeable = false
 weight = 30.0
 slot = "Weapon"
@@ -27,6 +32,7 @@ examine = "A stone used to gather energy."
 
 [stone_of_power_4]
 id = 12848
+weapon_type = "stone_of_power"
 tradeable = false
 weight = 30.0
 slot = "Weapon"
@@ -36,6 +42,7 @@ examine = "A stone used to gather energy."
 
 [stone_of_power_5]
 id = 12849
+weapon_type = "stone_of_power"
 tradeable = false
 weight = 30.0
 slot = "Weapon"
@@ -45,6 +52,7 @@ examine = "A stone used to gather energy."
 
 [elemental_rune]
 id = 12850
+tradeable = false
 aka = ["elementals", "elemental_runes"]
 destroy = "You will be supplied with more elemental runes when you enter the game again."
 examine = "A generic elemental rune."
@@ -52,6 +60,7 @@ destroy2 = "Drop"
 
 [catalytic_rune]
 id = 12851
+tradeable = false
 aka = ["catalytics", "catalytic_runes"]
 examine = "A generic non-elemental rune."
 
@@ -63,7 +72,7 @@ kept = "Wilderness"
 
 [bandages_fist_of_guthix]
 id = 12853
-heals = 0
+heals = 150
 eat_message = "You feel a bit better."
 tradeable = false
 weight = 0.001
@@ -199,7 +208,7 @@ kept = "Reclaim"
 
 [battle_hood_100]
 id = 12866
-charges = 30000
+charges = 7200
 degrade = "battle_hood_80"
 deplete = "combat"
 slot = "Hat"
@@ -240,7 +249,7 @@ id = 12872
 
 [battle_robe_top_100]
 id = 12873
-charges = 30000
+charges = 7200
 degrade = "battle_robe_top_80"
 deplete = "combat"
 slot = "Chest"
@@ -279,7 +288,7 @@ id = 12879
 
 [battle_robe_bottom_100]
 id = 12880
-charges = 30000
+charges = 7200
 degrade = "battle_robe_bottom_80"
 deplete = "combat"
 slot = "Legs"
@@ -318,7 +327,7 @@ id = 12886
 
 [druidic_mage_hood_100]
 id = 12887
-charges = 30000
+charges = 6000
 degrade = "druidic_mage_hood_80"
 deplete = "combat"
 slot = "Hat"
@@ -359,7 +368,7 @@ id = 12893
 
 [druidic_mage_top_100]
 id = 12894
-charges = 30000
+charges = 6000
 degrade = "druidic_mage_top_80"
 deplete = "combat"
 slot = "Chest"
@@ -398,7 +407,7 @@ id = 12900
 
 [druidic_mage_bottom_100]
 id = 12901
-charges = 30000
+charges = 6000
 degrade = "druidic_mage_bottom_80"
 deplete = "combat"
 slot = "Legs"
@@ -437,7 +446,7 @@ id = 12907
 
 [adamant_spikeshield_100]
 id = 12908
-charges = 30000
+charges = 6000
 degrade = "adamant_spikeshield_80"
 deplete = "combat"
 slot = "Shield"
@@ -478,7 +487,7 @@ id = 12914
 
 [adamant_berserker_shield_100]
 id = 12915
-charges = 30000
+charges = 6000
 degrade = "adamant_berserker_shield_80"
 deplete = "combat"
 slot = "Shield"
@@ -519,7 +528,7 @@ id = 12921
 
 [rune_spikeshield_100]
 id = 12922
-charges = 30000
+charges = 6000
 degrade = "rune_spikeshield_80"
 deplete = "combat"
 slot = "Shield"
@@ -560,7 +569,7 @@ id = 12928
 
 [rune_berserker_shield_100]
 id = 12929
-charges = 30000
+charges = 6000
 degrade = "rune_berserker_shield_80"
 deplete = "combat"
 slot = "Shield"
@@ -602,7 +611,7 @@ id = 12935
 [green_dragonhide_coif_normal]
 id = 12936
 limit = 100
-charges = 30000
+charges = 6000
 degrade = "green_dragonhide_coif_80"
 deplete = "combat"
 slot = "Hat"
@@ -646,7 +655,7 @@ id = 12942
 [blue_dragonhide_coif_normal]
 id = 12943
 limit = 100
-charges = 30000
+charges = 6000
 degrade = "blue_dragonhide_coif_80"
 deplete = "combat"
 slot = "Hat"
@@ -690,7 +699,7 @@ id = 12949
 [red_dragonhide_coif_normal]
 id = 12950
 limit = 100
-charges = 30000
+charges = 6000
 degrade = "red_dragonhide_coif_80"
 deplete = "combat"
 slot = "Hat"
@@ -734,7 +743,7 @@ id = 12956
 [black_dragonhide_coif_normal]
 id = 12957
 limit = 100
-charges = 30000
+charges = 6000
 degrade = "black_dragonhide_coif_80"
 deplete = "combat"
 slot = "Hat"
@@ -778,7 +787,7 @@ id = 12963
 [combat_hood_100]
 id = 12964
 weight = 0.8
-charges = 30000
+charges = 6000
 degrade = "combat_hood_80"
 deplete = "combat"
 slot = "Hat"
@@ -819,7 +828,7 @@ id = 12970
 [combat_robe_top_100]
 id = 12971
 weight = 4.0
-charges = 30000
+charges = 6000
 degrade = "combat_robe_top_80"
 deplete = "combat"
 slot = "Chest"
@@ -858,7 +867,7 @@ id = 12977
 [combat_robe_bottom_100]
 id = 12978
 weight = 3.0
-charges = 30000
+charges = 6000
 degrade = "combat_robe_bottom_80"
 deplete = "combat"
 slot = "Legs"

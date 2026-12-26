@@ -1,0 +1,20 @@
+[stone_of_power_defend]
+id = 8999
+
+[fist_of_guthix_win]
+id = 8996
+
+[fist_of_guthix_barrier_pass]
+id = 9006
+
+[tele_orb_break]
+id = 9012
+
+[tele_orb_arrive]
+id = 9013
+
+[fist_of_guthix_portal_enter]
+id = 9016
+
+[fist_of_guthix_portal_exit]
+id = 9018

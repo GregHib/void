@@ -8,9 +8,21 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.quest.closeTabs
+import content.quest.openTabs
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.Minimap
+import world.gregs.voidps.engine.client.clearCamera
+import world.gregs.voidps.engine.client.clearMinimap
+import world.gregs.voidps.engine.client.minimap
+import world.gregs.voidps.engine.client.moveCamera
+import world.gregs.voidps.engine.client.turnCamera
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.type.Tile
 
 class Fiara : Script {
 
@@ -32,6 +44,15 @@ class Fiara : Script {
                 statement("As you approach the...big creature thing, it lets out a hiss that sounds partly like a threat and partly like a sigh.")
                 beforeTutorialMenu()
             }
+        }
+
+        // Being hurt, by poison for one, ends the conversation
+        combatDamage {
+            endTour()
+        }
+
+        exited("fist_of_guthix_arena") {
+            endTour(teleport = false)
         }
     }
 
@@ -83,7 +104,9 @@ class Fiara : Script {
             player<Quiz>("Okay, you tell me about it, then.")
         }
         setHasCompletedFiaraWhatIsThisPlaceDialogue()
-        startTutorial()
+        if (!startTutorial()) {
+            return
+        }
         aboutFistOfGuthixMenu()
     }
 
@@ -152,8 +175,9 @@ class Fiara : Script {
     private suspend fun Player.gameQuestionsMenu(): Unit = choice("Select an Option") {
         option("Could you tell me all about the game again?") {
             npc<Neutral>("Okay, I will tell you. Now, listen carefully, so that you do not forget.")
-            statement("The Fist of Guthix tutorial starts.")
-            startTutorial(skipIntro = true)
+            if (!startTutorial(skipIntro = true)) {
+                return@option
+            }
             npc<Neutral>("Now, do you have any questions?")
             gameQuestionsMenu()
         }
@@ -205,25 +229,31 @@ class Fiara : Script {
         option<Neutral>("No, thanks.")
     }
 
-    private suspend fun Player.startTutorial() {
-        startTutorial(skipIntro = false)
-    }
-
-    private suspend fun Player.startTutorial(skipIntro: Boolean) {
+    /**
+     * @return false if the tour was cut short
+     */
+    private suspend fun Player.startTutorial(skipIntro: Boolean = false): Boolean {
         if (!skipIntro) {
             npc<Neutral>("Okay, I will tell you. Now, listen carefully so that you do not forget.")
-            statement("The Fist of Guthix tutorial starts.")
         }
         npc<Neutral>("The passageway on my left leads into the waiting room. If you want to participate in the games, this is where you must go.")
         npc<Neutral>("Once enough adventurers have gathered, I will pair you up one-on-one against each other, and send you into the arena. The arena is the cave of the Fist of Guthix. Allow me to show you.")
-        statement("The screen fades out and then fades in. Subsequent dialogue appears over views of the Fist of Guthix arena.")
+        fade {
+            startTour()
+        }
+        if (!contains("fist_of_guthix_tour")) {
+            // Hurt before the conversation could continue
+            delay(2)
+            close("fade_in")
+            return false
+        }
         npc<Neutral>("Each game is divided into two rounds, and you and your opponent will take turns being the hunter and the hunted. I decide who starts as what.")
         npc<Neutral>("While you are the hunter, you will see the text 'Hunting' in the upper right corner of the screen.")
         npc<Neutral>("While you are the hunted, this text will say 'Hunted by'.")
-        statement("The view pans to the centre of the arena.")
+        view(CENTRE)
         npc<Neutral>("The arena is large and circular, and ancient power emanates from its centre. You will start on opposite sides of this arena.")
         npc<Neutral>("The goal of the hunter is simple: chase down and defeat the hunted by any means necessary.")
-        statement("The view pans to the stone dispenser.")
+        view(DISPENSER)
         npc<Neutral>("The goal of the hunted is not quite as easy. When you appear in the arena, you will find yourself close to a small stone altar - a stone dispenser. On top of this, you should see a glowing stone.")
         npc<Neutral>("In the role of the hunted, you must pick up a stone from the dispenser. This is what you will use to gather the powerful energy from the centre of the arena.")
         npc<Neutral>("While you are wielding the stone - and only while you hold it in your hands, not when it's in your backpack - it will draw energy from the Fist of Guthix. Your objective is to get as many of these charges as possible.")
@@ -238,7 +268,7 @@ class Fiara : Script {
         player<Quiz>("And the hunted will be weaker than usual, has to pick up a stone from the stone dispenser at the edge of the arena, and wield this stone in order to charge it?")
         npc<Neutral>("Yes, and the closer to the centre of the arena you are, the more it will be charged.")
         player<Quiz>("Anything else?")
-        statement("The view pans to one of the buildings in the arena.")
+        view(HOUSE)
         npc<Neutral>("Yes. You will find four small buildings in the arena. Their doorways are blocked by magical barriers. Only the hunted can enter through these, and, while inside, will be completely invisible to everyone else.")
         npc<Neutral>("The barriers are dangerous, however, and will drain some of your health as you pass through them.")
         npc<Neutral>("Inside these houses, you will find portals. You can use them to teleport from house to house - still invisible to everyone else - but be aware that the magic is very old and the portals have not been actively used for thousands of years.")
@@ -247,9 +277,11 @@ class Fiara : Script {
         npc<Neutral>("A round can end in four different ways.")
         npc<Neutral>("One: If the hunted is defeated.")
         npc<Neutral>("Two: If the hunted completely charges their stone - which is unlikely to happen.")
-        statement("A scoreboard and 'Time left:' bar appear on screen.")
+        open("fist_of_guthix")
+        interfaces.sendVisibility("fist_of_guthix", "stone_reminder", false)
+        interfaces.sendText("fist_of_guthix", "opponent", name)
         npc<Neutral>("Three: If the time runs out - each round can take no longer than ten minutes. You can see how much time there is left in the lower left corner of the screen.")
-        statement("The view pans to the exit of the arena.")
+        view(EXIT)
         npc<Neutral>("Four: If either player leaves the arena, in which case the other one will be declared the winner. The forfeiter will also be flagged as such and receive fewer tokens in the next game they play.")
         npc<Neutral>("When the first round has ended, the second round starts immediately and the roles switch. The one who played the hunter in the first round will now have a chance to play the hunted and gather charges.")
         npc<Neutral>("When both rounds have been played, the one with the most charges wins.")
@@ -265,8 +297,56 @@ class Fiara : Script {
         npc<Neutral>("I will supply you with some means of healing and a large amount of generic runes, called elemental runes and catalytic runes, for your magic.")
         npc<Neutral>("These runes can be used in place of any other runes you can take with you, but do note that they can only be used in the Fist of Guthix cave.")
         npc<Neutral>("Also, any arrows or other forms of ammunition used in the arena will be handed back to you after the game. Assuming they are still intact, of course. And don't leave anything lying around! I don't want you to completely ruin this sacred site.")
-        statement("The screen fades out and then fades back in. The view is back in the Fist of Guthix lobby.")
+        fade {
+            endTour()
+        }
+        delay(2)
+        close("fade_in")
         set("fist_of_guthix_tutorial_complete", true)
+        return true
+    }
+
+    private suspend fun Player.fade(block: Player.() -> Unit) {
+        open("fade_out")
+        delay(4)
+        block()
+        delay(2)
+        open("fade_in")
+    }
+
+    /**
+     * Looks at [target] from the south
+     */
+    private fun Player.view(target: Tile, height: Int = CLOSE_UP) {
+        moveCamera(target.addY(-height / 100), height)
+        turnCamera(target, 0)
+    }
+
+    /**
+     * Takes the player to the arena, where nobody else can see them
+     */
+    private fun Player.startTour() {
+        set("fist_of_guthix_tour", tile)
+        unseen = true
+        tele(ARENA, clearInterfaces = false)
+        closeTabs()
+        minimap(Minimap.HideMap)
+        view(ARENA, OVERVIEW)
+        // Walking ends the conversation
+        walkTrigger { endTour() }
+    }
+
+    private fun Player.endTour(teleport: Boolean = true) {
+        val lobby: Tile = remove("fist_of_guthix_tour") ?: return
+        clearWalkTrigger()
+        close("fist_of_guthix")
+        clearCamera()
+        openTabs()
+        clearMinimap()
+        if (teleport) {
+            tele(lobby, clearInterfaces = false)
+        }
+        unseen = false
     }
 
     private fun Player.fiaraIdentity(): String = get("fist_of_guthix_fiara_identity", "")
@@ -294,5 +374,13 @@ class Fiara : Script {
         private const val IDENTITY_SARADOMIN = "saradomin"
         private const val IDENTITY_GUTHIX = "guthix"
         private const val IDENTITY_ZAMORAK = "zamorak"
+
+        private const val OVERVIEW = 2000
+        private const val CLOSE_UP = 900
+        private val ARENA = Tile(1663, 5680)
+        private val CENTRE = Tile(1663, 5695)
+        private val DISPENSER = Tile(1661, 5731)
+        private val HOUSE = Tile(1656, 5683)
+        private val EXIT = Tile(1646, 5729)
     }
 }

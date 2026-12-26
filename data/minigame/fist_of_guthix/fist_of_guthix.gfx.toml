@@ -1,0 +1,23 @@
+[stone_of_power_energy]
+id = 1583
+
+[stone_of_power_charge]
+id = 1584
+
+[stone_of_power_damage]
+id = 1585
+
+[fist_of_guthix_win]
+id = 1586
+
+[tele_orb_break]
+id = 1589
+
+[tele_orb_arrive]
+id = 1590
+
+[fist_of_guthix_portal_enter]
+id = 1591
+
+[fist_of_guthix_portal_exit]
+id = 1592

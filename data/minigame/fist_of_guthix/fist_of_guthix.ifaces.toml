@@ -1,8 +1,150 @@
+# Component ids verified against the 634 cache
 [fist_of_guthix]
 id = 730
+type = "overlay"
+
+[.charge]
+id = 17
+
+[.opponent]
+id = 18
+
+[.hunting]
+id = 19
+
+[.hunted_by]
+id = 20
+
+[.opponent_tooltip]
+id = 21
+
+[.stone_reminder]
+id = 24
 
 [fist_of_guthix_waiting]
 id = 731
+type = "overlay"
+
+[.rating]
+id = 7
+
+[.status]
+id = 16
+
+[.status_box]
+id = 17
+
+[.forbidden_item]
+id = 25
+
+[.forbidden_item_box]
+id = 26
 
 [fist_of_guthix_rewards]
 id = 732
+type = "main_screen"
+
+[.druidic_mage_top_100]
+id = 2
+
+[.druidic_mage_bottom_100]
+id = 7
+
+[.druidic_mage_hood_100]
+id = 12
+
+[.combat_robe_top_100]
+id = 19
+
+[.combat_robe_bottom_100]
+id = 24
+
+[.combat_hood_100]
+id = 29
+
+[.battle_robe_top_100]
+id = 36
+
+[.battle_robe_bottom_100]
+id = 41
+
+[.battle_hood_100]
+id = 46
+
+[.green_dragonhide_coif_normal]
+id = 53
+
+[.blue_dragonhide_coif_normal]
+id = 58
+
+[.red_dragonhide_coif_normal]
+id = 63
+
+[.black_dragonhide_coif_normal]
+id = 68
+
+[.bronze_gauntlets]
+id = 75
+
+[.iron_gauntlets]
+id = 80
+
+[.steel_gauntlets]
+id = 85
+
+[.black_gauntlets]
+id = 90
+
+[.mithril_gauntlets]
+id = 95
+
+[.adamant_gauntlets]
+id = 100
+
+[.rune_gauntlets]
+id = 105
+
+[.dragon_gauntlets]
+id = 110
+
+[.adamant_spikeshield_100]
+id = 117
+
+[.adamant_berserker_shield_100]
+id = 122
+
+[.rune_spikeshield_100]
+id = 127
+
+[.rune_berserker_shield_100]
+id = 132
+
+[.irit_gloves]
+id = 139
+
+[.avantoe_gloves]
+id = 144
+
+[.kwuarm_gloves]
+id = 149
+
+[.cadantine_gloves]
+id = 154
+
+[.swordfish_gloves]
+id = 161
+
+[.shark_gloves]
+id = 166
+
+[.dragon_slayer_gloves]
+id = 171
+
+[.air_runecrafting_gloves]
+id = 176
+
+[.water_runecrafting_gloves]
+id = 181
+
+[.earth_runecrafting_gloves]
+id = 186

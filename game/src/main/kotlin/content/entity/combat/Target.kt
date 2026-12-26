@@ -98,6 +98,9 @@ object Target {
         if (source.dead || target.dead || source["logged_out", false] || target["logged_out", false]) {
             return false
         }
+        if (FistOfGuthixTarget.playing(dueller(source)) || FistOfGuthixTarget.playing(dueller(target))) {
+            return FistOfGuthixTarget.attackable(source, dueller(source), dueller(target), message)
+        }
         val duel = duel(source) ?: duel(target)
         if (duel != null) {
             return duelAttackable(duel, source, target, message)
@@ -164,7 +167,7 @@ object Target {
             return false
         }
         // Duels and castle wars games have their own rules per target
-        if (source.duel != null || CastleWars.playingTeam(source) != null) {
+        if (source.duel != null || FistOfGuthixTarget.playing(source) || CastleWars.playingTeam(source) != null) {
             return true
         }
         if (!Settings["combat.pvp", true]) {

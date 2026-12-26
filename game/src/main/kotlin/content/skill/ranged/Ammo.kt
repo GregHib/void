@@ -10,6 +10,7 @@ import content.entity.effect.toxin.poisonImmune
 import content.entity.effect.toxin.poisoned
 import content.entity.player.equip.Equipment
 import content.minigame.castle_wars.CastleWars
+import content.minigame.fist_of_guthix.fogMatch
 import content.skill.slayer.undead
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.cache.definition.Params
@@ -80,7 +81,9 @@ object Ammo {
         }
 
         if (random > 1.0 - dropChance && (botsDropAmmo || !player.castleWarsBot()) && !Collisions.check(target.tile.x, target.tile.y, target.tile.level, CollisionFlag.FLOOR)) {
-            FloorItems.add(target.tile, ammo, required, revealTicks = 100, disappearTicks = 200, owner = player)
+            // Handed back at the end of a Fist of Guthix match
+            val returned = player.fogMatch != null
+            FloorItems.add(target.tile, ammo, required, revealTicks = if (returned) FloorItems.NEVER else 100, disappearTicks = if (returned) FloorItems.NEVER else 200, owner = player)
         }
     }
 

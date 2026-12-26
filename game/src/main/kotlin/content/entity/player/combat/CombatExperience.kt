@@ -1,6 +1,7 @@
 package content.entity.player.combat
 
 import content.entity.combat.hit.Hit
+import content.minigame.fist_of_guthix.fogMatch
 import content.skill.melee.weapon.attackStyle
 import content.skill.melee.weapon.attackType
 import world.gregs.voidps.engine.Script
@@ -85,7 +86,9 @@ class CombatExperience : Script {
         }
     }
 
-    fun grant(player: Player, target: Character, skill: Skill, experience: Double) {
+    fun grant(player: Player, target: Character, skill: Skill, base: Double) {
+        // https://runescape.wiki/w/Fist_of_Guthix?oldid=5080457#Magic_Training
+        val experience = if (player.fogMatch != null) base / 2 else base
         // Some npcs, like random event pheasants, give no combat experience when killed.
         if (target is NPC && !target.transformDef["combat_exp", true]) {
             return
