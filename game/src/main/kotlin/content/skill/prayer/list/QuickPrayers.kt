@@ -52,7 +52,7 @@ class QuickPrayers(val definitions: PrayerDefinitions) : Script {
 
         interfaceOption("Turn Quick Prayers On", "prayer_orb:orb") {
             if (prayersBlocked()) {
-                message("Prayers don't seem to work here.")
+                message(get("no_prayer_message", "Prayers don't seem to work here."))
                 set(USING_QUICK_PRAYERS, false)
                 return@interfaceOption
             }
@@ -100,7 +100,7 @@ class QuickPrayers(val definitions: PrayerDefinitions) : Script {
 
     fun Player.togglePrayer(index: Int, listKey: String, quick: Boolean) {
         if (!quick && prayersBlocked()) {
-            message("Prayers don't seem to work here.")
+            message(get("no_prayer_message", "Prayers don't seem to work here."))
             return
         }
         val curses = isCurses()

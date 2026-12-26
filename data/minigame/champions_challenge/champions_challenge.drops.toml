@@ -10,3 +10,9 @@ drops = [
     { id = "long_bone", chance = 12 },
     { id = "curved_bone" },
 ]
+
+# https://runescape.wiki/w/Lesser_Demon_Champion?oldid=3801717
+[lesser_demon_champion_drop_table]
+drops = [
+    { id = "ashes" },
+]

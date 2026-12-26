@@ -47,5 +47,5 @@ roll = 5000
 drops = [
     { id = "mystic_gloves_dark", chance = 10 },
     { id = "starved_ancient_effigy", chance = 10 },
-    { id = "banshee_champions_scroll", lacks = "banshee_champions_scroll" },
+    { id = "banshee_champions_scroll", variable = "champion_defeated_banshee", equals = false, default = false },
 ]

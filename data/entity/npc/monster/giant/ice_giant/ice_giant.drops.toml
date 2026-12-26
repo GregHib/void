@@ -48,7 +48,7 @@ roll = 5000
 drops = [
     { id = "ice_giant_ribs", chance = 1250, members = true },
     { id = "long_bone", chance = 12, members = true },
-    { id = "giant_champions_scroll", members = true },
+    { id = "giant_champions_scroll", members = true, variable = "champion_defeated_giant", equals = false, default = false },
     { id = "curved_bone", members = true },
     { id = "starved_ancient_effigy", chance = 29 },
 ]

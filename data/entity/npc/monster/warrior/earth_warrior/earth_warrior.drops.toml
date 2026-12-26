@@ -30,7 +30,7 @@ drops = [
 [earth_warrior_tertiary]
 roll = 5000
 drops = [
-    { id = "earth_warrior_champions_scroll", lacks = "earth_warrior_champions_scroll" },
+    { id = "earth_warrior_champions_scroll", variable = "champion_defeated_earth_warrior", equals = false, default = false },
     { id = "starved_ancient_effigy", chance = 29 },
 ]
 

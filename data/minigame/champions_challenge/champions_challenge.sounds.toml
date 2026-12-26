@@ -1,0 +1,20 @@
+[demon_champion_attack]
+id = 396
+
+[demon_champion_defend]
+id = 402
+
+[demon_champion_death]
+id = 401
+
+[ghoul_champion_attack]
+id = 441
+
+[giant_champion_attack]
+id = 445
+
+[hobgoblin_champion_defend]
+id = 473
+
+[zombie_champion_attack]
+id = 921

@@ -73,6 +73,12 @@ class DragonfireShield : Script {
             player.message("Your shield has no charges left.")
             return
         }
+        // Gives Magic experience so counts as magic: https://runescape.wiki/w/Dragonfire_shield?oldid=3824681
+        val blocked: String? = player["no_magic_message"]
+        if (blocked != null) {
+            player.message(blocked)
+            return
+        }
         if (player.hasClock("dragonfire_shield_cooldown")) {
             player.message("Your dragonfire shield is still recharging.")
             return

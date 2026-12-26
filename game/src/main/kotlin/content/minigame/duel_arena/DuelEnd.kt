@@ -147,6 +147,8 @@ class DuelEnd : Script {
             player.clear("no_food_message")
             player.clear("no_drinks_message")
             player.clear("no_prayer_message")
+            player.clear("no_special_message")
+            player.clear("no_magic_message")
             player.clear("no_summoning_message")
             player.clear("no_movement_message")
             player.clear("blocked_equip_slots")

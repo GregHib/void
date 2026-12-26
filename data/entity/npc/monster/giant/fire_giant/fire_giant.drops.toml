@@ -44,7 +44,7 @@ roll = 5012
 drops = [
   { id = "fire_giant_bone", chance = 1253 },
   { id = "long_bone", chance = 12 },
-  { id = "giant_champions_scroll" },
+  { id = "giant_champions_scroll", variable = "champion_defeated_giant", equals = false, default = false },
   { id = "curved_bone" },
   { id = "starved_ancient_effigy", chance = 29 },
 ]

@@ -44,7 +44,7 @@ roll = 5000
 drops = [
     { id = "court_summons", chance = 29 },
     { id = "starved_ancient_effigy", chance = 10 },
-    { id = "aberrant_spectre_champions_scroll", lacks = "aberrant_spectre_champions_scroll" },
+    { id = "aberrant_spectre_champions_scroll", variable = "champion_defeated_aberrant_spectre", equals = false, default = false },
 ]
 
 [aberrant_spectre_charms]

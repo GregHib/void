@@ -1,0 +1,18 @@
+[champions_reward]
+id = 63
+
+[.text]
+id = 3
+
+[.item]
+id = 4
+
+[champions_banner_select]
+id = 84
+
+[.banners]
+id = 22
+options = { Select = 0 }
+
+[.confirm]
+id = 15

@@ -1,0 +1,88 @@
+[goblin_champion_drain_cast]
+id = 488
+
+[goblin_champion_drain_impact]
+id = 489
+height = 60
+
+[hobgoblin_champion_spear_shoot]
+id = 490
+height = 60
+
+[hobgoblin_champion_spear]
+id = 491
+delay = 41
+height = 0
+curve = 15
+time_offset = 5
+
+[hobgoblin_champion_drain_impact]
+id = 492
+height = 60
+
+[imp_champion_dagger_shoot]
+id = 493
+height = 20
+
+[imp_champion_dagger]
+id = 494
+delay = 20
+height = -20
+curve = 10
+time_offset = 5
+
+[ghoul_champion_skull_shoot]
+id = 495
+height = 60
+
+[ghoul_champion_skull]
+id = 496
+delay = 41
+curve = 15
+time_offset = 5
+
+[lesser_demon_champion_fire]
+id = 498
+delay = 41
+curve = 5
+time_offset = 15
+
+[skeleton_champion_arrow_shoot]
+id = 994
+height = 60
+
+[skeleton_champion_arrow]
+id = 995
+delay = 50
+curve = 10
+time_offset = 5
+
+[banshee_champion_scream]
+id = 2182
+delay = 28
+curve = 0
+time_offset = 15
+
+[banshee_champion_scream_impact]
+id = 2188
+height = 60
+
+[champion_mummy_bolt]
+id = 2183
+delay = 41
+curve = 5
+time_offset = 15
+
+[champion_mummy_bolt_impact]
+id = 2189
+height = 60
+
+[glophren_bolt]
+id = 2181
+delay = 28
+curve = 5
+time_offset = 15
+
+[glophren_bolt_impact]
+id = 2187
+height = 60

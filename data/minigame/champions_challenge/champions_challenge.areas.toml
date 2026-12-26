@@ -1,0 +1,24 @@
+# Upper chamber and arena
+[champions_basement]
+x = [3146, 3192]
+y = [9748, 9785]
+level = 0
+tags = ["no_cannon", "no_random_events"]
+
+[champions_arena]
+x = [3155, 3183]
+y = [9756, 9776]
+level = 0
+tags = ["no_cannon", "no_random_events"]
+
+[champions_training_room]
+x = [3139, 3156]
+y = [9729, 9742]
+level = 1
+tags = ["no_cannon", "no_random_events"]
+
+# Where the imp champion teleports to, clear of the seats and pits around the edge
+[champions_arena_floor]
+x = [3163, 3176]
+y = [9762, 9770]
+level = 0

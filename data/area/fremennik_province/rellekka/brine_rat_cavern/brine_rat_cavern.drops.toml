@@ -78,5 +78,5 @@ drops = [
 [skeleton_fremennik_tertiary]
 roll = 5000
 drops = [
-    { id = "skeleton_champions_scroll", lacks = "skeleton_champions_scroll" },
+    { id = "skeleton_champions_scroll", variable = "champion_defeated_skeleton", equals = false, default = false },
 ]

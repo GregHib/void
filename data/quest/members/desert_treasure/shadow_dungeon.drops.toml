@@ -24,6 +24,6 @@ roll = 5012
 drops = [
     { table = "medium_clue_scroll", chance = 39 },
     { id = "long_bone", chance = 12 },
-    { id = "skeleton_champions_scroll", members = true, lacks = "giant_champions_scroll" },
+    { id = "skeleton_champions_scroll", members = true, variable = "champion_defeated_skeleton", equals = false, default = false },
     { id = "curved_bone" },
 ]
