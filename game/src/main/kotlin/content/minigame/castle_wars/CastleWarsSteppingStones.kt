@@ -24,7 +24,7 @@ class CastleWarsSteppingStones : Script {
             return
         }
         val entry = entryTile(target.tile)
-        if (entry != null && tile != entry) {
+        if (entry != null && tile != entry && !onSteppingStone()) {
             walkToDelay(entry, forceWalk = true)
             if (tile != entry) {
                 cantReach()
@@ -43,6 +43,14 @@ class CastleWarsSteppingStones : Script {
             return
         }
         sound("jump")
+    }
+
+    private fun Player.onSteppingStone(): Boolean {
+        val stones = listOf(
+            Tile(2420, 3123), Tile(2419, 3123), Tile(2419, 3124), Tile(2419, 3125), Tile(2418, 3125),
+            Tile(2378, 3084), Tile(2378, 3085), Tile(2377, 3085), Tile(2377, 3086), Tile(2377, 3087), Tile(2377, 3088)
+        )
+        return tile in stones
     }
 
     private fun entryTile(stone: Tile): Tile? = when (stone) {
