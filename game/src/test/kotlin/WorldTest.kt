@@ -123,7 +123,6 @@ abstract class WorldTest : KoinTest {
 
     fun createNPC(id: String, tile: Tile = Tile.EMPTY, block: (NPC) -> Unit = {}): NPC {
         val npc = NPCs.add(id, tile)
-        npc.huntCounter = 0 // Can hunt from the next tick
         block.invoke(npc)
         return npc
     }
@@ -215,9 +214,6 @@ abstract class WorldTest : KoinTest {
         if (loadNpcs) {
             NPCSpawnLoader.install(npcSpawns)
             loadNpcSpawns()
-            for (npc in NPCs) {
-                npc.huntCounter = 0
-            }
         }
     }
 

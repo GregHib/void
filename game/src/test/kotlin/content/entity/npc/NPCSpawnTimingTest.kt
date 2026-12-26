@@ -81,11 +81,9 @@ class NPCSpawnTimingTest : WorldTest() {
     }
 
     @Test
-    fun `Added npc is processed once before it starts hunting`() {
+    fun `Added npc starts hunting on the next tick`() {
         createPlayer(emptyTile)
         val npc = NPCs.add("highwayman_no_hood", emptyTile.addY(2))
-
-        tick()
         assertFalse(npc.mode is CombatMovement || npc.mode is Interact)
 
         tick()
