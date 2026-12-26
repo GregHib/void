@@ -33,8 +33,8 @@ class ClanWarsPortal : Script {
             if (war.open) {
                 ClanWarsBattle.fight(this, war)
             } else {
-                message("The battle has already begun, so you can only watch.") // TODO proper message
                 ClanWarsBattle.watch(this, war)
+                message("This battle can't accept new players now that it's started. You can watch from here.") // https://youtu.be/VUrbXy6lDd0
             }
         }
 
@@ -83,10 +83,11 @@ class ClanWarsPortal : Script {
     }
 
     // https://runescape.wiki/w/Clan_Wars?oldid=3861059#Challenging_and_Entering_the_Portal
-    // TODO proper messages and options
+    // Options are from https://youtu.be/da053KpTwh8?t=206
+    // TODO proper messages when there's nothing to watch
     private suspend fun Player.watchOther() {
-        choice("You're not in a clan which is at war.") {
-            option("Watch a friend's war.") {
+        choice("Your clan does not appear to be in a clan war.") {
+            option("I want to watch a friend's clan war.") {
                 val friend = Players.find(nameEntry("Enter the name of a friend:"))
                 val war = friend?.clanWar
                 if (friend == null || war == null || !friend(friend) || war.stage == ClanWarStage.Setup || war.stage == ClanWarStage.Finished) {
@@ -95,7 +96,7 @@ class ClanWarsPortal : Script {
                 }
                 ClanWarsBattle.watch(this, war)
             }
-            option("Watch a random war.") {
+            option("Show me a battle - any battle.") {
                 val war = ClanWarsBattle.random()
                 if (war == null) {
                     message("There are no clan wars taking place at the moment.")
@@ -103,7 +104,7 @@ class ClanWarsPortal : Script {
                 }
                 ClanWarsBattle.watch(this, war)
             }
-            option("Stay here.")
+            option("Oh, forget it.")
         }
     }
 }

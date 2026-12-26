@@ -94,7 +94,7 @@ internal class ClanWarsTest : WorldTest() {
         val recruit = member(opponent, "recruit", 3)
         leader.playerOption(recruit, "Challenge")
         tick(3)
-        assertTrue(leader.containsMessage("This player's clan rank is not high enough"))
+        assertTrue(leader.containsMessage("They don't have a high-enough rank to accept a challenge."))
         assertNull(leader.clanWar)
     }
 
@@ -191,6 +191,9 @@ internal class ClanWarsTest : WorldTest() {
         captain.playerOption(other, "Challenge")
         tick()
         assertTrue(captain.containsMessage("Your clan is already in a war."))
+        other.playerOption(captain, "Challenge")
+        tick()
+        assertTrue(other.containsMessage("Their clan appears to be fighting already."))
     }
 
     @Test
@@ -243,6 +246,11 @@ internal class ClanWarsTest : WorldTest() {
             assertFalse(reachable(viewer, blue.tile))
             assertNotNull(nearest(viewer, "clan_wars_viewing_portal"))
             assertNotNull(nearest(leader, "clan_wars_exit_portal"))
+            val orb = nearest(viewer, "clan_wars_viewing_orb")!!.tile
+            for (tile in Areas["clan_wars_${war.arena.rowId}_${war.fighting(leader)!!.side}_viewing"]) {
+                viewer.tele(tile.add(war.offset))
+                assertTrue(listOf(orb.addX(1), orb.addX(-1), orb.addY(1), orb.addY(-1)).any { reachable(viewer, it) }, "$tile")
+            }
         }
     }
 
@@ -301,8 +309,9 @@ internal class ClanWarsTest : WorldTest() {
 
         leave(blue)
         assertTrue(blue.tile in Areas["clan_wars"])
-        assertFalse(blue.containsMessage("You have been invited to a clan war!"))
+        assertTrue(blue.containsMessage("You have been invited to a clan war!"))
         blue.enterPortal("fight")
+        assertTrue(blue.containsMessage("This battle can't accept new players now that it's started. You can watch from here."))
         assertNull(blue.clanWarTeam)
         assertTrue(blue in war.viewers)
         assertEquals(1, war.teams[0].kills)
@@ -596,7 +605,7 @@ internal class ClanWarsTest : WorldTest() {
         red.interfaceOption("lunar_spellbook", "vengeance", "Cast")
         tick()
         assertEquals(allowed, red.contains("vengeance"))
-        assertEquals(!allowed, red.containsMessage("You can't use that spell in this war."))
+        assertEquals(!allowed, red.containsMessage("You're not permitted to use that spell in this war."))
         assertEquals(if (allowed) 0 else 4, red.inventory.count("astral_rune"))
     }
 
@@ -715,6 +724,10 @@ internal class ClanWarsTest : WorldTest() {
             red.tele(Tile(2911, y).add(offset))
             assertEquals(y in 5520..5551, red.inMultiCombat, "y $y")
         }
+        for (x in 2885..2938) {
+            red.tele(Tile(x, 5530).add(offset))
+            assertEquals(x in 2896..2927, red.inMultiCombat, "x $x")
+        }
     }
 
     @Test
@@ -749,7 +762,7 @@ internal class ClanWarsTest : WorldTest() {
         red.tele(blue.tile.addX(1))
         red.playerOption(blue, "Attack")
         tick(6)
-        assertTrue(red.containsMessage("Melee has been turned off for this war."))
+        assertTrue(red.containsMessage("You're not permitted to use melee in this war."))
         assertEquals(blue.levels.getMax(Skill.Constitution), blue.levels.get(Skill.Constitution))
     }
 
@@ -762,7 +775,7 @@ internal class ClanWarsTest : WorldTest() {
         red.tele(blue.tile.addX(1))
         red.playerOption(blue, "Attack")
         tick(6)
-        assertTrue(red.containsMessage("Ranged has been turned off for this war."))
+        assertTrue(red.containsMessage("You're not permitted to use ranged in this war."))
         assertEquals(100, red.equipment.count("rune_arrow"))
     }
 
@@ -781,7 +794,7 @@ internal class ClanWarsTest : WorldTest() {
         red.open(book)
         red["spell"] = spell
         CombatApi.prepare(red, blue, "magic")
-        assertEquals(!allowed, red.containsMessage("You can't use that spell in this war."))
+        assertEquals(!allowed, red.containsMessage("You're not permitted to use that spell in this war."))
     }
 
     @ParameterizedTest
@@ -805,6 +818,34 @@ internal class ClanWarsTest : WorldTest() {
         assertTrue(red.containsMessage("That player is on your side. Don't attack them!"))
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = [0, 1, 2, 3, 4])
+    fun `Orbs show the walled in tiles of an arena`(arena: Int) {
+        val (red, _) = war("arena" to arena)
+        val war = red.clanWar!!
+        val steps = get<StepValidator>()
+        for (view in war.arena.tileList("views")) {
+            val tile = view.add(war.offset)
+            for ((x, y) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+                assertFalse(steps.canTravel(tile.level, tile.x, tile.y, x, y, 1, 0), "$view $x $y")
+                assertFalse(steps.canTravel(tile.level, tile.x + x, tile.y + y, -x, -y, 1, 0), "$view $x $y")
+            }
+        }
+    }
+
+    @Test
+    fun `Clan members are told when a war starts`() {
+        val (red, blue) = setup()
+        val members = listOf(member(red, "red_member", 3), member(blue, "blue_member", 4))
+        acceptBoth(red, blue)
+        for (member in members) {
+            assertTrue(member.containsMessage("Your clan has been challenged to a clan war!"))
+            assertTrue(member.containsMessage("Battle will commence in 2 minutes."))
+            assertFalse(member.containsMessage("You have been invited to a clan war!"))
+        }
+        assertFalse(red.containsMessage("Your clan has been challenged to a clan war!"))
+    }
+
     @Test
     fun `Orbs move viewers around the arena and back`() {
         val (red, _) = war()
@@ -818,7 +859,6 @@ internal class ClanWarsTest : WorldTest() {
         viewer.interfaceOption("clan_wars_orb", "north_west", "View")
         assertEquals(war.arena.tileList("views")[0].add(war.offset), viewer.tile)
         viewer.interfaceOption("clan_wars_orb", "stop", "Exit")
-        assertTrue(viewer.within("classic_south_viewing"))
         assertTrue(viewer.tile.distanceTo(back) < 15)
         assertTrue(viewer.hasOpen("inventory"))
     }

@@ -142,16 +142,17 @@ class ClanWarsChallenge : Script {
             message("The other player is busy.", ChatType.Trade)
             return
         }
-        message("Sending challenge request...", ChatType.Trade) // TODO proper message
+        message("Sending challenge request...", ChatType.Trade) // https://youtu.be/Ka7CZpzbm_0?t=3
         if (!target.hasRequest(this, "clan_war")) {
-            target.message("wishes to challenge your clan to a clan war.", ChatType.ChallengeClanWar, name = name) // TODO proper message
+            target.message("wishes to challenge your clan to a Clan War.", ChatType.ChallengeClanWar, name = name) // TODO proper message, only the end is seen in https://youtu.be/0b4MKSTUrxo?t=6
         }
         request(target, "clan_war") { requester, acceptor ->
             setup(requester, acceptor)
         }
     }
 
-    // TODO proper messages
+    // Messages about the other player are from https://youtu.be/Ka7CZpzbm_0?t=3
+    // TODO proper messages for the rest
     private fun Player.canChallenge(target: Player): Boolean {
         val clan = clan
         val other = target.clan
@@ -160,9 +161,9 @@ class ClanWarsChallenge : Script {
             !clan.hasRank(this, ClanRank.Captain) -> "Your clan rank is not high enough to challenge other clans."
             other == null -> "This player is not in a clan."
             other.owner == clan.owner -> "You can't challenge someone from your own clan."
-            !other.hasRank(target, ClanRank.Captain) -> "This player's clan rank is not high enough to accept challenges."
+            !other.hasRank(target, ClanRank.Captain) -> "They don't have a high-enough rank to accept a challenge."
             ClanWarsBattle.war(clan) != null -> "Your clan is already in a war."
-            ClanWarsBattle.war(other) != null -> "This player's clan is already in a war."
+            ClanWarsBattle.war(other) != null -> "Their clan appears to be fighting already."
             target.tile !in Areas["clan_wars"] -> "The other player has left the Challenge Hall."
             else -> return true
         }

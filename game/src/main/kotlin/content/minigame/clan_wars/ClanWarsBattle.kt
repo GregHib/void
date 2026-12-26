@@ -165,7 +165,7 @@ class ClanWarsBattle : Script {
                     if (member == team.leader) {
                         continue
                     }
-                    invite(member)
+                    announce(member)
                 }
             }
             AuditLog.event(war.teams[0].leader, "started_clan_war", war.teams[1].leader, arena.rowId)
@@ -175,12 +175,21 @@ class ClanWarsBattle : Script {
         }
 
         /**
-         * Seen on returning to the hall during a war: https://youtu.be/FrZ6dKCt60Q?t=122
-         * TODO unverified if it's also what's sent when a war starts
+         * Sent as a war starts: https://youtu.be/da053KpTwh8?t=325
+         */
+        private fun announce(player: Player) {
+            player.message("<red>Your clan has been challenged to a clan war!", ChatType.ClanChat)
+            player.message("<red>Step through the purple portal in the Challenge Hall.", ChatType.ClanChat)
+            player.message("<red>Battle will commence in 2 minutes.", ChatType.ClanChat)
+        }
+
+        /**
+         * Sent on returning to the hall during a war: https://youtu.be/FrZ6dKCt60Q?t=122
+         * Even if it can't be joined anymore: https://youtu.be/VUrbXy6lDd0
          */
         private fun invite(player: Player) {
-            player.message("<dark_red>You have been invited to a clan war!", ChatType.ClanChat)
-            player.message("<dark_red>Step through the purple portal in the southern end of the Challenge Hall.", ChatType.ClanChat)
+            player.message("<red>You have been invited to a clan war!", ChatType.ClanChat)
+            player.message("<red>Step through the purple portal in the southern end of the Challenge Hall.", ChatType.ClanChat)
         }
 
         /**
@@ -218,7 +227,7 @@ class ClanWarsBattle : Script {
                 return
             }
             sendToHall(player)
-            if (war != null && war.open && war.teams.any { it.includes(player) }) {
+            if (war != null && war.stage != ClanWarStage.Finished && war.teams.any { it.includes(player) }) {
                 invite(player)
             }
         }

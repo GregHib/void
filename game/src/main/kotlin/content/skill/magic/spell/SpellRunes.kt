@@ -41,7 +41,7 @@ object SpellRunes {
         if (!ClanWarsRestrictions.allowedSpell(player, spell)) {
             error = TransactionError.Deficient(0)
             if (message) {
-                player.message("You can't use that spell in this war.") // TODO proper message
+                player.message("You're not permitted to use that spell in this war.") // TODO proper message
             }
             return
         }
