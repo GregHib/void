@@ -34,3 +34,136 @@ y = [5508, 5511]
 [clan_wars_ffa_dangerous_lobby]
 x = [3002, 3012]
 y = [5508, 5511]
+
+# Arenas are copied into an instance for each war, areas are where they are on the map.
+# Clans arrive in the row in front of their exit portal, as seen in the turrets https://youtu.be/UMDKeGebzmc?t=18,
+# forest https://youtu.be/Ka7CZpzbm_0?t=59 and quarry https://youtu.be/FrZ6dKCt60Q?t=124
+# Viewers arrive on the portal out of the viewing area, as seen in the quarry https://youtu.be/MwKsRbjySs4?t=219
+# and forest https://youtu.be/Ka7CZpzbm_0?t=49
+
+[clan_wars_classic]
+x = [3264, 3327]
+y = [3712, 3839]
+
+# All multicombat since 15 June 2009: https://runescape.wiki/w/Clan_Wars?oldid=3861059
+[clan_wars_classic_multi]
+x = [3264, 3327]
+y = [3712, 3839]
+tags = ["multi_combat"]
+
+[clan_wars_classic_south]
+x = [3298, 3301]
+y = [3722, 3722]
+
+[clan_wars_classic_north]
+x = [3290, 3293]
+y = [3830, 3830]
+
+# The east half of the portals is inside of the wall
+[clan_wars_classic_south_viewing]
+x = [3321, 3321]
+y = [3774, 3775]
+
+[clan_wars_classic_north_viewing]
+x = [3321, 3321]
+y = [3776, 3777]
+
+[clan_wars_plateau]
+x = [2840, 2911]
+y = [5888, 5951]
+
+[clan_wars_plateau_multi]
+x = [2840, 2911]
+y = [5888, 5951]
+tags = ["multi_combat"]
+
+[clan_wars_plateau_south]
+x = [2882, 2885]
+y = [5900, 5900]
+
+[clan_wars_plateau_north]
+x = [2882, 2885]
+y = [5941, 5941]
+
+[clan_wars_plateau_south_viewing]
+x = [2851, 2851]
+y = [5906, 5906]
+
+[clan_wars_plateau_north_viewing]
+x = [2851, 2851]
+y = [5935, 5935]
+
+[clan_wars_quarry]
+x = [2880, 2943]
+y = [5504, 5567]
+
+# The middle of the arena. North and south edges are where the multicombat icon changes in https://youtu.be/Pu6FkJ0SXQU?t=9
+# and https://youtu.be/orwPan8qgCg?t=38, the west edge in https://youtu.be/MwKsRbjySs4?t=29 and the east edge mirrors it
+[clan_wars_quarry_multi]
+x = [2896, 2927]
+y = [5520, 5551]
+tags = ["multi_combat"]
+
+[clan_wars_quarry_south]
+x = [2889, 2893]
+y = [5515, 5515]
+
+[clan_wars_quarry_north]
+x = [2931, 2935]
+y = [5558, 5558]
+
+[clan_wars_quarry_south_viewing]
+x = [2908, 2909]
+y = [5538, 5539]
+
+[clan_wars_quarry_north_viewing]
+x = [2914, 2915]
+y = [5534, 5535]
+
+# "entirely a single-combat zone" https://web.archive.org/web/20130127050714/http://tip.it/runescape/pages/view/clan_wars.htm
+# No multicombat icon in the middle either https://youtu.be/Ka7CZpzbm_0?t=90
+[clan_wars_forest]
+x = [2880, 2943]
+y = [5632, 5695]
+
+[clan_wars_forest_south]
+x = [2891, 2893]
+y = [5641, 5641]
+
+[clan_wars_forest_north]
+x = [2929, 2931]
+y = [5686, 5686]
+
+[clan_wars_forest_south_viewing]
+x = [2895, 2895]
+y = [5662, 5662]
+
+[clan_wars_forest_north_viewing]
+x = [2928, 2928]
+y = [5665, 5665]
+
+[clan_wars_turrets]
+x = [2688, 2751]
+y = [5504, 5631]
+
+[clan_wars_turrets_multi]
+x = [2688, 2751]
+y = [5504, 5631]
+tags = ["multi_combat"]
+
+[clan_wars_turrets_south]
+x = [2729, 2732]
+y = [5511, 5511]
+
+[clan_wars_turrets_north]
+x = [2707, 2710]
+y = [5624, 5624]
+
+# Out of seven portals on each side viewers arrive at the one in the corner https://youtu.be/ojstV0_zuF8?t=155
+[clan_wars_turrets_south_viewing]
+x = [2748, 2748]
+y = [5506, 5506]
+
+[clan_wars_turrets_north_viewing]
+x = [2690, 2690]
+y = [5629, 5629]

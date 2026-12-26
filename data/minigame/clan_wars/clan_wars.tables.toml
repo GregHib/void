@@ -1,0 +1,74 @@
+# Arenas in the order of enum 1604
+[clan_wars_arenas]
+corner = "tile"          # South-west of the area of the map to copy
+width = "int"            # Zones to copy
+height = "int"
+barrier_y = "int"
+barrier_x = "list<int>"  # Pairs of first and last x, left open where viewing areas are in the way
+barrier = "list<obj>"    # Repeated along the row
+barrier_rotation = "int"
+barrier_anim = "list<string>"
+barrier_ticks = "int"    # Length of the animation
+barrier_sunk = "obj"
+views = "list<tile>"     # North-west, north-east, south-west, south-east and centre. On the tiles walled in by object 83, or 4451 in the forest
+
+[.classic]
+corner = { x = 3264, y = 3712 }
+width = 8
+height = 16
+# South of the skeleton the centre view is on https://youtu.be/CUs-67PdGQM?t=134
+barrier_y = 3775
+barrier_x = [3269, 3317]
+barrier = ["clan_wars_barrier_classic_1", "clan_wars_barrier_classic_2", "clan_wars_barrier_classic_3"]
+barrier_anim = ["clan_wars_barrier_classic_1", "clan_wars_barrier_classic_2", "clan_wars_barrier_classic_3"]
+barrier_ticks = 3
+views = [{ x = 3278, y = 3816 }, { x = 3311, y = 3806 }, { x = 3286, y = 3729 }, { x = 3306, y = 3736 }, { x = 3296, y = 3776 }]
+
+[.plateau]
+corner = { x = 2816, y = 5888 }
+width = 16
+height = 8
+barrier_y = 5921
+barrier_x = [2856, 2907]
+barrier = ["clan_wars_barrier_plateau"]
+barrier_anim = ["clan_wars_barrier_stalagmites"]
+barrier_ticks = 7
+views = [{ x = 2869, y = 5933 }, { x = 2898, y = 5937 }, { x = 2871, y = 5907 }, { x = 2896, y = 5908 }, { x = 2884, y = 5923 }]
+
+[.quarry]
+corner = { x = 2880, y = 5504 }
+width = 8
+height = 8
+# Between the hut and the south side of its barrel https://youtu.be/MwKsRbjySs4?t=72
+barrier_y = 5537
+barrier_x = [2885, 2904, 2911, 2912, 2919, 2938]
+barrier = ["clan_wars_barrier_quarry"]
+barrier_anim = ["clan_wars_barrier_rock"]
+barrier_ticks = 7
+barrier_sunk = "clan_wars_barrier_quarry_sunk"
+views = [{ x = 2896, y = 5553 }, { x = 2928, y = 5552 }, { x = 2895, y = 5522 }, { x = 2929, y = 5524 }, { x = 2912, y = 5543 }]
+
+[.forest]
+corner = { x = 2880, y = 5632 }
+width = 8
+height = 8
+barrier_y = 5666
+barrier_x = [2884, 2924, 2935, 2939]
+barrier = ["clan_wars_barrier_forest"]
+barrier_anim = ["clan_wars_barrier_tree"]
+barrier_ticks = 7
+views = [{ x = 2895, y = 5680 }, { x = 2925, y = 5679 }, { x = 2898, y = 5648 }, { x = 2928, y = 5647 }, { x = 2908, y = 5667 }]
+
+[.turrets]
+corner = { x = 2688, y = 5504 }
+width = 8
+height = 16
+# North of the tree the centre view is on https://youtu.be/VUrbXy6lDd0?t=74
+barrier_y = 5568
+barrier_x = [2692, 2747]
+barrier = ["clan_wars_barrier_turrets"]
+barrier_rotation = 3
+barrier_anim = ["clan_wars_barrier_wall"]
+barrier_ticks = 7
+barrier_sunk = "clan_wars_barrier_turrets_sunk"
+views = [{ x = 2709, y = 5598 }, { x = 2733, y = 5597 }, { x = 2706, y = 5538 }, { x = 2730, y = 5537 }, { x = 2714, y = 5567 }]

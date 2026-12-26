@@ -43,6 +43,10 @@ class RingOfLife : Script {
     }
 
     private fun activateRingOfLife(player: Player) {
+        // Checked first so the ring isn't used up where teleporting is blocked
+        if (!Teleport.takeOff(player, "jewellery", "")) {
+            return
+        }
         if (!player.equipment.discharge(player, EquipSlot.Ring.index)) {
             return
         }

@@ -61,11 +61,6 @@ class ClanWarsFreeForAll : Script {
             set(key, if (get(key, 0) == 1) 0 else 1)
         }
 
-        // Clan Wars challenge portal - not yet implemented
-        objectOperate("Enter", "clan_wars_challenge_portal") {
-            message("Clan Wars is still under construction.")
-        }
-
         // Exit portal - reads varbit 5279 to determine which arena the player entered from
         objectOperate("Leave", "clan_wars_portal_ffa_safe_exit") {
             tele(outside)
@@ -75,7 +70,10 @@ class ClanWarsFreeForAll : Script {
 
         // Overlay: covers both arenas including the lobby at y=5511
         entered("clan_wars_ffa") {
-            open("clan_wars")
+            // Some of the arenas used for wars overlap it on the map and have their own overlay
+            if (clanWar == null) {
+                open("clan_wars")
+            }
         }
 
         exited("clan_wars_ffa") {

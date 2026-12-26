@@ -1,10 +1,10 @@
 [clan_wars_portal_ffa_safe]
 id = 38698
-examine = "A portal to a safe free-for-all fighting area."
+examine = "Enter a free-for-all arena where your items will be safe."
 
 [clan_wars_portal_ffa_dangerous]
 id = 38699
-examine = "A portal to a dangerous free-for-all fighting area."
+examine = "Enter a free-for-all arena where your items may be lost."
 
 [clan_wars_challenge_portal]
 id = 28213
@@ -13,3 +13,74 @@ examine = "A portal to the Clan Wars arena."
 [clan_wars_portal_ffa_safe_exit]
 id = 38700
 examine = "Leave the free-for-all fighting area."
+
+[clan_wars_exit_portal_classic]
+id = 28214
+examine = "A portal out of the arena." # TODO proper examine
+
+[clan_wars_exit_portal_plateau]
+id = 38696
+examine = "A portal out of the arena." # TODO proper examine
+
+[clan_wars_exit_portal_quarry]
+id = 38695
+examine = "A portal out of the arena." # TODO proper examine
+
+[clan_wars_exit_portal_forest]
+id = 38694
+examine = "A portal out of the arena." # TODO proper examine
+
+[clan_wars_exit_portal_turrets]
+id = 28139
+examine = "A portal out of the arena." # TODO proper examine
+
+[clan_wars_viewing_portal]
+id = 28140
+examine = "A portal out of the viewing area." # TODO proper examine
+
+[clan_wars_viewing_portal_small]
+id = 38697
+examine = "A portal out of the viewing area." # TODO proper examine
+
+[clan_wars_viewing_orb]
+id = 28194
+examine = "Shows other parts of the arena." # TODO proper examine
+
+[clan_wars_viewing_orb_small]
+id = 38693
+examine = "Shows other parts of the arena." # TODO proper examine
+
+[clan_wars_barrier_classic_1]
+id = 28174
+examine = "A barrier between the clans." # TODO proper examine
+
+[clan_wars_barrier_classic_2]
+id = 28175
+examine = "A barrier between the clans." # TODO proper examine
+
+[clan_wars_barrier_classic_3]
+id = 28176
+examine = "A barrier between the clans." # TODO proper examine
+
+[clan_wars_barrier_quarry]
+id = 38685
+examine = "A barrier between the clans." # TODO proper examine
+
+[clan_wars_barrier_plateau]
+id = 38687
+examine = "A barrier between the clans." # TODO proper examine
+
+[clan_wars_barrier_forest]
+id = 38689
+examine = "A barrier between the clans." # TODO proper examine
+
+[clan_wars_barrier_turrets]
+id = 38691
+examine = "A barrier between the clans." # TODO proper examine
+
+# Left on the ground where the barrier was, already part of the map in the plateau and forest
+[clan_wars_barrier_quarry_sunk]
+id = 38684
+
+[clan_wars_barrier_turrets_sunk]
+id = 38690

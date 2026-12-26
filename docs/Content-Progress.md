@@ -87,7 +87,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 
 - Sorceress' Garden
 - TzHaar Fight Caves
-- Clan Wars (with bots)
+- Clan Wars (clan versus clan wars, and free-for-all with bots)
 - Vinesweeper
 - Mage Training Arena
 - Duel Arena

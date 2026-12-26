@@ -48,6 +48,15 @@ class ItemTake : Script {
     companion object {
         private val logger = InlineLogger()
         suspend fun take(player: Player, target: FloorItem, telegrab: Boolean = false): Boolean {
+            val blocked: String? = when {
+                target.def.options.contains("Eat") -> player["no_food_message"]
+                target.def.options.contains("Drink") -> player["no_drinks_message"]
+                else -> null
+            }
+            if (blocked != null) {
+                player.message(blocked)
+                return false
+            }
             val item = Items.takeable(player, target, telegrab) ?: return false
             if (player.inventory.isFull() && (!player.inventory.stackable(item) || !player.inventory.contains(item))) {
                 player.inventoryFull()
