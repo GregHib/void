@@ -403,6 +403,17 @@ internal class DuelTest : WorldTest() {
     }
 
     @Test
+    fun `Instant special attacks don't work when specials are turned off`() {
+        val (player, _) = fight(staked = false, rules = listOf("no_special"))
+        player.equipment.set(EquipSlot.Weapon.index, "dragon_battleaxe")
+        val strength = player.levels.get(Skill.Strength)
+        player["special_attack"] = true
+        assertFalse(player["special_attack", false])
+        assertEquals(strength, player.levels.get(Skill.Strength))
+        assertTrue(player.containsMessage("You can't use special attacks in this duel."))
+    }
+
+    @Test
     fun `No prayer rule blocks prayers until the duel ends`() {
         val (player, opponent) = fight(staked = false, rules = listOf("no_prayer"))
         player.levels.set(Skill.Prayer, 10)

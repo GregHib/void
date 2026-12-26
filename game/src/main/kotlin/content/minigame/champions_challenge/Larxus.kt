@@ -1,5 +1,6 @@
 package content.minigame.champions_challenge
 
+import content.entity.player.bank.bank
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -19,6 +20,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
@@ -153,14 +155,13 @@ class Larxus : Script {
         if (!get("champion_defeated_gnome", false)) {
             return
         }
-        val remaining = KNOWLEDGE_SCROLLS - get("champions_knowledge_scrolls_claimed", 0)
+        val remaining = unclaimedScrolls(this)
         val coins = !get("champions_coins_claimed", false)
         if (remaining <= 0 && !coins) {
             return
         }
         val scrolls = remaining.coerceAtMost(inventory.spaces)
         if (scrolls > 0 && inventory.add("scroll_of_knowledge", scrolls)) {
-            inc("champions_knowledge_scrolls_claimed", scrolls)
             if (scrolls < remaining) {
                 npc<Neutral>("Here are some of the rewards you earned for defeating the Gnome Champions of Champions, Glophren. I'll give you the rest when you have some free space in your inventory for it.")
             } else {
@@ -214,10 +215,19 @@ class Larxus : Script {
     }
 
     companion object {
-        const val KNOWLEDGE_SCROLLS = 4
+        private const val KNOWLEDGE_SCROLLS = 4
         private const val COINS = 50_000
         private const val OPEN_TICKS = 100 // TODO unverified
         private val statue = Tile(3184, 9766)
         private val trapdoor = Tile(3189, 9764)
+
+        /**
+         * Scrolls of knowledge which haven't been used and aren't owned, as Larxus replaces those which are lost
+         * https://runescape.wiki/w/Scroll_of_knowledge
+         */
+        fun unclaimedScrolls(player: Player): Int {
+            val owned = listOf(player.inventory, player.bank, player.beastOfBurden).sumOf { it.count("scroll_of_knowledge") }
+            return (KNOWLEDGE_SCROLLS - player["champions_knowledge_scrolls_used", 0] - owned).coerceAtLeast(0)
+        }
     }
 }

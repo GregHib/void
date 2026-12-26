@@ -138,7 +138,7 @@ class ChampionFight :
         if (get("completed_champions_challenges", 0) > 0 && !get("champions_calling_beads_claimed", false)) {
             npc<Happy>("larxus_champions_challenge", "Congratulations! The champions and I have a reward for you. Come and talk to me to collect it.")
         }
-        if (get("champion_defeated_gnome", false) && (!get("champions_coins_claimed", false) || get("champions_knowledge_scrolls_claimed", 0) < Larxus.KNOWLEDGE_SCROLLS)) {
+        if (get("champion_defeated_gnome", false) && (!get("champions_coins_claimed", false) || Larxus.unclaimedScrolls(this) > 0)) {
             // https://youtu.be/6NzA5xHZ01s?t=287
             npc<Happy>("larxus_champions_challenge", "Congratulations! I have some extra rewards for your victory over the Gnome Champion. Come and talk to me to collect them.")
         }
@@ -170,7 +170,10 @@ class ChampionFight :
             val training = champion.rowId == "leprechaun"
             val npc = NPCs.add(champion.npc("npc"), (if (training) dummy else centre).add(offset), ticks = -1, owner = player)
             player["champion_index"] = npc.index
-            player.markHint(npc)
+            // Glophren has no arrow, it would tell him apart from his illusions: https://youtu.be/6NzA5xHZ01s?t=152
+            if (champion.rowId != "gnome") {
+                player.markHint(npc)
+            }
             if (training) {
                 npc.face(npc.tile.addX(1))
                 npc.softTimers.start("leprechaun_training")

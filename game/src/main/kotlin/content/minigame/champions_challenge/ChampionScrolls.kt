@@ -62,6 +62,7 @@ class ChampionScrolls : Script {
             return
         }
         if (inventory.remove("scroll_of_knowledge")) {
+            inc("champions_knowledge_scrolls_used")
             exp(skill, EXPERIENCE)
             message("As you read the scroll, you learn some advanced combat techniques known only to champions. You gain ${EXPERIENCE.toInt()} ${skill.name} XP.")
         }

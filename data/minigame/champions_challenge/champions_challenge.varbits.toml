@@ -151,7 +151,7 @@ id = 6764
 persist = true
 format = "int"
 
-[champions_knowledge_scrolls_claimed]
+[champions_knowledge_scrolls_used]
 id = 6765
 persist = true
 format = "int"

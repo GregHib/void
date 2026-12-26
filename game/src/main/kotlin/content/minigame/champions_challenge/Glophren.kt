@@ -6,7 +6,6 @@ import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
 import world.gregs.voidps.engine.Script
-import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
@@ -17,7 +16,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectShape
-import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -31,14 +30,8 @@ import world.gregs.voidps.type.random
 class Glophren : Script {
 
     init {
-        npcTimerStart("glophren_vanish") { VANISH_TICKS }
-
-        npcTimerTick("glophren_vanish") {
-            val player = owner ?: return@npcTimerTick Timer.CANCEL
-            if (!get("vanished", false) && !dead) {
-                vanish(this, player)
-            }
-            Timer.CONTINUE
+        npcSpawn("glophren") {
+            queueVanish(this)
         }
 
         // Every illusion looks as hurt as he is
@@ -66,6 +59,19 @@ class Glophren : Script {
         }
     }
 
+    /**
+     * Queued as an npc only has one timer, which poison would take
+     */
+    private fun queueVanish(npc: NPC) {
+        npc.queue("glophren_vanish", VANISH_TICKS) {
+            val player = owner ?: return@queue
+            if (!get("vanished", false) && !dead) {
+                vanish(this, player)
+            }
+            queueVanish(this)
+        }
+    }
+
     private fun vanish(npc: NPC, player: Player) {
         val offset = player.instanceOffset()
         val tiles = hidingTiles.map { it.add(offset) }.shuffled(random)
@@ -87,7 +93,6 @@ class Glophren : Script {
         npc.stop("movement_delay")
         removeIllusions(player)
         npc.tele(centre.add(player.instanceOffset()))
-        player.markHint(npc)
         Combat.combat(npc, player)
     }
 
@@ -109,7 +114,6 @@ class Glophren : Script {
         fun start(player: Player, glophren: NPC) {
             player["in_multi_combat"] = true
             glophren["in_multi_combat"] = true
-            glophren.softTimers.start("glophren_vanish")
             raiseCage(player)
         }
 

@@ -4,7 +4,11 @@ import WorldTest
 import containsMessage
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
+import content.entity.combat.target
 import content.entity.combat.underAttack
+import content.entity.effect.toxin.poison
+import content.entity.player.bank.bank
+import content.entity.player.combat.special.specialAttackEnergy
 import content.skill.magic.spell.spell
 import content.skill.prayer.PrayerConfigs
 import content.skill.summoning.follower
@@ -44,9 +48,11 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Delta
@@ -224,13 +230,40 @@ internal class ChampionsChallengeTest : WorldTest() {
     @Test
     fun `Special attacks are turned off against the imp`() {
         val player = player()
-        player["champions_arena"] = true
-        player["champion_challenge"] = "imp"
+        player.equipment.set(EquipSlot.Weapon.index, "dragon_dagger")
+        player["special_attack"] = true
+        challenge(player, "imp")
+        descend(player)
+        assertFalse(player["special_attack", false])
+
+        // Works as soon as it's turned on
+        player.equipment.set(EquipSlot.Weapon.index, "dragon_battleaxe")
         player["special_attack"] = true
         assertFalse(player["special_attack", false])
-        player["champion_challenge"] = "giant"
+        assertEquals(1, player.levels.get(Skill.Strength))
+        assertEquals(1000, player.specialAttackEnergy)
+        assertTrue(player.containsMessage("You're not allowed to use special attacks in this duel."))
+        tick(2)
+        assertNotNull(player.dialogue)
+
+        leave(player)
         player["special_attack"] = true
-        assertTrue(player["special_attack", false])
+        assertTrue(player.levels.get(Skill.Strength) > 1)
+    }
+
+    @TestFactory
+    fun `Dragonfire shields count as magic`() = listOf("giant" to false, "jogre" to true).map { (champion, allowed) ->
+        dynamicTest("Discharge against $champion is $allowed") {
+            val player = player("shield_$champion")
+            player.equipment.set(EquipSlot.Shield.index, "dragonfire_shield_charged", 5)
+            challenge(player, champion)
+            descend(player)
+            enterArena(player)
+            player.target = champion(player)!!
+            player.interfaceOption("worn_equipment", "shield_slot", "*", optionIndex = 1, item = player.equipment[EquipSlot.Shield.index])
+            assertEquals(if (allowed) 4 else 5, player.equipment.charges(player, EquipSlot.Shield.index))
+            assertEquals(!allowed, player.containsMessage("You're only allowed to use melee combat in this duel."))
+        }
     }
 
     @Test
@@ -418,6 +451,22 @@ internal class ChampionsChallengeTest : WorldTest() {
         tick(3)
         assertFalse(glophren["vanished", false])
         assertEquals(0, NPCs.at(player.tile.regionLevel).count { it.id == "glophren_illusion" })
+
+        // An npc only has one timer, which poison takes
+        player.poison(glophren, 48)
+        tickIf(60) { !glophren["vanished", false] }
+        assertTrue(glophren["vanished", false])
+    }
+
+    @Test
+    fun `Glophren isn't pointed out`() {
+        val player = player()
+        defeat(player, lesser + "human")
+        player["champion_challenge"] = "gnome"
+        createObject("champions_statue_opened", Tile(3184, 9766))
+        descend(player)
+        enterArena(player)
+        assertFalse(champion(player)!!.contains("hinted_players"))
     }
 
     @Test
@@ -464,14 +513,34 @@ internal class ChampionsChallengeTest : WorldTest() {
         assertEquals(2, player.inventory.count("scroll_of_knowledge"))
         assertFalse(player["champions_coins_claimed", false])
 
-        player.inventory.clear()
+        player.inventory.remove("lobster", 26)
         talk(player)
-        assertEquals(2, player.inventory.count("scroll_of_knowledge"))
+        assertEquals(4, player.inventory.count("scroll_of_knowledge"))
         assertEquals(50_000, player.inventory.count("coins"))
 
         player.inventory.clear()
+        player.bank.add("scroll_of_knowledge", 4)
         talk(player)
         assertTrue(player.inventory.isEmpty())
+    }
+
+    @Test
+    fun `Lost scrolls of knowledge are replaced but used ones aren't`() {
+        val player = player()
+        defeat(player, lesser + "human" + "gnome" + "leprechaun")
+        player["champions_calling_beads_claimed"] = true
+        talk(player)
+        assertEquals(4, player.inventory.count("scroll_of_knowledge"))
+        player.experience.set(Skill.Attack, 101_333.0)
+        learn(player)
+        assertEquals(3, player.inventory.count("scroll_of_knowledge"))
+        player.closeInterfaces()
+
+        player.inventory.remove("scroll_of_knowledge")
+        talk(player)
+        assertEquals(3, player.inventory.count("scroll_of_knowledge"))
+        talk(player)
+        assertEquals(3, player.inventory.count("scroll_of_knowledge"))
     }
 
     @Test

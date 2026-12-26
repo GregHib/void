@@ -45,8 +45,7 @@ class ChampionRules : Script {
 
         variableSet("special_attack") { _, _, to ->
             if (to == true && duelRules?.bool("special") == false) {
-                specialAttack = false
-                refuse("you're not allowed to use special attacks in this duel.")
+                interrupt("you're not allowed to use special attacks in this duel.")
             }
         }
 
@@ -81,13 +80,19 @@ class ChampionRules : Script {
      * Larxus butts in to stop the player, once at a time as attacking is retried whenever the champion lands a hit
      */
     private fun Player.refuse(reason: String) {
-        if (dialogue != null || queue.contains("larxus_rule")) {
-            return
+        if (interrupt(reason)) {
+            message("<red>${reason.replaceFirstChar { it.uppercase() }}")
         }
-        message("<red>${reason.replaceFirstChar { it.uppercase() }}")
+    }
+
+    private fun Player.interrupt(reason: String): Boolean {
+        if (dialogue != null || queue.contains("larxus_rule")) {
+            return false
+        }
         queue("larxus_rule") {
             npc<Neutral>("larxus_champions_challenge", "I believe I mentioned that $reason")
         }
+        return true
     }
 
     companion object {
@@ -119,6 +124,14 @@ class ChampionRules : Script {
                 player["blocked_equip_slots"] = setOf(EquipSlot.Shield)
                 player["blocked_equip_message"] = "You're not supposed to have anything that can be worn in your shield slot."
             }
+            if (!champion.bool("special")) {
+                player.specialAttack = false
+                player["no_special_message"] = "<red>You're not allowed to use special attacks in this duel."
+            }
+            val styles = champion.stringList("styles")
+            if (styles.isNotEmpty() && !styles.contains("magic")) {
+                player["no_magic_message"] = "<red>${champion.string("style_message").replaceFirstChar { it.uppercase() }}"
+            }
             if (!champion.bool("prayer")) {
                 player.clear(player.getActivePrayerVarKey())
                 player[PrayerConfigs.USING_QUICK_PRAYERS] = false
@@ -131,6 +144,8 @@ class ChampionRules : Script {
             player.clear("blocked_equip_slots")
             player.clear("blocked_equip_message")
             player.clear("no_prayer_message")
+            player.clear("no_special_message")
+            player.clear("no_magic_message")
         }
     }
 }
