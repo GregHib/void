@@ -11,7 +11,9 @@ import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Mode
 import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.mode.move.Movement
+import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
+import org.rsmod.game.pathfinder.LineValidator
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -79,6 +81,9 @@ class CombatMovement(
                 skip = recalculate() && wasEmpty
             }
             super.tick()
+            if (attack()) {
+                return
+            }
             if (character is NPC && character.ownerIndex != -1) {
                 // An owned familiar that can't make progress towards a target it isn't yet close
                 // to (no path exists, e.g. the target fled somewhere unreachable) gives up after a
@@ -99,7 +104,7 @@ class CombatMovement(
                 character.mode = EmptyMode
                 return
             }
-            if (skip || attack()) {
+            if (skip) {
                 return
             }
             if (character.hasClock("movement_delay") || character.visuals.moved || getTarget() != null || character is NPC) {
@@ -129,6 +134,12 @@ class CombatMovement(
     fun inAttackRange(): Boolean {
         val attackRange = attackRange()
         val melee = attackRange == 1 && character["weapon", Item.EMPTY].def["weapon_type", ""] != "salamander"
+        if (melee && character.tile.distanceTo(target.tile) <= 1) {
+            val validator = get<LineValidator>()
+            if (!validator.hasLineOfSight(character, target)) {
+                return false
+            }
+        }
         return arrived(if (melee) -1 else attackRange)
     }
 
