@@ -960,6 +960,7 @@ id = 2022
 id = 2023
 weight = 0.51
 aka = ["the_blurberry_cocktail_guide"]
+book = "cocktail_guide"
 examine = "A book on tree gnome cocktails."
 
 [cocktail_guide_noted]

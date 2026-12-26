@@ -193,7 +193,7 @@ class HopsPatchTest : WorldTest() {
     @TestFactory
     fun `Harvest farming patch`() = listOf(
         Pair("hammerstone", Item("hammerstone_hops", 3)),
-        Pair("barley", Item("barley_malt", 3)),
+        Pair("barley", Item("barley", 3)),
         Pair("asgarnian", Item("asgarnian_hops", 3)),
         Pair("jute", Item("jute_fibre", 3)),
         Pair("yanillian", Item("yanillian_hops", 3)),

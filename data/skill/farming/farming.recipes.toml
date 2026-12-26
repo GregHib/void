@@ -2,3 +2,13 @@
 requires = ["knife"]
 remove = ["evil_turnip"]
 add = ["carved_evil_turnip"]
+
+[calquat_keg]
+requires = ["knife"]
+remove = ["calquat_fruit"]
+add = ["calquat_keg"]
+type = "cut"
+animation = "farming_keg_scoop"
+ticks = 2
+# TODO proper message
+message = "You carve the calquat fruit into a keg."

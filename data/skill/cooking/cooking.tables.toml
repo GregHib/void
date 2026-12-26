@@ -83,6 +83,26 @@ chance_cook_o_matic = [255, 254]
 chance_gauntlet = [255, 254]
 cooked = "drunk_dragon"
 
+# Warming always works and gives no experience, https://runescape.wiki/w/Chocolate_Saturday?oldid=3844544
+[.mixed_saturday_poured]
+level = 33
+xp = 0
+range_only = true
+chance_range = [255, 255]
+chance_cook_o_matic = [255, 255]
+chance_gauntlet = [255, 255]
+cooked = "mixed_saturday_heated"
+
+# https://runescape.wiki/w/Barley_malt?oldid=3843624
+[.barley]
+level = 1
+xp = 0
+range_only = true
+chance_range = [255, 255]
+chance_cook_o_matic = [255, 255]
+chance_gauntlet = [255, 255]
+cooked = "barley_malt"
+
 [.nettle_water]
 level = 20
 xp = 520

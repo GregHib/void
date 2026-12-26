@@ -17,3 +17,13 @@ to = { x = 2838, y = 10125 }
 option = "Go-through"
 tile = { x = 2838, y = 10123 }
 to = { x = 2780, y = 10161 }
+
+[dwarf_keldagrim_stairs_lower]
+option = "Climb-up"
+tile = { x = 2915, y = 10196 }
+to = { x = 2914, y = 10196, level = 1 }
+
+[dwarf_keldagrim_stairs_upper]
+option = "Climb-down"
+tile = { x = 2915, y = 10196, level = 1 }
+to = { x = 2917, y = 10196 }

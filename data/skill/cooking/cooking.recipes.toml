@@ -497,3 +497,74 @@ remove = ["bowl", "cooked_sweetcorn"]
 add = ["sweetcorn_bowl"]
 ticks = 2
 message = "You put the cooked sweetcorn into the bowl."
+
+[lemon_slices]
+requires = ["knife"]
+remove = ["lemon"]
+add = ["lemon_slices"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the lemon into slices."
+
+[lemon_chunks]
+requires = ["knife"]
+remove = ["lemon"]
+add = ["lemon_chunks"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the lemon into chunks."
+
+[lime_slices]
+requires = ["knife"]
+remove = ["lime"]
+add = ["lime_slices"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the lime into slices."
+
+[lime_chunks]
+requires = ["knife"]
+remove = ["lime"]
+add = ["lime_chunks"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the lime into chunks."
+
+[orange_slices]
+requires = ["knife"]
+remove = ["orange"]
+add = ["orange_slices"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the orange into slices."
+
+[orange_chunks]
+requires = ["knife"]
+remove = ["orange"]
+add = ["orange_chunks"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the orange into chunks."
+
+[pineapple_ring]
+requires = ["knife"]
+remove = ["pineapple"]
+add = [{ id = "pineapple_ring", amount = 4 }]
+type = "cut"
+ticks = 1
+message = "You cut the pineapple into rings."
+
+[pineapple_chunks]
+requires = ["knife"]
+remove = ["pineapple"]
+add = ["pineapple_chunks"]
+type = "cut"
+ticks = 1
+# TODO proper message, based on that of pineapple rings
+message = "You cut the pineapple into chunks."

@@ -194,6 +194,8 @@ id = 5770
 id = 5771
 price = 1750
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Dwarven Stout."
 weight = 0.028
 
@@ -204,6 +206,8 @@ id = 5772
 id = 5773
 price = 3221
 limit = 100
+heals = 10
+excess = "dwarven_stout_keg_1"
 examine = "This keg contains 2 pints of Dwarven Stout."
 weight = 0.028
 
@@ -214,6 +218,8 @@ id = 5774
 id = 5775
 price = 4784
 limit = 100
+heals = 10
+excess = "dwarven_stout_keg_2"
 examine = "This keg contains 3 pints of Dwarven Stout."
 weight = 0.028
 
@@ -224,6 +230,8 @@ id = 5776
 id = 5777
 price = 5184
 limit = 100
+heals = 10
+excess = "dwarven_stout_keg_3"
 examine = "This keg contains 4 pints of Dwarven Stout."
 weight = 0.028
 
@@ -233,6 +241,8 @@ id = 5778
 [asgarnian_ale_keg_1]
 id = 5779
 price = 3224
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Asgarnian Ale."
 weight = 0.028
 
@@ -242,6 +252,8 @@ id = 5780
 [asgarnian_ale_keg_2]
 id = 5781
 price = 6103
+heals = 20
+excess = "asgarnian_ale_keg_1"
 examine = "This keg contains 2 pints of Asgarnian Ale."
 weight = 0.028
 
@@ -251,6 +263,8 @@ id = 5782
 [asgarnian_ale_keg_3]
 id = 5783
 price = 9111
+heals = 20
+excess = "asgarnian_ale_keg_2"
 examine = "This keg contains 3 pints of Asgarnian Ale."
 weight = 0.028
 
@@ -260,6 +274,8 @@ id = 5784
 [asgarnian_ale_keg_4]
 id = 5785
 price = 12600
+heals = 20
+excess = "asgarnian_ale_keg_3"
 examine = "This keg contains 4 pints of Asgarnian Ale."
 weight = 0.028
 
@@ -270,6 +286,8 @@ id = 5786
 id = 5787
 price = 2952
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Greenman's Ale."
 weight = 0.028
 
@@ -280,6 +298,8 @@ id = 5788
 id = 5789
 price = 4722
 limit = 100
+heals = 10
+excess = "greenmans_ale_keg_1"
 examine = "This keg contains 2 pints of Greenman's Ale."
 weight = 0.028
 
@@ -290,6 +310,8 @@ id = 5790
 id = 5791
 price = 7462
 limit = 100
+heals = 10
+excess = "greenmans_ale_keg_2"
 examine = "This keg contains 3 pints of Greenman's Ale."
 weight = 0.028
 
@@ -299,6 +321,8 @@ id = 5792
 [greenmans_ale_keg_4]
 id = 5793
 price = 7199
+heals = 10
+excess = "greenmans_ale_keg_3"
 examine = "This keg contains 4 pints of Greenman's Ale."
 weight = 0.028
 
@@ -309,6 +333,8 @@ id = 5794
 id = 5795
 price = 1448
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Wizards Mind Bomb."
 weight = 0.028
 
@@ -319,6 +345,8 @@ id = 5796
 id = 5797
 price = 2721
 limit = 100
+heals = 10
+excess = "mind_bomb_1"
 examine = "This keg contains 2 pints of Wizards Mind Bomb."
 weight = 0.028
 
@@ -329,6 +357,8 @@ id = 5798
 id = 5799
 price = 4038
 limit = 100
+heals = 10
+excess = "mind_bomb_2"
 examine = "This keg contains 3 pints of Wizards Mind Bomb."
 weight = 0.028
 
@@ -339,6 +369,8 @@ id = 5800
 id = 5801
 price = 5348
 limit = 100
+heals = 10
+excess = "mind_bomb_3"
 examine = "This keg contains 4 pints of Wizards Mind Bomb."
 weight = 0.028
 
@@ -349,6 +381,8 @@ id = 5802
 id = 5803
 price = 1673
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Dragon Bitter."
 weight = 0.028
 
@@ -359,6 +393,8 @@ id = 5804
 id = 5805
 price = 3259
 limit = 100
+heals = 10
+excess = "dragon_bitter_keg_1"
 examine = "This keg contains 2 pints of Dragon Bitter."
 weight = 0.028
 
@@ -369,6 +405,8 @@ id = 5806
 id = 5807
 price = 4845
 limit = 100
+heals = 10
+excess = "dragon_bitter_keg_2"
 examine = "This keg contains 3 pints of Dragon Bitter."
 weight = 0.028
 
@@ -379,6 +417,8 @@ id = 5808
 id = 5809
 price = 6056
 limit = 100
+heals = 10
+excess = "dragon_bitter_keg_3"
 examine = "This keg contains 4 pints of Dragon Bitter."
 weight = 0.028
 
@@ -389,6 +429,9 @@ id = 5810
 id = 5811
 price = 1298
 limit = 100
+heals = 40
+excess = "calquat_keg"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 1 pint of Moonlight Mead."
 weight = 0.028
 
@@ -399,6 +442,9 @@ id = 5812
 id = 5813
 price = 2510
 limit = 100
+heals = 40
+excess = "moonlight_mead_keg_1"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 2 pints of Moonlight Mead."
 weight = 0.028
 
@@ -409,6 +455,9 @@ id = 5814
 id = 5815
 price = 3721
 limit = 100
+heals = 40
+excess = "moonlight_mead_keg_2"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 3 pints of Moonlight Mead."
 weight = 0.028
 
@@ -419,6 +468,9 @@ id = 5816
 id = 5817
 price = 4934
 limit = 100
+heals = 40
+excess = "moonlight_mead_keg_3"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 4 pints of Moonlight Mead."
 weight = 0.028
 
@@ -428,6 +480,8 @@ id = 5818
 [axemans_folly_keg_1]
 id = 5819
 price = 3250
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Axeman's Folly."
 weight = 0.028
 
@@ -437,6 +491,8 @@ id = 5820
 [axemans_folly_keg_2]
 id = 5821
 price = 6269
+heals = 10
+excess = "axemans_folly_keg_1"
 examine = "This keg contains 2 pints of Axeman's Folly."
 weight = 0.028
 
@@ -446,6 +502,8 @@ id = 5822
 [axemans_folly_keg_3]
 id = 5823
 price = 9360
+heals = 10
+excess = "axemans_folly_keg_2"
 examine = "This keg contains 3 pints of Axeman's Folly."
 weight = 0.028
 
@@ -455,6 +513,8 @@ id = 5824
 [axemans_folly_keg_4]
 id = 5825
 price = 10600
+heals = 10
+excess = "axemans_folly_keg_3"
 examine = "This keg contains 4 pints of Axeman's Folly."
 weight = 0.028
 
@@ -464,6 +524,8 @@ id = 5826
 [chefs_delight_keg_1]
 id = 5827
 price = 3538
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Chef's Delight."
 weight = 0.028
 
@@ -473,6 +535,8 @@ id = 5828
 [chefs_delight_keg_2]
 id = 5829
 price = 6488
+heals = 10
+excess = "chefs_delight_keg_1"
 examine = "This keg contains 2 pints of Chef's Delight."
 weight = 0.028
 
@@ -482,6 +546,8 @@ id = 5830
 [chefs_delight_keg_3]
 id = 5831
 price = 9599
+heals = 10
+excess = "chefs_delight_keg_2"
 examine = "This keg contains 3 pints of Chef's Delight."
 weight = 0.028
 
@@ -491,6 +557,8 @@ id = 5832
 [chefs_delight_keg_4]
 id = 5833
 price = 15300
+heals = 10
+excess = "chefs_delight_keg_3"
 examine = "This keg contains 4 pints of Chef's Delight."
 weight = 0.028
 
@@ -501,6 +569,8 @@ id = 5834
 id = 5835
 price = 1127
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Slayer's Respite."
 weight = 0.028
 
@@ -510,6 +580,8 @@ id = 5836
 [slayers_respite_keg_2]
 id = 5837
 price = 2168
+heals = 10
+excess = "slayers_respite_keg_1"
 examine = "This keg contains 2 pints of Slayer's Respite."
 weight = 0.028
 
@@ -520,6 +592,8 @@ id = 5838
 id = 5839
 price = 3209
 limit = 100
+heals = 10
+excess = "slayers_respite_keg_2"
 examine = "This keg contains 3 pints of Slayer's Respite."
 weight = 0.028
 
@@ -530,6 +604,8 @@ id = 5840
 id = 5841
 price = 3796
 limit = 100
+heals = 10
+excess = "slayers_respite_keg_3"
 examine = "This keg contains 4 pints of Slayer's Respite."
 weight = 0.028
 
@@ -540,6 +616,8 @@ id = 5842
 id = 5843
 price = 5874
 limit = 100
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of Cider."
 weight = 0.028
 
@@ -550,6 +628,8 @@ id = 5844
 id = 5845
 price = 11000
 limit = 100
+heals = 20
+excess = "cider_keg_1"
 examine = "This keg contains 2 pints of Cider."
 weight = 0.028
 
@@ -560,6 +640,8 @@ id = 5846
 id = 5847
 price = 16100
 limit = 100
+heals = 20
+excess = "cider_keg_2"
 examine = "This keg contains 3 pints of Cider."
 weight = 0.028
 
@@ -570,6 +652,8 @@ id = 5848
 id = 5849
 price = 20900
 limit = 100
+heals = 20
+excess = "cider_keg_3"
 examine = "This keg contains 4 pints of Cider."
 weight = 0.028
 
@@ -580,6 +664,8 @@ id = 5850
 id = 5851
 price = 33600
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Dwarven Stout."
 weight = 0.028
 
@@ -590,6 +676,8 @@ id = 5852
 id = 5853
 price = 59000
 limit = 100
+heals = 10
+excess = "dwarven_stout_m_keg_1"
 examine = "This keg contains 2 pints of mature Dwarven Stout."
 weight = 0.028
 
@@ -600,6 +688,8 @@ id = 5854
 id = 5855
 price = 88400
 limit = 100
+heals = 10
+excess = "dwarven_stout_m_keg_2"
 examine = "This keg contains 3 pints of mature Dwarven Stout."
 weight = 0.028
 
@@ -610,6 +700,8 @@ id = 5856
 id = 5857
 price = 160800
 limit = 100
+heals = 10
+excess = "dwarven_stout_m_keg_3"
 examine = "This keg contains 4 pints of mature Dwarven Stout."
 weight = 0.028
 
@@ -619,6 +711,8 @@ id = 5858
 [asgarnian_ale_m_keg_1]
 id = 5859
 price = 1697
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Asgarnian Ale."
 weight = 0.028
 
@@ -628,6 +722,8 @@ id = 5860
 [asgarnian_ale_m_keg_2]
 id = 5861
 price = 3307
+heals = 20
+excess = "asgarnian_ale_m_keg_1"
 examine = "This keg contains 2 pints of mature Asgarnian Ale."
 weight = 0.028
 
@@ -637,6 +733,8 @@ id = 5862
 [asgarnian_ale_m_keg_3]
 id = 5863
 price = 4917
+heals = 20
+excess = "asgarnian_ale_m_keg_2"
 examine = "This keg contains 3 pints of mature Asgarnian Ale."
 weight = 0.028
 
@@ -646,6 +744,8 @@ id = 5864
 [asgarnian_ale_m_keg_4]
 id = 5865
 price = 6528
+heals = 20
+excess = "asgarnian_ale_m_keg_3"
 examine = "This keg contains 4 pints of mature Asgarnian Ale."
 weight = 0.028
 
@@ -656,6 +756,8 @@ id = 5866
 id = 5867
 price = 49800
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Greenman's Ale."
 weight = 0.028
 
@@ -666,6 +768,8 @@ id = 5868
 id = 5869
 price = 85900
 limit = 100
+heals = 10
+excess = "greenmans_ale_m_keg_1"
 examine = "This keg contains 2 pints of mature Greenman's Ale."
 weight = 0.028
 
@@ -676,6 +780,8 @@ id = 5870
 id = 5871
 price = 130900
 limit = 100
+heals = 10
+excess = "greenmans_ale_m_keg_2"
 examine = "This keg contains 3 pints of mature Greenman's Ale."
 weight = 0.028
 
@@ -685,6 +791,8 @@ id = 5872
 [greenmans_ale_m_keg_4]
 id = 5873
 price = 238400
+heals = 10
+excess = "greenmans_ale_m_keg_3"
 examine = "This keg contains 4 pints of mature Greenman's Ale."
 weight = 0.028
 
@@ -695,6 +803,8 @@ id = 5874
 id = 5875
 price = 3032
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Wizards Mind Bomb."
 weight = 0.028
 
@@ -705,6 +815,8 @@ id = 5876
 id = 5877
 price = 5977
 limit = 100
+heals = 10
+excess = "mind_bomb_m_1"
 examine = "This keg contains 2 pints of mature Wizards Mind Bomb."
 weight = 0.028
 
@@ -715,6 +827,8 @@ id = 5878
 id = 5879
 price = 8922
 limit = 100
+heals = 10
+excess = "mind_bomb_m_2"
 examine = "This keg contains 3 pints of mature Wizards Mind Bomb."
 weight = 0.028
 
@@ -725,6 +839,8 @@ id = 5880
 id = 5881
 price = 12300
 limit = 100
+heals = 10
+excess = "mind_bomb_m_3"
 examine = "This keg contains 4 pints of mature Wizards Mind Bomb."
 weight = 0.028
 
@@ -735,6 +851,8 @@ id = 5882
 id = 5883
 price = 2125
 limit = 100
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Dragon Bitter."
 weight = 0.028
 
@@ -745,6 +863,8 @@ id = 5884
 id = 5885
 price = 4163
 limit = 100
+heals = 20
+excess = "dragon_bitter_m_keg_1"
 examine = "This keg contains 2 pints of mature Dragon Bitter."
 weight = 0.028
 
@@ -755,6 +875,8 @@ id = 5886
 id = 5887
 price = 6201
 limit = 100
+heals = 20
+excess = "dragon_bitter_m_keg_2"
 examine = "This keg contains 3 pints of mature Dragon Bitter."
 weight = 0.028
 
@@ -765,6 +887,8 @@ id = 5888
 id = 5889
 price = 8573
 limit = 100
+heals = 20
+excess = "dragon_bitter_m_keg_3"
 examine = "This keg contains 4 pints of mature Dragon Bitter."
 weight = 0.028
 
@@ -775,6 +899,9 @@ id = 5890
 id = 5891
 price = 1315
 limit = 100
+heals = 60
+excess = "calquat_keg"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 1 pint of mature Moonlight Mead."
 weight = 0.028
 
@@ -785,6 +912,9 @@ id = 5892
 id = 5893
 price = 2543
 limit = 100
+heals = 60
+excess = "moonlight_mead_m_keg_1"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 2 pints of mature Moonlight Mead."
 weight = 0.028
 
@@ -795,6 +925,9 @@ id = 5894
 id = 5895
 price = 3771
 limit = 100
+heals = 60
+excess = "moonlight_mead_m_keg_2"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 3 pints of mature Moonlight Mead."
 weight = 0.028
 
@@ -805,6 +938,9 @@ id = 5896
 id = 5897
 price = 5000
 limit = 100
+heals = 60
+excess = "moonlight_mead_m_keg_3"
+eat_message = "You drink the foul smelling brew. It tastes like something just died in your mouth."
 examine = "This keg contains 4 pints of mature Moonlight Mead."
 weight = 0.028
 
@@ -814,6 +950,8 @@ id = 5898
 [axemans_folly_m_keg_1]
 id = 5899
 price = 12500
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Axeman's Folly."
 weight = 0.028
 
@@ -823,6 +961,8 @@ id = 5900
 [axemans_folly_m_keg_2]
 id = 5901
 price = 24000
+heals = 20
+excess = "axemans_folly_m_keg_1"
 examine = "This keg contains 2 pints of mature Axeman's Folly."
 weight = 0.028
 
@@ -832,6 +972,8 @@ id = 5902
 [axemans_folly_m_keg_3]
 id = 5903
 price = 35900
+heals = 20
+excess = "axemans_folly_m_keg_2"
 examine = "This keg contains 3 pints of mature Axeman's Folly."
 weight = 0.028
 
@@ -841,6 +983,8 @@ id = 5904
 [axemans_folly_m_keg_4]
 id = 5905
 price = 53500
+heals = 20
+excess = "axemans_folly_m_keg_3"
 examine = "This keg contains 4 pints of mature Axeman's Folly."
 weight = 0.028
 
@@ -850,6 +994,8 @@ id = 5906
 [chefs_delight_m_keg_1]
 id = 5907
 price = 16800
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Chef's Delight."
 weight = 0.028
 
@@ -859,6 +1005,8 @@ id = 5908
 [chefs_delight_m_keg_2]
 id = 5909
 price = 32900
+heals = 20
+excess = "chefs_delight_m_keg_1"
 examine = "This keg contains 2 pints of mature Chef's Delight."
 weight = 0.028
 
@@ -868,6 +1016,8 @@ id = 5910
 [chefs_delight_m_keg_3]
 id = 5911
 price = 49000
+heals = 20
+excess = "chefs_delight_m_keg_2"
 examine = "This keg contains 3 pints of mature Chef's Delight."
 weight = 0.028
 
@@ -877,6 +1027,8 @@ id = 5912
 [chefs_delight_m_keg_4]
 id = 5913
 price = 80400
+heals = 20
+excess = "chefs_delight_m_keg_3"
 examine = "This keg contains 4 pints of mature Chef's Delight."
 weight = 0.028
 
@@ -887,6 +1039,8 @@ id = 5914
 id = 5915
 price = 3672
 limit = 100
+heals = 10
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Slayer's Respite."
 weight = 0.028
 
@@ -897,6 +1051,8 @@ id = 5916
 id = 5917
 price = 7258
 limit = 100
+heals = 10
+excess = "slayer_respite_m_keg_1"
 examine = "This keg contains 2 pints of mature Slayer's Respite."
 weight = 0.028
 
@@ -907,6 +1063,8 @@ id = 5918
 id = 5919
 price = 10800
 limit = 100
+heals = 10
+excess = "slayer_respite_m_keg_2"
 examine = "This keg contains 3 pints of mature Slayer's Respite."
 weight = 0.028
 
@@ -917,6 +1075,8 @@ id = 5920
 id = 5921
 price = 14800
 limit = 100
+heals = 10
+excess = "slayer_respite_m_keg_3"
 examine = "This keg contains 4 pints of mature Slayer's Respite."
 weight = 0.028
 
@@ -927,6 +1087,8 @@ id = 5922
 id = 5923
 price = 2966
 limit = 100
+heals = 20
+excess = "calquat_keg"
 examine = "This keg contains 1 pint of mature Cider."
 weight = 0.028
 
@@ -937,6 +1099,8 @@ id = 5924
 id = 5925
 price = 5845
 limit = 100
+heals = 20
+excess = "cider_m_keg_1"
 examine = "This keg contains 2 pints of mature Cider."
 weight = 0.028
 
@@ -947,6 +1111,8 @@ id = 5926
 id = 5927
 price = 8724
 limit = 100
+heals = 20
+excess = "cider_m_keg_2"
 examine = "This keg contains 3 pints of mature Cider."
 weight = 0.028
 
@@ -957,6 +1123,8 @@ id = 5928
 id = 5929
 price = 11600
 limit = 100
+heals = 20
+excess = "cider_m_keg_3"
 examine = "This keg contains 4 pints of mature Cider."
 weight = 0.028
 
