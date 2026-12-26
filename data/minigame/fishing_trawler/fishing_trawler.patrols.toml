@@ -1,0 +1,12 @@
+# Source: https://github.com/LostCityRS/Content/blob/254/scripts/minigames/game_trawler/configs/trawler.constant
+[murphy_fishing_trawler]
+points = [
+    { x = 1885, y = 4825 },
+    { x = 1892, y = 4825 },
+]
+
+[murphy_fishing_trawler_2]
+points = [
+    { x = 2013, y = 4825 },
+    { x = 2020, y = 4825 },
+]

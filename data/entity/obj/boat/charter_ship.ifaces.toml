@@ -49,6 +49,9 @@ id = 270
 [journey_ship]
 id = 299
 
+[.title]
+id = 25
+
 [lunar_galleon_map]
 id = 431
 

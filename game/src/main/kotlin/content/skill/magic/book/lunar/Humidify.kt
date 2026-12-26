@@ -1,5 +1,6 @@
 package content.skill.magic.book.lunar
 
+import content.minigame.fishing_trawler.FishingTrawler
 import content.skill.magic.spell.removeSpellItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -18,6 +19,9 @@ class Humidify : Script {
     init {
         interfaceOption("Cast", "lunar_spellbook:humidify") {
             val spell = it.component
+            if (FishingTrawler.skillBlocked(this)) {
+                return@interfaceOption
+            }
             if (hasClock("action_delay")) {
                 return@interfaceOption
             }

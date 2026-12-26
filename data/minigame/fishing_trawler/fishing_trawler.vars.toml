@@ -1,0 +1,8 @@
+# Out at sea working the ship
+[fishing_trawler_crew]
+format = "boolean"
+
+# Been on at least one trip, which changes how Murphy greets the player
+[fishing_trawler_sailed]
+format = "boolean"
+persist = true

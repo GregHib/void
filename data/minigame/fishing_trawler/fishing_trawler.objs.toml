@@ -1,0 +1,62 @@
+[fishing_trawler_barrel]
+id = 2159
+examine = "It's a floating barrel."
+
+[fishing_trawler_barrel_2]
+id = 2160
+examine = "It's a floating barrel."
+
+[fishing_trawler_barrel_3]
+id = 2161
+examine = "It's a floating barrel."
+
+[fishing_trawler_net]
+id = 2164
+examine = "Smells like fish."
+
+[fishing_trawler_net_2]
+id = 2165
+examine = "Smells like fish."
+
+[fishing_trawler_net_catch]
+id = 2166
+examine = "Smells like fish."
+
+[fishing_trawler_leak]
+id = 2167
+examine = "Water is pouring in through the hole."
+
+[fishing_trawler_leak_repaired]
+id = 2168
+examine = "A patch of swamp tar has bunged up the hole."
+
+[fishing_trawler_net_ripped]
+id = 2172
+examine = "A huge net to catch little fish."
+
+[fishing_trawler_net_ripped_2]
+id = 2173
+examine = "A huge net to catch little fish."
+
+[fishing_trawler_ladder]
+id = 2174
+examine = "The upper deck can be accessed with this ladder."
+
+[fishing_trawler_ladder_top]
+id = 2175
+examine = "Back down to the main deck."
+
+[fishing_trawler_hull]
+id = 2177
+examine = "This old trawler has seen better days."
+
+[fishing_trawler_gangplank_enter]
+id = 2178
+examine = "Handy for boarding boats."
+
+[fishing_trawler_gangplank_exit]
+id = 2179
+examine = "Handy for boarding boats."
+
+[fishing_trawler_winch]
+id = 255

@@ -1,0 +1,35 @@
+# The ship while it's moored at Port Khazard, both the hold and the deck
+[fishing_trawler_port]
+x = [2669, 2673]
+y = [3166, 3182]
+tags = ["no_random_events"]
+
+# The open sea: the dry ship, the wreck and the flooded ship
+[fishing_trawler]
+x = [1856, 2047]
+y = [4800, 4863]
+tags = ["no_random_events"]
+
+[fishing_trawler_hold]
+x = [1885, 1892]
+y = [4824, 4826]
+level = 0
+
+[fishing_trawler_wreck]
+x = [1950, 1956]
+y = [4824, 4826]
+level = 0
+
+[fishing_trawler_pier]
+x = [2665, 2668]
+y = [3159, 3162]
+level = 0
+
+[fishing_trawler_shore]
+x = [2670, 2675]
+y = [3221, 3223]
+level = 0
+
+[fishing_trawler_wreck_sea]
+x = [1920, 1983]
+y = [4800, 4863]

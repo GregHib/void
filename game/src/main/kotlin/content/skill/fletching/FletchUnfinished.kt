@@ -1,6 +1,7 @@
 package content.skill.fletching
 
 import content.entity.player.dialogue.type.makeAmount
+import content.minigame.fishing_trawler.FishingTrawler
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
@@ -21,6 +22,9 @@ class FletchUnfinished : Script {
 
     init {
         itemOnItem("knife", "*logs*") { _, toItem ->
+            if (FishingTrawler.skillBlocked(this)) {
+                return@itemOnItem
+            }
             fletchLogDialog(toItem.id)
         }
     }
