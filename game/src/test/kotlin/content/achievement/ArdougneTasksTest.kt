@@ -239,4 +239,26 @@ class ArdougneTasksTest : WorldTest() {
 
         assertTrue(player["who_wants_to_watch_the_watchtower_task", false])
     }
+
+    @Test
+    fun `The silk merchant's offer of 25 coins can be refused`() {
+        for ((option, coins) in listOf(2 to 0, 1 to 50)) {
+            val player = createPlayer(emptyTile)
+            player.inventory.add("silk", 2)
+            val merchant = createNPC("silk_merchant_ardougne", emptyTile.addX(1))
+
+            player.npcOption(merchant, "Talk-to")
+            tick(2)
+            player.skipDialogues()
+            player.dialogueOption(1)
+            player.skipDialogues()
+            player.dialogueOption(2)
+            player.skipDialogues()
+            assertEquals(2, player.inventory.count("silk"))
+            player.dialogueOption(option)
+            player.skipDialogues()
+
+            assertEquals(coins, player.inventory.count("coins"))
+        }
+    }
 }

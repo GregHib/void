@@ -47,7 +47,13 @@ class SilkMerchant : Script {
             }
             option<Neutral>("30 coins.") {
                 npc<Neutral>("30? How about 25?") // TODO proper message
-                sell(25)
+                choice {
+                    // TODO proper messages
+                    option<Neutral>("Ok, I guess 25 will do.") {
+                        sell(25)
+                    }
+                    option<Neutral>("No, that is not enough.")
+                }
             }
             option<Neutral>("120 coins.") {
                 npc<Neutral>("You'll never get that much for it. I'll be generous and give you 50 for it.")

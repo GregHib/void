@@ -9,9 +9,11 @@ import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.inv.item.addOrDrop
 import content.quest.questCompleted
+import world.gregs.voidps.cache.definition.data.NPCDefinition
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -67,8 +69,7 @@ class JadeVine : Script {
 
         // The patch it grows from blocks line of sight
         npcOperate("Attack", "wild_jade_vine") {
-            if (!has(Skill.Slayer, it.target.def["slayer_level", 0])) {
-                message("You need a higher slayer level to know how to wound this monster.")
+            if (!canWound(it.target.def)) {
                 return@npcOperate
             }
             it.replace { combat(this, it.target) }
@@ -116,6 +117,14 @@ class JadeVine : Script {
         }
     }
 
+    private fun Player.canWound(vine: NPCDefinition): Boolean {
+        if (has(Skill.Slayer, vine["slayer_level", 0])) {
+            return true
+        }
+        message("You need a higher slayer level to know how to wound this monster.")
+        return false
+    }
+
     private fun Player.fight(patch: GameObject) {
         if (!equipped(EquipSlot.Weapon).id.endsWith("hatchet")) {
             message("You'll need to be wielding a hatchet to fight the vine!")
@@ -123,6 +132,9 @@ class JadeVine : Script {
         }
         if (!inventory.contains("secateurs") && !inventory.contains("magic_secateurs")) {
             message("You need secateurs to help with the vines.")
+            return
+        }
+        if (!canWound(NPCDefinitions.get("wild_jade_vine"))) {
             return
         }
         set("farming_jade_vine_patch_ardougne", "jade_vine_fight")

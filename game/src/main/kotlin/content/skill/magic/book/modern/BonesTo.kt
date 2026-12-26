@@ -1,8 +1,10 @@
 package content.skill.magic.book.modern
 
+import content.achievement.dailyPerkUsed
 import content.achievement.hasTaskReward
 import content.achievement.useDailyPerk
 import content.skill.magic.spell.SpellRunes.removeItems
+import content.skill.magic.spell.hasSpellItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -12,7 +14,6 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
-import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
@@ -53,8 +54,8 @@ class BonesTo : Script {
             return
         }
         // The hard tasks of Lumbridge and Draynor give an even chance of keeping the runes, up to ten times a day
-        val lucky = tabletSlot == -1 && spell == "bones_to_bananas" && player.hasTaskReward("lumbridge_draynor_hard") && player.has(Skill.Magic, 15) && random.nextBoolean()
-        val freeCast = lucky && player.useDailyPerk("bones_to_bananas", 10)
+        val lucky = tabletSlot == -1 && spell == "bones_to_bananas" && player.hasTaskReward("lumbridge_draynor_hard") && player.dailyPerkUsed("bones_to_bananas") < 10 && random.nextBoolean()
+        val freeCast = lucky && player.hasSpellItems(spell, message = false)
         val success = player.inventory.transaction {
             if (tabletSlot == -1) {
                 if (!freeCast) {
@@ -76,6 +77,9 @@ class BonesTo : Script {
         }
         if (!success) {
             return
+        }
+        if (freeCast) {
+            player.useDailyPerk("bones_to_bananas", 10)
         }
         player.start("action_delay", 1)
         player.anim("bones_to_spell")

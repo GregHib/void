@@ -1,6 +1,7 @@
 package content.skill.magic.book.modern
 
 import content.achievement.Tasks
+import content.achievement.dailyPerkUsed
 import content.achievement.taskRewardWorn
 import content.achievement.useDailyPerk
 import content.skill.magic.spell.SpellRunes.removeItems
@@ -13,6 +14,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
@@ -86,7 +88,7 @@ class EnchantCrossbowBolt : Script {
             "onyx" -> mapOf("cosmic_rune" to 1, "fire_rune" to 20, "death_rune" to 1)
             else -> return
         }.toMutableMap()
-        val free = type in FREE_BOLTS && taskRewardWorn("varrock_armour", EquipSlot.Chest) == 4 && inventory.contains("${type}_bolts") && useDailyPerk("bolt_enchant", 5)
+        val free = type in FREE_BOLTS && taskRewardWorn("varrock_armour", EquipSlot.Chest) == 4 && dailyPerkUsed("bolt_enchant") < 5
         inventory.transaction {
             if (!free) {
                 removeItems(this@enchant, runes, "enchant_${type}_bolts", message = false)
@@ -101,7 +103,11 @@ class EnchantCrossbowBolt : Script {
             is TransactionError.Deficient -> {
                 message("You do not have the required items to cast this spell.")
             }
+            is TransactionError.Full -> inventoryFull()
             TransactionError.None -> {
+                if (free) {
+                    useDailyPerk("bolt_enchant", 5)
+                }
                 closeInterfaces()
                 if (type == "diamond" && tile in Areas["tasks_seers_village"]) {
                     Tasks.step(this, "make_a_bolt_for_it_task", "diamond_bolts_e")

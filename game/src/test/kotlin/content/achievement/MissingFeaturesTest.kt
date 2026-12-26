@@ -484,4 +484,19 @@ class MissingFeaturesTest : WorldTest() {
         tickIf { player.tile.y > 4000 }
         assertEquals(Tile(2647, 3214), player.tile)
     }
+
+    @Test
+    fun `The wild jade vine can't be fought without the slayer level`() {
+        val player = createPlayer(Tile(2628, 3315))
+        player.level(Skill.Slayer, 58)
+        player.inventory.add("secateurs")
+        player.equipment.set(EquipSlot.Weapon.index, "rune_hatchet")
+        player["farming_jade_vine_patch_ardougne"] = "jade_vine_life7"
+        val patch = GameObjects.find(Tile(2629, 3314), "farming_jade_vine_patch_ardougne")
+        player.objectOption(patch, "Attack")
+        tick(3)
+
+        assertEquals("jade_vine_life7", player["farming_jade_vine_patch_ardougne", ""])
+        assertTrue(NPCs.at(player.tile.regionLevel).none { it.id == "wild_jade_vine" })
+    }
 }

@@ -1,5 +1,6 @@
 package content.achievement
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import content.area.misthalin.lumbridge.castle.Hamper
@@ -18,6 +19,7 @@ import objectOption
 import org.junit.jupiter.api.Test
 import set
 import skipDialogues
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
@@ -33,9 +35,11 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.timer.setCurrentTime
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -458,5 +462,53 @@ class TaskPerksTest : WorldTest() {
         assertNotEquals(player.tile.regionLevel, mole.tile.regionLevel)
         find()
         assertTrue(player.containsMessage("Your shield points to the south"))
+    }
+
+    @Test
+    fun `Keeping the runes of bones to bananas needs runes to keep`() {
+        setRandom(object : FakeRandom() {
+            override fun nextBits(bitCount: Int) = 1
+        })
+        val player = createPlayer(emptyTile)
+        player.reward("lumbridge_draynor_hard")
+        player.level(Skill.Magic, 15)
+        player.inventory.add("bones")
+        player.interfaceOption("modern_spellbook", "bones_to_bananas", "Cast")
+        tick(2)
+        assertEquals(1, player.inventory.count("bones"))
+        assertEquals(0, player.dailyPerkUsed("bones_to_bananas"))
+
+        player.inventory.add("nature_rune", 12)
+        player.inventory.add("earth_rune", 24)
+        player.inventory.add("water_rune", 24)
+        repeat(12) {
+            player.interfaceOption("modern_spellbook", "bones_to_bananas", "Cast")
+            tick(2)
+            assertEquals(1, player.inventory.count("banana"))
+            player.inventory.remove("banana")
+            player.inventory.add("bones")
+        }
+        assertEquals(10, player.dailyPerkUsed("bones_to_bananas"))
+        assertEquals(10, player.inventory.count("nature_rune"))
+    }
+
+    @Test
+    fun `A free bolt enchant isn't used up when there's no room`() {
+        val player = createPlayer(emptyTile)
+        player.level(Skill.Magic, 49)
+        player.equipment.set(EquipSlot.Chest.index, "varrock_armour_4")
+        player.inventory.add("ruby_bolts", 20)
+        player.inventory.add("shark", 27)
+        player.open("enchant_crossbow_bolts")
+        player.interfaceOption("enchant_crossbow_bolts", "ruby", "Enchant 1 stack of ")
+        tick(2)
+        assertEquals(20, player.inventory.count("ruby_bolts"))
+        assertEquals(0, player.dailyPerkUsed("bolt_enchant"))
+
+        player.inventory.remove("shark")
+        player.interfaceOption("enchant_crossbow_bolts", "ruby", "Enchant 1 stack of ")
+        tick(2)
+        assertEquals(10, player.inventory.count("ruby_bolts_e"))
+        assertEquals(1, player.dailyPerkUsed("bolt_enchant"))
     }
 }
