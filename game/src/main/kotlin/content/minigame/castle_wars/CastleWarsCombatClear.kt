@@ -6,7 +6,6 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.get
 
 class CastleWarsCombatClear : Script {
     init {
@@ -25,7 +24,7 @@ class CastleWarsCombatClear : Script {
         }
     }
 
-    private fun Player.inCastleWars() = tile in get<Areas>()["castle_wars"] || tile in get<Areas>()["castle_wars_basement"]
+    private fun Player.inCastleWars() = tile in Areas["castle_wars"] || tile in Areas["castle_wars_basement"]
 
     private fun Player.clearCombat() {
         if (mode is CombatMovement) {
