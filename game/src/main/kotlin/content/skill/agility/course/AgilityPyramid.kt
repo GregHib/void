@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.jingle
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -245,6 +246,8 @@ class AgilityPyramid : Script {
         // The wall stops the far half being reached unless coming from the other side
         val backwards = ahead(block, forward, 1) !in area
         strongQueue("agility_pyramid_block") {
+            // Stops anywhere clicked since stepping on being walked to while falling
+            mode = EmptyMode
             set(tilt, true)
             areaSound("agility_pyramid_block_tilt", block)
             // https://oldschool.runescape.wiki/w/Agility_Pyramid#Obstacles
@@ -280,13 +283,16 @@ class AgilityPyramid : Script {
         val walkway = tile.toCuboid(2, 2)
         for (space in walkway) {
             for (player in Players.at(space)) {
-                if (player.queue.contains("agility_pyramid_block")) {
+                if (player.delayed || player.dead || player.queue.contains("agility_pyramid_block")) {
                     continue
                 }
                 player.steps.clear()
                 // Pushed off the edge then drops, having looked down
                 val edge = ahead(space, side, 1) !in walkway
                 player.strongQueue("agility_pyramid_block") {
+                    if (tile != space) {
+                        return@strongQueue
+                    }
                     anim(if (edge) "agility_pyramid_block_push_edge" else "agility_pyramid_block_push")
                     exactMoveDelay(ahead(tile, side, if (edge) 1 else 2), if (edge) 30 else 60, side)
                     delay(if (edge) 2 else 1)
@@ -302,7 +308,10 @@ class AgilityPyramid : Script {
      * Fall off the [side] of the pyramid to the level below
      */
     private suspend fun Player.fall(side: Direction, damage: Int) {
-        exactMove(below(ahead(tile, side, 2)), 15, side.inverse())
+        val landing = below(ahead(tile, side, 2))
+        // The summit is too far away on the map to move from directly
+        tele(below(tile))
+        exactMove(landing, 15, side.inverse())
         delay()
         damage(damage)
     }

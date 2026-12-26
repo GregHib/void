@@ -17,6 +17,7 @@ import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
@@ -215,6 +216,47 @@ internal class AgilityPyramidTest : WorldTest() {
             assertEquals(spawn, npc.tile)
             assertEquals(walkway.level, waiting.tile.level)
         }
+    }
+
+    @Test
+    fun `Pushing block doesn't follow a player teleporting away`() {
+        val spawn = Tile(3372, 2847, 1)
+        val npc = createNPC("agility_pyramid_block_2", spawn)
+        val player = climber(Tile(3375, 2848, 1))
+        // Rests for long enough to come out part way through the teleport
+        tick(6)
+        assertEquals(spawn, npc.tile)
+        Teleport.teleport(player, Tile(3213, 3424), "modern")
+        tickIf { npc.tile == spawn }
+        assertEquals(Tile(3375, 2848, 1), player.tile)
+        tick(12)
+
+        assertEquals(Tile(3213, 3424), player.tile)
+        assertEquals(990, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Can't walk off a rolling block while falling`() {
+        random(success = false)
+        val player = climber(Tile(3043, 4699, 3))
+        player.walk(Tile(3044, 4699, 3))
+        tickIf { player.tile != Tile(3044, 4699, 3) }
+        player.walk(Tile(3042, 4697, 3))
+        tick(6)
+
+        assertFell(player, Tile(3044, 4701, 2), 60)
+    }
+
+    @Test
+    fun `Fall from the summit starts next to where it lands`() {
+        random(success = false)
+        val gap = obstacles.first { it.name == "Gap 4" }
+        val player = climber(gap.start)
+        player.objectOption(GameObjects.find(gap.target, gap.id), gap.option)
+        tickIf { player.tile != gap.fall }
+
+        assertEquals(2, player.visuals.exactMovement.startX)
+        assertEquals(0, player.visuals.exactMovement.startY)
     }
 
     @Test
