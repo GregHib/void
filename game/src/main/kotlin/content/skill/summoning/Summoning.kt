@@ -69,7 +69,7 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
 
     val familiarNpc = NPCs.add(familiar.stringId, tile)
     familiarNpc.mode = Follow(familiarNpc, this)
-    queue("summon_familiar", 2) {
+    queue("summon_familiar", 1) {
         follower = familiarNpc
         familiarNpc.ownerIndex = index
         familiarNpc.anim("${familiarNpc.id.removeSuffix("_familiar")}_spawn")

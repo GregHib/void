@@ -42,7 +42,8 @@ class Combat(val combatDefinitions: CombatDefinitions) :
         }
 
         npcDespawn {
-            for (attacker in attackers) {
+            // Copy as stopping combat removes the attacker from the list
+            for (attacker in attackers.toList()) {
                 attacker.mode = EmptyMode
             }
         }
