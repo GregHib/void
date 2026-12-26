@@ -28,6 +28,8 @@ object Tasks {
     internal val missing = setOf(
         "it_all_adze_up_task", // #1531
         "nomadness_task", // #1516
+        "its_a_slightly_magical_stick_task", // #1535
+        "at_least_it_doesnt_need_walking_task", // #1536
         "double_jointed_task", // #1532
         "gone_fishing_task", // #1530
         "catching_some_rays_task", // #1530

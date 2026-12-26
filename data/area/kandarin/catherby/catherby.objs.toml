@@ -5,7 +5,3 @@ examine = "The tatty gangplank of a tatty ship."
 [obelisk_of_water]
 id = 2151
 examine = "A column of elemental power."
-
-[aquarium_catherby]
-id = 10091
-examine = "Fish live in here."

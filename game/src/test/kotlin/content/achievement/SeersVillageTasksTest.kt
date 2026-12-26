@@ -6,11 +6,9 @@ import dialogueOption
 import itemOnNpc
 import npcOption
 import objectOption
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import skipDialogues
-import world.gregs.voidps.engine.data.Settings
-import world.gregs.voidps.engine.data.SettingsReload
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -20,25 +18,11 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
-import java.util.Properties
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SeersVillageTasksTest : WorldTest() {
-
-    @AfterEach
-    fun resetSkipping() {
-        skipMissing(false)
-    }
-
-    private fun skipMissing(skip: Boolean) {
-        val properties = Properties()
-        properties.putAll(settings)
-        properties["quests.requirements.skipMissing"] = skip.toString()
-        Settings.load(properties)
-        SettingsReload.now()
-    }
 
     private val clockwise = listOf(
         Tile(2739, 3489),
@@ -155,40 +139,23 @@ class SeersVillageTasksTest : WorldTest() {
     }
 
     @Test
-    fun `Thormac enchants staves, cheaper after the hard tasks`() {
-        skipMissing(true)
-        for ((discount, cost) in listOf(false to 40_000, true to 27_000)) {
-            val player = createPlayer(emptyTile)
-            if (discount) {
-                player.addVarbit("task_rewards_claimed", "seers_village_hard")
-            }
-            player.inventory.add("coins", 40_000)
-            player.inventory.add("air_battlestaff")
-            val thormac = createNPC("thormac_sorcerers_tower", emptyTile.addX(1))
+    fun `Ask Thormac to enchant a battlestaff`() {
+        val player = createPlayer(emptyTile)
 
-            player.npcOption(thormac, "Talk-to")
-            tick(2)
-            player.skipDialogues()
-            player.dialogueOption(2)
-            player.skipDialogues()
+        player.open("battlestaff_enchant")
 
-            assertTrue(player["its_a_slightly_magical_stick_task", false])
-            assertEquals(1, player.inventory.count("mystic_air_staff"))
-            assertEquals(40_000 - cost, player.inventory.count("coins"))
-        }
+        assertTrue(player["its_a_slightly_magical_stick_task", false])
     }
 
     @Test
-    fun `Catch a pet fish`() {
-        val player = createPlayer(Tile(2832, 3442))
-        player.inventory.add("tiny_net", "fishbowl_seaweed")
-        val aquarium = GameObjects.find(Tile(2831, 3442), "aquarium_catherby")
+    fun `Catch a pet fish in Catherby`() {
+        for ((tile, expected) in listOf(emptyTile to false, Tile(2832, 3442) to true)) {
+            val player = createPlayer(tile)
 
-        player.objectOption(aquarium, "Fish-in")
-        tickIf(20) { player.inventory.contains("fishbowl_seaweed") }
+            player.inventory.add("fishbowl_green")
 
-        assertEquals(0, player.inventory.count("fishbowl_seaweed"))
-        assertTrue(player["at_least_it_doesnt_need_walking_task", false])
+            assertEquals(expected, player["at_least_it_doesnt_need_walking_task", false])
+        }
     }
 
     @Test

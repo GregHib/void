@@ -62,6 +62,11 @@ class SeersVillageTasks : Script {
             }
         }
 
+        // Thormac's list of battlestaves
+        interfaceOpened("battlestaff_enchant") {
+            set("its_a_slightly_magical_stick_task", true)
+        }
+
         entered("seers_village_courthouse") {
             if (praying("piety")) {
                 set("prayer_of_attorney_task", true)
@@ -85,6 +90,12 @@ class SeersVillageTasks : Script {
         itemAdded("raw_shark", inventory = "inventory") {
             if (softTimers.contains("fishing") && tile in Areas["greater_catherby"]) {
                 Tasks.count(this, "gonna_need_a_bigger_boat_task", 5)
+            }
+        }
+
+        itemAdded("fishbowl_blue,fishbowl_green,fishbowl_red", inventory = "inventory") {
+            if (tile in Areas["greater_catherby"]) {
+                set("at_least_it_doesnt_need_walking_task", true)
             }
         }
 

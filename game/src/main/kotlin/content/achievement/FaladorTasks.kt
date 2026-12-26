@@ -42,6 +42,11 @@ class FaladorTasks : Script {
             }
         }
 
+        // Filling.kt fills the bucket
+        itemOnObjectOperate("bucket", "waterpump_falador") {
+            set("fill_yer_bucket_task", true)
+        }
+
         entered("giant_mole_lair") {
             set("sniffing_out_the_mole_task", true)
         }

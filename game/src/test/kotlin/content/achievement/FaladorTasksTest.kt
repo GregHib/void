@@ -70,6 +70,19 @@ class FaladorTasksTest : WorldTest() {
     }
 
     @Test
+    fun `Fill a bucket at the waterpump`() {
+        val player = createPlayer(emptyTile)
+        player.inventory.add("bucket")
+        val pump = createObject("waterpump_falador", emptyTile.addY(1))
+
+        player.itemOnObject(pump, 0)
+        tick(4)
+
+        assertEquals(1, player.inventory.count("bucket_of_water"))
+        assertTrue(player["fill_yer_bucket_task", false])
+    }
+
+    @Test
     fun `Feed Ridgeley`() {
         val player = createPlayer(Tile(2948, 3379))
         player.inventory.add("cheese")
