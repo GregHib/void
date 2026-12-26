@@ -9,7 +9,7 @@ interface Stole {
         handlers.add(block)
     }
 
-    companion object {
+    companion object : AutoCloseable {
         private val handlers = mutableListOf<(Player, GameObject, Item) -> Unit>()
 
         fun stole(player: Player, target: GameObject, item: Item) {
@@ -18,7 +18,7 @@ interface Stole {
             }
         }
 
-        fun clear() {
+        override fun close() {
             handlers.clear()
         }
     }
