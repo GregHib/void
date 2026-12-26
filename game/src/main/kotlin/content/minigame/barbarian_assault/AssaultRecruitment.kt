@@ -27,7 +27,8 @@ class AssaultRecruitment : Script {
         objectOperate("Take-from", "barbarian_assault_scroll_table") {
             // "You can get a Queen book from the table in the tenth wave recruitment room"
             // https://web.archive.org/web/20111005162246/http://www.runescape.com/kbase/guid/manual/barbarian_assault
-            if (room(this) == PenanceWave.QUEEN_WAVE && !ownsItem("queen_help_book") && choice(listOf("Recruitment scroll", "Queen help book")) == 2) {
+            val books = room(this) == PenanceWave.QUEEN_WAVE && !ownsItem("queen_help_book")
+            if (books && choice(listOf("Recruitment scroll", "Queen help book")) == 2) {
                 take(this, "queen_help_book")
                 return@objectOperate
             }
@@ -35,7 +36,10 @@ class AssaultRecruitment : Script {
                 message("You already have a recruitment scroll.") // TODO proper message
                 return@objectOperate
             }
-            take(this, "scroll_barbarian_assault")
+            // https://youtu.be/bFw2os1aRvk?t=127
+            if (books || choice(listOf("Yes", "No"), "Take a recruitment scroll?") == 1) {
+                take(this, "scroll_barbarian_assault")
+            }
         }
 
         itemOption("Read", "scroll_barbarian_assault") {
@@ -79,7 +83,9 @@ class AssaultRecruitment : Script {
         }
 
         interfaceOption("Decline", "barbarian_assault_leader:decline*") {
-            decline(led(this) ?: return@interfaceOption)
+            val team = led(this) ?: return@interfaceOption
+            team.recruit?.message("Your application has been declined.") // https://youtu.be/bFw2os1aRvk?t=254
+            decline(team)
         }
 
         interfaceClosed("barbarian_assault_leader") {
@@ -103,7 +109,7 @@ class AssaultRecruitment : Script {
             }
             team.recruitAccepted = true
             interfaces.sendVisibility("barbarian_assault_recruit", "waiting_box", true)
-            interfaces.sendText("barbarian_assault_recruit", "waiting", "Waiting for ${team.leader.name} to accept...")
+            interfaces.sendText("barbarian_assault_recruit", "waiting", "Waiting for player 1 to accept...")
         }
 
         interfaceOption("Decline", "barbarian_assault_recruit:decline*") {
@@ -197,6 +203,7 @@ class AssaultRecruitment : Script {
             return
         }
         team.recruitRole = role
+        team.leader.message("The applicant has chosen a role.") // https://youtu.be/8YSMMo0_0Tw?t=54
         update(team)
     }
 

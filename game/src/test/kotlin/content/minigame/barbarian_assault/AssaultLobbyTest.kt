@@ -100,6 +100,35 @@ class AssaultLobbyTest : WorldTest() {
     }
 
     @Test
+    fun `Applicants are told when they're declined`() {
+        val leader = soldier("leader")
+        val recruit = soldier("recruit", room(1).addX(1))
+        writeRole(leader, 1)
+        leader.useOn(recruit)
+        recruit.interfaceOption("barbarian_assault_recruit", "healer", "Healer")
+        tick()
+        assertTrue(leader.containsMessage("The applicant has chosen a role."))
+        leader.interfaceOption("barbarian_assault_leader", "decline", "Decline")
+        tick()
+        assertTrue(recruit.containsMessage("Your application has been declined."))
+        assertFalse(recruit.hasOpen("barbarian_assault_recruit"))
+        assertNull(recruit.assaultTeam)
+    }
+
+    @Test
+    fun `Scrolls are only taken from the table on saying so`() {
+        val player = soldier("player")
+        val table = room(1).toCuboid(8).firstNotNullOf { GameObjects.findOrNull(it, "barbarian_assault_scroll_table") }
+        for ((option, count) in listOf("line2" to 0, "line1" to 1)) {
+            player.objectOption(table, "Take-from")
+            tickIf(20) { player.dialogue == null }
+            player.dialogueOption(option)
+            tick(2)
+            assertEquals(count, player.inventory.count("scroll_barbarian_assault"))
+        }
+    }
+
+    @Test
     fun `Every role has to be covered`() {
         val leader = soldier("leader")
         writeRole(leader, 1)
