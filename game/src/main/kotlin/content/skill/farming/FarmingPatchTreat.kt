@@ -63,7 +63,7 @@ class FarmingPatchTreat : Script {
             player.noInterest()
             return
         }
-        if (!target.id.startsWith("farming_veg") && !target.id.startsWith("farming_flower") && !target.id.startsWith("farming_hops")) {
+        if (!target.id.startsWith("farming_veg") && !target.id.contains("flower_patch") && !target.id.startsWith("farming_hops")) {
             player.message("This patch doesn't need watering.")
             return
         }
@@ -73,7 +73,7 @@ class FarmingPatchTreat : Script {
             return
         }
         val value = player[target.id, "weeds_life3"]
-        if (value.startsWith("weeds") || value.contains("watered")) {
+        if (value.startsWith("weeds") || value.contains("watered") || value.contains("diseased") || value.contains("dead")) {
             player.message("This patch doesn't need watering.")
             return
         }
@@ -83,7 +83,7 @@ class FarmingPatchTreat : Script {
         player.anim("farming_watering")
         player.sound("farming_watering")
         player.delay(2)
-        player[target.id] = value.replaceFirst("_", "_watered_")
+        player[target.id] = "${value.substringBeforeLast("_")}_watered_${value.substringAfterLast("_")}"
     }
 
     private fun rake(player: Player, interact: PlayerOnObjectInteract) = rake(player, interact.target)

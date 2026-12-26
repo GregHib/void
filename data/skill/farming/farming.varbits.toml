@@ -269,23 +269,40 @@ values = { weeds_3 = 0, weeds_2 = 1, weeds_1 = 2, weeds_0 = 3, weeds_life1 = 4, 
 [farming_calquat_tree_patch_tai_bwo_wannai]
 id = 726
 
-[patch_herblore_habitat_island_vine_herb]
+[farming_vine_herb_patch_herblore_habitat_island]
 id = 8351
+format = "map"
+persist = true
+default = "weeds_3"
+values = { weeds_3 = 0, weeds_2 = 1, weeds_1 = 2, weeds_0 = 3, erzille_0 = 4, erzille_1 = 5, erzille_2 = 6, erzille_3 = 7, erzille_life1 = 8, erzille_life2 = 9, erzille_life3 = 10, ugune_0 = 11, ugune_1 = 12, ugune_2 = 13, ugune_3 = 14, ugune_life1 = 15, ugune_life2 = 16, ugune_life3 = 17, argway_0 = 18, argway_1 = 19, argway_2 = 20, argway_3 = 21, argway_life1 = 22, argway_life2 = 23, argway_life3 = 24, shengo_0 = 25, shengo_1 = 26, shengo_2 = 27, shengo_3 = 28, shengo_life1 = 29, shengo_life2 = 30, shengo_life3 = 31, erzille_diseased_1 = 32, erzille_diseased_2 = 33, erzille_diseased_3 = 34, ugune_diseased_1 = 35, ugune_diseased_2 = 36, ugune_diseased_3 = 37, argway_diseased_1 = 38, argway_diseased_2 = 39, argway_diseased_3 = 40, shengo_diseased_1 = 41, shengo_diseased_2 = 42, shengo_diseased_3 = 43, herb_dead_1 = 44, herb_dead_2 = 45, herb_dead_3 = 46, samaden_0 = 47, samaden_1 = 48, samaden_2 = 49, samaden_3 = 50, samaden_life1 = 51, samaden_life2 = 52, samaden_life3 = 53, samaden_diseased_1 = 54, samaden_diseased_2 = 55, samaden_diseased_3 = 56 }
 
-[patch_herblore_habitat_fruit_tree]
+[farming_fruit_tree_patch_herblore_habitat]
 id = 8353
+format = "map"
+persist = true
+default = "weeds_3"
+values = { weeds_3 = 0, weeds_2 = 1, weeds_1 = 2, weeds_0 = 3, weeds_life4 = 4, weeds_life3 = 5, weeds_life2 = 6, weeds_life1 = 7, apple_0 = 8, apple_1 = 9, apple_2 = 10, apple_3 = 11, apple_4 = 12, apple_5 = 13, apple_6 = 14, apple_life1 = 15, apple_life2 = 16, apple_life3 = 17, apple_life4 = 18, apple_life5 = 19, apple_life6 = 20, apple_diseased_1 = 21, apple_diseased_2 = 22, apple_diseased_3 = 23, apple_diseased_4 = 24, apple_diseased_5 = 25, apple_diseased_6 = 26, apple_dead_1 = 27, apple_dead_2 = 28, apple_dead_3 = 29, apple_dead_4 = 30, apple_dead_5 = 31, apple_dead_6 = 32, apple_stump = 33, apple_claim = 34, banana_0 = 35, banana_1 = 36, banana_2 = 37, banana_3 = 38, banana_4 = 39, banana_5 = 40, banana_6 = 41, banana_life1 = 42, banana_life2 = 43, banana_life3 = 44, banana_life4 = 45, banana_life5 = 46, banana_life6 = 47, banana_diseased_1 = 48, banana_diseased_2 = 49, banana_diseased_3 = 50, banana_diseased_4 = 51, banana_diseased_5 = 52, banana_diseased_6 = 53, banana_dead_1 = 54, banana_dead_2 = 55, banana_dead_3 = 56, banana_dead_4 = 57, banana_dead_5 = 58, banana_dead_6 = 59, banana_stump = 60, banana_claim = 61, orange_0 = 72, orange_1 = 73, orange_2 = 74, orange_3 = 75, orange_4 = 76, orange_5 = 77, orange_6 = 78, orange_life1 = 79, orange_life2 = 80, orange_life3 = 81, orange_life4 = 82, orange_life5 = 83, orange_life6 = 84, orange_diseased_1 = 85, orange_diseased_2 = 86, orange_diseased_3 = 87, orange_diseased_4 = 88, orange_diseased_5 = 89, orange_diseased_6 = 90, orange_dead_1 = 91, orange_dead_2 = 92, orange_dead_3 = 93, orange_dead_4 = 94, orange_dead_5 = 95, orange_dead_6 = 96, orange_stump = 97, orange_claim = 98, curry_0 = 99, curry_1 = 100, curry_2 = 101, curry_3 = 102, curry_4 = 103, curry_5 = 104, curry_6 = 105, curry_life1 = 106, curry_life2 = 107, curry_life3 = 108, curry_life4 = 109, curry_life5 = 110, curry_life6 = 111, curry_diseased_1 = 112, curry_diseased_2 = 113, curry_diseased_3 = 114, curry_diseased_4 = 115, curry_diseased_5 = 116, curry_diseased_6 = 117, curry_dead_1 = 118, curry_dead_2 = 119, curry_dead_3 = 120, curry_dead_4 = 121, curry_dead_5 = 122, curry_dead_6 = 123, curry_stump = 124, curry_claim = 125, pineapple_0 = 136, pineapple_1 = 137, pineapple_2 = 138, pineapple_3 = 139, pineapple_4 = 140, pineapple_5 = 141, pineapple_6 = 142, pineapple_life1 = 143, pineapple_life2 = 144, pineapple_life3 = 145, pineapple_life4 = 146, pineapple_life5 = 147, pineapple_life6 = 148, pineapple_diseased_1 = 149, pineapple_diseased_2 = 150, pineapple_diseased_3 = 151, pineapple_diseased_4 = 152, pineapple_diseased_5 = 153, pineapple_diseased_6 = 154, pineapple_dead_1 = 155, pineapple_dead_2 = 156, pineapple_dead_3 = 157, pineapple_dead_4 = 158, pineapple_dead_5 = 159, pineapple_dead_6 = 160, pineapple_stump = 161, pineapple_claim = 162, papaya_0 = 163, papaya_1 = 164, papaya_2 = 165, papaya_3 = 166, papaya_4 = 167, papaya_5 = 168, papaya_6 = 169, papaya_life1 = 170, papaya_life2 = 171, papaya_life3 = 172, papaya_life4 = 173, papaya_life5 = 174, papaya_life6 = 175, papaya_diseased_1 = 176, papaya_diseased_2 = 177, papaya_diseased_3 = 178, papaya_diseased_4 = 179, papaya_diseased_5 = 180, papaya_diseased_6 = 181, papaya_dead_1 = 182, papaya_dead_2 = 183, papaya_dead_3 = 184, papaya_dead_4 = 185, papaya_dead_5 = 186, papaya_dead_6 = 187, papaya_stump = 188, papaya_claim = 189, palm_0 = 200, palm_1 = 201, palm_2 = 202, palm_3 = 203, palm_4 = 204, palm_5 = 205, palm_6 = 206, palm_life1 = 207, palm_life2 = 208, palm_life3 = 209, palm_life4 = 210, palm_life5 = 211, palm_life6 = 212, palm_diseased_1 = 213, palm_diseased_2 = 214, palm_diseased_3 = 215, palm_diseased_4 = 216, palm_diseased_5 = 217, palm_diseased_6 = 218, palm_dead_1 = 219, palm_dead_2 = 220, palm_dead_3 = 221, palm_dead_4 = 222, palm_dead_5 = 223, palm_dead_6 = 224, palm_stump = 225, palm_claim = 226 }
 
-[patch_herblore_habitat_vine_flower]
+[farming_vine_flower_patch_herblore_habitat]
 id = 8352
+format = "map"
+persist = true
+default = "weeds_3"
+values = { weeds_3 = 0, weeds_2 = 1, weeds_1 = 2, weeds_0 = 3, red_blossom_0 = 4, red_blossom_1 = 5, red_blossom_2 = 6, red_blossom_3 = 7, red_blossom_4 = 8, blue_blossom_0 = 9, blue_blossom_1 = 10, blue_blossom_2 = 11, blue_blossom_3 = 12, blue_blossom_4 = 13, green_blossom_0 = 14, green_blossom_1 = 15, green_blossom_2 = 16, green_blossom_3 = 17, green_blossom_4 = 18, red_blossom_watered_0 = 19, red_blossom_watered_1 = 20, red_blossom_watered_2 = 21, red_blossom_watered_3 = 22, blue_blossom_watered_0 = 23, blue_blossom_watered_1 = 24, blue_blossom_watered_2 = 25, blue_blossom_watered_3 = 26, green_blossom_watered_0 = 27, green_blossom_watered_1 = 28, green_blossom_watered_2 = 29, green_blossom_watered_3 = 30, red_blossom_diseased_1 = 31, red_blossom_diseased_2 = 32, red_blossom_diseased_3 = 33, blue_blossom_diseased_1 = 34, blue_blossom_diseased_2 = 35, blue_blossom_diseased_3 = 36, green_blossom_diseased_1 = 37, green_blossom_diseased_2 = 38, green_blossom_diseased_3 = 39, red_blossom_dead_1 = 40, red_blossom_dead_2 = 41, red_blossom_dead_3 = 42, red_blossom_dead_4 = 43, blue_blossom_dead_1 = 44, blue_blossom_dead_2 = 45, blue_blossom_dead_3 = 46, blue_blossom_dead_4 = 47, green_blossom_dead_1 = 48, green_blossom_dead_2 = 49, green_blossom_dead_3 = 50, green_blossom_dead_4 = 51 }
 
-[patch_herblore_habitat_vine_herb]
+[farming_vine_herb_patch_herblore_habitat]
 id = 8350
+format = "map"
+persist = true
+default = "weeds_3"
+values = { weeds_3 = 0, weeds_2 = 1, weeds_1 = 2, weeds_0 = 3, erzille_0 = 4, erzille_1 = 5, erzille_2 = 6, erzille_3 = 7, erzille_life1 = 8, erzille_life2 = 9, erzille_life3 = 10, ugune_0 = 11, ugune_1 = 12, ugune_2 = 13, ugune_3 = 14, ugune_life1 = 15, ugune_life2 = 16, ugune_life3 = 17, argway_0 = 18, argway_1 = 19, argway_2 = 20, argway_3 = 21, argway_life1 = 22, argway_life2 = 23, argway_life3 = 24, shengo_0 = 25, shengo_1 = 26, shengo_2 = 27, shengo_3 = 28, shengo_life1 = 29, shengo_life2 = 30, shengo_life3 = 31, erzille_diseased_1 = 32, erzille_diseased_2 = 33, erzille_diseased_3 = 34, ugune_diseased_1 = 35, ugune_diseased_2 = 36, ugune_diseased_3 = 37, argway_diseased_1 = 38, argway_diseased_2 = 39, argway_diseased_3 = 40, shengo_diseased_1 = 41, shengo_diseased_2 = 42, shengo_diseased_3 = 43, herb_dead_1 = 44, herb_dead_2 = 45, herb_dead_3 = 46, samaden_0 = 47, samaden_1 = 48, samaden_2 = 49, samaden_3 = 50, samaden_life1 = 51, samaden_life2 = 52, samaden_life3 = 53, samaden_diseased_1 = 54, samaden_diseased_2 = 55, samaden_diseased_3 = 56 }
 
-[patch_herblore_habitat_vine_bush]
+[farming_vine_bush_patch_herblore_habitat]
 id = 8355
-
-[patch_herblore_habitat_feature]
-id = 8354
+format = "map"
+persist = true
+default = "weeds_3"
+values = { weeds_3 = 0, weeds_2 = 1, weeds_1 = 2, weeds_0 = 3, lergberry_0 = 4, lergberry_1 = 5, lergberry_2 = 6, lergberry_3 = 7, lergberry_4 = 8, lergberry_5 = 9, lergberry_life5 = 10, lergberry_life4 = 11, lergberry_life3 = 12, lergberry_life2 = 13, lergberry_life1 = 14, kalferberry_0 = 15, kalferberry_1 = 16, kalferberry_2 = 17, kalferberry_3 = 18, kalferberry_4 = 19, kalferberry_5 = 20, kalferberry_life5 = 21, kalferberry_life4 = 22, kalferberry_life3 = 23, kalferberry_life2 = 24, kalferberry_life1 = 25, lergberry_diseased_1 = 26, lergberry_diseased_2 = 27, lergberry_diseased_3 = 28, lergberry_diseased_4 = 29, lergberry_diseased_5 = 30, lergberry_diseased_6 = 31, kalferberry_diseased_1 = 32, kalferberry_diseased_2 = 33, kalferberry_diseased_3 = 34, kalferberry_diseased_4 = 35, kalferberry_diseased_5 = 36, kalferberry_diseased_6 = 37, lergberry_dead_1 = 38, lergberry_dead_2 = 39, lergberry_dead_3 = 40, lergberry_dead_4 = 41, lergberry_dead_5 = 42, lergberry_dead_6 = 43, kalferberry_dead_1 = 44, kalferberry_dead_2 = 45, kalferberry_dead_3 = 46, kalferberry_dead_4 = 47, kalferberry_dead_5 = 48, kalferberry_dead_6 = 49, lergberry_claim = 50, kalferberry_claim = 51 }
 
 [farming_fruit_tree_patch_gnome_village]
 id = 705

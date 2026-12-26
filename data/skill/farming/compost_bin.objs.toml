@@ -14,6 +14,9 @@ id = 7838
 [farming_compost_bin_ardougne]
 id = 7839
 
+[farming_compost_bin_herblore_habitat]
+id = 56684
+
 [composit_bin_green_empty]
 id = 7818
 examine = "Turns vegetation into compost."

@@ -198,3 +198,34 @@ disease_chance = 30
 
 [.blindweed]
 disease_chance = 0
+
+# TODO vine crop disease chances are guessed from the flower, herb and bush patches
+[.red_blossom]
+disease_chance = 30
+
+[.blue_blossom]
+disease_chance = 30
+
+[.green_blossom]
+disease_chance = 30
+
+[.erzille]
+disease_chance = 27
+
+[.ugune]
+disease_chance = 27
+
+[.argway]
+disease_chance = 27
+
+[.shengo]
+disease_chance = 27
+
+[.samaden]
+disease_chance = 27
+
+[.lergberry]
+disease_chance = 20
+
+[.kalferberry]
+disease_chance = 20

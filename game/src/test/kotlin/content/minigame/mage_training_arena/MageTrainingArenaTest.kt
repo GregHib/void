@@ -118,6 +118,21 @@ internal class MageTrainingArenaTest : WorldTest() {
     }
 
     @Test
+    fun `Habitat teleport items are blocked inside the arena`() {
+        for (item in listOf("juju_teleport_spiritbag", "witchdoctor_mask")) {
+            val player = enter("mta-$item", "enchanting", Tile(3363, 9649))
+            player.inventory.add(item)
+
+            player.itemOption("Teleport", item)
+            tick(10)
+
+            assertEquals(Tile(3363, 9649), player.tile)
+            assertEquals(1, player.inventory.count(item))
+            assertTrue(player.containsMessage("You can't teleport out of the training arena!"))
+        }
+    }
+
+    @Test
     fun `Pizazz points upgrade the hat tier`() {
         val player = createPlayer(Tile(3363, 3305), "mta-tier")
         player.inventory.add("progress_hat")

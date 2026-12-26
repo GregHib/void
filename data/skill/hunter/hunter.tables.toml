@@ -38,6 +38,11 @@ items = ["logs"]
 max = 1
 npc = "hunting_deadfall_trap_npc"
 
+[.marasamaw_plant]
+level = 70
+items = ["marasamaw_plant"]
+npc = "marasamaw_trap_npc"
+
 [.magic_box]
 level = 71
 items = ["magic_box"]

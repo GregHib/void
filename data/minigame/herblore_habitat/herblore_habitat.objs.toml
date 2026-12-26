@@ -1,0 +1,206 @@
+[habitat_feature_patch]
+id = 56803
+
+[habitat_feature_empty]
+id = 56802
+
+[habitat_feature_pond]
+id = 56795
+
+[habitat_feature_tall_grass]
+id = 56796
+
+[habitat_feature_abandoned_house]
+id = 56797
+
+[habitat_feature_thermal_vent]
+id = 56798
+
+[habitat_feature_dark_pit]
+id = 56799
+
+[habitat_feature_standing_stones]
+id = 56800
+
+[habitat_feature_boneyard]
+id = 56801
+
+[habitat_climbable_vine]
+id = 56805
+
+[habitat_cauldron]
+id = 56691
+
+[habitat_vine_ground_climb_up]
+id = 27126
+
+[habitat_vine_ground_climb_down]
+id = 27130
+
+[habitat_vine_top_climb_up]
+id = 27151
+
+[habitat_vine_top_climb_down]
+id = 27129
+
+[habitat_vine_cross]
+id = 56840
+
+[marasamaw_plant]
+id = 56806
+
+[marasamaw_plant_wilted_common]
+id = 56813
+
+[marasamaw_plant_catching_common]
+id = 56830
+
+[marasamaw_plant_common]
+id = 56819
+
+[marasamaw_plant_wilted_amphibious]
+id = 56807
+
+[marasamaw_plant_catching_amphibious]
+id = 56831
+
+[marasamaw_plant_amphibious]
+id = 56820
+
+[marasamaw_plant_wilted_draconic]
+id = 56812
+
+[marasamaw_plant_catching_draconic]
+id = 56832
+
+[marasamaw_plant_draconic]
+id = 56821
+
+[marasamaw_plant_wilted_aquatic]
+id = 56808
+
+[marasamaw_plant_catching_aquatic]
+id = 56833
+
+[marasamaw_plant_aquatic]
+id = 56822
+
+[marasamaw_plant_wilted_igneous]
+id = 56815
+
+[marasamaw_plant_catching_igneous]
+id = 56834
+
+[marasamaw_plant_igneous]
+id = 56823
+
+[marasamaw_plant_wilted_carrion]
+id = 56810
+
+[marasamaw_plant_catching_carrion]
+id = 56835
+
+[marasamaw_plant_carrion]
+id = 56824
+
+[marasamaw_plant_wilted_cannibal]
+id = 56809
+
+[marasamaw_plant_catching_cannibal]
+id = 56836
+
+[marasamaw_plant_cannibal]
+id = 56825
+
+[marasamaw_plant_wilted_saradomin]
+id = 56817
+
+[marasamaw_plant_catching_saradomin]
+id = 56837
+
+[marasamaw_plant_saradomin]
+id = 56826
+
+[marasamaw_plant_wilted_guthix]
+id = 56814
+
+[marasamaw_plant_catching_guthix]
+id = 56838
+
+[marasamaw_plant_guthix]
+id = 56827
+
+[marasamaw_plant_wilted_zamorak]
+id = 56818
+
+[marasamaw_plant_catching_zamorak]
+id = 56839
+
+[marasamaw_plant_zamorak]
+id = 56828
+
+[jadinko_hole_1]
+id = 56713
+
+[jadinko_hole_2]
+id = 56714
+
+[jadinko_hole_3]
+id = 56715
+
+[jadinko_plant_1]
+id = 56716
+
+[jadinko_plant_2]
+id = 56717
+
+[jadinko_plant_3]
+id = 56718
+
+[jadinko_plant_4]
+id = 56719
+
+[jadinko_plant_5]
+id = 56720
+
+[jadinko_plant_6]
+id = 56721
+
+[jadinko_plant_7]
+id = 56722
+
+[jadinko_plant_8]
+id = 56723
+
+[jadinko_plant_9]
+id = 56724
+
+[jadinko_plant_10]
+id = 56725
+
+[jadinko_plant_11]
+id = 56726
+
+[jadinko_plant_12]
+id = 56727
+
+[jadinko_plant_13]
+id = 56728
+
+[jadinko_plant_14]
+id = 56729
+
+[jadinko_plant_15]
+id = 56730
+
+[jadinko_plant_16]
+id = 56731
+
+[jadinko_burrow_west]
+id = 56732
+
+[jadinko_burrow_east]
+id = 56733
+
+[jadinko_bush]
+id = 56735

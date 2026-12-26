@@ -28,7 +28,7 @@ import world.gregs.voidps.type.Tile
 object Traps {
     fun max(level: Int, max: Int) = (1 + level / 20).coerceAtMost(max)
 
-    suspend fun lay(player: Player, trapId: String, sound: String, floorItem: FloorItem?) {
+    suspend fun lay(player: Player, trapId: String, sound: String, floorItem: FloorItem?, message: String? = null) {
         val trap = Rows.getOrNull("traps.$trapId") ?: return
         val level = player.levels.get(Skill.Hunter)
         if (!player.has(Skill.Hunter, trap.int("level"), message = true)) {
@@ -44,7 +44,7 @@ object Traps {
             return
         }
         player.arriveDelay()
-        player.message("You begin setting up ${if (max == 1) "the" else "a"} trap.", ChatType.Filter)
+        player.message(message ?: "You begin setting up ${if (max == 1) "the" else "a"} trap.", ChatType.Filter)
         player.anim("lay_trap")
         player.sound(sound)
         player.delay(3)

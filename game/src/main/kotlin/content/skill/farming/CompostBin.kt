@@ -23,7 +23,7 @@ class CompostBin : Script {
 
     init {
         playerSpawn {
-            for (variable in listOf("compost_bin_falador", "compost_bin_catherby", "compost_bin_port_phasmatys", "compost_bin_ardougne")) {
+            for (variable in listOf("compost_bin_falador", "compost_bin_catherby", "compost_bin_port_phasmatys", "compost_bin_ardougne", "compost_bin_herblore_habitat")) {
                 // Repair saves corrupted by the old rot completion writing "<type>_rotting_ready"
                 val value: String? = this[variable]
                 if (value != null && value.endsWith("_rotting_ready")) {

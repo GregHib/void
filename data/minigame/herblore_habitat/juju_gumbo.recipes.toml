@@ -1,0 +1,36 @@
+# https://runescape.wiki/w/Juju_gumbo?oldid=3919568
+[strange_potato_4]
+skill = "cooking"
+remove = ["juju_cooking_potion_4", "baked_potato"]
+add = ["strange_potato", "juju_cooking_potion_3"]
+ticks = 1
+message = "You pour the potion over the potato." # TODO proper message
+
+[strange_potato_3]
+skill = "cooking"
+remove = ["juju_cooking_potion_3", "baked_potato"]
+add = ["strange_potato", "juju_cooking_potion_2"]
+ticks = 1
+message = "You pour the potion over the potato." # TODO proper message
+
+[strange_potato_2]
+skill = "cooking"
+remove = ["juju_cooking_potion_2", "baked_potato"]
+add = ["strange_potato", "juju_cooking_potion_1"]
+ticks = 1
+message = "You pour the potion over the potato." # TODO proper message
+
+[strange_potato_1]
+skill = "cooking"
+remove = ["juju_cooking_potion_1", "baked_potato"]
+add = ["strange_potato", "juju_vial"]
+ticks = 1
+message = "You pour the potion over the potato." # TODO proper message
+
+[juju_gumbo]
+skill = "cooking"
+xp = 50.0
+remove = ["strange_potato", "tuna_and_corn"]
+add = ["juju_gumbo"]
+ticks = 2
+message = "You mix the strange potato into the tuna and corn." # TODO proper message

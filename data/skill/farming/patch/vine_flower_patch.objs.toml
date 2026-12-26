@@ -1,0 +1,213 @@
+[vine_flower_patch_weeded]
+id = 56693
+examine = "You can grow vine flowers in this patch."
+
+[vine_flower_patch_weeds_1]
+id = 56694
+examine = "You can grow vine flowers in this patch."
+
+[vine_flower_patch_weeds_2]
+id = 56695
+examine = "You can grow vine flowers in this patch."
+
+[vine_flower_patch_weeds_3]
+id = 56696
+examine = "You can grow vine flowers in this patch."
+
+[farming_vine_flower_patch_herblore_habitat]
+id = 56685
+
+[red_blossom_seed]
+id = 56619
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_1]
+id = 56620
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_2]
+id = 56621
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_3]
+id = 56622
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_fullygrown]
+id = 56623
+harvest = "red_vine_blossom"
+examine = "A fully grown red vine blossom."
+
+[red_blossom_seed_watered]
+id = 56624
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_1_watered]
+id = 56625
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_2_watered]
+id = 56626
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_3_watered]
+id = 56627
+examine = "A red vine blossom is growing in this vine flower patch."
+
+[red_blossom_1_diseased]
+id = 56628
+examine = "This red vine blossom has become diseased."
+
+[red_blossom_2_diseased]
+id = 56629
+examine = "This red vine blossom has become diseased."
+
+[red_blossom_3_diseased]
+id = 56630
+examine = "This red vine blossom has become diseased."
+
+[red_blossom_1_dead]
+id = 56631
+examine = "This red vine blossom has died."
+
+[red_blossom_2_dead]
+id = 56632
+examine = "This red vine blossom has died."
+
+[red_blossom_3_dead]
+id = 56633
+examine = "This red vine blossom has died."
+
+[red_blossom_4_dead]
+id = 56634
+examine = "This red vine blossom has died."
+
+[green_blossom_seed]
+id = 56635
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_1]
+id = 56636
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_2]
+id = 56637
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_3]
+id = 56638
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_fullygrown]
+id = 56639
+harvest = "green_vine_blossom"
+examine = "A fully grown green vine blossom."
+
+[green_blossom_seed_watered]
+id = 56640
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_1_watered]
+id = 56641
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_2_watered]
+id = 56642
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_3_watered]
+id = 56643
+examine = "A green vine blossom is growing in this vine flower patch."
+
+[green_blossom_1_diseased]
+id = 56644
+examine = "This green vine blossom has become diseased."
+
+[green_blossom_2_diseased]
+id = 56645
+examine = "This green vine blossom has become diseased."
+
+[green_blossom_3_diseased]
+id = 56646
+examine = "This green vine blossom has become diseased."
+
+[green_blossom_1_dead]
+id = 56647
+examine = "This green vine blossom has died."
+
+[green_blossom_2_dead]
+id = 56648
+examine = "This green vine blossom has died."
+
+[green_blossom_3_dead]
+id = 56649
+examine = "This green vine blossom has died."
+
+[green_blossom_4_dead]
+id = 56650
+examine = "This green vine blossom has died."
+
+[blue_blossom_seed]
+id = 56651
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_1]
+id = 56652
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_2]
+id = 56653
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_3]
+id = 56654
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_fullygrown]
+id = 56655
+harvest = "blue_vine_blossom"
+examine = "A fully grown blue vine blossom."
+
+[blue_blossom_seed_watered]
+id = 56656
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_1_watered]
+id = 56657
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_2_watered]
+id = 56658
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_3_watered]
+id = 56659
+examine = "A blue vine blossom is growing in this vine flower patch."
+
+[blue_blossom_1_diseased]
+id = 56660
+examine = "This blue vine blossom has become diseased."
+
+[blue_blossom_2_diseased]
+id = 56661
+examine = "This blue vine blossom has become diseased."
+
+[blue_blossom_3_diseased]
+id = 56662
+examine = "This blue vine blossom has become diseased."
+
+[blue_blossom_1_dead]
+id = 56663
+examine = "This blue vine blossom has died."
+
+[blue_blossom_2_dead]
+id = 56664
+examine = "This blue vine blossom has died."
+
+[blue_blossom_3_dead]
+id = 56665
+examine = "This blue vine blossom has died."
+
+[blue_blossom_4_dead]
+id = 56666
+examine = "This blue vine blossom has died."
