@@ -529,6 +529,8 @@ class ClanWarsBattle : Script {
         }
 
         /**
+         * Everyone is sent back to the hall as soon as the last opponent is out:
+         * https://youtu.be/SxQPm-157os?t=347 and https://youtu.be/pX_tYtSLmDc?t=102
          * @param winner the winning team or null if it's a draw
          * @param result why the [winner] won
          * @param draw why nobody won
