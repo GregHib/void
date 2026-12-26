@@ -193,7 +193,6 @@ object NPCs :
         indexArray[npc.index] = npc
         size++
         npc.spawnTick = GameLoop.tick
-        npc.huntCounter = 1 // Hunting starts the tick after the npc is first processed
         npc.levels.link(npc, NPCLevels(npc.def))
         npc.levels.clear(Skill.Constitution)
         npc.levels.clear(Skill.Attack)
