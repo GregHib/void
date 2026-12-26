@@ -95,6 +95,25 @@ class KingdomManagementTest : WorldTest() {
     }
 
     @Test
+    fun `Etceterian jobs given before Royal Trouble was needed don't come back with it`() {
+        val player = createPlayer(emptyTile)
+        player["throne_of_miscellania"] = "completed"
+        player["kingdom_farm"] = 10
+        player["kingdom_hardwood"] = 5
+        player.open("kingdom_management")
+        assertEquals(10, player["kingdom_idle", 0])
+        player.press("herbs_add", "Add", 10)
+
+        player["royal_trouble"] = "completed"
+        player.open("kingdom_management")
+
+        assertEquals(10, player["kingdom_herbs", 0])
+        assertEquals(0, player["kingdom_farm", 0])
+        assertEquals(0, player["kingdom_hardwood", 0])
+        assertEquals(5, player["kingdom_idle", 0])
+    }
+
+    @Test
     fun `Too many subjects at work can still be taken away`() {
         val player = regent(royalTrouble = false)
         player["kingdom_herbs"] = 10

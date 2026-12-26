@@ -24,7 +24,7 @@ class KingdomManagement : Script {
     init {
         interfaceOpened("kingdom_management") {
             Kingdom.update(this)
-            set("kingdom_idle", idle())
+            Kingdom.limitWorkers(this)
         }
 
         interfaceClosed("kingdom_management") {
@@ -68,24 +68,18 @@ class KingdomManagement : Script {
         }
     }
 
-    private fun Player.idle(): Int {
-        val etceteria = Kingdom.etceteria(this)
-        val total = if (etceteria) 15 else 10
-        return total - Tables.get("kingdom_jobs").rows()
-            .filter { etceteria || !it.bool("etceteria") }
-            .sumOf { get("kingdom_${it.rowId}", 0) }
-    }
-
     private fun Player.assign(job: String, change: Int) {
         if (Tables.bool("kingdom_jobs.$job.etceteria") && !Kingdom.etceteria(this)) {
             return
         }
+        Kingdom.limitWorkers(this)
+        val idle = get("kingdom_idle", 0)
         val workers = get("kingdom_$job", 0) + change
-        if (workers !in 0..MAX_WORKERS || (change > 0 && change > idle())) {
+        if (workers !in 0..MAX_WORKERS || change > idle) {
             return
         }
         set("kingdom_$job", workers)
-        set("kingdom_idle", idle())
+        set("kingdom_idle", idle - change)
     }
 
     private fun Player.reachesCoffers(): Boolean {

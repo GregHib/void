@@ -8,6 +8,7 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.timer.epochMilliseconds
 import java.util.concurrent.TimeUnit
@@ -51,6 +52,24 @@ class Kingdom : Script {
         fun changeApproval(player: Player, points: Int) {
             update(player)
             player["kingdom_approval"] = (approval(player) + points).coerceIn(0, MAX_APPROVAL)
+        }
+
+        /**
+         * Takes subjects off jobs until no more are working than the kingdom has, which can change with the quests completed.
+         */
+        fun limitWorkers(player: Player) {
+            val etceteria = etceteria(player)
+            var idle = if (etceteria) 15 else 10
+            for (job in Tables.get("kingdom_jobs").rows()) {
+                val variable = "kingdom_${job.rowId}"
+                val assigned = player[variable, 0]
+                val workers = if (job.bool("etceteria") && !etceteria) 0 else min(assigned, idle)
+                if (workers != assigned) {
+                    player[variable] = workers
+                }
+                idle -= workers
+            }
+            player["kingdom_idle"] = idle
         }
 
         /**

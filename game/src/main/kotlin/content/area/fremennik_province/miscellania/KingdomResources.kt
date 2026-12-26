@@ -7,7 +7,6 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
-import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.get
@@ -55,6 +54,7 @@ class KingdomResources : Script {
          */
         fun hasResources(player: Player): Boolean {
             Kingdom.update(player)
+            Kingdom.limitWorkers(player)
             return resources(player).any { quantity(player, it) > 0 }
         }
 
@@ -108,13 +108,7 @@ class KingdomResources : Script {
             "seeds",
         ).map { Rows.get("kingdom_resources.$it") }
 
-        private fun quantity(player: Player, resource: RowDefinition): Int {
-            val job = resource.string("job")
-            if (Tables.bool("kingdom_jobs.$job.etceteria") && !Kingdom.etceteria(player)) {
-                return 0
-            }
-            return player["kingdom_$job", 0] * resource.int("rate") * player["kingdom_points", 0] / 2048
-        }
+        private fun quantity(player: Player, resource: RowDefinition): Int = player["kingdom_${resource.string("job")}", 0] * resource.int("rate") * player["kingdom_points", 0] / 2048
 
         private fun gather(player: Player): Map<String, Int> {
             val gathered = linkedMapOf<String, Int>()

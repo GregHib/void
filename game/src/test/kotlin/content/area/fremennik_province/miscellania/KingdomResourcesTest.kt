@@ -202,6 +202,21 @@ class KingdomResourcesTest : WorldTest() {
     }
 
     @Test
+    fun `Only as many subjects as the kingdom has are collected from`() {
+        val ghrim = ghrim()
+        val player = regent()
+        player["kingdom_wood"] = 10
+        player["kingdom_mining"] = 10
+        player["kingdom_farm"] = 5
+
+        player.collect(ghrim)
+
+        assertEquals(892, player.bank.count("maple_logs"))
+        assertEquals(273, player.bank.count("coal"))
+        assertEquals(0, player.bank.items.count { it.id.endsWith("_seed") })
+    }
+
+    @Test
     fun `The largest amount of work can be collected`() {
         setRandom(Random(1))
         val ghrim = ghrim()
