@@ -14,14 +14,6 @@ examine = "It's an open trapdoor."
 id = 4879
 examine = "It's a trapdoor."
 
-[trapdoor_20_opened]
-id = 5132
-examine = "I wonder what's down there?"
-
-[trapdoor_20_closed]
-id = 5131
-examine = "I wonder what's under it?"
-
 [trapdoor_draynor_opened]
 id = 6435
 examine = "I wonder what that's there for"

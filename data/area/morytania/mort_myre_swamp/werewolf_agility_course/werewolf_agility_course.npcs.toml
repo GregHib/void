@@ -1,3 +1,8 @@
+[skullball]
+id = 1659
+solid = false
+examine = "A human skull used as a ball."
+
 [skullball_boss]
 id = 1660
 examine = "He's in charge of the Skullball Course."
@@ -16,4 +21,5 @@ examine = "A werewolf agility trainer."
 
 [agility_trainer_2]
 id = 1664
+examine = "Have you brought him the stick yet?"
 

@@ -1,0 +1,23 @@
+[trapdoor_open]
+id = 91
+
+[deathslide_bite]
+id = 1933
+
+[deathslide_first]
+id = 1934
+
+[deathslide_second]
+id = 1935
+
+[hurdle]
+id = 1936
+
+[skullball_goal]
+id = 1937
+
+[skullball_collide]
+id = 1938
+
+[skullball_tap]
+id = 1941

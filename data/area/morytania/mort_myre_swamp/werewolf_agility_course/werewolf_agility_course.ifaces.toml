@@ -1,0 +1,9 @@
+[skullball_score]
+id = 379
+type = "main_screen"
+
+[.time]
+id = 5
+
+[.xp]
+id = 6
