@@ -149,9 +149,8 @@ class Falconry : Script {
         gfx("falcon_lift")
         anim("falconer_attack")
         val flight = shoot("gyr_falcon", target)
-        // Flight time is in 30ms client ticks; resume one game tick before impact so
-        // the caught falcon npc's queued spawn appears as the projectile lands
-        delay((flight / 20 - 1).coerceAtLeast(1))
+        // Flight time is in 30ms client ticks; resume as the projectile lands
+        delay((flight / 20).coerceAtLeast(2))
         if (target.tile.distanceTo(tile) > 8) {
             equipment.replace("falconers_glove", "falconers_glove_2")
             return
