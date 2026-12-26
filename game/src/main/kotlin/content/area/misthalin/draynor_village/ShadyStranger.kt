@@ -42,7 +42,7 @@ class ShadyStranger : Script {
     }
 
     private fun escape(npc: NPC) {
-        for (attacker in npc.attackers) {
+        for (attacker in npc.attackers.toList()) {
             attacker.mode = EmptyMode
         }
         npc.attackers.clear()
