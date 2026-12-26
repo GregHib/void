@@ -4,8 +4,10 @@ import WorldTest
 import containsMessage
 import content.area.wilderness.inMultiCombat
 import content.entity.combat.Target
+import content.entity.combat.attacking
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
+import content.entity.combat.target
 import content.entity.combat.underAttack
 import content.entity.effect.toxin.antiPoison
 import content.entity.effect.toxin.poison
@@ -1025,7 +1027,7 @@ class BarbarianAssaultTest : WorldTest() {
         val first = wave.spawnOf("fighter", attacker.tile.addX(1))
         val second = wave.spawnOf("fighter", attacker.tile.addX(-1))
         assertTrue(players.all { it.inMultiCombat })
-        players.wait(8)
+        players.wait(15)
         assertTrue(players.any { it.underAttack })
         assertTrue(Target.attackable(first, attacker))
         assertTrue(Target.attackable(second, attacker))
@@ -1034,6 +1036,31 @@ class BarbarianAssaultTest : WorldTest() {
         Despawn.player(players.defender)
         tick(2)
         assertFalse(attacker.inMultiCombat)
+    }
+
+    @Test
+    fun `Fighters look for somebody every six seconds or turn on whoever attacks them`() {
+        val players = start()
+        val wave = players.wave
+        val attacker = players.attacker
+        val healer = players.healer
+        for (player in players) {
+            player.tele(wave.tile(Tile(31, 9)))
+        }
+        while (wave.ticks % 10 != 0) {
+            tick()
+        }
+        val fighter = wave.spawnOf("fighter", wave.tile(Tile(30, 40)))
+        attacker.tele(fighter.tile.addX(2))
+        tick(5)
+        assertFalse(fighter.attacking)
+        tick(5)
+        assertEquals(attacker, fighter.target)
+        healer.tele(fighter.tile.addX(-1))
+        fighter.directHit(healer, 0, "cannon")
+        assertEquals(attacker, fighter.target)
+        fighter.directHit(healer, 0, "slash")
+        assertEquals(healer, fighter.target)
     }
 
     @Test

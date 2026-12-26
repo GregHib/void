@@ -166,16 +166,17 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
         }
         PenanceRunners.tick(wave, lineOfSight)
         PenanceHealers.tick(wave, lineOfSight)
-        attack(wave)
         PenanceQueen.tick(wave)
         PenanceCalls.refreshLifePoints(wave)
         // "which the game checks for every 10 ticks starting from the beginning of the wave"
         // https://oldschool.runescape.wiki/w/Penance_Queen
         if (wave.ticks % CHECK_TICKS != 0) {
+            attack(wave, false)
             return
         }
         PenanceCaves.check(wave)
         spawn(wave)
+        attack(wave, true)
         resupply(wave)
         if (wave.cleared && wave.penance.isEmpty()) {
             if (!wave.queenWave || wave.queenDead) {
@@ -201,20 +202,26 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     }
 
     /**
-     * Fighters and rangers go for anyone in sight, and otherwise roam the arena as healers do
+     * Fighters and rangers go for anyone in sight as they come out and every six seconds after, and otherwise roam the arena
+     * as healers do. It's why somebody has to "gain aggression" of them to stop them "roaming east immediately after spawning"
+     * https://oldschool.runescape.wiki/w/Barbarian_Assault/Advanced_strategies#Solo_Attacker
      */
-    private fun attack(wave: PenanceWave) {
+    private fun attack(wave: PenanceWave, search: Boolean) {
         for (kind in listOf("fighter", "ranger")) {
             for (npc in wave.alive(kind)) {
-                if (npc.stunned || npc.attacking) {
+                if (npc.stunned || !search && npc.attacking) {
                     continue
                 }
-                val target = wave.players
-                    .filter { wave.alive(it) && it.tile.within(npc.tile, SIGHT) && lineOfSight.hasLineOfSight(npc, it) }
-                    .randomOrNull(random)
+                val target = if (search) {
+                    wave.players
+                        .filter { wave.alive(it) && it.tile.within(npc.tile, SIGHT) && lineOfSight.hasLineOfSight(npc, it) }
+                        .randomOrNull(random)
+                } else {
+                    null
+                }
                 if (target != null) {
                     Combat.combat(npc, target)
-                } else {
+                } else if (!npc.attacking) {
                     PenanceRunners.roam(npc)
                 }
             }
@@ -316,7 +323,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     companion object {
         private const val CALL_TICKS = 50 // "changes every 30 seconds" https://runescape.wiki/w/Barbarian_Assault/Gameplay?oldid=5062610
         private const val CHECK_TICKS = 10
-        private const val SIGHT = 15 // As far as healers see, only theirs is known
+        private const val SIGHT = 15 // The same as healers, how far fighters and rangers really see is a guess
         private val BLOCKED = listOf("no_food_message", "no_summoning_message", "blocked_equip_slots", "blocked_equip_message", "in_multi_combat")
         private val SUPPLIES = listOf(
             "attacker_horn", "healer_horn", "defender_horn", "collector_horn", "collection_bag",

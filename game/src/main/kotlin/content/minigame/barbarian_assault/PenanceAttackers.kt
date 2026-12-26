@@ -1,5 +1,6 @@
 package content.minigame.barbarian_assault
 
+import content.entity.combat.Combat
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.damage
 import content.entity.effect.stunned
@@ -48,6 +49,13 @@ class PenanceAttackers : Script {
             wave.score(this, "wrong_attacks")
             damage(WRONG_DAMAGE)
             message("That's the wrong attack style!") // TODO proper message
+        }
+
+        // Turns on whoever attacks it, even in the middle of a fight with somebody else
+        npcCombatDamage("penance_fighter_wave_*,penance_ranger_wave_*") { (source, type) ->
+            if (source is Player && !dead && !stunned && (type == "range" || type == "magic" || Hit.meleeType(type))) {
+                Combat.combat(this, source)
+            }
         }
     }
 

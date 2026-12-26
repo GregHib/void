@@ -5,6 +5,7 @@ import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.entity.player.dialogue.type.statement
 import content.quest.Cutscene
 import content.quest.setInstanceLogout
 import content.quest.startCutscene
@@ -51,6 +52,7 @@ class AssaultTutorial : Script {
         }
         closeMenu()
         val row = Rows.get("barbarian_assault_tutorial.section_$section")
+        statement("-- ${row.string("title")} --") // https://youtu.be/7TQprvnmWNA?t=95
         val origin = tile
         val region = row.int("region")
         if (region == 0) {
