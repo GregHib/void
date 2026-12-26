@@ -69,9 +69,12 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
 
     val familiarNpc = NPCs.add(familiar.stringId, tile)
     familiarNpc.mode = Follow(familiarNpc, this)
+    follower = familiarNpc
+    familiarNpc.ownerIndex = index
     queue("summon_familiar", 1) {
-        follower = familiarNpc
-        familiarNpc.ownerIndex = index
+        if (follower != familiarNpc) {
+            return@queue
+        }
         familiarNpc.anim("${familiarNpc.id.removeSuffix("_familiar")}_spawn")
         familiarNpc.gfx("summon_familiar_size_${familiarNpc.size}")
         // Tells the cast button on familiar_details how many points this familiar's special costs.
