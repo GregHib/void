@@ -90,6 +90,9 @@ class FogArena : Script {
         }
         if (tile != outside) {
             walkOverDelay(outside)
+            if (match.round != round || match.stage != FogStage.Hunt || dead) {
+                return
+            }
         }
         barrier.anim("fist_of_guthix_barrier_pass")
         walkOverDelay(inside)

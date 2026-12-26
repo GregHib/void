@@ -47,7 +47,10 @@ class FogRestrictions : Script {
         private val huntedSpells = setOf("vengeance", "cure_me", "dream")
         private val skillingSpells = setOf("low_level_alchemy", "high_level_alchemy", "superheat_item", "bones_to_bananas", "bones_to_peaches", "telekinetic_grab")
 
-        private val Player.competing: Boolean
+        /**
+         * Waiting for, or taking part in a match
+         */
+        val Player.competing: Boolean
             get() = fogMatch != null || tile in Areas["fist_of_guthix_waiting_room"]
 
         /**

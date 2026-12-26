@@ -1,6 +1,7 @@
 package content.minigame.fist_of_guthix
 
 import WorldTest
+import content.entity.combat.hit.directHit
 import dialogueOption
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -64,5 +65,19 @@ internal class FiaraTourTest : WorldTest() {
         assertTrue(player.tile in Areas["fist_of_guthix_lobby"])
         assertFalse(player.unseen)
         assertEquals(null, player.dialogue)
+    }
+
+    @Test
+    fun `Being hurt as the tour starts ends it`() {
+        val player = talk { it.unseen }
+
+        player.directHit(10)
+        tick(10)
+
+        assertTrue(player.tile in Areas["fist_of_guthix_lobby"])
+        assertFalse(player.unseen)
+        assertEquals(null, player.dialogue)
+        assertFalse(player.interfaces.contains("fade_in"))
+        assertFalse(player["fist_of_guthix_tutorial_complete", false])
     }
 }

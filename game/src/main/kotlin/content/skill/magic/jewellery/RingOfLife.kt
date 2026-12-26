@@ -2,6 +2,7 @@ package content.skill.magic.jewellery
 
 import content.area.wilderness.inWilderness
 import content.area.wilderness.wildernessLevel
+import content.minigame.fist_of_guthix.FogRestrictions.Companion.competing
 import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.Settings
@@ -35,7 +36,7 @@ class RingOfLife : Script {
             if (inWilderness && wildernessLevel >= 30) {
                 return@levelChanged
             }
-            if (teleBlocked) {
+            if (teleBlocked || competing) {
                 return@levelChanged
             }
             activateRingOfLife(this)

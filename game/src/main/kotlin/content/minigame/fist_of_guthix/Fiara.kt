@@ -104,7 +104,9 @@ class Fiara : Script {
             player<Quiz>("Okay, you tell me about it, then.")
         }
         setHasCompletedFiaraWhatIsThisPlaceDialogue()
-        startTutorial()
+        if (!startTutorial()) {
+            return
+        }
         aboutFistOfGuthixMenu()
     }
 
@@ -173,7 +175,9 @@ class Fiara : Script {
     private suspend fun Player.gameQuestionsMenu(): Unit = choice("Select an Option") {
         option("Could you tell me all about the game again?") {
             npc<Neutral>("Okay, I will tell you. Now, listen carefully, so that you do not forget.")
-            startTutorial(skipIntro = true)
+            if (!startTutorial(skipIntro = true)) {
+                return@option
+            }
             npc<Neutral>("Now, do you have any questions?")
             gameQuestionsMenu()
         }
@@ -225,11 +229,10 @@ class Fiara : Script {
         option<Neutral>("No, thanks.")
     }
 
-    private suspend fun Player.startTutorial() {
-        startTutorial(skipIntro = false)
-    }
-
-    private suspend fun Player.startTutorial(skipIntro: Boolean) {
+    /**
+     * @return false if the tour was cut short
+     */
+    private suspend fun Player.startTutorial(skipIntro: Boolean = false): Boolean {
         if (!skipIntro) {
             npc<Neutral>("Okay, I will tell you. Now, listen carefully so that you do not forget.")
         }
@@ -237,6 +240,12 @@ class Fiara : Script {
         npc<Neutral>("Once enough adventurers have gathered, I will pair you up one-on-one against each other, and send you into the arena. The arena is the cave of the Fist of Guthix. Allow me to show you.")
         fade {
             startTour()
+        }
+        if (!contains("fist_of_guthix_tour")) {
+            // Hurt before the conversation could continue
+            delay(2)
+            close("fade_in")
+            return false
         }
         npc<Neutral>("Each game is divided into two rounds, and you and your opponent will take turns being the hunter and the hunted. I decide who starts as what.")
         npc<Neutral>("While you are the hunter, you will see the text 'Hunting' in the upper right corner of the screen.")
@@ -294,6 +303,7 @@ class Fiara : Script {
         delay(2)
         close("fade_in")
         set("fist_of_guthix_tutorial_complete", true)
+        return true
     }
 
     private suspend fun Player.fade(block: Player.() -> Unit) {

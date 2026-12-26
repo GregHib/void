@@ -120,12 +120,9 @@ object Hit {
     }
 
     private fun effectiveLevel(character: Character, skill: Skill, type: String, accuracy: Boolean): Int {
-        var level = character.levels.get(skill)
-        if (character is Player) {
-            level = character.fogMatch?.weaken(character, level) ?: level
-        }
+        var level = level(character, skill)
         if (!accuracy && type == "magic" && character is Player) {
-            level = (level * 0.3 + floor(character.levels.get(Skill.Magic) * 0.7)).toInt()
+            level = (level * 0.3 + floor(level(character, Skill.Magic) * 0.7)).toInt()
         }
         level = Prayer.effectiveLevelModifier(character, skill, accuracy, level)
         if (skill == Skill.Magic && Equipment.hasVoidEffect(character)) {
@@ -141,6 +138,11 @@ object Hit {
             logger.debug { message }
         }
         return level
+    }
+
+    private fun level(character: Character, skill: Skill): Int {
+        val level = character.levels.get(skill)
+        return (character as? Player)?.fogMatch?.weaken(character, level) ?: level
     }
 
     fun meleeType(type: String) = type == "melee" || type == "stab" || type == "crush" || type == "slash" || type == "typeless_stab" || type == "typeless_crush" || type == "typeless_slash"

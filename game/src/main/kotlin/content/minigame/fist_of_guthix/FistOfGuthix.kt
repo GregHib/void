@@ -31,6 +31,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -131,7 +132,11 @@ class FistOfGuthix : Script {
 
         playerDespawn {
             val match = fogMatch ?: return@playerDespawn
-            forfeit(match, match.side(this))
+            if (World.stopping) {
+                cancel(match)
+            } else {
+                forfeit(match, match.side(this))
+            }
         }
 
         // Anyone moved out by other means, such as a moderator
@@ -207,6 +212,9 @@ class FistOfGuthix : Script {
             player["fist_of_guthix_match"] = match
             player["in_pvp"] = true
             player.options.set(ATTACK_SLOT, "Attack")
+            // Would otherwise keep on boosting throughout the match
+            player.softTimers.stop("overload_hits")
+            player.timers.stop("overload")
         }
         prepareRound(match)
         for (side in match.sides) {
@@ -426,6 +434,18 @@ class FistOfGuthix : Script {
         FogResults.record(first, match.other(first), tied = winner == null)
         for (side in match.sides) {
             FogResults.give(side, match.other(side), won = side === winner)
+        }
+    }
+
+    /**
+     * Ends the match without a result as neither player is to blame
+     */
+    private fun cancel(match: FogMatch) {
+        match.stage = FogStage.Finished
+        for (side in match.sides) {
+            leave(side)
+            side.player.tele(Areas["fist_of_guthix_lobby_return"])
+            FogSupplies.returnAmmo(side.player)
         }
     }
 

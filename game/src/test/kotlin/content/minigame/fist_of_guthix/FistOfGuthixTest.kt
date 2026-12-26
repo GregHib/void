@@ -4,10 +4,12 @@ import FakeRandom
 import WorldTest
 import containsMessage
 import content.entity.combat.Target
+import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.effect.transform
 import content.entity.player.combat.CombatExperience
 import content.skill.magic.spell.removeSpellItems
+import content.skill.summoning.FamiliarSpecialMoves
 import content.skill.summoning.follower
 import content.skill.summoning.summonFamiliar
 import content.social.trade.offer
@@ -31,11 +33,13 @@ import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
@@ -295,6 +299,22 @@ internal class FistOfGuthixTest : WorldTest() {
     }
 
     @Test
+    fun `Hunted defend against magic with less of their magic level`() {
+        val match = hunt()
+        val hunted = match.hunted.player
+        val hunter = match.hunter.player
+        hunted.tele(centre)
+        val weakened = Hit.rating(hunter, hunted, "magic", Item.EMPTY, special = false, offense = false)
+
+        hunted.levels.set(Skill.Defence, 49)
+        hunted.levels.set(Skill.Magic, 49)
+        match.hunted = match.hunter
+        val expected = Hit.rating(hunter, hunted, "magic", Item.EMPTY, special = false, offense = false)
+
+        assertEquals(expected, weakened)
+    }
+
+    @Test
     fun `Round ends at five thousand charges`() {
         val match = hunt()
         match.hunted.player.tele(centre)
@@ -370,6 +390,26 @@ internal class FistOfGuthixTest : WorldTest() {
         tick(3)
         assertNull(match.hunted.house)
         assertTrue(hunted.containsMessage("You have recently left a portal house and have to wait a while before going through the barrier again."))
+    }
+
+    @Test
+    fun `Opponent leaving while stepping up to a house doesn't walk back to the arena`() {
+        val match = hunt()
+        val hunted = match.hunted.player
+        val barrier = GameObjects.find(Tile(1669, 5704), "fist_of_guthix_barrier")
+        hunted.tele(1669, 5705)
+        tick()
+        hunted.objectOption(barrier, "Pass")
+        tickIf(10) { hunted.steps.isEmpty() }
+        assertNull(match.hunted.house)
+
+        Despawn.player(match.hunter.player)
+        tick(2)
+        val lobby = hunted.tile
+        assertTrue(lobby in Areas["fist_of_guthix_lobby"])
+        tick(10)
+
+        assertEquals(lobby, hunted.tile)
     }
 
     @Test
@@ -579,6 +619,63 @@ internal class FistOfGuthixTest : WorldTest() {
         assertNull(hunter.player.fogMatch)
         assertTrue(quitter.tile in Areas["fist_of_guthix_lobby"])
         assertEquals(0, quitter.inventory.count("elemental_rune"))
+    }
+
+    @Test
+    fun `Nobody forfeits when the server stops`() {
+        val match = hunt()
+
+        World.shutdown()
+
+        assertFalse(World.stopping)
+        for (side in match.sides) {
+            val player = side.player
+            assertNull(player.fogMatch)
+            assertEquals(0, player["fist_of_guthix_forfeiter", 0])
+            assertEquals(0, player["fist_of_guthix_rating", 0])
+            assertFalse(player.containsMessage("You forfeit and lose the game."))
+            assertEquals(0, player.inventory.count("fist_of_guthix_token"))
+            assertEquals(0, player.inventory.count("elemental_rune"))
+        }
+    }
+
+    @Test
+    fun `Void familiars and rings of life don't work during a game`() {
+        val match = hunt()
+        val hunted = match.hunted.player
+        hunted.equipment.set(EquipSlot.Ring.index, "ring_of_life")
+        hunted.levels.set(Skill.Summoning, 99)
+        hunted.summonFamiliar(NPCDefinitions.get("void_shifter_familiar"), restart = false)
+        tick(2)
+
+        assertFalse(FamiliarSpecialMoves.instant.getValue("void_shifter_familiar").invoke(hunted))
+        hunted.levels.set(Skill.Constitution, 50)
+        tick(8)
+
+        assertEquals("ring_of_life", hunted.equipped(EquipSlot.Ring).id)
+        assertNotNull(hunted.fogMatch)
+        assertTrue(hunted.tile in Areas["fist_of_guthix_arena"])
+        assertEquals(0, hunted["fist_of_guthix_forfeiter", 0])
+    }
+
+    @Test
+    fun `Overloads wear off when a game starts`() {
+        val first = lobbyPlayer("first")
+        val second = lobbyPlayer("second")
+        first["overload_refreshes_remaining"] = 20
+        first.timers.start("overload")
+        assertTrue(first.levels.get(Skill.Attack) > 99)
+        first.enter()
+        second.enter()
+        tickIf(200) { first.fogMatch == null }
+        first["god_mode"] = true
+
+        tick(40)
+
+        assertFalse(first.timers.contains("overload"))
+        assertFalse(first.softTimers.contains("overload_hits"))
+        assertEquals(99, first.levels.get(Skill.Attack))
+        assertEquals(990, first.levels.get(Skill.Constitution))
     }
 
     @Test
