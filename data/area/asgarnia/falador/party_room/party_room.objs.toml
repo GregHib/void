@@ -1,0 +1,72 @@
+[party_room_chest_closed]
+id = 26193
+
+[party_room_chest_open]
+id = 2418
+
+[party_room_lever]
+id = 26194
+
+[party_balloon_yellow]
+id = 115
+examine = "A Party Balloon."
+
+[party_balloon_red]
+id = 116
+examine = "A Party Balloon."
+
+[party_balloon_blue]
+id = 117
+examine = "A Party Balloon."
+
+[party_balloon_green]
+id = 118
+examine = "A Party Balloon."
+
+[party_balloon_purple]
+id = 119
+examine = "A Party Balloon."
+
+[party_balloon_white]
+id = 120
+examine = "A Party Balloon."
+
+[party_balloon_pair]
+id = 121
+examine = "A Party Balloon."
+
+[party_balloon_trio]
+id = 122
+examine = "A Party Balloon."
+
+[party_balloon_yellow_popped]
+id = 123
+examine = "A Party Balloon."
+
+[party_balloon_red_popped]
+id = 124
+examine = "A Party Balloon."
+
+[party_balloon_blue_popped]
+id = 125
+examine = "A Party Balloon."
+
+[party_balloon_green_popped]
+id = 126
+examine = "A Party Balloon."
+
+[party_balloon_purple_popped]
+id = 127
+examine = "A Party Balloon."
+
+[party_balloon_white_popped]
+id = 128
+examine = "A Party Balloon."
+
+[party_balloon_pair_popped]
+id = 129
+examine = "A Party Balloon."
+
+[party_balloon_trio_popped]
+id = 130
+examine = "A Party Balloon."

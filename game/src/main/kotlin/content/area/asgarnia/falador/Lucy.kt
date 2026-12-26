@@ -38,7 +38,7 @@ class Lucy : Script {
 
     suspend fun Player.beer() {
         npc<Happy>("Coming right up ${if (male) "sir" else "ma'am"}!")
-        if (inventory.remove("coins", 2)) {
+        if (!inventory.remove("coins", 2)) {
             npc<Angry>("I said 2 coins! You haven't got 2 coins!")
             player<Sad>("Sorry. I'll come back another day.")
             return

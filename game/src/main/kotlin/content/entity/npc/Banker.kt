@@ -1,17 +1,26 @@
 package content.entity.npc
 
+import content.area.asgarnia.falador.party_room.PartyRoomDrop
 import content.area.misthalin.tutorial_island.advanceTutorial
+import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.pin.openBank
 import content.entity.player.bank.pin.openCollection
+import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
+import content.skill.magic.book.modern.teleBlocked
 import content.social.trade.lend.Loan.getSecondsRemaining
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 
@@ -62,11 +71,36 @@ class Banker : Script {
         }
     }
 
+    /**
+     * https://youtu.be/MpuOZmgyER4?t=60
+     */
+    private suspend fun Player.partyRoom() {
+        player<Quiz>("What's this about the party room?")
+        npc<Happy>("Someone's having a high-value drop party in the Falador party room! The items being dropped are worth ${PartyRoomDrop.value.toDigitGroupString()} coins!")
+        npc<Happy>("Would you like a free teleport straight to the party room? It could be your lucky day!")
+        choice {
+            option<Happy>("Yes please!") {
+                if (teleBlocked) {
+                    message("A magical force has stopped you from teleporting.") // TODO proper message
+                    return@option
+                }
+                tele(Areas["falador_party_room_teleport"])
+                npc<Happy>("Enjoy the party!")
+            }
+            option<Neutral>("No thanks.")
+        }
+    }
+
     suspend fun Player.menu() {
         choice {
             option("I'd like to access my bank account, please.", block = { openBank() })
             option("I'd like to check my PIN settings.", block = { open("bank_pin_settings") })
-            option("I'd like to see my collection box.", block = { openCollection() })
+            if (PartyRoomDrop.teleports && !inTutorial) {
+                // Takes the place of the collection box, which bankers also have an option for, as only five options fit
+                option("What's this about the Party Room?", block = { partyRoom() })
+            } else {
+                option("I'd like to see my collection box.", block = { openCollection() })
+            }
             option("I'd like to see my Returned Items box.", block = { open("returned_items") })
             option("What is this place?") {
                 npc<Neutral>("This is a branch of the Bank of ${Settings["server.name"]}. We have branches in many towns.")
