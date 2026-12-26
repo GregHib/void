@@ -493,10 +493,13 @@ class CastleWars : Script {
                 equipment.remove(EquipSlot.Cape.index, "${team}_cloak_castle_wars")
                 equipment.remove(EquipSlot.Weapon.index, "${team}_flag")
             }
-            equipment.remove(EquipSlot.Weapon.index, "bronze_pickaxe")
             for (item in items) {
                 inventory.removeToLimit(item, 28)
                 bank.removeToLimit(item, Int.MAX_VALUE)
+                beastOfBurden.removeToLimit(item, Int.MAX_VALUE)
+            }
+            for (item in sharedItems) {
+                inventory.removeToLimit(item, 28)
                 beastOfBurden.removeToLimit(item, Int.MAX_VALUE)
             }
             removeDisguise()
@@ -551,12 +554,15 @@ class CastleWars : Script {
             "toolkit_castle_wars",
             "barricade_castle_wars",
             "flare",
-            "bucket",
-            "tinderbox",
-            "bronze_pickaxe",
-            "bucket_of_water",
             "saradomin_flag",
             "zamorak_flag",
+        )
+
+        private val sharedItems = listOf(
+            "bronze_pickaxe",
+            "bucket",
+            "tinderbox",
+            "bucket_of_water",
         )
 
         internal fun startCountDown() {
