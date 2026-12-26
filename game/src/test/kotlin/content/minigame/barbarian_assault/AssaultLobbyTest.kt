@@ -20,6 +20,7 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -176,9 +177,13 @@ class AssaultLobbyTest : WorldTest() {
             tick(3)
             player.dialogueContinue()
             tick()
-            player.dialogueOption("line${if (index < 4) index + 1 else 5}")
+            player.dialogueOption("line1")
+            tick()
+            player.dialogueOption("line${index + 1}")
             tick(5)
         }
+        // Until the last one in is no longer busy with the door
+        tick(5)
         assertTrue(players.all { it.penanceWave != null })
         assertTrue(players.all { it["barbarian_assault_wave", 0] == 2 })
         assertEquals(2, players.first().penanceWave!!.number)
@@ -279,6 +284,10 @@ class AssaultLobbyTest : WorldTest() {
         assertEquals(3, player.assaultLevel("healer"))
         player.interfaceOption("barbarian_assault_rewards", "penance_horn", "Buy")
         tick()
+        player.dialogueContinue()
+        player.dialogueOption("line2")
+        tick()
+        player.open("barbarian_assault_rewards")
         player.interfaceOption("barbarian_assault_rewards", "penance_horn", "Buy")
         player.interfaceOption("barbarian_assault_rewards", "penance_master_horn", "Buy")
         tick()
@@ -321,8 +330,17 @@ class AssaultLobbyTest : WorldTest() {
         player.dialogueOption("line1")
         tick()
         assertEquals(10, AssaultScore.points(player, "attacker"))
-        player.open("barbarian_assault_rewards")
+        player.dialogueContinue()
+        tick()
+        assertTrue(player.hasOpen("barbarian_assault_rewards"))
         player.interfaceOption("barbarian_assault_rewards", "paint_blue", "Buy")
+        tick()
+        player.dialogueOption("line2")
+        tick()
+        assertTrue(player.inventory.contains("abyssal_whip"))
+        player.interfaceOption("barbarian_assault_rewards", "paint_blue", "Buy")
+        tick()
+        player.dialogueOption("line1")
         tick()
         assertTrue(player.inventory.contains("abyssal_whip_blue"))
         player.inventory.add("cleaning_cloth")
@@ -335,7 +353,7 @@ class AssaultLobbyTest : WorldTest() {
     fun `The horn doubles experience until it runs out`() {
         val player = soldier("player", Tile(3200, 3200))
         player.experience.set(Skill.Firemaking, 14_000_000.0)
-        player["penance_horn_potential"] = 419
+        player["penance_horn_potential"] = 105
         player.softTimers.start("firemaking")
         player.experience.add(Skill.Firemaking, 200.0)
         assertEquals(14_000_200.0, player.experience.get(Skill.Firemaking), 0.2)
@@ -394,12 +412,24 @@ class AssaultLobbyTest : WorldTest() {
         val player = soldier("player", Tile(3200, 3200))
         player.equipment.set(EquipSlot.Shield.index, "penance_horn")
         player.experience.set(Skill.Agility, 14_000_000.0)
-        player["penance_horn_potential"] = 4_000_000
+        player["penance_horn_potential"] = 1_000_000
         repeat(100) {
             player.experience.add(Skill.Agility, 7.5)
         }
         // A full horn is worth 698,800 at level 99
-        assertEquals(4_000_000.0 - 750 * 4_000_000.0 / 698_800, player["penance_horn_potential", 0].toDouble(), 100.0)
+        assertEquals(1_000_000.0 - 750 * 1_000_000.0 / 698_800, player["penance_horn_potential", 0].toDouble(), 100.0)
+    }
+
+    @Test
+    fun `Filling the horn takes as many waves as it was measured to`() {
+        val player = soldier("player", Tile(3200, 3200))
+        val waves = (1..10).map { Rows.get("barbarian_assault_waves.wave_$it").int("horn") }
+        val stages = mapOf(4 to "only a little", 14 to "less than a quarter", 65 to "around half full", 132 to "almost full", 156 to "is full")
+        for (wave in 0 until 156) {
+            assertTrue(PenanceHorn.charge(player, waves[wave % 5]))
+            assertTrue(PenanceHorn.stage(player).contains(stages[wave + 1] ?: "Your horn"))
+        }
+        assertFalse(PenanceHorn.charge(player, waves[0]))
     }
 
     @Test

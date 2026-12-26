@@ -24,8 +24,8 @@ class PenanceHorn : Script {
             delay(2)
             val xp = get("barbarian_assault_reward_type", "points") == "points"
             set("barbarian_assault_reward_type", if (xp) "xp" else "points")
-            // TODO proper message
-            message("You will now gain ${if (xp) "XP potential" else "Honour Points"} for completing waves.")
+            // Only "on your horn when you complete" can be read in https://youtu.be/BL9hOc2IgKo?t=83 TODO proper messages
+            statement(if (xp) "You will now gain XP potential on your horn when you complete a wave." else "You will now gain Honour Points when you complete a wave.")
         }
 
         objectOperate("Read-inscription", "barbarian_assault_reward_statue*") {
@@ -71,6 +71,8 @@ class PenanceHorn : Script {
         }
         val potential = player["penance_horn_potential", 0]
         if (potential <= 0) {
+            // "It will continue to give you the message every time you do something the horn gives xp while charged"
+            empty(player)
             return
         }
         val worth = worth(skill, player.levels.getMax(skill)) / FULL * 10
@@ -78,13 +80,17 @@ class PenanceHorn : Script {
         val left = (potential - ceil(bonus / worth).toInt()).coerceAtLeast(0)
         player["penance_horn_potential"] = left
         if (left == 0) {
-            // https://youtu.be/8YSMMo0_0Tw?t=29
-            player.message("Your Penance horn ran out of XP potential. You can get more by playing Barbarian Assault.")
+            empty(player)
         }
         // Setting experience comes back around as another gain
         player["penance_horn_bonus"] = true
         player.experience.set(skill, player.experience.direct(skill) + bonus)
         player.clear("penance_horn_bonus")
+    }
+
+    private fun empty(player: Player) {
+        // https://youtu.be/8YSMMo0_0Tw?t=29
+        player.message("Your Penance horn ran out of XP potential. You can get more by playing Barbarian Assault.")
     }
 
     private fun doubled(player: Player, skill: Skill): Boolean {
@@ -106,25 +112,28 @@ class PenanceHorn : Script {
     }
 
     companion object {
-        private const val POINT = 1000 // Finer than Honour Points, so that small amounts of experience don't use up a whole one
-        private const val FULL = 4000 * POINT // "Averaging around 100 waves, or 10 rounds of all 10 waves, for a full horn", the number is a guess
+        private const val FULL = 1_000_000 // "Averaging around 120 waves, or 12 rounds of all 10 waves, for a full horn"
         private val EXCLUDED = listOf("brimhaven_agility_arena", "agility_pyramid", "werewolf_skullball")
+
+        /**
+         * How full the horn has to be for each, from the waves they came up after while filling it twice over
+         * https://runescape.wiki/w/Talk:Penance_master_horn?oldid=4948893
+         */
         private val STAGES = listOf(
-            "Your horn is empty.",
-            "Your horn is almost empty.",
-            "Your horn has only a little potential remaining.",
-            "Your horn is less than a quarter full.",
-            "Your horn is around a quarter full.",
-            "Your horn is around a third full.",
-            "Your horn is almost half full.",
-            "Your horn is around half full.",
-            "Your horn is nearly two thirds full.",
-            "Your horn is around two thirds full.",
-            "Your horn is less than three quarters full.",
-            "Your horn is around three quarters full.",
-            "Your horn is more than three quarters full.",
-            "Your horn is almost full.",
-            "Your horn is full.",
+            0.0 to "Your horn is empty.",
+            0.01 to "Your horn is almost empty.",
+            0.02 to "Your horn has only a little potential remaining.",
+            0.085 to "Your horn is less than a quarter full.",
+            0.18 to "Your horn is around a quarter full.",
+            0.265 to "Your horn is around a third full.",
+            0.35 to "Your horn is almost half full.",
+            0.415 to "Your horn is around half full.",
+            0.52 to "Your horn is around two thirds full.",
+            0.68 to "Your horn is less than three quarters full.",
+            0.70 to "Your horn is around three quarters full.",
+            0.745 to "Your horn is more than three quarters full.",
+            0.848 to "Your horn is almost full.",
+            1.0 to "Your horn is full.",
         )
         private val CALLS = listOf(
             "defender", "healer", "attacker", "collector",
@@ -147,14 +156,14 @@ class PenanceHorn : Script {
         /**
          * @return false if there's no space left for more
          */
-        fun charge(player: Player, points: Int): Boolean {
+        fun charge(player: Player, amount: Int): Boolean {
             if (full(player)) {
                 return false
             }
-            player["penance_horn_potential"] = (player["penance_horn_potential", 0] + points * POINT).coerceAtMost(FULL)
+            player["penance_horn_potential"] = (player["penance_horn_potential", 0] + amount).coerceAtMost(FULL)
             return true
         }
 
-        fun stage(player: Player): String = STAGES[ceil(player["penance_horn_potential", 0] * (STAGES.size - 1) / FULL.toDouble()).toInt().coerceIn(STAGES.indices)]
+        fun stage(player: Player): String = STAGES.last { (filled) -> player["penance_horn_potential", 0] >= filled * FULL }.second
     }
 }

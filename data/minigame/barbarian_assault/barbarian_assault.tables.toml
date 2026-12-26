@@ -56,6 +56,8 @@ ladder = { x = 2591, y = 5264 }
 
 # How many of each Penance a wave sends, https://runescape.wiki/w/Barbarian_Assault/Strategies?oldid=5086565 has the runners
 # and how many can be out at once, https://oldschool.runescape.wiki/w/Barbarian_Assault/Strategies#Wave_information
+# "Points dont matter" for how much of the Penance horn is filled: https://youtu.be/8YSMMo0_0Tw?t=92. In millionths of a horn, fitted to
+# the waves counted for each stage in https://runescape.wiki/w/Talk:Penance_master_horn?oldid=4948893
 [barbarian_assault_waves]
 fighter = "npc"
 fighters = "int"
@@ -69,6 +71,7 @@ healer_limit = "int"
 runner = "npc"
 runners = "int"
 runner_limit = "int"
+horn = "int"
 
 [.wave_1]
 fighter = "penance_fighter_wave_1"
@@ -83,6 +86,7 @@ healer_limit = 2
 runner = "penance_runner_wave_1"
 runners = 2
 runner_limit = 2
+horn = 5250
 
 [.wave_2]
 fighter = "penance_fighter_wave_2"
@@ -97,6 +101,7 @@ healer_limit = 3
 runner = "penance_runner_wave_2"
 runners = 3
 runner_limit = 2
+horn = 5850
 
 [.wave_3]
 fighter = "penance_fighter_wave_3"
@@ -111,6 +116,7 @@ healer_limit = 2
 runner = "penance_runner_wave_3"
 runners = 4
 runner_limit = 2
+horn = 6450
 
 [.wave_4]
 fighter = "penance_fighter_wave_4"
@@ -125,6 +131,7 @@ healer_limit = 3
 runner = "penance_runner_wave_4"
 runners = 4
 runner_limit = 3
+horn = 7050
 
 [.wave_5]
 fighter = "penance_fighter_wave_5"
@@ -139,6 +146,7 @@ healer_limit = 4
 runner = "penance_runner_wave_5"
 runners = 5
 runner_limit = 4
+horn = 7650
 
 [.wave_6]
 fighter = "penance_fighter_wave_6"
@@ -153,6 +161,7 @@ healer_limit = 4
 runner = "penance_runner_wave_6"
 runners = 6
 runner_limit = 4
+horn = 8250
 
 [.wave_7]
 fighter = "penance_fighter_wave_7_10"
@@ -167,6 +176,7 @@ healer_limit = 4
 runner = "penance_runner_wave_7_10"
 runners = 6
 runner_limit = 5
+horn = 8850
 
 [.wave_8]
 fighter = "penance_fighter_wave_8"
@@ -181,6 +191,7 @@ healer_limit = 5
 runner = "penance_runner_wave_8"
 runners = 7
 runner_limit = 5
+horn = 9450
 
 [.wave_9]
 fighter = "penance_fighter_wave_9"
@@ -195,6 +206,7 @@ healer_limit = 6
 runner = "penance_runner_wave_9"
 runners = 9
 runner_limit = 5
+horn = 10050
 
 [.wave_10]
 fighter = "penance_fighter_wave_7_10"
@@ -209,6 +221,7 @@ healer_limit = 4
 runner = "penance_runner_wave_7_10"
 runners = 6
 runner_limit = 5
+horn = 15650
 
 # Tiles from the south west corner of the arena, wave ten is played in one of its own
 # The hammer lies two tiles west of the column north of the defender's machine https://runescape.wiki/w/Barbarian_Assault?oldid=5093215
@@ -265,7 +278,7 @@ upgrades = ["Lure range 5", "Lure range 6", "Lure range 8", "Lure range 10"]
 partner = "attacker"
 horns = ["collector_horn", "collector_horn", "collector_horn", "collector_horn", "collector_horn"]
 icons = ["collector_lvl_1", "collector_lvl_2", "collector_lvl_3", "collector_lvl_4", "collector_lvl_5"]
-upgrades = ["Egg conversion", "Egg convert success (80%)", "Egg convert success (90%)", "Egg convert success (100%)"]
+upgrades = ["Egg conversion", "Egg convert success 40%", "Egg convert success 60%", "Egg convert success 85%"]
 
 [.healer]
 partner = "defender"

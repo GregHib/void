@@ -40,6 +40,10 @@ class PenanceHealers : Script {
             }
             poison(target, this, POISON)
         }
+
+        itemOnNPCOperate("poisoned_tofu,poisoned_worms,poisoned_meat", "penance_runner_wave_*,penance_fighter_wave_*,penance_ranger_wave_*") {
+            message("You can only use poison packs on the Penance Healers.") // https://youtu.be/sUtUvVA_Ugw?t=192
+        }
     }
 
     companion object {

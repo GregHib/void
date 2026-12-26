@@ -48,7 +48,8 @@ class PenanceCaves : Script {
         }
         player.anim("penance_cave_block")
         player.sound("penance_cave_block")
-        player.delay(BUILD_TICKS)
+        // As long as a trap takes, no recording shows one being built
+        player.delay(RunnerTraps.REPAIR_TICKS)
         if (wave.over || kind in wave.blocked || !player.inventory.remove("logs")) {
             return
         }
@@ -58,8 +59,6 @@ class PenanceCaves : Script {
     }
 
     companion object {
-        private const val BUILD_TICKS = 5 // Guessed, the same as a trap
-
         // "Barricades stop the Penance creatures from appearing for over ten seconds"
         // https://runescape.wiki/w/Barbarian_Assault/Gameplay?oldid=5062610#Defender
         private const val BLOCKED_TICKS = 20

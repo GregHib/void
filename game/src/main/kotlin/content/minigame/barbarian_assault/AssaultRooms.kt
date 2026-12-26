@@ -135,7 +135,7 @@ class AssaultRooms : Script {
         val ticket = "barbarian_assault_ticket_wave_$room"
         if (inventory.contains(ticket) && inventory.remove(ticket)) {
             set("barbarian_assault_wave", room)
-            message("Your Barbarian Assault wave is now $room.") // TODO proper message
+            message("Your Barbarian Assault wave is now $room.") // As when one is handed out https://youtu.be/ylzdrSOnGjQ?t=11
             return true
         }
         message("You haven't reached wave $room yet. You are on wave $wave.") // TODO proper message

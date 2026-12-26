@@ -1,7 +1,14 @@
 package content.minigame.barbarian_assault
 
+import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.type.choice
+import content.entity.player.dialogue.type.item
+import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.statement
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
@@ -28,20 +35,33 @@ class EggPaint : Script {
         private val WEAPONS = listOf("abyssal_whip", "dark_bow")
         private val COLOURS = listOf("yellow", "blue", "white", "green")
 
+        /**
+         * Wording from https://youtu.be/Yr3-s-49-Ok?t=39
+         */
         suspend fun buy(player: Player, colour: String) {
             if (!player["penance_paint_$colour", false]) {
-                val role = AssaultRewards.spend(player, COST) ?: return
+                val role = AssaultRewards.spend(player, COST, "Which points") ?: return
                 player.dec("barbarian_assault_${role}_points", COST)
                 player["penance_paint_$colour"] = true
+                player.statement("The painting option has been unlocked! You can use it as many times as you want for free.")
+                player.open("barbarian_assault_rewards")
                 return
             }
             val slot = player.inventory.items.indexOfFirst { it.id in WEAPONS }
             if (slot == -1) {
-                player.message("You need to have an abyssal whip or a dark bow with you.") // TODO proper message
+                player.message("You need to be carrying an abyssal whip or a dark bow in order to have it painted.")
                 return
             }
             val weapon = player.inventory[slot].id
-            player.inventory.replace(slot, weapon, "${weapon}_$colour")
+            if (player.choice(listOf("Yes please", "No thanks"), "Do you want to colour your ${weapon.toTitleCase()} $colour?") != 1) {
+                return
+            }
+            val painted = "${weapon}_$colour"
+            if (!player.inventory.replace(slot, weapon, painted)) {
+                return
+            }
+            player.item(painted, "Commander Connad painted your weapon using the yolk of a penance egg.")
+            player.npc<Neutral>("commander_connad_barbarian_outpost", "If you want to remove the dye, you can always use a cleaning cloth, which is silk soaked in Karamja rum.")
         }
     }
 }

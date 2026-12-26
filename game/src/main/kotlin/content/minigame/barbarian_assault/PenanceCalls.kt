@@ -147,8 +147,8 @@ class PenanceCalls : Script {
             val partner = Tables.string("barbarian_assault_roles.$role.partner")
             val call = wave.calls.getValue(partner)
             player.interfaces.sendText(overlay, "call", Tables.string("barbarian_assault_calls.$call.call"))
-            // "White writing, as opposed to yellow, if you have not yet called it out"
-            player.interfaces.sendColour(overlay, "call", if (wave.heard[partner] == call) Colours.YELLOW else Colours.WHITE)
+            // White until anything is called out, even if it's wrong: https://youtu.be/Jlddn5uKLdM?t=45
+            player.interfaces.sendColour(overlay, "call", if (wave.heard.containsKey(partner)) Colours.ORANGE else Colours.WHITE)
         }
 
         /**

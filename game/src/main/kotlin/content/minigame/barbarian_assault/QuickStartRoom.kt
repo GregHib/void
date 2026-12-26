@@ -37,10 +37,15 @@ class QuickStartRoom : Script {
             }
             // https://youtu.be/EgpCfOAtDVY?t=445
             statement("Beware: if you enter this room, your current wave may be reset to a lower value.")
-            val role = when (choice(listOf("Attacker", "Collector", "Defender", "Healer", "I'll do any role."), "Which role would you like?")) {
+            // https://youtu.be/43jjuc5Xud8?t=140
+            if (choice(listOf("Yes.", "No."), "Proceed?") != 1) {
+                return@objectOperate
+            }
+            // https://youtu.be/ylzdrSOnGjQ?t=14
+            val role = when (choice(listOf("Attacker", "Defender", "Collector", "Healer", "I'll be any role."), "Which role would you like to take?")) {
                 1 -> "attacker"
-                2 -> "collector"
-                3 -> "defender"
+                2 -> "defender"
+                3 -> "collector"
                 4 -> "healer"
                 else -> "any"
             }

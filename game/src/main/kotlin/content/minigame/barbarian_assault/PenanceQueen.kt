@@ -37,12 +37,20 @@ class PenanceQueen : Script {
         // "25 ticks after all monsters are killed, or 4 minutes after the wave starts, whichever comes first"
         // https://oldschool.runescape.wiki/w/Penance_Queen
         private const val APPEAR_TICKS = 25
+        private const val EMERGE_TICKS = 2 // https://youtu.be/Gpn5DnxYqlo?t=540
+        private const val FIRST_ATTACK = 9 // https://youtu.be/Gpn5DnxYqlo?t=547
+
+        // Every nine seconds without fail, with other attacks four ticks apart in between
+        // https://youtu.be/Cg4dLFlDTc4?t=713, https://youtu.be/lKBgGIH7EnI?t=256
+        private const val VOLLEY_TICKS = 15
         private const val ATTACK_TICKS = 4
-        private const val LAY_TICKS = 10
+        private const val VOLLEY_CHANCE = 3 // Four of the twelve in between seen hit everybody as well
+        private const val LAY_TICKS = 10 // https://youtu.be/lKBgGIH7EnI?t=266
+        private const val LAY_DISTANCE = 3
         private const val SPAWN_TICKS = 10
         private const val SPAWN_LIMIT = 4
-        private const val EMERGE_TICKS = 5 // Guessed
-        private const val STEP_TICKS = 3 // Guessed
+        private const val STEP_CHANCE = 50 // She stands still for most of the fight, how often she moves is a guess
+        private const val ROAM = 2
         private val TRAPDOOR = Tile(29, 30)
 
         fun spawn(wave: PenanceWave): List<NPC> = wave.queen?.get<List<NPC>>("queen_spawn") ?: emptyList()
@@ -60,7 +68,9 @@ class PenanceQueen : Script {
             }
             val queen = wave.queen
             if (queen == null) {
-                if (wave.ticks >= wave.queenDue) {
+                if (wave.ticks == wave.queenDue) {
+                    open(wave)
+                } else if (wave.ticks >= wave.queenDue + EMERGE_TICKS) {
                     appear(wave)
                 }
                 return
@@ -69,9 +79,6 @@ class PenanceQueen : Script {
                 return
             }
             val age = queen.inc("penance_age")
-            if (age < EMERGE_TICKS) {
-                return
-            }
             if (age % LAY_TICKS == 0) {
                 lay(queen)
             }
@@ -79,21 +86,21 @@ class PenanceQueen : Script {
                 spawn(queen, wave)
             }
             provoke(wave)
-            if (age % ATTACK_TICKS == 0) {
+            if (age % VOLLEY_TICKS == 0) {
+                volley(queen, wave)
+            } else if (age >= queen["penance_attack_due", FIRST_ATTACK]) {
                 attack(queen, wave)
-            } else if (age % STEP_TICKS == 0) {
-                approach(queen, wave)
+            } else {
+                if (random.nextInt(STEP_CHANCE) == 0) {
+                    queen.mode = Movement(queen)
+                    queen.steps.queueStep(wave.tile(TRAPDOOR).toCuboid(ROAM).random())
+                }
+                return
             }
+            queen["penance_attack_due"] = age + ATTACK_TICKS
         }
 
-        private fun appear(wave: PenanceWave) {
-            val queen = NPCs.add("penance_queen", wave.tile(TRAPDOOR))
-            queen["penance_wave"] = wave
-            queen["in_multi_combat"] = true
-            // "Each egg causes 300-400 life points" with nothing absorbed
-            queen["absorb_cannon"] = 0
-            queen.anim("penance_queen_appear")
-            wave.queen = queen
+        private fun open(wave: PenanceWave) {
             for (x in 27..34) {
                 for (y in 28..35) {
                     GameObjects.getLayer(wave.tile(Tile(x, y)), ObjectLayer.GROUND_DECORATION)?.anim("penance_queen_trapdoor_open")
@@ -108,14 +115,25 @@ class PenanceQueen : Script {
                 // https://youtu.be/sUtUvVA_Ugw?t=412
                 player.message("The Queen has arrived and you can no longer use the horn of glory!")
             }
-            areaSound("penance_queen_trapdoor", queen.tile, radius = 15)
+            areaSound("penance_queen_trapdoor", wave.tile(TRAPDOOR), radius = 15)
+        }
+
+        private fun appear(wave: PenanceWave) {
+            val queen = NPCs.add("penance_queen", wave.tile(TRAPDOOR))
+            queen["penance_wave"] = wave
+            queen["in_multi_combat"] = true
+            // "Each egg causes 300-400 life points" with nothing absorbed
+            queen["absorb_cannon"] = 0
+            queen.anim("penance_queen_appear")
+            wave.queen = queen
         }
 
         /**
-         * "It spawns near/under the Queen" https://oldschool.runescape.wiki/w/Yellow_egg
+         * "It spawns near/under the Queen" https://oldschool.runescape.wiki/w/Yellow_egg, on any side of her
          */
         private fun lay(queen: NPC) {
-            val tile = Tile(queen.tile.x - 1, queen.tile.y - 1, queen.tile.level).toCuboid(queen.size + 2, queen.size + 2).random(extraFlag = CollisionFlag.OBJECT) ?: return
+            val corner = queen.tile.add(-LAY_DISTANCE, -LAY_DISTANCE)
+            val tile = corner.toCuboid(queen.size + LAY_DISTANCE * 2, queen.size + LAY_DISTANCE * 2).random(extraFlag = CollisionFlag.OBJECT) ?: return
             FloorItems.add(tile, "yellow_egg")
             areaSound("penance_queen_lay_egg", tile, radius = 10)
         }
@@ -152,35 +170,39 @@ class PenanceQueen : Script {
         private fun near(queen: NPC, player: Player) = player.tile.distanceTo(queen.tile, queen.size, queen.size) <= 1
 
         /**
-         * Claws at anyone next to her, otherwise "simultaneously strikes all players fighting her"
+         * Claws at anyone next to her, otherwise goes for whoever is closest and now and then everybody
          */
         private fun attack(queen: NPC, wave: PenanceWave) {
-            val players = wave.players.filter { wave.alive(it) }
-            val target = players.filter { near(queen, it) }.randomOrNull(random)
-            if (target != null) {
-                queen.face(target)
+            val near = wave.players.filter { wave.alive(it) && near(queen, it) }.randomOrNull(random)
+            if (near != null) {
+                queen.face(near)
                 queen.anim("penance_queen_attack")
                 areaSound("penance_queen_attack", queen.tile, radius = 10)
-                queen.hit(target, offensiveType = "crush")
+                queen.hit(near, offensiveType = "crush")
                 return
             }
+            if (random.nextInt(VOLLEY_CHANCE) == 0) {
+                volley(queen, wave)
+                return
+            }
+            shoot(queen, listOf(nearest(queen, wave) ?: return))
+        }
+
+        /**
+         * "Simultaneously strikes all players fighting her" https://oldschool.runescape.wiki/w/Penance_Queen
+         */
+        private fun volley(queen: NPC, wave: PenanceWave) = shoot(queen, wave.players.filter { wave.alive(it) })
+
+        private fun shoot(queen: NPC, targets: List<Player>) {
+            queen.face(targets.firstOrNull() ?: return)
             queen.anim("penance_queen_attack_range")
             queen.gfx("penance_queen_attack_range")
             areaSound("penance_queen_range", queen.tile, radius = 15)
-            for (player in players) {
+            for (player in targets) {
                 val time = queen.shoot("penance_queen_travel", player)
                 queen.hit(player, offensiveType = "range", delay = time)
                 player.gfx("penance_queen_impact", delay = time)
             }
-        }
-
-        private fun approach(queen: NPC, wave: PenanceWave) {
-            val target = nearest(queen, wave) ?: return
-            if (near(queen, target)) {
-                return
-            }
-            queen.mode = Movement(queen)
-            queen.steps.queueStep(target.tile)
         }
     }
 }

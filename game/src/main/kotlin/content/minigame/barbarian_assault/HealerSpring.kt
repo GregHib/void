@@ -6,6 +6,7 @@ import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.sound
@@ -23,15 +24,17 @@ class HealerSpring : Script {
                 return@objectOperate
             }
             anim("healer_spring_drink_from")
-            restore(this, this)
+            // "1 + 10% for tier 1, 2 + 20% for tier 2" https://oldschool.runescape.wiki/w/Barbarian_Assault/Strategies#Healer
+            val level = assaultLevel("healer")
+            restore(this, level, 10 * level + levels.getMax(Skill.Constitution) * level / 10)
         }
 
         objectOperate("Take-from", "healer_spring") {
-            fill(this, inventory.items.indexOfFirst { it.id.startsWith("healing_vial") })
+            fill(this, inventory.items.indexOfFirst { it.id.startsWith("healing_vial") }, "Your vial has been filled.") // https://youtu.be/sUtUvVA_Ugw?t=169
         }
 
         itemOnObjectOperate("healing_vial,healing_vial_1,healing_vial_2,healing_vial_3", "healer_spring") { (_, _, slot) ->
-            fill(this, slot)
+            fill(this, slot, "You filled the vial.") // https://youtu.be/sUtUvVA_Ugw?t=128
         }
 
         itemOnPlayerOperate("healing_vial,healing_vial_1,healing_vial_2,healing_vial_3,healing_vial_4") { (target, _, item, slot) ->
@@ -48,7 +51,7 @@ class HealerSpring : Script {
         return false
     }
 
-    private fun fill(player: Player, slot: Int) {
+    private fun fill(player: Player, slot: Int, filled: String) {
         if (!healer(player)) {
             return
         }
@@ -71,7 +74,7 @@ class HealerSpring : Script {
         }
         player.anim("healer_spring_take_from")
         player.sound("healing_vial_fill")
-        player.message("You filled the vial.") // https://youtu.be/sUtUvVA_Ugw?t=128
+        player.message(filled)
     }
 
     private fun heal(player: Player, target: Player, vial: String, slot: Int) {
@@ -79,9 +82,8 @@ class HealerSpring : Script {
         if (wave.role(player) != "healer" || !wave.alive(target)) {
             return
         }
-        // TODO proper messages
         if (vial == "healing_vial") {
-            player.message("Your vial is empty.")
+            player.message("Nothing happened; the vial is empty.") // https://youtu.be/OrT1jsgiUsE?t=150
             return
         }
         if (target.levels.getOffset(Skill.Constitution) >= 0 && !target.poisoned && target.runEnergy >= MAX_RUN_ENERGY && target !in wave.medics) {
@@ -94,8 +96,12 @@ class HealerSpring : Script {
         }
         player.anim("take")
         wave.medics.remove(target)
+        // "Healing the person firing the egg launcher interrupts the cannon menu"
+        // https://web.archive.org/web/20100315132758/http://www.tip.it/runescape/?page=barbarian_assault.htm
+        target.close("egg_launcher")
         val poisoned = target.poisoned
-        val healed = restore(target, player)
+        val level = player.assaultLevel("healer")
+        val healed = restore(target, level, HEALED[level - 1])
         wave.score(player, "life_points_healed", healed)
         player.message("You healed $healed health.") // https://youtu.be/sUtUvVA_Ugw?t=138
         // https://youtu.be/7DARxffD5dk?t=81
@@ -105,16 +111,15 @@ class HealerSpring : Script {
     /**
      * @return the life points gained
      */
-    private fun restore(player: Player, healer: Player): Int {
-        val level = healer.assaultLevel("healer")
+    private fun restore(player: Player, level: Int, amount: Int): Int {
         val before = player.levels.get(Skill.Constitution)
-        player.levels.restore(Skill.Constitution, HEALED[level - 1])
+        player.levels.restore(Skill.Constitution, amount)
         // Curing also ends any protection from an antipoison
         if (player.poisoned) {
             player.curePoison()
         }
-        // Each level gives "more run energy", how much is a guess
-        player.runEnergy = (player.runEnergy + MAX_RUN_ENERGY * (level + 1) / 10).coerceAtMost(MAX_RUN_ENERGY)
+        // From 20% up to 40% https://oldschool.runescape.wiki/w/Barbarian_Assault/Strategies#Healer
+        player.runEnergy = (player.runEnergy + MAX_RUN_ENERGY * (level + 3) / 20).coerceAtMost(MAX_RUN_ENERGY)
         return player.levels.get(Skill.Constitution) - before
     }
 

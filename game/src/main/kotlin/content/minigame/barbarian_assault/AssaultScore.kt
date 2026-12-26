@@ -112,7 +112,7 @@ class AssaultScore : Script {
                 player["penance_queen_killed"] = true
             }
             if (player["barbarian_assault_reward_type", "points"] == "xp") {
-                if (PenanceHorn.charge(player, points)) {
+                if (PenanceHorn.charge(player, wave.row.int("horn"))) {
                     return true
                 }
                 // https://youtu.be/6r_1oR4SFFY?t=1272
@@ -155,8 +155,8 @@ class AssaultScore : Script {
                 return
             }
             if (wave.queenWave) {
-                // https://youtu.be/Amux7DEN-jU?t=41
-                val others = AssaultTeam.ROLES.filter { it != role }.joinToString("") { "$QUEEN_OTHER_POINTS ${it.toTitleCase()} Points<br>" }
+                // https://youtu.be/sa6sO8TDJdA?t=288
+                val others = listOf("defender", "collector", "attacker", "healer").filter { it != role }.joinToString("") { "$QUEEN_OTHER_POINTS ${it.toTitleCase()} Points<br>" }
                 player.interfaces.sendText(id, "queen_reward", "$QUEEN_POINTS ${role.toTitleCase()} Points<br>${others}The option to spend your Honour Points on special armour and gambling options, which you should use before defeating the Penance Queen again.")
                 return
             }

@@ -125,13 +125,21 @@ class AssaultRewards(val drops: DropTables) : Script {
         }
     }
 
-    private fun Player.claimHorn() {
+    private suspend fun Player.claimHorn() {
         if (ownsItem("penance_horn") || ownsItem("penance_master_horn")) {
             message("You already have a Penance horn.") // TODO proper message
             return
         }
         if (!inventory.add("penance_horn")) {
             inventoryFull()
+            return
+        }
+        closeMenu()
+        // https://youtu.be/jeW-e2e-wmE?t=34
+        npc<Neutral>("commander_connad_barbarian_outpost", "Here you go. Would you like me to explain how to use it to gain XP?")
+        if (choice(listOf("Yes, please.", "No thanks.")) == 1) {
+            // TODO proper message, this is from the manual
+            npc<Neutral>("commander_connad_barbarian_outpost", "Set the switch in the waiting rooms to XP and your horn will charge up as you play. Wield it to gain double XP from Mining, burning logs and completing agility courses.")
         }
     }
 
@@ -198,7 +206,7 @@ class AssaultRewards(val drops: DropTables) : Script {
         private val SPIEL = listOf(
             listOf("Let's see...", "Got something.", "You've won..."),
             listOf("Okay, here we go...", "I've got my hand on something!", "Hmmm, it's..."),
-            listOf("Let's see...", "I've got my hand on something!", "You've got..."),
+            listOf("What will I find?", "Ah, found something!", "You've got..."),
         )
 
         /**
@@ -219,20 +227,20 @@ class AssaultRewards(val drops: DropTables) : Script {
             }
             player.dec("barbarian_assault_${role}_points", cost)
             player["barbarian_assault_${role}_level"] = player.assaultLevel(role) + 1
-            player.message("You are now a level ${player.assaultLevel(role)} ${role.toTitleCase()}.")
+            player.message("You're now a level ${player.assaultLevel(role)} ${role.toTitleCase()}.") // https://youtu.be/E_B9fD_HjD4?t=236
             return true
         }
 
         /**
          * Asks which role to take [cost] points from
          */
-        suspend fun spend(player: Player, cost: Int): String? {
+        suspend fun spend(player: Player, cost: Int, title: String = "Which Points"): String? {
             if (AssaultTeam.ROLES.none { AssaultScore.points(player, it) >= cost }) {
                 player.message("You need $cost Honour Points in one of the roles for that.") // TODO proper message
                 return null
             }
             val options = AssaultTeam.ROLES.map { "${it.toTitleCase()} Honour Points (got ${AssaultScore.points(player, it)})" }
-            val role = AssaultTeam.ROLES[player.choice(options, "Which Points would you like to spend? ($cost points)") - 1]
+            val role = AssaultTeam.ROLES[player.choice(options, "$title would you like to spend? ($cost points)") - 1]
             if (AssaultScore.points(player, role) < cost) {
                 player.message("You don't have enough ${role.toTitleCase()} Honour Points.") // TODO proper message
                 return null

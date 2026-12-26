@@ -66,6 +66,6 @@ class PenanceTrident : Script {
 
     companion object {
         private const val MAXIMUM_LEVEL = 50
-        private const val CHANCE = 4 // Only said to be "a chance", guessed
+        private const val CHANCE = 11 // "Out of 34 special attacks, 3 were successful" https://runescape.wiki/w/Talk:Penance_trident?oldid=4293378
     }
 }

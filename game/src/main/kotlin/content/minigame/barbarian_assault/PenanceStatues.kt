@@ -29,8 +29,8 @@ class PenanceStatues : Script {
                 val level = assaultLevel(role)
                 interfaces.sendText(id, "${role}_points", AssaultScore.points(this, role).toString())
                 interfaces.sendText(id, "${role}_level", level.toString())
-                interfaces.sendText(id, "${role}_next", AssaultRewards.cost(this, role)?.toString() ?: "-")
-                interfaces.sendText(id, "${role}_reward", Tables.stringList("barbarian_assault_roles.$role.upgrades").getOrNull(level - 1) ?: "-----------")
+                interfaces.sendText(id, "${role}_next", AssaultRewards.cost(this, role)?.toString() ?: "---") // https://youtu.be/sUtUvVA_Ugw?t=507
+                interfaces.sendText(id, "${role}_reward", Tables.stringList("barbarian_assault_roles.$role.upgrades").getOrNull(level - 1) ?: "- Mastered -")
             }
         }
 

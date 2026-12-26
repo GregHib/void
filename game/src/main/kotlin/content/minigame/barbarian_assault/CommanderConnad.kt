@@ -82,7 +82,8 @@ class CommanderConnad : Script {
         suspend fun resetWave(player: Player, officer: String) {
             val wave = player["barbarian_assault_wave", 1]
             player.npc<Neutral>("I can change it down to wave 1 and you're currently on wave $wave. I'll give you a ticket for use on the wave $wave door, so you can change your wave back to that room.")
-            player.choice {
+            // https://youtu.be/HwNyiC1ijyA?t=46, https://youtu.be/ylzdrSOnGjQ?t=10
+            player.choice("Reset your current wave to ${if (officer == "commander") "1" else "one"}?") {
                 option<Neutral>("Yes, reset my wave to one.") {
                     npc<Neutral>("Very well.")
                     val ticket = "barbarian_assault_ticket_wave_$wave"

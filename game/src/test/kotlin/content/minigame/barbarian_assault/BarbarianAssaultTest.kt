@@ -10,6 +10,8 @@ import content.entity.combat.underAttack
 import content.entity.effect.toxin.antiPoison
 import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisonDamage
+import content.entity.player.effect.energy.MAX_RUN_ENERGY
+import content.entity.player.effect.energy.runEnergy
 import content.quest.instance
 import content.skill.magic.spell.hasSpellItems
 import content.skill.prayer.prayersBlocked
@@ -35,6 +37,8 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.mode.DefaultMode
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -424,6 +428,82 @@ class BarbarianAssaultTest : WorldTest() {
         tick(2)
         assertFalse(healer.inventory.contains("red_egg"))
         assertTrue(healer.containsMessage("Only the Collector can pick up penance eggs."))
+        // There's nowhere for the right colour to go either
+        while (collector.inventory.spaces > 0) {
+            collector.inventory.add("blue_egg")
+        }
+        collector.levels.clear()
+        collector.floorItemOption(FloorItems.add(tile, "red_egg"), "Take")
+        tick(2)
+        assertEquals(940, collector.levels.get(Skill.Constitution))
+        assertEquals(3, wave.score("eggs_collected"))
+        assertEquals(2, wave.score("eggs_exploded"))
+    }
+
+    @Test
+    fun `Splash damage never goes up further from an explosive egg`() {
+        val players = start()
+        val wave = players.wave
+        val target = wave.spawnOf("healer", wave.tile(Tile(25, 38)))
+        val near = wave.spawnOf("healer", wave.tile(Tile(26, 38)))
+        val far = wave.spawnOf("healer", wave.tile(Tile(28, 38)))
+        for (npc in listOf(target, near, far)) {
+            npc["penance_rest"] = Int.MAX_VALUE
+            npc.start("movement_delay", 100)
+        }
+        wave.eggs["red_egg"] = 5
+        val defender = players.defender
+        defender.tele(wave.tile(Tile(21, 33)))
+        tick()
+        val full = near.levels.get(Skill.Constitution)
+        repeat(5) {
+            val before = listOf(near, far).map { npc -> npc.levels.get(Skill.Constitution) }
+            defender.objectOption(wave.obj(21, 34, ObjectLayer.GROUND_DECORATION), "Shoot")
+            tick(3)
+            defender.interfaceOption("egg_launcher", "healer_explosive", "Select")
+            tick(9)
+            val (closest, furthest) = listOf(near, far).mapIndexed { index, npc -> before[index] - npc.levels.get(Skill.Constitution) }
+            assertTrue(closest in 0..15)
+            assertTrue(furthest in 0..closest)
+        }
+        assertTrue(near.levels.get(Skill.Constitution) < full)
+    }
+
+    @Test
+    fun `The launcher closes when its user is healed but not when the calls change`() {
+        val players = start()
+        val wave = players.wave
+        val attacker = players.attacker
+        val healer = players.healer
+        wave.eggs["red_egg"] = 1
+        healer.inventory.add("healing_vial_4")
+        healer.tele(attacker.tile.addX(1))
+        attacker.levels.set(Skill.Constitution, 900)
+        tick()
+        attacker.open("egg_launcher")
+        PenanceCalls.change(wave)
+        assertTrue(attacker.hasOpen("egg_launcher"))
+        healer.interfaceOnPlayerItem(attacker, "healing_vial_4")
+        tick(4)
+        assertFalse(attacker.hasOpen("egg_launcher"))
+    }
+
+    @Test
+    fun `Drinking from the spring restores more with each level`() {
+        val players = start()
+        val healer = players.healer
+        val spring = players.wave.obj(27, 15, ObjectLayer.GROUND)
+        healer.tele(players.wave.tile(Tile(27, 16)))
+        tick()
+        for ((level, life, energy) in listOf(Triple(1, 109, 20), Triple(5, 545, 40))) {
+            healer["barbarian_assault_healer_level"] = level
+            healer.levels.set(Skill.Constitution, 100)
+            healer.runEnergy = 0
+            healer.objectOption(spring, "Drink-from")
+            tick(3)
+            assertEquals(100 + life, healer.levels.get(Skill.Constitution))
+            assertEquals(energy.toDouble(), healer.runEnergy * 100.0 / MAX_RUN_ENERGY, 1.5)
+        }
     }
 
     @Test
@@ -542,7 +622,7 @@ class BarbarianAssaultTest : WorldTest() {
         healer.objectOption(wave.obj(27, 15, ObjectLayer.GROUND), "Take-from")
         tick(3)
         assertTrue(healer.inventory.contains("healing_vial_4"))
-        assertTrue(healer.containsMessage("You filled the vial."))
+        assertTrue(healer.containsMessage("Your vial has been filled."))
         val target = players.attacker
         target.tele(healer.tile.addX(1))
         tick()
@@ -929,6 +1009,15 @@ class BarbarianAssaultTest : WorldTest() {
             npc.directHit(players.attacker, 35, "cannon")
             assertFalse(npc.mode is CombatMovement) { npc.id }
         }
+    }
+
+    @Test
+    fun `Penance never wander about by themselves`() {
+        val wave = start(10).wave
+        for (kind in PenanceWave.KINDS) {
+            assertEquals(EmptyMode, DefaultMode.get(wave.spawnOf(kind, wave.tile(Tile(30, 30))))) { kind }
+        }
+        assertEquals(EmptyMode, DefaultMode.get(createNPC("penance_queen", wave.tile(Tile(29, 30)))))
     }
 
     @Test

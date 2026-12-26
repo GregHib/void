@@ -38,8 +38,8 @@ class EggLauncher : Script {
         objectOperate("Shoot", "egg_launcher_barbarian_assault") { (target) ->
             val wave = penanceWave ?: return@objectOperate
             if (wave.eggs.values.sum() == 0) {
-                // https://youtu.be/Amux7DEN-jU
-                statement("There are no eggs in the hopper")
+                // https://youtu.be/6r_1oR4SFFY?t=1268
+                statement("There are no eggs in the hopper.")
                 return@objectOperate
             }
             set("egg_launcher_tile", target.tile.id)
@@ -81,19 +81,22 @@ class EggLauncher : Script {
      */
     private fun load(player: Player, types: List<String>) {
         val wave = player.penanceWave ?: return
-        // TODO proper messages
         if (wave.role(player) != "collector") {
-            player.message("Only the Collector can load the hopper.")
+            player.message("Only the Collector can load the hopper.") // TODO proper message
             return
         }
-        var loaded = 0
+        // https://youtu.be/sa6sO8TDJdA?t=172
         var full = false
+        var loaded = 0
         for (type in types) {
             val held = wave.eggs.getOrDefault(type, 0)
             var space = MAXIMUM - held
             val bag = player["collection_bag_$type", 0]
             if (space <= 0) {
-                full = full || bag > 0 || player.inventory.contains(type)
+                if (bag > 0 || player.inventory.contains(type)) {
+                    full = true
+                    player.message("You can't load any more ${name(type)} eggs.")
+                }
                 continue
             }
             val carried = player.inventory.removeToLimit(type, space)
@@ -106,9 +109,12 @@ class EggLauncher : Script {
             loaded += carried + bagged
         }
         if (loaded == 0) {
-            player.message(if (full) "The hopper can't hold any more of those eggs." else "You don't have any eggs to load.")
+            if (!full) {
+                player.message("You don't have any eggs to load.") // TODO proper message
+            }
             return
         }
+        player.message("You load the hopper.")
         player.anim("egg_hopper_load")
         player.sound("egg_hopper_load")
         update(wave)
@@ -122,7 +128,7 @@ class EggLauncher : Script {
             return
         }
         if (wave.eggs.getOrDefault(egg, 0) <= 0) {
-            player.message("There are none of those eggs in the hopper.") // TODO proper message
+            player.statement("There are no more ${name(egg)} eggs left.") // https://youtu.be/sa6sO8TDJdA?t=267
             return
         }
         // "It can be fired once every 3-4 seconds depending on how far the egg must fly", but not for omega eggs
@@ -137,7 +143,8 @@ class EggLauncher : Script {
         }
         if (kind == "queen" && !wave.cleared) {
             // "It is required that all other Penance monsters, excluding spawns, are killed" https://runescape.wiki/w/Penance_Queen?oldid=5083451
-            player.message("The rest of the Penance must be defeated first.") // TODO proper message
+            // https://youtu.be/Cg4dLFlDTc4?t=718
+            player.statement("You can't attack the Queen until you have killed all the other Penance!")
             return
         }
         wave.eggs[egg] = wave.eggs.getValue(egg) - 1
@@ -173,12 +180,16 @@ class EggLauncher : Script {
         when (egg) {
             // https://runescape.wiki/w/Barbarian_Assault/Gameplay?oldid=5062610#Egg_Launcher
             "red_egg" -> {
-                val nearby = wave.penance.filter { it != target && !it.dead && !it.stunned && it.tile.within(target.tile, SPLASH) }
+                val nearby = wave.penance
+                    .filter { it != target && !it.dead && !it.stunned && it.tile.within(target.tile, SPLASH) }
+                    .sortedBy { it.tile.distanceTo(target.tile) }
                 target.directHit(player, EXPLOSIVE, "cannon")
+                // "Varying splash damage, depending on closeness to target", each is hit for up to as much as the last one was
+                // https://oldschool.runescape.wiki/w/Red_egg
+                var damage = SPLASH_DAMAGE
                 for (npc in nearby) {
-                    // "Varying splash damage, depending on closeness to target", how much is a guess
-                    val most = SPLASH_DAMAGE * (SPLASH + 1 - npc.tile.distanceTo(target.tile).coerceAtLeast(1)) / SPLASH
-                    npc.directHit(player, random.nextInt(most + 1), "cannon")
+                    damage = random.nextInt(damage + 1)
+                    npc.directHit(player, damage, "cannon")
                 }
             }
             "green_egg" -> PenanceHealers.poison(target, player, POISON)
@@ -224,7 +235,7 @@ class EggLauncher : Script {
 
     companion object {
         private val EGGS = mapOf("poison" to "green_egg", "explosive" to "red_egg", "stun" to "blue_egg", "omega" to "omega_egg")
-        private val LOADED = listOf("red_egg", "green_egg", "blue_egg", "omega_egg")
+        private val LOADED = listOf("green_egg", "blue_egg", "red_egg", "omega_egg")
         private const val MAXIMUM = 5
         private const val RANGE = 15 // Guessed
         private const val FLIGHT_TICKS = 4

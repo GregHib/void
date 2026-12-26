@@ -33,7 +33,7 @@ class PenanceAttackers : Script {
         }
 
         canAttack("penance_queen") {
-            message("These Penance are immune to your attacks.")
+            message("The Queen is immune to your attacks!") // https://youtu.be/lKBgGIH7EnI?t=149
             false
         }
 

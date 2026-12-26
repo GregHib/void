@@ -46,7 +46,7 @@ class RunnerTraps : Script {
 
     companion object {
         const val CHARGES = 2
-        private const val REPAIR_TICKS = 5
+        const val REPAIR_TICKS = 3 // https://youtu.be/6r_1oR4SFFY?t=246
         private val STAGES = listOf("runner_trap_broken", "runner_trap_used", "runner_trap")
 
         /**
@@ -54,9 +54,8 @@ class RunnerTraps : Script {
          * this task" https://runescape.wiki/w/Barbarian_Assault?oldid=5093215
          */
         fun canBuild(player: Player, wave: PenanceWave): Boolean {
-            // TODO proper messages
             if (wave.role(player) != "defender") {
-                player.message("Only the Defender can build things here.")
+                player.message("Only the Defender can build things here.") // TODO proper message
                 return false
             }
             if (!player.inventory.contains("hammer")) {
@@ -64,7 +63,7 @@ class RunnerTraps : Script {
                 return false
             }
             if (!player.inventory.contains("logs")) {
-                player.message("You need some logs to fix traps.")
+                player.message("You need ordinary logs to fix traps.") // https://youtu.be/uZLw2UKfUds?t=56
                 return false
             }
             return true

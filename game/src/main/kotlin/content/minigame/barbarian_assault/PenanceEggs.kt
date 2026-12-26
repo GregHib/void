@@ -77,19 +77,18 @@ class PenanceEggs : Script {
             return null
         }
         if (item.id != wave.calls["collector"]) {
-            if (!FloorItems.remove(item)) {
-                return null
-            }
             // "The egg will explode and hit for 50 life points if the player picks up the wrong-coloured egg"
-            wave.score(player, "eggs_exploded")
-            areaGfx("explosive_egg_impact", item.tile)
-            areaSound("penance_egg_explode", item.tile)
-            player.damage(EXPLOSION)
-            player.message("The egg exploded.") // https://youtu.be/EgpCfOAtDVY?t=363
+            explode(player, wave, item)
             return null
         }
         val held = BarbarianAssault.EGG_TYPES.sumOf { player.bag(it) }
         if (held >= CAPACITY[player.assaultLevel("collector") - 1]) {
+            if (player.inventory.isFull()) {
+                // "If you try to collect eggs with a full inventory, they just explode"
+                // https://web.archive.org/web/20100315132758/http://www.tip.it/runescape/?page=barbarian_assault.htm
+                explode(player, wave, item)
+                return null
+            }
             return item.id
         }
         if (FloorItems.remove(item)) {
@@ -99,6 +98,17 @@ class PenanceEggs : Script {
             wave.score(player, "eggs_collected")
         }
         return null
+    }
+
+    private fun explode(player: Player, wave: PenanceWave, item: FloorItem) {
+        if (!FloorItems.remove(item)) {
+            return
+        }
+        wave.score(player, "eggs_exploded")
+        areaGfx("explosive_egg_impact", item.tile)
+        areaSound("penance_egg_explode", item.tile)
+        player.damage(EXPLOSION)
+        player.message("The egg exploded.") // https://youtu.be/EgpCfOAtDVY?t=363
     }
 
     /**
@@ -149,7 +159,10 @@ class PenanceEggs : Script {
 
         // https://runescape.wiki/w/Rewards_(Barbarian_Assault)?oldid=5043915#Level_Upgrade
         private val CAPACITY = intArrayOf(2, 4, 6, 7, 8)
-        private val CONVERSION = intArrayOf(0, 70, 80, 90, 100)
+
+        // The manual has 70% to 100%, but the blackboards show 40% and 60%: https://youtu.be/ZO24XDasD1w?t=185,
+        // https://youtu.be/sUtUvVA_Ugw?t=507. The others: https://oldschool.runescape.wiki/w/Barbarian_Assault#Level_Upgrades
+        private val CONVERSION = intArrayOf(0, 25, 40, 60, 85)
 
         /**
          * Two of each colour around where it died, or where it died if there's something in the way

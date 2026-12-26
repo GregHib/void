@@ -69,6 +69,9 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
             Timer.CONTINUE
         }
 
+        // The wave decides where they go, wandering about by themselves would get in its way
+        npcDefaultMode("penance_fighter_wave_*,penance_ranger_wave_*,penance_healer_wave_*,penance_runner_wave_*,penance_queen") { EmptyMode }
+
         npcDeath("penance_fighter_wave_*,penance_ranger_wave_*,penance_healer_wave_*,penance_runner_wave_*") {
             val wave = penanceWave ?: return@npcDeath
             val kind = PenanceWave.kind(this)
@@ -428,8 +431,13 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
             player.clear(PrayerConfigs.ACTIVE_CURSES)
             player[PrayerConfigs.USING_QUICK_PRAYERS] = false
             player.dismissFamiliar()
-            // The icon takes the cape's place, there's always space as teams can't start without it
-            if (player.equipped(EquipSlot.Cape).isEmpty() || player.equipment.move(EquipSlot.Cape.index, player.inventory)) {
+            // "Store your cape as well - it will be put in your pack when you enter the game", there's always space as teams can't
+            // start without it https://web.archive.org/web/20100315132758/http://www.tip.it/runescape/?page=barbarian_assault.htm
+            val cape = !player.equipped(EquipSlot.Cape).isEmpty()
+            if (!cape || player.equipment.move(EquipSlot.Cape.index, player.inventory)) {
+                if (cape) {
+                    player.message("Your cape has been removed to make space for your icon.") // https://youtu.be/E_B9fD_HjD4?t=5
+                }
                 player.equipment.transaction { set(EquipSlot.Cape.index, Item(row.itemList("icons")[level - 1])) }
             }
             player.inventory.add(row.itemList("horns")[level - 1])
