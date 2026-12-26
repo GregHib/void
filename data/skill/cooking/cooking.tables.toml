@@ -11,6 +11,7 @@ ticks = "int"
 type = "string"
 type_default = "cook"
 range_only = "boolean"
+fire_only = "boolean"
 chance_fire = "range"
 chance_range = "range"
 chance_cook_o_matic = "range"
@@ -542,6 +543,17 @@ cooked = "shrimps"
 cooked_message = "You successfully cook some shrimps."
 burnt = "burnt_shrimp"
 burnt_message = "You accidentally burn the shrimps."
+
+# https://runescape.wiki/w/Swamp_paste?oldid=3566803
+[.raw_swamp_paste]
+level = 1
+xp = 20
+fire_only = true
+# TODO it could be burnt, but how often is unknown
+chance_fire = [255, 255]
+cooked = "swamp_paste"
+cooked_message = "You warm the paste over the fire. It thickens into a sticky goo." # TODO proper message
+burnt = "swamp_paste"
 
 [.raw_summer_pie]
 level = 95
