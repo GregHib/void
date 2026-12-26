@@ -122,7 +122,9 @@ class Mining : Script {
                         ShootingStarHandler.extraOreHandler(this, item, xp)
                         val added = addOre(this, item, target)
                         if (added > 0 || item == "stardust") {
+                            set("clay_tool_used", true)
                             exp(Skill.Mining, xp * added)
+                            clear("clay_tool_used")
                         }
                         if (added < 1 || deplete(target, ore)) {
                             clearAnim()

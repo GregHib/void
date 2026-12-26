@@ -243,15 +243,6 @@ data class BotCastSpell(
         private const val ICE_RUSH_LEVEL = 58
 
         /**
-         * Autocast attacks, best first
-         */
-        private val MODERN_ATTACKS = listOf(
-            "fire_blast", "earth_blast", "water_blast", "wind_blast",
-            "fire_bolt", "earth_bolt", "water_bolt", "wind_bolt",
-            "fire_strike", "earth_strike", "water_strike", "wind_strike",
-        )
-
-        /**
          * Freezing spells, longest first
          */
         private val MODERN_FREEZES = listOf("entangle", "snare", "bind")

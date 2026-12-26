@@ -4,3 +4,26 @@ format = "int"
 [stealing_creation_trained_for_entry_portal]
 format = "boolean"
 persist = true
+
+# Epoch seconds until a player who left a game early can join another
+[stealing_creation_deserter]
+format = "int"
+persist = true
+
+[stealing_creation_kills]
+format = "int"
+
+[stealing_creation_deaths]
+format = "int"
+
+# Step of the head mystic's training game, not kept between logins
+[stealing_creation_tutorial]
+format = "int"
+
+# Tick a player climbed into the clan area, the earlier of two equal ranks leads their clan
+[stealing_creation_clan_arrived]
+format = "int"
+
+# What a player has last been told of their clan's leader in the clan area: none, leading or led
+[stealing_creation_clan_leading]
+format = "string"

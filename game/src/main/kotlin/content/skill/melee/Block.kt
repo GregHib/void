@@ -33,6 +33,10 @@ class Block(
     fun anims(source: Character, attack: CombatAttack) {
         val target = attack.target
         val delay = attack.delay
+        // Flinching would replace the animation of whatever they are part way through, such as climbing an obstacle
+        if (target.delayed) {
+            return
+        }
         if (target is Player) {
             val shield = target.equipped(EquipSlot.Shield).id
             if (shield.endsWith("shield")) {

@@ -57,3 +57,756 @@ examine = "That's not very friendly!"
 [stealing_creation_post_2]
 id = 39762
 examine = "That's not very friendly!"
+[stealing_creation_deposit_table]
+id = 39533
+examine = "Items placed here will add to your team's score."
+
+[stealing_creation_clay_table]
+id = 39534
+
+[stealing_creation_barrier_table]
+id = 39535
+
+[stealing_creation_tool_table]
+id = 39536
+
+[stealing_creation_melee_weapon_table]
+id = 39537
+
+[stealing_creation_melee_armour_table]
+id = 39538
+
+[stealing_creation_bow_table]
+id = 39539
+
+[stealing_creation_ranger_armour_table]
+id = 39540
+
+[stealing_creation_mage_weapon_table]
+id = 39541
+
+[stealing_creation_mage_armour_table]
+id = 39542
+
+[stealing_creation_potion_table]
+id = 39543
+
+[stealing_creation_food_table]
+id = 39544
+
+[stealing_creation_summoning_table]
+id = 39545
+
+[stealing_creation_kiln]
+id = 39546
+examine = "A kiln for turning sacred clay into useful items."
+
+examine = "Restores prayer, summoning points and run energy."
+
+[stealing_creation_fragments]
+id = 39548
+
+[stealing_creation_fragments_empty]
+id = 39549
+
+[stealing_creation_rock_class_2]
+id = 39550
+
+[stealing_creation_rock_class_2_half]
+id = 39554
+
+[stealing_creation_rock_class_2_empty]
+id = 39558
+
+[stealing_creation_rock_class_3]
+id = 39551
+
+[stealing_creation_rock_class_3_half]
+id = 39555
+
+[stealing_creation_rock_class_3_empty]
+id = 39559
+
+[stealing_creation_rock_class_4]
+id = 39552
+
+[stealing_creation_rock_class_4_half]
+id = 39556
+
+[stealing_creation_rock_class_4_empty]
+id = 39560
+
+[stealing_creation_rock_class_5]
+id = 39553
+
+[stealing_creation_rock_class_5_half]
+id = 39557
+
+[stealing_creation_rock_class_5_empty]
+id = 39561
+
+[stealing_creation_pool_class_2]
+id = 39565
+
+[stealing_creation_pool_class_2_half]
+id = 39569
+
+[stealing_creation_pool_class_2_empty]
+id = 39573
+
+[stealing_creation_pool_class_3]
+id = 39564
+
+[stealing_creation_pool_class_3_half]
+id = 39568
+
+[stealing_creation_pool_class_3_empty]
+id = 39572
+
+[stealing_creation_pool_class_4]
+id = 39563
+
+[stealing_creation_pool_class_4_half]
+id = 39567
+
+[stealing_creation_pool_class_4_empty]
+id = 39571
+
+[stealing_creation_pool_class_5]
+id = 39562
+
+[stealing_creation_pool_class_5_half]
+id = 39566
+
+[stealing_creation_pool_class_5_empty]
+id = 39570
+
+[stealing_creation_swarm_class_2]
+id = 39577
+
+[stealing_creation_swarm_class_2_half]
+id = 39581
+
+[stealing_creation_swarm_class_2_empty]
+id = 39585
+
+[stealing_creation_swarm_class_3]
+id = 39576
+
+[stealing_creation_swarm_class_3_half]
+id = 39580
+
+[stealing_creation_swarm_class_3_empty]
+id = 39584
+
+[stealing_creation_swarm_class_4]
+id = 39575
+
+[stealing_creation_swarm_class_4_half]
+id = 39579
+
+[stealing_creation_swarm_class_4_empty]
+id = 39583
+
+[stealing_creation_swarm_class_5]
+id = 39574
+
+[stealing_creation_swarm_class_5_half]
+id = 39578
+
+[stealing_creation_swarm_class_5_empty]
+id = 39582
+
+[stealing_creation_tree_class_2]
+id = 39589
+
+[stealing_creation_tree_class_2_half]
+id = 39593
+
+[stealing_creation_tree_class_2_empty]
+id = 39597
+
+[stealing_creation_tree_class_3]
+id = 39588
+
+[stealing_creation_tree_class_3_half]
+id = 39592
+
+[stealing_creation_tree_class_3_empty]
+id = 39596
+
+[stealing_creation_tree_class_4]
+id = 39587
+
+[stealing_creation_tree_class_4_half]
+id = 39591
+
+[stealing_creation_tree_class_4_empty]
+id = 39595
+
+[stealing_creation_tree_class_5]
+id = 39586
+
+[stealing_creation_tree_class_5_half]
+id = 39590
+
+[stealing_creation_tree_class_5_empty]
+id = 39594
+
+[stealing_creation_fog]
+id = 39601
+
+[stealing_creation_rift]
+id = 39602
+
+[stealing_creation_wall]
+id = 39611
+
+[stealing_creation_wall_2]
+id = 39612
+
+[stealing_creation_wall_3]
+id = 39613
+
+[stealing_creation_wall_4]
+id = 39614
+
+[stealing_creation_barrier_space]
+id = 39615
+
+[stealing_creation_barrier_space_gate_left]
+id = 39616
+
+[stealing_creation_barrier_space_gate_right]
+id = 39617
+
+[stealing_creation_large_rock]
+id = 39529
+
+[stealing_creation_base_door_blue]
+id = 39766
+
+[stealing_creation_base_door_red]
+id = 39767
+
+[stealing_creation_base_door_blue_2]
+id = 39768
+
+[stealing_creation_base_door_red_2]
+id = 39769
+
+[stealing_creation_barrier_class_1_blue_0]
+id = 39770
+
+[stealing_creation_barrier_class_1_red_0]
+id = 39771
+
+[stealing_creation_barrier_class_1_blue_1]
+id = 39772
+
+[stealing_creation_barrier_class_1_red_1]
+id = 39773
+
+[stealing_creation_barrier_class_1_blue_2]
+id = 39774
+
+[stealing_creation_barrier_class_1_red_2]
+id = 39775
+
+[stealing_creation_barrier_class_1_blue_3]
+id = 39776
+
+[stealing_creation_barrier_class_1_red_3]
+id = 39777
+
+[stealing_creation_barrier_class_1_blue_gate_left]
+id = 39778
+
+[stealing_creation_barrier_class_1_red_gate_left]
+id = 39779
+
+[stealing_creation_barrier_class_1_blue_gate_right]
+id = 39780
+
+[stealing_creation_barrier_class_1_red_gate_right]
+id = 39781
+
+[stealing_creation_barrier_class_2_blue_0]
+id = 39782
+
+[stealing_creation_barrier_class_2_red_0]
+id = 39783
+
+[stealing_creation_barrier_class_2_blue_1]
+id = 39784
+
+[stealing_creation_barrier_class_2_red_1]
+id = 39785
+
+[stealing_creation_barrier_class_2_blue_2]
+id = 39786
+
+[stealing_creation_barrier_class_2_red_2]
+id = 39787
+
+[stealing_creation_barrier_class_2_blue_3]
+id = 39788
+
+[stealing_creation_barrier_class_2_red_3]
+id = 39789
+
+[stealing_creation_barrier_class_2_blue_gate_left]
+id = 39790
+
+[stealing_creation_barrier_class_2_red_gate_left]
+id = 39791
+
+[stealing_creation_barrier_class_2_blue_gate_right]
+id = 39792
+
+[stealing_creation_barrier_class_2_red_gate_right]
+id = 39793
+
+[stealing_creation_barrier_class_3_blue_0]
+id = 39794
+
+[stealing_creation_barrier_class_3_red_0]
+id = 39795
+
+[stealing_creation_barrier_class_3_blue_1]
+id = 39796
+
+[stealing_creation_barrier_class_3_red_1]
+id = 39797
+
+[stealing_creation_barrier_class_3_blue_2]
+id = 39798
+
+[stealing_creation_barrier_class_3_red_2]
+id = 39799
+
+[stealing_creation_barrier_class_3_blue_3]
+id = 39800
+
+[stealing_creation_barrier_class_3_red_3]
+id = 39801
+
+[stealing_creation_barrier_class_3_blue_gate_left]
+id = 39802
+
+[stealing_creation_barrier_class_3_red_gate_left]
+id = 39803
+
+[stealing_creation_barrier_class_3_blue_gate_right]
+id = 39804
+
+[stealing_creation_barrier_class_3_red_gate_right]
+id = 39805
+
+[stealing_creation_barrier_class_4_blue_0]
+id = 39806
+
+[stealing_creation_barrier_class_4_red_0]
+id = 39807
+
+[stealing_creation_barrier_class_4_blue_1]
+id = 39808
+
+[stealing_creation_barrier_class_4_red_1]
+id = 39809
+
+[stealing_creation_barrier_class_4_blue_2]
+id = 39810
+
+[stealing_creation_barrier_class_4_red_2]
+id = 39811
+
+[stealing_creation_barrier_class_4_blue_3]
+id = 39812
+
+[stealing_creation_barrier_class_4_red_3]
+id = 39813
+
+[stealing_creation_barrier_class_4_blue_gate_left]
+id = 39814
+
+[stealing_creation_barrier_class_4_red_gate_left]
+id = 39815
+
+[stealing_creation_barrier_class_4_blue_gate_right]
+id = 39816
+
+[stealing_creation_barrier_class_4_red_gate_right]
+id = 39817
+
+[stealing_creation_barrier_class_5_blue_0]
+id = 39818
+
+[stealing_creation_barrier_class_5_red_0]
+id = 39819
+
+[stealing_creation_barrier_class_5_blue_1]
+id = 39820
+
+[stealing_creation_barrier_class_5_red_1]
+id = 39821
+
+[stealing_creation_barrier_class_5_blue_2]
+id = 39822
+
+[stealing_creation_barrier_class_5_red_2]
+id = 39823
+
+[stealing_creation_barrier_class_5_blue_3]
+id = 39824
+
+[stealing_creation_barrier_class_5_red_3]
+id = 39825
+
+[stealing_creation_barrier_class_5_blue_gate_left]
+id = 39826
+
+[stealing_creation_barrier_class_5_red_gate_left]
+id = 39827
+
+[stealing_creation_barrier_class_5_blue_gate_right]
+id = 39828
+
+[stealing_creation_barrier_class_5_red_gate_right]
+id = 39829
+
+# Base doorways in the arena template, swapped for the team doors when a game starts
+[force_field_stealing_creation]
+id = 39489
+
+[force_field_stealing_creation_2]
+id = 39490
+
+# What each team sees of the barrier and door multilocs, own team can repair and pass, the other attacks
+[stealing_creation_own_barrier_1]
+id = 39619
+
+[stealing_creation_own_barrier_2]
+id = 39620
+
+[stealing_creation_own_barrier_3]
+id = 39621
+
+[stealing_creation_own_barrier_4]
+id = 39622
+
+[stealing_creation_own_barrier_5]
+id = 39623
+
+[stealing_creation_own_barrier_6]
+id = 39624
+
+[stealing_creation_own_barrier_7]
+id = 39625
+
+[stealing_creation_own_barrier_8]
+id = 39626
+
+[stealing_creation_own_barrier_9]
+id = 39627
+
+[stealing_creation_own_barrier_10]
+id = 39628
+
+[stealing_creation_own_barrier_11]
+id = 39629
+
+[stealing_creation_own_barrier_12]
+id = 39630
+
+[stealing_creation_own_barrier_13]
+id = 39631
+
+[stealing_creation_own_barrier_14]
+id = 39632
+
+[stealing_creation_own_barrier_15]
+id = 39633
+
+[stealing_creation_own_barrier_16]
+id = 39634
+
+[stealing_creation_own_barrier_17]
+id = 39635
+
+[stealing_creation_own_barrier_18]
+id = 39636
+
+[stealing_creation_own_barrier_19]
+id = 39637
+
+[stealing_creation_own_barrier_20]
+id = 39638
+
+[stealing_creation_own_barrier_door_1]
+id = 39639
+
+[stealing_creation_own_barrier_door_2]
+id = 39640
+
+[stealing_creation_own_barrier_door_3]
+id = 39641
+
+[stealing_creation_own_barrier_door_4]
+id = 39642
+
+[stealing_creation_own_barrier_door_5]
+id = 39643
+
+[stealing_creation_own_barrier_door_6]
+id = 39644
+
+[stealing_creation_own_barrier_door_7]
+id = 39645
+
+[stealing_creation_own_barrier_door_8]
+id = 39646
+
+[stealing_creation_own_barrier_door_9]
+id = 39647
+
+[stealing_creation_own_barrier_door_10]
+id = 39648
+
+[stealing_creation_own_barrier_door_11]
+id = 39649
+
+[stealing_creation_own_barrier_door_12]
+id = 39650
+
+[stealing_creation_own_barrier_door_13]
+id = 39651
+
+[stealing_creation_own_barrier_door_14]
+id = 39652
+
+[stealing_creation_own_barrier_door_15]
+id = 39653
+
+[stealing_creation_own_barrier_door_16]
+id = 39654
+
+[stealing_creation_own_barrier_door_17]
+id = 39655
+
+[stealing_creation_own_barrier_door_18]
+id = 39656
+
+[stealing_creation_own_barrier_door_19]
+id = 39657
+
+[stealing_creation_own_barrier_door_20]
+id = 39658
+
+[stealing_creation_own_barrier_door_21]
+id = 39659
+
+[stealing_creation_own_barrier_door_22]
+id = 39660
+
+[stealing_creation_own_barrier_door_23]
+id = 39661
+
+[stealing_creation_own_barrier_door_24]
+id = 39662
+
+[stealing_creation_own_barrier_door_25]
+id = 39663
+
+[stealing_creation_own_barrier_door_26]
+id = 39664
+
+[stealing_creation_own_barrier_door_27]
+id = 39665
+
+[stealing_creation_own_barrier_door_28]
+id = 39666
+
+[stealing_creation_own_barrier_door_29]
+id = 39667
+
+[stealing_creation_own_barrier_door_30]
+id = 39668
+
+[stealing_creation_enemy_barrier_1]
+id = 39669
+
+[stealing_creation_enemy_barrier_2]
+id = 39670
+
+[stealing_creation_enemy_barrier_3]
+id = 39671
+
+[stealing_creation_enemy_barrier_4]
+id = 39672
+
+[stealing_creation_enemy_barrier_5]
+id = 39673
+
+[stealing_creation_enemy_barrier_6]
+id = 39674
+
+[stealing_creation_enemy_barrier_7]
+id = 39675
+
+[stealing_creation_enemy_barrier_8]
+id = 39676
+
+[stealing_creation_enemy_barrier_9]
+id = 39677
+
+[stealing_creation_enemy_barrier_10]
+id = 39678
+
+[stealing_creation_enemy_barrier_11]
+id = 39679
+
+[stealing_creation_enemy_barrier_12]
+id = 39680
+
+[stealing_creation_enemy_barrier_13]
+id = 39681
+
+[stealing_creation_enemy_barrier_14]
+id = 39682
+
+[stealing_creation_enemy_barrier_15]
+id = 39683
+
+[stealing_creation_enemy_barrier_16]
+id = 39684
+
+[stealing_creation_enemy_barrier_17]
+id = 39685
+
+[stealing_creation_enemy_barrier_18]
+id = 39686
+
+[stealing_creation_enemy_barrier_19]
+id = 39687
+
+[stealing_creation_enemy_barrier_20]
+id = 39688
+
+[stealing_creation_enemy_barrier_door_1]
+id = 39689
+
+[stealing_creation_enemy_barrier_door_2]
+id = 39690
+
+[stealing_creation_enemy_barrier_door_3]
+id = 39691
+
+[stealing_creation_enemy_barrier_door_4]
+id = 39692
+
+[stealing_creation_enemy_barrier_door_5]
+id = 39693
+
+[stealing_creation_enemy_barrier_door_6]
+id = 39694
+
+[stealing_creation_enemy_barrier_door_7]
+id = 39695
+
+[stealing_creation_enemy_barrier_door_8]
+id = 39696
+
+[stealing_creation_enemy_barrier_door_9]
+id = 39697
+
+[stealing_creation_enemy_barrier_door_10]
+id = 39698
+
+[stealing_creation_enemy_barrier_door_11]
+id = 39699
+
+[stealing_creation_enemy_barrier_door_12]
+id = 39700
+
+[stealing_creation_enemy_barrier_door_13]
+id = 39701
+
+[stealing_creation_enemy_barrier_door_14]
+id = 39702
+
+[stealing_creation_enemy_barrier_door_15]
+id = 39703
+
+[stealing_creation_enemy_barrier_door_16]
+id = 39704
+
+[stealing_creation_enemy_barrier_door_17]
+id = 39705
+
+[stealing_creation_enemy_barrier_door_18]
+id = 39706
+
+[stealing_creation_enemy_barrier_door_19]
+id = 39707
+
+[stealing_creation_enemy_barrier_door_20]
+id = 39708
+
+[stealing_creation_enemy_barrier_door_21]
+id = 39709
+
+[stealing_creation_enemy_barrier_door_22]
+id = 39710
+
+[stealing_creation_enemy_barrier_door_23]
+id = 39711
+
+[stealing_creation_enemy_barrier_door_24]
+id = 39712
+
+[stealing_creation_enemy_barrier_door_25]
+id = 39713
+
+[stealing_creation_enemy_barrier_door_26]
+id = 39714
+
+[stealing_creation_enemy_barrier_door_27]
+id = 39715
+
+[stealing_creation_enemy_barrier_door_28]
+id = 39716
+
+[stealing_creation_enemy_barrier_door_29]
+id = 39717
+
+[stealing_creation_enemy_barrier_door_30]
+id = 39718
+
+[stealing_creation_own_base_door_1]
+id = 39495
+
+[stealing_creation_own_base_door_2]
+id = 39497
+
+[stealing_creation_own_base_door_3]
+id = 39499
+
+[stealing_creation_own_base_door_4]
+id = 39501
+
+[stealing_creation_enemy_base_door_1]
+id = 39496
+
+[stealing_creation_enemy_base_door_2]
+id = 39498
+
+[stealing_creation_enemy_base_door_3]
+id = 39500
+
+[stealing_creation_enemy_base_door_4]
+id = 39502
+
+[stealing_creation_altar]
+id = 39547
+examine = "You can recharge your Prayer points here."

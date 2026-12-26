@@ -1,6 +1,7 @@
 package content.entity.player.bank
 
 import WorldTest
+import containsMessage
 import interfaceOption
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -10,9 +11,11 @@ import kotlinx.coroutines.test.runTest
 import objectOption
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import set
 import world.gregs.voidps.engine.client.variable.PlayerVariables
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.client.Client
@@ -44,6 +47,84 @@ internal class BankTest : WorldTest() {
         assertFalse(player.inventory.contains("bronze_sword"))
         assertEquals(Item("coins", 10), player.bank[0])
         assertEquals(Item("bronze_sword", 4), player.bank[1])
+    }
+
+    @Test
+    fun `Items holding charges keep them through the bank`() {
+        val player = createPlayer(emptyTile)
+        val bank = createObject(bankBooth, emptyTile.addY(4))
+        player.inventory.set(0, "sacred_clay_pickaxe", 24450)
+        player.inventory.set(1, "sacred_clay_pickaxe", 12000)
+
+        player.objectOption(bank, "Use-quickly")
+        tick(5)
+        player.interfaceOption("bank_side", "inventory", "Deposit-All", item = Item("sacred_clay_pickaxe"), slot = 0)
+
+        assertFalse(player.inventory.contains("sacred_clay_pickaxe"))
+        // One to a slot, as a stack has nowhere to keep each charge
+        assertEquals(24450, player.bank[0].charges())
+        assertEquals(12000, player.bank[1].charges())
+
+        player.interfaceOption("bank", "inventory", "Withdraw-1", item = Item("sacred_clay_pickaxe"), slot = 1)
+
+        assertEquals(12000, player.inventory[0].charges())
+        assertEquals(24450, player.bank[0].charges())
+        assertTrue(player.bank[1].isEmpty())
+    }
+
+    @Test
+    fun `Withdraw several items holding charges at once`() {
+        // Charges of the pickaxes left in the bank and those taken, when the third one is clicked
+        val options = mapOf(
+            "Withdraw-1" to (listOf(1, 2, 4, 5, 6, 7) to listOf(3)),
+            "Withdraw-5" to (listOf(6, 7) to listOf(3, 1, 2, 4, 5)),
+            "Withdraw-10" to (emptyList<Int>() to listOf(3, 1, 2, 4, 5, 6, 7)),
+            "Withdraw-All" to (emptyList<Int>() to listOf(3, 1, 2, 4, 5, 6, 7)),
+            "Withdraw-All but one" to (listOf(7) to listOf(3, 1, 2, 4, 5, 6)),
+        )
+        for ((option, expected) in options) {
+            val (left, taken) = expected
+            val player = createPlayer(emptyTile)
+            val bank = createObject(bankBooth, emptyTile.addY(4))
+            // Two in the first tab, the rest behind a stack of coins in the main one
+            player.bank.set(0, "sacred_clay_pickaxe", 1)
+            player.bank.set(1, "sacred_clay_pickaxe", 2)
+            player.bank.set(2, "sacred_clay_pickaxe", 3)
+            player.bank.set(3, "coins", 100)
+            for (charge in 4..7) {
+                player.bank.set(charge, "sacred_clay_pickaxe", charge)
+            }
+            player["bank_tab_1"] = 2
+            player.objectOption(bank, "Use-quickly")
+            tick(5)
+
+            player.interfaceOption("bank", "inventory", option, item = Item("sacred_clay_pickaxe"), slot = 2)
+
+            assertEquals(taken, player.inventory.items.filter { it.isNotEmpty() }.map { it.charges() }, option)
+            assertEquals(left, player.bank.items.filter { it.id == "sacred_clay_pickaxe" }.map { it.charges() }, option)
+            assertEquals(100, player.bank.count("coins"), option)
+            // No gaps, and the tab only holds what's left of its own
+            assertEquals(left.size + 1, player.bank.items.indexOfLast { it.isNotEmpty() } + 1, option)
+            assertEquals(left.count { it <= 2 }, player["bank_tab_1", 0], option)
+        }
+    }
+
+    @Test
+    fun `Withdrawing items holding charges stops when the inventory is full`() {
+        val player = createPlayer(emptyTile)
+        val bank = createObject(bankBooth, emptyTile.addY(4))
+        player.inventory.add("bronze_sword", 26)
+        for (charge in 1..4) {
+            player.bank.set(charge - 1, "sacred_clay_pickaxe", charge)
+        }
+        player.objectOption(bank, "Use-quickly")
+        tick(5)
+
+        player.interfaceOption("bank", "inventory", "Withdraw-All", item = Item("sacred_clay_pickaxe"), slot = 0)
+
+        assertEquals(listOf(1, 2), player.inventory.items.filter { it.id == "sacred_clay_pickaxe" }.map { it.charges() })
+        assertEquals(listOf(3, 4), player.bank.items.filter { it.isNotEmpty() }.map { it.charges() })
+        assertTrue(player.containsMessage("You don't have enough inventory space to withdraw that many."))
     }
 
     @Test

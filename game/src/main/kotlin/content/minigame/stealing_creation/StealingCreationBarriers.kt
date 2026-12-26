@@ -1,0 +1,334 @@
+package content.minigame.stealing_creation
+
+import content.entity.effect.frozen
+import content.minigame.stealing_creation.StealingCreation.Companion.PLOTS
+import content.minigame.stealing_creation.StealingCreation.Companion.PLOT_SIZE
+import content.minigame.stealing_creation.StealingCreation.Companion.controller
+import content.minigame.stealing_creation.StealingCreation.Companion.players
+import content.minigame.stealing_creation.StealingCreation.Companion.plot
+import content.minigame.stealing_creation.StealingCreation.Companion.plotOwner
+import content.minigame.stealing_creation.StealingCreation.Companion.plotTile
+import content.minigame.stealing_creation.StealingCreation.Companion.plotType
+import content.minigame.stealing_creation.StealingCreation.Companion.setPlotOwner
+import content.minigame.stealing_creation.StealingCreation.Companion.team
+import content.skill.melee.attackAnimation
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
+
+/**
+ * Barriers built around a plot keep the other team out and become a safe spot and respawn point for the builders.
+ * They lose health over time and when attacked, and can be repaired by their team.
+ * https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Barriers
+ */
+class StealingCreationBarriers : Script {
+
+    init {
+        objectOperate("Build", "stealing_creation_barrier_space*") { (target) ->
+            build(target)
+        }
+
+        objectOperate("Repair", "stealing_creation_own_barrier*") { (target) ->
+            repair(target)
+        }
+
+        // Attacked from the tile outside the wall, never from the wall's own tile where the attacker would stand in it
+        objectApproach("Attack", "stealing_creation_enemy_barrier*") { (target) ->
+            attack(target)
+        }
+
+        // Someone already standing against the wall has arrived, so is never approaching
+        objectOperate("Attack", "stealing_creation_enemy_barrier*") { (target) ->
+            attack(target)
+        }
+
+        objectOperate("Go-through", "stealing_creation_own_barrier_door*") { (target) ->
+            walkOverDelay(front(this, target))
+            passThrough(this, target)
+            message("You pass the barrier.")
+        }
+
+        objectOperate("Pass-through", "stealing_creation_own_base_door*") { (target) ->
+            walkOverDelay(front(this, target))
+            passThrough(this, target)
+            message("You pass through the barrier.")
+        }
+    }
+
+    private suspend fun Player.build(target: GameObject) {
+        val npc = controller(this) ?: return
+        val team = team(this) ?: return
+        val index = plot(npc, target.tile)
+        if (index == -1 || plotOwner(npc, index) != "none") {
+            return
+        }
+        if (StealingCreationTutorial.refuses(this, "wall:${plotType(npc, index)}")) {
+            return
+        }
+        val tier = (5 downTo 1).firstOrNull { inventory.count("barrier_class_$it") >= BUILD_COST && has(Skill.Construction, level(it)) }
+        if (tier == null) {
+            message("You do not have enough barriers that you have the Construction level to use.")
+            return
+        }
+        // Where the walls go and everything inside them, the same on every side
+        val corner = plotTile(npc, index).add(1, 1)
+        val enemy = if (team == "blue") "red" else "blue"
+        if (players(npc, enemy).any { it.tile.x - corner.x in 0 until WALLED_SIZE && it.tile.y - corner.y in 0 until WALLED_SIZE }) {
+            message("You cannot build a barrier while players from the other team are near the pallet.")
+            return
+        }
+        arriveDelay()
+        anim("stealing_creation_build_barrier")
+        start("stealing_creation_held", BUILD_TICKS)
+        delay(1)
+        // Someone else may have built here in the meantime
+        if (plotOwner(npc, index) != "none" || !inventory.remove("barrier_class_$tier", BUILD_COST)) {
+            return
+        }
+        npc.get<IntArray>("stealing_creation_barrier_class")!![index] = tier
+        npc.get<IntArray>("stealing_creation_barrier_hp")!![index] = tier * HP_PER_CLASS
+        setPlotOwner(npc, index, team)
+        place(npc, index)
+    }
+
+    private suspend fun Player.repair(target: GameObject) {
+        val npc = controller(this) ?: return
+        val index = plot(npc, target.tile)
+        if (index == -1 || plotOwner(npc, index) != team(this)) {
+            return
+        }
+        val tier = npc.get<IntArray>("stealing_creation_barrier_class")!![index]
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        if (hp[index] >= tier * HP_PER_CLASS) {
+            message("This barrier doesn't need any repairing.")
+            return
+        }
+        val plank = (tier..5).firstOrNull { inventory.contains("barrier_class_$it") && has(Skill.Construction, level(it)) }
+        if (plank == null) {
+            message("You need a barrier of class $tier or higher to repair this wall.")
+            return
+        }
+        if (!inventory.remove("barrier_class_$plank")) {
+            return
+        }
+        anim("stealing_creation_build_barrier")
+        start("stealing_creation_held", BUILD_TICKS)
+        hp[index] = (hp[index] + HP_PER_CLASS).coerceAtMost(tier * HP_PER_CLASS)
+        update(npc, index)
+    }
+
+    /**
+     * Waiting on a walk that a freeze has stopped would hold every hit on them back to land at once
+     */
+    private suspend fun Player.walkUnlessFrozen(to: Tile) {
+        if (frozen) {
+            return
+        }
+        walkTo(to)
+        var ticks = 0
+        while (tile != to && !frozen && ticks++ < 50 && mode != EmptyMode) {
+            delay()
+        }
+    }
+
+    private suspend fun Player.attack(target: GameObject) {
+        val npc = controller(this) ?: return
+        val index = plot(npc, target.tile)
+        val team = team(this) ?: return
+        if (index == -1 || plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
+            return
+        }
+        // The click's own path runs on to the wall's tile
+        steps.clear()
+        val stand = attackTile(this, plotTile(npc, index), target)
+        walkUnlessFrozen(stand)
+        // With the plot next door in the way there's only the wall's own tile to stand on
+        if (tile != stand) {
+            walkUnlessFrozen(target.tile)
+        }
+        if (tile != stand && tile != target.tile) {
+            steps.clear()
+            message(if (frozen) "A magical force stops you from moving." else "I can't reach that.")
+            return
+        }
+        // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
+        if (hasClock("stealing_creation_barrier_attack")) {
+            return
+        }
+        arriveDelay()
+        // It can crumble or be rebuilt by their own team while they walk to it
+        if (controller(this) != npc || plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
+            return
+        }
+        start("stealing_creation_barrier_attack", ATTACK_DELAY)
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        face(target)
+        anim(attackAnimation())
+        hp[index]--
+        if (hp[index] <= 0) {
+            remove(npc, index)
+            return
+        }
+        update(npc, index)
+    }
+
+    companion object {
+        private const val BUILD_COST = 4
+        private const val WALLED_SIZE = 6
+
+        // How long the building animation runs
+        private const val BUILD_TICKS = 5
+        private const val HP_PER_CLASS = 4
+        private const val ATTACK_DELAY = 4
+        private const val STAGES = 4
+
+        private fun level(tier: Int) = (tier - 1) * 20
+
+        /**
+         * Every barrier slowly crumbles, falling apart completely when it runs out of health
+         */
+        fun decay(npc: NPC) {
+            val hp = npc.get<IntArray>("stealing_creation_barrier_hp") ?: return
+            for (index in 0 until PLOTS) {
+                if (hp[index] <= 0) {
+                    continue
+                }
+                hp[index]--
+                if (hp[index] <= 0) {
+                    remove(npc, index)
+                } else {
+                    update(npc, index)
+                }
+            }
+        }
+
+        /**
+         * Moves through a team-only doorway, a wall on the outward edge of its tile, to the other side
+         */
+        private fun outward(door: GameObject) = when (door.rotation) {
+            0 -> Direction.WEST
+            1 -> Direction.NORTH
+            2 -> Direction.EAST
+            else -> Direction.SOUTH
+        }
+
+        /**
+         * The tile squarely in front of [door] on [player]'s side of it, doors are stepped through straight and never at an angle
+         */
+        private fun front(player: Player, door: GameObject): Tile {
+            val outward = outward(door)
+            val delta = player.tile.delta(door.tile)
+            val outside = delta.x * outward.delta.x + delta.y * outward.delta.y > 0
+            return if (outside) door.tile.add(outward) else door.tile
+        }
+
+        fun passThrough(player: Player, door: GameObject) {
+            val outward = outward(door)
+            val outside = door.tile.add(outward)
+            val destination = if (player.tile == outside) door.tile else outside
+            val team = team(player) ?: return
+            player.anim("pass_through_barrier")
+            player.gfx("stealing_creation_pass_$team")
+            player.exactMove(destination, 30 * player.tile.distanceTo(destination), if (destination == outside) outward else outward.inverse())
+        }
+
+        /**
+         * Where [player] stands to attack [wall]: a step out from the ring of walls, or a step in for someone caught inside.
+         * A corner is attacked square on from whichever of its two faces is nearer, never diagonally, so those inside can still get out
+         */
+        private fun attackTile(player: Player, origin: Tile, wall: GameObject): Tile {
+            val last = PLOT_SIZE - 2
+            val x = wall.tile.x - origin.x
+            val y = wall.tile.y - origin.y
+            val dx = if (x == 1) {
+                -1
+            } else if (x == last) {
+                1
+            } else {
+                0
+            }
+            val dy = if (y == 1) {
+                -1
+            } else if (y == last) {
+                1
+            } else {
+                0
+            }
+            val inside = player.tile.x - origin.x in 2 until last && player.tile.y - origin.y in 2 until last
+            val sign = if (inside) -1 else 1
+            if (dx == 0 || dy == 0) {
+                return wall.tile.add(dx * sign, dy * sign)
+            }
+            val across = wall.tile.add(dx * sign, 0)
+            val along = wall.tile.add(0, dy * sign)
+            return if (player.tile.distanceTo(along) < player.tile.distanceTo(across)) along else across
+        }
+
+        private fun remove(npc: NPC, index: Int) {
+            npc.get<IntArray>("stealing_creation_barrier_hp")!![index] = 0
+            npc.get<IntArray>("stealing_creation_barrier_class")!![index] = 0
+            setPlotOwner(npc, index, "none")
+            replace(npc, index) { obj ->
+                when {
+                    !obj.id.startsWith("stealing_creation_barrier_class_") -> null
+                    obj.id.endsWith("gate_left") -> "stealing_creation_barrier_space_gate_left"
+                    obj.id.endsWith("gate_right") -> "stealing_creation_barrier_space_gate_right"
+                    else -> "stealing_creation_barrier_space"
+                }
+            }
+        }
+
+        private fun place(npc: NPC, index: Int) {
+            val team = plotOwner(npc, index)
+            val tier = npc.get<IntArray>("stealing_creation_barrier_class")!![index]
+            replace(npc, index) { obj ->
+                when (obj.id) {
+                    "stealing_creation_barrier_space" -> "stealing_creation_barrier_class_${tier}_${team}_0"
+                    "stealing_creation_barrier_space_gate_left" -> "stealing_creation_barrier_class_${tier}_${team}_gate_left"
+                    "stealing_creation_barrier_space_gate_right" -> "stealing_creation_barrier_class_${tier}_${team}_gate_right"
+                    else -> null
+                }
+            }
+        }
+
+        /**
+         * Shows how damaged the barrier walls are
+         */
+        private fun update(npc: NPC, index: Int) {
+            val team = plotOwner(npc, index)
+            val tier = npc.get<IntArray>("stealing_creation_barrier_class")!![index]
+            val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!![index]
+            val max = tier * HP_PER_CLASS
+            val stage = (STAGES - STAGES * hp / max).coerceIn(0, STAGES - 1)
+            val id = "stealing_creation_barrier_class_${tier}_${team}_$stage"
+            replace(npc, index) { obj ->
+                if (obj.id.startsWith("stealing_creation_barrier_class_") && !obj.id.contains("gate") && obj.id != id) id else null
+            }
+        }
+
+        private fun replace(npc: NPC, index: Int, block: (GameObject) -> String?) {
+            val origin = plotTile(npc, index)
+            for (x in 0 until PLOT_SIZE) {
+                for (y in 0 until PLOT_SIZE) {
+                    val tile = Tile(origin.x + x, origin.y + y, origin.level)
+                    for (obj in GameObjects.at(tile)) {
+                        val replacement = block(obj) ?: continue
+                        GameObjects.replace(obj, replacement)
+                    }
+                }
+            }
+        }
+    }
+}

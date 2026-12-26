@@ -92,6 +92,11 @@ fun Player.compactBeastOfBurden() {
 }
 
 fun Player.openBeastOfBurden() {
+    // Nothing is passed to or from a familiar by a player hiding in Stealing Creation's fog
+    if (get("stealing_creation_fog", false)) {
+        message("You can't do that while you are hidden.") // TODO proper message
+        return
+    }
     if (underAttack) {
         message("You can't do that in combat.")
         return
@@ -150,7 +155,7 @@ class BeastOfBurden(private val dropTables: DropTables) : Script {
     init {
         npcOperate("Store", "*_familiar") { (target) ->
             if (target != follower) {
-                message("That's not your familiar.")
+                message("This is not your familiar.")
                 return@npcOperate
             }
             if (target[FAMILIAR_CHOPPING, false]) {
@@ -162,7 +167,7 @@ class BeastOfBurden(private val dropTables: DropTables) : Script {
 
         itemOnNPCOperate("*", "*_familiar*") { (target, item) ->
             if (target != follower) {
-                message("That's not your familiar.")
+                message("This is not your familiar.")
                 return@itemOnNPCOperate
             }
             if (target[FAMILIAR_CHOPPING, false]) {

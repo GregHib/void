@@ -26,6 +26,12 @@ id = 1193
 [fish_barb_tail_harpoon]
 id = 5108
 
+[fish_sacred_clay_harpoon]
+id = 618
+
+[fish_volatile_clay_harpoon]
+id = 618
+
 [barehand_shark]
 id = 6706
 

@@ -65,7 +65,9 @@ class LivingRockCreatures : Script {
             if (inventory.add("living_minerals", amount)) {
                 target.clear("minerals")
                 clearAnim()
+                set("clay_tool_used", true)
                 exp(Skill.Mining, 25.0)
+                clear("clay_tool_used")
                 message("You manage to mine some minerals.") // TODO proper message
                 target.anim("${target.id}_fade")
                 delay(2)

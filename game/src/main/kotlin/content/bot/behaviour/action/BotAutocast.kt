@@ -25,3 +25,12 @@ internal fun ensureAutocast(player: Player, spell: String?, book: String = ANCIE
 
 internal const val ANCIENT_SPELLBOOK = "ancient_spellbook"
 internal const val MODERN_SPELLBOOK = "modern_spellbook"
+
+/**
+ * Modern autocast attacks, best first
+ */
+internal val MODERN_ATTACKS = listOf(
+    "fire_blast", "earth_blast", "water_blast", "wind_blast",
+    "fire_bolt", "earth_bolt", "water_bolt", "wind_bolt",
+    "fire_strike", "earth_strike", "water_strike", "wind_strike",
+)

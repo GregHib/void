@@ -2,11 +2,13 @@ package content.skill.fishing
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
@@ -32,6 +34,26 @@ internal class FishingTest : WorldTest() {
         assertTrue(player.inventory.count("feather") < 100)
         assertTrue(player.inventory.contains("raw_trout"))
         assertTrue(player.experience.get(Skill.Fishing) > 0)
+    }
+
+    @Test
+    fun `Sacred clay harpoons catch fish with a harpoon's animation`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = 0
+        })
+        for (harpoon in listOf("sacred_clay_harpoon", "volatile_clay_harpoon")) {
+            val player = createPlayer(emptyTile)
+            player.levels.set(Skill.Fishing, 99)
+            val fishingSpot = createNPC("fishing_spot_cage_harpoon_catherby", emptyTile.addY(1))
+            player.inventory.add(harpoon)
+
+            player.npcOption(fishingSpot, "Harpoon")
+            assertEquals(AnimationDefinitions.get("fish_harpoon").id, AnimationDefinitions.getOrNull("fish_$harpoon")?.id, harpoon)
+            tickIf { player.inventory.spaces >= 27 }
+
+            assertTrue(player.inventory.contains("raw_swordfish"), harpoon)
+            assertTrue(player.containsMessage("You start harpooning fish."), harpoon)
+        }
     }
 
     @Test

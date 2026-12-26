@@ -1,0 +1,41 @@
+# Mystics guarding each team's base in the arena
+[stealing_creation_mystic]
+id = 8234
+examine = "He keeps track of the clay left in the area."
+
+[stealing_creation_mystic_2]
+clone = "stealing_creation_mystic"
+id = 8235
+
+[stealing_creation_mystic_3]
+clone = "stealing_creation_mystic"
+id = 8236
+
+[stealing_creation_mystic_4]
+clone = "stealing_creation_mystic"
+id = 8237
+
+[stealing_creation_mystic_5]
+clone = "stealing_creation_mystic"
+id = 8238
+
+# The head mystic's training game
+[head_mystic_tutorial]
+id = 8239
+examine = "He has blindfolded himself in order to better see into the spirit world."
+
+[grindxplox]
+id = 8250
+hitpoints = 990
+att = 80
+str = 80
+def = 80
+combat_def = "grindxplox"
+examine = "A player."
+# Chases the tutorial's player round the altar and kiln rather than stopping at them
+smart_pathing = true
+
+[grindxplox_unarmed]
+id = 8251
+examine = "A player."
+smart_pathing = true

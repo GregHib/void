@@ -54,6 +54,25 @@ class CraftingTest : WorldTest() {
     }
 
     @Test
+    fun `Craft with a sacred clay needle`() {
+        val player = createPlayer(Tile(3082, 3430))
+        player.inventory.set(0, "sacred_clay_needle", 24450)
+        // Clay tools give their bonus from level 40
+        player.experience.set(Skill.Crafting, 37_224.0)
+        player.inventory.add("thread")
+        player.inventory.add("leather")
+
+        player.itemOnItem(0, 2)
+        tick(1)
+        player.continueDialogue("dialogue_skill_creation", "choice1")
+        tick(3)
+
+        assertEquals("sacred_clay_needle", player.inventory[0].id)
+        assertEquals(1, player.inventory.count("leather_gloves"))
+        assertEquals(37_224.0 + 27.6, player.experience.get(Skill.Crafting))
+    }
+
+    @Test
     fun `Mix primary dyes into secondary colours`() {
         val mixes = mapOf(
             "orange_dye" to ("red_dye" to "yellow_dye"),

@@ -90,7 +90,10 @@ class CombatExperience : Script {
         if (target is NPC && !target.transformDef["combat_exp", true]) {
             return
         }
+        // Fighting is what sacred clay armour and weapons give their bonus for
+        player.set("clay_tool_used", true)
         player.exp(skill, experience * calcBonus(target))
+        player.clear("clay_tool_used")
     }
 
     fun calcBonus(target: Character): Double = when (target) {

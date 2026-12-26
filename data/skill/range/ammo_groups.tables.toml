@@ -194,7 +194,12 @@ items = [
     "katagon_arrows_p++_bound",
     "gorgonite_arrows_p++_bound",
     "promethium_arrows_p++_bound",
-    "sagittarian_arrows_p++_bound"
+    "sagittarian_arrows_p++_bound",
+    "arrows_class_1",
+    "arrows_class_2",
+    "arrows_class_3",
+    "arrows_class_4",
+    "arrows_class_5"
 ]
 
 [.ogre]

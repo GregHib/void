@@ -1,18 +1,277 @@
 [stealing_creation]
 id = 804
+type = "game_screen_overlay"
+
+[.team_skill]
+id = 4
+
+[.team_combat]
+id = 5
+
+[.enemy_combat]
+id = 6
+
+[.enemy_skill]
+id = 7
 
 [stealing_creation_trade]
 id = 805
+type = "main_screen"
+
+[.close]
+id = 12
+
+[.title]
+id = 15
+
+[.accept]
+id = 16
+
+[.decline]
+id = 18
+
+[.slots]
+id = 21
+
+[.name]
+id = 22
+
+[.offer_options]
+id = 31
+inventory = "trade_offer"
+options = { Remove = 0, Remove-5 = 1, Remove-10 = 2, Remove-All = 3, Remove-X = 4, Examine = 9 }
+
+[stealing_creation_clay_status]
+id = 806
+type = "main_screen"
 
 [stealing_creation_trade_side]
 id = 807
 
+[stealing_creation_overlay]
+id = 809
+type = "game_screen_overlay"
+
+[stealing_creation_tutorial]
+id = 802
+type = "game_screen_overlay"
+
+[.title]
+id = 16
+
+[.title_layer]
+id = 19
+
+[stealing_creation_clan_lobby]
+id = 812
+type = "game_screen_overlay"
+
+[.leader]
+id = 5
+
+[.ally]
+id = 6
+
+[.ally_2]
+id = 7
+
 [stealing_creation_victory]
 id = 810
+type = "main_screen"
 
 [stealing_creation_rewards]
 id = 811
 type = "main_screen"
 
+[.volatile_tool]
+id = 21
+
+[.morphic_tool]
+id = 22
+
+[.morphic_body]
+id = 23
+
+[.morphic_legs]
+id = 24
+
+[.morphic_head]
+id = 25
+
+[.morphic_weapon]
+id = 26
+
+[.purchase]
+id = 28
+
+[.recharge]
+id = 29
+
+[.volatile_tool_selected]
+id = 110
+
+[.morphic_tool_selected]
+id = 52
+
+[.morphic_body_selected]
+id = 38
+
+[.morphic_legs_selected]
+id = 95
+
+[.morphic_head_selected]
+id = 81
+
+[.morphic_weapon_selected]
+id = 67
+
+[.volatile_tool_cost]
+id = 127
+
+[.morphic_tool_cost]
+id = 65
+
+[.morphic_body_cost]
+id = 49
+
+[.morphic_legs_cost]
+id = 106
+
+[.morphic_head_cost]
+id = 92
+
+[.morphic_weapon_cost]
+id = 78
+
 [stealing_creation_kiln]
 id = 813
+type = "main_screen"
+
+[.hatchet]
+id = 37
+
+[.pickaxe]
+id = 38
+
+[.harpoon]
+id = 39
+
+[.butterfly_net]
+id = 40
+
+[.barrier]
+id = 41
+
+[.food]
+id = 42
+
+[.helm]
+id = 43
+
+[.platelegs]
+id = 44
+
+[.platebody]
+id = 45
+
+[.coif]
+id = 46
+
+[.chaps]
+id = 47
+
+[.leather_body]
+id = 48
+
+[.hat]
+id = 49
+
+[.robe_bottom]
+id = 50
+
+[.robe_top]
+id = 51
+
+[.dagger]
+id = 52
+
+[.scimitar]
+id = 53
+
+[.warhammer]
+id = 54
+
+[.bow]
+id = 55
+
+[.arrows]
+id = 56
+
+[.elemental_rune]
+id = 57
+
+[.catalytic_rune]
+id = 58
+
+[.sacred_clay_pouch]
+id = 59
+
+[.staff]
+id = 60
+
+[.clay_deposit_scroll]
+id = 61
+
+[.prayer_potion]
+id = 64
+
+[.energy_potion]
+id = 65
+
+[.super_attack_potion]
+id = 66
+
+[.super_strength_potion]
+id = 67
+
+[.ranging_potion]
+id = 68
+
+[.defence_potion]
+id = 69
+
+[.magic_potion]
+id = 70
+
+[.summoning_potion]
+id = 71
+
+[.class_1]
+id = 99
+
+[.class_2]
+id = 101
+
+[.class_3]
+id = 103
+
+[.class_4]
+id = 105
+
+[.class_5]
+id = 107
+
+[.selected_1]
+id = 98
+
+[.selected_2]
+id = 100
+
+[.selected_3]
+id = 102
+
+[.selected_4]
+id = 104
+
+[.selected_5]
+id = 106

@@ -53,7 +53,7 @@ class Impling(val dropTables: DropTables) : Script {
         npcOperate("Catch", "*_impling") { (target) ->
             val type = target.id.replace("_puro_puro", "")
             val row = Rows.getOrNull("implings.$type") ?: return@npcOperate
-            val net = weapon.id == "butterfly_net" || weapon.id == "magic_butterfly_net"
+            val net = weapon.id == "butterfly_net" || weapon.id == "magic_butterfly_net" || weapon.id.endsWith("_clay_butterfly_net")
             val level = if (net) row.int("level") else row.int("level") + 10
             if (!has(Skill.Hunter, level, message = if (net) " to catch this impling" else " to catch this impling barehanded")) {
                 return@npcOperate
@@ -79,7 +79,7 @@ class Impling(val dropTables: DropTables) : Script {
                 return@npcOperate
             }
             var chance = row.intRange("chance")
-            if (weapon.id != "butterfly_net") { // Barehanded or magic net
+            if (weapon.id != "butterfly_net" && !weapon.id.endsWith("_clay_butterfly_net")) { // Barehanded or magic net
                 chance = (chance.first + 20..chance.last + 20)
             }
             if (!Level.success(levels.get(Skill.Hunter), chance)) {
@@ -110,11 +110,13 @@ class Impling(val dropTables: DropTables) : Script {
                 inventory.add(row.item("jar"))
                 message("You manage to catch the impling and squeeze it into a jar.", ChatType.Filter)
             }
+            set("clay_tool_used", net)
             if (puroPuro) {
                 exp(Skill.Hunter, row.int("xp_puro") / 10.0)
             } else {
                 exp(Skill.Hunter, row.int("xp") / 10.0)
             }
+            clear("clay_tool_used")
         }
 
         npcTimerStart("reveal_impling") { get("reveal_ticks", TimeUnit.MINUTES.toTicks(Settings["hunter.impling.revealMinutes", 2])) }

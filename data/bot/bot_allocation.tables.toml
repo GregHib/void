@@ -60,6 +60,32 @@ roles = [
     "bot_roles.clan_wars_dangerous_hybrid",
 ]
 
+# Asked for by StealingCreationLobby to fill both teams, stealingCreation.botTeamSize sets how many
+[.stealing_creation]
+mode = "weighted"
+spawn_seconds = 1
+spawn_areas = ["stealing_creation_exit"]
+restock_on_death = false
+roles = [
+    "bot_roles.stealing_creation_skiller",
+    "bot_roles.stealing_creation_pk",
+    "bot_roles.stealing_creation_pk_ranged",
+    "bot_roles.stealing_creation_pk_magic",
+]
+
+# Stronger bots for when stealingCreation.botDifficulty is hard
+[.stealing_creation_hard]
+mode = "weighted"
+spawn_seconds = 1
+spawn_areas = ["stealing_creation_exit"]
+restock_on_death = false
+roles = [
+    "bot_roles.stealing_creation_skiller_hard",
+    "bot_roles.stealing_creation_pk_hard",
+    "bot_roles.stealing_creation_pk_ranged_hard",
+    "bot_roles.stealing_creation_pk_magic_hard",
+]
+
 [.castle_wars]
 mode = "weighted"
 count_setting = "bots.minigame.castle_wars.count"

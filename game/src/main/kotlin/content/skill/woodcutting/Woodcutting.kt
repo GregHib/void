@@ -97,7 +97,9 @@ class Woodcutting(val drops: DropTables) : Script {
             }
             if (success(player.levels.get(Skill.Woodcutting) + player.familiarBoost(Skill.Woodcutting), hatchet, log)) {
                 val xp = log.int("xp") / 10.0
+                player.set("clay_tool_used", true)
                 player.exp(Skill.Woodcutting, xp)
+                player.clear("clay_tool_used")
                 tryDropNest(player, ivy)
                 if (!addLog(player, log.rowId) || deplete(player, log, target)) {
                     break
