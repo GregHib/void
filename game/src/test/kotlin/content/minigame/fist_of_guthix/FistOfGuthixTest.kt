@@ -659,6 +659,19 @@ internal class FistOfGuthixTest : WorldTest() {
     }
 
     @Test
+    fun `Rings of life aren't used up in the waiting room`() {
+        val player = lobbyPlayer("player")
+        player.equipment.set(EquipSlot.Ring.index, "ring_of_life")
+        player.enter()
+
+        player.levels.set(Skill.Constitution, 50)
+        tick(8)
+
+        assertEquals("ring_of_life", player.equipped(EquipSlot.Ring).id)
+        assertTrue(player.tile in Areas["fist_of_guthix_waiting_room"])
+    }
+
+    @Test
     fun `Overloads wear off when a game starts`() {
         val first = lobbyPlayer("first")
         val second = lobbyPlayer("second")
