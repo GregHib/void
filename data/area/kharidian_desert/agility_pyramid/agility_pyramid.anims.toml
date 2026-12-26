@@ -4,3 +4,42 @@ id = 2020
 id = 2021
 [vulture_attack]
 id = 2019
+
+[agility_pyramid_handholds_on_left]
+id = 3053
+
+[agility_pyramid_handholds_fall_left]
+id = 3055
+
+[agility_pyramid_handholds_fall_right]
+id = 3056
+
+[agility_pyramid_handholds_on_right]
+id = 3057
+
+[agility_pyramid_handholds_off]
+id = 3058
+
+[agility_pyramid_top_climb]
+id = 3063
+
+[agility_pyramid_tilt_fall]
+id = 3064
+
+[agility_pyramid_block_push_edge]
+id = 3065
+
+[agility_pyramid_block_push]
+id = 3066
+
+[agility_pyramid_gap_jump_fall]
+id = 3068
+
+[agility_pyramid_plank_fall]
+id = 3069
+
+[ledge_stand_left]
+id = 752
+
+[ledge_stand_away_left]
+id = 758

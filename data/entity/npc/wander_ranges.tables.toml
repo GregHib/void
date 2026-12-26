@@ -7387,10 +7387,10 @@ wander_range = 3
 wander_range = 0
 
 [.agility_pyramid_block]
-wander_range = 2
+wander_range = 0
 
 [.agility_pyramid_block_2]
-wander_range = 2
+wander_range = 0
 
 [.pentyn_enakhras_temple]
 wander_range = 0

@@ -4,6 +4,7 @@ import content.entity.combat.hit.directHit
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -20,16 +21,21 @@ import world.gregs.voidps.type.random
 
 class DesertHeat : Script {
     init {
-        entered("kharidian_desert") {
-            if (!Settings["world.desertHeat", true]) {
-                return@entered
+        // The top of the agility pyramid is mapped outside of the desert
+        for (area in listOf("kharidian_desert", "agility_pyramid_summit")) {
+            entered(area) {
+                if (!Settings["world.desertHeat", true]) {
+                    return@entered
+                }
+                // Doesn't tick when dialogues are open
+                timers.start("desert_heat")
             }
-            // Doesn't tick when dialogues are open
-            timers.start("desert_heat")
-        }
 
-        exited("kharidian_desert") {
-            timers.stop("desert_heat")
+            exited(area) {
+                if (tile !in Areas["kharidian_desert"] && tile !in Areas["agility_pyramid_summit"]) {
+                    timers.stop("desert_heat")
+                }
+            }
         }
 
         timerStart("desert_heat") {
