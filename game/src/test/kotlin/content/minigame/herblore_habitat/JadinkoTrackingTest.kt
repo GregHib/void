@@ -182,4 +182,20 @@ class JadinkoTrackingTest : WorldTest() {
 
         assertFalse(player.contains("jadinko_trail"))
     }
+
+    @Test
+    fun `Hunter level is needed for what is hiding at the end of the trail`() {
+        val player = hunter()
+        player.levels.set(Skill.Hunter, 71)
+        player.use(Tile(2963, 2900), "Inspect")
+        player.use(Tile(2953, 2888), "Inspect")
+        // Needs level 78
+        setups.getValue("diseased").third(player)
+
+        player.use(Tile(2953, 2898), "Attack")
+
+        assertEquals(0, player.inventory.count("corrupt_vine"))
+        assertEquals(0.0, player.experience.get(Skill.Hunter))
+        assertTrue(player.contains("jadinko_trail"))
+    }
 }

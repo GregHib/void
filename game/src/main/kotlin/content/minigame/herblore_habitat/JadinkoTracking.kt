@@ -123,6 +123,10 @@ class JadinkoTracking(val drops: DropTables) : Script {
             return
         }
         val jadinko = attracted()
+        // What hides at the end of the trail can have changed since the burrow was inspected
+        if (jadinko != null && isHiding(bush) && !has(Skill.Hunter, jadinko.int("level"), message = true)) {
+            return
+        }
         sound("hunting_noose")
         if (jadinko == null || !isHiding(bush)) {
             anim("noose_fail")

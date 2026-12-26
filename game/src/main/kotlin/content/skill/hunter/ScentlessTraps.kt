@@ -9,7 +9,7 @@ import world.gregs.voidps.engine.Script
  */
 class ScentlessTraps : Script {
     init {
-        npcSpawn("hunting_*_trap_npc,marasamaw_trap_npc") {
+        npcSpawn("hunting_*_trap_npc,hunting_imptrap_npc,marasamaw_trap_npc") {
             if (owner?.jujuActive("scentless") == true) {
                 set("smoked", true)
             }

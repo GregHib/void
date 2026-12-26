@@ -2,6 +2,7 @@ package content.minigame.herblore_habitat
 
 import WorldTest
 import content.skill.farming.Farming
+import dialogueOption
 import npcOption
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
@@ -57,6 +58,44 @@ class ZombieFarmerTest : WorldTest() {
 
         assertFalse(player["farming_vine_bush_patch_herblore_habitat_protect", false])
         assertEquals(2, player.inventory.count("lergberries"))
+    }
+
+    private fun payWhile(player: Player, value: String) {
+        val farmer = createNPC("zombie_farmer_kharazi_jungle", player.tile.addX(1))
+        player.npcOption(farmer, "Pay (herb patch)")
+        tick(2)
+        // "Help if you give me..." leaves "Okay, it's a deal." open
+        player.dialogueOption("continue")
+        tick(1)
+        player["farming_vine_herb_patch_herblore_habitat"] = value
+        player.skipDialogues()
+        tick(1)
+    }
+
+    @TestFactory
+    fun `Nothing is paid if the crop changes while talking`() = listOf("samaden_life1", "samaden_diseased_3", "erzille_1", "weeds_0").map { value ->
+        dynamicTest("Changed to $value") {
+            val player = createPlayer(Tile(2951, 2911))
+            player.inventory.add("kalferberries", 5)
+            player["farming_vine_herb_patch_herblore_habitat"] = "samaden_3"
+
+            payWhile(player, value)
+
+            assertFalse(player["farming_vine_herb_patch_herblore_habitat_protect", false])
+            assertEquals(5, player.inventory.count("kalferberries"))
+        }
+    }
+
+    @Test
+    fun `Crop can grow a stage while talking`() {
+        val player = createPlayer(Tile(2951, 2911))
+        player.inventory.add("kalferberries", 5)
+        player["farming_vine_herb_patch_herblore_habitat"] = "samaden_2"
+
+        payWhile(player, "samaden_3")
+
+        assertTrue(player["farming_vine_herb_patch_herblore_habitat_protect", false])
+        assertEquals(0, player.inventory.count("kalferberries"))
     }
 
     @Test

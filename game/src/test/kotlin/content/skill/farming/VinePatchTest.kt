@@ -219,6 +219,22 @@ class VinePatchTest : WorldTest() {
         assertEquals("red_blossom_2", player[flower, "empty"])
     }
 
+    @TestFactory
+    fun `Sick and dead flowers can't be watered`() = listOf("red_blossom_diseased_1", "red_blossom_dead_1").map { value ->
+        dynamicTest("Water $value") {
+            val player = createPlayer(stand(flower))
+            player.inventory.add("watering_can_8")
+            player[flower] = value
+
+            player.itemOnObject(patch(flower), 0)
+            tick(5)
+
+            assertEquals(value, player[flower, "empty"])
+            assertEquals(1, player.inventory.count("watering_can_8"))
+            assertTrue(player.containsMessage("doesn't need watering"))
+        }
+    }
+
     @Test
     fun `Vine herbs don't need watering`() {
         val player = createPlayer(stand(herb))

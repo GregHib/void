@@ -79,6 +79,19 @@ class HabitatPotionTest : WorldTest() {
     }
 
     @Test
+    fun `Scentless potion smokes magic boxes`() {
+        val player = createPlayer()
+        player.levels.set(Skill.Hunter, 99)
+        player.inventory.add("magic_box")
+        player.startJuju("scentless")
+
+        player.itemOption("Activate", "magic_box")
+        tick(6)
+
+        assertTrue(NPCs.first { it.id == "hunting_imptrap_npc" }["smoked", false])
+    }
+
+    @Test
     fun `Traps aren't smoked otherwise`() {
         val player = createPlayer()
         player.levels.set(Skill.Hunter, 99)

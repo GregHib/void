@@ -73,7 +73,7 @@ class FarmingPatchTreat : Script {
             return
         }
         val value = player[target.id, "weeds_life3"]
-        if (value.startsWith("weeds") || value.contains("watered")) {
+        if (value.startsWith("weeds") || value.contains("watered") || value.contains("diseased") || value.contains("dead")) {
             player.message("This patch doesn't need watering.")
             return
         }

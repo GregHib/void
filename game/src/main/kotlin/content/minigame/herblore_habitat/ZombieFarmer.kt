@@ -61,9 +61,8 @@ class ZombieFarmer : Script {
     }
 
     private suspend fun Player.protect(patch: String) {
-        val value = get(patch, "weeds_3")
-        // Only healthy crops which are still growing end in a stage number
-        if (value.startsWith("weeds") || value.contains("diseased") || value.contains("dead") || value.substringAfterLast("_").toIntOrNull() == null) {
+        val crop = growing(patch)
+        if (crop == null) {
             npc<Neutral>("Nothing growing in patch. No need help.") // TODO proper messages for grown, diseased and dead crops
             return
         }
@@ -71,7 +70,6 @@ class ZombieFarmer : Script {
             npc<Neutral>("Urrrrrr? Me look after patch already.") // TODO proper message
             return
         }
-        val crop = value.substringBeforeLast("_")
         val produce = produce(crop) ?: return
         val described = if (produce.startsWith("grimy_")) produce.replace("grimy_", "clean_") else produce
         val payment = EnumDefinitions.get("farming_protection").string(ItemDefinitions.get(described).id).substringAfter(": ").removeSuffix(".")
@@ -85,11 +83,27 @@ class ZombieFarmer : Script {
             return
         }
         player<Neutral>("Okay, it's a deal.")
+        // Crops carry on growing while the dialogue is open
+        if (growing(patch) != crop) {
+            npc<Neutral>("Nothing growing in patch. No need help.") // TODO proper message
+            return
+        }
         if (!inventory.remove(item, amount) && !inventory.remove("${item}_noted", amount)) {
             return
         }
         set("${patch}_protect", true)
         npc<Neutral>("Urrrr, goood. Me look after patch now.")
+    }
+
+    /**
+     * Only healthy crops which are still growing end in a stage number
+     */
+    private fun Player.growing(patch: String): String? {
+        val value = get(patch, "weeds_3")
+        if (value.startsWith("weeds") || value.contains("diseased") || value.contains("dead") || value.substringAfterLast("_").toIntOrNull() == null) {
+            return null
+        }
+        return value.substringBeforeLast("_")
     }
 
     private fun produce(crop: String): String? = ObjectDefinitions.getOrNull("${crop}_tree_fruit_1")?.getOrNull("harvest")
