@@ -1,0 +1,187 @@
+[shade_stone_stand]
+id = 4065
+examine = "It looks very ornamental in a practical 'solid rock' way."
+
+[flamtaer_wall_0]
+id = 4068
+examine = "Looks like a pile of ancient rubble."
+
+[flamtaer_wall_1]
+id = 4069
+examine = "The starting of a wall."
+
+[flamtaer_wall_2]
+id = 4070
+examine = "The starting of a wall."
+
+[flamtaer_wall_3]
+id = 4071
+examine = "The starting of a wall."
+
+[flamtaer_wall_4]
+id = 4072
+examine = "The starting of a wall."
+
+[flamtaer_wall_5]
+id = 4073
+examine = "The starting of a wall."
+
+[flamtaer_wall_6]
+id = 4074
+examine = "The starting of a wall."
+
+[flamtaer_wall_7]
+id = 4075
+examine = "The starting of a wall."
+
+[flamtaer_wall_8]
+id = 4076
+examine = "The starting of a wall."
+
+[flamtaer_wall_9]
+id = 4077
+examine = "It's nearly a wall."
+
+[flamtaer_wall_10]
+id = 4078
+examine = "A rebuilt wall."
+
+[flamtaer_corner_0]
+id = 4079
+examine = "The broken wall of a desecrated temple."
+
+[flamtaer_corner_1]
+id = 4080
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_2]
+id = 4081
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_3]
+id = 4082
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_4]
+id = 4083
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_5]
+id = 4084
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_6]
+id = 4085
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_7]
+id = 4086
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_8]
+id = 4087
+examine = "The partially repaired wall of a desecrated temple."
+
+[flamtaer_corner_9]
+id = 4088
+examine = "The nearly repaired wall of a desecrated temple."
+
+[flamtaer_corner_10]
+id = 4089
+examine = "The repaired wall of a temple."
+
+[flamtaer_altar_lit]
+id = 4090
+examine = "A flaming Fire altar."
+
+[flamtaer_altar]
+id = 4091
+examine = "An ancient Fire altar."
+
+[flamtaer_altar_broken]
+id = 4092
+examine = "An ancient, totally desecrated, broken down fire altar."
+
+[funeral_pyre]
+id = 4093
+examine = "A place to cremate the dead. Needs some wood."
+
+[funeral_pyre_regular]
+id = 4094
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_regular_remains]
+id = 4100
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_oak]
+id = 4095
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_oak_remains]
+id = 4101
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_willow]
+id = 4096
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_willow_remains]
+id = 4102
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_teak]
+id = 9006
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_teak_remains]
+id = 9008
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_arctic_pine]
+id = 21271
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_arctic_pine_remains]
+id = 21272
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_maple]
+id = 4097
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_maple_remains]
+id = 4103
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_mahogany]
+id = 9007
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_mahogany_remains]
+id = 9009
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_eucalyptus]
+id = 29166
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_eucalyptus_remains]
+id = 29167
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_yew]
+id = 4098
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_yew_remains]
+id = 4104
+examine = "A place to cremate the dead. Needs a light."
+
+[funeral_pyre_magic]
+id = 29181
+examine = "A place to cremate the dead. Needs a body."
+
+[funeral_pyre_magic_remains]
+id = 29182
+examine = "A place to cremate the dead. Needs a light."

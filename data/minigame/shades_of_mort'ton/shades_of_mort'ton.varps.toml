@@ -1,0 +1,10 @@
+# Read by the temple repair overlay (328)
+[flamtaer_repair_state]
+id = 343
+
+[flamtaer_resources]
+id = 344
+persist = true
+
+[flamtaer_sanctity_percent]
+id = 345
