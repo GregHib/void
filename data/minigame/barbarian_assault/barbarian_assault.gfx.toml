@@ -1,0 +1,89 @@
+[penance_healer_poison]
+id = 863
+
+[penance_healer_heal]
+id = 864
+
+[penance_ranger_impact]
+id = 865
+
+[penance_ranger_travel]
+id = 866
+
+[poison_egg_impact]
+id = 867
+
+[penance_queen_attack_range]
+id = 870
+
+[penance_queen_travel]
+id = 871
+
+[penance_queen_impact]
+id = 872
+
+[stun_egg_impact]
+id = 974
+
+[explosive_egg_impact]
+id = 868
+
+[omega_egg_impact]
+id = 975
+
+[poison_egg_travel]
+id = 977
+
+[explosive_egg_travel]
+id = 978
+
+[stun_egg_travel]
+id = 979
+
+[omega_egg_travel]
+id = 980
+
+[penance_master_horn_defender]
+id = 2284
+
+[penance_master_horn_healer]
+id = 2285
+
+[penance_master_horn_attacker]
+id = 2286
+
+[penance_master_horn_collector]
+id = 2287
+
+[penance_master_horn_healer_collector]
+id = 2288
+
+[penance_master_horn_defender_healer]
+id = 2289
+
+[penance_master_horn_defender_collector]
+id = 2290
+
+[penance_master_horn_defender_attacker]
+id = 2291
+
+[penance_master_horn_attacker_healer]
+id = 2292
+
+[penance_master_horn_attacker_collector]
+id = 2293
+
+[penance_master_horn_attacker_healer_collector]
+id = 2294
+
+[penance_master_horn_defender_attacker_collector]
+id = 2295
+
+[penance_master_horn_defender_attacker_healer]
+id = 2296
+
+[penance_master_horn_defender_healer_collector]
+id = 2297
+
+[penance_master_horn_defender_attacker_healer_collector]
+id = 2298

@@ -2,6 +2,7 @@ package content.skill.magic.jewellery
 
 import content.area.wilderness.inWilderness
 import content.area.wilderness.wildernessLevel
+import content.minigame.barbarian_assault.penanceWave
 import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.Settings
@@ -36,6 +37,10 @@ class RingOfLife : Script {
                 return@levelChanged
             }
             if (teleBlocked) {
+                return@levelChanged
+            }
+            // Kept rather than being used up on a teleport which isn't allowed
+            if (penanceWave != null) {
                 return@levelChanged
             }
             activateRingOfLife(this)

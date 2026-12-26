@@ -1,0 +1,110 @@
+[runner_trap_attack]
+id = 5076
+
+[penance_queen_trapdoor_open]
+id = 5077
+
+[queen_spawn_defend]
+id = 5091
+
+[queen_spawn_attack]
+id = 5092
+
+[queen_spawn_death]
+id = 5093
+
+[penance_fighter_defend]
+id = 5096
+
+[penance_fighter_attack]
+id = 5097
+
+[penance_fighter_death]
+id = 5098
+
+[penance_runner_defend]
+id = 5101
+
+[penance_runner_death]
+id = 5102
+
+[penance_healer_defend]
+id = 5105
+
+[penance_healer_death]
+id = 5106
+
+[penance_ranger_defend]
+id = 5395
+
+[penance_ranger_attack]
+id = 5396
+
+[penance_ranger_death]
+id = 5397
+
+[healer_spring_take_from]
+id = 5400
+
+[healer_spring_drink_from]
+id = 5407
+
+[penance_queen_defend]
+id = 5408
+
+[penance_queen_attack]
+id = 5411
+
+[penance_queen_death]
+id = 5412
+
+[penance_queen_attack_range]
+id = 5413
+
+[penance_queen_appear]
+id = 5414
+
+[runner_trap_repair]
+id = 5416
+
+[penance_cave_block]
+id = 5417
+
+[penance_cave_smash]
+id = 5418
+
+[item_machine_use]
+id = 5419
+
+[item_machine_dispense]
+id = 5420
+
+[egg_launcher_fire]
+id = 5426
+
+[egg_launcher_shoot]
+id = 5428
+
+[penance_call_horn]
+id = 5436
+
+[egg_hopper_load]
+id = 5753
+
+[reward_statue_rotate]
+id = 12453
+
+[penance_trident_defend]
+id = 12759
+
+[penance_trident_attack]
+id = 12761
+
+[penance_trident_special]
+id = 12762
+
+[penance_master_horn_call]
+id = 12755
+
+[crater_bubbles]
+id = 5415

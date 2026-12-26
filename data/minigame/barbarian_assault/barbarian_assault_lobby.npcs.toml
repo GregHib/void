@@ -1,3 +1,7 @@
 [private_paldo_barbarian_assault_lobby]
 id = 5031
 examine = "A stressed out barbarian private."
+
+[sergeant_sambur]
+id = 5039
+examine = "He's keeping a close eye on that nearby door."

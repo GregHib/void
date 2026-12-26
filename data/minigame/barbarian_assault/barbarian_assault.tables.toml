@@ -1,0 +1,504 @@
+# Recruitment rooms, one for each wave. Doors stand on the edge of the inside tile
+[barbarian_assault_rooms]
+inside = "tile"
+outside = "tile"
+ladder = "tile"
+
+[.room_1]
+inside = { x = 2578, y = 5295 }
+outside = { x = 2578, y = 5294 }
+ladder = { x = 2582, y = 5307 }
+
+[.room_2]
+inside = { x = 2588, y = 5295 }
+outside = { x = 2588, y = 5294 }
+ladder = { x = 2592, y = 5307 }
+
+[.room_3]
+inside = { x = 2599, y = 5295 }
+outside = { x = 2599, y = 5294 }
+ladder = { x = 2602, y = 5307 }
+
+[.room_4]
+inside = { x = 2609, y = 5295 }
+outside = { x = 2609, y = 5294 }
+ladder = { x = 2612, y = 5307 }
+
+[.room_5]
+inside = { x = 2578, y = 5292 }
+outside = { x = 2578, y = 5293 }
+ladder = { x = 2581, y = 5280 }
+
+[.room_6]
+inside = { x = 2588, y = 5292 }
+outside = { x = 2588, y = 5293 }
+ladder = { x = 2591, y = 5280 }
+
+[.room_7]
+inside = { x = 2599, y = 5292 }
+outside = { x = 2599, y = 5293 }
+ladder = { x = 2603, y = 5280 }
+
+[.room_8]
+inside = { x = 2609, y = 5292 }
+outside = { x = 2609, y = 5293 }
+ladder = { x = 2613, y = 5280 }
+
+[.room_9]
+inside = { x = 2578, y = 5276 }
+outside = { x = 2578, y = 5277 }
+ladder = { x = 2581, y = 5264 }
+
+[.room_10]
+inside = { x = 2588, y = 5276 }
+outside = { x = 2588, y = 5277 }
+ladder = { x = 2591, y = 5264 }
+
+# How many of each Penance a wave sends, https://runescape.wiki/w/Barbarian_Assault/Strategies?oldid=5086565 has the runners
+# and how many can be out at once, https://oldschool.runescape.wiki/w/Barbarian_Assault/Strategies#Wave_information
+# "Points dont matter" for how much of the Penance horn is filled: https://youtu.be/8YSMMo0_0Tw?t=92. In millionths of a horn, fitted to
+# the waves counted for each stage in https://runescape.wiki/w/Talk:Penance_master_horn?oldid=4948893
+[barbarian_assault_waves]
+fighter = "npc"
+fighters = "int"
+fighter_limit = "int"
+ranger = "npc"
+rangers = "int"
+ranger_limit = "int"
+healer = "npc"
+healers = "int"
+healer_limit = "int"
+runner = "npc"
+runners = "int"
+runner_limit = "int"
+horn = "int"
+
+[.wave_1]
+fighter = "penance_fighter_wave_1"
+fighters = 4
+fighter_limit = 2
+ranger = "penance_ranger_wave_1"
+rangers = 4
+ranger_limit = 2
+healer = "penance_healer_wave_1"
+healers = 2
+healer_limit = 2
+runner = "penance_runner_wave_1"
+runners = 2
+runner_limit = 2
+horn = 5250
+
+[.wave_2]
+fighter = "penance_fighter_wave_2"
+fighters = 5
+fighter_limit = 2
+ranger = "penance_ranger_wave_2"
+rangers = 4
+ranger_limit = 3
+healer = "penance_healer_wave_2"
+healers = 3
+healer_limit = 3
+runner = "penance_runner_wave_2"
+runners = 3
+runner_limit = 2
+horn = 5850
+
+[.wave_3]
+fighter = "penance_fighter_wave_3"
+fighters = 5
+fighter_limit = 5
+ranger = "penance_ranger_wave_3"
+rangers = 6
+ranger_limit = 3
+healer = "penance_healer_wave_3"
+healers = 3
+healer_limit = 2
+runner = "penance_runner_wave_3"
+runners = 4
+runner_limit = 2
+horn = 6450
+
+[.wave_4]
+fighter = "penance_fighter_wave_4"
+fighters = 6
+fighter_limit = 5
+ranger = "penance_ranger_wave_4"
+rangers = 6
+ranger_limit = 3
+healer = "penance_healer_wave_4"
+healers = 4
+healer_limit = 3
+runner = "penance_runner_wave_4"
+runners = 4
+runner_limit = 3
+horn = 7050
+
+[.wave_5]
+fighter = "penance_fighter_wave_5"
+fighters = 6
+fighter_limit = 3
+ranger = "penance_ranger_wave_5"
+rangers = 6
+ranger_limit = 5
+healer = "penance_healer_wave_5"
+healers = 5
+healer_limit = 4
+runner = "penance_runner_wave_5"
+runners = 5
+runner_limit = 4
+horn = 7650
+
+[.wave_6]
+fighter = "penance_fighter_wave_6"
+fighters = 6
+fighter_limit = 5
+ranger = "penance_ranger_wave_6"
+rangers = 7
+ranger_limit = 5
+healer = "penance_healer_wave_6"
+healers = 6
+healer_limit = 4
+runner = "penance_runner_wave_6"
+runners = 6
+runner_limit = 4
+horn = 8250
+
+[.wave_7]
+fighter = "penance_fighter_wave_7_10"
+fighters = 7
+fighter_limit = 5
+ranger = "penance_ranger_wave_7_10"
+rangers = 7
+ranger_limit = 6
+healer = "penance_healer_wave_7_10"
+healers = 7
+healer_limit = 4
+runner = "penance_runner_wave_7_10"
+runners = 6
+runner_limit = 5
+horn = 8850
+
+[.wave_8]
+fighter = "penance_fighter_wave_8"
+fighters = 7
+fighter_limit = 7
+ranger = "penance_ranger_wave_8"
+rangers = 8
+ranger_limit = 5
+healer = "penance_healer_wave_8"
+healers = 7
+healer_limit = 5
+runner = "penance_runner_wave_8"
+runners = 7
+runner_limit = 5
+horn = 9450
+
+[.wave_9]
+fighter = "penance_fighter_wave_9"
+fighters = 8
+fighter_limit = 6
+ranger = "penance_ranger_wave_9"
+rangers = 8
+ranger_limit = 7
+healer = "penance_healer_wave_9"
+healers = 8
+healer_limit = 6
+runner = "penance_runner_wave_9"
+runners = 9
+runner_limit = 5
+horn = 10050
+
+[.wave_10]
+fighter = "penance_fighter_wave_7_10"
+fighters = 7
+fighter_limit = 5
+ranger = "penance_ranger_wave_7_10"
+rangers = 7
+ranger_limit = 6
+healer = "penance_healer_wave_7_10"
+healers = 7
+healer_limit = 4
+runner = "penance_runner_wave_7_10"
+runners = 6
+runner_limit = 5
+horn = 15650
+
+# Tiles from the south west corner of the arena, wave ten is played in one of its own
+# The hammer lies two tiles west of the column north of the defender's machine https://runescape.wiki/w/Barbarian_Assault?oldid=5093215
+# Runners and healers: https://oldschool.runescape.wiki/w/Penance_cave, their caves are swapped on wave ten
+[barbarian_assault_arenas]
+starts = "list<tile>"
+fighter = "tile"
+ranger = "tile"
+healer = "tile"
+runner = "tile"
+logs = "list<tile>"
+hammer = "tile"
+launchers = "list<tile>"
+
+[.waves]
+starts = [{ x = 31, y = 18 }, { x = 30, y = 17 }, { x = 32, y = 17 }, { x = 29, y = 16 }, { x = 33, y = 16 }]
+fighter = { x = 24, y = 46 }
+ranger = { x = 18, y = 45 }
+healer = { x = 42, y = 45 }
+runner = { x = 36, y = 47 }
+logs = [{ x = 28, y = 47 }, { x = 29, y = 46 }]
+hammer = { x = 32, y = 47 }
+launchers = [{ x = 21, y = 34 }, { x = 40, y = 34 }]
+
+[.queen]
+starts = [{ x = 30, y = 18 }, { x = 29, y = 17 }, { x = 31, y = 17 }, { x = 28, y = 16 }, { x = 32, y = 16 }]
+fighter = { x = 24, y = 46 }
+ranger = { x = 18, y = 45 }
+healer = { x = 36, y = 47 }
+runner = { x = 42, y = 46 }
+logs = [{ x = 29, y = 47 }, { x = 30, y = 46 }]
+hammer = { x = 32, y = 47 }
+launchers = [{ x = 21, y = 34 }]
+
+[barbarian_assault_roles]
+partner = "string"
+horns = "list<item>"
+icons = "list<item>"
+upgrades = "list<string>"
+
+[.attacker]
+partner = "collector"
+horns = ["attacker_horn", "attacker_horn_2", "attacker_horn_3", "attacker_horn_4", "attacker_horn_5"]
+icons = ["attacker_lvl_1", "attacker_lvl_2", "attacker_lvl_3", "attacker_lvl_4", "attacker_lvl_5"]
+upgrades = ["+20 bonus damage", "+30 bonus damage", "+40 bonus damage", "+50 bonus damage"]
+
+[.defender]
+partner = "healer"
+horns = ["defender_horn", "defender_horn", "defender_horn", "defender_horn", "defender_horn"]
+icons = ["defender_lvl_1", "defender_lvl_2", "defender_lvl_3", "defender_lvl_4", "defender_lvl_5"]
+upgrades = ["Lure range 5", "Lure range 6", "Lure range 8", "Lure range 10"]
+
+[.collector]
+partner = "attacker"
+horns = ["collector_horn", "collector_horn", "collector_horn", "collector_horn", "collector_horn"]
+icons = ["collector_lvl_1", "collector_lvl_2", "collector_lvl_3", "collector_lvl_4", "collector_lvl_5"]
+upgrades = ["Egg conversion", "Egg convert success 40%", "Egg convert success 60%", "Egg convert success 85%"]
+
+[.healer]
+partner = "defender"
+horns = ["healer_horn", "healer_horn_2", "healer_horn_3", "healer_horn_4", "healer_horn_5"]
+icons = ["healer_lvl_1", "healer_lvl_2", "healer_lvl_3", "healer_lvl_4", "healer_lvl_5"]
+upgrades = ["Heal 150 points, more run energy", "Heal 200 points, more run energy", "Heal 250 points, more run energy", "Heal 350 points, more run energy"]
+
+# What each role can be told, the option on their partner's horn and how both of their overlays show it
+# Wording from https://youtu.be/6r_1oR4SFFY and https://youtu.be/EgpCfOAtDVY, the Collector's "Style 1" is the interface's own
+[barbarian_assault_calls]
+role = "string"
+option = "string"
+heard = "list<string>"
+call = "string"
+glory = "string"
+arrow = "item"
+element = "string"
+
+[.controlled]
+role = "attacker"
+option = "Tell-style1"
+heard = ["Controlled/", "Bronze/Wind"]
+call = "Style 1"
+glory = "Controlled/Bronze/Wind"
+arrow = "bronze_arrow"
+element = "wind"
+
+[.accurate]
+role = "attacker"
+option = "Tell-style2"
+heard = ["Accurate/", "Iron/Water"]
+call = "Style 2"
+glory = "Accurate/Iron/Water"
+arrow = "iron_arrow"
+element = "water"
+
+[.aggressive]
+role = "attacker"
+option = "Tell-style3"
+heard = ["Aggressive/", "Steel/Earth"]
+call = "Style 3"
+glory = "Aggressive/Steel/Earth"
+arrow = "steel_arrow"
+element = "earth"
+
+[.defensive]
+role = "attacker"
+option = "Tell-style4"
+heard = ["Defensive/", "Mithril/Fire"]
+call = "Style 4"
+glory = "Defensive/Mithril/Fire"
+arrow = "mithril_arrow"
+element = "fire"
+
+[.red_egg]
+role = "collector"
+option = "Tell-red"
+heard = ["Red eggs"]
+call = "Red egg"
+glory = "Red eggs"
+
+[.green_egg]
+role = "collector"
+option = "Tell-green"
+heard = ["Green eggs"]
+call = "Green egg"
+glory = "Green eggs"
+
+[.blue_egg]
+role = "collector"
+option = "Tell-blue"
+heard = ["Blue eggs"]
+call = "Blue egg"
+glory = "Blue eggs"
+
+[.tofu]
+role = "defender"
+option = "Tell-tofu"
+heard = ["Tofu"]
+call = "Tofu"
+glory = "Tofu"
+
+[.crackers]
+role = "defender"
+option = "Tell-crackers"
+heard = ["Crackers"]
+call = "Crackers"
+glory = "Crackers"
+
+[.worms]
+role = "defender"
+option = "Tell-worms"
+heard = ["Worms"]
+call = "Worms"
+glory = "Worms"
+
+[.poisoned_tofu]
+role = "healer"
+option = "Tell-tofu"
+heard = ["Poison tofu"]
+call = "Pois. tofu"
+glory = "Poison tofu"
+
+[.poisoned_worms]
+role = "healer"
+option = "Tell-worms"
+heard = ["Poison worms"]
+call = "Pois. worms"
+glory = "Poison worms"
+
+[.poisoned_meat]
+role = "healer"
+option = "Tell-meat"
+heard = ["Poison meat"]
+call = "Pois. meat"
+glory = "Poison meat"
+
+# How eggs lie around a dead Penance, rows from north to south
+# https://oldschool.runescape.wiki/w/Barbarian_Assault/Strategies#Collector
+[penance_eggs]
+rows = "list<string>"
+
+[.pattern_1]
+rows = ["_B_", "RBG", "RG_"]
+
+[.pattern_2]
+rows = ["_GR", "BG_", "_RB"]
+
+[.pattern_3]
+rows = ["B_R", "GR_", "_GB"]
+
+# https://runescape.wiki/w/Rewards_(Barbarian_Assault)?oldid=5043915, prices are taken from every role
+[barbarian_assault_rewards]
+item = "item"
+points = "int"
+queen = "boolean"
+
+[.fighter_hat]
+item = "fighter_hat"
+points = 275
+queen = true
+
+[.ranger_hat]
+item = "ranger_hat"
+points = 275
+queen = true
+
+[.runner_hat]
+item = "runner_hat"
+points = 275
+queen = true
+
+[.healer_hat]
+item = "healer_hat"
+points = 275
+queen = true
+
+[.fighter_torso]
+item = "fighter_torso"
+points = 375
+queen = true
+
+[.penance_skirt]
+item = "penance_skirt"
+points = 375
+queen = true
+
+[.runner_boots]
+item = "runner_boots"
+points = 100
+
+[.penance_gloves]
+item = "penance_gloves"
+points = 150
+
+[.penance_trident]
+item = "penance_trident"
+points = 390
+
+# https://oldschool.runescape.wiki/w/Transcript:Penance_statue, spelling as it was
+[penance_statues]
+plaque = "list<string>"
+
+[.penance_fighter]
+plaque = [
+    "There seems to be a plaque on the statue. It says:",
+    "'The Penance Fighter -  With the single goal to attack all that may threaten its Queen, this monster uses it's giant claws to shred its prey, and can only be stopped with brute force. Sharing the telekinetic trait of the other Penance monsters, the Penance Fighter can anticipate and adapt to",
+    "defend itself. Bearing this in mind, it's important when fighting this monster to change attack style periodically to ensure damage is dealt. Most combatants will be glad to notice this creature (like the other Penance) has only one eye, and hence its depth perception is not all that it could be! Otherwise, those claws would soon destroy the most",
+    "experienced of warriors!'",
+]
+
+[.penance_healer]
+plaque = [
+    "There seems to be a plaque on the statue. It says:",
+    "'The Penance Healer -  This monster could have arguably been called a 'Penance Poisoner', for it has a dual role - both healing other Penance and poisoning any creature it sees as a threat. It performs these roles with equal importance and switches from one to the other as soon as it has the",
+    "chance of finding a target. The best way to stop a Penance Healer is fighting it at its own game. The Penance Healer is partial to food, which it uses to create its own chemicals for curing and poisoning. As a result it has to be very careful what it eats, and has a mechanism by which it will be immune to certain types of poisonous foods at",
+    "different times. With this information in mind, it is in fact possible to poison the Penance Healer by using the right type of food at the right time.'",
+]
+
+[.penance_runner]
+plaque = [
+    "There seems to be a plaque on the statue. It says:",
+    "'The Penance Runner -  These creatures are attracted to the scent of their Queen - charging to her aid in the hope of creating a barrier to protect her from threat. Their slender legs aid in motion, and their bulky bodies are effective shields and a strong barrier when linked together. And so,",
+    "they are willing to waste their own lives in the simple interest of protecting their Queen. Using this interesting trait against them, Penance Runners are lured in the arena by the exit cave, which is doused with this scent. This is used to test combatants in how many Penance Runners manage to get past and how many are stopped",
+    "with the use of the traps. Penance Runners are an energetic group, and therefore take any opportunity to eat and restore energy. With this in mind, laying down food within smelling distance of the Runners will lure them along. However, they are not stupid, and look for different food to ensure they are not so easily tricked... Hence,",
+    "giving them the wrong food will send them running back to their caves. It's an interesting evolutionary trait, which is transmitted telepathically between Penance Runners... One which we carefully intercept.'",
+]
+
+[.penance_ranger]
+plaque = [
+    "There seems to be a plaque on the statue. It says:",
+    "'The Penance Ranger -  These creatures store a highly corrosive liquid in the abdomen at the base of their bodies. It is believed that this was initially used for breaking up food matter to be passed on to the Queen for digestion. With the increase of easily digestible food sources (e.g. 'daring'",
+    "adventurers), this functionality has been removed. It now seems to be used for offensive means in the form of projectiles. The only way to defeat this monster is to confront it with brute force, as it has no convenient weakness. That being said, the Penance Ranger can anticipate and adapt to attacks using the telekenisis common between",
+    "all Penance, and hence, when taking on this monster, it is important to change attack style periodically to perform damage.'",
+]
+
+[.queen_spawn]
+plaque = [
+    "There seems to be a plaque on the statue. It says:",
+    "'The Penance Spawn -  You're only likely to see these creatures in close proximity to their creator - the dreaded Penance Queen. All Penance begin their lives in this form, mutating into the seperate classes of Penance depending on the lack or abundance of other classes in the local environment.",
+    "Through telepathic communication, the Queen is able to determine the number of each class of Penance (Fighter, Ranger, Healer or Runner) and communicate to her spawn the form they should take on to fill any gaps in numbers. If the spawn receives no communication from a Queen, it turns into a Queen itself, because",
+    "of the evident neccessity of such a role. These spawn will attack on sight, but a few hits by any means should stop these slimy creatures.'",
+]

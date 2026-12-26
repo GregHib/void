@@ -2,6 +2,7 @@ package content.social.trade
 
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
+import content.minigame.barbarian_assault.penanceWave
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.duel
 import content.social.friend.friend
@@ -27,6 +28,10 @@ class TradeRequest : Script {
         playerOperate("Trade with") { (target) ->
             if (duel != null) {
                 message("You can't trade during a duel.", ChatType.Trade)
+                return@playerOperate
+            }
+            if (penanceWave != null) {
+                message("The barbarians didn't put you down here to trade.") // https://youtu.be/sUtUvVA_Ugw?t=406
                 return@playerOperate
             }
             if (target.duel != null) {

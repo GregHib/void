@@ -1,0 +1,321 @@
+# Captain Cain's training, wording from https://oldschool.runescape.wiki/w/Transcript:Barbarian_Assault_tutorial
+# Lines start with who says them, or show an item or where the camera looks
+[barbarian_assault_tutorial]
+title = "string"
+region = "int"
+lines = "list<string>"
+
+[.section_1]
+title = "Introduction to the Arena"
+lines = [
+    "cain: This is the Barbarian Assault arena.",
+    "cain: It was established as a battleground to fight a race of creatures called the 'Penance'. The Penance have been created upon this planet by the gods. You see, we have performed many dishonourable deeds over the years",
+    "cain: and it's for this that the gods have created these creatures on Gielinor.",
+    "player: Really? How can you be sure?",
+    "cain: Quiet, you piteous-pool-of-black-dragon-dribble!",
+    "cain: We never question what is fact.",
+    "cain: What was I saying...?",
+    "cain: Oh yes, we have established this place for all to pay their debt to the gods, through combat. For this is the only true honour.",
+    "player: Isn't fighting wrong?",
+    "cain: What...?",
+    "player: Just ignore me, I don't really know what I'm saying.",
+    "cain: Exactly. Well, in the arena below you can fight the Penance in teams of five players and, if you make it through nine waves of these monsters, we will pit you against their Queen. You can go through these waves",
+    "cain: as many times as you wish.",
+]
+
+[.section_2]
+title = "Getting Started"
+region = 10322
+lines = [
+    "look: lobby_outpost",
+    "cain: You will notice a ladder in the centre of this room. If you go down it you will find the briefing rooms. It's within these that you can sign up a team of four other players to enter the game with.",
+    "look: lobby",
+    "cain: Heading down the ladder...",
+    "cain: You will notice there are ten numbered rooms - one for each wave of Penance you can fight - so you should go and stand in the wave room that you wish to start on, so long as you have reached that level.",
+    "look: table",
+    "cain: There are tables within each room from which you can pick up a scroll. Simply select 'use' on this scroll, then click on another player. You need to get the signature of four other members you want in your team.",
+    "cain: Alternatively you can join someone else's team if they use the scroll on you.",
+    "cain: With a full team enlisted, add your name to the scroll by right-clicking and selecting 'Write-role', then proceed down one of the ladders to start a game. Note that you need to have 'Accept Aid' on to be signed up.",
+    "look: quick_start",
+    "cain: You will also notice an additional larger room. In there, you don't have to sign up people to play with, just enter, and when there are enough people, we will start a game for you.",
+]
+
+[.section_3]
+title = "Playing the Game"
+region = 7509
+lines = [
+    "look: arena",
+    "cain: Going down the ladder from a recruitment room, this is the arena in which you shall be fighting.",
+    "cain: Once you have entered the battle, your task depends on which of the four roles you have chosen: Attacker, Defender, Collector or Healer. I will explain these roles shortly.",
+    "cain: Each role is provided with a different piece of information in their interface. This information must be communicated to other members of your team using a horn, which we shall provide...",
+    "item: attacker_horn: A Penance-calling horn",
+    "cain: The Penance use a form of telepathic communication, which one of our elders has managed to tap into and relay to anyone. You are rewarded 'Honour Points' dependent on how well you fight, which can later be",
+    "cain: exchanged for rewards.",
+]
+
+[.section_4]
+title = "The Attacker Role"
+region = 7509
+lines = [
+    "look: major_attack",
+    "cain: Starting the game, all players are given an icon to show what role they are playing. If you choose to be an Attacker, you will find yourself with a red symbol around your feet.",
+    "cain: The Attacker can use melee, ranged or magic to attack the...",
+    "look: fighter",
+    "cain: ...Penance Fighters...",
+    "look: ranger",
+    "cain: ...and the Penance Rangers.",
+    "look: major_attack",
+    "cain: These monsters have an intuitive defensive system that allows them to protect against different types of attack. This is good for them, but bad for you.",
+    "cain: You will need to adopt one of four different fighting stances to overcome the Penance, which can be accessed via the combat menu.",
+    "cain: If you attack in the wrong stance, your attacks will backfire against you.",
+    "cain: The stance you are supposed to use will be displayed in the interface at the top right corner, next to the 'ear' icon - this is the information you last heard from the Collector.",
+    "cain: In this role, you are also responsible for telling the Collector what they have to do. Use the horn we give you to call out what is displayed next to the 'mouth' icon.",
+    "cain: So, to recap: DO what is next to the EAR icon; SHOUT out what is next to the MOUTH icon.",
+    "cain: Shouting out updates the other players' interfaces, so you need to make sure you regularly shout out the information next to the mouth. You will also see the current wave you are on and the role you are working",
+    "cain: with.",
+    "look: attacker_machine",
+    "cain: You can get all the runes and arrows you could possibly need from the Attacker machine near the room's entrance - the machine with a red 'sword' symbol on it.",
+    "cain: You may want to check out the statues of the Penance Ranger and Penance Fighter near the entrance. It may give you a better idea of what you are up against when playing as an Attacker.",
+]
+
+[.section_5]
+title = "The Defender Role"
+region = 7509
+lines = [
+    "look: major_defend",
+    "cain: If you're a Defender, you will find yourself with the blue symbol around your feet.",
+    "cain: As the Defender, you will have to stop the Penance Runners.",
+    "look: runner",
+    "cain: These Penance Runners will start off at the far north end of the arena and make their way to the south end. This is a trick we are playing on them - luring them with the smell of their Queen - to test you.",
+    "look: trap",
+    "cain: As the Defender, the only way to stop these Penance is to lure them towards traps on the floor. There is one each at the east and west edges of the arena.",
+    "look: defender_machine",
+    "cain: You can lure them with a selection of food that's available from the Defender machine near the room's entrance - the machine with a blue 'shield' symbol on it. There are different types of food that you must drop",
+    "cain: on the floor in their vicinity, before finally dropping a piece next to the trap.",
+    "look: major_defend",
+    "cain: The type of food you are supposed to use (worms, tofu or crackers) will be displayed in the interface at the top right corner, next to the 'ear' icon. This is transmitted to you by the Healer.",
+    "cain: The type of food changes as the Penance Runners wisen to your tactics, and if you use the wrong food type, the Penance Runners will discover your plans and head back from where they came. In this role, you",
+    "cain: will also be responsible for telling the Healer the information they need. Simply use the horn we give you to call out what is next to the 'mouth' symbol.",
+    "look: materials",
+    "cain: Unfortunately, the traps don't last forever. You must fix them with the materials to the north.",
+    "look: runner",
+    "cain: You can also use these materials to build barricades over the cave entrances to slow down the Penance.",
+    "cain: Have a look at the statue of the Penance Runner near the entrance, if you want to learn a little more about these strange creatures.",
+]
+
+[.section_6]
+title = "The Collector Role"
+region = 7509
+lines = [
+    "look: major_collect",
+    "cain: By choosing to be a Collector, you'll find yourself with a yellow symbol.",
+    "cain: In the Collector role, you must pick up eggs that are dropped by defeated Penance. You can only hold so many at a time, but you can temporarily store them in a bag that we will provide you with when you enter.",
+    "item: collection_bag: Collector bag",
+    "look: launcher",
+    "cain: You must then take these eggs, and load them into the launchers up on the podiums, so they can be fired at the Penance. There are three types of egg: explosive, poison and stun.",
+    "look: major_collect",
+    "cain: It's not quite as simple as that, though, because you can only pick up eggs of a certain colour at a certain time. This is because they have a special defence mechanism and will explode upon being touched.",
+    "cain: The correct colour will be displayed in the interface at the top right corner, next to the 'ear' icon. This is communicated to you by the Attacker. You will also be responsible for telling the Attacker what type of stance",
+    "cain: to use, by calling out what is next to the 'mouth' icon. So, to recap: DO what is next to the EAR symbol; SHOUT what is next to the MOUTH symbol.",
+    "cain: I suggest you have a look at the statues of the various Penance, at the entrance to this arena. It may give you a better idea of what you'll be trying to avoid as you collect eggs, if you choose to be a Collector.",
+]
+
+[.section_7]
+title = "The Healer Role"
+region = 7509
+lines = [
+    "look: major_heal",
+    "cain: By choosing to be a Healer, you will have a green circle around your feet. As a Healer, your job is to heal players and poison...",
+    "look: healer",
+    "cain: ...the Penance healers. Look at those nasty teeth! They will heal their own kind and poison your team mates.",
+    "look: healer_machine",
+    "cain: You can get vials from the Healer machine near the room's entrance - the machine with a green 'cross' symbol on it. These vials can be used with the nearby spring...",
+    "look: spring",
+    "cain: ...to fill up and create a special healing potion for use on other players.",
+    "look: healer_machine",
+    "cain: The dispenser also gives poisoned food that you can use on the Penance Healers. There are three kinds of this poisoned food that you can use - tofu, worms and meat.",
+    "look: major_heal",
+    "cain: The type to use will be displayed on the interface at the top right, next to the 'ear' icon, which is communicated to you by the Defender. You will also be responsible for telling the Defender which type of food they should be",
+    "cain: using, by calling out with the horn what is next to the 'mouth' icon. So, to recap: DO what is next to the EAR icon; SHOUT what is next to the MOUTH icon.",
+    "cain: Along the bottom you will see the names of the other players and the state of their health. Keep this in mind and watch out for players that shout for your help.",
+    "cain: It'd be a good idea for you to take a look at the statue of the Penance Healer near the entrance. It should help you better understand what you would have to do should you choose the role of Healer.",
+]
+
+[.section_8]
+title = "Extra Information"
+region = 7509
+lines = [
+    "cain: Other than performing the task of your role, there are two other things you can do.",
+    "look: launcher",
+    "cain: There are two egg launchers in the arena. These are stocked up by the Collector, but can be fired by anyone. Simply click on the launcher, select the type of monster you want to fire at and the egg you want to",
+    "cain: fire (assuming there are eggs of that type loaded).",
+    "look: horn",
+    "cain: You will also spot a rather large horn in the corner of the arena.",
+    "cain: Anyone can use this to shout out information to people in the arena. Using the horn, you will be shown an interface that will display all the information you need to know.",
+    "look: arena",
+    "cain: So, you will battle through the waves in your given role, earning Honour Points.",
+    "cain: You will notice these blackboards dotted around. You can use these to view your progress as a soldier. You can battle through these waves as many times as you wish.",
+    "cain: Also, should you want, there is a deposit box to allow you to stow away any items you don't need while in battle.",
+    "cain: Let me get something clear. At the start of the First Age, the mighty Guthix placed deposits of runes all around Gielinor for people to use. But this gift simply wasn't enough for some people, and they greedily",
+    "cain: started crafting their own runes.",
+    "cain: We believe in only using those runes that were given to us in the first place. We have one such depository of runes that we have used ever since Guthix's kindness. We won't allow you to use runes that are no doubt",
+    "cain: created by yourself or some other greedy runecrafter!",
+    "cain: We also won't let you use any prayers - there is no time to pray! Arrows, too, are provided in the arena, so you had better leave them behind.",
+]
+
+[.section_9]
+title = "The Final Battle"
+region = 7508
+lines = [
+    "look: queen_arena",
+    "cain: On the tenth wave you will face the final battle. The dungeon you are placed in is slightly different from the other waves, but you can still perform your normal tasks within the roles of Attacker, Defender, Collector",
+    "cain: and Healer.",
+    "cain: After a certain amount of time you will see the deadly Penance Queen. At this point you will need to remove all the other Penance from the room before you can go about tackling the Queen. Hence, it's best to get rid of",
+    "cain: the normal Penance as fast as possible.",
+    "look: trapdoor",
+    "cain: With the Queen, your task will change. The Queen lays a new type of egg - a yellow egg!",
+    "item: yellow_egg: A yellow Penance Queen egg.",
+    "cain: The Queen can't be beaten by normal combat or by normal eggs and hence, it is up to you as a team to change these yellow eggs into omega eggs.",
+    "item: omega_egg: An omega egg!",
+    "cain: The omega eggs can then be launched from the egg launcher back at the Queen!",
+    "cain: The egg will need to be passed from one person to the next, each person doing something to the egg to prepare it and make it into an omega egg.",
+    "cain: I shall go through each role to tell you what you will be responsible for. This is a lot to take in but don't worry, I will provide you with a book that will remind you of your task.",
+    "cain: As the Collector, you must pick up the yellow eggs and pass them to the Healer. This you can do by simply selecting 'use' on the egg and then selecting the Healer. You will also have to take the omega eggs from the",
+    "cain: Defender and load them into the launcher.",
+    "cain: As the Healer, you will be taking the yellow eggs from the Collector...",
+    "look: poison",
+    "cain: ...and dipping them in the poison pools to create a poisoned yellow egg, before passing them onto the Attacker.",
+    "cain: As the Attacker, you will be taking the poisoned yellow eggs from the Healer...",
+    "look: mushroom",
+    "cain: ...then attaching spikes, which you can break off from these mushrooms, before passing them on to the Defender.",
+    "cain: As the Defender, you will be taking the spiked, poisoned yellow eggs from the Attacker...",
+    "look: lava",
+    "cain: ...then heating them up in the lava to create an omega egg, before passing it onto the Collector who can then load the egg into the launcher.",
+    "look: launcher",
+    "cain: Then you can fire the egg at the Queen. Just repeat until she dies.",
+    "cain: Again, don't worry, you will be given a book to remind you of these tasks.",
+]
+
+[.section_10]
+title = "Rewards"
+lines = [
+    "cain: At the end of each wave of Penance you will be presented with a score sheet, which will inform you of how you performed as a team and how you performed as an individual.",
+    "cain: You will be rewarded Honour Points for each individual role (Attacker, Defender, Collector or Healer). You can then spend these Honour Points as you wish with Commander Connad, who you will find in this entrance",
+    "cain: hall. The points you earn in the waves are dependent on how you perform, with a variety of factors counted towards it. You can see all these factors at the end of the wave and, hence, it is worth noting for future",
+    "cain: attempts.",
+    "cain: You can unlock special rewards for killing the Penance Queen. You should also take note that there is a maximum of 500 Honour Points that you can save in each role before you have to go and spend them.",
+    "cain: That's all I can tell you! You're ready to start your career, soldier!",
+    "player: Sir! Thank you, sir!",
+    "cain: Feel free to return to me at any time to repeat any of the training. It doesn't hurt to make sure you are totally clear on what you have to do.",
+]
+
+# Where the camera looks, from the south west corner of the region being shown. How it was framed is a guess
+[barbarian_assault_scenes]
+focus = "tile"
+distance = "int"
+distance_default = 5
+height = "int"
+height_default = 900
+
+[.lobby_outpost]
+focus = { x = 33, y = 10 }
+
+[.lobby]
+focus = { x = 33, y = 45 }
+distance = 9
+height = 1800
+
+[.table]
+focus = { x = 14, y = 52 }
+
+[.quick_start]
+focus = { x = 45, y = 24 }
+
+[.arena]
+focus = { x = 31, y = 32 }
+distance = 14
+height = 2600
+
+[.major_attack]
+focus = { x = 26, y = 37 }
+
+[.major_defend]
+focus = { x = 35, y = 26 }
+
+[.major_collect]
+focus = { x = 35, y = 37 }
+
+[.major_heal]
+focus = { x = 26, y = 26 }
+
+[.fighter]
+focus = { x = 24, y = 46 }
+
+[.ranger]
+focus = { x = 18, y = 45 }
+
+[.runner]
+focus = { x = 42, y = 45 }
+
+[.healer]
+focus = { x = 36, y = 46 }
+
+[.attacker_machine]
+focus = { x = 33, y = 14 }
+distance = -5
+
+[.defender_machine]
+focus = { x = 34, y = 14 }
+distance = -5
+
+[.healer_machine]
+focus = { x = 35, y = 14 }
+distance = -5
+
+[.spring]
+focus = { x = 27, y = 14 }
+distance = -5
+
+[.trap]
+focus = { x = 45, y = 34 }
+
+[.materials]
+focus = { x = 29, y = 46 }
+
+[.launcher]
+focus = { x = 21, y = 34 }
+
+[.horn]
+focus = { x = 49, y = 20 }
+
+[.queen_arena]
+focus = { x = 31, y = 32 }
+distance = 14
+height = 2600
+
+[.trapdoor]
+focus = { x = 31, y = 32 }
+distance = 8
+height = 1500
+
+[.poison]
+focus = { x = 18, y = 18 }
+
+[.mushroom]
+focus = { x = 17, y = 21 }
+
+[.lava]
+focus = { x = 16, y = 19 }
+
+# Everyone who stands around the arena while it is being shown, where they are in the arenas themselves
+[barbarian_assault_tutorial_npcs]
+npcs = "list<npc>"
+tiles = "list<tile>"
+
+[.region_7509]
+npcs = ["major_attack_barbarian_assault", "major_collect_barbarian_assault", "major_defend_barbarian_assault", "major_heal_barbarian_assault", "penance_fighter", "penance_ranger", "penance_runner", "penance_healer", "egg_launcher_barbarian_assault", "egg_launcher_barbarian_assault"]
+tiles = [{ x = 26, y = 37 }, { x = 35, y = 37 }, { x = 35, y = 26 }, { x = 26, y = 26 }, { x = 24, y = 46 }, { x = 18, y = 45 }, { x = 42, y = 45 }, { x = 36, y = 46 }, { x = 21, y = 34 }, { x = 40, y = 34 }]
+
+[.region_7508]
+npcs = ["major_attack_barbarian_assault", "major_collect_barbarian_assault", "major_defend_barbarian_assault", "major_heal_barbarian_assault", "egg_launcher_barbarian_assault"]
+tiles = [{ x = 33, y = 25 }, { x = 27, y = 25 }, { x = 36, y = 25 }, { x = 30, y = 25 }, { x = 21, y = 34 }]
