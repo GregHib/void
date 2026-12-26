@@ -101,6 +101,13 @@ class SoulWars : Script {
             }
         }
 
+        // Set up as a game ended, npcs only appear on the tick after they're added
+        npcSpawn("soul_wars_barricade_*") {
+            if (!gameActive()) {
+                NPCs.remove(this)
+            }
+        }
+
         for (place in PLACES) {
             entered("soul_wars_${place}_control") {
                 interfaces.sendVisibility("soul_wars", "${place}_bar", true)

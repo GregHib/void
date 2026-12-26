@@ -40,6 +40,24 @@ class BeastOfBurdenWikiTest : WorldTest() {
     }
 
     @Test
+    fun `soul wars supplies cannot be stored`() {
+        val player = createPlayer(Tile(3200, 3200))
+        player.summonFamiliar(NPCDefinitions.get("pack_yak_familiar"), false)
+        tick(3)
+        val supplies = listOf("bones_soul_wars", "soul_fragment", "bandages_soul_wars", "barricade_soul_wars", "explosive_potion_soul_wars")
+        for (item in supplies) {
+            player.inventory.add(item)
+        }
+        player.openBeastOfBurden()
+
+        for ((slot, item) in supplies.withIndex()) {
+            player.interfaceOption("summoning_side", "inventory", "Store-All", item = Item(item), slot = slot)
+
+            assertEquals(0, player.beastOfBurden.count(item), item)
+        }
+    }
+
+    @Test
     fun `rune essence cannot be stored`() {
         val player = createPlayer(Tile(3200, 3200))
         player.summonFamiliar(NPCDefinitions.get("pack_yak_familiar"), false)
