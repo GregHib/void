@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.type.random
 
 /**
  * The purple portal in the Challenge Hall, for joining your clan's war or watching someone else's.
@@ -32,6 +33,8 @@ class ClanWarsPortal : Script {
             val war = joining() ?: return@interfaceOption
             if (war.open) {
                 ClanWarsBattle.fight(this, war)
+                // Either is sent, but not to the leaders as the war starts https://youtu.be/HiBfqT4aFP0
+                message(if (random.nextBoolean()) "Get ready for battle!" else "Get ready for war!")
             } else {
                 ClanWarsBattle.watch(this, war)
                 message("This battle can't accept new players now that it's started. You can watch from here.") // https://youtu.be/VUrbXy6lDd0

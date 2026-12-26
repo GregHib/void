@@ -206,6 +206,7 @@ internal class ClanWarsTest : WorldTest() {
         assertTrue(red.inPvp)
         assertFalse(red.inWilderness)
         assertTrue(red.inMultiCombat)
+        assertFalse(red.containsMessage("Get ready for "))
         assertEquals("Attack", red.options.get(1))
         assertEquals(1, red["clan_wars_players", 0])
         assertEquals(1, red["clan_wars_opponents", 0])
@@ -326,7 +327,7 @@ internal class ClanWarsTest : WorldTest() {
         assertTrue(blue.containsMessage("You have been invited to a clan war!"))
         blue.enterPortal("fight")
         assertEquals("north", blue.clanWarTeam?.side)
-        assertTrue(blue.containsMessage("Get ready for battle!"))
+        assertTrue(blue.containsMessage("Get ready for "))
         assertEquals(2, red["clan_wars_opponents", 0])
 
         war.teams[0].kills = 24
@@ -367,7 +368,7 @@ internal class ClanWarsTest : WorldTest() {
         assertLeft(blue)
         val last = war.teams[1].fighters.single()
         FriendsList.leaveClan(last, false)
-        tick(3)
+        tick(7)
         assertEquals(4, red["clan_wars_result", 0])
         assertTrue(last.tile in Areas["clan_wars"])
         assertLeft(last)
@@ -443,6 +444,46 @@ internal class ClanWarsTest : WorldTest() {
         assertTrue(blue.levels.get(Skill.Constitution) > 0)
         assertTrue(blue.tile in Areas["clan_wars"])
         assertLeft(blue)
+    }
+
+    @Test
+    fun `Leaving the clan takes a few seconds to leave the war`() {
+        val (red, blue) = started("victory" to 1, extra = 1)
+        FriendsList.leaveClan(blue, false)
+        tick(3)
+        assertNotNull(blue.clanWarTeam)
+        assertTrue(Target.attackable(red, blue))
+        tick(4)
+        assertTrue(blue.tile in Areas["clan_wars"])
+        assertLeft(blue)
+        assertEquals(1, red["clan_wars_kills", 0])
+    }
+
+    @Test
+    fun `Players can be killed before leaving the clan takes them out of the war`() {
+        val (red, blue) = started("item_loss" to 1, extra = 1)
+        blue.inventory.add("abyssal_whip")
+        val tile = blue.tile
+        FriendsList.leaveClan(blue, false)
+        tick()
+        blue.directHit(red, blue.levels.get(Skill.Constitution))
+        tick(15)
+        assertTrue(blue.inventory.isEmpty())
+        assertEquals(1, FloorItems.at(tile.zone).flatten().count { it.id == "abyssal_whip" && it.owner == red.name })
+        assertTrue(blue.tile in Areas["clan_wars"])
+        assertLeft(blue)
+        assertEquals(1, red["clan_wars_kills", 0])
+    }
+
+    @Test
+    fun `Coming back to the clan in time stays in the war`() {
+        val (_, blue) = started(extra = 1)
+        val clan = blue.clan!!
+        FriendsList.leaveClan(blue, false)
+        tick(2)
+        blue["clan"] = clan
+        tick(6)
+        assertNotNull(blue.clanWarTeam)
     }
 
     @Test

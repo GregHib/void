@@ -144,7 +144,7 @@ class ClanWarsChallenge : Script {
         }
         message("Sending challenge request...", ChatType.Trade) // https://youtu.be/Ka7CZpzbm_0?t=3
         if (!target.hasRequest(this, "clan_war")) {
-            target.message("wishes to challenge your clan to a Clan War.", ChatType.ChallengeClanWar, name = name) // TODO proper message, only the end is seen in https://youtu.be/0b4MKSTUrxo?t=6
+            target.message("wishes to challenge your clan to a Clan War.", ChatType.ChallengeClanWar, name = name) // https://youtu.be/Bd6XjlEv5IQ
         }
         request(target, "clan_war") { requester, acceptor ->
             setup(requester, acceptor)
@@ -245,7 +245,7 @@ class ClanWarsChallenge : Script {
                 leader.clear("clan_wars_$rule")
             }
             if (leader != player) {
-                leader.message("Other player declined the challenge.", ChatType.Trade) // TODO proper message
+                leader.message("Your challenge has been aborted.", ChatType.Trade) // https://youtu.be/Bd6XjlEv5IQ
                 leader.closeMenu()
             }
         }

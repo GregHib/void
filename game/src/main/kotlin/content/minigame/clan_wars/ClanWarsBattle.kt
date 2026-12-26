@@ -84,14 +84,11 @@ class ClanWarsBattle : Script {
             if (to != null || war.teams.none { it.clan.owner == clan.owner }) {
                 return@variableSet
             }
-            val death: Death.OnDeath? = get("clan_wars_death")
-            if (death == null) {
-                leave(this)
-                return@variableSet
+            World.queue("clan_wars_leave_$index", LEAVE_TICKS - 1) {
+                if (clanWar === war && war.teams.none { it.includes(this@variableSet) }) {
+                    leftClan(this@variableSet, war)
+                }
             }
-            // Leaving has to wait until their items are dealt with
-            war.viewers.remove(this)
-            respawnAt(this, death, hall(this))
         }
 
         // Anything else which moves a player out of the arena counts as leaving, wherever they end up
@@ -104,6 +101,17 @@ class ClanWarsBattle : Script {
                 }
             }
         }
+    }
+
+    private fun leftClan(player: Player, war: ClanWar) {
+        val death: Death.OnDeath? = player["clan_wars_death"]
+        if (death == null) {
+            leave(player)
+            return
+        }
+        // Leaving has to wait until their items are dealt with
+        war.viewers.remove(player)
+        respawnAt(player, death, hall(player))
     }
 
     /**
@@ -122,6 +130,10 @@ class ClanWarsBattle : Script {
         private const val COUNTDOWN_TICKS = 200
         private const val MINUTE_TICKS = 100
         private const val IGNORED_STRAGGLERS = 5
+
+        // "it also takes like ~3 or so seconds AFTER you leave the chat before you're removed from the arena" and they can be killed until then
+        // https://web.archive.org/web/20130622022156/http://forums.zybez.net/topic/1527619-how-to-save-your-items-in-a-clan-wars-lure/
+        private const val LEAVE_TICKS = 5
 
         // Results in cs2 1816, wins are followed four later by the matching defeat
         private const val ABORTED = 1
@@ -205,7 +217,6 @@ class ClanWarsBattle : Script {
             ClanWarsRestrictions.apply(player, war)
             player.updateFamiliarPvpForm()
             update(war)
-            player.message("Get ready for battle!") // https://youtu.be/FrZ6dKCt60Q?t=126
         }
 
         /**
