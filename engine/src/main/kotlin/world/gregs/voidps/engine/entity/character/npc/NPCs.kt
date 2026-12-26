@@ -89,6 +89,27 @@ object NPCs :
         return npc
     }
 
+    fun addNow(id: String, tile: Tile, direction: Direction = Direction.SOUTH): NPC {
+        val npc = add(id, tile, direction)
+        if (npc.index == -1) {
+            return npc
+        }
+        var queued = -1
+        for (i in 0 until spawnIndex) {
+            if (spawnQueue[i] === npc) {
+                queued = i
+                break
+            }
+        }
+        if (queued != -1) {
+            spawnQueue[queued] = null
+        }
+        if (spawn(npc)) {
+            size++
+        }
+        return npc
+    }
+
     fun ensureSpawn(id: String, tile: Tile): NPC = findBySpawnOrNull(tile, id) ?: add(id, tile)
 
     /**
