@@ -48,6 +48,7 @@ kept = "Reclaim"
 [barricade_soul_wars]
 clone = "barricade_castle_wars"
 id = 14643
+tradeable = false
 
 [explosive_potion_soul_wars]
 id = 14644

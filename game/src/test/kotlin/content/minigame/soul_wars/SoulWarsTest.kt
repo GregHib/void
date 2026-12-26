@@ -536,6 +536,18 @@ internal class SoulWarsTest : WorldTest() {
     }
 
     @Test
+    fun `A barricade set up as a game ends isn't there for the next one`() {
+        startGame(1)
+        finishGame()
+
+        // Npcs appear a tick after they're added, by when the arena has already been cleared
+        NPCs.add("soul_wars_barricade_blue", Tile(1884, 3210))
+        tick(2)
+
+        assertEquals(0, NPCs.count { it.id == "soul_wars_barricade_blue" })
+    }
+
+    @Test
     fun `The guide book can be taken into a game`() {
         val player = join("blue") { it.inventory.add("soul_wars_guide") }
 
