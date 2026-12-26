@@ -17,6 +17,12 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import content.entity.combat.hit.Damage
+import content.skill.melee.weapon.Weapon
+import content.skill.melee.weapon.combatStyle
+import world.gregs.voidps.engine.entity.item.Item
+import kotlin.math.roundToInt
+import kotlin.random.Random
 
 class CastleWarsDoors : Script {
     init {
@@ -159,9 +165,12 @@ class CastleWarsDoors : Script {
             }
             anim("castle_wars_attack_door")
             start(ATTACK_CLOCK, ATTACK_DELAY)
-            val health = ((CastleWars.status(key) as Int) - DOOR_DAMAGE_PERCENT).coerceAtLeast(0)
-            CastleWars.updateStatus(key, health)
-            if (health == 0) {
+            val damage = calculateDoorDamage()
+            val currentHp = (CastleWars.status(key) as Int) * 10
+            val newHp = (currentHp - damage).coerceAtLeast(0)
+            val percent = (newHp * 100) / 1000
+            CastleWars.updateStatus(key, percent)
+            if (percent == 0) {
                 val double = DoubleDoor.get(this, obj, obj.def, 0) ?: return
                 val def = ObjectDefinitions.get(obj.id.replace("_main", "_broken").removeSuffix("_closed"))
                 DoubleDoor.open(this, obj, def, double, -1, convert = {
@@ -173,10 +182,23 @@ class CastleWarsDoors : Script {
         }
     }
 
+    private fun Player.calculateDoorDamage(): Int {
+        val weapon = equipped(EquipSlot.Weapon)
+        val style = combatStyle.ifEmpty { "crush" }
+        val baseMax = Damage.maximum(this, this, style, if (weapon.isEmpty()) Item.EMPTY else weapon)
+        val modifier = when (style) {
+            "crush" -> 1.20
+            "slash" -> 0.85
+            "stab" -> 0.60
+            else -> 1.0
+        }
+        val modifiedMax = (baseMax * modifier).roundToInt().coerceAtLeast(1)
+        return Random.nextInt(0, modifiedMax + 1)
+    }
+
     companion object {
         private const val ATTACK_CLOCK = "castle_wars_door_attack"
         private const val ATTACK_DELAY = 3
-        private const val DOOR_DAMAGE_PERCENT = 5
 
         // Made up rates, roughly 1 in 10 at level 1 and 9 in 10 at level 99
         private val PICK_LOCK_CHANCE = 25..230
