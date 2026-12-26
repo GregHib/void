@@ -43,7 +43,7 @@ drops = [
 roll = 5120
 drops = [
     { id = "black_dragon_tail_bone", chance = 80 },
-    { id = "kbd_heads", chance = 40 },
+    { id = "king_black_dragon_head", chance = 40 },
     { id = "starved_ancient_effigy", chance = 20 },
     { id = "court_summons", chance = 20 },
     { id = "draconic_visage" },

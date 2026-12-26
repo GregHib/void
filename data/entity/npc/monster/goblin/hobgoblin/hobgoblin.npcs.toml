@@ -53,8 +53,9 @@ att = 45
 str = 43
 def = 43
 combat_def = "poh_hobgoblin"
-drop_table = "hobgoblin"
-categories = ["hobgoblins"]
+hunt_mode = "aggressive_intolerant"
+combat_exp = false
+slayer_xp = 0
 examine = "He doesn't look very welcoming."
 
 [hobgoblin_god_wars]

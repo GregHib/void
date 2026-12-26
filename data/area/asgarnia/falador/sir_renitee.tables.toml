@@ -1,0 +1,218 @@
+# Family crests in the order of their numbered objects, option and symbol are how Sir Renitee lists and describes them
+# https://runescape.wiki/w/Sir_Renitee?oldid=3941662
+# https://runescape.wiki/w/Transcript:Sir_Renitee
+[family_crests]
+name = "string"
+symbol = "string"
+cost = "int"
+cost_default = 5000
+quest = "string"
+prayer = "int"
+accept = "string"
+refuse = "string"
+
+[.arrav]
+name = "Shield of Arrav"
+symbol = "the symbol of Shield of Arrav"
+quest = "shield_of_arrav"
+accept = "Ah yes, the shield that you helped to retrieve. You have certainly earned the right to wear its symbol."
+refuse = "But that legendary shield is still lost! I don't think it would be proper for you to wear its symbol."
+
+[.asgarnia]
+name = "Asgarnia"
+symbol = "the symbol of Asgarnia"
+accept = "Ah, splendid, splendid. There is no better symbol than that of our fair land!"
+
+[.dorgeshuun]
+name = "Dorgeshuun symbol"
+symbol = "the symbol of Dorgeshuun brooch"
+quest = "lost_tribe"
+accept = "Ah yes, our new neighbours under Lumbridge. I hear you were the one who made contact with them, jolly good."
+refuse = "Hmm, have you ever even met the Dorgeshuun? I don't think you should wear their symbol until you have made contact with that lost tribe."
+
+[.dragon]
+name = "Dragon"
+symbol = "a dragon"
+quest = "dragon_slayer"
+accept = "I see you are a mighty dragon-slayer! You have certainly earned the right to wear a dragon symbol."
+refuse = "When the dragon on Crandor Isle remains undefeated? I think you should prove yourself a dragon-slayer before you can wear a dragon symbol!"
+
+[.fairy]
+name = "Fairy"
+symbol = "a fairy"
+quest = "lost_city"
+accept = "Hmm, mmm, yes, everyone likes pretty fairies."
+refuse = "A fairy? Fairies are rumoured to exist in a lost city somewhere. I don't think I should let you use them as a symbol until you have met them in person."
+
+[.guthix]
+name = "Guthix"
+symbol = "the symbol of Guthix"
+prayer = 70
+accept = "Guthix, god of balance! I'm a Saradominist myself, you know, but we all find meaning in our own way, what?"
+refuse = "You do not seem very devoted to any god. I will not let you have a divine symbol unless you have level 70 prayer."
+
+[.ham]
+name = "HAM"
+symbol = "the symbol of the HAM cult"
+accept = "Hmm, I'm not sure I like that HAM group, their beliefs are a little extreme for me. But if that's what you want."
+
+[.horse]
+name = "Horse"
+symbol = "a horse"
+accept = "Ah, I see you've brought a toy horse for me to see. An interesting beast. Certainly you can use that as your crest if you like, although it seems a bit strange to me."
+refuse = "A horse? I know people talk about them, but I'm not at all sure they ever existed. I don't think I could let you use one as your symbol unless you can fetch me some kind of model of one."
+
+[.jogre]
+name = "Jogre"
+symbol = "a jungle ogre"
+accept = "A Jungle Ogre, eh? Odd beast, very odd."
+
+[.kandarin]
+name = "Kandarin"
+symbol = "the symbol of Kandarin"
+accept = "Our neighbours in the west? Very good, very good."
+
+[.misthalin]
+name = "Misthalin"
+symbol = "the symbol of Misthalin"
+accept = "Ah, the fair land of Lumbridge and Varrock."
+
+[.money]
+name = "Money"
+symbol = "a bag of money"
+cost = 500000
+accept = "Thank you very much! You may now use a money-bag as your symbol."
+
+[.saradomin]
+name = "Saradomin"
+symbol = "the symbol of Saradomin"
+prayer = 70
+accept = "Ah, the great god Saradomin! May he smile on your house as you adorn it with his symbol!"
+refuse = "You do not seem very devoted to any god. I will not let you have a divine symbol unless you have level 70 prayer."
+
+[.skull]
+name = "Skull"
+symbol = "a skull"
+accept = "Of, of course you can have a skull symbol, [sir]!"
+refuse = "A symbol of death? You do not seem like a killer to me; perhaps some other symbol would suit you better."
+
+[.varrock]
+name = "Varrock"
+symbol = "the symbol of Varrock"
+accept = "Ah, Varrock, a fine city!"
+
+[.zamorak]
+name = "Zamorak"
+symbol = "the symbol of Zamorak"
+prayer = 70
+accept = "The god of Chaos? It is a terrible thing to worship that evil being. But if that is what you wish..."
+refuse = "You do not seem very devoted to any god. I will not let you have a divine symbol unless you have level 70 prayer."
+
+# Paintings sold for the quest hall
+# https://runescape.wiki/w/Sir_Renitee?oldid=3941662
+# https://runescape.wiki/w/Elena_portrait?oldid=4339758
+[herald_paintings]
+row_id = "item"
+type = "string"
+name = "string"
+cost = "int"
+quests = "list<string>"
+quest_points = "int"
+refuse = "string"
+requirement = "string"
+
+[.arthur_portrait]
+type = "portrait"
+name = "King Arthur"
+cost = 1000
+quests = ["merlins_crystal", "holy_grail"]
+refuse = "Do you have, mmm, a connection with King Arthur? He wouldn't like me to just give his picture to anyone."
+requirement = "To buy the portrait of King Arthur you must have completed <navy>Merlin's Crystal and The Holy Grail</navy>."
+
+[.elena_portrait]
+type = "portrait"
+name = "Elena of Ardougne"
+cost = 1000
+quests = ["plague_city"]
+refuse = "The last I heard, Elena was, mmm, trapped in West Ardougne. I wouldn't feel right selling her portrait while she was in danger."
+requirement = "To buy the portrait of Elena you must have completed the <navy>Plague City</navy> quest."
+
+[.keldagrim_portrait]
+type = "portrait"
+name = "King Alvis of Keldagrim"
+cost = 1000
+quests = ["the_giant_dwarf"]
+refuse = "Have you ever been to Keldagrim? I think I'd need you to jog my memory..."
+requirement = "To buy the portrait of the Giant Dwarf you must have completed <navy>The Giant Dwarf</navy>."
+
+[.misc_portrait]
+type = "portrait"
+name = "The Prince and Princess of Miscellania"
+cost = 1000
+quests = ["throne_of_miscellania"]
+refuse = "Do you have some connection with the prince and princess? I wouldn't want to give out their picture to just anyone."
+requirement = "To buy the portrait of the Prince and Princess of Miscellania you must have completed <navy>The Throne of Miscellania</navy>."
+
+[.lumbridge_painting]
+type = "landscape"
+name = "The River Lum"
+cost = 2000
+quests = ["cooks_assistant", "sheep_shearer_miniquest", "rune_mysteries", "the_restless_ghost"]
+refuse = "Mmm, I'm not sure you've had enough adventures in Lumbridge to deserve a painting of it."
+requirement = "To buy the painting of the Lum you must have completed <navy>Cook's Assistant, Sheep Shearer, Rune Mysteries, and The Restless Ghost</navy>."
+
+[.desert_painting]
+type = "landscape"
+name = "The Kharid desert"
+cost = 2000
+quests = ["prince_ali_rescue", "tourist_trap", "the_feud", "the_golem"]
+refuse = "Mmm, I'm not sure you've had enough adventures in the desert to deserve a painting of it."
+requirement = "To buy the painting of the desert you must have completed <navy>Prince Ali Rescue, Tourist Trap, The Feud, and The Golem</navy>."
+
+[.morytania_painting]
+type = "landscape"
+name = "Morytania"
+cost = 2000
+quests = ["shades_of_mortton", "creature_of_fenkenstrain", "ghosts_ahoy", "haunted_mine"]
+refuse = "Mmm, I'm not sure you've had enough adventures in Morytania to deserve a painting of it."
+requirement = "To buy the painting of Morytania you must have completed <navy>Shades of Mort'ton, The Creature of Fenkenstrain, Ghosts Ahoy, and The Haunted Mine</navy>."
+
+[.karamja_painting]
+type = "landscape"
+name = "Karamja"
+cost = 2000
+quests = ["pirates_treasure", "tai_bwo_wannai_trio", "shilo_village"]
+refuse = "Mmm, I'm not sure you've had enough adventures in Karamja to deserve a painting of it."
+requirement = "To buy the painting of Karamja you must have completed <navy>Pirate's Treasure, Tai Bwo Wannai Trio, and Shilo Village</navy>."
+
+[.isafdar_painting]
+type = "landscape"
+name = "Isafdar"
+cost = 2000
+quests = ["roving_elves"]
+refuse = "Mmm, I'm not sure you've had enough adventures in Isafdar to deserve a painting of it."
+requirement = "To buy the painting of Isafdar you must have completed <navy>Roving Elves</navy>."
+
+[.small_map]
+type = "map"
+name = "Small"
+cost = 1000
+quest_points = 51
+refuse = "Mmm, I'm not sure you've had enough adventures in the world to deserve that map."
+requirement = "To buy a small map you must have <navy>51</navy> Quest Points."
+
+[.medium_map]
+type = "map"
+name = "Medium"
+cost = 1000
+quest_points = 101
+refuse = "Mmm, I'm not sure you've had enough adventures in the world to deserve that map."
+requirement = "To buy a medium map you must have <navy>101</navy> Quest Points."
+
+[.large_map]
+type = "map"
+name = "Large"
+cost = 1000
+quest_points = 151
+refuse = "Mmm, I'm not sure you've had enough adventures in the world to deserve that map."
+requirement = "To buy a large map you must have <navy>151</navy> Quest Points."

@@ -8,20 +8,34 @@ import content.skill.construction.House.Companion.leaveHouse
 import content.skill.construction.HouseGrid.DUNGEON_LEVEL
 import content.skill.construction.HouseGrid.GROUND_LEVEL
 import content.skill.construction.HouseGrid.START_ROOM
+import content.skill.construction.HouseGrid.roomAbove
 import content.skill.construction.HouseGrid.roomPosition
+import content.skill.construction.HouseGrid.roomSide
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
+import content.skill.construction.HouseHotspots.houseFurniture
 import content.skill.construction.HouseHotspots.houseFurnitureIds
+import content.skill.construction.HouseHotspots.removeHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
-import content.skill.construction.RoomCreation.Companion.canBuildRoom
+import content.skill.construction.HouseRooms.houseRoom
+import content.skill.construction.HouseRooms.houseRoomIds
+import content.skill.construction.HouseRooms.moveHouseRoom
+import content.skill.construction.HouseRooms.removeHouseRoom
+import dialogueContinue
 import dialogueOption
 import intEntry
 import interfaceOption
 import itemOption
+import npcOption
 import objectOption
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -146,6 +160,69 @@ class HouseRoomsTest : WorldTest() {
     }
 
     @Test
+    fun `Pets stay in their house while a menagerie is moved and roam its new room afterwards`() {
+        val player = createOwner()
+        player.addHouseRoom("menagerie", room)
+        player.inventories.inventory("pet_house").add("pet_cat")
+        val pets = { NPCs.filter { it.id == "poh_growncat" } }
+        player.enterPortal(2)
+        tick(5)
+        assertEquals(0, pets().size)
+
+        val moved = roomPosition(1, 6, GROUND_LEVEL)
+        player.moveHouseRoom(room, moved, 0)
+        player.leaveHouse()
+        player.tele(exit)
+        player.enterPortal(1)
+
+        // Pets wander up to five tiles from where they came out
+        val centre = roomZone(player.instance()!!.tile.zone, moved).tile.add(4, 4)
+        assertTrue(pets().single().tile.distanceTo(centre) <= 9)
+    }
+
+    @Test
+    fun `Talk to a clockwork cat roaming the menagerie`() {
+        val player = createOwner()
+        player.addHouseRoom("menagerie", room)
+        player.inventories.inventory("pet_house").add("clockwork_cat")
+        player.enterPortal(1)
+        tick(5)
+        val cat = NPCs.first { it.id == "poh_clockwork_cat" }
+        cat.mode = EmptyMode
+        player.tele(cat.tile)
+
+        player.npcOption(cat, "Interact")
+        tickIf { player.dialogue == null }
+
+        assertEquals("dialogue_message1", player.dialogue)
+    }
+
+    @TestFactory
+    fun `Talk to pets roaming the menagerie`() = listOf(
+        "pet_house_cat" to "poh_growncat",
+        "pet_house_dog" to "poh_dog_bulldog_1",
+        "pet_house_platypus" to "poh_platypus_2",
+    ).map { (name, id) ->
+        dynamicTest(name) {
+            val player = createPlayer(emptyTile)
+            val pet = createNPC(id, emptyTile.addY(1))
+
+            player.npcOption(pet, "Interact")
+            tickIf { player.dialogue == null }
+
+            assertNotNull(player.dialogue)
+        }
+    }
+
+    @Test
+    fun `Every fully grown pet roams the menagerie`() {
+        for (pet in Tables.get("pets").rows()) {
+            val npc = pet.npcOrNull("overgrown_npc") ?: pet.npcOrNull("grown_npc") ?: pet.npc("baby_npc")
+            assertNotNull(Rows.getOrNull("menagerie_pets.$npc"), pet.rowId)
+        }
+    }
+
+    @Test
     fun `Climb into a ring over a corner`() {
         val player = createOwner()
         player.addHouseRoom("combat_room", room)
@@ -203,36 +280,6 @@ class HouseRoomsTest : WorldTest() {
 
         assertEquals(rope.tile, player.tile)
         assertTrue(player.containsMessage("boxing gloves"))
-    }
-
-    @Test
-    fun `Throne room levers are not implemented`() {
-        val owner = createOwner()
-        owner.addHouseRoom("throne_room", room)
-        owner.addHouseFurniture(room, "throne_room_lever_space", "oak_lever")
-        owner.enterPortal(1)
-        val lever = owner.objects(room, "oak_lever").first()
-
-        owner.tele(lever.tile.addY(-1))
-        owner.objectOption(lever, "Pull")
-        tick(3)
-
-        assertTrue(owner.containsMessage("Not yet implemented"))
-    }
-
-    @Test
-    fun `Throne room trapdoors are not implemented`() {
-        val owner = createOwner()
-        owner.addHouseRoom("throne_room", room)
-        owner.addHouseFurniture(room, "throne_room_trapdoor_space", "trapdoor")
-        owner.enterPortal(2)
-        val trapdoor = owner.objects(room, "oak_trapdoor").first()
-
-        owner.tele(trapdoor.tile.addY(-1))
-        owner.objectOption(trapdoor, "Open")
-        tick(3)
-
-        assertTrue(owner.containsMessage("Not yet implemented"))
     }
 
     @Test
@@ -297,6 +344,7 @@ class HouseRoomsTest : WorldTest() {
         owner.tele(chest.tile.addY(-1))
         owner.objectOption(chest, "Open")
         tickIf { owner.dialogue == null }
+        owner.dialogueContinue()
         owner.dialogueOption("line1")
         owner.intEntry(600)
         tick()
@@ -382,15 +430,67 @@ class HouseRoomsTest : WorldTest() {
     }
 
     @Test
-    fun `Can only have one games room`() {
+    fun `Building a second costume room moves the first with its furniture`() {
         val player = createOwner()
-        player.addHouseRoom("games_room", room)
-        val other = roomPosition(5, 3, GROUND_LEVEL)
-        player.inventory.add("coins", 100000)
+        player.levels.set(Skill.Construction, 99)
+        player.addHouseRoom("costume_room", room)
+        player.addHouseFurniture(room, "costume_room_cape_rack_space", "oak_cape_rack")
+        player.inventory.add("coins", 50000)
+        player.enterPortal(2)
+        val start = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = start.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) != Direction.EAST }
+        val target = roomPosition(player.instance()!!.tile.zone, start.add(roomSide(door.tile)))!!
 
-        assertFalse(player.canBuildRoom("games_room", other))
-        assertTrue(player.containsMessage("only have one games room"))
-        assertTrue(player.canBuildRoom("combat_room", other))
+        player.objectOption(door, "Build")
+        tickIf { !player.hasOpen("room_creation") }
+        player.interfaceOption("room_creation", "costume_room", "Build")
+        tick()
+        player.dialogueContinue()
+        player.dialogueOption("line1")
+        player.dialogueOption("line3")
+        tick()
+
+        assertEquals(1, player.houseRoomIds.count { it == "costume_room" })
+        assertEquals("costume_room", player.houseRoom(target))
+        assertNull(player.houseRoom(room))
+        assertEquals("oak_cape_rack", player.houseFurniture(target, "costume_room_cape_rack_space"))
+        assertEquals(0, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Can't remove a room from under another`() {
+        val player = createOwner()
+        player.addHouseRoom("parlour", room)
+        player.addHouseRoom("bedroom", roomAbove(room))
+        player.enterPortal(2)
+        val zone = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = zone.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) == Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        tick()
+
+        assertNull(player.dialogue)
+        assertEquals("parlour", player.houseRoom(room))
+    }
+
+    @Test
+    fun `Can't remove a costume room with costumes in`() {
+        val player = createOwner()
+        player.addHouseRoom("costume_room", room)
+        player.addVarbit("poh_toy_box", "snow_globe")
+        player.enterPortal(2)
+        val zone = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = zone.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) == Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        tick()
+
+        assertNull(player.dialogue)
+        assertEquals("costume_room", player.houseRoom(room))
     }
 
     @Test
@@ -410,5 +510,66 @@ class HouseRoomsTest : WorldTest() {
         }
 
         assertTrue(junction.toCuboid().none { tile -> GameObjects.at(tile).any { it.id.startsWith("dungeon_door_space") } })
+    }
+
+    @Test
+    fun `Games rooms can't be moved`() {
+        val player = createOwner()
+        player.levels.set(Skill.Construction, 99)
+        player.addHouseRoom("games_room", room)
+        player.inventory.add("coins", 50000)
+        player.enterPortal(2)
+        val start = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = start.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) != Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { !player.hasOpen("room_creation") }
+        player.interfaceOption("room_creation", "games_room", "Build")
+        tick()
+        player.dialogueContinue()
+        tick()
+
+        assertNull(player.dialogue)
+        assertEquals("games_room", player.houseRoom(room))
+        assertEquals(50000, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Removing a room returns displayed items`() {
+        val player = createOwner()
+        player.addHouseRoom("quest_hall", room)
+        player.addHouseFurniture(room, "quest_hall_sword_space", "silverlight_2")
+        player.addHouseFurniture(room, "quest_hall_guild_trophy_space", "cape_of_legends_2")
+        player.enterPortal(2)
+        val zone = roomZone(player.instance()!!.tile.zone, START_ROOM)
+        val door = zone.toCuboid().flatMap { GameObjects.at(it) }.first { it.id.startsWith("door_hotspot") && roomSide(it.tile) == Direction.EAST }
+
+        player.objectOption(door, "Build")
+        tickIf { player.dialogue == null }
+        player.dialogueOption("line1")
+        tick()
+
+        assertNull(player.houseRoom(room))
+        assertEquals(1, player.inventory.count("silverlight"))
+        assertEquals(1, player.inventory.count("cape_of_legends"))
+    }
+
+    @Test
+    fun `Removing a statue starts it again but removing its study doesn't`() {
+        val player = createOwner()
+        player.addHouseRoom("study", room)
+        player.addHouseFurniture(room, "study_statue_space", "statue_2")
+        player.addHouseFurniture(room, "study_lectern_space", "oak_lectern")
+        player["dahmaroc_statue"] = 10
+
+        player.removeHouseFurniture(room, "study_lectern_space")
+        assertEquals(10, player["dahmaroc_statue", 0])
+        player.removeHouseRoom(room)
+        assertEquals(10, player["dahmaroc_statue", 0])
+
+        player.addHouseRoom("study", room)
+        player.addHouseFurniture(room, "study_statue_space", "statue_2")
+        player.removeHouseFurniture(room, "study_statue_space")
+        assertEquals(0, player["dahmaroc_statue", 0])
     }
 }

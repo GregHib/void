@@ -1,12 +1,17 @@
 package content.skill.construction
 
 import WorldTest
+import containsMessage
 import content.quest.instance
 import content.skill.construction.HouseGrid.START_ROOM
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHotspots.addHouseFurniture
+import content.skill.construction.HouseHotspots.directPortal
+import content.skill.construction.HouseHotspots.portalDirection
 import content.skill.construction.HouseHotspots.removeHouseFurniture
 import content.skill.construction.HouseRooms.addHouseRoom
+import content.skill.construction.HouseRooms.removeHouseRoom
+import dialogueContinue
 import dialogueOption
 import objectOption
 import org.junit.jupiter.api.Test
@@ -61,9 +66,11 @@ class HousePortalChamberTest : WorldTest() {
 
         player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
         tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line1")
         player.dialogueOption("line1")
 
-        assertEquals(1, player["house_portal", 0])
+        assertEquals(1, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
         assertTrue(player.inventory.isEmpty())
         assertEquals(1, player.objects("teak_portal_varrock").size)
         assertTrue(player.objects("teak_portal").isEmpty())
@@ -78,11 +85,31 @@ class HousePortalChamberTest : WorldTest() {
 
         player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
         tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line1")
         player.dialogueOption("line1")
 
-        assertEquals(0, player["house_portal", 0])
+        assertEquals(0, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
         assertEquals(300, player.inventory.count("air_rune"))
         assertEquals(1, player.objects("teak_portal").size)
+    }
+
+    @Test
+    fun `Can't direct a portal to Ardougne without completing Plague City`() {
+        val player = createOwner()
+        player.inventory.add("water_rune", 200)
+        player.inventory.add("law_rune", 200)
+
+        player.objectOption(player.objects("teleport_focus").single(), "Direct-portal")
+        tickIf { player.dialogue == null }
+        player.dialogueContinue()
+        player.dialogueOption("line1")
+        player.dialogueOption("line5")
+        player.dialogueOption("line1")
+
+        assertEquals(0, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
+        assertEquals(200, player.inventory.count("law_rune"))
+        assertTrue(player.containsMessage("Plague City"))
     }
 
     @Test
@@ -96,11 +123,26 @@ class HousePortalChamberTest : WorldTest() {
     }
 
     @Test
-    fun `Removing a portal resets its direction`() {
+    fun `Each portal chamber keeps its own directions`() {
+        val player = createOwner()
+        val other = START_ROOM + 1
+
+        player.directPortal(START_ROOM, "portal_chamber_portal_space", 1)
+        player.directPortal(other, "portal_chamber_portal_space", 4)
+
+        assertEquals(1, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
+        assertEquals(4, player.portalDirection(other, "portal_chamber_portal_space"))
+        assertEquals(0, player.portalDirection(START_ROOM, "portal_chamber_portal_space_2"))
+    }
+
+    @Test
+    fun `Portals keep their direction when the frame is replaced`() {
         val player = createOwner(direction = 3)
 
         player.removeHouseFurniture(START_ROOM, "portal_chamber_portal_space")
+        assertEquals(3, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
 
-        assertEquals(0, player["house_portal", 0])
+        player.removeHouseRoom(START_ROOM)
+        assertEquals(0, player.portalDirection(START_ROOM, "portal_chamber_portal_space"))
     }
 }

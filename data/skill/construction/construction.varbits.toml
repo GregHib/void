@@ -8,3 +8,11 @@ format = "map"
 persist = true
 default = "in_house"
 values = { in_house = 0, at_portal = 1 }
+
+# Hides the servant from the Servants' Guild while they're working for the player
+[house_servant]
+id = 2190
+format = "map"
+persist = true
+default = "none"
+values = { none = 0, rick = 1, maid = 3, cook = 5, butler = 6, demon_butler = 8 }

@@ -2,6 +2,7 @@ package content.skill.construction
 
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.quest.questCompleted
 import content.skill.construction.House.Companion.houseBase
 import content.skill.construction.House.Companion.houseOwner
 import content.skill.construction.House.Companion.inOwnHouse
@@ -9,10 +10,15 @@ import content.skill.construction.House.Companion.leaveHouse
 import content.skill.construction.HouseFurniture.Companion.pick
 import content.skill.construction.HouseGrid.roomPosition
 import content.skill.construction.HouseGrid.roomZone
+import content.skill.construction.HouseHotspots.directPortal
 import content.skill.construction.HouseHotspots.houseFurniture
+import content.skill.construction.HouseHotspots.portalDirection
 import content.skill.construction.HouseLoader.furnishRoom
+import content.skill.construction.HouseRooms.houseRoomIds
+import content.skill.construction.HouseRooms.houseRoomPositions
 import content.skill.magic.spell.SpellRunes
 import content.skill.summoning.follower
+import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -37,13 +43,11 @@ import world.gregs.voidps.type.Zone
 
 /**
  * Portal chamber portals are directed to a teleport destination by the centrepiece, costing a hundred casts worth of runes.
- * Each portal hotspot's variant stores the destination so the room is furnished with the directed portal.
  * https://oldschool.runescape.wiki/w/Portal_chamber
  */
 class HousePortalChamber : Script {
     private val runeMultiplier = 100
     private val scryLocations = listOf("Varrock", "Camelot", "Falador", "Entrance portal")
-    private val portalSpaces = listOf("portal_chamber_portal_space", "portal_chamber_portal_space_2", "portal_chamber_portal_space_3")
 
     init {
         objectOperate("Enter", "teak_portal_*,mahogany_portal_*,marble_portal_*") { (target) ->
@@ -81,16 +85,19 @@ class HousePortalChamber : Script {
             val position = roomPosition(base, target.tile.zone) ?: return@objectOperate
             val portals = portalSpaces.filter { houseFurniture(position, it) != null }
             if (portals.isEmpty()) {
-                message("You need to build a portal frame first.") // TODO proper message
+                // https://rsprox.net/download/2853
+                statement("You should build a portal frame first.")
                 return@objectOperate
             }
-            // TODO proper portal names
-            val portal = if (portals.size == 1) 1 else choice(portals.indices.map { "Portal ${it + 1}" }, "Direct which portal?")
-            if (portal == -1) {
+            // https://youtu.be/mBbgDe9Ps3k?t=31
+            statement("To direct a portal you need enough runes for <col=800000>100</col> castings of that<br>teleport spell.<br><col=000000>(Combination runes and staffs cannot be used.)")
+            val destinations = Tables.get("house_portals").rows()
+            val names = portals.mapIndexed { index, space -> "${index + 1}: ${destinations.getOrNull(portalDirection(position, space) - 1)?.string("name") ?: "Nowhere"}" }
+            val portal = choice(names + "Cancel", "Redirect which portal?")
+            if (portal !in 1..portals.size) {
                 return@objectOperate
             }
-            val destinations = Tables.get("house_portals").rows() // TODO dest should be based on the portals setup
-            val index = pick(destinations.map { it.string("name") })
+            val index = pick(destinations.map { it.string("name") }, title = "Select a destination")
             if (index == -1) {
                 return@objectOperate
             }
@@ -125,15 +132,19 @@ class HousePortalChamber : Script {
 
     /**
      * Directs the portal on [hotspot] in the room at [position] to [destination]
-     * TODO quest requirements for Ardougne (Plague City), Yanille (Watchtower) and Kharyrll (Desert Treasure)
      */
-    private fun Player.direct(base: Zone, position: Int, hotspot: String, destination: RowDefinition, direction: Int) {
+    private suspend fun Player.direct(base: Zone, position: Int, hotspot: String, destination: RowDefinition, direction: Int) {
         if (houseBase() != base || houseFurniture(position, hotspot) == null) {
             return
         }
-        val variant = Tables.string("house_hotspots.$hotspot.variant")
-        if (get(variant, 0) == direction) {
-            message("That portal is already directed there.") // TODO proper message
+        if (portalDirection(position, hotspot) == direction) {
+            // https://rsprox.net/download/2852
+            statement("That portal already leads there.")
+            return
+        }
+        val quest = destination.stringOrNull("quest")
+        if (quest != null && !questCompleted(quest)) {
+            message("You need to have completed the ${quest.toTitleCase()} quest to direct a portal there.") // TODO proper message
             return
         }
         // You see one adventurer in the area.
@@ -146,16 +157,31 @@ class HousePortalChamber : Script {
         }
         val runes = SpellRunes.requiredItems(book, spell)?.map { (id, amount) -> Item(id, amount * runeMultiplier) } ?: return
         if (!inventory.remove(runes)) {
-            message("You need ${runes.joinToString { "${it.amount} ${it.def.name.lowercase()}s" }} to direct the portal there.") // TODO proper message
+            statement("You do not have enough runes. To create a portal you need enough<br>runes for <col=800000>$runeMultiplier</col> castings of that teleport spell.<br><col=000000>(Combination runes and staffs cannot be used.)")
             return
         }
-        set(variant, direction)
+        directPortal(position, hotspot, direction)
         GameObjects.reset(roomZone(base, position))
         furnishRoom(base, position, get("house_build_mode", false))
-        message("Your portal is now directed to ${destination.string("name")}.") // TODO proper message
     }
 
     companion object {
+        private val portalSpaces = listOf("portal_chamber_portal_space", "portal_chamber_portal_space_2", "portal_chamber_portal_space_3")
+
+        /**
+         * Moves directions saved when every portal chamber shared them into each of the players portal chambers
+         */
+        fun Player.movePortals() {
+            for ((index, variable) in listOf("house_portal", "house_portal_2", "house_portal_3").withIndex()) {
+                val direction: Int = remove(variable) ?: continue
+                for ((room, id) in houseRoomIds.withIndex()) {
+                    if (id == "portal_chamber" && direction > 0) {
+                        directPortal(houseRoomPositions[room], portalSpaces[index], direction)
+                    }
+                }
+            }
+        }
+
         /**
          * Stops scrying through a scrying pool, returning the tile the player was standing on in the house or null if they weren't scrying
          */

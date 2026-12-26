@@ -6,3 +6,24 @@ id = 612
 flight_time = 30
 curve = 2
 size_offset = 128
+
+[poh_spike_trap]
+id = 615
+
+[poh_man_trap]
+id = 616
+
+[poh_plant_trap_start]
+id = 617
+
+[poh_plant_trap_end]
+id = 618
+
+[poh_plant_trap_loop]
+id = 619
+
+[poh_marble_trap_start]
+id = 620
+
+[poh_marble_trap_end]
+id = 621

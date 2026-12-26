@@ -60,7 +60,7 @@ drops = [
 roll = 3000
 drops = [
     { table = "elite_clue_scroll", chance = 30 },
-    { id = "kq_head", chance = 23 },
+    { id = "kalphite_queen_head", chance = 23 },
     { id = "dragon_chainbody", chance = 23 },
     { id = "dragon_2h_sword", chance = 11 },
     { id = "dragon_pickaxe", chance = 7 },

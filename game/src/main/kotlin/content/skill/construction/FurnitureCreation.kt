@@ -22,13 +22,17 @@ import content.skill.construction.HouseHotspots.addHouseFurniture
 import content.skill.construction.HouseHotspots.exitPortals
 import content.skill.construction.HouseHotspots.hotspot
 import content.skill.construction.HouseHotspots.houseFurniture
+import content.skill.construction.HouseHotspots.houseFurnitureIds
+import content.skill.construction.HouseHotspots.houseFurnitureRooms
 import content.skill.construction.HouseHotspots.removeHouseFurniture
+import content.skill.construction.HouseHotspots.returnedItems
 import content.skill.construction.HouseLoader.furnishRoom
 import content.skill.construction.HouseLoader.loadHouse
 import content.skill.construction.HouseLoader.placeFurniture
 import content.skill.construction.HouseRooms.houseRoom
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
@@ -37,15 +41,20 @@ import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.buildingMode
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectShape
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.contains
+import world.gregs.voidps.engine.inv.discharge
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.transact.TransactionError
@@ -60,7 +69,7 @@ import world.gregs.voidps.type.Zone
  */
 class FurnitureCreation : Script {
     private val combatRings = setOf("boxing_ring", "fencing_ring", "combat_ring", "ranging_pedestals", "balance_beam")
-    private val nailTypes = listOf("bronze_nails", "iron_nails", "steel_nails", "black_nails", "mithril_nails", "adamant_nails", "rune_nails")
+    private val crystalSawBoost = 3
 
     init {
         objectOperate("Build", "*_space*") { (target) ->
@@ -70,6 +79,35 @@ class FurnitureCreation : Script {
             }
             set("house_hotspot", target)
             openMenu(hotspot.itemList("furniture"))
+        }
+
+        for (hotspot in Tables.get("house_hotspots").rows()) {
+            for (furniture in hotspot.itemList("furniture")) {
+                val flatpack = Tables.itemOrNull("house_furniture.$furniture.flatpack") ?: continue
+                itemOnObjectOperate(flatpack, hotspot.rowId) { (target) ->
+                    if (inOwnHouse() && get("house_build_mode", false)) {
+                        build(target, furniture, flatpack = true)
+                    }
+                }
+            }
+        }
+
+        objectOperate("Build-in", "oak_cage,oak_and_steel_cage,steel_cage,spiked_cage,bone_cage") { (target) ->
+            val base = houseBase()
+            if (base == null || !inOwnHouse()) {
+                return@objectOperate
+            }
+            if (!get("house_build_mode", false)) {
+                buildingMode()
+                return@objectOperate
+            }
+            val floor = target.tile.zone.toCuboid().firstNotNullOfOrNull { GameObjects.findOrNull(it, "oubliette_floor_space_5") }
+            if (floor == null) {
+                message("There is already something in the cage.") // TODO proper message
+                return@objectOperate
+            }
+            set("house_hotspot", floor)
+            openMenu(Tables.itemList("house_hotspots.oubliette_floor_space_5.furniture"))
         }
 
         objectOperate("Upgrade") { (target) ->
@@ -175,6 +213,10 @@ class FurnitureCreation : Script {
                 if (!GameObjects.contains(target) || furniture == null) {
                     return@option
                 }
+                if (!freeBuild && !inventory.add(*returnedItems(position, hotspot).toTypedArray())) {
+                    inventoryFull()
+                    return@option
+                }
                 when (furniture) {
                     houseStairs(position) -> {
                         removeHouseStairs(if (stairsDown(position)) roomBelow(position) else roomAbove(position))
@@ -188,6 +230,9 @@ class FurnitureCreation : Script {
                     }
                     else -> {
                         removeHouseFurniture(position, hotspot)
+                        if (hotspot == "oubliette_prison") {
+                            removeHouseFurniture(position, "oubliette_floor")
+                        }
                         GameObjects.reset(target.tile.zone)
                         furnishRoom(base, position, buildMode = true)
                     }
@@ -221,7 +266,7 @@ class FurnitureCreation : Script {
         }
         interfaces.sendText("furniture_creation", "level_$slot", if (row == null) "" else "Level ${row.int("level")}")
         val flatpack = row?.itemOrNull("flatpack")
-        val buildable = row != null && has(Skill.Construction, row.int("level")) && (inventory.contains(materials) || (flatpack != null && inventory.contains(flatpack)))
+        val buildable = row != null && ((flatpack != null && inventory.contains(flatpack)) || (hasLevel(row) && inventory.contains(materials)))
         set("furniture_creation_hide_cross_$slot", row == null || freeBuild || buildable)
     }
 
@@ -240,14 +285,17 @@ class FurnitureCreation : Script {
         if (row.int("level") > Tables.int("house_workbenches.$workbench.level")) {
             return
         }
-        if (!has(Skill.Construction, row.int("level"), message = true)) {
-            return
-        }
-        if (!inventory.contains("hammer", "saw")) {
-            message("You need a saw and a hammer in order to make furniture.")
+        if (!hasLevel(row, message = true) || !hasTools(row)) {
             return
         }
         val materials = materials(row)
+        if (!inventory.contains(materials)) {
+            missingMaterials(materials)
+            return
+        }
+        if (!bendNails(row)) {
+            return
+        }
         inventory.transaction {
             for (item in materials) {
                 remove(item.id, item.amount)
@@ -258,11 +306,12 @@ class FurnitureCreation : Script {
             missingMaterials(materials)
             return
         }
+        useTool(row)
         anim("construction_build")
         exp(Skill.Construction, row.int("xp") / 10.0)
     }
 
-    private suspend fun Player.build(target: GameObject, furniture: String) {
+    private suspend fun Player.build(target: GameObject, furniture: String, flatpack: Boolean = false) {
         val base = houseBase()
         if (base == null || !inOwnHouse() || !get("house_build_mode", false) || !GameObjects.contains(target)) {
             return
@@ -270,7 +319,7 @@ class FurnitureCreation : Script {
         val position = roomPosition(base, target.tile.zone) ?: return
         val hotspot = hotspot(GameObjects.original(target) ?: target) ?: return
         val row = Rows.getOrNull("house_furniture.$furniture") ?: return
-        if (!canBuild(row) || !canUpgrade(position, hotspot, row)) {
+        if ((!flatpack && !canBuild(row)) || !canUpgrade(position, hotspot, row)) {
             return
         }
         val down = Tables.objOrNull("house_rooms.${houseRoom(position)}.stairs_down")
@@ -285,38 +334,43 @@ class FurnitureCreation : Script {
             }
             return
         }
-        build(base, target, position, hotspot, furniture)
+        build(base, target, position, hotspot, furniture, flatpack)
     }
 
     /**
      * Builds [furniture] on [hotspot] in the room at [position], replacing any furniture it's upgrading.
      * Staircases are built on both floors.
      */
-    private suspend fun Player.build(base: Zone, target: GameObject, position: Int, hotspot: String, furniture: String) {
+    private suspend fun Player.build(base: Zone, target: GameObject, position: Int, hotspot: String, furniture: String, flatpack: Boolean = false) {
         if (houseBase() != base || !GameObjects.contains(target)) {
             return
         }
         val row = Rows.getOrNull("house_furniture.$furniture") ?: return
-        if (!canBuild(row) || !canUpgrade(position, hotspot, row)) {
+        if ((!flatpack && !canBuild(row)) || !canUpgrade(position, hotspot, row)) {
             return
         }
-        val flatpack = row.itemOrNull("flatpack")
         val materials = materials(row)
-        val packed = !freeBuild && flatpack != null && !inventory.contains(materials) && inventory.contains(flatpack)
+        val packed = flatpack || usesFlatpack(row)
         if (packed) {
-            if (!inventory.remove(flatpack)) {
+            if (!inventory.remove(row.item("flatpack"))) {
                 return
             }
-        } else if (!freeBuild && !inventory.remove(materials)) {
-            missingMaterials(materials)
-            return
+        } else if (!freeBuild) {
+            if (!bendNails(row)) {
+                return
+            }
+            if (!inventory.remove(materials)) {
+                missingMaterials(materials)
+                return
+            }
         }
         val upgrade = houseFurniture(position, hotspot) != null
         if (upgrade) {
             removeHouseFurniture(position, hotspot)
         }
         addHouseFurniture(position, hotspot, furniture)
-        if (upgrade) {
+        // The rest of the chapel changes to match its icon
+        if (upgrade || hotspot == "chapel_icon_space") {
             GameObjects.reset(target.tile.zone)
             furnishRoom(base, position, buildMode = true)
         } else if (furniture == houseStairs(position)) {
@@ -325,19 +379,34 @@ class FurnitureCreation : Script {
         } else if ((furniture == "dungeon_entrance" || furniture in trapdoors) && connectStairs(roomBelow(position))) {
             loadHouse(base, buildMode = true)
         } else {
-            placeFurniture(target.tile.zone, hotspot, furniture)
+            placeFurniture(target.tile.zone, position, hotspot, furniture)
         }
-        anim(if (target.shape < ObjectShape.CENTRE_PIECE_STRAIGHT) "human_poh_build_wall" else "construction_build")
+        val plant = row.string("tool") == "watering_can"
+        anim(
+            when {
+                plant -> "farming_watering"
+                target.shape < ObjectShape.CENTRE_PIECE_STRAIGHT -> "human_poh_build_wall"
+                else -> "construction_build"
+            },
+        )
         if (furniture in combatRings && tile.zone == target.tile.zone) {
             moveToEdge()
         }
         if (!freeBuild && !packed) {
-            exp(Skill.Construction, row.int("xp") / 10.0)
+            useTool(row)
+            val xp = row.int("xp") / 10.0
+            exp(Skill.Construction, xp)
+            if (plant) {
+                exp(Skill.Farming, xp)
+            }
+            for (skill in row.intListOrNull("xp_skills") ?: emptyList()) {
+                exp(Skill.all[skill], row.int("skill_xp") / 10.0)
+            }
         }
     }
 
     private suspend fun Player.missingMaterials(materials: List<Item>) {
-        val items = materials.joinToString { "<${if (inventory.contains(it.id, it.amount)) "black" else "red"}>${it.amount}x ${it.def.name}" }
+        val items = materials.joinToString { "<${if (inventory.contains(it.id, it.amount)) "black" else "red"}>${it.amount} x ${it.def.name}" }
         statement("You don't have the right materials:<br>$items")
     }
 
@@ -353,11 +422,20 @@ class FurnitureCreation : Script {
     /**
      * Whether [row] can be built on [hotspot] in the room at [position], furniture already built can only be replaced
      * by better furniture, and furniture which upgrades another can only be built on top of it.
+     * Some furniture also needs others in the same room first.
      */
     private fun Player.canUpgrade(position: Int, hotspot: String, row: RowDefinition): Boolean {
         val current = houseFurniture(position, hotspot)
         val required = row.itemOrNull("upgrade")
         if (required != null && current != required) {
+            // https://youtu.be/7VRYU4UqbYo?t=87
+            message("That can only be built by upgrading the previous piece of furniture.")
+            return false
+        }
+        val rooms = houseFurnitureRooms
+        val requires = Tables.itemListOrNull("house_furniture.${row.rowId}.requires")
+        if (requires != null && houseFurnitureIds.withIndex().none { rooms[it.index] == position && it.value in requires }) {
+            missingFurniture(requires.first())
             return false
         }
         if (current == null) {
@@ -367,19 +445,19 @@ class FurnitureCreation : Script {
         return furniture.indexOf(row.rowId) > furniture.indexOf(current)
     }
 
+    private fun Player.missingFurniture(furniture: String) {
+        val name = ItemDefinitions.get(furniture).name.lowercase()
+        message("You need to build${name.an()} $name first.") // TODO proper message
+    }
+
     private suspend fun Player.canBuild(row: RowDefinition): Boolean {
-        if (freeBuild) {
+        if (freeBuild || usesFlatpack(row)) {
             return true
         }
-        if (!has(Skill.Construction, row.int("level"), message = true)) {
+        if (!hasLevel(row, message = true)) {
             return false
         }
-        val flatpack = row.itemOrNull("flatpack")
-        if (flatpack != null && inventory.contains(flatpack)) {
-            return true
-        }
-        if (!inventory.contains("hammer", "saw")) {
-            message("You need a saw and a hammer in order to make furniture.")
+        if (!hasTools(row)) {
             return false
         }
         val materials = materials(row)
@@ -391,7 +469,106 @@ class FurnitureCreation : Script {
     }
 
     /**
-     * Materials needed to build [row], using the first type of nails the player has enough of
+     * Flatpacks can be built by anyone, they're only used when [row] can't be built from its materials
+     */
+    private fun Player.usesFlatpack(row: RowDefinition): Boolean {
+        val flatpack = row.itemOrNull("flatpack")
+        if (freeBuild || flatpack == null || !inventory.contains(flatpack)) {
+            return false
+        }
+        return !hasLevel(row) || !hasTools(row, message = false) || !inventory.contains(materials(row))
+    }
+
+    /**
+     * Whether the player has the level to build [row], crystal saws let furniture made with a saw be built three levels early
+     */
+    private fun Player.hasLevel(row: RowDefinition, message: Boolean = false): Boolean {
+        val skill = row.skillOrNull("skill")
+        if (skill != null && !has(skill, row.int("skill_level"), message)) {
+            return false
+        }
+        val level = row.int("level")
+        val boosted = row.string("tool") == "saw" && inventory.contains("crystal_saw") && levels.get(Skill.Construction) + crystalSawBoost >= level
+        return boosted || has(Skill.Construction, level, message)
+    }
+
+    private fun Player.hasTools(row: RowDefinition, message: Boolean = true): Boolean {
+        when (row.string("tool")) {
+            "saw" -> if (!inventory.contains("hammer") || (!inventory.contains("saw") && !inventory.contains("crystal_saw"))) {
+                if (message) {
+                    message("You need a saw and a hammer in order to make furniture.")
+                }
+                return false
+            }
+            "watering_can" -> if (wateringCan() == -1) {
+                if (message) {
+                    // https://rsprox.net/download/2593
+                    message("You need a watering can with water in order to plant garden plants.")
+                }
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun Player.wateringCan(): Int = inventory.items.indexOfFirst { it.id.startsWith("watering_can_") && it.def.contains("charges") }
+
+    /**
+     * Uses up a charge of the crystal saw, even when a normal saw would do, or some water from a watering can
+     */
+    private fun Player.useTool(row: RowDefinition) {
+        val slot = when (row.string("tool")) {
+            "saw" -> inventory.indexOf("crystal_saw")
+            "watering_can" -> wateringCan()
+            else -> -1
+        }
+        if (slot != -1) {
+            inventory.discharge(this, slot)
+        }
+    }
+
+    /**
+     * Bends and uses up some extra nails while building [row], returning false if that doesn't leave enough to finish
+     */
+    private fun Player.bendNails(row: RowDefinition): Boolean {
+        val nails = row.int("nails")
+        if (nails == 0) {
+            return true
+        }
+        val type = nails(nails)
+        val chance = Tables.intRange("house_nails.$type.chance")
+        val spare = inventory.count(type) - nails
+        var bent = 0
+        repeat(nails) {
+            while (bent <= spare && !Level.success(levels.get(Skill.Construction), chance)) {
+                bent++
+            }
+        }
+        if (bent == 0) {
+            return true
+        }
+        inventory.remove(type, bent)
+        repeat(bent) {
+            message("You accidentally bend a nail.", ChatType.Filter)
+        }
+        if (bent > spare) {
+            message("You don't have enough nails left.")
+            return false
+        }
+        return true
+    }
+
+    /**
+     * The best type of nails the player has [amount] of, higher tiers are used first when several are carried
+     * https://oldschool.runescape.wiki/w/Nails
+     */
+    private fun Player.nails(amount: Int): String {
+        val types = Tables.get("house_nails").rows().map { it.rowId }
+        return types.lastOrNull { inventory.contains(it, amount) } ?: types.first()
+    }
+
+    /**
+     * Materials needed to build [row], using the best type of nails the player has enough of
      */
     private fun Player.materials(row: RowDefinition): List<Item> {
         val materials = row.itemList("materials").zip(row.intList("amounts")) { id, amount -> Item(id, amount) }
@@ -399,7 +576,6 @@ class FurnitureCreation : Script {
         if (nails == 0) {
             return materials
         }
-        val type = nailTypes.firstOrNull { inventory.contains(it, nails) } ?: nailTypes.first()
-        return materials + Item(type, nails)
+        return materials + Item(nails(nails), nails)
     }
 }

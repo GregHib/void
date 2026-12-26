@@ -1524,46 +1524,6 @@ id = 23340
 opened = "large_door_47_opened"
 examine = "A large double door."
 
-[door_299_opened]
-id = 13315
-examine = "Sturdy oak bars to keep prisoners in."
-
-[door_299_closed]
-id = 13314
-examine = "Sturdy oak bars to keep prisoners in."
-
-[door_301_opened]
-id = 13318
-examine = "Oak and steel bars to keep prisoners in."
-
-[door_301_closed]
-id = 13317
-examine = "Oak and steel bars to keep prisoners in."
-
-[door_303_opened]
-id = 13321
-examine = "teel bars to keep prisoners in."
-
-[door_303_closed]
-id = 13320
-examine = "Steel bars to keep prisoners in."
-
-[door_305_opened]
-id = 13324
-examine = "Steel bars with spikes!"
-
-[door_305_closed]
-id = 13323
-examine = "Steel bars with spikes!"
-
-[door_307_opened]
-id = 13327
-examine = "A cage of bones. How delightfully macabre."
-
-[door_307_closed]
-id = 13326
-examine = "A cage of bones. How delightfully macabre."
-
 [door_321_opened]
 id = 14750
 examine = "A tatty old door."

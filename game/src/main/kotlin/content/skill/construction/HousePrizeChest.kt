@@ -110,7 +110,8 @@ class HousePrizeChest : Script {
         val stored = get("house_prize_money", 0)
         val amount = intEntry("Enter amount:").coerceAtMost(capacity - stored)
         if (amount <= 0) {
-            message("The prize chest can't hold any more coins.") // TODO proper message
+            // https://rsprox.net/download/2745
+            item("coins_7", "That chest can only store ${capacity.toDigitGroupString()} coins.")
             return
         }
         val deposited = inventory.removeToLimit("coins", amount)

@@ -1,392 +1,527 @@
+# Prices to repair completely broken items, less is charged for ones which still have some use left
+# https://runescape.wiki/w/Template:Barrows_repair?oldid=2783645
+# https://runescape.wiki/w/Torva_armour?oldid=3831927
+# https://runescape.wiki/w/Zaryte_bow?oldid=3826189
 [repairable_items]
 repaired = "item"
+price = "int"
 
 [.ahrims_hood_100]
 repaired = "ahrims_hood"
+price = 60000
 
 [.ahrims_hood_75]
 repaired = "ahrims_hood"
+price = 60000
 
 [.ahrims_hood_50]
 repaired = "ahrims_hood"
+price = 60000
 
 [.ahrims_hood_25]
 repaired = "ahrims_hood"
+price = 60000
 
 [.ahrims_hood_broken]
 repaired = "ahrims_hood"
+price = 60000
 
 [.ahrims_staff_100]
 repaired = "ahrims_staff"
+price = 100000
 
 [.ahrims_staff_75]
 repaired = "ahrims_staff"
+price = 100000
 
 [.ahrims_staff_50]
 repaired = "ahrims_staff"
+price = 100000
 
 [.ahrims_staff_25]
 repaired = "ahrims_staff"
+price = 100000
 
 [.ahrims_staff_broken]
 repaired = "ahrims_staff"
+price = 100000
 
 [.ahrims_robe_top_100]
 repaired = "ahrims_robe_top"
+price = 90000
 
 [.ahrims_robe_top_75]
 repaired = "ahrims_robe_top"
+price = 90000
 
 [.ahrims_robe_top_50]
 repaired = "ahrims_robe_top"
+price = 90000
 
 [.ahrims_robe_top_25]
 repaired = "ahrims_robe_top"
+price = 90000
 
 [.ahrims_robe_top_broken]
 repaired = "ahrims_robe_top"
+price = 90000
 
 [.ahrims_robe_skirt_100]
 repaired = "ahrims_robe_skirt"
+price = 80000
 
 [.ahrims_robe_skirt_75]
 repaired = "ahrims_robe_skirt"
+price = 80000
 
 [.ahrims_robe_skirt_50]
 repaired = "ahrims_robe_skirt"
+price = 80000
 
 [.ahrims_robe_skirt_25]
 repaired = "ahrims_robe_skirt"
+price = 80000
 
 [.ahrims_robe_skirt_broken]
 repaired = "ahrims_robe_skirt"
+price = 80000
 
 [.dharoks_helm_100]
 repaired = "dharoks_helm"
+price = 60000
 
 [.dharoks_helm_75]
 repaired = "dharoks_helm"
+price = 60000
 
 [.dharoks_helm_50]
 repaired = "dharoks_helm"
+price = 60000
 
 [.dharoks_helm_25]
 repaired = "dharoks_helm"
+price = 60000
 
 [.dharoks_helm_broken]
 repaired = "dharoks_helm"
+price = 60000
 
 [.dharoks_greataxe_100]
 repaired = "dharoks_greataxe"
+price = 100000
 
 [.dharoks_greataxe_75]
 repaired = "dharoks_greataxe"
+price = 100000
 
 [.dharoks_greataxe_50]
 repaired = "dharoks_greataxe"
+price = 100000
 
 [.dharoks_greataxe_25]
 repaired = "dharoks_greataxe"
+price = 100000
 
 [.dharoks_greataxe_broken]
 repaired = "dharoks_greataxe"
+price = 100000
 
 [.dharoks_platebody_100]
 repaired = "dharoks_platebody"
+price = 90000
 
 [.dharoks_platebody_75]
 repaired = "dharoks_platebody"
+price = 90000
 
 [.dharoks_platebody_50]
 repaired = "dharoks_platebody"
+price = 90000
 
 [.dharoks_platebody_25]
 repaired = "dharoks_platebody"
+price = 90000
 
 [.dharoks_platebody_broken]
 repaired = "dharoks_platebody"
+price = 90000
 
 [.dharoks_platelegs_100]
 repaired = "dharoks_platelegs"
+price = 80000
 
 [.dharoks_platelegs_75]
 repaired = "dharoks_platelegs"
+price = 80000
 
 [.dharoks_platelegs_50]
 repaired = "dharoks_platelegs"
+price = 80000
 
 [.dharoks_platelegs_25]
 repaired = "dharoks_platelegs"
+price = 80000
 
 [.dharoks_platelegs_broken]
 repaired = "dharoks_platelegs"
+price = 80000
 
 [.guthans_helm_100]
 repaired = "guthans_helm"
+price = 60000
 
 [.guthans_helm_75]
 repaired = "guthans_helm"
+price = 60000
 
 [.guthans_helm_50]
 repaired = "guthans_helm"
+price = 60000
 
 [.guthans_helm_25]
 repaired = "guthans_helm"
+price = 60000
 
 [.guthans_helm_broken]
 repaired = "guthans_helm"
+price = 60000
 
 [.guthans_warspear_100]
 repaired = "guthans_warspear"
+price = 100000
 
 [.guthans_warspear_75]
 repaired = "guthans_warspear"
+price = 100000
 
 [.guthans_warspear_50]
 repaired = "guthans_warspear"
+price = 100000
 
 [.guthans_warspear_25]
 repaired = "guthans_warspear"
+price = 100000
 
 [.guthans_warspear_broken]
 repaired = "guthans_warspear"
+price = 100000
 
 [.guthans_platebody_100]
 repaired = "guthans_platebody"
+price = 90000
 
 [.guthans_platebody_75]
 repaired = "guthans_platebody"
+price = 90000
 
 [.guthans_platebody_50]
 repaired = "guthans_platebody"
+price = 90000
 
 [.guthans_platebody_25]
 repaired = "guthans_platebody"
+price = 90000
 
 [.guthans_platebody_broken]
 repaired = "guthans_platebody"
+price = 90000
 
 [.guthans_chainskirt_100]
 repaired = "guthans_chainskirt"
+price = 80000
 
 [.guthans_chainskirt_75]
 repaired = "guthans_chainskirt"
+price = 80000
 
 [.guthans_chainskirt_50]
 repaired = "guthans_chainskirt"
+price = 80000
 
 [.guthans_chainskirt_25]
 repaired = "guthans_chainskirt"
+price = 80000
 
 [.guthans_chainskirt_broken]
 repaired = "guthans_chainskirt"
+price = 80000
 
 [.karils_coif_100]
 repaired = "karils_coif"
+price = 60000
 
 [.karils_coif_75]
 repaired = "karils_coif"
+price = 60000
 
 [.karils_coif_50]
 repaired = "karils_coif"
+price = 60000
 
 [.karils_coif_25]
 repaired = "karils_coif"
+price = 60000
 
 [.karils_coif_broken]
 repaired = "karils_coif"
+price = 60000
 
 [.karils_crossbow_100]
 repaired = "karils_crossbow"
+price = 100000
 
 [.karils_crossbow_75]
 repaired = "karils_crossbow"
+price = 100000
 
 [.karils_crossbow_50]
 repaired = "karils_crossbow"
+price = 100000
 
 [.karils_crossbow_25]
 repaired = "karils_crossbow"
+price = 100000
 
 [.karils_crossbow_broken]
 repaired = "karils_crossbow"
+price = 100000
 
 [.karils_top_100]
 repaired = "karils_top"
+price = 90000
 
 [.karils_top_75]
 repaired = "karils_top"
+price = 90000
 
 [.karils_top_50]
 repaired = "karils_top"
+price = 90000
 
 [.karils_top_25]
 repaired = "karils_top"
+price = 90000
 
 [.karils_top_broken]
 repaired = "karils_top"
+price = 90000
 
 [.karils_skirt_100]
 repaired = "karils_skirt"
+price = 80000
 
 [.karils_skirt_75]
 repaired = "karils_skirt"
+price = 80000
 
 [.karils_skirt_50]
 repaired = "karils_skirt"
+price = 80000
 
 [.karils_skirt_25]
 repaired = "karils_skirt"
+price = 80000
 
 [.karils_skirt_broken]
 repaired = "karils_skirt"
+price = 80000
 
 [.torags_helm_100]
 repaired = "torags_helm"
+price = 60000
 
 [.torags_helm_75]
 repaired = "torags_helm"
+price = 60000
 
 [.torags_helm_50]
 repaired = "torags_helm"
+price = 60000
 
 [.torags_helm_25]
 repaired = "torags_helm"
+price = 60000
 
 [.torags_helm_broken]
 repaired = "torags_helm"
+price = 60000
 
 [.torags_hammers_100]
 repaired = "torags_hammers"
+price = 100000
 
 [.torags_hammers_75]
 repaired = "torags_hammers"
+price = 100000
 
 [.torags_hammers_50]
 repaired = "torags_hammers"
+price = 100000
 
 [.torags_hammers_25]
 repaired = "torags_hammers"
+price = 100000
 
 [.torags_hammers_broken]
 repaired = "torags_hammers"
+price = 100000
 
 [.torags_platebody_100]
 repaired = "torags_platebody"
+price = 90000
 
 [.torags_platebody_75]
 repaired = "torags_platebody"
+price = 90000
 
 [.torags_platebody_50]
 repaired = "torags_platebody"
+price = 90000
 
 [.torags_platebody_25]
 repaired = "torags_platebody"
+price = 90000
 
 [.torags_platebody_broken]
 repaired = "torags_platebody"
+price = 90000
 
 [.torags_platelegs_100]
 repaired = "torags_platelegs"
+price = 80000
 
 [.torags_platelegs_75]
 repaired = "torags_platelegs"
+price = 80000
 
 [.torags_platelegs_50]
 repaired = "torags_platelegs"
+price = 80000
 
 [.torags_platelegs_25]
 repaired = "torags_platelegs"
+price = 80000
 
 [.torags_platelegs_broken]
 repaired = "torags_platelegs"
+price = 80000
 
 [.veracs_helm_100]
 repaired = "veracs_helm"
+price = 60000
 
 [.veracs_helm_75]
 repaired = "veracs_helm"
+price = 60000
 
 [.veracs_helm_50]
 repaired = "veracs_helm"
+price = 60000
 
 [.veracs_helm_25]
 repaired = "veracs_helm"
+price = 60000
 
 [.veracs_helm_broken]
 repaired = "veracs_helm"
+price = 60000
 
 [.veracs_flail_100]
 repaired = "veracs_flail"
+price = 100000
 
 [.veracs_flail_75]
 repaired = "veracs_flail"
+price = 100000
 
 [.veracs_flail_50]
 repaired = "veracs_flail"
+price = 100000
 
 [.veracs_flail_25]
 repaired = "veracs_flail"
+price = 100000
 
 [.veracs_flail_broken]
 repaired = "veracs_flail"
+price = 100000
 
 [.veracs_brassard_100]
 repaired = "veracs_brassard"
+price = 90000
 
 [.veracs_brassard_75]
 repaired = "veracs_brassard"
+price = 90000
 
 [.veracs_brassard_50]
 repaired = "veracs_brassard"
+price = 90000
 
 [.veracs_brassard_25]
 repaired = "veracs_brassard"
+price = 90000
 
 [.veracs_brassard_broken]
 repaired = "veracs_brassard"
+price = 90000
 
 [.veracs_plateskirt_100]
 repaired = "veracs_plateskirt"
+price = 80000
 
 [.veracs_plateskirt_75]
 repaired = "veracs_plateskirt"
+price = 80000
 
 [.veracs_plateskirt_50]
 repaired = "veracs_plateskirt"
+price = 80000
 
 [.veracs_plateskirt_25]
 repaired = "veracs_plateskirt"
+price = 80000
 
 [.veracs_plateskirt_broken]
 repaired = "veracs_plateskirt"
+price = 80000
 
 [.torva_full_helm_broken]
 repaired = "torva_full_helm"
+price = 500000
 
 [.torva_platebody_broken]
 repaired = "torva_platebody"
+price = 2000000
 
 [.torva_platelegs_broken]
 repaired = "torva_platelegs"
+price = 1000000
 
 [.pernix_cowl_broken]
 repaired = "pernix_cowl"
+price = 500000
 
 [.pernix_body_broken]
 repaired = "pernix_body"
+price = 2000000
 
 [.pernix_chaps_broken]
 repaired = "pernix_chaps"
+price = 1000000
 
 [.virtus_mask_broken]
 repaired = "virtus_mask"
+price = 500000
 
 [.virtus_robe_top_broken]
 repaired = "virtus_robe_top"
+price = 2000000
 
 [.virtus_robe_legs_broken]
 repaired = "virtus_robe_legs"
+price = 1000000
 
 [.zaryte_bow_broken]
 repaired = "zaryte_bow"
+price = 2000000

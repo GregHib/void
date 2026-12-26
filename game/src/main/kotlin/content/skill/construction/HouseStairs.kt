@@ -27,9 +27,10 @@ import content.skill.construction.RoomCreation.Companion.hasRoomSpace
 import content.skill.construction.RoomCreation.Companion.removeRoom
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.chat.notImplemented
+import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 
@@ -52,8 +53,21 @@ class HouseStairs : Script {
         }
 
         objectOperate("Open", "oak_trapdoor,teak_trapdoor,mahogany_trapdoor") { (target) ->
-            notImplemented()
-            return@objectOperate
+            if (houseBase() == null) {
+                return@objectOperate
+            }
+            if (!inOwnHouse()) {
+                message("Only the owner of the house can use the trapdoor.") // TODO proper message
+                return@objectOperate
+            }
+            target.replace("${target.id}_opened")
+        }
+
+        objectOperate("Close", "oak_trapdoor_opened,teak_trapdoor_opened,mahogany_trapdoor_opened") { (target) ->
+            target.replace(target.id.removeSuffix("_opened"))
+        }
+
+        objectOperate("Go-down", "oak_trapdoor_opened,teak_trapdoor_opened,mahogany_trapdoor_opened") { (target) ->
             val base = houseBase() ?: return@objectOperate
             val owner = houseOwner() ?: return@objectOperate
             if (!inOwnHouse()) {
@@ -69,10 +83,15 @@ class HouseStairs : Script {
         objectOperate("Climb", "oak_ladder,teak_ladder,mahogany_ladder") { (target) ->
             val base = houseBase() ?: return@objectOperate
             val owner = houseOwner() ?: return@objectOperate
+            if (!inOwnHouse() && owner["house_challenge_mode", false]) {
+                // https://rsprox.net/download/2530
+                message("Only the house owner can open the trapdoor from below during challenge mode.")
+                return@objectOperate
+            }
             val position = roomPosition(base, target.tile.zone) ?: return@objectOperate
             val above = roomAbove(position)
             anim("climb_up")
-            travel(base, position, above, owner.houseTrapdoor(above) != null, listOf("throne_room" to "Throne room"), "These stairs do not lead anywhere.", "below the throne room") // TODO "Do you want to build an oubliette below the throne room?"
+            travel(base, position, above, owner.houseTrapdoor(above) != null, listOf("throne_room" to "Throne room"), "These stairs do not lead anywhere.", "above the oubliette")
         }
 
         objectOperate("Climb-up", staircases) { (target) ->
@@ -93,7 +112,7 @@ class HouseStairs : Script {
             climb(base, position, up = !target.id.endsWith("_down"))
         }
 
-        objectOperate("Remove-room", "$staircases,dungeon_entrance,oak_trapdoor,teak_trapdoor,mahogany_trapdoor,oak_ladder,teak_ladder,mahogany_ladder") { (target) ->
+        objectOperate("Remove-room", "$staircases,dungeon_entrance,oak_trapdoor,teak_trapdoor,mahogany_trapdoor,oak_trapdoor_opened,teak_trapdoor_opened,mahogany_trapdoor_opened,oak_ladder,teak_ladder,mahogany_ladder") { (target) ->
             val base = houseBase()
             if (base == null || !inOwnHouse()) {
                 return@objectOperate
@@ -172,7 +191,9 @@ class HouseStairs : Script {
             return
         }
         val underground = roomLevel(to) == DUNGEON_LEVEL
-        statement("$nowhere<br>Do you want to build a room $place?")
+        // https://rsprox.net/download/2864
+        val room = rooms.singleOrNull()?.second?.lowercase() ?: "room"
+        statement("$nowhere<br>Do you want to build${room.an()} $room $place?")
         choice {
             for ((room, name) in rooms.filter { (room, _) -> Tables.bool("house_rooms.$room.dungeon") == underground }) {
                 option(name) {

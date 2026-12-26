@@ -2,6 +2,8 @@ package content.skill.construction
 
 import content.skill.construction.HouseGrid.ROOM_GRID
 import content.skill.construction.HouseGrid.START_ROOM
+import content.skill.construction.HouseHotspots.clearPortals
+import content.skill.construction.HouseHotspots.houseFurnitureRooms
 import content.skill.construction.HouseHotspots.removeHouseFurniture
 import world.gregs.voidps.engine.entity.character.player.Player
 
@@ -38,6 +40,17 @@ object HouseRooms {
         set("house_room_positions", houseRoomPositions.filterIndexed { i, _ -> i != index })
         set("house_room_rotations", houseRoomRotations.filterIndexed { i, _ -> i != index })
         removeHouseFurniture(position)
+        clearPortals(position)
+    }
+
+    /**
+     * Moves the room at [from] along with its furniture
+     */
+    fun Player.moveHouseRoom(from: Int, to: Int, rotation: Int) {
+        val index = houseRoomPositions.indexOf(from)
+        set("house_room_positions", houseRoomPositions.map { if (it == from) to else it })
+        set("house_room_rotations", houseRoomRotations.mapIndexed { i, turns -> if (i == index) rotation else turns })
+        set("house_furniture_rooms", houseFurnitureRooms.map { if (it == from) to else it })
     }
 
     /**
