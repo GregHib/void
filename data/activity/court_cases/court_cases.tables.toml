@@ -463,7 +463,7 @@ rotation = 0
 case = 8
 obj = "court_scene_dirt"
 tile = { x = 1928, y = 4999 }
-shape = 10
+shape = 22
 rotation = 0
 
 # Party Room: chest, lever and drawers from the map
@@ -627,7 +627,7 @@ rotation = 0
 case = 14
 obj = "court_scene_feather"
 tile = { x = 3110, y = 3366, level = 2 }
-shape = 22
+shape = 10
 rotation = 0
 
 # H.A.M. hideout: the cell door from the map
@@ -642,7 +642,7 @@ rotation = 1
 case = 15
 obj = "court_scene_receipt"
 tile = { x = 3170, y = 9625 }
-shape = 22
+shape = 10
 rotation = 0
 
 [court_scene_npcs]
@@ -660,8 +660,9 @@ direction = "NORTH"
 [.gamdin]
 case = 15
 npc = "court_gamdin_scene"
-tile = { x = 3170, y = 9618 }
-direction = "NORTH"
+# Outside the cell: its door blocks line of sight, so he could not be examined inside it
+tile = { x = 3170, y = 9622 }
+direction = "SOUTH"
 
 [.vidar]
 case = 15

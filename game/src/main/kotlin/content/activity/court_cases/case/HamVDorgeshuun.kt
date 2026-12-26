@@ -70,10 +70,9 @@ class HamVDorgeshuun :
             player<Neutral>("It says: Bob's Axes purchase receipt for one bronze hatchet. Cost: 15gp.")
         }
 
-        // Gamdin is behind the cell's bars.
-        itemOnNPCApproach("magnifying_glass_court_cases", "court_gamdin_scene") {
+        itemOnNPCOperate("magnifying_glass_court_cases", "court_gamdin_scene") {
             if (!CourtCases.onCase(this, CASE)) {
-                return@itemOnNPCApproach
+                return@itemOnNPCOperate
             }
             set("court_found_1", true)
             player<Neutral>("I can see what he's carrying: 1 opal, 1 raw chicken, logs, buttons, thread, 1 bronze hatchet, 1 pair of H.A.M. gloves, 1 steel pickaxe. That is an odd assortment of things to be carrying. The gloves have the initials 'V.I.' embroidered on the edge.")
