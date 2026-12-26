@@ -3,4 +3,15 @@ id = 5133
 persist = true
 format = "map"
 default = "unstarted"
-values = { unstarted = 0, completed = 90 }
+values = {
+  unstarted = 0,
+  started = 10,
+  first_beacon = 20,
+  first_beacon_lit = 30,
+  second_beacon = 40,
+  second_beacon_lit = 50,
+  restoke_beacon = 60,
+  beacon_restoked = 70,
+  report_back = 80,
+  completed = 90,
+}

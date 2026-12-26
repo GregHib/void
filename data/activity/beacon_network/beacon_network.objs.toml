@@ -1,0 +1,294 @@
+# Every player sees their own beacons, the objects placed on the map change with their varbits
+[beacon_unlit]
+id = 38429
+examine = "I could build a fire here."
+
+[beacon_loaded]
+id = 38430
+examine = "Nothing a tinderbox couldn't fix."
+
+[beacon_lit]
+id = 38431
+examine = "This fire is blazing brightly."
+
+[beacon_dying]
+id = 38432
+examine = "This fire is dying down."
+
+[beacon_snow_unlit]
+id = 38433
+examine = "I could build a fire here."
+
+[beacon_snow_loaded]
+id = 38434
+examine = "Nothing a tinderbox couldn't fix."
+
+[beacon_snow_lit]
+id = 38435
+examine = "This fire is blazing brightly."
+
+[beacon_snow_dying]
+id = 38436
+examine = "This fire is dying down."
+
+[beacon_grass_unlit]
+id = 38437
+examine = "I could build a fire here."
+
+[beacon_grass_loaded]
+id = 38438
+examine = "Nothing a tinderbox couldn't fix."
+
+[beacon_grass_lit]
+id = 38439
+examine = "This fire is blazing brightly."
+
+[beacon_grass_dying]
+id = 38440
+examine = "This fire is dying down."
+
+[beacon_river_salve]
+id = 38448
+
+[beacon_rag_and_bone_man]
+id = 38449
+
+[beacon_jolly_boar_inn]
+id = 38450
+
+[beacon_varrock_palace]
+id = 38451
+
+[beacon_grand_exchange]
+id = 38452
+
+[beacon_edgeville]
+id = 38453
+
+[beacon_monastery]
+id = 38454
+
+[beacon_goblin_village]
+id = 38455
+
+[beacon_burthorpe]
+id = 38456
+
+[beacon_death_plateau]
+id = 38457
+
+[beacon_trollheim]
+id = 38458
+
+[beacon_god_wars]
+id = 38459
+
+[beacon_chaos_temple]
+id = 38460
+
+[beacon_frozen_waste_plateau]
+id = 38461
+
+[beacon_pile_of_logs]
+id = 38447
+examine = "Specially cut logs for use with a beacon."
+
+[beacon_ladder_top_broken]
+id = 38468
+examine = "This ladder is too broken to climb."
+
+[beacon_ladder_top]
+id = 38469
+examine = "This ladder has been expertly repaired."
+
+[beacon_ladder_broken]
+id = 38470
+examine = "This ladder is too broken to climb."
+
+[beacon_ladder]
+id = 38471
+examine = "This ladder has been expertly repaired."
+
+[beacon_pegs_broken]
+id = 38480
+examine = "I could repair this make-shift ladder."
+
+[beacon_pegs]
+id = 38481
+examine = "These can be climbed."
+
+[beacon_pegs_top]
+id = 38486
+examine = "These can be climbed."
+
+[beacon_windbreak]
+id = 38493
+examine = "Stops the wind from blowing out my fire."
+
+[beacon_windbreak_broken]
+id = 38494
+examine = "I need to fix this."
+
+[beacon_death_plateau_ladder_top]
+id = 38488
+
+[beacon_death_plateau_ladder]
+id = 38489
+
+[beacon_god_wars_windbreak]
+id = 38495
+
+[beacon_chaos_temple_ladder_top]
+id = 38497
+
+[beacon_chaos_temple_ladder]
+id = 38499
+
+[beacon_burthorpe_pegs]
+id = 38500
+
+[beacon_chest_river_salve]
+id = 55344
+examine = "A chest for storing logs."
+
+[beacon_chest_rag_and_bone_man]
+id = 55345
+examine = "A chest for storing logs."
+
+[beacon_chest_jolly_boar_inn]
+id = 55346
+examine = "A chest for storing logs."
+
+[beacon_chest_varrock_palace]
+id = 55347
+examine = "A chest for storing logs."
+
+[beacon_chest_grand_exchange]
+id = 55348
+examine = "A chest for storing logs."
+
+[beacon_chest_edgeville]
+id = 55349
+examine = "A chest for storing logs."
+
+[beacon_chest_monastery]
+id = 55350
+examine = "A chest for storing logs."
+
+[beacon_chest_goblin_village]
+id = 55351
+examine = "A chest for storing logs."
+
+[beacon_chest_burthorpe]
+id = 55352
+examine = "A chest for storing logs."
+
+[beacon_chest_death_plateau]
+id = 55353
+examine = "A chest for storing logs."
+
+[beacon_chest_trollheim]
+id = 55354
+examine = "A chest for storing logs."
+
+[beacon_chest_god_wars]
+id = 55355
+examine = "A chest for storing logs."
+
+[beacon_chest_chaos_temple]
+id = 55356
+examine = "A chest for storing logs."
+
+[beacon_chest_frozen_waste_plateau]
+id = 55357
+examine = "A chest for storing logs."
+
+[beacon_chest_river_salve_opened]
+id = 55358
+
+[beacon_chest_rag_and_bone_man_opened]
+id = 55359
+
+[beacon_chest_jolly_boar_inn_opened]
+id = 55360
+
+[beacon_chest_varrock_palace_opened]
+id = 55361
+
+[beacon_chest_grand_exchange_opened]
+id = 55362
+
+[beacon_chest_edgeville_opened]
+id = 55363
+
+[beacon_chest_monastery_opened]
+id = 55364
+
+[beacon_chest_goblin_village_opened]
+id = 55365
+
+[beacon_chest_burthorpe_opened]
+id = 55366
+
+[beacon_chest_death_plateau_opened]
+id = 55367
+
+[beacon_chest_trollheim_opened]
+id = 55368
+
+[beacon_chest_god_wars_opened]
+id = 55369
+
+[beacon_chest_chaos_temple_opened]
+id = 55370
+
+[beacon_chest_frozen_waste_plateau_opened]
+id = 55371
+
+[beacon_chest_empty]
+id = 55372
+examine = "A chest for storing logs."
+
+[beacon_chest_logs]
+id = 55373
+examine = "A chest for storing logs."
+
+[beacon_chest_oak_logs]
+id = 55374
+examine = "A chest for storing logs."
+
+[beacon_chest_willow_logs]
+id = 55375
+examine = "A chest for storing logs."
+
+[beacon_chest_arctic_pine_logs]
+id = 55376
+examine = "A chest for storing logs."
+
+[beacon_chest_achey_tree_logs]
+id = 55377
+examine = "A chest for storing logs."
+
+[beacon_chest_eucalyptus_logs]
+id = 55378
+examine = "A chest for storing logs."
+
+[beacon_chest_maple_logs]
+id = 55379
+examine = "A chest for storing logs."
+
+[beacon_chest_mahogany_logs]
+id = 55380
+examine = "A chest for storing logs."
+
+[beacon_chest_teak_logs]
+id = 55381
+examine = "A chest for storing logs."
+
+[beacon_chest_yew_logs]
+id = 55382
+examine = "A chest for storing logs."
+
+[beacon_chest_magic_logs]
+id = 55383
+examine = "A chest for storing logs."

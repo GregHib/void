@@ -1,0 +1,160 @@
+# Logs on each fire, when it was last at full strength (epoch seconds) and logs left with its keeper
+[beacon_river_salve_logs]
+persist = true
+format = "string"
+
+[beacon_river_salve_stoked]
+persist = true
+format = "int"
+
+[beacon_river_salve_spare_logs]
+persist = true
+format = "string"
+
+[beacon_rag_and_bone_man_logs]
+persist = true
+format = "string"
+
+[beacon_rag_and_bone_man_stoked]
+persist = true
+format = "int"
+
+[beacon_rag_and_bone_man_spare_logs]
+persist = true
+format = "string"
+
+[beacon_jolly_boar_inn_logs]
+persist = true
+format = "string"
+
+[beacon_jolly_boar_inn_stoked]
+persist = true
+format = "int"
+
+[beacon_jolly_boar_inn_spare_logs]
+persist = true
+format = "string"
+
+[beacon_varrock_palace_logs]
+persist = true
+format = "string"
+
+[beacon_varrock_palace_stoked]
+persist = true
+format = "int"
+
+[beacon_varrock_palace_spare_logs]
+persist = true
+format = "string"
+
+[beacon_grand_exchange_logs]
+persist = true
+format = "string"
+
+[beacon_grand_exchange_stoked]
+persist = true
+format = "int"
+
+[beacon_grand_exchange_spare_logs]
+persist = true
+format = "string"
+
+[beacon_edgeville_logs]
+persist = true
+format = "string"
+
+[beacon_edgeville_stoked]
+persist = true
+format = "int"
+
+[beacon_edgeville_spare_logs]
+persist = true
+format = "string"
+
+[beacon_monastery_logs]
+persist = true
+format = "string"
+
+[beacon_monastery_stoked]
+persist = true
+format = "int"
+
+[beacon_monastery_spare_logs]
+persist = true
+format = "string"
+
+[beacon_goblin_village_logs]
+persist = true
+format = "string"
+
+[beacon_goblin_village_stoked]
+persist = true
+format = "int"
+
+[beacon_goblin_village_spare_logs]
+persist = true
+format = "string"
+
+[beacon_burthorpe_logs]
+persist = true
+format = "string"
+
+[beacon_burthorpe_stoked]
+persist = true
+format = "int"
+
+[beacon_burthorpe_spare_logs]
+persist = true
+format = "string"
+
+[beacon_death_plateau_logs]
+persist = true
+format = "string"
+
+[beacon_death_plateau_stoked]
+persist = true
+format = "int"
+
+[beacon_death_plateau_spare_logs]
+persist = true
+format = "string"
+
+[beacon_trollheim_logs]
+persist = true
+format = "string"
+
+[beacon_trollheim_stoked]
+persist = true
+format = "int"
+
+[beacon_trollheim_spare_logs]
+persist = true
+format = "string"
+
+[beacon_god_wars_logs]
+persist = true
+format = "string"
+
+[beacon_god_wars_stoked]
+persist = true
+format = "int"
+
+[beacon_god_wars_spare_logs]
+persist = true
+format = "string"
+
+[beacon_chaos_temple_logs]
+persist = true
+format = "string"
+
+[beacon_chaos_temple_stoked]
+persist = true
+format = "int"
+
+[beacon_frozen_waste_plateau_logs]
+persist = true
+format = "string"
+
+[beacon_frozen_waste_plateau_stoked]
+persist = true
+format = "int"

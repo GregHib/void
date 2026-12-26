@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.palace
 
+import content.entity.player.AdventurersLogs
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -12,11 +13,26 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.entity.player.dialogue.type.statement
+import content.entity.player.inv.item.addOrDrop
 import content.quest.quest
+import content.quest.questComplete
+import content.quest.questCompleted
 import content.quest.questStage
+import content.quest.refreshQuestJournal
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
+import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.event.AuditLog
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.queue.longQueue
 
 class KingRoald : Script {
     init {
@@ -32,6 +48,20 @@ class KingRoald : Script {
             val whatLiesBelow = get("what_lies_below", 0)
             if (whatLiesBelow == 60 || whatLiesBelow == 61) {
                 surokOrSomethingElseChoice()
+                return@npcOperate
+            }
+
+            if (questCompleted("priest_in_peril") && quest("all_fired_up") != "unstarted") {
+                val beacons = questCompleted("all_fired_up")
+                choice("What do you want to do?") {
+                    option(if (beacons) "Talk about the beacons." else "Talk about All Fired Up.") {
+                        if (beacons) beaconQuestions() else beaconNews()
+                    }
+                    option("Greet the king.") {
+                        player<Happy>("Greetings, your majesty.")
+                        routeByItems()
+                    }
+                }
                 return@npcOperate
             }
 
@@ -54,6 +84,10 @@ class KingRoald : Script {
     }
 
     private suspend fun Player.priestInPerilGreeting() {
+        if (questCompleted("priest_in_peril") && quest("all_fired_up") == "unstarted") {
+            offerBeacons()
+            return
+        }
         npc<Quiz>("Well hello there. What do you want?")
         when (quest("priest_in_peril")) {
             "unstarted" -> startQuestRequest()
@@ -183,6 +217,222 @@ class KingRoald : Script {
         npc<Neutral>("You will have to excuse me, then. I am very busy as I have a kingdom to run!")
     }
 
+    // https://runescape.wiki/w/Transcript:All_Fired_Up
+
+    private suspend fun Player.offerBeacons() {
+        player<Happy>("Hello, Your Majesty. I am happy to report that the situation at the Temple of Paterdomus has been sorted. Misthalin's borders should once again be fully protected against the threats from Morytania.")
+        npc<Happy>("Excellent, excellent. The Kingdom of Misthalin is in your debt.")
+        player<Quiz>("In my debt? Does that mean you're going to give me fabulous rewards for my efforts?")
+        npc<Neutral>("Of course not; however, if it's rewards you're after, it occurs to me that you could be of even more service to the kingdom.")
+        if (!has(Skill.Firemaking, 43)) {
+            npc<Neutral>("Although, you might need a little more experience tending fires, first. If you're interested, come talk to me when you've had a bit more practice.")
+            statement("You need to have at least 43 Firemaking to start All Fired Up.")
+            return
+        }
+        choice {
+            option("Oh? Tell me more!") {
+                player<Quiz>("Oh? Tell me more.")
+                npc<Neutral>("Well, you see, because of the mounting threats from Morytania and the Wilderness, the southern kingdoms have banded together to take action.")
+                npc<Neutral>("We have constructed a network of beacons that stretch all the way from the source of the River Salve to the northwestern-most edge of the Wilderness.")
+                npc<Neutral>("Should there be any threat from these uncivilized lands, we'll be able to spread the word as fast as the light of the flames can travel.")
+                player<Quiz>("So, how could I be of help?")
+                npc<Neutral>("The task itself should be rather straightforward: I need you to help us test the network of beacons to make sure everything is in order, in case the worst should occur.")
+                choice("Start the All Fired Up quest?") {
+                    option<Happy>("I'd be happy to help.") {
+                        set("all_fired_up", "started")
+                        refreshQuestJournal()
+                        npc<Happy>("Excellent! The kingdom of Misthalin is eternally grateful.")
+                        player<Quiz>("So, what do I need to do?")
+                        npc<Neutral>("Talk to the head fire tender, Blaze Sharpeye - he'll explain everything. He is stationed just south of the Temple of Paterdomus, on the cliffs by the River Salve.")
+                        player<Happy>("Thank you, Your Majesty, I'll seek out Blaze straight away.")
+                        npc<Happy>("With speed, $name. The security of Misthalin is in your hands.")
+                    }
+                    option<Neutral>("Actually, I'm a bit busy right now.") {
+                        npc<Angry>("Then why are you wasting my time? Can you not appreciate that I have a kingdom to run?")
+                    }
+                }
+            }
+            option("Sorry, not interested.") {
+                player<Neutral>("Sorry, not interested. I'm much more interested in receiving rewards than I am in working for them.")
+                npc<Angry>("Then why are you wasting my time? Can you not appreciate that I have a kingdom to run?")
+            }
+        }
+    }
+
+    private suspend fun Player.beaconNews() {
+        npc<Neutral>("Ah, it's you again. Hello there.")
+        when (quest("all_fired_up")) {
+            "started" -> {
+                npc<Quiz>("So? Are you here to bring me news of the beacons?")
+                player<Confused>("Yes, about that: could you remind me where to go and what I need to do?")
+                npc<Neutral>("Just talk to Blaze Sharpeye, the finest fire tender this side of the River Salve. You'll find him near the Temple of Paterdomus. He'll tell you everything you need to know.")
+                player<Neutral>("Okay, thanks.")
+            }
+            "report_back" -> {
+                player<Happy>("I'm happy to report that the beacon network seems to be working as expected.")
+                npc<Happy>("Excellent! I'm delighted to hear it.")
+                player<Quiz>("So, about that reward you promised?")
+                npc<Neutral>("What happened to the days when adventurers felt rewarded in full by the knowledge of a job well done?")
+                player<Neutral>("Well, before my time, I'm afraid.")
+                npc<Neutral>("Hmph. Well, I suppose a king must stick to his word. Mind you, let me stress how grateful we are - and how grateful we'd be if you could continue helping us test the beacons.")
+                npc<Happy>("There is much more to be done and this is but a pittance compared to what I'm willing to offer for further assistance!")
+                completeAllFiredUp()
+            }
+            else -> {
+                npc<Quiz>("So? Are you here to bring me news of the beacons?")
+                player<Neutral>("Well, I've met with Blaze, but we've not finished testing the system.")
+                npc<Angry>("Then what are you doing talking to me? Don't you realise the security of Misthalin is at stake?")
+                player<Sad>("Sorry; I'll get right back to it.")
+                npc<Angry>("See that you do, and be quick about it!")
+            }
+        }
+    }
+
+    private fun Player.completeAllFiredUp() {
+        AuditLog.event(this, "quest_completed", "all_fired_up")
+        AdventurersLogs.questCompleted(this, "all_fired_up", points = 1)
+        set("all_fired_up", "completed")
+        jingle("quest_complete_1")
+        exp(Skill.Firemaking, 5500.0)
+        addOrDrop("coins", 20_000)
+        refreshQuestJournal()
+        inc("quest_points")
+        longQueue("quest_complete", 1) {
+            questComplete(
+                "All Fired Up",
+                "1 Quest Point",
+                "20,000 coins",
+                "5,500 Firemaking XP",
+                "Access to the beacon network",
+                item = "inferno_adze",
+            )
+        }
+    }
+
+    private suspend fun Player.beaconQuestions() {
+        player<Neutral>("I was wondering if you could tell me more about the beacons.")
+        npc<Neutral>("Of course. What would you like to know?")
+        var asking = true
+        while (asking) {
+            asking = false
+            choice {
+                val rewards = Tables.get("beacon_rewards").rows().map { it.rowId }.filter { get("${it}_earned", false) }
+                if (rewards.isNotEmpty()) {
+                    option<Happy>("I'm here to claim my reward!") {
+                        claimBeaconRewards(rewards)
+                        asking = true
+                    }
+                }
+                option<Quiz>("What else needs to be done to test the beacon network?") {
+                    npc<Neutral>("What *doesn't* need to be done is more like it! We need to make sure the entire beacon network is as robust as possible.")
+                    npc<Neutral>("I'd be extremely grateful if you'd help us by trying to keep as many beacons alight simultaneously as you possibly can.")
+                    player<Quiz>("How does that help?")
+                    npc<Neutral>("Well, obviously, it helps us verify that all the beacons are in good working order, of course.")
+                    npc<Happy>("The more testing, the better, $name. I have generous rewards for you if you manage to keep six, ten and all fourteen beacons alight simultaneously.")
+                    npc<Happy>("However, I'd be positively delighted if you continued on testing them day and night, over and over, relentlessly and without ceasing!")
+                    player<Neutral>("I see this means a great deal to you.")
+                    npc<Neutral>("Oh, it does. The safety of one's kingdom is of paramount importance, you know.")
+                    npc<Quiz>("Do you have any other questions for me, $name?")
+                    asking = true
+                }
+                if (rewards.isEmpty()) {
+                    option("Tell me about rewards.") {
+                        beaconRewards()
+                        asking = true
+                    }
+                }
+                option<Neutral>("I'd like a few more details, please.") {
+                    asking = beaconDetails()
+                }
+                option("I don't have anything more to talk about, actually.") {
+                    dismissed()
+                }
+            }
+        }
+    }
+
+    private suspend fun Player.dismissed() {
+        player<Neutral>("I don't have anything more to talk about, actually.")
+        npc<Angry>("Then begone; I am a busy man.")
+    }
+
+    private suspend fun Player.beaconRewards() {
+        player<Quiz>("Talk to me about rewards.")
+        npc<Neutral>("Ahem, well, it's all well and good having a network of beacons, but it's important to make sure it works properly...and remains working.")
+        npc<Neutral>("Thus, I'm willing to offer various rewards if you are willing to help me out.")
+        npc<Neutral>("There are rewards available for keeping six, ten and all fourteen beacons alight simultaneously.")
+        if (get("ring_of_fire_claimed", false)) {
+            npc<Neutral>("I've granted you the Ring of Fire for keeping six beacons alight.")
+        } else {
+            npc<Neutral>("For keeping six beacons alight, I'm prepared to grant you a ring that will aid you in Firemaking.")
+        }
+        if (get("flame_gloves_claimed", false)) {
+            npc<Neutral>("You've already claimed the Flame Gloves for keeping ten beacons alight.")
+        } else {
+            npc<Neutral>("For keeping ten beacons alight, I will grant you a pair of gloves that will work in combination with the ring.")
+        }
+        if (get("inferno_adze_claimed", false)) {
+            npc<Neutral>("For keeping all fourteen beacons alight simultaneously, you've been granted the Inferno Adze.")
+        } else {
+            npc<Neutral>("For keeping all fourteen beacons alight, well, I have the magnificent Inferno Adze - a fire-enchanting tool for both Woodcutting and Mining - that I'm prepared to part with. I think you'll find it of great use.")
+        }
+        player<Quiz>("How do I claim these rewards?")
+        npc<Neutral>("Just light the beacons! If you manage to keep the requisite number alight simultaneously, return to me and I'll have your reward waiting.")
+        player<Quiz>("But how will you know I've kept them lit?")
+        npc<Neutral>("Oh, don't you worry about that. I have my eyes and ears. Is there anything else?")
+    }
+
+    /**
+     * https://runescape.wiki/w/Transcript:King_Roald
+     */
+    private suspend fun Player.claimBeaconRewards(rewards: List<String>) {
+        for (reward in rewards) {
+            if (!inventory.add(reward)) {
+                inventoryFull()
+                return
+            }
+            set("${reward}_earned", false)
+            set("${reward}_claimed", true)
+            when (reward) {
+                "ring_of_fire" -> npc<Happy>("For keeping six beacons alight simultaneously, I present you with the Ring of Fire.")
+                // TODO proper messages, only the line for the ring is recorded
+                "flame_gloves" -> npc<Happy>("For keeping ten beacons alight simultaneously, I present you with the Flame Gloves.")
+                "inferno_adze" -> npc<Happy>("For keeping all fourteen beacons alight simultaneously, I present you with the Inferno Adze.")
+            }
+            player<Happy>("Thank you very much!")
+        }
+        npc<Happy>("Thank you again, $name. Misthalin is truly in your debt.")
+        npc<Quiz>("Is there anything else you'd like to ask me?")
+    }
+
+    /**
+     * @return whether to go back to the other beacon questions
+     */
+    private suspend fun Player.beaconDetails(): Boolean {
+        var more = true
+        choice {
+            option<Quiz>("Why have you created all these beacons?") {
+                npc<Neutral>("You've already had a glimpse of the dangers we face from Morytania. Further dangers threaten from the wilderness in the north.")
+                npc<Neutral>("Because of these mounting threats, the southern kingdoms have banded together to take action. We have constructed a network of beacons that stretch all the way from the source of the River Salve to the northwestern-most edge of the Wilderness.")
+                npc<Neutral>("Should there be any threat from these uncivilized lands, we'll be able to spread the word as fast as the light of the flames can travel.")
+            }
+            option<Quiz>("How will these beacons work in an emergency?") {
+                npc<Neutral>("Simple. I've equipped each fire tender with a stockpile of gnomish firelighters. In case of a real emergency, the beacons will burn with coloured flame.")
+                player<Quiz>("I see. I don't suppose you have any extra firelighters lying around that you want to get rid of, do you?")
+                npc<Angry>("Don't bother me with idle chatter. Is there anything else?")
+            }
+            option<Quiz>("Who are these fire tenders?") {
+                npc<Neutral>("These are special recruits from all around the civilized world. They've been carefully selected for their sharp eyes and long-distance vision.")
+                npc<Neutral>("Not to mention their dedication and reliability. We couldn't entrust such an important job to anyone, you know?")
+            }
+            option("I don't have anything more to talk about, actually.") {
+                dismissed()
+                more = false
+            }
+        }
+        return more
+    }
+
     private suspend fun Player.shieldOfArravRecovered() {
         player<Happy>("Your majesty, I have recovered the Shield Of Arrav; I would like to claim the reward.")
         npc<Quiz>("The Shield of Arrav, eh? Yes, I do recall my father, King Roald, put a reward out for that.")
@@ -258,8 +508,8 @@ class KingRoald : Script {
         // TODO: Priest in Peril branch from zombie palace
     }
 
-    fun ChoiceOption.talkAboutBeacons(): Unit = option<Neutral>("Talk about the beacons.") {
-        // TODO: beacons branch
+    fun ChoiceOption.talkAboutBeacons(): Unit = option("Talk about the beacons.") {
+        beaconQuestions()
     }
 
     fun ChoiceOption.moreOptions(): Unit = option<Neutral>("More...") {
