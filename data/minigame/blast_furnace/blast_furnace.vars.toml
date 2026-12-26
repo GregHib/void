@@ -1,0 +1,37 @@
+# Ore on the conveyor belt which hasn't reached the furnace, so logging out doesn't lose it
+# https://web.archive.org/web/20091026181756/http://www.runescape.com/kbase/guid/blast_furnace
+[blast_furnace_belt_coal]
+format = "int"
+persist = true
+
+[blast_furnace_belt_copper_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_tin_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_iron_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_silver_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_gold_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_mithril_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_adamantite_ore]
+format = "int"
+persist = true
+
+[blast_furnace_belt_runite_ore]
+format = "int"
+persist = true

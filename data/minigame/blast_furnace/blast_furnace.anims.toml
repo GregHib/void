@@ -1,0 +1,53 @@
+[blast_furnace_pump]
+id = 2432
+
+[blast_furnace_pedal]
+id = 2433
+
+[blast_furnace_ore_fall]
+id = 2434
+
+[blast_furnace_belt]
+id = 2435
+
+[blast_furnace_cogs]
+id = 2436
+
+[blast_furnace_belt_end]
+id = 2437
+
+[blast_furnace_cogs_end]
+id = 2438
+
+[blast_furnace_dispense]
+id = 2440
+
+[blast_furnace_coke_up]
+id = 2441
+
+[blast_furnace_coke_down]
+id = 2442
+
+[blast_furnace_coke_finish]
+id = 2443
+
+[blast_furnace_throw_bucket]
+id = 2450
+
+[blast_furnace_low_fuel_out]
+id = 2444
+
+[blast_furnace_low_fuel_in]
+id = 2445
+
+[blast_furnace_broken_part_out]
+id = 2446
+
+[blast_furnace_broken_part_in]
+id = 2447
+
+[blast_furnace_plan_flash]
+id = 2448
+
+[blast_furnace_plan_flash_off]
+id = 2449

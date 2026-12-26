@@ -83,7 +83,10 @@ class Anvil : Script {
         }
 
         itemOnObjectOperate("*_bar", "anvil*") {
-            if (!inventory.contains("hammer")) {
+            if (it.target.id == "anvil_blast_furnace" && !has(Skill.Smithing, 60, message = true)) {
+                return@itemOnObjectOperate
+            }
+            if (!hasHammer(this)) {
                 statement("You need a hammer to work the metal with.")
                 return@itemOnObjectOperate
             }
@@ -123,7 +126,7 @@ class Anvil : Script {
             interfaces.sendVisibility("smithing", "pickaxes", questCompleted("perils_of_ice_mountain"))
         }
 
-        itemOnObjectOperate("hammer", "anvil*", arrive = false) {
+        itemOnObjectOperate("hammer,blast_fusion_hammer", "anvil*", arrive = false) {
             message("To smith metal equipment, you must use the metal bar on the anvil.")
         }
 
@@ -167,7 +170,7 @@ class Anvil : Script {
             softTimers.stop("smithing")
             return
         }
-        if (!inventory.contains("hammer")) {
+        if (!hasHammer(this)) {
             message("You need a Hammer to smith items.")
             softTimers.stop("smithing")
             return
@@ -200,5 +203,12 @@ class Anvil : Script {
                 else -> logger.warn { "Error smithing ${this@smith} ${row.rowId} ${inventory.transaction.error} ${inventory.items.contentToString()}" }
             }
         }
+    }
+
+    companion object {
+        /**
+         * The blast fusion hammer works metal just as well as a regular one
+         */
+        fun hasHammer(player: Player) = player.inventory.contains("hammer") || player.inventory.contains("blast_fusion_hammer")
     }
 }

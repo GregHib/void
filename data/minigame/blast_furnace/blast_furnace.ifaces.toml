@@ -1,3 +1,105 @@
-[blast_furance_bar_stock]
+[blast_furnace_bar_stock]
+id = 28
+type = "main_screen"
+
+[.bronze_bar_name]
+id = 42
+
+[.bronze_bar]
+id = 43
+
+[.bronze_bar_all]
+id = 44
+
+[.iron_bar_name]
+id = 39
+
+[.iron_bar]
+id = 40
+
+[.iron_bar_all]
+id = 41
+
+[.steel_bar_name]
+id = 37
+
+[.steel_bar]
+id = 36
+
+[.steel_bar_all]
+id = 38
+
+[.mithril_bar_name]
+id = 34
+
+[.mithril_bar]
+id = 33
+
+[.mithril_bar_all]
+id = 35
+
+[.adamant_bar_name]
+id = 31
+
+[.adamant_bar]
+id = 30
+
+[.adamant_bar_all]
+id = 32
+
+[.rune_bar_name]
 id = 28
 
+[.rune_bar]
+id = 27
+
+[.rune_bar_all]
+id = 29
+
+[.silver_bar_name]
+id = 25
+
+[.silver_bar]
+id = 24
+
+[.silver_bar_all]
+id = 26
+
+[.gold_bar_name]
+id = 22
+
+[.gold_bar]
+id = 21
+
+[.gold_bar_all]
+id = 23
+
+# The crosses which flash as the foreman explains each station
+[blast_furnace_plan]
+id = 29
+type = "main_screen"
+
+[.stove]
+id = 2
+
+[.cogs]
+id = 13
+
+[.pump]
+id = 14
+
+[.gauge]
+id = 15
+
+[blast_furnace_gauge]
+id = 30
+type = "main_screen"
+
+[.low_fuel]
+id = 2
+
+[.broken_part]
+id = 3
+
+[.needle]
+id = 4
