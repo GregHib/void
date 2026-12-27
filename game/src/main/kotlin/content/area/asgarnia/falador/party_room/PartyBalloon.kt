@@ -1,6 +1,7 @@
 package content.area.asgarnia.falador.party_room
 
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.Item
@@ -30,6 +31,10 @@ class PartyBalloon : Script {
         balloon.remove(collision = false)
         GameObjects.add("${balloon.id}_popped", balloon.tile, balloon.shape, balloon.rotation, ticks = 2, collision = false)
         delay(1)
+        // Only the Party Room's balloons hold anything
+        if (balloon.tile !in Areas["falador_party_room"]) {
+            return
+        }
         val item = take() ?: return
         AuditLog.event(this, "party_room_balloon", item, balloon.tile)
         FloorItems.add(balloon.tile, item.id, item.amount, revealTicks = 60, disappearTicks = 120, owner = this)

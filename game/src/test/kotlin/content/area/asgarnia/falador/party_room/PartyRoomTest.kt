@@ -406,6 +406,21 @@ internal class PartyRoomTest : WorldTest() {
     }
 
     @Test
+    fun `A balloon outside the Party Room is empty`() {
+        dropping.add("rune_scimitar")
+        val tile = Tile(3221, 3218)
+        val balloon = createObject("party_balloon_red", tile)
+        val player = createPlayer(tile.addX(-1), "outside")
+
+        player.objectOption(balloon, "Burst")
+        tick(6)
+
+        assertEquals(null, GameObjects.getLayer(tile, ObjectLayer.GROUND))
+        assertTrue(FloorItems.at(tile).isEmpty())
+        assertFalse(dropping.isEmpty())
+    }
+
+    @Test
     fun `Stacks are split without losing any`() {
         setRandom(Random(1))
         dropping.add("lobster_noted", 1000)
