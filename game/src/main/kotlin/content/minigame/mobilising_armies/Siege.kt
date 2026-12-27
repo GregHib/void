@@ -15,6 +15,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -288,7 +289,8 @@ internal object Siege : Scenario {
         catapult.anim("mobilising_armies_catapult_fire")
         if (wall != null) {
             catapult.tile.add(1, 1).shoot("mobilising_armies_catapult_rock", wall.tile, delay = THROW_DELAY, flightTime = ROCK_TIME)
-            areaGfx("mobilising_armies_catapult_impact_$side", wall.tile, delay = THROW_DELAY + ROCK_TIME)
+            // On the wall's own tile the wall would hide it
+            areaGfx("mobilising_armies_catapult_impact_$side", wall.tile.add(Direction.valueOf(side.uppercase())), delay = THROW_DELAY + ROCK_TIME)
         }
         damageWall(game, side, amount("catapult_damage"), colour)
         val commander = MobilisingArmiesGame.commander(game, colour) ?: return
