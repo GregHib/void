@@ -34,6 +34,8 @@ import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.closeMenu
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -339,6 +341,8 @@ class ConquestBattle : Script {
             flagAppearance()
             playTrack("unavoidable_conflict")
             set("conquest_battle", true)
+            // Clicking a troop would otherwise take a step towards it, every square is within reach from the middle
+            start("movement_delay", -1)
             set("conquest_camera_limits", 0)
             set("conquest_command_points", 0)
             set("conquest_bot_command_points", 0)
@@ -528,6 +532,7 @@ class ConquestBattle : Script {
                 clear(key)
             }
             closeMenu()
+            stop("movement_delay")
             closeConquestInterfaces()
             appearance.hidden = false
             flagAppearance()

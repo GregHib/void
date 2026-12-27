@@ -92,6 +92,23 @@ class ConquestBattleTest : WorldTest() {
     }
 
     @Test
+    fun `The commander stays put when ordering troops at the edges of the board`() {
+        val player = startBattle()
+        val origin = player.tile
+        val scout = place(player, "conq_scout_dark", 2659, 9041)
+        val enemy = place(player, "conq_scout_light", 2678, 9060)
+
+        player.npcOption(scout, "Select")
+        tick(3)
+        assertEquals(scout.index, player["conquest_selected", -1])
+        player.npcOption(enemy, "Details")
+        tick(3)
+        assertEquals(enemy.index, player["conquest_details", -1])
+
+        assertEquals(origin, player.tile)
+    }
+
+    @Test
     fun `Troops can't move out of reach`() {
         val player = startBattle()
         val scout = place(player, "conq_scout_dark", 2668, 9045)

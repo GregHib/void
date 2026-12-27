@@ -33,6 +33,8 @@ import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.FontDefinitions
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -452,6 +454,7 @@ class ConquestTutorial : Script {
         clear("conquest_cooldown_battle_cry")
         restoreCommands()
         clear("conquest_command_points")
+        stop("movement_delay")
         closeConquestInterfaces()
         appearance.hidden = false
         flagAppearance()
@@ -475,6 +478,8 @@ class ConquestTutorial : Script {
             appearance.hidden = true
             flagAppearance()
             playTrack("conflict_avoidant")
+            // Clicking a troop would otherwise take a step towards it
+            start("movement_delay", -1)
             set("conquest_in_tutorial", true)
             set("conquest_camera_limits", 0)
             set("conquest_tutorial", "welcome")

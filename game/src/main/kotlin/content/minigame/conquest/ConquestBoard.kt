@@ -394,7 +394,7 @@ class ConquestBoard : Script {
         fun moveTroop(troop: NPC, tile: Tile): Int {
             val distance = troop.tile.distanceTo(tile)
             troop["conquest_movement"] = 0
-            // Faster troops run
+            // Scouts run, an Archer is seen walking in the tutorial
             troop.running = Rows.get("conquest_troops.${troop.id}").int("movement") > 4
             troop.walkTo(tile, noCollision = true, forceWalk = !troop.running)
             return if (troop.running) (distance + 1) / 2 else distance
