@@ -50,9 +50,16 @@ class QuickStartRoom : Script {
                 4 -> "healer"
                 else -> "any"
             }
+            val bots = AssaultBots.ask(this)
             walkToDelay(outside)
             set("quick_start_role", role)
+            set("quick_start_bots", bots)
             walkOverDelay(inside)
+            if (bots) {
+                message("Bots are on their way to fill any empty places.")
+            } else if (AssaultBots.enabled) {
+                message("You're waiting for other players. Leave the room and come back in to change your mind.")
+            }
             message(unready(this) ?: return@objectOperate)
         }
 
@@ -68,6 +75,7 @@ class QuickStartRoom : Script {
 
         exited("barbarian_assault_quick_start_room") {
             clear("quick_start_role")
+            clear("quick_start_bots")
             close("barbarian_assault_room_count")
             update()
         }
@@ -108,7 +116,9 @@ class QuickStartRoom : Script {
 
     private fun update() {
         val waiting = waiting()
-        val team = select(waiting.filter { unready(it) == null })
+        val ready = waiting.filter { unready(it) == null }
+        // Bots only play with those who asked for them
+        val team = select(ready.filter { !it.isBot }) ?: select(ready.filter { it.isBot || it["quick_start_bots", false] })
         if (team != null) {
             start(team)
             return
@@ -159,6 +169,9 @@ class QuickStartRoom : Script {
             }
             team.roles[player] = roles.getValue(player)
         }
+        if (members.all { it.isBot || it["quick_start_bots", false] }) {
+            team.bots = true
+        }
         val reason = AssaultRooms.unready(team)
         if (reason != null) {
             team.message(reason)
@@ -169,6 +182,7 @@ class QuickStartRoom : Script {
             player["barbarian_assault_wave"] = wave
             player["barbarian_assault_team"] = team
             player.clear("quick_start_role")
+            player.clear("quick_start_bots")
             player.message("Your team leader is ${team.leader.name}.") // TODO proper message
         }
         AssaultBots.watch(team)

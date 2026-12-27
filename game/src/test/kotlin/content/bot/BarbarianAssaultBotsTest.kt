@@ -11,8 +11,11 @@ import content.minigame.barbarian_assault.BarbarianAssault
 import content.minigame.barbarian_assault.PenanceWave
 import content.minigame.barbarian_assault.assaultTeam
 import content.minigame.barbarian_assault.penanceWave
+import dialogueContinue
+import dialogueOption
 import interfaceOption
 import itemOption
+import objectOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -22,6 +25,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.closeInterfaces
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
@@ -33,6 +37,7 @@ import world.gregs.voidps.engine.entity.character.player.equip.EquipType
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.type
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -94,6 +99,88 @@ class BarbarianAssaultBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Nobody is put in a team with bots unless they asked for them`() {
+        val alone = quickStarter("healer", bots = false)
+        assertEquals(emptyMap<String, Int>(), AssaultBots.needed())
+
+        val player = quickStarter("defender")
+        assertEquals(mapOf("quick_start" to 4), AssaultBots.needed())
+        List(4) { spawn(it) }.start()
+        until(20) { player.penanceWave != null }
+        assertFalse(alone in player.assaultTeam!!.members)
+        assertNull(alone.assaultTeam)
+        assertEquals(true, player.assaultTeam!!.bots)
+    }
+
+    @Test
+    fun `Real players start together whether or not they want bots`() {
+        val players = listOf("attacker", "defender", "collector", "healer", "any").mapIndexed { index, role -> quickStarter(role, bots = index == 0) }
+        until(10) { players.all { it.penanceWave != null } }
+        assertEquals(players.toSet(), players.first().assaultTeam!!.members.toSet())
+        // Whoever leads can still be asked
+        assertNull(players.first().assaultTeam!!.bots)
+    }
+
+    @Test
+    fun `Players are asked if they want bots at the quick start room's door`() {
+        Settings.load(mapOf("bots.minigame.barbarian_assault.max" to "20"))
+        for ((option, wanted) in listOf("line2" to false, "line1" to true)) {
+            val player = createPlayer(Tile(2605, 5277), "real_${count++}")
+            player["barbarian_assault_tutorial"] = 11
+            player.objectOption(GameObjects.find(Tile(2605, 5276), "barbarian_assault_door_quick_start"), "Pass")
+            tick(3)
+            player.dialogueContinue()
+            tick()
+            player.dialogueOption("line1")
+            tick()
+            player.dialogueOption("line2")
+            tick()
+            assertFalse(player.contains("quick_start_role"))
+            player.dialogueOption(option)
+            until(8) { player.tile in Areas["barbarian_assault_quick_start_room"] }
+            assertEquals("defender", player["quick_start_role", ""])
+            assertEquals(wanted, player["quick_start_bots", !wanted])
+        }
+    }
+
+    @Test
+    fun `Leaders are asked once if they want bots after choosing their role`() {
+        Settings.load(mapOf("bots.minigame.barbarian_assault.max" to "20"))
+        val leader = createPlayer(room(2), "leader")
+        leader.tele(room(2))
+        leader["barbarian_assault_tutorial"] = 11
+        leader["barbarian_assault_wave"] = 2
+        leader.inventory.add("scroll_barbarian_assault")
+        fun answer(option: String) {
+            leader.itemOption("Write-Role", "scroll_barbarian_assault")
+            tick()
+            leader.dialogueOption("line2")
+            tick()
+            leader.dialogueOption(option)
+            tick()
+        }
+
+        answer("line2")
+        assertEquals(false, leader.assaultTeam!!.bots)
+        assertEquals(emptyMap<String, Int>(), AssaultBots.needed())
+
+        leader.itemOption("Write-Role", "scroll_barbarian_assault")
+        tick()
+        leader.dialogueOption("line1")
+        tick()
+        assertEquals("attacker", leader.assaultTeam!!.roles[leader])
+        assertNull(leader.dialogue)
+
+        leader.itemOption("Clear", "scroll_barbarian_assault")
+        tick()
+        answer("line1")
+        assertEquals(true, leader.assaultTeam!!.bots)
+        assertEquals(mapOf("2" to 4), AssaultBots.needed())
+        tick(3)
+        assertTrue(BotCommands.requested("barbarian_assault") + Players.count { it.isBot } > 0)
+    }
+
+    @Test
     fun `Bots leave when nobody needs them`() {
         val (bot) = listOf(spawn(0)).start()
         until(5) { bot["logged_out", false] }
@@ -121,6 +208,7 @@ class BarbarianAssaultBotsTest : WorldTest() {
         leader["barbarian_assault_wave"] = 2
         leader.inventory.add("scroll_barbarian_assault")
         val team = AssaultTeam(leader, 2)
+        team.bots = true
         leader["barbarian_assault_team"] = team
         team.roles[leader] = "collector"
         val bots = List(4) { spawn(it) }.start()
@@ -251,10 +339,11 @@ class BarbarianAssaultBotsTest : WorldTest() {
         return players
     }
 
-    private fun quickStarter(role: String, wave: Int = 1): Player {
+    private fun quickStarter(role: String, wave: Int = 1, bots: Boolean = true): Player {
         val player = createPlayer(Tile(2605, 5278), "real_${count++}")
         player["barbarian_assault_wave"] = wave
         player["quick_start_role"] = role
+        player["quick_start_bots"] = bots
         player.tele(Tile(2605, 5270))
         tick()
         return player

@@ -156,6 +156,20 @@ class AssaultRecruitment : Script {
         team.roles[player] = role
         update(team)
         player.message("You've set your role to ${role.toTitleCase()}.") // https://youtu.be/Q_auOReO_2Y?t=162
+        if (team.bots != null || team.full || !AssaultBots.enabled) {
+            return
+        }
+        val bots = AssaultBots.ask(player)
+        if (team.leader != player || player.assaultTeam != team || team.wave != null) {
+            return
+        }
+        team.bots = bots
+        if (bots) {
+            player.message("Bots are on their way. Use the scroll on them to recruit them.")
+            AssaultBots.watch(team)
+        } else {
+            player.message("You're waiting for other players. Clear the scroll and start again to change your mind.")
+        }
     }
 
     private fun create(player: Player): AssaultTeam? {
@@ -166,7 +180,6 @@ class AssaultRecruitment : Script {
         }
         val team = AssaultTeam(player, room)
         player["barbarian_assault_team"] = team
-        AssaultBots.watch(team)
         return team
     }
 

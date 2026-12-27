@@ -23,6 +23,11 @@ class AssaultTeam(var leader: Player, var room: Int, val quickStart: Boolean = f
     var recruitRole: String? = null
     var recruitAccepted: Boolean = false
 
+    /**
+     * Whether bots can fill the empty places, null until the leader has been asked
+     */
+    var bots: Boolean? = null
+
     val full: Boolean
         get() = members.size >= size
 
