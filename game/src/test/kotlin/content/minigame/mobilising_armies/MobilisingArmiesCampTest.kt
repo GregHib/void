@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.dialogue.Dialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -52,6 +53,32 @@ class MobilisingArmiesCampTest : WorldTest() {
         assertEquals(0, player["mobilising_armies_offer_value", 0])
         assertEquals(95, player.inventory.count("fire_rune"))
         assertEquals(0, player.inventory.count("mithril_dagger_noted"))
+    }
+
+    @Test
+    fun `The scoreboard keeps the ten highest ranks across a restart`() {
+        val players = (1..12).map { index ->
+            val player = createPlayer(Tile(2412, 2840), "commander $index")
+            // The last has yet to gain any rank
+            player["mobilising_armies_rank"] = if (index == 12) 0 else index * 10
+            player
+        }
+        Settings.load(mapOf("storage.disabled" to "false"))
+        try {
+            MobilisingArmiesScoreboard.top.clear()
+            for (player in players) {
+                MobilisingArmiesScoreboard.record(player)
+            }
+            val expected = (11 downTo 2).map { "commander $it" to it * 10 }
+            assertEquals(expected, MobilisingArmiesScoreboard.top)
+
+            MobilisingArmiesScoreboard.top.clear()
+            MobilisingArmiesScoreboard.load()
+            assertEquals(expected, MobilisingArmiesScoreboard.top)
+        } finally {
+            Settings.load(mapOf("storage.disabled" to "true"))
+            MobilisingArmiesScoreboard.top.clear()
+        }
     }
 
     @Test

@@ -5,7 +5,7 @@ import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.open
 
 /**
- * The Mobilising Armies command centre in the Feldip Hills: the roster board and scoreboard.
+ * The Mobilising Armies command centre in the Feldip Hills: the roster board, see [MobilisingArmiesScoreboard] for the scoreboard.
  * The camp's npcs are hidden from players who haven't reached them in Junior Cadet Mal's tutorial, see [MobilisingArmiesTutorial].
  */
 class MobilisingArmiesCamp : Script {
@@ -20,11 +20,6 @@ class MobilisingArmiesCamp : Script {
             interfaces.sendText(id, "rank", "Rank: ${get("mobilising_armies_rank", 0).toDigitGroupString()}")
             interfaces.sendText(id, "reward_credits", "Reward credits: ${get("mobilising_armies_reward_credits", 0).toDigitGroupString()}")
             interfaces.sendText(id, "investment_credits", "Investment credits: ${get("mobilising_armies_investment_credits", 0).toDigitGroupString()}")
-        }
-
-        objectOperate("View", "mobilising_armies_scoreboard,mobilising_armies_briefing_room_scoreboard") {
-            // TODO the ten highest ranked recent players, the board shows "Nobody yet" until then
-            open("mobilising_armies_scoreboard")
         }
     }
 }

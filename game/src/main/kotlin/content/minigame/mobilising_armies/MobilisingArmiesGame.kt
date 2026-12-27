@@ -422,6 +422,7 @@ class MobilisingArmiesGame : Script {
 
         // The scenarios unlock one after another, win or lose
         set("mobilising_armies_scenario_unlocked", maxOf(get("mobilising_armies_scenario_unlocked", 1), (scenario.int("id") + 1).coerceAtMost(Tables.get("mobilising_armies_scenarios").rows().size)))
+        MobilisingArmiesScoreboard.record(this)
         MobilisingArmiesRewards.rechargeLocator(this)
         MobilisingArmiesRewards.refillQuestKit(this)
 
