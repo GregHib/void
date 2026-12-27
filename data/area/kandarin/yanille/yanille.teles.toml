@@ -126,11 +126,6 @@ option = "Climb-up"
 tile = { x = 2578, y = 9585}
 to = { x = 2567, y = 9524 }
 
-[2318]
-option = "Climb-down"
-tile = { x = 2615, y = 9504 }
-to = { x = 2616, y = 9571 }
-
 [20056]
 option = "Climb-up"
 tile = { x = 2548, y = 3119 }
