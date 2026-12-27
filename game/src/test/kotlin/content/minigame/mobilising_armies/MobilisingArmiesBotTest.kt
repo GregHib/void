@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -20,6 +21,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.Collisions
@@ -218,6 +220,37 @@ class MobilisingArmiesBotTest : WorldTest() {
             assertEquals(0, one["mobilising_armies_life_points", 0], "$first first")
             assertEquals(0, other["mobilising_armies_life_points", 0], "$first first")
         }
+    }
+
+    @Test
+    fun `A bot robs any of the armies level in the lead`() {
+        val picks = mutableListOf<Boolean>()
+        for (seed in 1..6) {
+            setRandom(Random(seed))
+            val players = listOf("first", "second", "third").map { commander("$it$seed") }
+            val bot = MobilisingArmiesBot.fill("rescue", players).single()
+            val game = MobilisingArmiesGame.start("rescue", players + bot)
+            tick(8)
+            // Each of the other armies has rescued one TzHaar
+            val fissures: List<GameObject> = game["mobilising_armies_fissures", emptyList()]
+            for ((index, player) in players.withIndex()) {
+                val colour: String = player["mobilising_armies_team", "none"]
+                val squad = Squads.squads(game, colour).first()
+                Rescue.rescue(game, squad, fissures[index])
+                squad.tele(fissures[index].tile)
+                tick(2)
+                squad.tele(game.tile.add(Rows.get("mobilising_armies_rescue_stock.$colour").tileList("tiles").first().delta(Tile(3712, 5824))))
+                tick(2)
+                Squads.stop(squad)
+                assertEquals(1, game["mobilising_armies_tzhaar_$colour", 0])
+            }
+            val own: String = bot["mobilising_armies_team", "none"]
+            tickIf(200) { Squads.squads(game, own).none { it["mobilising_armies_order", ""] == "steal" } }
+            val victim: String = Squads.squads(game, own).first { it["mobilising_armies_order", ""] == "steal" }["mobilising_armies_victim", ""]
+            picks.add(victim == game["mobilising_armies_teams", emptyList<String>()].first { it != own })
+        }
+        // Not the first of them in the order the armies are listed every time
+        assertTrue(picks.contains(false))
     }
 
     private fun strong(game: NPC, colour: String): NPC = Squads.squads(game, colour).first { it["mobilising_armies_type", ""] == "dwarf_heavy" }

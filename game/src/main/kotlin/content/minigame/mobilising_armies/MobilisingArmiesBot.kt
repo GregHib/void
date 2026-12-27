@@ -69,6 +69,7 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
         var engaged = false
         var rival = ""
         var rivalUntil = 0
+        var victim = ""
         var terrain: List<Tile>? = null
 
         // Where each squad was last sent and the tick each squad pulled out of the fighting sits out until, by squad index
@@ -433,7 +434,13 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
             field.jobs[squad] = Order(squad, "Rescue", obj = fissures[index], index = index)
         }
         val rest = field.own - rescuers.toSet()
-        val leader = MobilisingArmiesGame.playing(game).filter { it != colour }.maxByOrNull { game["mobilising_armies_tzhaar_$it", 0] }
+        // Armies level in the lead are picked between by chance and the pick kept to while it stays level: taking the
+        // first of them would rob the same army every time
+        val others = MobilisingArmiesGame.playing(game).filter { it != colour }
+        val most = others.maxOfOrNull { game["mobilising_armies_tzhaar_$it", 0] }
+        val level = others.filter { game["mobilising_armies_tzhaar_$it", 0] == most }
+        val leader = if (field.mind.victim in level) field.mind.victim else level.randomOrNull(random)
+        field.mind.victim = leader ?: ""
         val stock = game.get<List<GameObject>>("mobilising_armies_stock_$leader")?.firstOrNull()
         val thieves = if (leader != null && stock != null && game["mobilising_armies_tzhaar_$leader", 0] >= game["mobilising_armies_tzhaar_$colour", 0]) rest.take(field.row.int("thieves")) else emptyList()
         for (squad in thieves) {
