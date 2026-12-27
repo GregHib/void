@@ -201,7 +201,8 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
             }
             obj != null -> {
                 val option = obj.def(this).optionsIndex(order.command)
-                if (option != -1) {
+                // A cave can run dry or a fissure empty between deciding and clicking
+                if (option != -1 && GameObjects.getLayer(obj.tile, ObjectLayer.GROUND)?.id == obj.id) {
                     handlers.handle(this, InteractObject(obj.intId, obj.tile.x, obj.tile.y, option + 1))
                 }
             }

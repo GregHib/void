@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -81,7 +82,12 @@ class MobilisingArmiesGame : Script {
                     message("You need ten squad contracts, see ::ma_contracts.")
                     return@adminCommand
                 }
-                start(scenario, listOf(this) + MobilisingArmiesBot.fill(scenario, listOf(this)))
+                // Bots can't log in while the players are being gone through for their commands
+                val account = accountName
+                World.queue("mobilising_armies_$scenario") {
+                    val player = Players.findByAccount(account) ?: return@queue
+                    start(scenario, listOf(player) + MobilisingArmiesBot.fill(scenario, listOf(player)))
+                }
             }
         }
 
