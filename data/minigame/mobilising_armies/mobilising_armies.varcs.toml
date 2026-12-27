@@ -185,3 +185,145 @@ format = "int"
 [mobilising_armies_spoils_amount_5]
 id = 880
 format = "int"
+
+# Battle camera: zoom step 0-4, the tile it is centred on and the region it may not leave (clientscripts 2611-2616)
+[mobilising_armies_camera_zoom]
+id = 833
+format = "int"
+
+[mobilising_armies_camera_coord]
+id = 834
+format = "int"
+
+[mobilising_armies_camera_map_x]
+id = 835
+format = "int"
+
+[mobilising_armies_camera_map_y]
+id = 836
+format = "int"
+
+# Formation and scenario the lobby screens are showing (clientscripts 2502, 2503)
+[mobilising_armies_client_formation]
+id = 837
+format = "int"
+
+[mobilising_armies_client_scenario]
+id = 838
+format = "int"
+
+# Players waiting in each scenario's briefing room (clientscript 2486), only room level 1 exists since August 2009
+[mobilising_armies_players_conflict]
+id = 882
+format = "int"
+
+[mobilising_armies_players_siege]
+id = 887
+format = "int"
+
+[mobilising_armies_players_hoard]
+id = 892
+format = "int"
+
+[mobilising_armies_players_rescue]
+id = 897
+format = "int"
+
+# Squad Commands tab: race 1 dwarf, 2 goblin, 3 elf; weight 0 light, 1 heavy (clientscripts 2637, 2638)
+[mobilising_armies_command_head]
+id = 902
+format = "int"
+
+[mobilising_armies_command_weight]
+id = 903
+format = "int"
+
+# Squad Commands tab: 0 idle, 2 busy doing the mode: 21 retaliating, 22 moving, 23 attacking (clientscript 2628)
+[mobilising_armies_command_status]
+id = 906
+format = "int"
+
+[mobilising_armies_command_mode]
+id = 907
+format = "int"
+
+[mobilising_armies_unit_head_1]
+id = 908
+format = "int"
+
+[mobilising_armies_unit_head_2]
+id = 909
+format = "int"
+
+[mobilising_armies_unit_head_3]
+id = 910
+format = "int"
+
+[mobilising_armies_unit_head_4]
+id = 911
+format = "int"
+
+[mobilising_armies_unit_head_5]
+id = 912
+format = "int"
+
+[mobilising_armies_unit_head_6]
+id = 913
+format = "int"
+
+[mobilising_armies_unit_head_7]
+id = 914
+format = "int"
+
+[mobilising_armies_unit_head_8]
+id = 915
+format = "int"
+
+[mobilising_armies_unit_head_9]
+id = 916
+format = "int"
+
+[mobilising_armies_unit_head_10]
+id = 917
+format = "int"
+
+# My Squads tab: colour 1-4 of the team that defeated the squad (clientscripts 2548-2557)
+[mobilising_armies_unit_cross_1]
+id = 918
+format = "int"
+
+[mobilising_armies_unit_cross_2]
+id = 919
+format = "int"
+
+[mobilising_armies_unit_cross_3]
+id = 920
+format = "int"
+
+[mobilising_armies_unit_cross_4]
+id = 921
+format = "int"
+
+[mobilising_armies_unit_cross_5]
+id = 922
+format = "int"
+
+[mobilising_armies_unit_cross_6]
+id = 923
+format = "int"
+
+[mobilising_armies_unit_cross_7]
+id = 924
+format = "int"
+
+[mobilising_armies_unit_cross_8]
+id = 925
+format = "int"
+
+[mobilising_armies_unit_cross_9]
+id = 926
+format = "int"
+
+[mobilising_armies_unit_cross_10]
+id = 927
+format = "int"

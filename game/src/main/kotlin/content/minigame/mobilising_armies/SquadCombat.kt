@@ -1,0 +1,128 @@
+package content.minigame.mobilising_armies
+
+import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.flagHits
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
+import world.gregs.voidps.type.random
+
+/**
+ * Squad against squad fighting. Every round each squad with a target in reach strikes it once, all at the same moment,
+ * and a squad struck without orders of its own turns on its attacker.
+ * The numbers are in the mobilising_armies_battle table. Discipline has no known effect and isn't used.
+ */
+internal object SquadCombat {
+
+    /**
+     * One round of the battle [game] controls
+     */
+    fun round(game: NPC) {
+        val strikes = mutableListOf<Triple<NPC, NPC, Int>>()
+        for (squad in Squads.squads(game)) {
+            val order = squad["mobilising_armies_order", "idle"]
+            if (order != "attack" && order != "retaliate") {
+                continue
+            }
+            val target = Squads.target(squad) ?: continue
+            if (!Squads.inReach(squad, target)) {
+                continue
+            }
+            strikes.add(Triple(squad, target, damage(squad, target)))
+        }
+        for ((squad, target, amount) in strikes) {
+            squad.face(target)
+            squad.say(Tables.stringList("mobilising_armies_shouts.${squad["mobilising_armies_order", "attack"]}.lines").random(random))
+            // TODO attack animations of the squad's soldiers
+            hit(game, target, amount, squad["mobilising_armies_team", ""])
+            if (target["mobilising_armies_life_points", 0] > 0 && target["mobilising_armies_order", "idle"] == "idle") {
+                Squads.attack(target, squad, retaliate = true)
+            }
+        }
+    }
+
+    /**
+     * Life points [attacker] takes off [defender] with one strike
+     */
+    fun damage(attacker: NPC, defender: NPC): Int {
+        if (random.nextInt(100) < Tables.int("mobilising_armies_battle.block.amount")) {
+            return 0
+        }
+        val combat = Rows.get("mobilising_armies_squads.${attacker["mobilising_armies_type", "dwarf_light"]}").int("combat")
+        val roll = random.nextInt(Tables.int("mobilising_armies_battle.damage_min.amount"), Tables.int("mobilising_armies_battle.damage_max.amount") + 1)
+        return (combat * roll / 100 * modifier(attacker, defender) / 100).coerceAtMost(Tables.int("mobilising_armies_battle.damage_cap.amount"))
+    }
+
+    /**
+     * Percentage of a strike's damage that gets through: the combat triangle, special terrain under the [defender],
+     * striking a squad that isn't fighting back yet and striking it from the side or behind.
+     */
+    fun modifier(attacker: NPC, defender: NPC): Int {
+        var modifier = 100
+        val attackerRace = race(attacker)
+        val defenderRace = race(defender)
+        if (Rows.get("mobilising_armies_races.$attackerRace").string("beats") == defenderRace) {
+            modifier = modifier * Tables.int("mobilising_armies_battle.advantage.amount") / 100
+        } else if (Rows.get("mobilising_armies_races.$defenderRace").string("beats") == attackerRace) {
+            modifier = modifier * Tables.int("mobilising_armies_battle.disadvantage.amount") / 100
+        }
+        val order = defender["mobilising_armies_order", "idle"]
+        if (order != "attack" && order != "retaliate") {
+            modifier = modifier * Tables.int("mobilising_armies_battle.first_strike.amount") / 100
+        }
+        modifier = modifier * Tables.int("mobilising_armies_battle.${side(attacker, defender)}.amount") / 100
+        // Footage shows a squad on special terrain barely being hurt, the wiki has the squad on it hitting harder instead
+        if (onTerrain(defender)) {
+            modifier = modifier * Tables.int("mobilising_armies_battle.terrain.amount") / 100
+        }
+        return modifier
+    }
+
+    /**
+     * Takes [amount] life points off [squad], which is defeated at none; [colour] is the team that dealt it
+     * @return whether the squad was defeated
+     */
+    fun hit(game: NPC, squad: NPC, amount: Int, colour: String): Boolean {
+        val max = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").int("life_points")
+        val lifePoints = (squad["mobilising_armies_life_points", 0] - amount).coerceAtLeast(0)
+        squad["mobilising_armies_life_points"] = lifePoints
+        // Health bar out of 255, a surviving squad always shows a sliver of green
+        val percentage = (lifePoints * 255 / max).coerceIn(if (lifePoints > 0) 1 else 0, 255)
+        squad.visuals.hits.add(HitSplat(amount, if (amount == 0) HitSplat.Mark.Missed else HitSplat.Mark.Regular, percentage))
+        squad.flagHits()
+        if (lifePoints > 0) {
+            return false
+        }
+        squad.say(Tables.stringList("mobilising_armies_shouts.defeat.lines").random(random))
+        MobilisingArmiesGame.defeated(game, squad, colour)
+        // TODO death animation, the squad vanishes with the strike that defeats it in footage
+        NPCs.remove(squad)
+        return true
+    }
+
+    fun onTerrain(squad: NPC): Boolean = GameObjects.getLayer(squad.tile, ObjectLayer.GROUND_DECORATION)?.id?.startsWith("mobilising_armies_special_terrain") == true
+
+    private fun race(squad: NPC) = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")
+
+    /**
+     * Whether [attacker] stands in "front" of, on the "flank" of or to the "rear" of [defender], going by the way it faces
+     */
+    private fun side(attacker: NPC, defender: NPC): String {
+        val facing = defender.direction.delta
+        val x = attacker.tile.x - defender.tile.x
+        val y = attacker.tile.y - defender.tile.y
+        if ((x == 0 && y == 0) || (facing.x == 0 && facing.y == 0)) {
+            return "front"
+        }
+        val dot = facing.x * x + facing.y * y
+        val cross = facing.x * y - facing.y * x
+        return when {
+            dot > 0 && dot >= kotlin.math.abs(cross) -> "front"
+            dot < 0 && -dot >= kotlin.math.abs(cross) -> "rear"
+            else -> "flank"
+        }
+    }
+}

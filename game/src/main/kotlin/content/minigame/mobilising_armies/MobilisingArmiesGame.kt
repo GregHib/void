@@ -1,0 +1,805 @@
+package content.minigame.mobilising_armies
+
+import content.entity.player.modal.Tab
+import content.entity.player.modal.tab
+import content.minigame.mobilising_armies.Squads.Companion.selected
+import content.minigame.mobilising_armies.Squads.Companion.showCommands
+import content.quest.clearInstance
+import content.quest.joinInstance
+import content.quest.openTabs
+import content.quest.setInstanceLogout
+import content.skill.magic.spell.spellBook
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearCamera
+import world.gregs.voidps.engine.client.clearHint
+import world.gregs.voidps.engine.client.command.adminCommand
+import world.gregs.voidps.engine.client.command.intArg
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.sendScript
+import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
+import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.clear
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.map.instance.Instances
+import world.gregs.voidps.engine.map.zone.DynamicZones
+import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.engine.timer.epochSeconds
+import world.gregs.voidps.network.login.protocol.encode.HintType
+import world.gregs.voidps.type.Delta
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Region
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
+import kotlin.math.abs
+
+/**
+ * A battle of Mobilising Armies: two to four teams of ten squads fight over a private copy of the scenario's island
+ * until one team is left, the scenario's objective is met or time runs out.
+ *
+ * Each battle has a controller npc in the corner of its island whose timer drives the rounds and whose
+ * "mobilising_armies_*" variables hold its state: scenario, ticks played, teams, and per team colour its commander
+ * (account name, none for a team played by [MobilisingArmiesOpponent]), status (playing, defeated, forfeit, won) and kills.
+ * Commanders are hidden, see the island through a free camera and order their squads about, see [Squads].
+ */
+class MobilisingArmiesGame : Script {
+
+    init {
+        adminCommand("ma_conflict", desc = "Start a Mobilising Armies Conflict against the built-in opponent") {
+            if (contains("mobilising_armies_game")) {
+                message("You are already in a battle.")
+                return@adminCommand
+            }
+            if (contracts(this).size < SQUADS) {
+                message("You need ten squad contracts, see ::ma_contracts.")
+                return@adminCommand
+            }
+            start("conflict", listOf(this), fill = true)
+        }
+
+        adminCommand("ma_contracts", desc = "Replace the inventory with ten Mobilising Armies squad contracts") {
+            inventory.clear()
+            for (type in MobilisingArmiesOpponent.squads()) {
+                inventory.add(Rows.get("mobilising_armies_squads.$type").item("contract"))
+            }
+        }
+
+        adminCommand("ma_rank", intArg("rank"), desc = "Set Mobilising Armies rank") { args ->
+            set("mobilising_armies_rank", args[0].toInt())
+            clear("mobilising_armies_rank_gained")
+        }
+
+        adminCommand("ma_credits", intArg("amount"), desc = "Set Mobilising Armies reward credits") { args ->
+            set("mobilising_armies_reward_credits", args[0].toInt())
+        }
+
+        npcTimerStart("mobilising_armies_game") { 1 }
+
+        npcTimerTick("mobilising_armies_game") { tick(this) }
+
+        playerDespawn {
+            val game = game() ?: return@playerDespawn
+            if (!get("mobilising_armies_settled", false)) {
+                forfeit(game)
+            } else {
+                leave(CAMP)
+            }
+        }
+
+        interfaceOption("Forfeit game", "mobilising_armies_side_forfeit:forfeit_button") {
+            interfaces.sendVisibility("mobilising_armies_side_forfeit", "confirm_layer", true)
+        }
+
+        interfaceOption("Decline forfeit", "mobilising_armies_side_forfeit:decline") {
+            interfaces.sendVisibility("mobilising_armies_side_forfeit", "confirm_layer", false)
+        }
+
+        interfaceOption("Confirm forfeit", "mobilising_armies_side_forfeit:confirm") {
+            val game = game() ?: return@interfaceOption
+            if (!get("mobilising_armies_settled", false)) {
+                forfeit(game)
+            }
+        }
+
+        for ((index, phrase) in Tables.stringList("mobilising_armies_phrases.battle.lines").withIndex()) {
+            interfaceOption("Select", "mobilising_armies_chat:text${index + 1}") {
+                val game = game() ?: return@interfaceOption
+                val text = when (index) {
+                    INVESTED_PHRASE -> "$phrase ${get("mobilising_armies_stake", 0)}"
+                    RANK_PHRASE -> "$phrase ${get("mobilising_armies_rank", 0)}"
+                    else -> phrase
+                }
+                // The speaker's name and line are in their team's colour with a space before the colon
+                val line = "<col=${colours[get("mobilising_armies_team", "none")] ?: "ffffff"}>$name : $text"
+                for (commander in commanders(game)) {
+                    commander.battleMessage(line)
+                }
+            }
+        }
+
+        for (id in listOf("mobilising_armies_status_overlay", "mobilising_armies_side_camera")) {
+            interfaceOption(id = "$id:plus") {
+                zoom(1)
+            }
+
+            interfaceOption(id = "$id:minus") {
+                zoom(-1)
+            }
+        }
+
+        interfaceOption("Reset view", "mobilising_armies_status_overlay:component_2") {
+            resetView()
+        }
+
+        interfaceOption("Reset view", "mobilising_armies_side_camera:reset") {
+            resetView()
+        }
+
+        interfaceOption("Show breakdown", "mobilising_armies_results:show_breakdown") {
+            showResults(breakdown = true)
+        }
+
+        interfaceOption("Show overview", "mobilising_armies_results:show_main") {
+            showResults(breakdown = false)
+        }
+    }
+
+    private fun Player.zoom(change: Int) {
+        if (game() == null) {
+            return
+        }
+        // TODO estimate: which way the five zoom steps run, and the script that applies them re-centres the camera on the commander
+        set("mobilising_armies_camera_zoom", (get("mobilising_armies_camera_zoom", 0) + change).coerceIn(0, ZOOM_STEPS))
+        sendVariable("mobilising_armies_camera_zoom")
+        set("mobilising_armies_camera_moved", 1)
+    }
+
+    private fun Player.resetView() {
+        if (game() == null) {
+            return
+        }
+        set("mobilising_armies_camera_zoom", Tables.int("mobilising_armies_battle.camera_zoom.amount"))
+        sendVariable("mobilising_armies_camera_zoom")
+        set("mobilising_armies_camera_reset", true)
+        set("mobilising_armies_camera_moved", 1)
+    }
+
+    private fun tick(game: NPC): Int {
+        val ticks = game.inc("mobilising_armies_ticks")
+        val commanders = commanders(game)
+        for (commander in commanders) {
+            commander.flush()
+        }
+        if (game["mobilising_armies_over", false]) {
+            if (commanders.isNotEmpty()) {
+                return Timer.CONTINUE
+            }
+            for (npc in NPCs.at(game.tile.regionLevel)) {
+                if (npc["mobilising_armies_game", -1] == game.index) {
+                    NPCs.remove(npc)
+                }
+            }
+            NPCs.remove(game)
+            return Timer.CANCEL
+        }
+        Squads.tick(game, ticks)
+        if (ticks % Tables.int("mobilising_armies_battle.round_ticks.amount") == 0) {
+            val scenario = scenarios[game["mobilising_armies_scenario", ""]]
+            for (colour in playing(game)) {
+                if (!game.contains("mobilising_armies_commander_$colour")) {
+                    MobilisingArmiesOpponent.round(game, colour)
+                }
+            }
+            SquadCombat.round(game)
+            scenario?.round(game)
+            judge(game)
+            for (commander in commanders(game)) {
+                commander.hud(game)
+            }
+        }
+        if (!game["mobilising_armies_over", false] && ticks >= gameTicks()) {
+            finish(game, winner = null, reason = "")
+        }
+        return Timer.CONTINUE
+    }
+
+    /**
+     * Knocks out teams with no squads left and ends the battle once it is decided
+     */
+    private fun judge(game: NPC) {
+        for (colour in playing(game)) {
+            if (Squads.squads(game, colour).isNotEmpty()) {
+                continue
+            }
+            game["mobilising_armies_status_$colour"] = "defeated"
+            announceDefeat(game, colour)
+            val commander = commander(game, colour) ?: continue
+            commander.settle(game, "lost", "All of your units were defeated.")
+            commander.depart(game)
+        }
+        val scenario = scenarios[game["mobilising_armies_scenario", ""]]
+        val objective = scenario?.objective(game)
+        val remaining = playing(game)
+        when {
+            objective != null -> finish(game, objective, scenario.objectiveReason)
+            remaining.size <= 1 -> finish(game, remaining.firstOrNull(), "You were leading the last surviving army.")
+            // Nobody is left to watch the teams without a commander fight it out
+            remaining.none { game.contains("mobilising_armies_commander_$it") } -> finish(game, null, "")
+        }
+    }
+
+    /**
+     * Ends the battle for every team still playing, [winner] is null when time ran out
+     */
+    private fun finish(game: NPC, winner: String?, reason: String) {
+        game["mobilising_armies_over"] = true
+        for (colour in playing(game)) {
+            game["mobilising_armies_status_$colour"] = if (colour == winner) {
+                "won"
+            } else if (winner == null) {
+                "timeout"
+            } else {
+                "lost"
+            }
+        }
+        for (colour in game["mobilising_armies_teams", emptyList<String>()]) {
+            val commander = commander(game, colour) ?: continue
+            if (commander["mobilising_armies_settled", false]) {
+                continue
+            }
+            when (winner) {
+                colour -> commander.settle(game, if (reason == "You were leading the last surviving army.") "won" else "objective", reason)
+                null -> commander.settle(game, "timeout", "The battle ran out of time.") // TODO proper message
+                else -> commander.settle(game, "lost", "Another army completed the objective.") // TODO proper message
+            }
+            commander.depart(game)
+        }
+    }
+
+    private fun announceDefeat(game: NPC, colour: String) {
+        for (commander in commanders(game)) {
+            commander.battleMessage("Game: Team ${TEAMS.indexOf(colour) + 1} was defeated!")
+        }
+    }
+
+    /**
+     * Leaving early: the commander loses every squad, their special units and their stake, and gains nothing
+     */
+    private fun Player.forfeit(game: NPC) {
+        val colour: String = get("mobilising_armies_team", "none")
+        settle(game, "forfeit", "")
+        for (squad in Squads.squads(game, colour)) {
+            NPCs.remove(squad)
+        }
+        if (game["mobilising_armies_status_$colour", ""] == "playing") {
+            game["mobilising_armies_status_$colour"] = "forfeit"
+            announceDefeat(game, colour)
+        }
+        // TODO estimate: where a commander who forfeits is put, everyone else returns to the briefing room
+        leave(CAMP)
+    }
+
+    /**
+     * Works out what the battle cost and earned the commander straight away, so nothing is lost or repeated should they
+     * log out before the results are shown. [outcome] is won, objective, lost, timeout or forfeit.
+     */
+    private fun Player.settle(game: NPC, outcome: String, reason: String) {
+        set("mobilising_armies_settled", true)
+        val colour: String = get("mobilising_armies_team", "none")
+        val scenario = Rows.get("mobilising_armies_scenarios.${game["mobilising_armies_scenario", "conflict"]}")
+        val standing = if (outcome == "forfeit") emptySet() else Squads.squads(game, colour).map { it["mobilising_armies_slot", 0] }.toSet()
+        // Defeated squads have to be resupplied, the survivors are restored for free
+        // TODO estimate: a forfeit leaves all ten contracts defeated, "lose all your squads" could also mean they are taken away
+        val slots: List<Int> = get("mobilising_armies_contract_slots", emptyList())
+        val types: List<String> = get("mobilising_armies_contract_types", emptyList())
+        for ((index, slot) in slots.withIndex()) {
+            if (index + 1 in standing) {
+                continue
+            }
+            val row = Rows.get("mobilising_armies_squads.${types[index]}")
+            inventory.replace(slot, row.item("contract"), row.item("defeated"))
+        }
+        if (outcome == "forfeit") {
+            for (unit in Tables.get("mobilising_armies_special_units").rows()) {
+                set("mobilising_armies_${unit.rowId}", 0)
+            }
+            inventory.remove("special_unit_contract")
+            return
+        }
+        val stake = get("mobilising_armies_stake", 0)
+        val kills = get("mobilising_armies_squads_defeated", 0)
+        val ticks = game["mobilising_armies_ticks", 0]
+        val won = outcome == "won" || outcome == "objective"
+
+        var gain = 0
+        if (ticks >= Tables.int("mobilising_armies_battle.rank_minutes.amount") * TICKS_PER_MINUTE && get("mobilising_armies_orders", 0) >= Tables.int("mobilising_armies_battle.rank_orders.amount")) {
+            gain = gainRank(Tables.int(if (won) "mobilising_armies_battle.rank_win.amount" else "mobilising_armies_battle.rank_played.amount"))
+        }
+
+        val rank = get("mobilising_armies_rank", 0)
+        // The stake limit's tier also sets the rank modifier, from the rank the battle was fought at
+        val rankModifier = Tables.get("mobilising_armies_ranks").rows().last { rank - gain >= it.int("rank") }.int("modifier")
+        val endModifier = when (outcome) {
+            "objective" -> scenario.int("objective_modifier")
+            "won" -> scenario.int("kill_modifier")
+            else -> Tables.int("mobilising_armies_battle.loss_modifier.amount")
+        }
+        val time = timeModifier(scenario.intList("time_minutes"), scenario.intList("time_modifiers"), ticks)
+        val killModifier = kills * Tables.int("mobilising_armies_battle.reward_kill.amount")
+        // https://runescape.wiki/w/Mobilising_Armies?oldid=3858186 matches footage of August 2010 to the credit
+        val earned = Tables.int("mobilising_armies_battle.reward_base.amount") + (time + killModifier + stake * rankModifier * endModifier / 10000).coerceAtLeast(0)
+        val credits = inc("mobilising_armies_reward_credits", earned)
+
+        // The scenarios unlock one after another, win or lose
+        set("mobilising_armies_scenario_unlocked", maxOf(get("mobilising_armies_scenario_unlocked", 1), (scenario.int("id") + 1).coerceAtMost(Tables.get("mobilising_armies_scenarios").rows().size)))
+        MobilisingArmiesRewards.rechargeLocator(this)
+        MobilisingArmiesRewards.refillQuestKit(this)
+
+        set("mobilising_armies_result_title", if (won) "YOU WON" else "YOU LOST") // TODO proper message: the title when time runs out
+        set("mobilising_armies_result_reason", reason)
+        val gained = when (gain) {
+            0 -> "You gained no Rank." // TODO proper message
+            1 -> "You gained a Rank."
+            else -> "You gained $gain Rank points"
+        }
+        set("mobilising_armies_result_rank", "$gained<br>You now have ${rank.toDigitGroupString()} Rank points.")
+        set("mobilising_armies_result_reward", "Scenario investment: ${stake.toDigitGroupString()}<br>Reward credits earned: ${earned.toDigitGroupString()}<br>Current reward credits: ${credits.toDigitGroupString()}")
+        // TODO proper message: the squad level line is from before the August 2009 update removed squad levels
+        set("mobilising_armies_result_breakdown", "Scenario investment: ${stake.toDigitGroupString()}<br>End condition modifier: $endModifier%<br>Player Rank modifier: $rankModifier%<br>Squad level modifier: 100<br>Time modifier: ${time.toDigitGroupString()}<br>Kill count modifier: ${killModifier.toDigitGroupString()}<br>Reward credits earned: ${earned.toDigitGroupString()}")
+        set("mobilising_armies_scores", scores(game))
+        set("mobilising_armies_winner", won)
+    }
+
+    /**
+     * Adds up to [amount] rank, no more than the hourly limit allows
+     * @return the rank gained
+     */
+    private fun Player.gainRank(amount: Int): Int {
+        val now = epochSeconds()
+        if (now - get("mobilising_armies_rank_hour", 0) >= SECONDS_PER_HOUR) {
+            // TODO estimate: the hour is counted from the first rank gained in it
+            set("mobilising_armies_rank_hour", now)
+            set("mobilising_armies_rank_gained", 0)
+        }
+        val gain = amount.coerceAtMost(Settings["mobilisingArmies.rankPerHour", 12] - get("mobilising_armies_rank_gained", 0)).coerceAtLeast(0)
+        if (gain < amount) {
+            val minutes = ((get("mobilising_armies_rank_hour", 0) + SECONDS_PER_HOUR - now + 59) / 60).coerceAtLeast(1)
+            message("You need to wait another $minutes ${if (minutes == 1) "minute" else "minutes"} before you can gain more rank.")
+        }
+        inc("mobilising_armies_rank_gained", gain)
+        inc("mobilising_armies_rank", gain)
+        return gain
+    }
+
+    /**
+     * The four cells of Scenario Scores: team, squads left, squads defeated and how its battle ended
+     */
+    private fun scores(game: NPC): List<String> {
+        val teams: List<String> = game["mobilising_armies_teams", emptyList()]
+        return TEAMS.flatMap { colour ->
+            if (colour !in teams) {
+                return@flatMap listOf("", "", "", "")
+            }
+            val status = when (game["mobilising_armies_status_$colour", ""]) {
+                "won" -> "Won - last team on the field" // TODO proper message: winning by the scenario's objective
+                "defeated" -> "Lost - all units defeated"
+                "forfeit" -> "Lost - forfeited" // TODO proper message
+                "lost", "timeout" -> "Lost" // TODO proper message
+                else -> "Not available"
+            }
+            listOf(
+                "${colour.replaceFirstChar { it.uppercase() }} team",
+                "Squads left: ${Squads.squads(game, colour).size}/$SQUADS",
+                "Squads defeated by army: ${game["mobilising_armies_kills_$colour", 0]}",
+                "End status: $status",
+            )
+        }
+    }
+
+    /**
+     * A couple of seconds after the battle is over for them the commander is back in the briefing room, where the
+     * results scroll opens a few seconds later (footage, August 2010)
+     */
+    private fun Player.depart(game: NPC) {
+        val room = Rows.get("mobilising_armies_scenarios.${game["mobilising_armies_scenario", "conflict"]}").tile("briefing_room")
+        queue("mobilising_armies_end", END_TICKS) {
+            if (!contains("mobilising_armies_game")) {
+                return@queue
+            }
+            val colour: String = get("mobilising_armies_team", "none")
+            leave(room)
+            val mina = NPCs.at(room.regionLevel).firstOrNull { it.id == "junior_cadet_mina" }
+            // TODO proper message: both lines are partly hidden in footage and who says them isn't shown
+            if (get("mobilising_armies_winner", false)) {
+                mina?.say("$name of the ${colour.replaceFirstChar { it.uppercase() }} team was the winner.")
+            } else {
+                mina?.say("Here's $name of the ${colour.replaceFirstChar { it.uppercase() }} team. Welcome to the briefing room.")
+            }
+            delay(SCROLL_TICKS)
+            showResults(breakdown = false)
+        }
+    }
+
+    private fun Player.showResults(breakdown: Boolean) {
+        if (!contains("mobilising_armies_result_title")) {
+            return
+        }
+        open("mobilising_armies_results")
+        // TODO the layout is unseen in a client: which of the scroll's lines belong to which component is a guess
+        interfaces.sendVisibility("mobilising_armies_results", "breakdown_layer", breakdown)
+        interfaces.sendVisibility("mobilising_armies_results", "show_breakdown", !breakdown)
+        interfaces.sendVisibility("mobilising_armies_results", "show_main", breakdown)
+        if (breakdown) {
+            interfaces.sendText("mobilising_armies_results", "main_title", "~ Reward Credit Breakdown ~")
+            interfaces.sendText("mobilising_armies_results", "reasoning", "")
+            interfaces.sendText("mobilising_armies_results", "result", "")
+            interfaces.sendText("mobilising_armies_results", "reward", get("mobilising_armies_result_breakdown", ""))
+        } else {
+            interfaces.sendText("mobilising_armies_results", "main_title", get("mobilising_armies_result_title", ""))
+            interfaces.sendText("mobilising_armies_results", "reasoning", get("mobilising_armies_result_reason", ""))
+            interfaces.sendText("mobilising_armies_results", "result", get("mobilising_armies_result_rank", ""))
+            interfaces.sendText("mobilising_armies_results", "reward", get("mobilising_armies_result_reward", ""))
+        }
+    }
+
+    /**
+     * Sends what was held back a tick: the client applies variables and text later than it runs scripts, so a script
+     * that reads them has to follow a tick behind, and the camera follows where the client believes the player is.
+     */
+    private fun Player.flush() {
+        for (script in remove<List<String>>("mobilising_armies_scripts") ?: emptyList()) {
+            sendScript(script)
+        }
+        val next: List<String>? = remove("mobilising_armies_scripts_next")
+        if (next != null) {
+            set("mobilising_armies_scripts", next)
+        }
+        if (remove<Boolean>("mobilising_armies_chat_sent") == true) {
+            sendScript("mobilising_armies_chat_update")
+        }
+        val lines: MutableList<String>? = get("mobilising_armies_chat")
+        if (!lines.isNullOrEmpty()) {
+            set("mobilising_armies_chat_line", lines.removeAt(0))
+            sendVariable("mobilising_armies_chat_line")
+            set("mobilising_armies_chat_sent", true)
+        }
+        val camera = get("mobilising_armies_camera_moved", 0)
+        if (camera == 1) {
+            set("mobilising_armies_camera_coord", (tile.level shl 28) or (tile.x shl 14) or tile.y)
+            set("mobilising_armies_camera_map_x", tile.region.x)
+            set("mobilising_armies_camera_map_y", tile.region.y)
+            sendScript("camera_unlock", get("mobilising_armies_camera_zoom", 0), if (remove<Boolean>("mobilising_armies_camera_reset") == true) 1 else 0)
+        }
+        if (camera > 0) {
+            set("mobilising_armies_camera_moved", camera - 1)
+        }
+    }
+
+    companion object {
+        /**
+         * The scenarios that can be played, by row of the mobilising_armies_scenarios table
+         * TODO siege, hoard and rescue
+         */
+        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict)
+
+        // Where the stairs out of a briefing room lead, by the briefing room entrance
+        val CAMP = Tile(2412, 2826)
+
+        // Team numbers of "Game: Team 3 was defeated!" and the team varbit
+        private val TEAMS = listOf("red", "green", "blue", "yellow")
+        private val colours = mapOf("red" to "ff0000", "green" to "00ff00", "blue" to "0000ff", "yellow" to "ffff00")
+        private val tabs = listOf("mobilising_armies_side_camera", "mobilising_armies_side_command", "mobilising_armies_side_special", "mobilising_armies_side_units", "mobilising_armies_side_forfeit")
+        private val results = listOf("title", "reason", "rank", "reward", "breakdown")
+        private const val SQUADS = 10
+        private const val TICKS_PER_MINUTE = 100
+        private const val SECONDS_PER_HOUR = 3600
+        private const val ZOOM_STEPS = 4
+        private const val INVESTED_PHRASE = 2
+        private const val RANK_PHRASE = 3
+
+        // Footage, August 2010 and January 2011: the loading card lasts about 3 seconds, a finished battle stays on screen
+        // for about 2 seconds and the results scroll opens about 4 seconds after arriving in the briefing room
+        private const val CARD_TICKS = 5
+        private const val END_TICKS = 3
+        private const val SCROLL_TICKS = 6
+
+        fun Player.game(): NPC? = NPCs.indexed(get("mobilising_armies_game", -1))?.takeIf { it.id == "mobilising_armies_game_controller" }
+
+        /**
+         * The player commanding [colour]'s team, null for a team played by [MobilisingArmiesOpponent]
+         */
+        fun commander(game: NPC, colour: String): Player? {
+            val account: String = game["mobilising_armies_commander_$colour"] ?: return null
+            return Players.findByAccount(account)?.takeIf { it["mobilising_armies_game", -1] == game.index }
+        }
+
+        fun commanders(game: NPC): List<Player> = game["mobilising_armies_teams", emptyList<String>()].mapNotNull { commander(game, it) }
+
+        /**
+         * Colours of the teams still in the battle
+         */
+        fun playing(game: NPC): List<String> = game["mobilising_armies_teams", emptyList<String>()].filter { game["mobilising_armies_status_$it", ""] == "playing" }
+
+        /**
+         * Squad contracts carried, as rows of the mobilising_armies_squads table paired with their inventory slot
+         */
+        fun contracts(player: Player): List<Pair<String, Int>> {
+            val types = Tables.get("mobilising_armies_squads").rows().associate { it.item("contract") to it.rowId }
+            return player.inventory.items.withIndex().mapNotNull { (slot, item) -> types[item.id]?.let { it to slot } }
+        }
+
+        /**
+         * Adds a line to the battle chat, which covers the chat box for as long as the battle lasts
+         */
+        fun Player.battleMessage(text: String) {
+            getOrPut("mobilising_armies_chat") { mutableListOf<String>() }.add(text)
+        }
+
+        /**
+         * Runs a client script next tick, once the variables it reads have arrived
+         */
+        fun Player.laterScript(id: String) {
+            val scripts = getOrPut("mobilising_armies_scripts_next") { mutableListOf<String>() }
+            if (id !in scripts) {
+                scripts.add(id)
+            }
+        }
+
+        /**
+         * Starts a battle of [scenario] between [players], who are seated at random. With [fill] the seats left over
+         * are taken by [MobilisingArmiesOpponent], otherwise they stay empty.
+         * @return the battle's controller
+         */
+        fun start(scenario: String, players: List<Player>, fill: Boolean = Settings["mobilisingArmies.botFill", true]): NPC {
+            val row = Rows.get("mobilising_armies_scenarios.$scenario")
+            val region = Region(row.int("region"))
+            val instance = Instances.small()
+            get<DynamicZones>().copy(region, instance, levels = 1)
+            val offset = instance.offset(region)
+            val game = NPCs.add("mobilising_armies_game_controller", instance.tile)
+            game["mobilising_armies_scenario"] = scenario
+            val teams = row.stringList("teams")
+            val tents = row.tileList("tents")
+            val seated = mutableListOf<String>()
+            for ((index, seat) in teams.indices.shuffled(random).withIndex()) {
+                val player = players.getOrNull(index)
+                if (player == null && !fill) {
+                    continue
+                }
+                val colour = teams[seat]
+                seated.add(colour)
+                game["mobilising_armies_status_$colour"] = "playing"
+                val contracts = if (player != null) contracts(player).take(SQUADS) else MobilisingArmiesOpponent.squads().map { it to -1 }
+                val formation = Tables.get("mobilising_armies_formations").rows().firstOrNull { it.int("id") == player?.get("mobilising_armies_formation", 1) }?.rowId ?: "wedge"
+                val squads = deploy(game, colour, contracts.map { it.first }, formation, tents[seat].add(offset))
+                if (player != null) {
+                    game["mobilising_armies_commander_$colour"] = player.accountName
+                    player["mobilising_armies_contract_slots"] = contracts.map { it.second }
+                    player["mobilising_armies_contract_types"] = contracts.map { it.first }
+                    player.join(game, instance, offset, colour, squads)
+                }
+            }
+            game["mobilising_armies_teams"] = teams.filter { it in seated }
+            scenarios[scenario]?.setup(game)
+            game.softTimers.start("mobilising_armies_game")
+            return game
+        }
+
+        /**
+         * A squad was defeated by [colour]'s team, called before it is removed
+         */
+        internal fun defeated(game: NPC, squad: NPC, colour: String) {
+            game.inc("mobilising_armies_kills_$colour")
+            val killer = commander(game, colour)
+            if (killer != null) {
+                // "Squads defeated" on the overlay
+                killer.inc("mobilising_armies_squads_defeated")
+                killer.battleMessage("You defeated a squad.")
+            }
+            val owner = commander(game, squad["mobilising_armies_team", ""]) ?: return
+            owner.battleMessage("One of your squads has been defeated.")
+            // My Squads crosses the squad out in the colour of the team that defeated it
+            val slot = squad["mobilising_armies_slot", 1]
+            owner["mobilising_armies_unit_cross_$slot"] = TEAMS.indexOf(colour) + 1
+            owner.laterScript("mobilising_armies_unit_cross_$slot")
+            if (owner["mobilising_armies_selected", -1] == squad.index) {
+                owner.clear("mobilising_armies_selected")
+                owner.clearHint(HintType.NPC)
+            }
+        }
+
+        /**
+         * Reward credit time modifier after [ticks] of play: a straight line between the points either side
+         */
+        internal fun timeModifier(minutes: List<Int>, modifiers: List<Int>, ticks: Int): Int {
+            val played = ticks.toDouble() / TICKS_PER_MINUTE
+            val after = minutes.indexOfFirst { it >= played }
+            if (after == -1) {
+                return modifiers.last()
+            }
+            if (after == 0) {
+                return modifiers.first()
+            }
+            val before = after - 1
+            val share = (played - minutes[before]) / (minutes[after] - minutes[before])
+            return (modifiers[before] + (modifiers[after] - modifiers[before]) * share).toInt()
+        }
+
+        private fun gameTicks() = Settings["mobilisingArmies.gameMinutes", 30] * TICKS_PER_MINUTE
+
+        /**
+         * Lines [types] up in [formation] in front of the command tent at [tent], facing the middle of the island
+         */
+        private fun deploy(game: NPC, colour: String, types: List<String>, formation: String, tent: Tile): List<NPC> {
+            val x = game.tile.x + 32 - tent.x
+            val y = game.tile.y + 32 - tent.y
+            val facing = when {
+                abs(y) >= abs(x) -> if (y > 0) Direction.NORTH else Direction.SOUTH
+                else -> if (x > 0) Direction.EAST else Direction.WEST
+            }
+            val right = when (facing) {
+                Direction.NORTH -> Direction.EAST
+                Direction.EAST -> Direction.SOUTH
+                Direction.SOUTH -> Direction.WEST
+                else -> Direction.NORTH
+            }
+            val row = Rows.get("mobilising_armies_formations.$formation")
+            val across = row.intList("across")
+            val forward = row.intList("forward")
+            val back = Tables.int("mobilising_armies_battle.back_row.amount")
+            return types.mapIndexed { index, type ->
+                val tile = tent.add(Delta(facing.delta.x * (back + forward[index]) + right.delta.x * across[index], facing.delta.y * (back + forward[index]) + right.delta.y * across[index]))
+                Squads.spawn(game, colour, index + 1, type, tile, facing)
+            }
+        }
+
+        /**
+         * Puts the player in command of [colour]'s team: unseen, with the stake paid and the battle's tabs for the camera,
+         * squad commands, special units, squads and forfeiting in place of their own.
+         */
+        private fun Player.join(game: NPC, instance: Region, offset: Delta, colour: String, squads: List<NPC>) {
+            close("mobilising_armies_waiting_room")
+            clear("mobilising_armies_waiting")
+            clear("mobilising_armies_priority")
+            for (result in results) {
+                clear("mobilising_armies_result_$result")
+            }
+            dec("mobilising_armies_investment_credits", get("mobilising_armies_stake", 0))
+            joinInstance(instance)
+            set("instance_offset", offset.id)
+            set("instance_logout", true)
+            setInstanceLogout(CAMP)
+            set("mobilising_armies_game", game.index)
+            set("mobilising_armies_team", colour)
+            set("mobilising_armies_scenario", game["mobilising_armies_scenario", "conflict"])
+            set("mobilising_armies_squads_defeated", 0)
+            set("remote_interact", true)
+            // Hides the player from everyone including themselves, except staff (rights >= 2) who always see players
+            appearance.hidden = true
+            flagAppearance()
+            tele(squads.first().tile)
+            queue("mobilising_armies_start") {
+                intro(game, squads)
+            }
+        }
+
+        private suspend fun Player.intro(game: NPC, squads: List<NPC>) {
+            val scenario: String = game["mobilising_armies_scenario", "conflict"]
+            val colour: String = get("mobilising_armies_team", "none")
+            for (tab in listOf("combat_styles", "task_system", "stats", "quest_journals", "inventory", "worn_equipment", "prayer_list", "emotes")) {
+                close(tab)
+            }
+            set("spell_book", spellBook)
+            close(spellBook)
+            for (squad in squads) {
+                val slot = squad["mobilising_armies_slot", 1]
+                val race = Rows.get("mobilising_armies_races.${Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")}")
+                set("mobilising_armies_unit_head_$slot", race.int("id"))
+                set("mobilising_armies_unit_cross_$slot", 0)
+            }
+            set("mobilising_armies_camera_zoom", Tables.int("mobilising_armies_battle.camera_zoom.amount"))
+            // Loading card: the scenario's name and "You're the Red team"
+            open("mobilising_armies_${scenario}_scenario")
+            interfaces.sendText("mobilising_armies_${scenario}_scenario", "team", "You're the ${colour.replaceFirstChar { it.uppercase() }} team")
+            delay(1)
+            if (get("mobilising_armies_game", -1) != game.index) {
+                return
+            }
+            // The tabs take the place of combat styles, stats, quests, inventory and worn equipment, whose icons change to match
+            set("camera_tab", true)
+            set("stat_tab", "squad_commands")
+            set("quest_tab", "special_units")
+            set("inventory_tab", "my_squads")
+            set("equipment_tab", "forfeit")
+            for (tab in tabs) {
+                open(tab)
+            }
+            // The chat box is replaced for the battle: it starts with "Welcome to Mobilising Armies." (clientscript 2623)
+            open("mobilising_armies_chat")
+            interfaces.sendVisibility("mobilising_armies_side_forfeit", "confirm_layer", false)
+            for (squad in squads) {
+                val race = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")
+                interfaces.sendText("mobilising_armies_side_units", "race_${squad["mobilising_armies_slot", 1]}", Rows.get("mobilising_armies_races.$race").string("name"))
+            }
+            // TODO special units: the tab only shows how many of each the commander has
+            for ((unit, component) in listOf("cannon" to "cannon_num", "barricade" to "barricade_num", "distractor" to "distract_num", "chinchompa" to "mine_num", "glider" to "glider_num")) {
+                interfaces.sendText("mobilising_armies_side_special", component, get("mobilising_armies_$unit", 0).toString())
+            }
+            delay(CARD_TICKS)
+            if (get("mobilising_armies_game", -1) != game.index) {
+                return
+            }
+            close("mobilising_armies_${scenario}_scenario")
+            open("mobilising_armies_status_overlay")
+            hud(game)
+            set("mobilising_armies_camera_reset", true)
+            set("mobilising_armies_camera_moved", 1)
+            tab(Tab.Stats)
+            val squad = selected()
+            if (squad == null) {
+                interfaces.sendText("mobilising_armies_side_command", "title", "")
+            } else {
+                showCommands(squad)
+            }
+        }
+
+        /**
+         * The battle overlay: "Players: 2", "Time remaining: 29 mins", "Your squads: 10 / 10", "Team: Red" and the scenario's own rows
+         */
+        private fun Player.hud(game: NPC) {
+            val id = "mobilising_armies_status_overlay"
+            val colour: String = get("mobilising_armies_team", "none")
+            interfaces.sendText(id, "remaining_players", playing(game).size.toString())
+            interfaces.sendText(id, "remaining_time", "${((gameTicks() - game["mobilising_armies_ticks", 0] - 1) / TICKS_PER_MINUTE).coerceAtLeast(0)} mins")
+            interfaces.sendText(id, "remaining_squads", "${Squads.squads(game, colour).size} / $SQUADS")
+            interfaces.sendText(id, "team", colour.replaceFirstChar { it.uppercase() })
+            scenarios[game["mobilising_armies_scenario", ""]]?.hud(this, game)
+        }
+
+        /**
+         * Takes the player out of the battle and gives them back their own view, tabs and chat box
+         */
+        private fun Player.leave(tile: Tile) {
+            val scenario: String = get("mobilising_armies_scenario", "conflict")
+            game()?.clear("mobilising_armies_commander_${get("mobilising_armies_team", "none")}")
+            queue.clear("mobilising_armies_start")
+            close("mobilising_armies_${scenario}_scenario")
+            close("mobilising_armies_status_overlay")
+            close("mobilising_armies_chat")
+            for (tab in tabs) {
+                close(tab)
+            }
+            for (variable in listOf("camera_tab", "stat_tab", "quest_tab", "inventory_tab", "equipment_tab")) {
+                clear(variable)
+            }
+            openTabs()
+            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "chat_sent", "camera_moved", "camera_reset")) {
+                clear("mobilising_armies_$variable")
+            }
+            clear("remote_interact")
+            clearHint(HintType.NPC)
+            appearance.hidden = false
+            flagAppearance()
+            sendScript("mobilising_armies_camera_reset")
+            clearCamera()
+            clearInstance()
+            tele(tile)
+        }
+    }
+}

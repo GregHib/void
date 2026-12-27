@@ -189,7 +189,7 @@ id = 7
 # Battle side tabs, which tab slot each one replaces is a guess
 [mobilising_armies_side_units]
 id = 39
-type = "stats_tab"
+type = "inventory_tab"
 
 [.squad1]
 id = 0
@@ -497,6 +497,42 @@ type = "main_screen"
 [.background]
 id = 0
 
+[.button1]
+id = 2
+options = { Select = 0 }
+
+[.button2]
+id = 3
+options = { Select = 0 }
+
+[.button3]
+id = 4
+options = { Select = 0 }
+
+[.button4]
+id = 5
+options = { Select = 0 }
+
+[.button5]
+id = 6
+options = { Select = 0 }
+
+[.button6]
+id = 7
+options = { Select = 0 }
+
+[.button7]
+id = 8
+options = { Select = 0 }
+
+[.button8]
+id = 9
+options = { Select = 0 }
+
+[.button9]
+id = 10
+options = { Select = 0 }
+
 [.close_button]
 id = 23
 
@@ -520,30 +556,39 @@ id = 29
 
 [.text1]
 id = 30
+options = { Select = 0 }
 
 [.text2]
 id = 31
+options = { Select = 0 }
 
 [.text3]
 id = 32
+options = { Select = 0 }
 
 [.text4]
 id = 33
+options = { Select = 0 }
 
 [.text5]
 id = 34
+options = { Select = 0 }
 
 [.text6]
 id = 35
+options = { Select = 0 }
 
 [.text7]
 id = 36
+options = { Select = 0 }
 
 [.text8]
 id = 37
+options = { Select = 0 }
 
 [.text9]
 id = 38
+options = { Select = 0 }
 
 [.formations]
 id = 39
@@ -1092,6 +1137,7 @@ id = 76
 [.invest_remainder_qty]
 id = 77
 
+# The scenario and formation buttons are given their "Select" option by the client (clientscripts 2484, 2496)
 [mobilising_armies_scenario_select]
 id = 655
 type = "main_screen"
@@ -1116,6 +1162,7 @@ id = 22
 
 [.button4]
 id = 24
+options = { Select = 0 }
 
 [.text4]
 id = 25
@@ -1128,6 +1175,7 @@ id = 27
 
 [.button2]
 id = 29
+options = { Select = 0 }
 
 [.text2]
 id = 30
@@ -1143,6 +1191,7 @@ id = 33
 
 [.button3]
 id = 35
+options = { Select = 0 }
 
 [.text3]
 id = 37
@@ -1152,6 +1201,7 @@ id = 38
 
 [.button1]
 id = 40
+options = { Select = 0 }
 
 [.text1]
 id = 41
@@ -1171,7 +1221,7 @@ options = { Offer = 0, Offer-5 = 1, Offer-10 = 2, Offer-All = 3, Offer-X = 4, Ex
 
 [mobilising_armies_side_forfeit]
 id = 840
-type = "logout_tab"
+type = "worn_equipment_tab"
 
 [.desc_layer]
 id = 0
@@ -1608,7 +1658,7 @@ id = 37
 
 [mobilising_armies_chat]
 id = 850
-type = "dialogue_box"
+type = "tutorial_box"
 
 [.background]
 id = 0
@@ -1941,7 +1991,7 @@ id = 84
 
 [mobilising_armies_side_camera]
 id = 853
-type = "inventory_tab"
+type = "combat_styles_tab"
 
 [.minus]
 id = 0
@@ -2205,7 +2255,7 @@ id = 6
 
 [mobilising_armies_side_command]
 id = 859
-type = "combat_styles_tab"
+type = "stats_tab"
 
 [.button4_icon_rescue]
 id = 3

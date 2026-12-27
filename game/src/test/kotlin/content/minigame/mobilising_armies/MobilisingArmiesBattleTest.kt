@@ -1,0 +1,361 @@
+package content.minigame.mobilising_armies
+
+import WorldTest
+import containsMessage
+import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
+import content.quest.instanceOffset
+import interfaceOption
+import npcOption
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import walk
+import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.timer.epochSeconds
+import world.gregs.voidps.network.client.instruction.InteractInterfaceTile
+import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
+
+class MobilisingArmiesBattleTest : WorldTest() {
+
+    @Test
+    fun `Commanders are hidden with their squads in formation`() {
+        val (red, blue) = battle()
+        val game = red.game()!!
+
+        assertTrue(red.appearance.hidden)
+        assertTrue(red["remote_interact", false])
+        for (id in listOf("mobilising_armies_side_camera", "mobilising_armies_side_command", "mobilising_armies_side_special", "mobilising_armies_side_units", "mobilising_armies_side_forfeit", "mobilising_armies_chat", "mobilising_armies_status_overlay")) {
+            assertTrue(red.hasOpen(id), id)
+        }
+        assertFalse(red.hasOpen("inventory"))
+        assertEquals("squad_commands", red["stat_tab", "stats"])
+        assertEquals(listOf("red", "blue"), game["mobilising_armies_teams", emptyList<String>()])
+
+        // Wedge: one squad at the front, four at the back 7 tiles from the tent, 2 tiles apart, facing the island's middle
+        val squads = Squads.squads(game, "red").sortedBy { it["mobilising_armies_slot", 0] }
+        assertEquals(10, squads.size)
+        assertEquals(red.tile(3999, 5826 + 13), squads[0].tile)
+        assertEquals(red.tile(3999 - 3, 5826 + 7), squads[6].tile)
+        assertEquals(red.tile(3999 + 3, 5826 + 7), squads[9].tile)
+        assertEquals("dwarf_squad_light_red", squads[0].id)
+        assertEquals("elf_squad_heavy_red", squads[9].id)
+        // Blue lines up to the north, facing south
+        val enemy = Squads.squads(game, "blue").first { it["mobilising_armies_slot", 0] == 1 }
+        assertEquals(blue.tile(3999, 5882 - 13), enemy.tile)
+    }
+
+    @Test
+    fun `Own squads are selected and enemy squads attacked`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val own = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }
+        val enemy = Squads.squads(game, "blue").first { it["mobilising_armies_slot", 0] == 1 }
+        assertEquals("dwarf_squad_light_red_own", own.def(red).stringId)
+        assertEquals("${enemy.id}_enemy", enemy.def(red).stringId)
+
+        red.npcOption(own, "Select")
+        tick()
+        assertEquals(own.index, red["mobilising_armies_selected", -1])
+        assertEquals(1, red["mobilising_armies_command_head", 0])
+        assertEquals(0, red["mobilising_armies_command_weight", 0])
+        // The commander orders from where they stand
+        assertEquals(Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }.tile, red.tile)
+    }
+
+    @Test
+    fun `Move order walks light squads twice as fast as heavy`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val light = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }
+        val heavy = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 2 }
+        assertEquals("dwarf_squad_heavy_red", heavy.id)
+
+        red.npcOption(light, "Select")
+        tick()
+        red.walk(light.tile.addY(8))
+        red.npcOption(heavy, "Select")
+        tick()
+        // The Move button used on the ground
+        val component = InterfaceDefinitions.getComponent("mobilising_armies_side_command", "button2")!!
+        val target = heavy.tile.addY(8)
+        get<InstructionHandlers>().handle(red, InteractInterfaceTile(target.x, target.y, component.id shr 16, component.id and 0xffff, -1, -1))
+        assertEquals("move", heavy["mobilising_armies_order", ""])
+        assertEquals(22, red["mobilising_armies_command_mode", 0])
+        val lightStart = light.tile
+        val heavyStart = heavy.tile
+        tick(6)
+        val lightMoved = light.tile.y - lightStart.y
+        val heavyMoved = heavy.tile.y - heavyStart.y
+        assertTrue(lightMoved in 5..7, "light moved $lightMoved")
+        assertTrue(heavyMoved in 2..4, "heavy moved $heavyMoved")
+
+        tick(16)
+        assertEquals(target, heavy.tile)
+        assertEquals("idle", heavy["mobilising_armies_order", ""])
+        assertEquals(0, red["mobilising_armies_command_status", 0])
+        assertEquals(0, red["mobilising_armies_command_mode", 0])
+    }
+
+    @Test
+    fun `Attack order defeats a weak squad`() {
+        val (red, blue) = battle()
+        val game = red.game()!!
+        val squad = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 2 }
+        val target = Squads.squads(game, "blue").first { it["mobilising_armies_slot", 0] == 3 }
+        target["mobilising_armies_life_points"] = 1
+        target.tele(squad.tile.addY(2))
+        setRandom(Random(1))
+
+        red.npcOption(target, "Attack-Squad")
+        tick()
+        assertNull(Squads.target(squad))
+        red.npcOption(squad, "Select")
+        tick()
+        red.npcOption(target, "Attack-Squad")
+        tick()
+        assertEquals("attack", squad["mobilising_armies_order", ""])
+        assertEquals(1, red["mobilising_armies_orders", 0])
+
+        // A blocked strike does nothing, a few rounds are enough for one to land
+        tick(40)
+        assertFalse(NPCs.contains(target))
+        assertEquals(9, Squads.squads(game, "blue").size)
+        assertEquals(1, red["mobilising_armies_squads_defeated", 0])
+        assertEquals(1, game["mobilising_armies_kills_red", 0])
+        assertEquals(1, blue["mobilising_armies_unit_cross_3", 0])
+        assertEquals("idle", squad["mobilising_armies_order", ""])
+    }
+
+    @Test
+    fun `Squads struck without orders retaliate`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val squad = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 2 }
+        val target = Squads.squads(game, "blue").first { it["mobilising_armies_slot", 0] == 2 }
+        target.tele(squad.tile.addY(2))
+        Squads.attack(squad, target)
+        tick(5)
+        assertEquals("retaliate", target["mobilising_armies_order", ""])
+        assertEquals(squad, Squads.target(target))
+    }
+
+    @Test
+    fun `Triangle and terrain change damage`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val offset = red.instanceOffset()
+        val dwarf = Squads.spawn(game, "red", 11, "dwarf_heavy", Tile(4000, 5850).add(offset), Direction.NORTH)
+        val defenders = listOf("goblin_heavy", "dwarf_heavy", "elf_heavy").map {
+            val squad = Squads.spawn(game, "blue", 11, it, Tile(4000, 5852).add(offset), Direction.SOUTH)
+            Squads.order(squad, "attack")
+            squad
+        }
+        val (goblin, other, elf) = defenders
+        assertEquals(150, SquadCombat.modifier(dwarf, goblin))
+        assertEquals(100, SquadCombat.modifier(dwarf, other))
+        assertEquals(75, SquadCombat.modifier(dwarf, elf))
+        // Struck from behind before it has turned to fight
+        Squads.order(other, "idle")
+        assertEquals(125, SquadCombat.modifier(dwarf, other))
+        other.face(Direction.NORTH)
+        assertEquals(125 * 130 / 100, SquadCombat.modifier(dwarf, other))
+        // Heavy dwarves in the open hit each other for 150-310 or not at all, never over 990
+        setRandom(Random(1))
+        Squads.order(other, "attack")
+        other.face(Direction.SOUTH)
+        val damages = (0 until 200).map { SquadCombat.damage(dwarf, other) }
+        assertTrue(damages.all { it == 0 || it in 150..311 }, "damage $damages")
+        assertTrue(damages.any { it == 0 } && damages.any { it in 150..180 } && damages.any { it in 280..311 })
+        // Special terrain protects the squad standing on it
+        other.tele(Tile(3988, 5853).add(offset))
+        assertTrue(SquadCombat.onTerrain(other))
+        assertFalse(SquadCombat.onTerrain(dwarf))
+        assertEquals(15, SquadCombat.modifier(dwarf, other))
+        repeat(200) {
+            assertTrue(SquadCombat.damage(dwarf, other) <= 56)
+        }
+    }
+
+    @Test
+    fun `Winning pays rank and reward credits and unlocks the next scenario`() {
+        val (red, blue) = battle(stake = 1000, rank = 305)
+        val game = red.game()!!
+        assertEquals(4000, red["mobilising_armies_investment_credits", 0])
+        red["mobilising_armies_orders"] = 10
+        val lost = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 4 }
+        SquadCombat.hit(game, lost, 99_999, "blue")
+        for (squad in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, squad, 99_999, "red")
+        }
+        // Seven minutes in the time modifier is -780
+        game["mobilising_armies_ticks"] = 699
+        tick()
+
+        assertTrue(game["mobilising_armies_over", false])
+        assertEquals(307, red["mobilising_armies_rank", 0])
+        // 100 + (-780 + 10 kills x 70 + 1,000 x 140% x 120%), as in footage of August 2010
+        assertEquals(1700, red["mobilising_armies_reward_credits", 0])
+        assertEquals(2, red["mobilising_armies_scenario_unlocked", 0])
+        assertEquals(9, red.inventory.count("dwarf_squad_light") + red.inventory.count("dwarf_squad_heavy") + red.inventory.count("goblin_squad_heavy") + red.inventory.count("elf_squad_heavy"))
+        assertEquals(1, red.inventory.count("dwarf_squad_heavy_defeated"))
+        assertEquals("dwarf_squad_heavy_defeated", red.inventory[3].id)
+        // The loser gave too few orders to gain rank: 100 + (-780 + 1 kill x 70 + 1,000 x 140% x 100%)
+        assertEquals(305, blue["mobilising_armies_rank", 0])
+        assertEquals(790, blue["mobilising_armies_reward_credits", 0])
+        assertEquals(2, blue["mobilising_armies_scenario_unlocked", 0])
+        assertEquals(10, blue.inventory.items.count { it.id.endsWith("_defeated") })
+
+        tick(5)
+        assertTrue(red.tile in Areas["mobilising_armies_conflict_briefing_room"])
+        assertFalse(red.appearance.hidden)
+        assertFalse(red.contains("mobilising_armies_game"))
+        assertFalse(red.contains("remote_interact"))
+        assertTrue(red.hasOpen("inventory"))
+        assertFalse(red.hasOpen("mobilising_armies_side_command"))
+        assertEquals("none", red["mobilising_armies_team", "none"])
+        tick(7)
+        assertTrue(red.hasOpen("mobilising_armies_results"))
+        assertEquals("YOU WON", red["mobilising_armies_result_title", ""])
+        assertEquals("You gained 2 Rank points<br>You now have 307 Rank points.", red["mobilising_armies_result_rank", ""])
+        assertEquals("YOU LOST", blue["mobilising_armies_result_title", ""])
+        red.interfaceOption("mobilising_armies_results", "show_breakdown", "Show breakdown")
+        // The battle is cleared away once both commanders have left
+        assertFalse(NPCs.contains(game))
+        assertTrue(NPCs.at(game.tile.regionLevel).isEmpty())
+    }
+
+    @Test
+    fun `Rank needs four minutes of play and is limited each hour`() {
+        val (red, blue) = battle(rank = 20)
+        val game = red.game()!!
+        red["mobilising_armies_orders"] = 10
+        blue["mobilising_armies_orders"] = 10
+        blue["mobilising_armies_rank_hour"] = epochSeconds() - 600
+        blue["mobilising_armies_rank_gained"] = 12
+        for (squad in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, squad, 99_999, "red")
+        }
+        game["mobilising_armies_ticks"] = 399
+        tick()
+        assertEquals(22, red["mobilising_armies_rank", 0])
+        assertEquals(20, blue["mobilising_armies_rank", 0])
+        assertTrue(blue.containsMessage("You need to wait another 50 minutes before you can gain more rank."))
+        assertEquals("You gained no Rank.<br>You now have 20 Rank points.", blue["mobilising_armies_result_rank", ""])
+    }
+
+    @Test
+    fun `Short battles give no rank`() {
+        val (red, blue) = battle(rank = 20)
+        val game = red.game()!!
+        red["mobilising_armies_orders"] = 10
+        for (squad in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, squad, 99_999, "red")
+        }
+        game["mobilising_armies_ticks"] = 394
+        tick()
+        assertTrue(game["mobilising_armies_over", false])
+        assertEquals(20, red["mobilising_armies_rank", 0])
+        assertEquals(20, blue["mobilising_armies_rank", 0])
+    }
+
+    @Test
+    fun `Forfeit loses the stake, squads and special units`() {
+        val (red, blue) = battle(stake = 500, rank = 50)
+        val game = red.game()!!
+        red["mobilising_armies_cannon"] = 2
+        red["mobilising_armies_orders"] = 10
+        game["mobilising_armies_ticks"] = 1000
+
+        red.interfaceOption("mobilising_armies_side_forfeit", "forfeit_button", "Forfeit game")
+        assertTrue(red.contains("mobilising_armies_game"))
+        red.interfaceOption("mobilising_armies_side_forfeit", "confirm", "Confirm forfeit")
+
+        assertEquals(MobilisingArmiesGame.CAMP, red.tile)
+        assertFalse(red.contains("mobilising_armies_game"))
+        assertFalse(red.appearance.hidden)
+        assertEquals(4500, red["mobilising_armies_investment_credits", 0])
+        assertEquals(50, red["mobilising_armies_rank", 0])
+        assertEquals(0, red["mobilising_armies_reward_credits", 0])
+        assertEquals(0, red["mobilising_armies_scenario_unlocked", 0])
+        assertEquals(0, red["mobilising_armies_cannon", 0])
+        assertEquals(10, red.inventory.items.count { it.id.endsWith("_defeated") })
+        assertTrue(Squads.squads(game, "red").isEmpty())
+
+        tick(5)
+        assertEquals("YOU WON", blue["mobilising_armies_result_title", ""])
+    }
+
+    @Test
+    fun `Time running out ends the battle for everyone`() {
+        val (red, blue) = battle(rank = 0)
+        val game = red.game()!!
+        red["mobilising_armies_orders"] = 10
+        game["mobilising_armies_ticks"] = 2999
+        tick()
+        assertTrue(game["mobilising_armies_over", false])
+        assertEquals(1, red["mobilising_armies_rank", 0])
+        assertEquals(0, blue["mobilising_armies_rank", 0])
+        assertEquals(0, red.inventory.items.count { it.id.endsWith("_defeated") })
+    }
+
+    @Test
+    fun `Logging out of a battle against the built-in opponent clears it away`() {
+        val player = commander("solo")
+        val game = MobilisingArmiesGame.start("conflict", listOf(player), fill = true)
+        tick(8)
+        val colour: String = player["mobilising_armies_team", "none"]
+        val enemy = if (colour == "red") "blue" else "red"
+        assertEquals(10, Squads.squads(game, enemy).size)
+        // The opponent sends its idle squads after the nearest enemy
+        assertTrue(Squads.squads(game, enemy).all { it["mobilising_armies_order", ""] == "attack" })
+
+        Despawn.player(player)
+        tick(6)
+
+        assertEquals(10, player.inventory.items.count { it.id.endsWith("_defeated") })
+        assertFalse(player.contains("mobilising_armies_game"))
+        assertFalse(NPCs.contains(game))
+        assertTrue(NPCs.at(game.tile.regionLevel).isEmpty())
+    }
+
+    private fun commander(name: String, stake: Int = 0, rank: Int = 0): Player {
+        val player = createPlayer(Tile(4000, 5921), name)
+        player.inventory.add("dwarf_squad_light")
+        for (type in MobilisingArmiesOpponent.squads().drop(1)) {
+            player.inventory.add(type.replace("_", "_squad_"))
+        }
+        player["mobilising_armies_investment_credits"] = 5000
+        player["mobilising_armies_stake"] = stake
+        player["mobilising_armies_rank"] = rank
+        return player
+    }
+
+    /**
+     * A Conflict between two players, red is always the first
+     */
+    private fun battle(stake: Int = 0, rank: Int = 0): Pair<Player, Player> {
+        val first = commander("first", stake, rank)
+        val second = commander("second", stake, rank)
+        MobilisingArmiesGame.start("conflict", listOf(first, second), fill = false)
+        tick(8)
+        return if (first["mobilising_armies_team", "none"] == "red") first to second else second to first
+    }
+
+    private fun Player.tile(x: Int, y: Int) = Tile(x, y).add(instanceOffset())
+}

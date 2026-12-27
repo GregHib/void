@@ -15,3 +15,24 @@ persist = true
 [mobilising_armies_quest_kit_items]
 format = "int"
 persist = true
+
+# The controller npc of the battle being commanded
+[mobilising_armies_game]
+format = "int"
+
+# Waiting in a briefing room for the next game of the scenario
+[mobilising_armies_waiting]
+format = "boolean"
+
+# Left out of a full game, more likely to join the next
+[mobilising_armies_priority]
+format = "int"
+
+# Rank gained since the hour began (epoch seconds), at most mobilisingArmies.rankPerHour
+[mobilising_armies_rank_hour]
+format = "int"
+persist = true
+
+[mobilising_armies_rank_gained]
+format = "int"
+persist = true

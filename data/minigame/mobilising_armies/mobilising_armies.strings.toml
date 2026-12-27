@@ -23,3 +23,14 @@ id = 1707
 
 [mobilising_armies_wanted_item_6]
 id = 1708
+
+# Line added to the battle chat (clientscript 2622)
+[mobilising_armies_chat_line]
+id = 1698
+
+# Scenario options: winning conditions and story (clientscript 2504)
+[mobilising_armies_scenario_text]
+id = 1699
+
+[mobilising_armies_scenario_story]
+id = 1700
