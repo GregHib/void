@@ -213,6 +213,8 @@ class Squads : Script {
         private const val DISTRACTED = "Game: The squad is distracted - you'll have to wait before sending any commands."
         private val arrows = mapOf("red" to HintArrow.RED, "green" to HintArrow.GREEN, "blue" to HintArrow.BLUE, "yellow" to HintArrow.GOLD)
 
+        private val pictures = listOf("unit_race", "status_graphic", "weight_graphic")
+
         // The values the Squad Commands tab knows each order by (clientscript 2628)
         private val modes = mapOf("idle" to 0, "retaliate" to 21, "move" to 22, "attack" to 23)
 
@@ -372,6 +374,10 @@ class Squads : Script {
          */
         fun Player.showCommands(squad: NPC) {
             val row = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}")
+            // Hidden pictures aren't redrawn by the variables that follow
+            for (component in pictures) {
+                interfaces.sendVisibility("mobilising_armies_side_command", component, true)
+            }
             interfaces.sendText("mobilising_armies_side_command", "title", name(squad))
             set("mobilising_armies_command_head", Rows.get("mobilising_armies_races.${row.string("race")}").int("id"))
             set("mobilising_armies_command_weight", if (row.string("class") == "heavy") 1 else 0)
@@ -383,8 +389,9 @@ class Squads : Script {
         }
 
         /**
-         * Empties the Squad Commands tab once the squad it showed is gone. The squad's picture stays, no client script
-         * takes it away.
+         * Empties the Squad Commands tab: no squad is selected, or the one it showed is gone. The tab opens with
+         * placeholder text, a race's head and the pictures for a heavy, idle squad.
+         * TODO estimate: no footage shows the tab before a squad is selected, the pictures are hidden until one is
          */
         fun clearCommands(player: Player) {
             // Scripts still on their way would write the squad's class and status back
@@ -393,6 +400,9 @@ class Squads : Script {
             }
             for (component in listOf("title", "weight_txt", "unit_status", "command_title", "command_desc")) {
                 player.interfaces.sendText("mobilising_armies_side_command", component, "")
+            }
+            for (component in pictures) {
+                player.interfaces.sendVisibility("mobilising_armies_side_command", component, false)
             }
         }
 

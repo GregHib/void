@@ -2305,6 +2305,12 @@ id = 19
 [.unit_race]
 id = 24
 
+[.status_graphic]
+id = 25
+
+[.weight_graphic]
+id = 26
+
 [.text]
 id = 27
 

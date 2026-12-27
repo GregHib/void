@@ -863,10 +863,10 @@ class MobilisingArmiesGame : Script {
             set("mobilising_armies_camera_reset", true)
             set("mobilising_armies_camera_moved", 1)
             tab(Tab.Stats)
-            // Squad Commands shows placeholder text until it is told otherwise
-            for (component in listOf("title", "weight_txt", "unit_status", "command_title", "command_desc")) {
-                interfaces.sendText("mobilising_armies_side_command", component, "")
-            }
+            // The client turns to another tab by itself when a battle's tabs close
+            sendVariable("tab")
+            // Squad Commands opens with placeholder text and pictures, which it only gives up once it has loaded
+            Squads.clearCommands(this)
             // Siege and Rescue have two commands of their own, Hoard one and Conflict none (clientscript 2626, footage)
             interfaces.sendVisibility("mobilising_armies_side_command", "button4", scenario != "conflict")
             interfaces.sendVisibility("mobilising_armies_side_command", "button5", scenario == "siege" || scenario == "rescue")
@@ -903,9 +903,10 @@ class MobilisingArmiesGame : Script {
             close("mobilising_armies_${scenario}_scenario")
             close("mobilising_armies_status_overlay")
             close("mobilising_armies_chat")
-            // The client keeps these and would write the last squad's class and status into the next battle's tab
+            // The client keeps these and the Squad Commands tab writes "Idle", "Light" or "Heavy" from them as it loads
+            // and whenever one arrives (clientscripts 2626, 2628 and 2638): values the scripts have no words for
             for (variable in listOf("command_head", "command_weight", "command_status", "command_mode")) {
-                set("mobilising_armies_$variable", 0)
+                set("mobilising_armies_$variable", -1)
                 sendVariable("mobilising_armies_$variable")
             }
             for (tab in tabs) {

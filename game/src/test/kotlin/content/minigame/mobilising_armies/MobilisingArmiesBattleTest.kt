@@ -353,8 +353,8 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertFalse(red.contains("mobilising_armies_game"))
         assertFalse(red.appearance.hidden)
         // The next battle's Squad Commands tab starts without this battle's squad
-        assertEquals(0, red["mobilising_armies_command_weight", 0])
-        assertEquals(0, red["mobilising_armies_command_mode", 0])
+        assertEquals(-1, red["mobilising_armies_command_weight", 0])
+        assertEquals(-1, red["mobilising_armies_command_mode", 0])
         assertEquals(4500, red["mobilising_armies_investment_credits", 0])
         assertEquals(50, red["mobilising_armies_rank", 0])
         assertEquals(0, red["mobilising_armies_reward_credits", 0])
