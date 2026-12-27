@@ -83,7 +83,7 @@ class BarbariansVWizards :
                             }
                             option("How did wizards learn to make runes?") {
                                 player<Quiz>("How did wizards learn to make runes?")
-                                npc<Neutral>("court_wizard", "Much of the history has been lost, thanks to the destruction of the Mage Training Arena and the Wizards' Tower. Wizards agree that a people – we are not sure what people – discovered the rune altars and the method of runecrafting, and spread the knowledge to willing students.")
+                                npc<Neutral>("court_wizard", "Much of the history has been lost, thanks to the destruction of the Mage Training Arena and the Wizards' Tower. Wizards agree that a people - we are not sure what people - discovered the rune altars and the method of runecrafting, and spread the knowledge to willing students.")
                                 player<Quiz>("How did you learn to runecraft?")
                                 npc<Neutral>("court_wizard", "Anyone can learn to runecraft. The barbarians damaged the outer parts of the rune temples but failed to destroy them, so the magic areas they lead to can still be used to create runes.")
                             }

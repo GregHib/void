@@ -1,3 +1,4 @@
+# The court summons: gnomes are a named source (runescape.com game guide, 10 June 2010); the rate is a guess.
 [gnome_pickpocket]
 roll = 150
 drops = [
@@ -8,5 +9,6 @@ drops = [
     { id = "earth_rune", chance = 5 },
     { id = "king_worm", chance = 3 },
     { id = "fire_orb", chance = 2 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
     { table = "medium_clue_scroll" },
 ]

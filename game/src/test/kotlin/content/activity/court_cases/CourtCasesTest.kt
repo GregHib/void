@@ -23,7 +23,10 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.item.drop.DropTables
+import world.gregs.voidps.engine.entity.item.drop.ItemDrop
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
@@ -115,6 +118,20 @@ internal class CourtCasesTest : WorldTest() {
         assertEquals(100, player.inventory.count("feather"))
         assertEquals(20, player.inventory.count("raw_bird_meat_noted"))
         assertTrue(player["court_case_complete_14", false])
+    }
+
+    @Test
+    fun `Pockets and caskets hold a summons only when one is wanted`() {
+        val player = lawyer("court-sources")
+        val tables: DropTables = get()
+        // The roll that lands on the summons in each table
+        for ((name, roll) in listOf("casket_court_summons" to 0, "knight_pickpocket" to 0, "warrior_pickpocket" to 0, "gnome_pickpocket" to 128)) {
+            val table = tables.getValue(name)
+            player["court_summons_wanted"] = false
+            assertFalse(mutableListOf<ItemDrop>().also { table.collect(it, player, roll) }.any { it.id == "court_summons" }, name)
+            player["court_summons_wanted"] = true
+            assertTrue(mutableListOf<ItemDrop>().also { table.collect(it, player, roll) }.any { it.id == "court_summons" }, name)
+        }
     }
 
     @Test
