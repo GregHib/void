@@ -137,6 +137,7 @@ class MobilisingArmiesRewards : Script {
         }
         val chance = Tables.int("mobilising_armies_locator.fail_chance.amount")
         if (random.nextInt(chance) == chance - 1) {
+            anim("mobilising_armies_locator_fail")
             message("The locator buzzes for a second, then emits a small puff of smoke. Oh dear.")
             return
         }
