@@ -124,6 +124,9 @@ class Squads : Script {
         if (game() == null || squad["mobilising_armies_team", ""] != get("mobilising_armies_team", "none") || squad["mobilising_armies_life_points", 0] <= 0) {
             return
         }
+        if (rules()?.order(this, game() ?: return, "select") == false) {
+            return
+        }
         set("mobilising_armies_selected", squad.index)
         // An arrow in the team's colour marks the selected squad in the viewport and on the minimap
         markHint(squad, arrows[get("mobilising_armies_team", "none")] ?: HintArrow.FILLED)
@@ -139,6 +142,7 @@ class Squads : Script {
             target["mobilising_armies_team", ""] == get("mobilising_armies_team", "none") -> battleMessage("Game: You can't target your own squads.") // TODO proper message: 2012 wording, 2009 said "units"
             target["mobilising_armies_life_points", 0] <= 0 -> return
             SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
+            rules()?.order(this, game, "attack") == false -> return
             else -> {
                 inc("mobilising_armies_orders")
                 attack(squad, target)
@@ -157,6 +161,7 @@ class Squads : Script {
             game["mobilising_armies_over", false] -> return
             squad == null -> battleMessage("Game: You must select one of your squads first.")
             SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
+            rules()?.order(this, game, "explore") == false -> return
             else -> {
                 Exploring.start(game, squad)
                 squad.say(Tables.stringList("mobilising_armies_shouts.explore.lines").random(random))
@@ -202,8 +207,9 @@ class Squads : Script {
     }
 
     companion object {
-        private const val OWN = "*_squad_light_*_own,*_squad_heavy_*_own"
-        private const val ENEMY = "*_squad_light_*_enemy,*_squad_heavy_*_enemy"
+        // The tutorial's squads are npcs of their own, always red for the player and blue for the mercenaries
+        private const val OWN = "*_squad_light_*_own,*_squad_heavy_*_own,*_squad_light_red_tutorial"
+        private const val ENEMY = "*_squad_light_*_enemy,*_squad_heavy_*_enemy,*_squad_light_blue_tutorial"
         private const val DISTRACTED = "Game: The squad is distracted - you'll have to wait before sending any commands."
         private val arrows = mapOf("red" to HintArrow.RED, "green" to HintArrow.GREEN, "blue" to HintArrow.BLUE, "yellow" to HintArrow.GOLD)
 
@@ -211,11 +217,12 @@ class Squads : Script {
         private val modes = mapOf("idle" to 0, "retaliate" to 21, "move" to 22, "attack" to 23)
 
         /**
-         * Adds a squad of [type], a row of the mobilising_armies_squads table, to [colour]'s team in the battle [game] controls
+         * Adds a squad of [type], a row of the mobilising_armies_squads table, to [colour]'s team in the battle [game] controls.
+         * [suffix] picks another npc of the same squad, "_tutorial" for the ones of Junior Cadet Mal's battle.
          */
-        fun spawn(game: NPC, colour: String, slot: Int, type: String, tile: Tile, facing: Direction): NPC {
+        fun spawn(game: NPC, colour: String, slot: Int, type: String, tile: Tile, facing: Direction, suffix: String = ""): NPC {
             val row = Rows.get("mobilising_armies_squads.$type")
-            val squad = NPCs.add("${row.string("race")}_squad_${row.string("class")}_$colour", tile, facing)
+            val squad = NPCs.add("${row.string("race")}_squad_${row.string("class")}_$colour$suffix", tile, facing)
             squad["mobilising_armies_game"] = game.index
             squad["mobilising_armies_team"] = colour
             squad["mobilising_armies_slot"] = slot
@@ -375,6 +382,22 @@ class Squads : Script {
             showStatus(squad)
         }
 
+        /**
+         * Empties the Squad Commands tab once the squad it showed is gone. The squad's picture stays, no client script
+         * takes it away.
+         */
+        fun clearCommands(player: Player) {
+            // Scripts still on their way would write the squad's class and status back
+            for (pending in listOf("mobilising_armies_scripts", "mobilising_armies_scripts_next")) {
+                player.get<MutableList<String>>(pending)?.removeAll { it.startsWith("mobilising_armies_command_") }
+            }
+            for (component in listOf("title", "weight_txt", "unit_status", "command_title", "command_desc")) {
+                player.interfaces.sendText("mobilising_armies_side_command", component, "")
+            }
+        }
+
+        private fun Player.rules(): Scenario? = MobilisingArmiesGame.scenarios[game()?.get("mobilising_armies_scenario", "") ?: ""]
+
         private fun Player.showStatus(squad: NPC) {
             val mode = squad["mobilising_armies_mode", 0]
             set("mobilising_armies_command_status", if (mode == 0) 0 else 2)
@@ -396,6 +419,7 @@ class Squads : Script {
                 }
                 tile.region != game.tile.region -> battleMessage("Game: You can't move a squad off the island.")
                 SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
+                rules()?.order(this, game, "move") == false -> return
                 else -> {
                     move(squad, tile)
                     squad.say(Tables.stringList("mobilising_armies_shouts.move.lines").random(random))

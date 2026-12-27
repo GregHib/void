@@ -94,3 +94,7 @@ id = 2557
 # Sets the six wanted items of the Investment Credit Exchange
 [mobilising_armies_wanted_items]
 id = 2493
+
+# Wanted items of the tutorial's Investment Credit Exchange
+[mobilising_armies_tutorial_wanted_items]
+id = 2494

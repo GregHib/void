@@ -57,3 +57,26 @@ persist = true
 [mobilising_armies_rank_gained]
 format = "int"
 persist = true
+
+# Junior Cadet Mal's tutorial: gliders owned before he lent his own for the battle
+[mobilising_armies_tutorial_gliders]
+format = "int"
+
+[mobilising_armies_tutorial_lent]
+format = "boolean"
+
+# The tutorial battle was just won, he speaks as soon as the player is back
+[mobilising_armies_tutorial_won]
+format = "boolean"
+
+# He has shown the Investment Credit Exchange, the next talk opens it for real
+[mobilising_armies_tutorial_invest_shown]
+format = "boolean"
+
+# The commodities list was opened by his explanation, he asks for one when it closes
+[mobilising_armies_tutorial_list]
+format = "boolean"
+
+# The camera is on his tour of the command centre
+[mobilising_armies_tutorial_tour]
+format = "boolean"

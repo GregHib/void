@@ -46,6 +46,10 @@ class MobilisingArmiesLobby : Script {
 
         for (scenario in Tables.get("mobilising_armies_scenarios").rows()) {
             interfaceOption("Select", "mobilising_armies_scenario_select:button${scenario.int("id")}") {
+                // Junior Cadet Mal's walk-through only shows the screens
+                if (training()) {
+                    return@interfaceOption
+                }
                 if (scenario.int("id") > get("mobilising_armies_scenario_unlocked", 1)) {
                     message("You haven't unlocked that scenario yet.") // TODO proper message
                     return@interfaceOption
@@ -190,7 +194,7 @@ class MobilisingArmiesLobby : Script {
         val defeated = types.map { it.item("defeated") }
         val allowed = types.map { it.item("contract") } + "special_unit_contract"
         when {
-            get("mobilising_armies_tutorial", 0) < Tables.int("mobilising_armies_battle.tutorial_finished.amount") -> statement("You should finish Junior Cadet Mal's training before going down to the briefing rooms.") // TODO proper message
+            training() -> statement("You should finish Junior Cadet Mal's training before going down to the briefing rooms.") // TODO proper message
             inventory.items.any { it.id in defeated } -> statement("You'll have to resupply your defeated squads first.")
             inventory.items.any { it.isNotEmpty() && it.id !in allowed } -> statement("You can only take worn items, squad contracts and your special unit contract down to the briefing rooms.") // TODO proper message
             contracts(this).size != Tables.int("mobilising_armies_costs.squad_limit.amount") -> statement("You need ten squad contracts before you can command an army. Talk to a recruiter.") // TODO proper message
@@ -202,43 +206,6 @@ class MobilisingArmiesLobby : Script {
                 select()
             }
         }
-    }
-
-    /**
-     * Scenario Selection lists how many players wait in each scenario's briefing room, the variables it reads need a
-     * tick to arrive before it opens (clientscript 2486)
-     */
-    private suspend fun Player.select() {
-        closeMenu()
-        for (scenario in Tables.get("mobilising_armies_scenarios").rows()) {
-            set("mobilising_armies_players_${scenario.rowId}", waiting(scenario).size)
-            sendVariable("mobilising_armies_players_${scenario.rowId}")
-        }
-        delay(1)
-        open("mobilising_armies_scenario_select")
-    }
-
-    /**
-     * Scenario options: the winning conditions and story, the island and the formation to line up in (clientscripts 2502-2504)
-     */
-    private suspend fun Player.options(scenario: RowDefinition) {
-        closeMenu()
-        if (get("mobilising_armies_formation", 0) < 1) {
-            set("mobilising_armies_formation", 1)
-        }
-        set("mobilising_armies_client_scenario", scenario.int("id"))
-        set("mobilising_armies_client_formation", get("mobilising_armies_formation", 1))
-        set("mobilising_armies_scenario_text", scenario.string("conditions"))
-        set("mobilising_armies_scenario_story", scenario.string("story"))
-        for (variable in listOf("client_scenario", "client_formation", "scenario_text", "scenario_story")) {
-            sendVariable("mobilising_armies_$variable")
-        }
-        delay(1)
-        open("mobilising_armies_scenario_options")
-        interfaces.sendText("mobilising_armies_scenario_options", "title", "Scenario options: ${scenario.string("name")}")
-        sendScript("mobilising_armies_scenario_map")
-        sendScript("mobilising_armies_scenario_text")
-        sendScript("mobilising_armies_formation_text")
     }
 
     /**
@@ -260,7 +227,12 @@ class MobilisingArmiesLobby : Script {
         )
     }
 
+    private fun Player.training() = get("mobilising_armies_tutorial", 0) < Tables.int("mobilising_armies_battle.tutorial_finished.amount")
+
     private fun Player.play() {
+        if (training()) {
+            return
+        }
         val scenario = Rows.get("mobilising_armies_scenarios.${get("mobilising_armies_scenario", "conflict")}")
         closeMenu()
         if (get("mobilising_armies_stake", 0) > get("mobilising_armies_investment_credits", 0)) {
@@ -318,12 +290,49 @@ class MobilisingArmiesLobby : Script {
         return Timer.CONTINUE
     }
 
-    private fun waiting(scenario: RowDefinition): List<Player> {
-        val area = Areas["mobilising_armies_${scenario.rowId}_briefing_room"]
-        return Players.filter { it["mobilising_armies_waiting", false] && it.tile in area && !it.contains("mobilising_armies_game") }
-    }
-
     companion object {
+        /**
+         * Scenario Selection lists how many players wait in each scenario's briefing room, the variables it reads need a
+         * tick to arrive before it opens (clientscript 2486)
+         */
+        internal suspend fun Player.select() {
+            closeMenu()
+            for (scenario in Tables.get("mobilising_armies_scenarios").rows()) {
+                set("mobilising_armies_players_${scenario.rowId}", waiting(scenario).size)
+                sendVariable("mobilising_armies_players_${scenario.rowId}")
+            }
+            delay(1)
+            open("mobilising_armies_scenario_select")
+        }
+
+        /**
+         * Scenario options: the winning conditions and story, the island and the formation to line up in (clientscripts 2502-2504)
+         */
+        internal suspend fun Player.options(scenario: RowDefinition) {
+            closeMenu()
+            if (get("mobilising_armies_formation", 0) < 1) {
+                set("mobilising_armies_formation", 1)
+            }
+            set("mobilising_armies_client_scenario", scenario.int("id"))
+            set("mobilising_armies_client_formation", get("mobilising_armies_formation", 1))
+            set("mobilising_armies_scenario_text", scenario.string("conditions"))
+            set("mobilising_armies_scenario_story", scenario.string("story"))
+            for (variable in listOf("client_scenario", "client_formation", "scenario_text", "scenario_story")) {
+                sendVariable("mobilising_armies_$variable")
+            }
+            delay(1)
+            open("mobilising_armies_scenario_options")
+            interfaces.sendText("mobilising_armies_scenario_options", "title", "Scenario options: ${scenario.string("name")}")
+            sendScript("mobilising_armies_scenario_map")
+            sendScript("mobilising_armies_scenario_text")
+            sendScript("mobilising_armies_formation_text")
+        }
+
+        private fun waiting(scenario: RowDefinition): List<Player> {
+            val area = Areas["mobilising_armies_${scenario.rowId}_briefing_room"]
+            return Players.filter { it["mobilising_armies_waiting", false] && it.tile in area && !it.contains("mobilising_armies_game") }
+        }
+
         private const val SCENARIOS = 4
         private const val FORMATIONS = 9
         private const val TEAMS = 4

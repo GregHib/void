@@ -487,7 +487,7 @@ amount = 3
 
 # Tutorial progress (varbit 6348) at which Junior Cadet Mal's training is over
 [.tutorial_finished]
-amount = 38
+amount = 28
 
 # What happens to an exploring squad, message follows "POS: Elf squad (heavy) (red) " or "NEG: ..." (footage, August 2010)
 # weight is how often each was seen in one squad's 12 events; item is a find from mobilising_armies_explore_loot
@@ -810,3 +810,164 @@ lines = "list<string>"
 
 [.battle]
 lines = ["Good luck everyone.", "Prepare for annihilation!", "For this scenario I've invested...", "I'm of Rank...", "All your squads are belong to me!", "Run away!", "Well played.", "Noooo!", "I've almost won!", "I'm about to be defeated.", "This is a long battle.", "This will all be over soon.", "Fear my goblins!", "Fear my elves!", "Fear my dwarves!", "Yes!", "This is my favourite scenario.", "This is my least favourite scenario.", "That was so close!", "I'm comin' ta getcha!"]
+
+# Junior Cadet Mal's battle, by the tutorial progress (varbit 6348) each step is shown at. Both texts are from footage
+# of July 2009: his line in the chat box and the panel in the corner of the screen.
+# TODO estimate: the varbit value of each step, the client only tells that he stands at the camp gate up to 12
+[mobilising_armies_tutorial_battle]
+step = "int"
+tabs = "int"
+gliders = "int"
+mal = "string"
+instructions = "string"
+
+[.camera]
+step = 2
+gliders = 0
+tabs = 1
+mal = "Let's see if we can solve this together. First, we need to find your squads. At the moment, yours are coloured red."
+instructions = "To change your view of the battlefield, use the Camera tab on your side interface. You can also use the keyboard arrow keys to move your view. Hold the 'Ctrl' button while pressing the arrow keys to rotate the view, or 'Shift' and the up/down arrow keys to change the camera's zoom.<br><br>Use the camera controls to find your squads and then click on one (they're the red ones)."
+
+[.move]
+step = 4
+gliders = 0
+tabs = 2
+mal = "I hope they'll receive our commands. Best we try getting one to move."
+instructions = "To move a squad, either click on the ground at your desired destination or, using the 'Squad Commands' tab, click on the 'Move' button and then your desired destination.<br><br>You'll find that there are two classes of squad: heavy squads (slow but strong in combat) and light squads (fast but weaker in combat). Their squad class is displayed in their name, on the 'Squad Commands' tab and by the shade of their armour."
+
+[.explore]
+step = 6
+gliders = 0
+tabs = 2
+mal = "A good start! Do you think that, if we start a squad exploring, we'll find any of the stolen equipment?"
+instructions = "To command a squad to explore, go to the 'Squad Commands' tab and click on the 'Explore' button.<br><br>Once a unit starts exploring, it will search for special treasure and bonuses - including potions that restore your squads health - until ordered to do otherwise."
+
+[.attack]
+step = 8
+gliders = 0
+tabs = 2
+mal = "Oh no, the mercenaries are on our case! We need to attack and eliminate them to retrieve our stolen supplies. Your squads will retaliate when attacked but, to get the best out of them, you need to issue a direct order."
+instructions = "To attack, you can either select your squad and right-click 'Attack-Squad' on an enemy, or go to the 'Squad Commands' tab, select the 'Attack' option and then click on an enemy squad. In this case, the enemy units are blue and mainly around the west of the map. Squads deal extra damage when attacking from behind or from special terrain -"
+
+[.special]
+step = 10
+tabs = 3
+gliders = 1
+mal = "It seems our squads need all the help they can get. A gnome glider should do some damage."
+instructions = "In Mobilising Armies you will often use 'special units'. Using the 'Special Units' tab, click on the 'Glider' button followed by an enemy unit."
+
+[.finish]
+step = 12
+tabs = 3
+gliders = 5
+mal = "Excellent! If we can just finish off the remaining enemy squads then it's crisis solved. We've got more gnome gliders to help you out with that."
+instructions = "Finish off the remaining enemy squads using what you've learnt so far. Keep the combat triangle in mind - as you can see on the top-left overlay, certain races of squad have an advantage over others.<br><br>In future scenarios, you'll find other exciting commands and tasks to perform, but you've got the basics now."
+
+# Where the tutorial battle's squads start, on a copy of the Conflict island
+# TODO estimate: the island and every tile, footage shows grass and sand with the sea to the west and south and the mercenaries "mainly around the west of the map".
+# All of them are within sight of where the view starts: the client is only told of squads near the unseen commander,
+# and its camera buttons can't centre on the 16 tiles along the island's west and south edges.
+[mobilising_armies_tutorial_squads]
+team = "string"
+type = "string"
+tile = "tile"
+
+[.red_dwarf]
+team = "red"
+type = "dwarf_light"
+tile = { x = 4003, y = 5848 }
+
+[.red_goblin]
+team = "red"
+type = "goblin_light"
+tile = { x = 4006, y = 5848 }
+
+[.red_elf]
+team = "red"
+type = "elf_light"
+tile = { x = 4009, y = 5848 }
+
+[.blue_elf]
+team = "blue"
+type = "elf_light"
+tile = { x = 3984, y = 5860 }
+
+[.blue_dwarf]
+team = "blue"
+type = "dwarf_light"
+tile = { x = 3986, y = 5865 }
+
+[.blue_goblin]
+team = "blue"
+type = "goblin_light"
+tile = { x = 3983, y = 5868 }
+
+[mobilising_armies_tutorial]
+amount = "int"
+
+# Where the view starts in the tutorial battle, the squads have to be looked for
+# TODO estimate
+[.camera_x]
+amount = 3996
+
+[.camera_y]
+amount = 5858
+
+# Ticks between the first Explore order and the mercenaries turning up (footage: about 10 seconds)
+[.mercenaries_ticks]
+amount = 16
+
+# Investment credits Junior Cadet Mal adds for the first ten squads (footage, July 2009)
+[.squad_credits]
+amount = 1000
+
+# Investment credits he adds for special units: 4,000 on release day, 2,000 in the later transcript
+[.special_unit_credits]
+amount = 2000
+
+# Junior Cadet Mal's extra lessons, in the order of the Extra Lessons list: each is open once the one before is done
+# (clientscript 2477 colours them by tutorial progress 28-38)
+# TODO proper message: every line, nothing of the lessons is recorded
+[mobilising_armies_lessons]
+step = "int"
+lines = "list<string>"
+
+[.rewards]
+step = 28
+lines = [
+    "Every battle you see through to the end earns you reward credits, and Rank if it was hard fought. The more investment credits you invest in a scenario, the more reward credits it can earn you.",
+    "The officers in the tower exchange reward credits for uniforms, locators, quest kits and spoils of war, and they can imbue rings. Serjeant Cole is in the basement; Commander Loman, War-chief Reeves and Lord Marshal Brogan ask for a Rank of 100, 200 and 300.",
+    "Forfeit a battle and you lose your squads, your special units and your investment, and earn nothing.",
+]
+
+[.extra_information]
+step = 30
+lines = [
+    "Remember the combat triangle: dwarves have the advantage over goblins, goblins over elves and elves over dwarves.",
+    "Squads deal extra damage with the first strike, when attacking from the side or from behind, and from special terrain.",
+    "You need ten squads to play, and can take up to five special units with you. A squad defeated in battle has to be resupplied by a recruiter; those that survive are restored for free.",
+]
+
+[.siege]
+step = 32
+lines = [
+    "In the Siege scenario, the first army to break into the castle wins. Mages on its towers attack squads that get close to the walls.",
+    "Send squads to collect wheels, wood, rope and metal limbs from the shipwrecks and a catapult will be built by your command tent. Load it with four rocks and it fires at the castle.",
+    "Enemy catapults can be attacked, so guard your own.",
+]
+
+[.hoard]
+step = 34
+lines = [
+    "In the Hoard scenario, the first army to bring 100,000 gold to its cargo boat wins.",
+    "Order squads to collect gold at a cave entrance. Squads collecting gold are more susceptible to damage, and you lose gold when one of them is defeated.",
+    "The caves run dry after a while, so be ready to move on to another.",
+]
+
+[.rescue]
+step = 36
+lines = [
+    "In the Rescue scenario, the first army to rescue 28 TzHaar wins.",
+    "Order squads to rescue TzHaar from the fissures; they bring them back to your lander.",
+    "You can also steal the TzHaar an enemy has rescued from beside their command tent - and they can steal yours.",
+]

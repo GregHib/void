@@ -21,6 +21,29 @@ internal interface Scenario {
         get() = ""
 
     /**
+     * Whether the scenario's loading card covers the screen as the battle starts
+     */
+    val card: Boolean
+        get() = true
+
+    /**
+     * How many of the battle's side tabs [player] starts with, in the order camera, squad commands, special units,
+     * squads, forfeit
+     */
+    fun tabs(player: Player): Int = Int.MAX_VALUE
+
+    /**
+     * [player]'s overlay and tabs are in place and they can start giving orders
+     */
+    fun started(player: Player, game: NPC) {}
+
+    /**
+     * [player] is about to give an [order]: "select", "move", "explore", "attack" or the special unit used
+     * @return false to refuse it
+     */
+    fun order(player: Player, game: NPC, order: String): Boolean = true
+
+    /**
      * Prepares the copied map once the teams' squads are in formation, e.g. spawning what isn't part of the map
      */
     fun setup(game: NPC) {}

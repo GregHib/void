@@ -7,6 +7,7 @@ import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
@@ -31,6 +32,9 @@ class Officers : Script {
 
     init {
         npcOperate("Talk-to", "serjeant_cole*") {
+            if (training()) {
+                return@npcOperate
+            }
             player<Neutral>("Excuse me, sir.")
             npc<Quiz>("Yes?")
             choice("Choose an option:") {
@@ -55,6 +59,9 @@ class Officers : Script {
         }
 
         npcOperate("Talk-to", "commander_loman*") {
+            if (training()) {
+                return@npcOperate
+            }
             player<Quiz>("Sir - erm, permission to speak?")
             npc<Neutral>("Yes.")
             choice("Choose an option:") {
@@ -84,6 +91,9 @@ class Officers : Script {
         }
 
         npcOperate("Talk-to", "war_chief_reeves*") {
+            if (training()) {
+                return@npcOperate
+            }
             anim("emote_salute")
             player<Neutral>("Permission to speak, sir.")
             npc<Neutral>("Granted.")
@@ -111,6 +121,9 @@ class Officers : Script {
         }
 
         npcOperate("Talk-to", "lord_marshal_brogan*") {
+            if (training()) {
+                return@npcOperate
+            }
             anim("emote_salute")
             player<Neutral>("P-p-permission to speak freely, sir.")
             npc<Neutral>("Go ahead.")
@@ -142,14 +155,23 @@ class Officers : Script {
         }
 
         npcOperate("Rewards-shop", "serjeant_cole*,commander_loman*,war_chief_reeves*,lord_marshal_brogan*") { (target) ->
+            if (training()) {
+                return@npcOperate
+            }
             openRewards(target.def(this).stringId, "mobilising_armies_reward_shop")
         }
 
         npcOperate("Rewards-spoils", "serjeant_cole*,commander_loman*,war_chief_reeves*,lord_marshal_brogan*") { (target) ->
+            if (training()) {
+                return@npcOperate
+            }
             openRewards(target.def(this).stringId, "mobilising_armies_reward_spoils")
         }
 
         npcOperate("Rewards-enchant", "serjeant_cole*,commander_loman*,war_chief_reeves*,lord_marshal_brogan*") { (target) ->
+            if (training()) {
+                return@npcOperate
+            }
             val officer = target.def(this).stringId
             if (outranked(officer)) {
                 return@npcOperate
@@ -172,6 +194,18 @@ class Officers : Script {
         exited("mobilising_armies_tower_basement") {
             showPrefix()
         }
+    }
+
+    /**
+     * The officers have no time for anyone still in Junior Cadet Mal's training
+     * @return whether the player was turned away
+     */
+    private suspend fun Player.training(): Boolean {
+        if (get("mobilising_armies_tutorial", 0) >= MobilisingArmiesTutorial.FINISHED) {
+            return false
+        }
+        statement("You should continue working with Junior Cadet Mal first.") // TODO proper message
+        return true
     }
 
     private fun Player.outranked(officer: String): Boolean {

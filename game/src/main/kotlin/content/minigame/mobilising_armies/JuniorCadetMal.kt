@@ -3,9 +3,7 @@ package content.minigame.mobilising_armies
 import content.entity.player.bank.bank
 import content.entity.player.bank.isNote
 import content.entity.player.bank.noted
-import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.intEntry
-import content.entity.player.dialogue.type.npc
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.social.trade.exchange.GrandExchange
@@ -38,26 +36,27 @@ import kotlin.random.Random
 class JuniorCadetMal(private val exchange: GrandExchange) : Script {
 
     init {
-        npcOperate("Talk-to", "junior_cadet_mal*") {
-            // TODO tutorial
-            npc<Neutral>("Welcome to the command centre. Bring me commodities and I'll exchange them for investment credits.") // TODO proper message
-        }
-
+        // His options appear one by one as his tutorial goes on, see [MobilisingArmiesTutorial] for Talk-to
         npcOperate("Invest", "junior_cadet_mal*") {
-            open("mobilising_armies_invest")
+            if (get("mobilising_armies_tutorial", 0) >= MobilisingArmiesTutorial.SQUADS) {
+                open("mobilising_armies_invest")
+            }
         }
 
         npcOperate("Commodities", "junior_cadet_mal*") {
-            open("mobilising_armies_commodities")
+            if (get("mobilising_armies_tutorial", 0) >= MobilisingArmiesTutorial.COMMODITY) {
+                open("mobilising_armies_commodities")
+            }
         }
 
         npcOperate("Training", "junior_cadet_mal*") {
-            open("mobilising_armies_tutorial")
+            if (get("mobilising_armies_tutorial", 0) >= MobilisingArmiesTutorial.FINISHED) {
+                open("mobilising_armies_tutorial")
+            }
         }
 
-        interfaceOption("Select", "mobilising_armies_tutorial:*") {
-            // TODO tutorial: extra lessons (rewards, extra information, Siege, Hoard, Rescue)
-            message("That lesson is not available yet.") // TODO proper message
+        interfaceOpened("mobilising_armies_tutorial_invest") { id ->
+            showWanted(id, "mobilising_armies_tutorial_wanted_items")
         }
 
         interfaceOpened("mobilising_armies_commodities") {
@@ -90,7 +89,7 @@ class JuniorCadetMal(private val exchange: GrandExchange) : Script {
         interfaceOpened("mobilising_armies_invest") { id ->
             interfaceOptions.send(id, "offer")
             interfaceOptions.unlockAll(id, "offer", 0 until 10)
-            showWanted()
+            showWanted(id, "mobilising_armies_wanted_items")
             set("mobilising_armies_offer_value", 0)
             sendCredits()
             open("mobilising_armies_invest_side")
@@ -174,7 +173,7 @@ class JuniorCadetMal(private val exchange: GrandExchange) : Script {
      * The "Wanted items" row: six commodities with their price in coins, "You'll find lots of these on the Grand Exchange"
      * TODO estimate: which six are shown is unknown, here six commodities with a guide price are picked each day
      */
-    private fun Player.showWanted() {
+    private fun Player.showWanted(id: String, script: String) {
         val day = TimeUnit.SECONDS.toDays(epochSeconds().toLong())
         val wanted = (EnumDefinitions.get("mobilising_armies_commodities").map ?: return).values
             .map { ItemDefinitions.get(it as Int) }
@@ -183,12 +182,12 @@ class JuniorCadetMal(private val exchange: GrandExchange) : Script {
             .shuffled(Random(day))
             .take(WANTED)
         if (wanted.size < WANTED) {
-            interfaces.sendVisibility("mobilising_armies_invest", "wanted_items", false)
+            interfaces.sendVisibility(id, if (id == "mobilising_armies_invest") "wanted_items" else "specials", false)
             return
         }
-        sendScript("mobilising_armies_wanted_items", *wanted.map { it.id }.toTypedArray())
+        sendScript(script, *wanted.map { it.id }.toTypedArray())
         for ((index, definition) in wanted.withIndex()) {
-            interfaces.sendText("mobilising_armies_invest", "item_price${index + 1}", "${value(Item(definition.stringId)).toDigitGroupString()} gp")
+            interfaces.sendText(id, "item_price${index + 1}", "${value(Item(definition.stringId)).toDigitGroupString()} gp")
         }
     }
 
@@ -239,11 +238,6 @@ class JuniorCadetMal(private val exchange: GrandExchange) : Script {
     private fun unnoted(item: Item): Item = if (item.isNote) item.noted ?: item else item
 
     /**
-     * Only items in the client's commodity list (enum 1939, looked up by item through enum 1941) are accepted, noted or not
-     */
-    private fun commodity(item: Item) = EnumDefinitions.intOrNull("mobilising_armies_commodity_index", unnoted(item).def.id) != null
-
-    /**
      * "Prices are based on Grand Exchange values." (interface 862): the item's guide price, which the dearer items listed in
      * https://runescape.wiki/w/Mobilising_Armies/Investments?oldid=3902035 were worth (rune chainbody 29,735).
      * TODO estimate: items without a guide price are worth 30% of their value plus one, which fits the cheap items in that list
@@ -254,6 +248,11 @@ class JuniorCadetMal(private val exchange: GrandExchange) : Script {
     }
 
     companion object {
+        /**
+         * Only items in the client's commodity list (enum 1939, looked up by item through enum 1941) are accepted, noted or not
+         */
+        internal fun commodity(item: Item) = EnumDefinitions.intOrNull("mobilising_armies_commodity_index", (if (item.isNote) item.noted ?: item else item).def.id) != null
+
         // The offered value's varbit is 20 bits wide
         private const val MAX_OFFER = 1_048_575L
         private const val WANTED = 6

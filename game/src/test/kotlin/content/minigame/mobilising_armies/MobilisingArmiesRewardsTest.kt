@@ -36,6 +36,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Reward shop sells for reward credits`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val cole = createNPC("serjeant_cole_camp", Tile(2412, 2841))
 
         player.npcOption(cole, "Rewards-shop")
@@ -59,6 +60,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Officers only trade with players of their rank`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val brogan = createNPC("lord_marshal_brogan_camp", Tile(2412, 2841))
         player["mobilising_armies_rank"] = 299
 
@@ -76,6 +78,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Only one locator can be owned`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val cole = createNPC("serjeant_cole_camp", Tile(2412, 2841))
         player["mobilising_armies_reward_credits"] = 100_000
 
@@ -101,6 +104,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Uniforms sell back in full, locators and quest kits for four fifths`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val cole = createNPC("serjeant_cole_camp", Tile(2412, 2841))
         player.inventory.add("serjeant_cap", 1)
         player.inventory.add("serjeant_gloves", 1)
@@ -130,6 +134,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Spoils of War gives three stacks worth a third of the price each`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val cole = createNPC("serjeant_cole_camp", Tile(2412, 2841))
         player["mobilising_armies_reward_credits"] = 25_000
 
@@ -169,6 +174,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Imbue a ring and remove the enchantment`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val brogan = createNPC("lord_marshal_brogan_camp", Tile(2412, 2841))
         player["mobilising_armies_rank"] = 300
         player["mobilising_armies_reward_credits"] = 205_900
@@ -207,6 +213,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Imbuing needs the reward credits`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val cole = createNPC("serjeant_cole_camp", Tile(2412, 2841))
         player["mobilising_armies_reward_credits"] = 37_099
         player.inventory.add("gold_ring")
@@ -224,6 +231,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Rank prefix only shows in the command centre`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val loman = createNPC("commander_loman_camp", Tile(2412, 2841))
 
         player.npcOption(loman, "Talk-to")
@@ -249,6 +257,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Tower stairs need the rank of the floor above`() {
         val player = createPlayer(Tile(2395, 9246))
+        player["mobilising_armies_tutorial"] = 38
         val stairs = GameObjects.find(Tile(2396, 9246), "mobilising_armies_stairs_up")
         player["mobilising_armies_rank"] = 20
 
@@ -277,6 +286,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Locator teleport uses a charge`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         player.inventory.add("inferior_locator")
         MobilisingArmiesRewards.rechargeLocator(player)
         assertEquals(50, player["mobilising_armies_locator_charges", 0])
@@ -301,6 +311,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Locator without charges doesn't teleport`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         player.inventory.add("superior_locator")
 
         player.itemOption("Locate", "superior_locator")
@@ -325,6 +336,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     @Test
     fun `Quest kit items are withdrawn once and refilled by a game`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         player.inventory.add("quest_kit_basic")
         MobilisingArmiesRewards.refillQuestKit(player)
         assertEquals(63, player["mobilising_armies_quest_kit_items", 0])

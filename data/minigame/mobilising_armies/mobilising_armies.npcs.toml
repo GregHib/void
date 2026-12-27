@@ -140,21 +140,33 @@ id = 8946
 # Tutorial battle squads
 [dwarf_squad_light_red_tutorial]
 id = 8729
+solid = false
+pathfinds = true
 
 [elf_squad_light_red_tutorial]
 id = 8730
+solid = false
+pathfinds = true
 
 [goblin_squad_light_red_tutorial]
 id = 8731
+solid = false
+pathfinds = true
 
 [dwarf_squad_light_blue_tutorial]
 id = 8732
+solid = false
+pathfinds = true
 
 [elf_squad_light_blue_tutorial]
 id = 8733
+solid = false
+pathfinds = true
 
 [goblin_squad_light_blue_tutorial]
 id = 8734
+solid = false
+pathfinds = true
 
 # Squads can stand on the same tiles so none of them block movement
 # Squads morph on the viewer's team varbit 6352 into a "Select" form for their own colour and an "Attack-Squad" form for the rest

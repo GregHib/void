@@ -155,6 +155,10 @@ internal object SpecialUnits {
             battleMessage("Game: You don't have any special units of that type.")
             return false
         }
+        val game = game() ?: return false
+        if (MobilisingArmiesGame.scenarios[game["mobilising_armies_scenario", ""]]?.order(this, game, unit) == false) {
+            return false
+        }
         dec("mobilising_armies_$unit")
         inc("mobilising_armies_orders")
         // The contract lists the units owned, with none left there is nothing for it to list

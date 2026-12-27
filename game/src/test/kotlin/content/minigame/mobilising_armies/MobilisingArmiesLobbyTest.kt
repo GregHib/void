@@ -166,6 +166,7 @@ class MobilisingArmiesLobbyTest : WorldTest() {
 
     private fun commander(): Player {
         val player = createPlayer(Tile(2412, 2826))
+        player["mobilising_armies_tutorial"] = 38
         for (type in MobilisingArmiesOpponent.squads()) {
             player.inventory.add(type.replace("_", "_squad_"))
         }

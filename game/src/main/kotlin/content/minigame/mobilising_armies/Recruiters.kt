@@ -1,8 +1,11 @@
 package content.minigame.mobilising_armies
 
 import content.entity.player.bank.bank
+import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
+import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -10,6 +13,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.inv.add
@@ -25,19 +29,12 @@ import world.gregs.voidps.engine.inv.replace
 class Recruiters : Script {
 
     init {
-        npcOperate("Talk-to", "dwarven_recruiter,elven_recruiter,goblin_recruiter") {
-            npc<Neutral>("I've squads ready for hire. Recruit some, or let me manage the contracts you already hold.") // TODO proper message
+        npcOperate("Talk-to", "dwarven_recruiter,elven_recruiter,goblin_recruiter") { (target) ->
+            recruit(target)
         }
 
         npcOperate("Recruit", "dwarven_recruiter,elven_recruiter,goblin_recruiter") { (target) ->
-            val race = when (target.def(this).stringId) {
-                "dwarven_recruiter" -> "dwarf"
-                "elven_recruiter" -> "elf"
-                else -> "goblin"
-            }
-            set("mobilising_armies_recruit_race", race)
-            set("mobilising_armies_recruit_class", "light")
-            open("mobilising_armies_squad_buy")
+            recruit(target)
         }
 
         interfaceOpened("mobilising_armies_squad_buy") {
@@ -78,6 +75,10 @@ class Recruiters : Script {
         }
 
         npcOperate("Manage", "dwarven_recruiter,elven_recruiter,goblin_recruiter") {
+            if (get("mobilising_armies_tutorial", 0) < MobilisingArmiesTutorial.RECRUITER) {
+                busy()
+                return@npcOperate
+            }
             open("mobilising_armies_squad_exchange")
         }
 
@@ -126,6 +127,48 @@ class Recruiters : Script {
         interfaceOption("Apply Changes", "mobilising_armies_squad_exchange:confirm_apply") {
             applyChanges(resupplyOnly = false)
         }
+    }
+
+    /**
+     * Talking to a recruiter opens Squad Recruitment like their Recruit option does. The first time, sent by Junior
+     * Cadet Mal, the screen is explained (footage, July 2009).
+     */
+    private suspend fun Player.recruit(target: NPC) {
+        val progress = get("mobilising_armies_tutorial", 0)
+        if (progress < MobilisingArmiesTutorial.SQUADS) {
+            busy()
+            return
+        }
+        val limit = Tables.int("mobilising_armies_costs.squad_limit.amount")
+        if (contracts().size + bank.items.count { squad(it.id) != null } >= limit) {
+            statement("You are only allowed $limit squad contracts, so you don't need any more.<br>You might want to check your bank or your follower's inventory.")
+            return
+        }
+        val race = when (target.def(this).stringId) {
+            "dwarven_recruiter" -> "dwarf"
+            "elven_recruiter" -> "elf"
+            else -> "goblin"
+        }
+        set("mobilising_armies_recruit_race", race)
+        set("mobilising_armies_recruit_class", "light")
+        if (progress > MobilisingArmiesTutorial.SQUADS) {
+            open("mobilising_armies_squad_buy")
+            return
+        }
+        player<Neutral>("I believe you can help me recruit some squads.")
+        npc<Happy>("Definitely!")
+        open("mobilising_armies_squad_buy")
+        statement("This is the interface for recruiting squads. On the left-hand side and across the top of the interface you will find descriptions of the particular squad you are looking to buy.")
+        // From the later transcript, in place of the page about squad levels filmed in July 2009
+        statement("You can always swap your squads contracts for others, if you wish, by choosing the 'Manage' option on a recruiter.")
+        statement("You'll be using your investment credit to buy squads. Talk to the recruiter again to recruit 10 of your own squads.")
+        close("mobilising_armies_squad_buy")
+        set("mobilising_armies_tutorial", MobilisingArmiesTutorial.RECRUITER)
+        statement("You can now talk to the recruiter of your choice to buy 10 squads.")
+    }
+
+    private suspend fun Player.busy() {
+        statement("You should continue working with Junior Cadet Mal first.") // TODO proper message
     }
 
     private fun Player.hire(quantity: Int) {

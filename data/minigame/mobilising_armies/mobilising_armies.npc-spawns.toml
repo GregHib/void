@@ -5,6 +5,7 @@ spawns = [
     { id = "banker_mobilising_armies", x = 2402, y = 2842, direction = "SOUTH" },
     { id = "junior_cadet_grimeface_camp", x = 2412, y = 2834, direction = "SOUTH" },
     { id = "junior_cadet_mal_camp", x = 2413, y = 2843 },
+    { id = "junior_cadet_mal_tutorial", x = 2413, y = 2843 },
     { id = "junior_cadet_boff_camp", x = 2420, y = 2844 },
     { id = "junior_cadet_bertol_camp", x = 2398, y = 2834, direction = "EAST" },
     { id = "junior_cadet_finda_camp", x = 2429, y = 2839, direction = "WEST" },

@@ -18,6 +18,7 @@ import world.gregs.voidps.engine.client.command.intArg
 import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
+import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
@@ -64,7 +65,7 @@ import kotlin.math.abs
 class MobilisingArmiesGame : Script {
 
     init {
-        for (scenario in scenarios.keys) {
+        for (scenario in scenarios.keys - "tutorial") {
             adminCommand("ma_$scenario", desc = "Start a Mobilising Armies ${scenario.replaceFirstChar { it.uppercase() }} against the built-in opponent") {
                 if (contains("mobilising_armies_game")) {
                     message("You are already in a battle.")
@@ -502,7 +503,8 @@ class MobilisingArmiesGame : Script {
         }
         val camera = get("mobilising_armies_camera_moved", 0)
         if (camera == 1) {
-            set("mobilising_armies_camera_coord", (tile.level shl 28) or (tile.x shl 14) or tile.y)
+            // The client's own camera buttons look 16 tiles north-east of this coordinate (clientscript 2612)
+            set("mobilising_armies_camera_coord", (tile.level shl 28) or ((tile.x - CAMERA_OFFSET) shl 14) or (tile.y - CAMERA_OFFSET))
             set("mobilising_armies_camera_map_x", tile.region.x)
             set("mobilising_armies_camera_map_y", tile.region.y)
             sendScript("camera_unlock", get("mobilising_armies_camera_zoom", 0), if (remove<Boolean>("mobilising_armies_camera_reset") == true) 1 else 0)
@@ -514,9 +516,10 @@ class MobilisingArmiesGame : Script {
 
     companion object {
         /**
-         * The scenarios that can be played, by row of the mobilising_armies_scenarios table
+         * The scenarios that can be played, by row of the mobilising_armies_scenarios table, and Junior Cadet Mal's
+         * tutorial battle which has no row
          */
-        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege, "hoard" to Hoard, "rescue" to Rescue)
+        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege, "hoard" to Hoard, "rescue" to Rescue, "tutorial" to TutorialBattle)
 
         // Where the stairs out of a briefing room lead, by the briefing room entrance
         val CAMP = Tile(2412, 2826)
@@ -524,7 +527,7 @@ class MobilisingArmiesGame : Script {
         // Team numbers of "Game: Team 3 was defeated!" and the team varbit
         private val TEAMS = listOf("red", "green", "blue", "yellow")
         private val colours = mapOf("red" to "ff0000", "green" to "00ff00", "blue" to "0000ff", "yellow" to "ffff00")
-        private val tabs = listOf("mobilising_armies_side_camera", "mobilising_armies_side_command", "mobilising_armies_side_special", "mobilising_armies_side_units", "mobilising_armies_side_forfeit")
+        internal val tabs = listOf("mobilising_armies_side_camera", "mobilising_armies_side_command", "mobilising_armies_side_special", "mobilising_armies_side_units", "mobilising_armies_side_forfeit")
         private val results = listOf("title", "reason", "rank", "reward", "breakdown")
 
         // The pictures on the scenario's own Squad Commands buttons, hidden until shown
@@ -533,6 +536,8 @@ class MobilisingArmiesGame : Script {
         private const val TICKS_PER_MINUTE = 100
         private const val SECONDS_PER_HOUR = 3600
         private const val ZOOM_STEPS = 4
+        private const val CAMERA_OFFSET = 16
+        private const val CAMERA_PITCH = 180
         private const val INVESTED_PHRASE = 2
         private const val RANK_PHRASE = 3
 
@@ -646,6 +651,7 @@ class MobilisingArmiesGame : Script {
             if (owner["mobilising_armies_selected", -1] == squad.index) {
                 owner.clear("mobilising_armies_selected")
                 owner.clearHint(HintType.NPC)
+                Squads.clearCommands(owner)
             }
         }
 
@@ -698,7 +704,7 @@ class MobilisingArmiesGame : Script {
          * Puts the player in command of [colour]'s team: unseen, with the stake paid and the battle's tabs for the camera,
          * squad commands, special units, squads and forfeiting in place of their own.
          */
-        private fun Player.join(game: NPC, instance: Region, offset: Delta, colour: String, squads: List<NPC>) {
+        internal fun Player.join(game: NPC, instance: Region, offset: Delta, colour: String, squads: List<NPC>) {
             close("mobilising_armies_waiting_room")
             clear("mobilising_armies_waiting")
             clear("mobilising_armies_priority")
@@ -738,9 +744,12 @@ class MobilisingArmiesGame : Script {
             // The chat box would open with the last line of the battle before
             set("mobilising_armies_chat_line", "")
             sendVariable("mobilising_armies_chat_line")
+            val rules = scenarios[scenario]
             // Loading card: the scenario's name and "You're the Red team"
-            open("mobilising_armies_${scenario}_scenario")
-            interfaces.sendText("mobilising_armies_${scenario}_scenario", "team", "You're the ${colour.replaceFirstChar { it.uppercase() }} team")
+            if (rules?.card != false) {
+                open("mobilising_armies_${scenario}_scenario")
+                interfaces.sendText("mobilising_armies_${scenario}_scenario", "team", "You're the ${colour.replaceFirstChar { it.uppercase() }} team")
+            }
             delay(1)
             if (get("mobilising_armies_game", -1) != game.index) {
                 return
@@ -751,7 +760,7 @@ class MobilisingArmiesGame : Script {
             set("quest_tab", "special_units")
             set("inventory_tab", "my_squads")
             set("equipment_tab", "forfeit")
-            for (tab in tabs) {
+            for (tab in tabs.take(rules?.tabs(this) ?: tabs.size)) {
                 open(tab)
             }
             // The chat box is replaced for the battle: it starts with "Welcome to Mobilising Armies." (clientscript 2623)
@@ -786,6 +795,7 @@ class MobilisingArmiesGame : Script {
             if (squad != null) {
                 showCommands(squad)
             }
+            rules?.started(this, game)
         }
 
         /**
@@ -804,7 +814,7 @@ class MobilisingArmiesGame : Script {
         /**
          * Takes the player out of the battle and gives them back their own view, tabs and chat box
          */
-        private fun Player.leave(tile: Tile) {
+        internal fun Player.leave(tile: Tile) {
             val scenario: String = get("mobilising_armies_scenario", "conflict")
             game()?.clear("mobilising_armies_commander_${get("mobilising_armies_team", "none")}")
             queue.clear("mobilising_armies_start")
@@ -827,6 +837,8 @@ class MobilisingArmiesGame : Script {
             flagAppearance()
             sendScript("mobilising_armies_camera_reset")
             clearCamera()
+            // The battle's view from straight above would otherwise stay
+            turnCamera(CAMERA_PITCH, 0)
             clearInstance()
             tele(tile)
         }

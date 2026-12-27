@@ -1020,9 +1020,31 @@ type = "dialogue_box"
 id = 846
 type = "dialogue_box"
 
+# Junior Cadet Mal's lines during the Mobilising Armies tutorial battle: an npc chat box with nothing to click
 [dialogue_mobilising_armies1]
 id = 856
 type = "dialogue_box"
+
+[.head_large]
+id = 1
+
+[.head]
+id = 2
+
+[.title]
+id = 3
+
+[.line1]
+id = 4
+
+[.line2]
+id = 5
+
+[.line3]
+id = 6
+
+[.line4]
+id = 7
 
 [dialogue_skill_creation]
 id = 905

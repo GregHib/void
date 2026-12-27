@@ -4,7 +4,8 @@ id = 6347
 format = "int"
 persist = true
 
-# Tutorial progress, the camp npcs appear at 14 and Junior Cadet Mal gains his last option at 28; 38 is the highest value they are still shown at
+# Tutorial progress: 0 not started, 2-12 the steps of the battle, 14-26 officer training, 28 finished, 30-38 one more
+# extra lesson done each (clientscript 2477). The camp npcs appear at 14 and are hidden at odd values.
 [mobilising_armies_tutorial]
 id = 6348
 format = "int"

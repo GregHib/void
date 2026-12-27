@@ -25,7 +25,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Exchange commodities for investment credits`() {
         val player = createPlayer(Tile(2412, 2840))
-        assertEquals(38, player["mobilising_armies_tutorial", 0])
+        player["mobilising_armies_tutorial"] = 38
         val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
         player.inventory.add("mithril_dagger", 2)
         player.inventory.add("mithril_dagger_noted", 10)
@@ -57,6 +57,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Dear commodities are worth their guide price`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
         player.inventory.add("rune_chainbody")
         player.inventory.add("mithril_platebody")
@@ -73,6 +74,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Search tells whether an item is a commodity`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
 
         player.npcOption(mal, "Commodities")
@@ -91,6 +93,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Investment credits are capped and offered items are returned`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
         player["mobilising_armies_investment_credits"] = 499_990
         player.inventory.add("fire_rune", 100)
@@ -110,6 +113,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Only commodities can be offered`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
         player.inventory.add("abyssal_whip")
 
@@ -124,6 +128,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Recruit squads up to ten contracts`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val recruiter = createNPC("dwarven_recruiter_camp", Tile(2412, 2841))
         player["mobilising_armies_investment_credits"] = 2000
 
@@ -160,6 +165,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Manage changes a squad and resupplies a defeated one`() {
         val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
         val recruiter = createNPC("goblin_recruiter_camp", Tile(2412, 2841))
         player["mobilising_armies_investment_credits"] = 120
         player.inventory.add("dwarf_squad_light")
@@ -193,6 +199,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Special units are limited to five`() {
         val player = createPlayer(Tile(2424, 2839))
+        player["mobilising_armies_tutorial"] = 38
         player["mobilising_armies_investment_credits"] = 5000
 
         player.objectOption(GameObjects.find(Tile(2422, 2840), "mobilising_armies_special_units_table"), "Use")
@@ -232,6 +239,7 @@ class MobilisingArmiesCampTest : WorldTest() {
     @Test
     fun `Read a squad contract`() {
         val player = createPlayer(Tile(2424, 2839))
+        player["mobilising_armies_tutorial"] = 38
         player.inventory.add("elf_squad_heavy")
 
         player.itemOption("Read", "elf_squad_heavy")

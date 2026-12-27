@@ -1658,7 +1658,7 @@ id = 37
 
 [mobilising_armies_chat]
 id = 850
-type = "tutorial_box"
+type = "chat_overlay"
 
 [.background]
 id = 0
