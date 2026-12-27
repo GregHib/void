@@ -349,6 +349,7 @@ class MobilisingArmiesTutorialTest : WorldTest() {
         val mal = mal(player, "junior_cadet_mal_camp")
         player.npcOption(mal, "Training")
         tick(2)
+        val camp = player.tile
         assertTrue(player.hasOpen("mobilising_armies_tutorial"))
 
         player.interfaceOption("mobilising_armies_tutorial", "siege", "Select")
@@ -357,15 +358,56 @@ class MobilisingArmiesTutorialTest : WorldTest() {
 
         for ((index, lesson) in listOf("rewards", "extra_information", "siege", "hoard", "rescue").withIndex()) {
             player.interfaceOption("mobilising_armies_tutorial", lesson, "Select")
+            // Its title
+            assertEquals("dialogue_message1", player.dialogue)
             player.skipDialogues()
-            tick(2)
+            tick(12)
+            if (index >= 2) {
+                // The scenarios are shown on their islands, with the Squad Commands tab
+                assertTrue(player.appearance.hidden)
+                assertFalse(player.tile.region == camp.region)
+                assertTrue(player.hasOpen("mobilising_armies_side_command"))
+                player.skipDialogues()
+                tick(6)
+            }
             assertEquals(30 + index * 2, player["mobilising_armies_tutorial", 0])
-            assertTrue(player.hasOpen("mobilising_armies_tutorial"))
+            assertEquals(camp, player.tile)
+            assertFalse(player.appearance.hidden)
+            assertFalse(player.hasOpen("mobilising_armies_side_command"))
+            assertTrue(player.hasOpen("inventory"))
+            assertEquals("none", player["mobilising_armies_team", "none"])
+            if (lesson == "rescue") {
+                // "That's all I can teach you, my friend."
+                assertFalse(player.hasOpen("mobilising_armies_tutorial"))
+                player.skipDialogues()
+            } else {
+                assertTrue(player.hasOpen("mobilising_armies_tutorial"))
+            }
         }
         // Taking one again changes nothing
+        player.npcOption(mal, "Training")
+        tick(2)
         player.interfaceOption("mobilising_armies_tutorial", "rewards", "Select")
         player.skipDialogues()
+        tick(2)
         assertEquals(38, player["mobilising_armies_tutorial", 0])
+    }
+
+    @Test
+    fun `Logging out of a lesson puts the player back in the camp`() {
+        val player = createPlayer(Tile(2413, 2845))
+        player["mobilising_armies_tutorial"] = 32
+        player.npcOption(mal(player, "junior_cadet_mal_camp"), "Training")
+        tick(2)
+        val camp = player.tile
+        player.interfaceOption("mobilising_armies_tutorial", "siege", "Select")
+        player.skipDialogues()
+        tick(12)
+        assertFalse(player.tile.region == camp.region)
+
+        Despawn.player(player)
+        assertEquals(camp, player.tile)
+        assertEquals(32, player["mobilising_armies_tutorial", 0])
     }
 
     @Test

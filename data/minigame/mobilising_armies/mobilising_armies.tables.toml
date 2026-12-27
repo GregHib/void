@@ -974,48 +974,137 @@ amount = 1000
 amount = 2000
 
 # Junior Cadet Mal's extra lessons, in the order of the Extra Lessons list: each is open once the one before is done
-# (clientscript 2477 colours them by tutorial progress 28-38)
-# TODO proper message: every line, nothing of the lessons is recorded
+# (clientscript 2477 colours them by tutorial progress 28-38). Every page as filmed on 8 July 2009, but that Rank no longer
+# unlocks "better squad levels", which went in August 2009; "horde" is the game's own spelling.
+# scenario is the island a lesson is shown on, squad where a red squad stands on it
+# The view goes to each of views (looking at targets, from heights above the ground) as the page in view_pages opens, from
+# the second one on it glides there
+# TODO estimate: views, heights, targets and squad, set by eye against the same footage
 [mobilising_armies_lessons]
 step = "int"
+title = "string"
+scenario = "string"
+squad = "tile"
+view_pages = "list<int>"
+views = "list<tile>"
+heights = "list<int>"
+targets = "list<tile>"
 lines = "list<string>"
 
 [.rewards]
 step = 28
+title = "Rewards"
+view_pages = [4, 7]
+views = [
+    { x = 2409, y = 2841 },
+    { x = 2408, y = 2833 },
+]
+heights = [1500, 1500]
+targets = [
+    { x = 2422, y = 2830 },
+    { x = 2422, y = 2829 },
+]
 lines = [
-    "Every battle you see through to the end earns you reward credits, and Rank if it was hard fought. The more investment credits you invest in a scenario, the more reward credits it can earn you.",
-    "The officers in the tower exchange reward credits for uniforms, locators, quest kits and spoils of war, and they can imbue rings. Serjeant Cole is in the basement; Commander Loman, War-chief Reeves and Lord Marshal Brogan ask for a Rank of 100, 200 and 300.",
-    "Forfeit a battle and you lose your squads, your special units and your investment, and earn nothing.",
+    "Your reward comes in the form of 'reward credits'. The number of credits you receive is based on the investment you contributed before the game, and your successes in battle.",
+    "Each time you complete a game of Mobilising Armies, your reward credits increase and you can choose whether to spend or save them.",
+    "By completing a game, you also earn 2 rank points for winning, and 1 point for losing. These cannot be spent like credits, but, the higher your Rank, the bigger and better the rewards that are available for purchase.",
+    "To exchange your reward credits, you should visit the officers' tower.",
+    "To begin with, you can only access the basement floor of the officers' tower, but, as your Rank increases, you'll be able to access the higher levels and the better rewards they contain.",
+    "When talking to the various officers here, you'll have several ways to spend your reward credits.",
+    "One is 'spoils of war'. These are the resources that have been gathered after a battle. You take your allocation by picking from a selection of materials, money or items.",
+    "As your Rank increases, you'll also be able to unlock better formations.",
+    "Reward items can also be purchased with reward credits to help your skills and adventuring outside of Mobilising Armies. I'll leave them as a surprise.",
 ]
 
 [.extra_information]
 step = 30
+title = "Extra Information"
 lines = [
-    "Remember the combat triangle: dwarves have the advantage over goblins, goblins over elves and elves over dwarves.",
-    "Squads deal extra damage with the first strike, when attacking from the side or from behind, and from special terrain.",
-    "You need ten squads to play, and can take up to five special units with you. A squad defeated in battle has to be resupplied by a recruiter; those that survive are restored for free.",
+    "There are a few extra things you should keep in mind. First off, you can reach the command centre by a variety of means: a level 10 teleport in the standard spellbook, the ring of duelling, and a spirit tree just outside of the entrance.",
+    "You'd be wise to complete all of your battles, otherwise your squads will desert you, taking all of the items they found while exploring.",
+    "If you're wondering what commodities can be invested, just ask me.",
+    "If you attack another unit from behind or while standing on certain terrain, you'll perform extra damage.",
 ]
 
 [.siege]
 step = 32
+title = "Extra Scenario - Siege"
+scenario = "siege"
+squad = { x = 4117, y = 5830 }
+view_pages = [1, 2, 4, 6, 7]
+views = [
+    { x = 4137, y = 5844 },
+    { x = 4130, y = 5842 },
+    { x = 4117, y = 5847 },
+    { x = 4119, y = 5844 },
+    { x = 4137, y = 5848 },
+]
+heights = [1100, 900, 700, 700, 700]
+targets = [
+    { x = 4128, y = 5854 },
+    { x = 4128, y = 5855 },
+    { x = 4110, y = 5833 },
+    { x = 4118, y = 5829 },
+    { x = 4135, y = 5836 },
+]
 lines = [
-    "In the Siege scenario, the first army to break into the castle wins. Mages on its towers attack squads that get close to the walls.",
-    "Send squads to collect wheels, wood, rope and metal limbs from the shipwrecks and a catapult will be built by your command tent. Load it with four rocks and it fires at the castle.",
-    "Enemy catapults can be attacked, so guard your own.",
+    "To win this scenario, you must successfully breach the castle or defeat all the other armies.",
+    "To breach the castle, you must attack the walls directly or build a catapult.",
+    "To attack the walls, you should click on 'Attack Wall/Catapult' and then one of the castle walls. You can also attack enemy catapults in this way.",
+    "To build a catapult, you should use the 'Collect' command to gather wheels, wood, rope and catapult limbs from nearby shipwrecks.",
+    "You'll find a few shipwrecks on the island's coastline.",
+    "Once you have all the parts necessary to build a catapult, one will be constructed for you to begin using. Start loading it with rocks by using the 'Collect' command on the rocks.",
+    "Once you have collected four rocks, the catapult will fire. You'll also find you can attack and destroy enemy catapults by clicking on the 'Attack Wall/Catapult' command in your Squad Commands tab.",
 ]
 
 [.hoard]
 step = 34
+title = "Extra Scenario - Hoard"
+scenario = "hoard"
+squad = { x = 3856, y = 5882 }
+view_pages = [1, 3, 5, 6]
+views = [
+    { x = 3860, y = 5845 },
+    { x = 3870, y = 5862 },
+    { x = 3861, y = 5880 },
+    { x = 3885, y = 5884 },
+]
+heights = [3400, 1300, 900, 1200]
+targets = [
+    { x = 3866, y = 5861 },
+    { x = 3869, y = 5872 },
+    { x = 3868, y = 5873 },
+    { x = 3868, y = 5877 },
+]
 lines = [
-    "In the Hoard scenario, the first army to bring 100,000 gold to its cargo boat wins.",
-    "Order squads to collect gold at a cave entrance. Squads collecting gold are more susceptible to damage, and you lose gold when one of them is defeated.",
-    "The caves run dry after a while, so be ready to move on to another.",
+    "In this scenario, you'll find a volcano where a legendary dragon sleeps: while it does, you can steal gold from its horde.",
+    "You can win the scenario by being the first to reach 100,000 gold or by killing all enemy squads.",
+    "Gold can be collected from these caves.",
+    "This is done by clicking on the 'Collect Gold' button and then the target cave.",
+    "You need to have at least two squads collecting from any one cave for you to receive gold. The caves will also eventually run out, although they are soon replenished.",
+    "You'll find that squads collecting gold become more susceptible to damage. You can also get gold by killing enemy squads that are collecting from caves.",
 ]
 
 [.rescue]
 step = 36
+title = "Extra Scenario - Rescue"
+scenario = "rescue"
+squad = { x = 3755, y = 5832 }
+view_pages = [1, 3, 4]
+views = [
+    { x = 3751, y = 5858 },
+    { x = 3734, y = 5857 },
+    { x = 3744, y = 5846 },
+]
+heights = [1500, 1500, 800]
+targets = [
+    { x = 3741, y = 5847 },
+    { x = 3742, y = 5848 },
+    { x = 3750, y = 5828 },
+]
 lines = [
-    "In the Rescue scenario, the first army to rescue 28 TzHaar wins.",
-    "Order squads to rescue TzHaar from the fissures; they bring them back to your lander.",
-    "You can also steal the TzHaar an enemy has rescued from beside their command tent - and they can steal yours.",
+    "You can win this scenario by being the first to save 28 TzHaar from the rising sea or by defeating all the other armies.",
+    "The TzHaar are trying to escape from their unstable home before the island sinks into the sea.",
+    "To save these TzHaar from a grisly death, you have a new command: 'Rescue'. Click this button and then the TzHaar you wish to rescue.",
+    "You can also steal TzHaar from your opponents' landers by clicking on the 'Steal' button and then an enemy's stock of TzHaar. By being the first to save 28 TzHaar, you'll get a larger reward.",
 ]

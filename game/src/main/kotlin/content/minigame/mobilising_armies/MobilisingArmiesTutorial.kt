@@ -9,24 +9,42 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.entity.player.modal.Tab
+import content.entity.player.modal.tab
 import content.minigame.mobilising_armies.MobilisingArmiesLobby.Companion.options
 import content.minigame.mobilising_armies.MobilisingArmiesLobby.Companion.select
+import content.minigame.mobilising_armies.Squads.Companion.showCommands
+import content.quest.Cutscene
+import content.quest.setInstanceLogout
+import content.quest.startCutscene
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
+import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.command.stringArg
+import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.moveCamera
+import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.queue.strongQueue
+import world.gregs.voidps.network.login.protocol.encode.HintArrow
+import world.gregs.voidps.network.login.protocol.encode.HintType
+import world.gregs.voidps.type.Delta
+import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 
 /**
@@ -107,13 +125,16 @@ class MobilisingArmiesTutorial : Script {
                 return@interfaceOption
             }
             close("mobilising_armies_tutorial")
-            for (line in lesson.stringList("lines")) {
-                mal(line)
-            }
+            lesson(lesson)
             if (progress == lesson.int("step")) {
                 set("mobilising_armies_tutorial", progress + LESSON)
                 // The list is coloured as it opens, the new progress needs a tick to arrive first (clientscript 2477)
                 delay(1)
+            }
+            if (lesson.int("step") + LESSON == LESSONS_DONE) {
+                mal("That's all I can teach you, my friend.")
+                player<Neutral>("Thanks for your time, Mal.")
+                return@interfaceOption
             }
             open("mobilising_armies_tutorial")
         }
@@ -367,6 +388,97 @@ class MobilisingArmiesTutorial : Script {
         }
     }
 
+    /**
+     * An extra lesson: its title, then the pages he speaks while the view goes round what they are about. A scenario's
+     * lesson is given over a copy of its island with a red squad and the Squad Commands tab to look at
+     * (footage, July 2009).
+     */
+    private suspend fun Player.lesson(lesson: RowDefinition) {
+        statement("-- ${lesson.string("title")} --")
+        val scenario = lesson.stringOrNull("scenario")
+        var cutscene = if (scenario != null) island(lesson, scenario) else null
+        val pages = lesson.intListOrNull("view_pages") ?: emptyList()
+        for ((index, line) in lesson.stringList("lines").withIndex()) {
+            val view = pages.indexOf(index + 1)
+            if (view != -1) {
+                if (cutscene == null) {
+                    cutscene = startCutscene(LESSON_CUTSCENE, Region.EMPTY, Delta.EMPTY)
+                    cutscene.onEnd {
+                        clearCamera()
+                        turnCamera(CAMERA_PITCH, 0)
+                    }
+                }
+                val speed = if (view == 0) JUMP else GLIDE
+                moveCamera(cutscene.convert(lesson.tileList("views")[view]), lesson.intList("heights")[view], speed, speed)
+                turnCamera(cutscene.convert(lesson.tileList("targets")[view]), 0, speed, speed)
+            }
+            mal(line)
+        }
+        cutscene?.end()
+    }
+
+    /**
+     * Takes the player, unseen, to a private copy of [scenario]'s island until the cutscene ends or they walk off
+     */
+    private suspend fun Player.island(lesson: RowDefinition, scenario: String): Cutscene {
+        val origin = tile
+        open("fade_out")
+        delay(FADE)
+        val cutscene = startCutscene(LESSON_CUTSCENE, Region(Tables.int("mobilising_armies_scenarios.$scenario.region")))
+        setInstanceLogout(origin)
+        cutscene.onEnd {
+            open("fade_out")
+            delay(FADE)
+            clearHint(HintType.NPC)
+            close("mobilising_armies_side_command")
+            clear("stat_tab")
+            clear("mobilising_armies_team")
+            // As when a battle ends: the tab would fill itself in from these the next time it opens
+            for (variable in listOf("command_head", "command_weight", "command_status", "command_mode")) {
+                set("mobilising_armies_$variable", -1)
+                sendVariable("mobilising_armies_$variable")
+            }
+            appearance.hidden = false
+            flagAppearance()
+            clearCamera()
+            // The steep view of the island would otherwise stay
+            turnCamera(CAMERA_PITCH, 0)
+            tele(origin)
+        }
+        appearance.hidden = true
+        flagAppearance()
+        // The red army's form of a squad is the one "selected" by its commander
+        set("mobilising_armies_team", "red")
+        // The client only draws squads within 15 tiles of its player
+        val spot = cutscene.convert(lesson.tile("squad"))
+        tele(spot)
+        delay(1)
+        val squad = NPCs.add("dwarf_squad_light_red", spot)
+        squad["mobilising_armies_type"] = "dwarf_light"
+        squad["mobilising_armies_team"] = "red"
+        set("stat_tab", "squad_commands")
+        open("mobilising_armies_side_command")
+        // The tab only takes text and pictures once it has loaded
+        delay(FADE)
+        showCommands(squad)
+        for (button in listOf("button4", "button5")) {
+            interfaces.sendVisibility("mobilising_armies_side_command", button, button == "button4" || scenario != "hoard")
+        }
+        for (icon in MobilisingArmiesGame.icons[scenario] ?: emptyList()) {
+            interfaces.sendVisibility("mobilising_armies_side_command", icon, true)
+        }
+        markHint(squad, HintArrow.RED)
+        tab(Tab.Stats)
+        sendVariable("tab")
+        delay(1)
+        // Outside of a battle there is no clock to run the scripts a tick behind their variables
+        for (script in remove<List<String>>("mobilising_armies_scripts_next") ?: emptyList()) {
+            sendScript(script)
+        }
+        open("fade_in")
+        return cutscene
+    }
+
     private fun Player.held(): Int {
         val contracts = Tables.get("mobilising_armies_squads").rows().flatMap { listOf(it.item("contract"), it.item("defeated")) }
         return inventory.items.count { it.id in contracts } + bank.items.count { it.id in contracts }
@@ -393,6 +505,14 @@ class MobilisingArmiesTutorial : Script {
         private const val LESSONS_DONE = 38
         private const val LOOK_HEIGHT = 200
         private const val GATE_VIEW = 4
+        private const val LESSON_CUTSCENE = "mobilising_armies_lesson"
+        private const val FADE = 3
+        private const val CAMERA_PITCH = 180
+
+        // Camera speeds: straight there, and
+        // TODO estimate: a slide of a few seconds
+        private const val JUMP = 232
+        private const val GLIDE = 8
 
         // Where the view stands and what it looks at: recruitment room, briefing room entrance, special unit tent,
         // officer tower, camp gate

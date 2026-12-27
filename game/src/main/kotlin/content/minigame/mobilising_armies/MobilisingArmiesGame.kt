@@ -645,7 +645,7 @@ class MobilisingArmiesGame : Script {
         private val results = listOf("title", "reason", "rank", "reward", "breakdown")
 
         // The pictures on the scenario's own Squad Commands buttons, hidden until shown
-        private val icons = mapOf("siege" to listOf("button4_icon_wall", "button5_collect"), "hoard" to listOf("button4_icon_cave_collect"), "rescue" to listOf("button4_icon_rescue", "button5_steal"))
+        internal val icons = mapOf("siege" to listOf("button4_icon_wall", "button5_collect"), "hoard" to listOf("button4_icon_cave_collect"), "rescue" to listOf("button4_icon_rescue", "button5_steal"))
         private const val SQUADS = 10
         private const val SQUAD_SIZE = 2
         private const val TICKS_PER_MINUTE = 100
