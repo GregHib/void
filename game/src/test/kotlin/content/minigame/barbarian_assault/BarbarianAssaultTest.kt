@@ -64,6 +64,7 @@ import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.swap
 import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimit
 import world.gregs.voidps.engine.map.instance.Instances
+import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Area
 import world.gregs.voidps.type.Tile
@@ -506,6 +507,34 @@ class BarbarianAssaultTest : WorldTest() {
             assertTrue(furthest in 0..closest)
         }
         assertTrue(near.levels.get(Skill.Constitution) < full)
+    }
+
+    @Test
+    fun `Penance killed by an explosive egg are gone even if another comes out of the cave beside them`() {
+        val players = start()
+        val wave = players.wave
+        val tile = wave.tile(Tile(25, 38))
+        val target = wave.spawnOf("healer", tile)
+        target["penance_tagged"] = Int.MAX_VALUE
+        target.start("movement_delay", 100)
+        wave.eggs["red_egg"] = 1
+        val defender = players.defender
+        defender.tele(wave.tile(Tile(21, 33)))
+        tick()
+        target.levels.set(Skill.Constitution, 10)
+        defender.objectOption(wave.obj(21, 34, ObjectLayer.GROUND_DECORATION), "Shoot")
+        tick(3)
+        // One is always on its way out as the egg lands
+        for (ticks in 1..10) {
+            target.queue("spawn_$ticks", ticks) {
+                wave.penance.add(NPCs.add(target.id, tile))
+            }
+        }
+        defender.interfaceOption("egg_launcher", "healer_explosive", "Select")
+        tick(20)
+        assertEquals(1, wave.killed("healer"))
+        assertFalse(target in wave.penance)
+        assertEquals(-1, target.index)
     }
 
     @Test

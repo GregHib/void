@@ -189,8 +189,9 @@ class EggLauncher : Script {
         when (egg) {
             // https://runescape.wiki/w/Barbarian_Assault/Gameplay?oldid=5062610#Egg_Launcher
             "red_egg" -> {
+                // Those which are only just coming out can't be hurt until the next tick
                 val nearby = wave.penance
-                    .filter { it != target && !it.dead && !it.stunned && it.tile.within(target.tile, SPLASH) }
+                    .filter { it != target && !it.dead && !it.stunned && NPCs.indexed(it.index) == it && it.tile.within(target.tile, SPLASH) }
                     .sortedBy { it.tile.distanceTo(target.tile) }
                 target.directHit(player, EXPLOSIVE, "cannon")
                 // "Varying splash damage, depending on closeness to target", each is hit for up to as much as the last one was
