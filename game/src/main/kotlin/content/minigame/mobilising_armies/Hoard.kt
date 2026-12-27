@@ -145,22 +145,6 @@ internal object Hoard : Scenario {
     }
 
     /**
-     * Orders for a squad of a team nobody commands: the first six collect from the cave nearest them, the rest go for
-     * enemy squads that are collecting
-     * TODO estimate: how many collect; https://runescape.wiki/w/Mobilising_Armies/Hoard?oldid=3819762 has most players
-     * collecting and few attacking
-     */
-    override fun opponent(game: NPC, colour: String, squad: NPC): Boolean {
-        if (squad["mobilising_armies_slot", 0] <= COLLECTORS) {
-            val cave = caves(game).minByOrNull { it.tile.distanceTo(squad.tile) } ?: return false
-            return collect(game, squad, cave)
-        }
-        val target = Squads.squads(game).filter { it["mobilising_armies_team", ""] != colour && it["mobilising_armies_order", "idle"] == "gold" }.minByOrNull { it.tile.distanceTo(squad.tile) } ?: return false
-        Squads.attack(squad, target)
-        return true
-    }
-
-    /**
      * One round at a cave for an army's [squads] there: those carrying gold load it onto the boat, half of the rest
      * fetch more from the cave.
      * Footage, 2009 and 2012: squads stand between cave and boat shouting "Collecting gold!" one round and
@@ -260,8 +244,6 @@ internal object Hoard : Scenario {
     }
 
     private fun amount(row: String) = Tables.int("mobilising_armies_hoard.$row.amount")
-
-    private const val COLLECTORS = 6
 
     // Gold is only ever counted in hundreds
     private const val LOAD = 100

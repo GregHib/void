@@ -71,12 +71,6 @@ internal interface Scenario {
     fun defeated(game: NPC, squad: NPC, colour: String, cause: String) {}
 
     /**
-     * Gives [squad], idle and of [colour]'s team which nobody commands, something to do for the scenario
-     * @return false to leave it to fight
-     */
-    fun opponent(game: NPC, colour: String, squad: NPC): Boolean = false
-
-    /**
      * Colour of the team that has completed the scenario's objective, ending the battle
      */
     fun objective(game: NPC): String? = null

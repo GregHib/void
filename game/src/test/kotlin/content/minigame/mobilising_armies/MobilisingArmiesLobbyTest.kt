@@ -167,7 +167,7 @@ class MobilisingArmiesLobbyTest : WorldTest() {
     private fun commander(): Player {
         val player = createPlayer(Tile(2412, 2826))
         player["mobilising_armies_tutorial"] = 38
-        for (type in MobilisingArmiesOpponent.squads()) {
+        for (type in listOf("dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "goblin_heavy", "goblin_heavy", "goblin_heavy", "elf_heavy", "elf_heavy", "elf_heavy")) {
             player.inventory.add(type.replace("_", "_squad_"))
         }
         player.inventory.replace("dwarf_squad_heavy", "dwarf_squad_light")

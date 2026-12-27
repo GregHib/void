@@ -603,6 +603,21 @@ amount = 3
 [.deliver_range]
 amount = 2
 
+# Tiles out from its command tent, towards the castle, that each army brings parts and rocks to
+# TODO estimate: footage only shows them delivered "at the start area". These put every army's nearest pile of rocks
+# the same eight tiles from where it delivers, with one distance for all the armies to the south and west fire far more often
+[.delivery_red]
+amount = 4
+
+[.delivery_green]
+amount = 3
+
+[.delivery_blue]
+amount = 8
+
+[.delivery_yellow]
+amount = 7
+
 [.castle_x]
 amount = 4124
 
@@ -706,7 +721,7 @@ amount = "int"
 amount = 28
 
 [.respawn_ticks]
-amount = 50
+amount = 100
 
 [.reach]
 amount = 1

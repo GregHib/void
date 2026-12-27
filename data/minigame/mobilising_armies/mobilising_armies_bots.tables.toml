@@ -1,0 +1,122 @@
+# How the commander bots that fill a battle's empty seats play, by the mobilisingArmies.botDifficulty setting
+# TODO estimate: every number here, tuned with MobilisingArmiesBotSimulation
+[mobilising_armies_bots]
+think_ticks = "int" # Ticks between looking the battle over
+think_jitter = "int" # Up to this many more, so bots don't act in step
+orders = "int" # Orders given each time, every order takes two clicks a tick apart
+triangle = "int" # How far the combat triangle sways the choice of target, 15 is worth a tile's walk
+focus = "int" # How far a weakened squad or one already under attack does
+numbers = "int" # How far each squad more or less around the target does
+retreat = "int" # Life points percentage below which a squad under attack is pulled back, 0 for never
+terrain = "boolean" # Whether ranged squads fight from special terrain
+regroup = "boolean" # Whether the army gathers before it advances and hurt squads sit out
+specials = "int" # Percentage chance each time of looking for a use for a special unit
+loaders = "int" # Siege: squads fetching rocks once the catapult stands, two fetch its parts
+guards = "int" # Siege: squads kept back from the wall to fight
+collectors = "int" # Hoard: squads collecting gold
+strikers = "int" # Hoard: squads hunting enemy collectors
+rescuers = "int" # Rescue: squads carrying TzHaar
+thieves = "int" # Rescue: squads stealing from the leading army
+
+[.easy]
+think_ticks = 20
+think_jitter = 10
+orders = 2
+triangle = 0
+focus = 0
+numbers = 0
+retreat = 0
+terrain = false
+regroup = false
+specials = 5
+loaders = 1
+guards = 1
+collectors = 4
+strikers = 1
+rescuers = 3
+thieves = 1
+
+[.normal]
+think_ticks = 10
+think_jitter = 5
+orders = 3
+triangle = 150
+focus = 150
+numbers = 15
+retreat = 25
+terrain = false
+regroup = true
+specials = 25
+loaders = 1
+guards = 3
+collectors = 6
+strikers = 2
+rescuers = 5
+thieves = 2
+
+[.hard]
+think_ticks = 5
+think_jitter = 3
+orders = 5
+triangle = 250
+focus = 300
+numbers = 30
+retreat = 30
+terrain = true
+regroup = true
+specials = 60
+loaders = 2
+guards = 3
+collectors = 6
+strikers = 2
+rescuers = 5
+thieves = 2
+
+# The ten squads a bot hires, rows of mobilising_armies_squads in contract order
+# TODO estimate: what armies players fielded, every one has light squads to fetch and carry
+[mobilising_armies_bot_armies]
+weight = "int"
+squads = "list<string>"
+
+[.balanced]
+weight = 4
+squads = ["dwarf_light", "dwarf_heavy", "dwarf_heavy", "goblin_light", "goblin_heavy", "goblin_heavy", "elf_light", "elf_heavy", "elf_heavy", "dwarf_light"]
+
+[.melee]
+weight = 2
+squads = ["dwarf_light", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_light", "goblin_heavy", "goblin_heavy", "elf_heavy", "elf_heavy"]
+
+[.ranged]
+weight = 2
+squads = ["goblin_light", "goblin_heavy", "goblin_heavy", "goblin_heavy", "goblin_heavy", "goblin_light", "elf_heavy", "elf_heavy", "dwarf_heavy", "dwarf_heavy"]
+
+[.magic]
+weight = 2
+squads = ["elf_light", "elf_heavy", "elf_heavy", "elf_heavy", "elf_heavy", "elf_light", "dwarf_heavy", "dwarf_heavy", "goblin_heavy", "goblin_heavy"]
+
+[.light]
+weight = 1
+squads = ["dwarf_light", "dwarf_light", "dwarf_light", "goblin_light", "goblin_light", "goblin_light", "elf_light", "elf_light", "elf_heavy", "dwarf_heavy"]
+
+# What a bot says with the battle's quick chat: the percentage chance of saying anything and the phrases to pick from,
+# as places in mobilising_armies_phrases.battle
+# TODO estimate: how talkative commanders were
+[mobilising_armies_bot_chat]
+chance = "int"
+phrases = "list<int>"
+
+[.start]
+chance = 30
+phrases = [0, 1, 16, 19]
+
+[.kill]
+chance = 6
+phrases = [4, 15, 19]
+
+[.won]
+chance = 40
+phrases = [6, 15]
+
+[.lost]
+chance = 40
+phrases = [6, 7, 18]

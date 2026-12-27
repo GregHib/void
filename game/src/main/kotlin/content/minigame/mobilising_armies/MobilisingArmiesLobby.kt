@@ -265,13 +265,14 @@ class MobilisingArmiesLobby : Script {
         if (remaining <= 0) {
             remaining = total
             // A battle takes two teams
-            if (waiting.size >= needed && (fill || waiting.size > 1) && scenario.rowId in MobilisingArmiesGame.scenarios) {
+            if (waiting.isNotEmpty() && waiting.size >= needed && (fill || waiting.size > 1) && scenario.rowId in MobilisingArmiesGame.scenarios) {
                 val chosen = waiting.shuffled(random).sortedByDescending { it["mobilising_armies_priority", 0] }.take(scenario.stringList("teams").size)
                 for (player in waiting - chosen.toSet()) {
                     val priority = player.inc("mobilising_armies_priority")
                     player.message("You have been given a priority rating of $priority, making it more likely that you will join the next game.")
                 }
-                MobilisingArmiesGame.start(scenario.rowId, chosen, fill)
+                // Bots take the seats left over, never one a waiting player could have
+                MobilisingArmiesGame.start(scenario.rowId, if (fill) chosen + MobilisingArmiesBot.fill(scenario.rowId, chosen) else chosen)
                 waiting = waiting(scenario)
             }
         }

@@ -198,33 +198,6 @@ internal object Siege : Scenario {
         player["mobilising_armies_siege_rocks"] = if (built) game["mobilising_armies_rocks_$colour", 0] else 1
     }
 
-    /**
-     * Orders for a squad of a team nobody commands: the first two build and load the catapult, the next four batter
-     * the wall nearest their tent and the rest are left to fight
-     */
-    override fun opponent(game: NPC, colour: String, squad: NPC): Boolean {
-        val slot = squad["mobilising_armies_slot", 0]
-        val piles: List<GameObject> = game["mobilising_armies_piles", emptyList()]
-        if (slot <= HAULERS) {
-            val missing = parts().filter { !game["mobilising_armies_part_${it}_$colour", false] }
-            val kind = when {
-                missing.isEmpty() -> "rocks"
-                slot == 1 -> missing.first()
-                else -> missing.last()
-            }
-            val pile = piles.filter { it.id == "mobilising_armies_pile_of_$kind" }.minByOrNull { it.tile.distanceTo(squad.tile) } ?: return false
-            return collect(game, squad, pile)
-        }
-        if (slot <= HAULERS + BATTERERS) {
-            val side = side(game, tent(game, colour))
-            val walls: List<GameObject> = game["mobilising_armies_walls", emptyList()]
-            val wall = walls.filter { side(game, it.tile) == side }.minByOrNull { it.tile.distanceTo(squad.tile) } ?: return false
-            attackWall(squad, wall)
-            return true
-        }
-        return false
-    }
-
     private fun attackCatapult(squad: NPC, catapult: GameObject) {
         squad.clear("mobilising_armies_target")
         squad.clear("mobilising_armies_carrying")
@@ -449,7 +422,8 @@ internal object Siege : Scenario {
     private fun delivery(game: NPC, colour: String): Tile {
         val tent = tent(game, colour)
         val facing = facing(game, tent)
-        return tent.add(facing.delta.x * DELIVERY, facing.delta.y * DELIVERY)
+        val distance = amount("delivery_$colour")
+        return tent.add(facing.delta.x * distance, facing.delta.y * distance)
     }
 
     /**
@@ -472,9 +446,6 @@ internal object Siege : Scenario {
     private fun amount(row: String) = Tables.int("mobilising_armies_siege.$row.amount")
 
     private const val STAGES = 4
-    private const val HAULERS = 2
-    private const val BATTERERS = 4
-    private const val DELIVERY = 4
 
     // A squad that can't get nearer than a tile short of a wall, pile or catapult is close enough
     private const val REACH = 1

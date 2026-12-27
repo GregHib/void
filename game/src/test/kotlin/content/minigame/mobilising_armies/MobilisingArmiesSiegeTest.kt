@@ -211,21 +211,6 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         assertEquals("idle", attacker["mobilising_armies_order", ""])
     }
 
-    @Test
-    fun `Armies nobody commands build a catapult and batter their wall`() {
-        val player = commander("solo")
-        val game = MobilisingArmiesGame.start("siege", listOf(player), fill = true)
-        tick(12)
-        val colour: String = player["mobilising_armies_team", "none"]
-        val other = game["mobilising_armies_teams", emptyList<String>()].first { it != colour }
-
-        assertEquals(4, game["mobilising_armies_teams", emptyList<String>()].size)
-        assertEquals("collect", squad(game, other, 1)["mobilising_armies_order", ""])
-        assertEquals("collect", squad(game, other, 2)["mobilising_armies_order", ""])
-        assertEquals("wall", squad(game, other, 3)["mobilising_armies_order", ""])
-        assertEquals("attack", squad(game, other, 10)["mobilising_armies_order", ""])
-    }
-
     /**
      * Brings the four parts home without the walking
      */
@@ -264,7 +249,7 @@ class MobilisingArmiesSiegeTest : WorldTest() {
     private fun commander(name: String): Player {
         val player = createPlayer(Tile(4128, 5921), name)
         player.inventory.add("dwarf_squad_light")
-        for (type in MobilisingArmiesOpponent.squads().drop(1)) {
+        for (type in listOf("dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "goblin_heavy", "goblin_heavy", "goblin_heavy", "elf_heavy", "elf_heavy", "elf_heavy").drop(1)) {
             player.inventory.add(type.replace("_", "_squad_"))
         }
         return player
@@ -276,7 +261,7 @@ class MobilisingArmiesSiegeTest : WorldTest() {
     private fun siege(): Pair<Player, Player> {
         val first = commander("first")
         val second = commander("second")
-        MobilisingArmiesGame.start("siege", listOf(first, second), fill = false)
+        MobilisingArmiesGame.start("siege", listOf(first, second))
         tick(8)
         return first to second
     }

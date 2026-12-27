@@ -17,7 +17,6 @@ import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
-import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -365,26 +364,6 @@ class MobilisingArmiesBattleTest : WorldTest() {
     }
 
     @Test
-    fun `Logging out of a battle against the built-in opponent clears it away`() {
-        val player = commander("solo")
-        val game = MobilisingArmiesGame.start("conflict", listOf(player), fill = true)
-        tick(8)
-        val colour: String = player["mobilising_armies_team", "none"]
-        val enemy = if (colour == "red") "blue" else "red"
-        assertEquals(10, Squads.squads(game, enemy).size)
-        // The opponent sends its idle squads after the nearest enemy
-        assertTrue(Squads.squads(game, enemy).all { it["mobilising_armies_order", ""] == "attack" })
-
-        Despawn.player(player)
-        tick(6)
-
-        assertEquals(10, player.inventory.items.count { it.id.endsWith("_defeated") })
-        assertFalse(player.contains("mobilising_armies_game"))
-        assertFalse(NPCs.contains(game))
-        assertTrue(NPCs.at(game.tile.regionLevel).isEmpty())
-    }
-
-    @Test
     fun `Exploring squads wander and find healing potions`() {
         val (red, _) = battle()
         val game = red.game()!!
@@ -470,7 +449,7 @@ class MobilisingArmiesBattleTest : WorldTest() {
     private fun commander(name: String, stake: Int = 0, rank: Int = 0): Player {
         val player = createPlayer(Tile(4000, 5921), name)
         player.inventory.add("dwarf_squad_light")
-        for (type in MobilisingArmiesOpponent.squads().drop(1)) {
+        for (type in listOf("dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "goblin_heavy", "goblin_heavy", "goblin_heavy", "elf_heavy", "elf_heavy", "elf_heavy").drop(1)) {
             player.inventory.add(type.replace("_", "_squad_"))
         }
         player["mobilising_armies_investment_credits"] = 5000
@@ -485,7 +464,7 @@ class MobilisingArmiesBattleTest : WorldTest() {
     private fun battle(stake: Int = 0, rank: Int = 0): Pair<Player, Player> {
         val first = commander("first", stake, rank)
         val second = commander("second", stake, rank)
-        MobilisingArmiesGame.start("conflict", listOf(first, second), fill = false)
+        MobilisingArmiesGame.start("conflict", listOf(first, second))
         tick(8)
         return if (first["mobilising_armies_team", "none"] == "red") first to second else second to first
     }

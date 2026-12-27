@@ -153,25 +153,6 @@ internal object Rescue : Scenario {
     }
 
     /**
-     * Orders for a squad of a team nobody commands: the first five rescue from the fissures nearest their tent, the
-     * next two steal from whichever enemy has rescued the most and the rest are left to fight
-     */
-    override fun opponent(game: NPC, colour: String, squad: NPC): Boolean {
-        val slot = squad["mobilising_armies_slot", 0]
-        if (slot <= RESCUERS) {
-            val home = stock(game, colour)
-            val nearest = fissures(game).sortedBy { it.tile.distanceTo(home) }
-            return rescue(game, squad, nearest.getOrNull(slot - 1) ?: return false)
-        }
-        if (slot <= RESCUERS + THIEVES) {
-            val leader = MobilisingArmiesGame.playing(game).filter { it != colour && count(game, it) > 0 }.maxByOrNull { count(game, it) } ?: return false
-            steal(game, squad, leader)
-            return true
-        }
-        return false
-    }
-
-    /**
      * TODO estimate: a TzHaar is picked up at once and one is carried at a time, like the catapult parts of Siege
      */
     private fun carry(game: NPC, squad: NPC, mode: Int) {
@@ -257,7 +238,4 @@ internal object Rescue : Scenario {
     private fun count(game: NPC, colour: String): Int = game["mobilising_armies_tzhaar_$colour", 0]
 
     private fun amount(row: String) = Tables.int("mobilising_armies_rescue.$row.amount")
-
-    private const val RESCUERS = 5
-    private const val THIEVES = 2
 }

@@ -215,7 +215,7 @@ class MobilisingArmiesSpecialUnitsTest : WorldTest() {
     private fun commander(name: String): Player {
         val player = createPlayer(Tile(4000, 5921), name)
         player.inventory.add("dwarf_squad_light")
-        for (type in MobilisingArmiesOpponent.squads().drop(1)) {
+        for (type in listOf("dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "goblin_heavy", "goblin_heavy", "goblin_heavy", "elf_heavy", "elf_heavy", "elf_heavy").drop(1)) {
             player.inventory.add(type.replace("_", "_squad_"))
         }
         player.inventory.add("special_unit_contract")
@@ -228,7 +228,7 @@ class MobilisingArmiesSpecialUnitsTest : WorldTest() {
     private fun battle(): Pair<Player, Player> {
         val first = commander("first")
         val second = commander("second")
-        MobilisingArmiesGame.start("conflict", listOf(first, second), fill = false)
+        MobilisingArmiesGame.start("conflict", listOf(first, second))
         tick(8)
         return if (first["mobilising_armies_team", "none"] == "red") first to second else second to first
     }

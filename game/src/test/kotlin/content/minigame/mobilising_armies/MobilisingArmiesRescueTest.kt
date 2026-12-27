@@ -136,28 +136,13 @@ class MobilisingArmiesRescueTest : WorldTest() {
     }
 
     @Test
-    fun `Armies nobody commands rescue TzHaar`() {
-        val player = commander("solo")
-        val game = MobilisingArmiesGame.start("rescue", listOf(player), fill = true)
-        tick(12)
-        val colour: String = player["mobilising_armies_team", "none"]
-        val other = game["mobilising_armies_teams", emptyList<String>()].first { it != colour }
-
-        assertEquals(4, game["mobilising_armies_teams", emptyList<String>()].size)
-        assertEquals(10, fissures(game).size)
-        assertEquals("rescue", squad(game, other, 1)["mobilising_armies_order", ""])
-        assertEquals("rescue", squad(game, other, 5)["mobilising_armies_order", ""])
-        assertEquals("attack", squad(game, other, 10)["mobilising_armies_order", ""])
-    }
-
-    @Test
     fun `Each scenario played unlocks the next`() {
         val player = commander("solo")
         player["mobilising_armies_scenario_unlocked"] = 1
         for ((index, scenario) in listOf("conflict", "siege", "hoard", "rescue").withIndex()) {
             assertEquals(index + 1, player["mobilising_armies_scenario_unlocked", 0])
             val second = commander("second$index")
-            val game = MobilisingArmiesGame.start(scenario, listOf(player, second), fill = false)
+            val game = MobilisingArmiesGame.start(scenario, listOf(player, second))
             tick(8)
             // Lost with every squad defeated
             val colour: String = player["mobilising_armies_team", "none"]
@@ -193,7 +178,7 @@ class MobilisingArmiesRescueTest : WorldTest() {
     private fun commander(name: String): Player {
         val player = createPlayer(Tile(3744, 5921), name)
         player.inventory.add("dwarf_squad_light")
-        for (type in MobilisingArmiesOpponent.squads().drop(1)) {
+        for (type in listOf("dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "dwarf_heavy", "goblin_heavy", "goblin_heavy", "goblin_heavy", "elf_heavy", "elf_heavy", "elf_heavy").drop(1)) {
             player.inventory.add(type.replace("_", "_squad_"))
         }
         return player
@@ -205,7 +190,7 @@ class MobilisingArmiesRescueTest : WorldTest() {
     private fun rescue(): Pair<Player, Player> {
         val first = commander("first")
         val second = commander("second")
-        MobilisingArmiesGame.start("rescue", listOf(first, second), fill = false)
+        MobilisingArmiesGame.start("rescue", listOf(first, second))
         tick(8)
         return first to second
     }

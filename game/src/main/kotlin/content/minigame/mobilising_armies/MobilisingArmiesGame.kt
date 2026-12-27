@@ -10,6 +10,7 @@ import content.quest.closeTabs
 import content.quest.joinInstance
 import content.quest.openTabs
 import content.quest.setInstanceLogout
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
@@ -41,6 +42,8 @@ import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.map.zone.DynamicZones
 import world.gregs.voidps.engine.queue.queue
@@ -54,6 +57,7 @@ import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 import kotlin.math.abs
+import kotlin.math.sign
 
 /**
  * A battle of Mobilising Armies: two to four teams of ten squads fight over a private copy of the scenario's island
@@ -61,14 +65,14 @@ import kotlin.math.abs
  *
  * Each battle has a controller npc in the corner of its island whose timer drives the rounds and whose
  * "mobilising_armies_*" variables hold its state: scenario, ticks played, teams, and per team colour its commander
- * (account name, none for a team played by [MobilisingArmiesOpponent]), status (playing, defeated, forfeit, won) and kills.
+ * (account name, a [MobilisingArmiesBot] for a seat no player took), status (playing, defeated, forfeit, won) and kills.
  * Commanders are hidden, see the island through a free camera and order their squads about, see [Squads].
  */
 class MobilisingArmiesGame : Script {
 
     init {
         for (scenario in scenarios.keys - "tutorial") {
-            adminCommand("ma_$scenario", desc = "Start a Mobilising Armies ${scenario.replaceFirstChar { it.uppercase() }} against the built-in opponent") {
+            adminCommand("ma_$scenario", desc = "Start a Mobilising Armies ${scenario.replaceFirstChar { it.uppercase() }} against bots") {
                 if (contains("mobilising_armies_game")) {
                     message("You are already in a battle.")
                     return@adminCommand
@@ -77,13 +81,13 @@ class MobilisingArmiesGame : Script {
                     message("You need ten squad contracts, see ::ma_contracts.")
                     return@adminCommand
                 }
-                start(scenario, listOf(this), fill = true)
+                start(scenario, listOf(this) + MobilisingArmiesBot.fill(scenario, listOf(this)))
             }
         }
 
         adminCommand("ma_contracts", desc = "Replace the inventory with ten Mobilising Armies squad contracts") {
             inventory.clear()
-            for (type in MobilisingArmiesOpponent.squads()) {
+            for (type in Tables.stringList("mobilising_armies_bot_armies.balanced.squads")) {
                 inventory.add(Rows.get("mobilising_armies_squads.$type").item("contract"))
             }
         }
@@ -269,14 +273,8 @@ class MobilisingArmiesGame : Script {
         Squads.tick(game, ticks)
         scenarios[game["mobilising_armies_scenario", ""]]?.tick(game, ticks)
         if (ticks % Tables.int("mobilising_armies_battle.round_ticks.amount") == 0) {
-            val scenario = scenarios[game["mobilising_armies_scenario", ""]]
-            for (colour in playing(game)) {
-                if (!game.contains("mobilising_armies_commander_$colour")) {
-                    MobilisingArmiesOpponent.round(game, colour)
-                }
-            }
             SquadCombat.round(game)
-            scenario?.round(game)
+            scenarios[game["mobilising_armies_scenario", ""]]?.round(game)
             judge(game)
             for (commander in commanders(game)) {
                 commander.hud(game)
@@ -308,7 +306,7 @@ class MobilisingArmiesGame : Script {
         when {
             objective != null -> finish(game, objective, scenario.objectiveReason)
             remaining.size <= 1 -> finish(game, remaining.firstOrNull(), "You were leading the last surviving army.")
-            // Nobody is left to watch the teams without a commander fight it out
+            // Nobody is left to command the squads still standing
             remaining.none { game.contains("mobilising_armies_commander_$it") } -> finish(game, null, "")
         }
     }
@@ -613,7 +611,7 @@ class MobilisingArmiesGame : Script {
         fun Player.game(): NPC? = NPCs.indexed(get("mobilising_armies_game", -1))?.takeIf { it.id == "mobilising_armies_game_controller" }
 
         /**
-         * The player commanding [colour]'s team, null for a team played by [MobilisingArmiesOpponent]
+         * The player commanding [colour]'s team, null once they have left
          */
         fun commander(game: NPC, colour: String): Player? {
             val account: String = game["mobilising_armies_commander_$colour"] ?: return null
@@ -653,11 +651,11 @@ class MobilisingArmiesGame : Script {
         }
 
         /**
-         * Starts a battle of [scenario] between [players], who are seated at random. With [fill] the seats left over
-         * are taken by [MobilisingArmiesOpponent], otherwise they stay empty.
+         * Starts a battle of [scenario] between [players], who are seated at random. Seats left over stay empty, see
+         * [MobilisingArmiesBot.fill].
          * @return the battle's controller
          */
-        fun start(scenario: String, players: List<Player>, fill: Boolean = Settings["mobilisingArmies.botFill", true]): NPC {
+        fun start(scenario: String, players: List<Player>): NPC {
             val row = Rows.get("mobilising_armies_scenarios.$scenario")
             val region = Region(row.int("region"))
             val instance = Instances.small()
@@ -669,22 +667,17 @@ class MobilisingArmiesGame : Script {
             val tents = row.tileList("tents")
             val seated = mutableListOf<String>()
             for ((index, seat) in teams.indices.shuffled(random).withIndex()) {
-                val player = players.getOrNull(index)
-                if (player == null && !fill) {
-                    continue
-                }
+                val player = players.getOrNull(index) ?: continue
                 val colour = teams[seat]
                 seated.add(colour)
                 game["mobilising_armies_status_$colour"] = "playing"
-                val contracts = if (player != null) contracts(player).take(SQUADS) else MobilisingArmiesOpponent.squads().map { it to -1 }
-                val formation = Tables.get("mobilising_armies_formations").rows().firstOrNull { it.int("id") == player?.get("mobilising_armies_formation", 1) }?.rowId ?: "wedge"
+                val contracts = contracts(player).take(SQUADS)
+                val formation = Tables.get("mobilising_armies_formations").rows().firstOrNull { it.int("id") == player["mobilising_armies_formation", 1] }?.rowId ?: "wedge"
                 val squads = deploy(game, colour, contracts.map { it.first }, formation, tents[seat].add(offset))
-                if (player != null) {
-                    game["mobilising_armies_commander_$colour"] = player.accountName
-                    player["mobilising_armies_contract_slots"] = contracts.map { it.second }
-                    player["mobilising_armies_contract_types"] = contracts.map { it.first }
-                    player.join(game, instance, offset, colour, squads)
-                }
+                game["mobilising_armies_commander_$colour"] = player.accountName
+                player["mobilising_armies_contract_slots"] = contracts.map { it.second }
+                player["mobilising_armies_contract_types"] = contracts.map { it.first }
+                player.join(game, instance, offset, colour, squads)
             }
             game["mobilising_armies_teams"] = teams.filter { it in seated }
             scenarios[scenario]?.setup(game)
@@ -758,7 +751,14 @@ class MobilisingArmiesGame : Script {
             val forward = row.intList("forward")
             val back = Tables.int("mobilising_armies_battle.back_row.amount")
             return types.mapIndexed { index, type ->
-                val tile = tent.add(Delta(facing.delta.x * (back + forward[index]) + right.delta.x * across[index], facing.delta.y * (back + forward[index]) + right.delta.y * across[index]))
+                // A tent in a corner of its island hasn't the room for a wide formation: squads that would stand in
+                // the sea or off the map close in on the middle until they have ground under them
+                var wide = across[index]
+                var tile: Tile
+                do {
+                    tile = tent.add(Delta(facing.delta.x * (back + forward[index]) + right.delta.x * wide, facing.delta.y * (back + forward[index]) + right.delta.y * wide))
+                    wide -= wide.sign
+                } while (wide != 0 && (tile.region != game.tile.region || Collisions.check(tile, CollisionFlag.FLOOR)))
                 Squads.spawn(game, colour, index + 1, type, tile, facing)
             }
         }
