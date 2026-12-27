@@ -85,7 +85,7 @@ class MobilisingArmiesGame : Script {
             }
         }
 
-        adminCommand("ma_var", stringArg("name"), intArg("value"), desc = "Set a number of the battle being commanded, e.g. gold_red or cave_gold_0 in Hoard") { args ->
+        adminCommand("ma_var", stringArg("name"), intArg("value"), desc = "Set a number of the battle being commanded, e.g. gold_red or cave_gold_0 in Hoard, tzhaar_red in Rescue") { args ->
             game()?.set("mobilising_armies_${args[0]}", args[1].toInt())
         }
 
@@ -515,9 +515,8 @@ class MobilisingArmiesGame : Script {
     companion object {
         /**
          * The scenarios that can be played, by row of the mobilising_armies_scenarios table
-         * TODO rescue
          */
-        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege, "hoard" to Hoard)
+        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege, "hoard" to Hoard, "rescue" to Rescue)
 
         // Where the stairs out of a briefing room lead, by the briefing room entrance
         val CAMP = Tile(2412, 2826)

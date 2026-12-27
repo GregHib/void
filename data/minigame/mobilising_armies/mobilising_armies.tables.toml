@@ -386,8 +386,8 @@ tents = [
 ]
 region = 14939
 briefing_room = { x = 3744, y = 5921 }
-conditions = "Winning conditions:<br>Primary - Rescue 28 TzHaar.<br>Secondary - Eradicate opponents." # TODO proper message
-story = "Story:" # TODO proper message
+conditions = "Winning conditions:<br>Primary - Rescue 28 TzHaar.<br>Secondary - Eradicate opponents.<br><br>Special tasks:<br>Rescue TzHaar from the fissures or steal them from enemy landers." # TODO proper message
+story = "Story:<br>A colony of TzHaar has been discovered on a geologically unstable island. Save them from their steaming fissures before it is too late." # TODO proper message
 kill_modifier = 120
 objective_modifier = 150
 time_minutes = [0, 1, 7, 30]
@@ -694,6 +694,65 @@ amount = 500
 
 [.attack_loss_chance]
 amount = 10
+
+# Rescue. Official game guide, December 2010: the first army to save 28 TzHaar wins, squads rescue them from the fissures
+# or steal them from an enemy's stock by its command tent and lander. No footage of the scenario is known.
+# TODO estimate: respawn_ticks (ticks until another TzHaar climbs out of a fissure one was rescued from), reach (tiles from
+# a fissure or stock a squad picks up from), deliver_range (tiles from its own stock a squad hands over at)
+[mobilising_armies_rescue]
+amount = "int"
+
+[.target]
+amount = 28
+
+[.respawn_ticks]
+amount = 50
+
+[.reach]
+amount = 1
+
+[.deliver_range]
+amount = 2
+
+# Where each army's rescued TzHaar stand, in up to three huddles of nine; squads hand over and steal at the first
+# TODO estimate: beside the command tent in front of the lander
+[mobilising_armies_rescue_stock]
+tiles = "list<tile>"
+
+[.red]
+tiles = [
+    { x = 3746, y = 5828 },
+    { x = 3748, y = 5828 },
+    { x = 3750, y = 5828 },
+]
+
+[.green]
+tiles = [
+    { x = 3716, y = 5855 },
+    { x = 3716, y = 5857 },
+    { x = 3716, y = 5859 },
+]
+
+[.blue]
+tiles = [
+    { x = 3744, y = 5882 },
+    { x = 3742, y = 5882 },
+    { x = 3740, y = 5882 },
+]
+
+[.yellow]
+tiles = [
+    { x = 3770, y = 5855 },
+    { x = 3770, y = 5857 },
+    { x = 3770, y = 5859 },
+]
+
+# The rescued TzHaar objects: huddles of one to nine (seen in the client)
+[mobilising_armies_rescue_huddles]
+objects = "list<string>"
+
+[.sizes]
+objects = ["mobilising_armies_rescued_tzhaar", "mobilising_armies_rescued_tzhaar_2", "mobilising_armies_rescued_tzhaar_3", "mobilising_armies_rescued_tzhaar_4", "mobilising_armies_rescued_tzhaar_5", "mobilising_armies_rescued_tzhaar_6", "mobilising_armies_rescued_tzhaar_7", "mobilising_armies_rescued_tzhaar_8", "mobilising_armies_rescued_tzhaar_9"]
 
 # Lines squads shout overhead when ordered (footage 2009-2011)
 [mobilising_armies_shouts]
