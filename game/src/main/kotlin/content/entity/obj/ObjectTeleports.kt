@@ -8,6 +8,7 @@ import world.gregs.config.Config
 import world.gregs.voidps.cache.definition.data.ObjectDefinition
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.type.Delta
@@ -31,6 +32,9 @@ class ObjectTeleports {
     }
 
     suspend fun teleport(player: Player, target: GameObject, definition: TeleportDefinition): Boolean {
+        if (player.dead || player.levels.get(Skill.Constitution) <= 0) {
+            return false
+        }
         val delay = Teleport.takeOff(player, target, definition.option)
         if (delay == Teleport.CANCEL) {
             return false
@@ -46,6 +50,9 @@ class ObjectTeleports {
         val tile = teleportTile(player, definition)
         if (delay != Teleport.CONTINUE) {
             player.delay(delay)
+        }
+        if (player.dead || player.levels.get(Skill.Constitution) <= 0) {
+            return
         }
         player.tele(tile)
         Teleport.land(player, target, definition.option)
