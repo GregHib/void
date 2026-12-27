@@ -40,7 +40,7 @@ import kotlin.math.sign
  * - Attackers wear the arrows called for and shoot the nearest fighter or ranger, holding fire while the call is changing.
  * - Defenders keep the called bait on a trail to the eastern trap, mend it, and turn back runners which get past.
  * - Collectors pick up the called eggs and fire them at whatever is left, runners first.
- * - Healers feed Penance healers whose poison has worn off, and heal whoever is hurt.
+ * - Healers keep feeding Penance healers, those which aren't poisoned first, and heal whoever is hurt.
  *
  * Once only the Queen is left everybody passes eggs around until she's dead.
  */
@@ -304,14 +304,19 @@ class BotAssaultWave(private val player: Player, private val wave: PenanceWave, 
             val x = (target.x - tile.x).sign
             val y = (target.y - tile.y).sign
             tile = when {
-                world.canTravel(tile, x, y) -> tile.add(x, y)
-                x != 0 && y != 0 && world.canTravel(tile, x, 0) -> tile.add(x, 0)
-                x != 0 && y != 0 && world.canTravel(tile, 0, y) -> tile.add(0, y)
+                passable(tile, x, y) -> tile.add(x, y)
+                x != 0 && y != 0 && passable(tile, x, 0) -> tile.add(x, 0)
+                x != 0 && y != 0 && passable(tile, 0, y) -> tile.add(0, y)
                 else -> return false
             }
         }
         return true
     }
+
+    /**
+     * Anyone else standing about is as much in a runner's way as a rock is
+     */
+    private fun passable(tile: Tile, x: Int, y: Int) = world.canTravel(tile, x, y) && wave.players.none { it != player && it.mode is EmptyMode && it.tile == tile.add(x, y) }
 
     /**
      * Gets rid of bait nobody wants where it will turn back anything on its way south
@@ -397,14 +402,33 @@ class BotAssaultWave(private val player: Player, private val wave: PenanceWave, 
         if (!free || mend()) {
             return
         }
-        val patient = wave.alive("healer").filter { !it.stunned && it["penance_poison", 0] <= 0 }.minByOrNull { it.tile.distanceTo(player.tile) }
+        val patients = wave.alive("healer").filter { !it.stunned }
+        val patient = patients.filter { it["penance_poison", 0] <= 0 }.minByOrNull { it.tile.distanceTo(player.tile) }
         when {
             wave.ticks < CALL_TICKS && inventory.spaces > STOCK_SPACES -> use("healer_item_machine", "Stock-up")
-            call != null && patient != null && restock(call) -> return
-            call != null && patient != null && inventory.contains(call) -> feed(patient, inventory.indexOf(call))
+            patient != null && treat(patient) -> return
             doses() < FULL -> use("healer_spring", "Take-from")
-            else -> stand(30, 30)
+            wave.finished("healer") -> help()
+            // More of the same still hurts them, rather than wait for what they've had to wear off
+            else -> if (!treat(patients.minByOrNull { it["penance_poison", 0] })) {
+                stand(30, 30)
+            }
         }
+    }
+
+    private fun treat(patient: NPC?): Boolean {
+        if (patient == null || call == null) {
+            return false
+        }
+        if (restock(call)) {
+            return true
+        }
+        val slot = inventory.indexOf(call)
+        if (slot == -1) {
+            return false
+        }
+        feed(patient, slot)
+        return true
     }
 
     /**

@@ -31,11 +31,14 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.equip.EquipType
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.item.type
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
@@ -263,6 +266,46 @@ class BarbarianAssaultBotsTest : WorldTest() {
         until(80) { players.first().penanceWave != null }
         assertEquals(2, players.first().penanceWave!!.number)
         assertEquals(5, players.first().penanceWave!!.players.size)
+    }
+
+    @Test
+    fun `Healers top up poison and then help with the egg launchers`() {
+        val players = team(3)
+        val wave = players.first().penanceWave!!
+        val healer = wave.players("healer").single()
+        val poison = mutableMapOf<NPC, Int>()
+        var toppedUp = false
+        until(600) {
+            for (npc in wave.alive("healer")) {
+                val last = poison.put(npc, npc["penance_poison", 0]) ?: 0
+                toppedUp = toppedUp || last in 1 until npc["penance_poison", 0]
+            }
+            wave.finished("healer")
+        }
+        assertTrue(toppedUp)
+        assertFalse(wave.over)
+        until(60) { wave.over || healer.tile.within(wave.tile(Tile(23, 32)), 5) }
+        assertFalse(wave.over)
+    }
+
+    @Test
+    fun `Defenders take away bait which a runner can't get to past somebody`() {
+        val players = team(1, roles = listOf("defender", "attacker", "defender", "collector", "healer"))
+        val wave = players.first().penanceWave!!
+        // Whoever started there has to have gone
+        until(30) { players.none { it.tile == wave.tile(Tile(30, 17)) } }
+        players.first().tele(wave.tile(Tile(30, 17)))
+        tick(2)
+        val runner = NPCs.add(wave.row.npc("runner"), wave.tile(Tile(30, 18)))
+        runner["penance_wave"] = wave
+        wave.penance.add(runner)
+        val bait = PenanceWave.Bait(FloorItems.add(wave.tile(Tile(30, 14)), "tofu"), true)
+        wave.bait.add(bait)
+        runner["penance_bait"] = bait
+        runner["penance_destination"] = bait.item.tile
+        tick(5)
+        assertEquals(wave.tile(Tile(30, 18)), runner.tile)
+        until(100) { runner.tile != wave.tile(Tile(30, 18)) }
     }
 
     @Test
