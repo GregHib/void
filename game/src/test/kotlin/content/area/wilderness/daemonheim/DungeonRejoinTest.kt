@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.rights
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.instance.Instances
@@ -134,6 +135,16 @@ class DungeonRejoinTest : WorldTest() {
         assertNull(dungeon.room(dungeon.region.tile.addX(-16)))
         assertNull(dungeon.room(dungeon.region.tile.addX(dungeon.width * 16)))
         assertNull(dungeon.room(dungeon.region.tile.addY(dungeon.height * 16)))
+    }
+
+    @Test
+    fun `Dungeon can be started below level 10 constitution`() {
+        val player = createPlayer(Tile(3449, 3725), "weak")
+        player.experience.set(Skill.Constitution, 0.0)
+
+        start(player)
+
+        assertNotNull(player.dungeonMap)
     }
 
     private fun start(player: Player) {
