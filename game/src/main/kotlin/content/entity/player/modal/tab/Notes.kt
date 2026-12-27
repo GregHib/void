@@ -106,8 +106,8 @@ class Notes : Script {
             if (next == null) {
                 clear("note_${i - 1}")
                 clear("note_colour_${i - 1}")
-                if (i - 1 == slot) {
-                    dec("selected_note")
+                if (get("selected_note", -1) == i - 1) {
+                    set("selected_note", i - 2)
                 }
                 break
             }
