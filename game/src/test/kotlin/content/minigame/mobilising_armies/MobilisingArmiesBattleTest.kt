@@ -272,21 +272,27 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals(125, SquadCombat.modifier(dwarf, other))
         other.face(Direction.NORTH)
         assertEquals(125 * 130 / 100, SquadCombat.modifier(dwarf, other))
-        // Heavy dwarves in the open hit each other for 150-310 or not at all, never over 990
+        // Half of what a heavy dwarf squad on special terrain was filmed doing, or nothing
         setRandom(Random(1))
         Squads.order(other, "attack")
         other.face(Direction.SOUTH)
         val damages = (0 until 200).map { SquadCombat.damage(dwarf, other) }
-        assertTrue(damages.all { it == 0 || it in 150..311 }, "damage $damages")
-        assertTrue(damages.any { it == 0 } && damages.any { it in 150..180 } && damages.any { it in 280..311 })
+        assertTrue(damages.all { it == 0 || it in 73..154 }, "damage $damages")
+        assertTrue(damages.any { it == 0 } && damages.any { it in 73..90 } && damages.any { it in 138..154 })
         // Special terrain protects the squad standing on it
         other.tele(Tile(3988, 5853).add(offset))
         assertTrue(SquadCombat.onTerrain(other))
         assertFalse(SquadCombat.onTerrain(dwarf))
-        assertEquals(15, SquadCombat.modifier(dwarf, other))
+        assertEquals(30, SquadCombat.modifier(dwarf, other))
         repeat(200) {
             assertTrue(SquadCombat.damage(dwarf, other) <= 56)
         }
+        // And has it hit twice as hard: footage shows 148-308
+        Squads.order(dwarf, "attack")
+        dwarf.face(Direction.WEST)
+        assertEquals(200, SquadCombat.modifier(other, dwarf))
+        val hits = (0 until 200).map { SquadCombat.damage(other, dwarf) }
+        assertTrue(hits.all { it == 0 || it in 146..308 }, "hits $hits")
     }
 
     @Test

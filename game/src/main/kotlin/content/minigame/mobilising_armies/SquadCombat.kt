@@ -64,7 +64,7 @@ internal object SquadCombat {
     }
 
     /**
-     * Percentage of a strike's damage that gets through: the combat triangle, special terrain under the [defender],
+     * Percentage of a strike's damage that gets through: the combat triangle, special terrain under either squad,
      * striking a squad that isn't fighting back yet and striking it from the side or behind.
      */
     fun modifier(attacker: NPC, defender: NPC): Int {
@@ -85,7 +85,10 @@ internal object SquadCombat {
         if (order == "gold") {
             modifier = modifier * Tables.int("mobilising_armies_hoard.collector_damage.amount") / 100
         }
-        // Footage shows a squad on special terrain barely being hurt, the wiki has the squad on it hitting harder instead
+        if (onTerrain(attacker)) {
+            modifier = modifier * Tables.int("mobilising_armies_battle.terrain_attack.amount") / 100
+        }
+        // Footage shows a squad on special terrain barely being hurt
         if (onTerrain(defender)) {
             modifier = modifier * Tables.int("mobilising_armies_battle.terrain.amount") / 100
         }

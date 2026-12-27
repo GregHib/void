@@ -410,9 +410,11 @@ kill_reward = 70
 
 # Battle rules. A round is every squad in a fight striking once (footage: 5 ticks)
 # back_row is how far the back row of a formation stands from the command tent (footage: 6-7 tiles)
-# Damage is a random share of the attacker's combat stat between damage_min and damage_max percent, footage of heavy dwarves
-# (combat 350) fighting in the open shows 150-310 a round and no splat above 990
-# terrain is the percentage taken by a squad standing on special terrain (footage: 0-56 against heavy dwarves)
+# Damage is a random share of the attacker's combat stat between damage_min and damage_max percent, no splat is above 990
+# terrain_attack is the percentage a squad standing on special terrain deals: Junior Cadet Mal says it does extra damage and
+# the wiki "up to double" (https://runescape.wiki/w/Mobilising_Armies/Conflict?oldid=3847857). In footage a heavy dwarf squad
+# (combat 350) on special terrain does 148-308 a round to another in the open, so damage_min and damage_max are half of that
+# terrain is the percentage taken by a squad standing on special terrain (footage: 0-56 from heavy dwarves in the open)
 # TODO estimate: advantage, disadvantage, first_strike, flank and rear percentages; the wiki names the bonuses without numbers
 # TODO estimate: block is the percentage of strikes that do no damage, zeros are common in footage
 # Rank needs rank_minutes played and rank_orders orders other than Move and Explore, rank_win and rank_played are the points
@@ -431,10 +433,10 @@ amount = 5
 amount = 7
 
 [.damage_min]
-amount = 43
+amount = 21
 
 [.damage_max]
-amount = 89
+amount = 44
 
 [.damage_cap]
 amount = 990
@@ -449,7 +451,10 @@ amount = 150
 amount = 75
 
 [.terrain]
-amount = 15
+amount = 30
+
+[.terrain_attack]
+amount = 200
 
 [.first_strike]
 amount = 125
@@ -586,11 +591,18 @@ amounts = [10, 5, 20]
 # castle_* is the castle's place on the island's map, turrets included
 # TODO estimate: wall_life (a side of the castle; ten heavy squads batter through in about six minutes) and with it
 # catapult_damage, catapult_life, mage_range (tiles from the castle)
+# TODO estimate: batter_min and batter_max, the percentages of its combat stat a squad takes off a wall or catapult
 [mobilising_armies_siege]
 amount = "int"
 
 [.wall_life]
 amount = 288600
+
+[.batter_min]
+amount = 43
+
+[.batter_max]
+amount = 89
 
 [.catapult_damage]
 amount = 7800

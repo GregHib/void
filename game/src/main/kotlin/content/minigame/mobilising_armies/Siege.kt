@@ -417,11 +417,11 @@ internal object Siege : Scenario {
     private fun parts() = Tables.get("mobilising_armies_siege_parts").rows().map { it.rowId }.filter { it != "rocks" }
 
     /**
-     * TODO estimate: a squad batters walls and catapults as hard as it strikes other squads, without the bonuses
+     * TODO estimate: a squad batters walls and catapults by its combat stat, without the bonuses it has against squads
      */
     private fun strength(squad: NPC): Int {
         val combat = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").int("combat") + squad["mobilising_armies_combat_change", 0]
-        return (combat * random.nextInt(Tables.int("mobilising_armies_battle.damage_min.amount"), Tables.int("mobilising_armies_battle.damage_max.amount") + 1) / 100).coerceAtLeast(0)
+        return (combat * random.nextInt(amount("batter_min"), amount("batter_max") + 1) / 100).coerceAtLeast(0)
     }
 
     private fun race(squad: NPC) = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")
