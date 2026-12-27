@@ -1,5 +1,6 @@
 package content.minigame.barbarian_assault
 
+import content.bot.isBot
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.GameLoop
@@ -35,20 +36,7 @@ class QuickStartRoom : Script {
             if (!AssaultRooms.allowed(this)) {
                 return@objectOperate
             }
-            // https://youtu.be/EgpCfOAtDVY?t=445
-            statement("Beware: if you enter this room, your current wave may be reset to a lower value.")
-            // https://youtu.be/43jjuc5Xud8?t=140
-            if (choice(listOf("Yes.", "No."), "Proceed?") != 1) {
-                return@objectOperate
-            }
-            // https://youtu.be/ylzdrSOnGjQ?t=14
-            val role = when (choice(listOf("Attacker", "Defender", "Collector", "Healer", "I'll be any role."), "Which role would you like to take?")) {
-                1 -> "attacker"
-                2 -> "defender"
-                3 -> "collector"
-                4 -> "healer"
-                else -> "any"
-            }
+            val role = if (isBot) "any" else choose() ?: return@objectOperate
             walkToDelay(outside)
             set("quick_start_role", role)
             walkOverDelay(inside)
@@ -96,6 +84,23 @@ class QuickStartRoom : Script {
         }
     }
 
+    private suspend fun Player.choose(): String? {
+        // https://youtu.be/EgpCfOAtDVY?t=445
+        statement("Beware: if you enter this room, your current wave may be reset to a lower value.")
+        // https://youtu.be/43jjuc5Xud8?t=140
+        if (choice(listOf("Yes.", "No."), "Proceed?") != 1) {
+            return null
+        }
+        // https://youtu.be/ylzdrSOnGjQ?t=14
+        return when (choice(listOf("Attacker", "Defender", "Collector", "Healer", "I'll be any role."), "Which role would you like to take?")) {
+            1 -> "attacker"
+            2 -> "defender"
+            3 -> "collector"
+            4 -> "healer"
+            else -> "any"
+        }
+    }
+
     private fun waiting() = Players.filter { it.contains("quick_start_role") && it.tile in Areas["barbarian_assault_quick_start_room"] }
         .sortedBy { it["quick_start_entered", 0] }
 
@@ -137,7 +142,12 @@ class QuickStartRoom : Script {
         while (chosen.size < AssaultTeam.size) {
             val player = waiting.first { it !in chosen }
             val role = player["quick_start_role", "any"]
-            chosen[player] = if (role == "any") AssaultTeam.ROLES.random(random) else role
+            chosen[player] = when {
+                role != "any" -> role
+                // Shares the work with a real player rather than another bot
+                player.isBot -> chosen.filterKeys { !it.isBot }.values.randomOrNull(random) ?: AssaultTeam.ROLES.random(random)
+                else -> AssaultTeam.ROLES.random(random)
+            }
         }
         return chosen
     }
@@ -145,7 +155,7 @@ class QuickStartRoom : Script {
     private fun start(roles: Map<Player, String>) {
         val wave = roles.keys.minOf { it["barbarian_assault_wave", 1] }
         val members = roles.keys.shuffled(random)
-        val team = AssaultTeam(members.first(), wave, quickStart = true)
+        val team = AssaultTeam(AssaultTeam.leader(members), wave, quickStart = true)
         for (player in members) {
             if (player != team.leader) {
                 team.members.add(player)

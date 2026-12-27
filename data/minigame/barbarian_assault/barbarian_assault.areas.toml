@@ -51,3 +51,8 @@ y = [5248, 5311]
 x = [1856, 1919]
 y = [5376, 5503]
 tags = ["multi_combat"]
+
+# Between the rooms, where bots wait for someone to play with
+[barbarian_assault_corridor]
+x = [2577, 2612]
+y = [5277, 5278]

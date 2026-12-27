@@ -1,0 +1,9 @@
+# Bots which make up the numbers for a player's team, everything they do is in BotBarbarianAssault
+[barbarian_assault]
+timeout = 10000
+setup = [
+    { loadout = { id = "barbarian_assault" } },
+]
+actions = [
+    { barbarian_assault = {} },
+]

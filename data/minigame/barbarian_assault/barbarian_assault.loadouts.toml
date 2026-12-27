@@ -1,0 +1,9 @@
+# Good for any role. Arrows are handed out in the arena, and the role's icon takes the place of a cape.
+[barbarian_assault]
+weapon = { id = "magic_shortbow" }
+hat = { gear = "ranged_high_hats" }
+chest = { gear = "ranged_high_bodies" }
+legs = { gear = "ranged_high_legs" }
+hands = { gear = "ranged_high_hands" }
+feet = { gear = "ranged_high_feet" }
+amulet = { gear = "ranged_high_amulets" }

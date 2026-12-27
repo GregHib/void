@@ -1,5 +1,6 @@
 package content.minigame.barbarian_assault
 
+import content.bot.isBot
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -48,6 +49,11 @@ class AssaultTeam(var leader: Player, var room: Int, val quickStart: Boolean = f
 
     companion object {
         val ROLES = listOf("attacker", "defender", "collector", "healer")
+
+        /**
+         * Bots don't decide when to go down, so they only lead when there's nobody else
+         */
+        fun leader(members: List<Player>): Player = members.firstOrNull { !it.isBot } ?: members.first()
 
         /**
          * Always five, except for testing

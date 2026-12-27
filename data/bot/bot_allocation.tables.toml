@@ -128,3 +128,13 @@ roles = [
     "bot_roles.castle_wars_saradomin_skirmisher_centre_ranged",
     "bot_roles.castle_wars_zamorak_skirmisher_centre_ranged",
 ]
+
+[.barbarian_assault]
+mode = "weighted"
+count_setting = "bots.minigame.barbarian_assault.count"
+spawn_seconds = 5
+spawn_seconds_setting = "bots.minigame.barbarian_assault.spawnSeconds"
+spawn_areas = ["barbarian_assault_corridor"]
+refill = true
+restock_on_death = false
+roles = ["bot_roles.barbarian_assault"]

@@ -214,6 +214,15 @@ Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers, hunter
 
 Set `bots.minigame.castle_wars.count` or use `::bots 10 castle_wars`.
 
+Barbarian Assault bots (`data/minigame/barbarian_assault/barbarian_assault.bots.toml`) wait between the rooms beneath the Barbarian Outpost and only play to make up a real player's team. They can take any role, so there is a single `bot_roles` row, and everything they do is in `BotBarbarianAssault` (the lobby) and `BotAssaultWave` (each role).
+
+- Once a player has been in the quick start room for 15 seconds, enough of them follow to fill the team. They never lower the wave which is played.
+- When a player with a recruitment scroll has spaces in their team, they come to that room and have to be asked to join. They pick a role which is missing.
+- The fifth member shares the real player's role, and uses the Horn of Glory whenever somebody's call is late.
+- They leave as real players join, and once there are none left in their team.
+
+Set `bots.minigame.barbarian_assault.count` or use `::bots 4 barbarian_assault`.
+
 ## Spawning
 
 Each allocation has its own spawn timer. While it is below its target, it spawns one bot every `spawn_seconds`.

@@ -280,7 +280,7 @@ class AssaultRecruitment : Script {
             remove(team, player)
             if (team.leader == player) {
                 // "The randomly selected leader can fill that spot or clear the team"
-                team.leader = team.members.first()
+                team.leader = AssaultTeam.leader(team.members)
             }
             if (team.leader.softTimers.contains("barbarian_assault_countdown")) {
                 team.leader.softTimers.stop("barbarian_assault_countdown")
