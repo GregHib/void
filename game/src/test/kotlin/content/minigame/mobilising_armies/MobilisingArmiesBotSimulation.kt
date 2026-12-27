@@ -4,10 +4,20 @@ import WorldTest
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
+import org.rsmod.game.pathfinder.PathFinder
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import java.io.File
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -17,11 +27,79 @@ import kotlin.random.Random
  * `MA_SIM=<label> ./gradlew :game:test --tests '*MobilisingArmiesBotSimulation' --rerun`
  *
  * with optionally `MA_SIM_GAMES` (battles per scenario, 20), `MA_SIM_SCENARIOS` (comma separated, all four),
- * `MA_SIM_LEVELS` (difficulties handed to the bots in turn, e.g. "hard,easy"; the setting's when not given) and
- * `MA_SIM_SEED` (1).
+ * `MA_SIM_LEVELS` (difficulties handed to the bots in turn, e.g. "hard,easy"; the setting's when not given),
+ * `MA_SIM_SEED` (1) and `MA_SIM_DIAG` (any value: a line per army per battle and totals by team colour of where each
+ * army's time and squads went, for telling whether a seat is favoured and why).
+ *
+ * A seed plays out the same way every time.
  */
 @EnabledIfEnvironmentVariable(named = "MA_SIM", matches = ".+")
 class MobilisingArmiesBotSimulation : WorldTest() {
+
+    /**
+     * What a squad was doing at the end of the last tick
+     */
+    private class Seen(val team: String, val slot: Int, var order: String = "idle", var tile: Tile = Tile.EMPTY, var still: Int = 0)
+
+    /**
+     * Where one army's battle went, or every battle of a colour added together
+     */
+    private class Diary {
+        var games = 0
+        var wins = 0
+        var firstGold = 0
+        var gold = IntArray(3)
+        var idle = 0
+        var commute = 0
+        var working = 0
+        var stuck = 0
+        var collectorsLost = 0
+        var route = 0
+        val worked = StringBuilder()
+
+        // Tallies by name: seat, first cave, squad ticks collecting by cave, squads lost by army, squad ticks striking by army
+        val seats = sortedMapOf<String, Int>()
+        val firstCave = sortedMapOf<String, Int>()
+        val caves = sortedMapOf<String, Int>()
+        val lostTo = sortedMapOf<String, Int>()
+        val struck = sortedMapOf<String, Int>()
+
+        // Tiles its ten squads start from each cave, added together
+        val start = sortedMapOf<String, Int>()
+
+        // Games and wins by formation and by army
+        val formations = sortedMapOf<String, IntArray>()
+        val armies = sortedMapOf<String, IntArray>()
+
+        fun add(other: Diary) {
+            games++
+            wins += other.wins
+            firstGold += other.firstGold
+            for (index in gold.indices) {
+                gold[index] += other.gold[index]
+            }
+            idle += other.idle
+            commute += other.commute
+            working += other.working
+            stuck += other.stuck
+            collectorsLost += other.collectorsLost
+            route += other.route
+            for ((from, to) in listOf(other.seats to seats, other.firstCave to firstCave, other.caves to caves, other.lostTo to lostTo, other.struck to struck, other.start to start)) {
+                for ((key, value) in from) {
+                    to[key] = (to[key] ?: 0) + value
+                }
+            }
+            for ((from, to) in listOf(other.formations to formations, other.armies to armies)) {
+                for ((key, value) in from) {
+                    val total = to.getOrPut(key) { IntArray(2) }
+                    total[0] += value[0]
+                    total[1] += value[1]
+                }
+            }
+        }
+    }
+
+    private val finder by lazy { PathFinder(flags = Collisions.map, useRouteBlockerFlags = false) }
 
     @Test
     fun `Bots play whole battles against each other`() {
@@ -30,13 +108,18 @@ class MobilisingArmiesBotSimulation : WorldTest() {
         val scenarios = System.getenv("MA_SIM_SCENARIOS")?.split(",") ?: listOf("conflict", "siege", "hoard", "rescue")
         val levels = System.getenv("MA_SIM_LEVELS")?.split(",") ?: emptyList()
         val seed = System.getenv("MA_SIM_SEED")?.toInt() ?: 1
+        val diagnose = System.getenv("MA_SIM_DIAG") != null
+        // World events draw from the same random numbers at moments of their own
+        World.timers.clear("evil_tree_spawn")
         val lines = mutableListOf<String>()
         for (scenario in scenarios) {
             val minutes = mutableListOf<Double>()
-            val wins = mutableMapOf<String, Int>()
-            val ends = mutableMapOf<String, Int>()
+            val wins = sortedMapOf<String, Int>()
+            val ends = sortedMapOf<String, Int>()
+            val totals = sortedMapOf<String, Diary>()
             for (number in 0 until games) {
-                setRandom(Random(seed * 1000 + number))
+                // Seeds next to each other start generators off alike, so they are spread out first
+                setRandom(Random((seed * 1000L + number) * SPREAD))
                 val bots = MobilisingArmiesBot.fill(scenario, emptyList())
                 for ((index, bot) in bots.withIndex()) {
                     if (levels.isNotEmpty()) {
@@ -47,10 +130,18 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                 val teams: List<String> = game["mobilising_armies_teams", emptyList()]
                 val level = bots.associate { it["mobilising_armies_team", "none"] to it["mobilising_armies_bot_difficulty", "setting"] }
                 val orders = bots.associateBy { it["mobilising_armies_team", "none"] }
+                val diaries = teams.associateWith { Diary() }
+                val seen = mutableMapOf<Int, Seen>()
+                if (diagnose) {
+                    begin(game, bots, diaries)
+                }
                 var given = emptyMap<String, Int>()
                 while (!game["mobilising_armies_over", false]) {
                     given = orders.mapValues { (colour, bot) -> maxOf(given[colour] ?: 0, bot["mobilising_armies_orders", 0]) }
                     tick()
+                    if (diagnose) {
+                        watch(game, orders, diaries, seen)
+                    }
                 }
                 val ticks = game["mobilising_armies_ticks", 0]
                 val winner = teams.firstOrNull { game["mobilising_armies_status_$it", ""] == "won" }
@@ -69,18 +160,158 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                     "$colour(${level[colour]}):${Squads.squads(game, colour).size}left/${game["mobilising_armies_kills_$colour", 0]}kills/${given[colour]}orders/$score"
                 }
                 val walls = if (scenario == "siege") " | walls " + listOf("north", "east", "south", "west").joinToString(" ") { "$it:${game["mobilising_armies_wall_$it", 0] / 1000}k" } else ""
-                lines.add("$scenario #$number: ${"%.1f".format(ticks / 100.0)} min, $end, winner ${winner ?: "nobody"} | $detail$walls")
+                lines.add("$scenario #$number: ${"%.1f".format(ticks / 100.0)} min, $end, winner ${winner ?: "nobody"} | $detail$walls${if (diagnose) " | island ${game.tile.x},${game.tile.y} caves ${game["mobilising_armies_caves", emptyList<GameObject>()].size}" else ""}")
+                for ((colour, diary) in diaries) {
+                    if (!diagnose) {
+                        break
+                    }
+                    val won = if (colour == winner) 1 else 0
+                    diary.wins = won
+                    for (tally in diary.formations.values + diary.armies.values) {
+                        tally[1] = won
+                    }
+                    lines.add("    $colour seat ${diary.seats.keys.first()} ${diary.formations.keys.first()} ${diary.armies.keys.first()}: first cave ${diary.firstCave.keys.firstOrNull()} route ${diary.route / SQUADS}, first gold tick ${diary.firstGold}, gold at 3/6/9 min ${diary.gold.joinToString("/")}, caves by minute ${diary.worked}, collectors lost ${diary.collectorsLost}, squads lost to ${diary.lostTo}, squad ticks striking ${diary.struck}, squad ticks idle ${diary.idle} walking to a cave ${diary.commute} collecting ${diary.working} stuck ${diary.stuck}")
+                    totals.getOrPut(colour) { Diary() }.add(diary)
+                }
                 tick(12)
                 assertTrue(Players.size == 0, "bots left after the battle: ${Players.map { it.accountName }}")
                 assertTrue(!NPCs.contains(game))
             }
             minutes.sort()
             lines.add("== $scenario: median ${minutes[minutes.size / 2]} min (min ${minutes.first()}, max ${minutes.last()}), ends $ends, wins $wins")
+            for ((colour, total) in totals) {
+                val each = total.games.toDouble()
+                lines.add("== $scenario $colour: ${total.wins} wins of ${total.games}, seats ${total.seats}, squads start from caves ${total.start.mapValues { "%.1f".format(it.value / each / SQUADS) }} tiles, first cave ${total.firstCave} route ${"%.1f".format(total.route / each / SQUADS)}, first gold tick ${"%.0f".format(total.firstGold / each)}, gold at 3/6/9 min ${total.gold.joinToString("/") { "%.0f".format(it / each) }}, squad ticks collecting at ${total.caves}, collectors lost ${"%.2f".format(total.collectorsLost / each)}, squads lost to ${total.lostTo}, squad ticks striking ${total.struck}, squad ticks idle ${"%.0f".format(total.idle / each)} walking to a cave ${"%.0f".format(total.commute / each)} collecting ${"%.0f".format(total.working / each)} stuck ${"%.0f".format(total.stuck / each)}")
+                lines.add("== $scenario $colour wins/games: by formation ${total.formations.mapValues { "${it.value[1]}/${it.value[0]}" }}, by army ${total.armies.mapValues { "${it.value[1]}/${it.value[0]}" }}")
+            }
             lines.add("")
         }
         val file = File("build/ma-sim/$label.txt")
         file.parentFile.mkdirs()
         file.writeText(lines.joinToString("\n"))
         println(lines.filter { it.startsWith("==") }.joinToString("\n"))
+    }
+
+    /**
+     * Notes how each army starts out: its seat, formation, squads and how far they stand from each cave by the way
+     * squads walk
+     */
+    private fun begin(game: NPC, bots: List<Player>, diaries: Map<String, Diary>) {
+        val caves: List<GameObject> = game["mobilising_armies_caves", emptyList()]
+        for ((seat, bot) in bots.withIndex()) {
+            val colour: String = bot["mobilising_armies_team", "none"]
+            val diary = diaries[colour] ?: continue
+            diary.seats["$seat"] = 1
+            val formation = Tables.get("mobilising_armies_formations").rows().first { it.int("id") == bot["mobilising_armies_formation", 1] }.rowId
+            diary.formations[formation] = intArrayOf(1, 0)
+            val types: List<String> = bot["mobilising_armies_contract_types", emptyList()]
+            val army = Tables.get("mobilising_armies_bot_armies").rows().firstOrNull { it.stringList("squads") == types }?.rowId ?: "other"
+            diary.armies[army] = intArrayOf(1, 0)
+            for (cave in caves) {
+                diary.start[name(game, cave)] = Squads.squads(game, colour).sumOf { route(it.tile, cave) }
+            }
+        }
+    }
+
+    /**
+     * Adds what every squad did this tick to its army's diary
+     */
+    private fun watch(game: NPC, bots: Map<String, Player>, diaries: Map<String, Diary>, seen: MutableMap<Int, Seen>) {
+        val ticks = game["mobilising_armies_ticks", 0]
+        val caves: List<GameObject> = game["mobilising_armies_caves", emptyList()]
+        val squads = Squads.squads(game)
+        val reach = Tables.int("mobilising_armies_hoard.reach.amount")
+        val alive = squads.map { it.index }.toSet()
+        for ((index, last) in seen.filterKeys { it !in alive }) {
+            seen.remove(index)
+            val diary = diaries[last.team] ?: continue
+            // My Squads crosses a squad out in the colour of the army that defeated it
+            val by = teams.getOrNull(bots[last.team]?.get("mobilising_armies_unit_cross_${last.slot}", 0)?.minus(1) ?: -1) ?: "unknown"
+            diary.lostTo[by] = (diary.lostTo[by] ?: 0) + 1
+            if (last.order == "gold") {
+                diary.collectorsLost++
+            }
+        }
+        val collecting = mutableMapOf<String, MutableMap<String, Int>>()
+        for (squad in squads) {
+            val team: String = squad["mobilising_armies_team", ""]
+            val diary = diaries[team] ?: continue
+            val last = seen.getOrPut(squad.index) { Seen(team, squad["mobilising_armies_slot", 0], tile = squad.tile) }
+            last.still = if (squad.tile == last.tile) last.still + 1 else 0
+            last.tile = squad.tile
+            last.order = squad["mobilising_armies_order", "idle"]
+            if (squad.mode != EmptyMode && last.still >= STUCK_TICKS) {
+                diary.stuck++
+            }
+            val cave = caves.getOrNull(squad["mobilising_armies_cave", -1])
+            when (last.order) {
+                "idle" -> diary.idle++
+                "attack", "retaliate" -> {
+                    val target = Squads.target(squad)?.get("mobilising_armies_team", "") ?: continue
+                    diary.struck[target] = (diary.struck[target] ?: 0) + 1
+                }
+                "gold" -> if (cave == null || Squads.gap(squad, cave) > reach) {
+                    diary.commute++
+                } else {
+                    val name = name(game, cave)
+                    diary.working++
+                    diary.caves[name] = (diary.caves[name] ?: 0) + 1
+                    collecting.getOrPut(team) { mutableMapOf() }.merge(name, 1, Int::plus)
+                    if (diary.firstCave.isEmpty()) {
+                        diary.firstCave[name] = 1
+                        diary.route = diary.start[name] ?: 0
+                    }
+                }
+            }
+        }
+        for ((colour, diary) in diaries) {
+            val gold = game["mobilising_armies_gold_$colour", 0]
+            if (gold > 0 && diary.firstGold == 0) {
+                diary.firstGold = ticks
+            }
+            if (ticks % MINUTE == 0) {
+                diary.worked.append(collecting[colour]?.maxByOrNull { it.value }?.key?.first()?.uppercase() ?: "-")
+                if (ticks / MINUTE in listOf(3, 6, 9)) {
+                    diary.gold[ticks / MINUTE / 3 - 1] = gold
+                }
+            }
+        }
+    }
+
+    /**
+     * The side of the volcano [cave] is on
+     */
+    private fun name(game: NPC, cave: GameObject): String {
+        val x = cave.tile.x - game.tile.x - 32
+        val y = cave.tile.y - game.tile.y - 32
+        return if (abs(x) >= abs(y) + 4) {
+            if (x > 0) "east" else "west"
+        } else if (y > 0) {
+            "north"
+        } else {
+            "south"
+        }
+    }
+
+    /**
+     * Tiles a squad at [from] walks to get to [cave]
+     */
+    private fun route(from: Tile, cave: GameObject): Int {
+        val route = finder.findPath(level = from.level, srcX = from.x, srcZ = from.y, destX = cave.tile.x, destZ = cave.tile.y, srcSize = 2, destWidth = cave.width, destHeight = cave.height)
+        var last = from
+        var length = 0
+        for (point in route.waypoints) {
+            length += maxOf(abs(point.x - last.x), abs(point.z - last.y))
+            last = Tile(point.x, point.z, from.level)
+        }
+        return length
+    }
+
+    companion object {
+        private val teams = listOf("red", "green", "blue", "yellow")
+        private const val SQUADS = 10
+        private const val SPREAD = -7046029254386353131L
+        private const val MINUTE = 100
+        private const val STUCK_TICKS = 10
     }
 }
