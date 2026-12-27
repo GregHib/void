@@ -211,12 +211,17 @@ class SquirrelEarsTest : WorldTest() {
         other.interfaces = interfaces
         val lines = mutableListOf<String>()
         every { interfaces.sendText(any(), any(), capture(lines)) } answers { callOriginal() }
+        val animations = mutableListOf<Int>()
+        every { interfaces.sendAnimation(any(), any(), capture(animations)) } answers { callOriginal() }
         other.npcOption(charlie, "Talk-to")
         tick()
         assertTrue(other.dialogue?.startsWith("dialogue_chat") == true)
         other.dialogueContinue()
         assertTrue(lines.contains("Hello. You smell nice.")) {
             "Captured dialogue lines: $lines"
+        }
+        assertTrue(animations.contains(AnimationDefinitions.get("expression_rodent_happy").id)) {
+            "Captured chathead animations: $animations"
         }
         other.skipDialogues()
         assertNull(other.dialogue)
