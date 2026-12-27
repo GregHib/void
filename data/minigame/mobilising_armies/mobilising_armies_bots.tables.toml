@@ -49,8 +49,8 @@ regroup = true
 specials = 25
 loaders = 1
 guards = 3
-collectors = 6
-strikers = 2
+collectors = 4
+strikers = 1
 rescuers = 5
 thieves = 2
 
@@ -67,8 +67,8 @@ regroup = true
 specials = 60
 loaders = 2
 guards = 3
-collectors = 6
-strikers = 2
+collectors = 4
+strikers = 1
 rescuers = 5
 thieves = 2
 

@@ -402,7 +402,9 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
         val prey = field.enemies.filter { it["mobilising_armies_order", "idle"] == "gold" && it["mobilising_armies_team", ""] == rival }
         val strikers = if (prey.isEmpty()) emptyList() else rest.take(field.row.int("strikers"))
         fight(field, strikers, prey)
-        guard(field, rest - strikers.toSet(), threats(field, collectors), caves.getOrNull(index ?: current ?: -1)?.tile ?: field.rally)
+        // The east and south caves are a dozen tiles apart, so armies collecting at them stand within sight of each
+        // other: the guards only go for squads that have started a fight, or they would never stop fighting there
+        guard(field, rest - strikers.toSet(), threats(field, emptyList()), caves.getOrNull(index ?: current ?: -1)?.tile ?: field.rally)
     }
 
     /**
