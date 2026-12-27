@@ -180,6 +180,8 @@ class ConquestBoard : Script {
             interfaces.sendVisibility("conquest_scroll_overlay", "time_left_layer", true)
             set("conquest_action_camera_pitch", 383)
             set("conquest_action_camera_yaw", yaw)
+            // The client's variables start at -1 and it won't pan until it has an angle (cs2 418), so north is sent as well
+            sendVariable("conquest_action_camera_yaw")
             // The client only pans when the tile changes, and it may still hold the last Conquest's
             set("conquest_action_camera_tile", -1)
             set("conquest_action_camera_tile", focus.id)
@@ -206,6 +208,8 @@ class ConquestBoard : Script {
                 val playerTurn = side == player["conquest_team", "dark"]
                 player["conquest_current_team"] = side
                 player["conquest_phase"] = "selection"
+                // Selection is the default so isn't sent by itself, the client starts without a phase
+                player.sendVariable("conquest_phase")
                 // Highlighted squares are only coloured for the player taking their turn
                 player["conquest_my_turn"] = playerTurn || player.contains("conquest_tutorial")
                 player.interfaces.sendVisibility("conquest_turn_options", "buttons_layer", playerTurn)
