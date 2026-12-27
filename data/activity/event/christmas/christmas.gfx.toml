@@ -1,6 +1,12 @@
 [heimland_games_souvenir]
 id = 1283
 
+[snowsplosion_snowball]
+id = 861
+
+[snowsplosion_snowball_impact]
+id = 862
+
 [bouquet]
 id = 1343
 

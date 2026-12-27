@@ -101,6 +101,8 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
 fun Player.dismissFamiliar(removeNpc: Boolean = true) {
     dropBeastOfBurdenItems()
     removeFamiliarFarmingBoost()
+    // The squirrel ears minions share the follower slot; does nothing for other followers
+    timers.stop("squirrel_minions")
     if (removeNpc) {
         NPCs.remove(follower)
     }
