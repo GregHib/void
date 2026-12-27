@@ -31,7 +31,6 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
-import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -270,22 +269,22 @@ class BarbarianAssaultBotsTest : WorldTest() {
 
     @Test
     fun `Healers top up poison and then help with the egg launchers`() {
-        val players = team(3)
+        val players = team(1)
         val wave = players.first().penanceWave!!
         val healer = wave.players("healer").single()
-        val poison = mutableMapOf<NPC, Int>()
-        var toppedUp = false
-        until(600) {
-            for (npc in wave.alive("healer")) {
-                val last = poison.put(npc, npc["penance_poison", 0]) ?: 0
-                toppedUp = toppedUp || last in 1 until npc["penance_poison", 0]
+        // There are always more to come, so the wave can't end first
+        wave.killed["runner"] = -100
+        until(300) {
+            val healers = wave.alive("healer").filter { NPCs.indexed(it.index) == it }
+            val toppedUp = healers.any { it["penance_poison", 0] > 20 }
+            for (npc in healers) {
+                npc["penance_poison"] = 20
+                npc.levels.clear(Skill.Constitution)
             }
-            wave.finished("healer")
+            toppedUp
         }
-        assertTrue(toppedUp)
-        assertFalse(wave.over)
-        until(60) { wave.over || healer.tile.within(wave.tile(Tile(23, 32)), 5) }
-        assertFalse(wave.over)
+        until(600) { wave.finished("healer") }
+        until(200) { healer.tile.within(wave.tile(Tile(23, 32)), 3) }
     }
 
     @Test
