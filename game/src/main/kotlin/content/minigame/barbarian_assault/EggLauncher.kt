@@ -159,6 +159,9 @@ class EggLauncher : Script {
             4
         }
         player.start("egg_launcher", ticks)
+        // Leans on the cannon wherever it's aimed: https://youtu.be/7DARxffD5dk?t=656. A step taken as they finished loading eggs
+        // could have turned them away from it since.
+        player.face(launcher)
         player.anim("egg_launcher_shoot")
         val cannon = NPCs.findOrNull(launcher, "egg_launcher_barbarian_assault")
         cannon?.face(target)
