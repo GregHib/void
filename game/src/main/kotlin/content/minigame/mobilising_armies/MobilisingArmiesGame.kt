@@ -160,12 +160,13 @@ class MobilisingArmiesGame : Script {
         }
 
         for (id in listOf("mobilising_armies_status_overlay", "mobilising_armies_side_camera")) {
+            // The higher the step the further out the view is (clientscript 2612, seen in the client)
             interfaceOption(id = "$id:plus") {
-                zoom(1)
+                zoom(-1)
             }
 
             interfaceOption(id = "$id:minus") {
-                zoom(-1)
+                zoom(1)
             }
 
             // Forward, right, back and left are a quarter turn apart
@@ -203,7 +204,7 @@ class MobilisingArmiesGame : Script {
         if (game() == null) {
             return
         }
-        // TODO estimate: which way the five zoom steps run, and the script that applies them re-centres the camera on the commander
+        // The script that applies the step re-centres the camera on the commander
         set("mobilising_armies_camera_zoom", (get("mobilising_armies_camera_zoom", 0) + change).coerceIn(0, ZOOM_STEPS))
         sendVariable("mobilising_armies_camera_zoom")
         set("mobilising_armies_camera_moved", 1)

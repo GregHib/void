@@ -65,6 +65,23 @@ class MobilisingArmiesBattleTest : WorldTest() {
     }
 
     @Test
+    fun `Zoom buttons bring the view nearer and further`() {
+        val (red, _) = battle()
+        val start = red["mobilising_armies_camera_zoom", 0]
+
+        // The client's view is nearest at step 0 and furthest at step 4
+        red.interfaceOption("mobilising_armies_status_overlay", "plus", "Zoom in")
+        assertEquals(start - 1, red["mobilising_armies_camera_zoom", 0])
+        red.interfaceOption("mobilising_armies_side_camera", "minus", "Decrease Zoom")
+        red.interfaceOption("mobilising_armies_side_camera", "minus", "Decrease Zoom")
+        assertEquals(start + 1, red["mobilising_armies_camera_zoom", 0])
+        repeat(6) {
+            red.interfaceOption("mobilising_armies_side_camera", "plus", "Increase Zoom")
+        }
+        assertEquals(0, red["mobilising_armies_camera_zoom", 0])
+    }
+
+    @Test
     fun `Camera buttons take the commander across the whole island`() {
         val (red, _) = battle()
         val game = red.game()!!
