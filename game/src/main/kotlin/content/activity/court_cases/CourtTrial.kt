@@ -115,8 +115,12 @@ class CourtTrial : Script {
         // https://runescape.wiki/w/Court_Cases?oldid=5098513 "If one lands on either of these squares you can click on it to
         // pop it... All other balloons cannot be popped." "You can't reach that." follows the verdict in a recording of
         // 9 June 2010 (youtu.be/OGLuuNsiPzQ at 597 s).
-        objectApproach("Burst", "party_balloon_*") { (target) ->
+        objectApproach("Burst", "party_balloon_*") { interact ->
+            val target = interact.target
+            // Balloons anywhere else are walked up to as usual
             if (!get("court_in_trial", false)) {
+                approachRange(1)
+                interact.operate()
                 return@objectApproach
             }
             approachRange(DESK_RANGE)
@@ -391,7 +395,11 @@ class CourtTrial : Script {
             player["court_balloons"] = true
             val offset = player.instanceOffset()
             val floor = (1813..1825).flatMap { x -> (4239..4246).map { y -> Tile(x, y).add(offset) } }
-            for (tile in floor.filter(::free).shuffled(random).take(BALLOONS)) {
+            // None land beside the desk: only one on the player's own tiles is within reach
+            val desk: List<Int> = player["no_movement_tiles"] ?: listOf(player.tile.id)
+            val reach = desk.map { Tile(it) }
+            val beside = { tile: Tile -> tile.id !in desk && reach.any { it.distanceTo(tile) <= 1 } }
+            for (tile in floor.filter { free(it) && !beside(it) }.shuffled(random).take(BALLOONS)) {
                 GameObjects.add("party_balloon_${balloons.random(random)}", tile, ticks = BALLOON_TICKS, collision = false)
             }
         }
