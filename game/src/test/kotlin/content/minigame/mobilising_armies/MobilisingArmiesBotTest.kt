@@ -260,7 +260,11 @@ class MobilisingArmiesBotTest : WorldTest() {
                 assertEquals(1, game["mobilising_armies_tzhaar_$colour", 0])
             }
             val own: String = bot["mobilising_armies_team", "none"]
-            tickIf(200) { Squads.squads(game, own).none { it["mobilising_armies_order", ""] == "steal" } }
+            // A bot only robs an army that isn't behind its own, which may have rescued several by now
+            tickIf(200) {
+                game["mobilising_armies_tzhaar_$own"] = 0
+                Squads.squads(game, own).none { it["mobilising_armies_order", ""] == "steal" }
+            }
             val victim: String = Squads.squads(game, own).first { it["mobilising_armies_order", ""] == "steal" }["mobilising_armies_victim", ""]
             picks.add(victim == game["mobilising_armies_teams", emptyList<String>()].first { it != own })
         }
