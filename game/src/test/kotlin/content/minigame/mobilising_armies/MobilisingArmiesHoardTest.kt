@@ -158,6 +158,31 @@ class MobilisingArmiesHoardTest : WorldTest() {
         assertEquals("won", game["mobilising_armies_status_${teams.last()}", ""])
     }
 
+    @Test
+    fun `Squads of a wide formation by a corner tent can all march off`() {
+        // Wall, Lefty and Righty reach ten tiles to the side of a tent that stands seven from the island's edge
+        for (formation in listOf(2, 6, 7)) {
+            val commanders = (1..4).map { commander("f$formation n$it") }
+            for (commander in commanders) {
+                commander["mobilising_armies_formation"] = formation
+            }
+            val game = MobilisingArmiesGame.start("hoard", commanders)
+            val squads = Squads.squads(game)
+            val start = squads.associateWith { it.tile }
+            assertEquals(40, squads.size)
+            for (squad in squads) {
+                assertEquals(game.tile.region, squad.tile.add(1, 1).region)
+                Squads.move(squad, game.tile.add(32, 16))
+            }
+
+            tick(10)
+
+            for (squad in squads) {
+                assertTrue(squad.tile.distanceTo(start.getValue(squad)) >= 4, "formation $formation ${Squads.name(squad)} slot ${squad["mobilising_armies_slot", 0]} is still at ${squad.tile}")
+            }
+        }
+    }
+
     private fun caves(game: NPC): List<GameObject> = game["mobilising_armies_caves", emptyList()]
 
     private fun squad(game: NPC, colour: String, slot: Int): NPC = Squads.squads(game, colour).first { it["mobilising_armies_slot", 0] == slot }

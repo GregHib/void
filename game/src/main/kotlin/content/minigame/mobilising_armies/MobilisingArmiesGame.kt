@@ -10,7 +10,7 @@ import content.quest.closeTabs
 import content.quest.joinInstance
 import content.quest.openTabs
 import content.quest.setInstanceLogout
-import org.rsmod.game.pathfinder.flag.CollisionFlag
+import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
@@ -43,8 +43,6 @@ import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.replace
-import world.gregs.voidps.engine.map.collision.Collisions
-import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.map.zone.DynamicZones
 import world.gregs.voidps.engine.queue.queue
@@ -58,7 +56,6 @@ import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 import kotlin.math.abs
-import kotlin.math.sign
 
 /**
  * A battle of Mobilising Armies: two to four teams of ten squads fight over a private copy of the scenario's island
@@ -597,6 +594,7 @@ class MobilisingArmiesGame : Script {
         // The pictures on the scenario's own Squad Commands buttons, hidden until shown
         private val icons = mapOf("siege" to listOf("button4_icon_wall", "button5_collect"), "hoard" to listOf("button4_icon_cave_collect"), "rescue" to listOf("button4_icon_rescue", "button5_steal"))
         private const val SQUADS = 10
+        private const val SQUAD_SIZE = 2
         private const val TICKS_PER_MINUTE = 100
         private const val SECONDS_PER_HOUR = 3600
         private const val ZOOM_STEPS = 4
@@ -758,15 +756,20 @@ class MobilisingArmiesGame : Script {
             val across = row.intList("across")
             val forward = row.intList("forward")
             val back = Tables.int("mobilising_armies_battle.back_row.amount")
+            val steps: StepValidator = get()
+            val island = game.tile.region
             return types.mapIndexed { index, type ->
-                // A tent in a corner of its island hasn't the room for a wide formation: squads that would stand in
-                // the sea or off the map close in on the middle until they have ground under them
-                var wide = across[index]
-                var tile: Tile
-                do {
-                    tile = tent.add(Delta(facing.delta.x * (back + forward[index]) + right.delta.x * wide, facing.delta.y * (back + forward[index]) + right.delta.y * wide))
-                    wide -= wide.sign
-                } while (wide != 0 && (tile.region != game.tile.region || Collisions.check(tile, CollisionFlag.FLOOR)))
+                // A tent in a corner of its island hasn't the room for a wide formation: each squad stands as far out
+                // from the middle of its row as it could have walked, short of the shore and the island's edge
+                var tile = tent.add(Delta(facing.delta.x * (back + forward[index]), facing.delta.y * (back + forward[index])))
+                val side = if (across[index] > 0) right else right.inverse()
+                for (step in 0 until abs(across[index])) {
+                    val next = tile.add(side)
+                    if (next.region != island || next.add(SQUAD_SIZE - 1, SQUAD_SIZE - 1).region != island || !steps.canTravel(tile.level, tile.x, tile.y, side.delta.x, side.delta.y, SQUAD_SIZE)) {
+                        break
+                    }
+                    tile = next
+                }
                 Squads.spawn(game, colour, index + 1, type, tile, facing)
             }
         }
