@@ -197,7 +197,7 @@ class ConquestDiplomacy : Script {
         set("conquest_returning", true)
         set("conquest_turn", waiting["conquest_turn", 0])
         clear("conquest_returning")
-        for (key in listOf("conquest_turn_ticks", "conquest_actions", "conquest_obstacles", "conquest_turn_time_remaining", "conquest_current_team", "conquest_phase")) {
+        for (key in listOf("conquest_turn_ticks", "conquest_actions", "conquest_turn_time_remaining", "conquest_current_team", "conquest_phase")) {
             val value: Any = waiting[key] ?: continue
             set(key, value)
         }

@@ -13,7 +13,6 @@ import content.minigame.conquest.ConquestBoard.Companion.highlightMoves
 import content.minigame.conquest.ConquestBoard.Companion.inRange
 import content.minigame.conquest.ConquestBoard.Companion.moveError
 import content.minigame.conquest.ConquestBoard.Companion.moveTroop
-import content.minigame.conquest.ConquestBoard.Companion.obstacles
 import content.minigame.conquest.ConquestBoard.Companion.openConquestCamera
 import content.minigame.conquest.ConquestBoard.Companion.openConquestInterfaces
 import content.minigame.conquest.ConquestBoard.Companion.opposite
@@ -27,7 +26,6 @@ import content.minigame.conquest.ConquestBoard.Companion.spawnTroop
 import content.minigame.conquest.ConquestBoard.Companion.startTurn
 import content.minigame.conquest.ConquestBoard.Companion.troops
 import content.quest.clearInstance
-import content.quest.instanceOffset
 import content.quest.joinInstance
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
@@ -44,15 +42,10 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.flagAppearance
-import world.gregs.voidps.engine.entity.obj.GameObjects
-import world.gregs.voidps.engine.entity.obj.ObjectLayer
-import world.gregs.voidps.engine.entity.obj.ObjectShape
-import world.gregs.voidps.engine.entity.obj.remove
 import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
-import world.gregs.voidps.type.area.Rectangle
 import world.gregs.voidps.type.random
 import kotlin.math.absoluteValue
 import kotlin.math.pow
@@ -238,7 +231,6 @@ class ConquestBattle : Script {
 
         // Guessed: one base Commendation for every three turns a player takes, up to ten
         private const val TURNS_PER_COMMENDATION = 6
-        private val barricades = Rectangle(2659, 9047, 2678, 9054)
 
         /**
          * Whether the player may take part in a Conquest, telling them why not
@@ -307,7 +299,6 @@ class ConquestBattle : Script {
                     spawnFormation(row.string("troop"), row.int("position"), bot)
                 }
             }
-            placeBarricades()
             delay(2)
             // The opponent may have logged out since
             if (!contains("conquest_battle")) {
@@ -378,20 +369,6 @@ class ConquestBattle : Script {
             } else {
                 spawnTroop("conq_${troop}_light", 2678 - (position - 1) % 20, 9058 + (position - 1) / 20, side)
             }
-        }
-
-        /**
-         * One to three barricades block squares between the two squads
-         */
-        private fun Player.placeBarricades() {
-            val tiles = mutableSetOf<Tile>()
-            repeat(random.nextInt(1, 4)) {
-                tiles.add(barricades.random().add(instanceOffset()).copy(level = tile.level))
-            }
-            for (tile in tiles) {
-                GameObjects.add("conquest_barricade_${random.nextInt(1, 5)}", tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, collision = false)
-            }
-            setBattle("conquest_obstacles", tiles.map { it.id })
         }
 
         fun Player.conquestBattleClick(tile: Tile) {
@@ -530,7 +507,7 @@ class ConquestBattle : Script {
             "conquest_selected", "conquest_details", "conquest_busy", "conquest_bot", "conquest_camera_tile", "conquest_action_camera_tile",
             "conquest_action_camera_pitch", "conquest_action_camera_yaw", "conquest_camera_limits", "conquest_phase", "conquest_current_team", "conquest_turn",
             "conquest_team", "conquest_command_points", "conquest_bot_command_points", "conquest_turn_time_remaining", "conquest_turn_ticks",
-            "conquest_actions", "conquest_my_turn", "conquest_obstacles", "conquest_opponent_logged_out", "conquest_opponent_logout_ticks",
+            "conquest_actions", "conquest_my_turn", "conquest_opponent_logged_out", "conquest_opponent_logout_ticks",
         )
 
         private fun Player.yourTurn() = contains("conquest_battle") && get("conquest_current_team", "dark") == get("conquest_team", "dark") && !get("conquest_busy", false)
@@ -545,9 +522,6 @@ class ConquestBattle : Script {
         private fun Player.leaveConquest() {
             for (troop in NPCs.at(tile.regionLevel).filter { it.contains("conquest_side") }) {
                 NPCs.remove(troop)
-            }
-            for (obstacle in obstacles()) {
-                GameObjects.getLayer(obstacle, ObjectLayer.GROUND)?.remove()
             }
             val commands = Tables.get("conquest_commands").rows().map { it.stringId.substringAfterLast(".") }
             for (key in battleVariables + commands.flatMap { listOf("conquest_cooldown_$it", "conquest_bot_cooldown_$it") } + (1..4).map { "conquest_bot_command_$it" }) {

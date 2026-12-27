@@ -65,16 +65,3 @@ id = 55223
 
 [conquest_formation_blackboard]
 id = 55224
-
-# Obstacles placed on the board at random, four styles
-[conquest_barricade_1]
-id = 52222
-
-[conquest_barricade_2]
-id = 52223
-
-[conquest_barricade_3]
-id = 52224
-
-[conquest_barricade_4]
-id = 52225

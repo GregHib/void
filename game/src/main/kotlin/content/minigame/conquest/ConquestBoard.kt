@@ -277,7 +277,7 @@ class ConquestBoard : Script {
         fun Player.movementTiles(troop: NPC): Set<Tile> {
             val movement = troop["conquest_movement", 0]
             val area = board()
-            val occupied = troops().map { it.tile }.toSet() + obstacles()
+            val occupied = troops().map { it.tile }.toSet()
             val tiles = mutableSetOf<Tile>()
             for (x in troop.tile.x - movement..troop.tile.x + movement) {
                 for (y in troop.tile.y - movement..troop.tile.y + movement) {
@@ -292,19 +292,11 @@ class ConquestBoard : Script {
         }
 
         /**
-         * Squares of the board taken up by this battle's barricades
-         */
-        fun Player.obstacles(): Set<Tile> {
-            val tiles: List<Int> = get("conquest_obstacles") ?: return emptySet()
-            return tiles.map { Tile(it) }.toSet()
-        }
-
-        /**
          * @return why [troop] can't be moved to [tile], or null if it can
          */
         fun Player.moveError(troop: NPC, tile: Tile): String? = when {
             tile in movementTiles(troop) -> null
-            !board().contains(tile) || tile in obstacles() || troops().any { it.tile == tile } -> "You can't move a troop to that location."
+            !board().contains(tile) || troops().any { it.tile == tile } -> "You can't move a troop to that location."
             troop.tile.distanceTo(tile) > troop["conquest_movement", 0] -> "That location is outside of your troop's remaining movement range."
             else -> "Your troop must be able to walk in an unobstructed line to its destination."
         }

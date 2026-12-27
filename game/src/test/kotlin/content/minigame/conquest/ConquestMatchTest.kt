@@ -4,7 +4,6 @@ import FakeRandom
 import WorldTest
 import containsMessage
 import content.minigame.conquest.ConquestBoard.Companion.boardTile
-import content.minigame.conquest.ConquestBoard.Companion.obstacles
 import content.minigame.conquest.ConquestBoard.Companion.spawnTroop
 import content.minigame.conquest.ConquestBoard.Companion.troops
 import content.minigame.conquest.ConquestRecruitment.Companion.defaultSquad
@@ -273,7 +272,6 @@ class ConquestMatchTest : WorldTest() {
         assertEquals(75, returned["conquest_command_points", 0])
         assertEquals(3, returned["conquest_cooldown_charge", 0])
         assertEquals(0, dark["conquest_bot_command_points", 0])
-        assertEquals(dark.obstacles(), returned.obstacles())
         // One clock between them
         assertEquals(1, listOf(dark, returned).count { it.softTimers.contains("conquest_turn") })
         assertEquals(dark["conquest_turn_time_remaining", 0], returned["conquest_turn_time_remaining", 0])
@@ -338,14 +336,6 @@ class ConquestMatchTest : WorldTest() {
 
         assertFalse(light["conquest_busy", false])
         assertEquals("combat", light["conquest_phase", "selection"])
-    }
-
-    @Test
-    fun `Obstacles block both players`() {
-        val (dark, light) = battle()
-
-        assertTrue(dark.obstacles().isNotEmpty())
-        assertEquals(dark.obstacles(), light.obstacles())
     }
 
     @Test
