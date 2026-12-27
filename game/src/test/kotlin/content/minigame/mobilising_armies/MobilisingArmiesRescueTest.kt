@@ -1,5 +1,6 @@
 package content.minigame.mobilising_armies
 
+import FakeRandom
 import WorldTest
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import npcOption
@@ -18,6 +19,8 @@ import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.client.instruction.InteractObject
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 
 class MobilisingArmiesRescueTest : WorldTest() {
 
@@ -134,6 +137,59 @@ class MobilisingArmiesRescueTest : WorldTest() {
         SquadCombat.hit(game, squad, 99_999, enemy["mobilising_armies_team", "none"])
         assertEquals("mobilising_armies_tzhaar", fissures(game).first().id)
         assertEquals(0, game["mobilising_armies_tzhaar_$colour", 0])
+    }
+
+    @Test
+    fun `TzHaar a squad loses goes back to any of the empty fissures`() {
+        val (player, enemy) = rescue()
+        val game = player.game()!!
+        val colour: String = player["mobilising_armies_team", "none"]
+        val squad = squad(game, colour, 1)
+        val other = squad(game, colour, 2)
+        Rescue.rescue(game, squad, fissures(game).first())
+        squad.tele(fissures(game).first().tile)
+        Rescue.rescue(game, other, fissures(game).last())
+        other.tele(fissures(game).last().tile)
+        tick(2)
+        assertTrue(squad["mobilising_armies_tzhaar", false])
+        assertTrue(other["mobilising_armies_tzhaar", false])
+        // The last of the empty fissures is picked
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = until - 1
+        })
+
+        SquadCombat.hit(game, squad, 99_999, enemy["mobilising_armies_team", "none"])
+
+        assertEquals("mobilising_armies_fiery_fissure", fissures(game).first().id)
+        assertEquals("mobilising_armies_tzhaar", fissures(game).last().id)
+    }
+
+    @Test
+    fun `Squads of two armies waiting at a fissure have an even chance of its TzHaar`() {
+        val (player, enemy) = rescue()
+        val game = player.game()!!
+        setRandom(Random(1))
+        val squads = listOf(player, enemy).map { squad(game, it["mobilising_armies_team", "none"], 1) }
+        val winners = mutableSetOf<String>()
+        repeat(12) {
+            for (squad in squads) {
+                squad.clear("mobilising_armies_tzhaar")
+                Squads.stop(squad)
+            }
+            if (fissures(game).first().id != "mobilising_armies_tzhaar") {
+                game["mobilising_armies_fissure_due_0"] = game["mobilising_armies_ticks", 0] + 1
+                tick(2)
+            }
+            for (squad in squads) {
+                Rescue.rescue(game, squad, fissures(game).first())
+                squad.tele(fissures(game).first().tile)
+            }
+            tick(2)
+            val carrying = squads.filter { it["mobilising_armies_tzhaar", false] }
+            assertEquals(1, carrying.size)
+            winners.add(carrying.single()["mobilising_armies_team", ""])
+        }
+        assertEquals(2, winners.size)
     }
 
     @Test

@@ -110,7 +110,9 @@ internal object Rescue : Scenario {
                 fissures[index] = fissure.replace("mobilising_armies_tzhaar")
             }
         }
-        for (squad in Squads.squads(game)) {
+        // TODO estimate: of the squads waiting at a fissure or a stock chance has it who gets the TzHaar, in a set order
+        // the same army would take every one
+        for (squad in Squads.squads(game).shuffled(random)) {
             val order = squad["mobilising_armies_order", "idle"]
             if (order != "rescue" && order != "steal") {
                 continue
@@ -204,10 +206,8 @@ internal object Rescue : Scenario {
             return
         }
         val fissures = fissures(game)
-        val index = fissures.indexOfFirst { it.id == "mobilising_armies_fiery_fissure" }
-        if (index == -1) {
-            return
-        }
+        // TODO estimate: whichever empty fissure chance has it, the first found would always be one by the west shore
+        val index = fissures.indices.filter { fissures[it].id == "mobilising_armies_fiery_fissure" }.randomOrNull(random) ?: return
         game.clear("mobilising_armies_fissure_due_$index")
         fissures[index] = fissures[index].replace("mobilising_armies_tzhaar")
         MobilisingArmiesGame.commander(game, squad["mobilising_armies_team", ""])?.battleMessage("${Squads.name(squad)} lost the TzHaar they were carrying.") // TODO proper message
