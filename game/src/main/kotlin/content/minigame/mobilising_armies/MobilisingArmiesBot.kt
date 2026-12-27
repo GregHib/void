@@ -287,7 +287,7 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
             val gathered = field.own.count { it.tile.distanceTo(field.rally) <= GATHERED } * 10 >= field.own.size * 8
             if (!contact && !gathered && field.ticks < RALLY_TICKS) {
                 for (squad in field.own) {
-                    field.move(squad, post(field, squad, field.rally))
+                    field.move(squad, muster(field, squad))
                 }
                 return
             }
@@ -529,6 +529,21 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
             return null
         }
         return terrain(field).filter { it.distanceTo(squad.tile) <= PERCH && maxOf(abs(it.x - target.tile.x), abs(it.y - target.tile.y)) - squad.size + 1 <= range }.minByOrNull { it.distanceTo(squad.tile) }
+    }
+
+    /**
+     * Where [squad] forms up for the advance: in rows across the way to the enemy with the first on the rally point and
+     * the rest behind it. Special terrain doesn't lie the same for both armies, one that gathered on it stood nearer
+     * the middle of the island than the other.
+     */
+    private fun muster(field: Field, squad: NPC): Tile {
+        val slot = squad["mobilising_armies_slot", 1] - 1
+        val back = field.tent.delta(field.rally)
+        val x = back.x.coerceIn(-1, 1)
+        val y = back.y.coerceIn(-1, 1)
+        val across = (slot % ROW - ROW / 2) * 2
+        val behind = slot / ROW * 2
+        return field.rally.add(abs(y) * across + x * behind, abs(x) * across + y * behind)
     }
 
     /**
