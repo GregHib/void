@@ -41,7 +41,7 @@ class ConquestBoard : Script {
     init {
         interfaceOption("View-unit", "conquest_troop_details:portrait") {
             val troop = NPCs.indexed(get("conquest_details", -1)) ?: return@interfaceOption
-            set("conquest_action_camera_tile", troop.tile.id)
+            panCamera(troop.tile)
         }
     }
 
@@ -184,7 +184,16 @@ class ConquestBoard : Script {
             sendVariable("conquest_action_camera_yaw")
             // The client only pans when the tile changes, and it may still hold the last Conquest's
             set("conquest_action_camera_tile", -1)
-            set("conquest_action_camera_tile", focus.id)
+            panCamera(focus)
+        }
+
+        /**
+         * Eases the camera over to [tile] (cs2 418). Edge scrolling keeps a position of its own (cs2 412)
+         * which starts on the player, so it is moved as well or the first scroll would jump back there.
+         */
+        fun Player.panCamera(tile: Tile) {
+            set("conquest_camera_tile", tile.id)
+            set("conquest_action_camera_tile", tile.id)
         }
 
         fun Player.closeConquestInterfaces() {

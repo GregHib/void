@@ -16,6 +16,7 @@ import content.minigame.conquest.ConquestBoard.Companion.moveTroop
 import content.minigame.conquest.ConquestBoard.Companion.movementTiles
 import content.minigame.conquest.ConquestBoard.Companion.openConquestCamera
 import content.minigame.conquest.ConquestBoard.Companion.openConquestInterfaces
+import content.minigame.conquest.ConquestBoard.Companion.panCamera
 import content.minigame.conquest.ConquestBoard.Companion.reopenCommands
 import content.minigame.conquest.ConquestBoard.Companion.selectTroop
 import content.minigame.conquest.ConquestBoard.Companion.selectedTroop
@@ -233,7 +234,7 @@ class ConquestTutorial : Script {
      */
     private fun Player.showcase(id: String) {
         val troop = troop(id) ?: return
-        set("conquest_action_camera_tile", troop.tile.id)
+        panCamera(troop.tile)
         troop.anim(Rows.get("conquest_troops.$id").string("attack"))
         // TODO sounds e.g. rs3 conq_scout_slash_01_tut
     }
