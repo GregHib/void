@@ -27,6 +27,12 @@ class SpecialUnitsTable : Script {
                 statement("You should continue working with Junior Cadet Mal first.") // TODO proper message
                 return@objectOperate
             }
+            val limit = Tables.int("mobilising_armies_costs.special_unit_limit.amount")
+            if (owned() >= limit) {
+                // Footage, December 2018
+                statement("You already have contracted $limit special units.<br>You cannot have any more.")
+                return@objectOperate
+            }
             open("mobilising_armies_special_units")
         }
 
@@ -37,6 +43,8 @@ class SpecialUnitsTable : Script {
         interfaceOption("Add", "mobilising_armies_special_units:*_add") {
             val unit = it.component.removeSuffix("_add")
             if (owned() + buying() >= Tables.int("mobilising_armies_costs.special_unit_limit.amount")) {
+                // Footage, 2012
+                message("You may have a maximum of 5 special units.")
                 return@interfaceOption
             }
             inc("mobilising_armies_buy_$unit")

@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.timer.Timer
  * them back from the panel beside it (interface 881).
  * The client lists the stock of the enum in varc 875 on both whenever the inventory is sent (clientscript 2480), a
  * click gives the item's position in that enum.
+ * The selling and refusal lines are from footage of 2012 and December 2018.
  */
 class RewardShop : Script {
 
@@ -78,7 +79,7 @@ class RewardShop : Script {
 
         interfaceOption("Value", "mobilising_armies_shop_side:inventory_layer") {
             val item = stock(it.itemSlot) ?: return@interfaceOption
-            message("${ItemDefinitions.get(item).name}: sells for ${sellPrice(item).toDigitGroupString()} reward credits.") // TODO proper message
+            message("${ItemDefinitions.get(item).name}: sells for ${sellPrice(item).toDigitGroupString()} reward credits.")
         }
 
         interfaceOption("Sell 1", "mobilising_armies_shop_side:inventory_layer") {
@@ -116,7 +117,7 @@ class RewardShop : Script {
     private fun Player.buy(item: String) {
         val cost = price(item)
         if (get("mobilising_armies_reward_credits", 0) < cost) {
-            message("You don't have enough reward credits to buy that.") // TODO proper message
+            message("You don't have enough reward credits to purchase that.")
             return
         }
         val type = type(item)
@@ -145,7 +146,7 @@ class RewardShop : Script {
             return false
         }
         when {
-            type == "quest_kit" -> message("You can only have one quest kit at a time.") // TODO proper message
+            type == "quest_kit" -> message("You may only have one quest kit or locator at a time.")
             carried -> message("You already own a locator of that type, to recharge it, take your army out on a mission.")
             else -> message("You've already got a locator in the bank; you can't own more than one locator at a time.")
         }
@@ -157,7 +158,9 @@ class RewardShop : Script {
         if (count <= 0 || !inventory.remove(item, count)) {
             return
         }
-        inc("mobilising_armies_reward_credits", sellPrice(item) * count)
+        val credits = sellPrice(item) * count
+        inc("mobilising_armies_reward_credits", credits)
+        message("You sell the item for ${credits.toDigitGroupString()} reward credits.")
         if (type(item) == "quest_kit") {
             clear("mobilising_armies_quest_kit_items")
         }

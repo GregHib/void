@@ -427,7 +427,7 @@ class Squads : Script {
                 squad == null -> if (warn) {
                     battleMessage("Game: You must select one of your squads first.")
                 }
-                tile.region != game.tile.region -> battleMessage("Game: You can't move a squad off the island.")
+                tile.region != game.tile.region -> battleMessage("Game: You can't move a squad to that location.")
                 SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
                 rules()?.order(this, game, "move") == false -> return
                 else -> {

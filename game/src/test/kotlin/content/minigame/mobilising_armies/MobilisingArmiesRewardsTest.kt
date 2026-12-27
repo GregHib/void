@@ -117,6 +117,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
         player.interfaceOption("mobilising_armies_shop_side", "inventory_layer", "Sell 1", item = Item("serjeant_cap"), slot = 2)
         assertEquals(0, player.inventory.count("serjeant_cap"))
         assertEquals(37_100, player["mobilising_armies_reward_credits", 0])
+        assertTrue(player.containsMessage("You sell the item for 37,100 reward credits."))
 
         player.interfaceOption("mobilising_armies_shop_side", "inventory_layer", "Sell 1", item = Item("inferior_locator"), slot = 1)
         assertEquals(37_100 + 19_760, player["mobilising_armies_reward_credits", 0])

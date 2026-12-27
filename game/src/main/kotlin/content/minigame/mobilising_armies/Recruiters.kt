@@ -139,6 +139,11 @@ class Recruiters : Script {
             busy()
             return
         }
+        if (bank.items.any { squad(it.id)?.item("defeated") == it.id }) {
+            // Footage, 2012
+            statement("You'll have to resupply your defeated squads first. You have some in your bank.")
+            return
+        }
         val limit = Tables.int("mobilising_armies_costs.squad_limit.amount")
         if (contracts().size + bank.items.count { squad(it.id) != null } >= limit) {
             statement("You are only allowed $limit squad contracts, so you don't need any more.<br>You might want to check your bank or your follower's inventory.")

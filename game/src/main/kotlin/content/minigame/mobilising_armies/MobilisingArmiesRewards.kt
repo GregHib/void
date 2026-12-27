@@ -44,7 +44,8 @@ class MobilisingArmiesRewards : Script {
         }
 
         itemOption("Check-Charges", "inferior_locator,poor_locator,good_locator,superior_locator") {
-            message("Your locator has ${get("mobilising_armies_locator_charges", 0)} charges left.") // TODO proper message
+            // Footage, December 2018
+            statement("Number of charges left on your locator: ${get("mobilising_armies_locator_charges", 0)}.<br>You can replenish the charges by finishing a game of Mobilising Armies.")
         }
 
         interfaceOpened("mobilising_armies_locator") {
@@ -186,7 +187,7 @@ class MobilisingArmiesRewards : Script {
         val items = get("mobilising_armies_quest_kit_items", 0)
         val slot = (0 until contents.length).firstOrNull { contents.int(it) == item.def.id && items and (1 shl it) == 0 }
         if (slot == null) {
-            message("That doesn't belong in the quest kit.") // TODO proper message
+            message("That item can't go in this quest kit.")
             return
         }
         if (!inventory.remove(item.id)) {

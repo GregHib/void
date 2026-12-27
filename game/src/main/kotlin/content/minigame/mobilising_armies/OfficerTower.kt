@@ -37,7 +37,8 @@ class OfficerTower : Script {
             if (rank >= needed) {
                 return@objTeleportTakeOff Teleport.CONTINUE
             }
-            npc<Angry>(guard.rowId, "Hey! You need a Rank of $needed to go up to the next level. You currently only have a Rank of $rank.")
+            // Footage, July 2009
+            npc<Angry>(guard.rowId, "Hey! You need a Rank of $needed to go\nup to the next level.\nYou currently only have a Rank of $rank.")
             Teleport.CANCEL
         }
     }

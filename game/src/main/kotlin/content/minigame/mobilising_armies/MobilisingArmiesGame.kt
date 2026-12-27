@@ -337,7 +337,7 @@ class MobilisingArmiesGame : Script {
                 continue
             }
             game["mobilising_armies_status_$colour"] = "defeated"
-            announceDefeat(game, colour)
+            announce(game, colour, "was defeated!")
             val commander = commander(game, colour) ?: continue
             commander.settle(game, "lost", "All of your units were defeated.")
             commander.depart(game)
@@ -386,7 +386,7 @@ class MobilisingArmiesGame : Script {
         }
     }
 
-    private fun announceDefeat(game: NPC, colour: String) {
+    private fun announce(game: NPC, colour: String, event: String) {
         for (commander in commanders(game)) {
             commander.battleMessage("Game: Team ${TEAMS.indexOf(colour) + 1} $event")
         }
@@ -398,12 +398,13 @@ class MobilisingArmiesGame : Script {
     private fun Player.forfeit(game: NPC) {
         val colour: String = get("mobilising_armies_team", "none")
         settle(game, "forfeit", "")
+        message("You decided to forfeit the game. You therefore have lost your squads and special units.")
         for (squad in Squads.squads(game, colour)) {
             NPCs.remove(squad)
         }
         if (game["mobilising_armies_status_$colour", ""] == "playing") {
             game["mobilising_armies_status_$colour"] = "forfeit"
-            announceDefeat(game, colour)
+            announce(game, colour, "left the game.")
         }
         // TODO estimate: where a commander who forfeits is put, everyone else returns to the briefing room
         leave(CAMP)
@@ -521,16 +522,17 @@ class MobilisingArmiesGame : Script {
      */
     private fun scores(game: NPC): List<String> {
         val teams: List<String> = game["mobilising_armies_teams", emptyList()]
+        val siege = game["mobilising_armies_scenario", ""] == "siege"
         return TEAMS.flatMap { colour ->
             if (colour !in teams) {
                 return@flatMap listOf("", "", "", "")
             }
             val status = when (game["mobilising_armies_status_$colour", ""]) {
-                // Footage, 2009: "Won - last team on the field", "Lost - all units defeated" and "Not available"
-                "won" -> if (game["mobilising_armies_objective", false]) "Won - objective completed" else "Won - last team on the field" // TODO proper message: winning by the scenario's objective
+                // Footage, 2009: "Won - captured the castle", "Lost - another team captured the castle", "Won - last team on the field", "Lost - all units defeated" and "Not available"
+                "won" -> if (game["mobilising_armies_objective", false]) (if (siege) "Won - captured the castle" else "Won - objective completed") else "Won - last team on the field" // TODO proper message: Hoard and Rescue
                 "defeated" -> "Lost - all units defeated"
                 "forfeit" -> "Lost - forfeited" // TODO proper message
-                "lost" -> "Lost - objective completed by another team" // TODO proper message
+                "lost" -> if (siege) "Lost - another team captured the castle" else "Lost - objective completed by another team" // TODO proper message: Hoard and Rescue
                 "timeout" -> "Lost - out of time" // TODO proper message
                 else -> "Not available"
             }

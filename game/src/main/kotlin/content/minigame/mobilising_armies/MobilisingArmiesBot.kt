@@ -652,14 +652,24 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
             var most = GROUP - 1
             for (enemy in still) {
                 for ((component, direction) in cannons) {
-                    val line = (0..reach).map { enemy.tile.add(direction.delta.x * it, direction.delta.y * it) }
+                    // Right behind the squad, a cannon can't stand where one does
+                    val tile = when (direction) {
+                        Direction.NORTH -> enemy.tile.addY(-1)
+                        Direction.EAST -> enemy.tile.addX(-1)
+                        Direction.SOUTH -> enemy.tile.addY(enemy.size)
+                        else -> enemy.tile.addX(enemy.size)
+                    }
+                    if (tile.region != enemy.tile.region || (field.own + field.enemies).any { covers(it, tile) }) {
+                        continue
+                    }
+                    val line = (0..reach).map { tile.add(direction.delta.x * it, direction.delta.y * it) }
                     if (field.own.any { squad -> line.any { covers(squad, it) } }) {
                         continue
                     }
                     val struck = field.enemies.count { squad -> line.any { covers(squad, it) } }
                     if (struck > most) {
                         most = struck
-                        best = Order(null, component, tile = enemy.tile)
+                        best = Order(null, component, tile = tile)
                     }
                 }
             }

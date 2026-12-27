@@ -60,6 +60,18 @@ class MobilisingArmiesSpecialUnitsTest : WorldTest() {
     }
 
     @Test
+    fun `Cannons can't be put on a squad or off the island`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        red["mobilising_armies_cannon"] = 1
+        red.place("cannon_e", squad(game, "blue", 1).tile.add(1, 1))
+        assertTrue(red["mobilising_armies_chat", emptyList<String>()].contains("Game: You can't deploy a cannon to the same location as a squad."))
+        red.place("cannon_e", game.tile.add(70, 10))
+        assertTrue(red["mobilising_armies_chat", emptyList<String>()].contains("Game: You can't deploy a cannon to that location."))
+        assertEquals(1, red["mobilising_armies_cannon", 0])
+    }
+
+    @Test
     fun `Using the last special unit takes the contract`() {
         val (red, _) = battle()
         val game = red.game()!!

@@ -1,9 +1,11 @@
 package content.minigame.mobilising_armies
 
 import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.CAMP
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.contracts
@@ -50,8 +52,8 @@ class MobilisingArmiesLobby : Script {
                 if (training()) {
                     return@interfaceOption
                 }
+                // The button of a locked scenario says so itself, clicking it does nothing (footage, 2012)
                 if (scenario.int("id") > get("mobilising_armies_scenario_unlocked", 1)) {
-                    message("You haven't unlocked that scenario yet.") // TODO proper message
                     return@interfaceOption
                 }
                 if (scenario.rowId !in MobilisingArmiesGame.scenarios) {
@@ -173,16 +175,26 @@ class MobilisingArmiesLobby : Script {
         npcTimerTick("mobilising_armies_briefing") { briefing(this) }
 
         npcOperate("Talk-to", "junior_cadet_mina") {
-            // TODO proper message: none of her dialogue is recorded
-            npc<Neutral>("This is the briefing room. Wait here and you'll be sent into the next battle of this scenario.")
-            if (!contains("mobilising_armies_scores")) {
-                return@npcOperate
-            }
-            choice {
-                option("Show me the scores of my last battle.") {
-                    open("mobilising_armies_scenario_scores")
+            // Her greeting and the options are from footage of July 2009, none of her answers is recorded
+            npc<Neutral>("Hello!")
+            choice("Select an Option") {
+                option("Where am I?") {
+                    npc<Neutral>("This is the briefing room. Wait here and you'll be sent into the next battle of this scenario.") // TODO proper message
                 }
-                option("Thanks.")
+                option("Who are you?") {
+                    npc<Neutral>("I'm Junior Cadet Mina. I look after the commanders waiting for a battle.") // TODO proper message
+                }
+                option("How is the battle going?") {
+                    if (contains("mobilising_armies_scores")) {
+                        open("mobilising_armies_scenario_scores")
+                    } else {
+                        npc<Neutral>("You haven't fought in one yet. Come back to me when you have.") // TODO proper message
+                    }
+                }
+                option("Can I take another mission?") {
+                    npc<Neutral>("Go back up the stairs and pick a scenario, once your squads are fit to fight.") // TODO proper message
+                }
+                option("I forgot.")
             }
         }
 
@@ -200,7 +212,10 @@ class MobilisingArmiesLobby : Script {
         }
 
         npcOperate("Talk-to", "operator_jen,operator_lil,operator_dor,operator_gron") {
-            npc<Neutral>("Sorry, commander, I'm busy keeping track of the battles.") // TODO proper message: none of their dialogue is recorded
+            // Footage, December 2018
+            player<Quiz>("Where am I?")
+            npc<Neutral>("You're in the briefing room. You'll be summoned to start a game soon. Each time the 'Next game' counter in the corner of the screen reaches zero, a new game begins.")
+            npc<Neutral>("If you're not chosen to be in the next game, you'll be given a higher priority in the next.")
         }
     }
 
@@ -212,11 +227,13 @@ class MobilisingArmiesLobby : Script {
         val types = Tables.get("mobilising_armies_squads").rows()
         val defeated = types.map { it.item("defeated") }
         val allowed = types.map { it.item("contract") } + "special_unit_contract"
+        val squads = Tables.int("mobilising_armies_costs.squad_limit.amount")
+        // Footage, December 2018: a pack with anything else in it and fewer than ten contracts
         when {
             training() -> statement("You should finish Junior Cadet Mal's training before going down to the briefing rooms.") // TODO proper message
             inventory.items.any { it.id in defeated } -> statement("You'll have to resupply your defeated squads first.")
-            inventory.items.any { it.isNotEmpty() && it.id !in allowed } -> statement("You can only take worn items, squad contracts and your special unit contract down to the briefing rooms.") // TODO proper message
-            contracts(this).size != Tables.int("mobilising_armies_costs.squad_limit.amount") -> statement("You need ten squad contracts before you can command an army. Talk to a recruiter.") // TODO proper message
+            inventory.items.any { it.isNotEmpty() && it.id !in allowed } -> statement("You must only have squad and special unit contracts in your inventory if you wish to play.")
+            contracts(this).size != squads -> statement("You need $squads squad contracts in order to play a game.")
             follower != null -> statement("You can't take a follower down to the briefing rooms.") // TODO proper message
             else -> {
                 if (get("mobilising_armies_scenario_unlocked", 0) < 1) {
@@ -342,8 +359,8 @@ class MobilisingArmiesLobby : Script {
             }
             set("mobilising_armies_client_scenario", scenario.int("id"))
             set("mobilising_armies_client_formation", get("mobilising_armies_formation", 1))
-            set("mobilising_armies_scenario_text", scenario.string("conditions"))
-            set("mobilising_armies_scenario_story", scenario.string("story"))
+            set("mobilising_armies_scenario_text", headings(scenario.string("conditions")))
+            set("mobilising_armies_scenario_story", headings(scenario.string("story")))
             for (variable in listOf("client_scenario", "client_formation", "scenario_text", "scenario_story")) {
                 sendVariable("mobilising_armies_$variable")
             }
@@ -355,11 +372,17 @@ class MobilisingArmiesLobby : Script {
             sendScript("mobilising_armies_formation_text")
         }
 
+        /**
+         * "Winning conditions:", "Special tasks:" and "Story:" are paler than the text under them (footage, 2009-2012)
+         */
+        private fun headings(text: String) = text.replace(headings, "<col=fcaf61>$0</col>")
+
         private fun waiting(scenario: RowDefinition): List<Player> {
             val area = Areas["mobilising_armies_${scenario.rowId}_briefing_room"]
             return Players.filter { it["mobilising_armies_waiting", false] && it.tile in area && !it.contains("mobilising_armies_game") }
         }
 
+        private val headings = Regex("(Winning conditions|Special tasks|Story):")
         private const val SCENARIOS = 4
         private const val FORMATIONS = 9
         private const val TEAMS = 4

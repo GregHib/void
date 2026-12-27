@@ -38,7 +38,14 @@ internal object SpecialUnits {
      */
     fun place(player: Player, component: String, tile: Tile) {
         val game = player.game() ?: return
-        if (game["mobilising_armies_over", false] || tile.region != game.tile.region) {
+        if (game["mobilising_armies_over", false]) {
+            return
+        }
+        if (tile.region != game.tile.region) {
+            // Footage, December 2018; the lines for the other units aren't recorded
+            if (component in cannons) {
+                player.battleMessage("Game: You can't deploy a cannon to that location.")
+            }
             return
         }
         val colour: String = player["mobilising_armies_team", "none"]
@@ -46,6 +53,11 @@ internal object SpecialUnits {
         when (component) {
             in cannons -> {
                 val direction = cannons.getValue(component)
+                if (Squads.squads(game).any { covers(it, tile) }) {
+                    // Footage, January 2011
+                    player.battleMessage("Game: You can't deploy a cannon to the same location as a squad.")
+                    return
+                }
                 if (!player.use("cannon")) {
                     return
                 }

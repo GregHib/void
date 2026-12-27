@@ -151,57 +151,75 @@ id = 43753
 
 [mobilising_armies_special_terrain]
 id = 43663
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_2]
 id = 43664
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_3]
 id = 43665
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_4]
 id = 43699
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_5]
 id = 43700
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_6]
 id = 43701
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_7]
 id = 43702
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_8]
 id = 43703
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_9]
 id = 43704
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_10]
 id = 43705
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_11]
 id = 43706
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_12]
 id = 43707
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_13]
 id = 43708
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_14]
 id = 43709
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_15]
 id = 43710
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_16]
 id = 43711
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_17]
 id = 43712
+examine = "Placing a squad here should give them a bonus in battle."
 
 [mobilising_armies_special_terrain_18]
 id = 43713
+examine = "Placing a squad here should give them a bonus in battle."
 
 # Barricade special unit: a wall of fire
 [mobilising_armies_barricade]

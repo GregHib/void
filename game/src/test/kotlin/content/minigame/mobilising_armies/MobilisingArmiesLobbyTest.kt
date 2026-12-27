@@ -2,13 +2,18 @@ package content.minigame.mobilising_armies
 
 import WorldTest
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
+import dialogueOption
 import interfaceOption
+import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import skipDialogues
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -26,21 +31,56 @@ class MobilisingArmiesLobbyTest : WorldTest() {
         player.inventory.replace("dwarf_squad_light", "dwarf_squad_light_defeated")
         climbDown(player)
         assertFalse(player.hasOpen("mobilising_armies_scenario_select"))
+        player.skipDialogues()
 
         player.inventory.replace("dwarf_squad_light_defeated", "dwarf_squad_light")
         player.inventory.add("coins", 10)
         climbDown(player)
         assertFalse(player.hasOpen("mobilising_armies_scenario_select"))
+        // "You must only have squad and special unit contracts in your inventory if you wish to play."
+        assertTrue(player.dialogue!!.startsWith("dialogue_message"))
+        player.skipDialogues()
 
         player.inventory.replace("coins", "special_unit_contract")
         player.inventory.replace("dwarf_squad_light", "special_unit_contract")
         climbDown(player)
         assertFalse(player.hasOpen("mobilising_armies_scenario_select"))
+        // "You need 10 squad contracts in order to play a game."
+        assertEquals("dialogue_message1", player.dialogue)
+        player.skipDialogues()
 
         player.inventory.replace("special_unit_contract", "dwarf_squad_light")
         climbDown(player)
         assertTrue(player.hasOpen("mobilising_armies_scenario_select"))
         assertEquals(1, player["mobilising_armies_scenario_unlocked", 0])
+    }
+
+    @Test
+    fun `Junior Cadet Mina and the operators answer`() {
+        val player = createPlayer(Tile(4000, 5920))
+        val operator = createNPC("operator_lil", Tile(4001, 5920))
+        player.npcOption(operator, "Talk-to")
+        tick(2)
+        player.skipDialogues()
+        assertNull(player.dialogue)
+
+        val mina = createNPC("junior_cadet_mina", Tile(4000, 5919))
+        for (option in listOf(1, 2, 4, 5)) {
+            player.npcOption(mina, "Talk-to")
+            tick(2)
+            player.skipDialogues()
+            player.dialogueOption(option)
+            if (player.dialogue != null) {
+                player.skipDialogues()
+            }
+            assertNull(player.dialogue)
+        }
+        player["mobilising_armies_scores"] = List(16) { "" }
+        player.npcOption(mina, "Talk-to")
+        tick(2)
+        player.skipDialogues()
+        player.dialogueOption(3)
+        assertTrue(player.hasOpen("mobilising_armies_scenario_scores"))
     }
 
     @Test
