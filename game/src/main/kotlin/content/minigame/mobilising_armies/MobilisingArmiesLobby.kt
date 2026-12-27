@@ -139,6 +139,8 @@ class MobilisingArmiesLobby : Script {
         interfaceOption("Play", "mobilising_armies_scenario_investment:play_button") {
             if (get("mobilising_armies_stake", 0) == 0) {
                 // "You have not invested anything for this scenario." with Play anyway and Invest
+                // Footage, 2010: the warning has the frame to itself
+                interfaces.sendVisibility("mobilising_armies_scenario_investment", "base_layer", false)
                 interfaces.sendVisibility("mobilising_armies_scenario_investment", "confirm_layer", true)
                 return@interfaceOption
             }
@@ -151,6 +153,7 @@ class MobilisingArmiesLobby : Script {
 
         interfaceOption("Invest", "mobilising_armies_scenario_investment:confirm_invest") {
             interfaces.sendVisibility("mobilising_armies_scenario_investment", "confirm_layer", false)
+            interfaces.sendVisibility("mobilising_armies_scenario_investment", "base_layer", true)
         }
 
         objectOperate("Climb-up", "mobilising_armies_stairs_up_2") {
