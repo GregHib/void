@@ -34,33 +34,18 @@ import java.util.concurrent.TimeUnit
  */
 class SquirrelEars : Script {
 
-    private companion object {
-        const val CHARLIE = "charlie_the_squirrel_pet_easter_2010"
-        const val FLUFFY = "fluffy_pet_easter_2010"
-
-        // Guessed, no source gives how long the squirrels stay
-        const val LIFETIME_MINUTES = 3
-
-        // "they can only be summoned once every 30 minutes" https://runescape.wiki/w/Squirrel_ears
-        const val COOLDOWN_MINUTES = 30
-
-        // Guessed
-        const val OVERHEAD_MIN_SECONDS = 30
-        const val OVERHEAD_MAX_SECONDS = 60
-    }
-
     private val Player.charlie: NPC?
-        get() = follower?.takeIf { it.id == CHARLIE && it.ownerIndex == index }
+        get() = follower?.takeIf { it.id == "charlie_the_squirrel_pet_easter_2010" && it.ownerIndex == index }
 
     private val Player.fluffy: NPC?
-        get() = NPCs.indexed(get("squirrel_fluffy_index", -1))?.takeIf { it.id == FLUFFY && it.ownerIndex == index }
+        get() = NPCs.indexed(get("squirrel_fluffy_index", -1))?.takeIf { it.id == "fluffy_pet_easter_2010" && it.ownerIndex == index }
 
     init {
         itemOption("Summon Minion", "squirrel_ears", "worn_equipment") {
             summonSquirrels()
         }
 
-        npcOperate("Dismiss", "$CHARLIE,$FLUFFY") { (target) ->
+        npcOperate("Dismiss", "charlie_the_squirrel_pet_easter_2010,fluffy_pet_easter_2010") { (target) ->
             if (target.ownerIndex != index) {
                 message("This isn't your minion.") // TODO proper message
                 return@npcOperate
@@ -68,11 +53,11 @@ class SquirrelEars : Script {
             dismissFamiliar()
         }
 
-        npcOperate("Talk-to", "$CHARLIE,$FLUFFY") { (target) ->
+        npcOperate("Talk-to", "charlie_the_squirrel_pet_easter_2010,fluffy_pet_easter_2010") { (target) ->
             // The npc id is passed so the squirrel isn't made to face the player, which would stop it following
             when {
                 target.ownerIndex != index -> talkToStranger(target.id)
-                target.id == FLUFFY -> talkToFluffy(target.id)
+                target.id == "fluffy_pet_easter_2010" -> talkToFluffy(target.id)
                 else -> talkToCharlie(target.id)
             }
         }
@@ -85,7 +70,7 @@ class SquirrelEars : Script {
         // relogging was a bug https://runescape.wiki/w/Squirrel_ears#Trivia
         timerStop("squirrel_minions") {
             removeSquirrels()
-            start("squirrel_minion_cooldown", TimeUnit.MINUTES.toSeconds(COOLDOWN_MINUTES.toLong()).toInt(), epochSeconds())
+            start("squirrel_minion_cooldown", TimeUnit.MINUTES.toSeconds(30.toLong()).toInt(), epochSeconds())
         }
 
         timerStart("squirrel_charlie_overhead") { overheadDelay() }
@@ -153,11 +138,11 @@ class SquirrelEars : Script {
             message("You have to wait 30 minutes before summoning your squirrels again.") // TODO proper message
             return
         }
-        val charlie = NPCs.add(CHARLIE, tile)
+        val charlie = NPCs.add("charlie_the_squirrel_pet_easter_2010", tile)
         charlie.ownerIndex = index
         charlie.mode = Follow(charlie, this)
         follower = charlie
-        val fluffy = NPCs.add(FLUFFY, tile)
+        val fluffy = NPCs.add("fluffy_pet_easter_2010", tile)
         fluffy.ownerIndex = index
         fluffy.mode = Follow(fluffy, charlie)
         set("squirrel_fluffy_index", fluffy.index)
@@ -182,5 +167,10 @@ class SquirrelEars : Script {
         return overheadDelay()
     }
 
-    private fun overheadDelay(): Int = TimeUnit.SECONDS.toTicks(random.nextInt(OVERHEAD_MIN_SECONDS, OVERHEAD_MAX_SECONDS + 1))
+    private fun overheadDelay(): Int = TimeUnit.SECONDS.toTicks(random.nextInt(30, 61)) // Guessed
+
+    private companion object {
+        // Guessed, no source gives how long the squirrels stay
+        const val LIFETIME_MINUTES = 3
+    }
 }
