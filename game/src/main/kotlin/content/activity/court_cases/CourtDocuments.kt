@@ -27,12 +27,11 @@ class CourtDocuments(private val fonts: FontDefinitions) : Script {
                 message("The summons is blank.") // TODO proper message
                 return@itemOption
             }
-            read("Court summons", Tables.stringList("court_cases.$case.summons"))
             val days = CourtCases.daysLeft(this)
-            if (days > 0) {
-                // Wording unknown: https://runescape.wiki/w/File:Frog_Prince_Court_Summons_13_days_left.png shows the days on the summons
-                message("The court can hear this case in $days ${if (days == 1) "day" else "days"}.") // TODO proper message
-            }
+            // "Please present yourself to the court clerk in 13 days' time." with the days in red, on a summons of
+            // 4 October 2010 (runescape.wiki/w/File:Frog_Prince_Court_Summons_13_days_left.png). One day's wording is a guess.
+            val wait = "in <col=ff0000>$days ${if (days == 1) "day's" else "days'"} time</col>."
+            read("Court summons", Tables.stringList("court_cases.$case.summons").map { if (days > 0) it.replace("at your earliest convenience.", wait) else it })
         }
 
         itemOption("Read", "case_report_*") { (item) ->

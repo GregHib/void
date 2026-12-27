@@ -3,18 +3,25 @@
 # defend/prosecute: the jurors (interface 987 numbering, 1 ranger - 12 elderly citizen) a winning summary is aimed at,
 # from each case's page of the same date. suspects and which of them matches are read off recordings of 2010-2012
 # (youtu.be/hKU971xuWrU 47 s, Z6bpi9YDJ78 28 s, SD_Qzqvhk9o 28 s, qOa4EXBbULU 28 s) and the case pages; cases 10 and 12
-# are unchecked. print: a fingerprint set (script 3437) with the match in that slot; which set each case used is a guess.
+# from screenshots of 11 September 2010 and 7 January 2011 (runescape.wiki/w/File:Sandwich_Lady_fingerprint.png and
+# File:Miss_Schism_fingerprint.png). print: a fingerprint set (script 3437) with the match in that slot; which set each case used is a guess.
 # prosecution_summary/defence_summary: the other side's case in brief, which only the second batch of cases offer
 # (https://runescape.wiki/w/Transcript:Party_Pete_v._His_Neighbours and the other cases' transcripts). The sawmill
 # prosecutor's "He said he had." is a guess: the transcript drops the end of that sentence.
 # Strings are capped at 512 characters, so the summaries are split and read as one speech.
 # thought: what the player says after reading case report 2.
+# scroll: the reward as worded on the completion scroll, from screenshots of 2010-2012
+# (runescape.wiki/w/File:The_Mime_v._The_People_reward.png and each other case's). Line breaks are a guess but for the
+# Mime's. Noted rewards: batch 1 in a tip.it guide of 10 June 2010; teak planks and dagannoth hides noted and spicy
+# stews not in recordings (youtu.be/A1FTC-2AXrc 493 s, DBHbTlbOjiA 634 s, ZbQXnWsAVSQ 421 s). The uncut rubies of
+# case 15 and the raw bird meat are a guess.
 [court_cases]
 title = "string"
 batch = "int"
 xp = "int"
 rewards = "list<item>"
 amounts = "list<int>"
+scroll = "list<string>"
 defend = "list<int>"
 prosecute = "list<int>"
 suspects = "list<string>"
@@ -52,6 +59,7 @@ batch = 1
 xp = 3500
 rewards = ["shark_noted"]
 amounts = [20]
+scroll = ["20x Shark"]
 defend = [7]
 prosecute = [9]
 defendant = "the river troll"
@@ -66,6 +74,7 @@ batch = 1
 xp = 5000
 rewards = ["gold_ore_noted", "kebab"]
 amounts = [20, 1]
+scroll = ["20x Gold ore and a kebab"]
 defend = [3, 6]
 prosecute = [9]
 suspects = ["Kebab Seller", "Botros", "Drunken Dwarf"]
@@ -83,6 +92,7 @@ batch = 1
 xp = 6500
 rewards = ["uncut_sapphire_noted"]
 amounts = [5]
+scroll = ["5x Uncut sapphire"]
 prosecute = [4]
 suspects = ["Molly", "Moira", "Arresting officer"]
 culprit = 2
@@ -99,6 +109,7 @@ batch = 1
 xp = 8000
 rewards = ["uncut_ruby_noted"]
 amounts = [3]
+scroll = ["3x Uncut ruby"]
 defend = [5, 10]
 prosecute = [9]
 suspects = ["Richard Maney", "Rick Turpentine", "Oliver B'Gard"]
@@ -116,6 +127,7 @@ batch = 2
 xp = 9000
 rewards = ["mystery_box_court_cases"]
 amounts = [1]
+scroll = ["A mystery box, and a fainting", "emote"]
 defendant = "the Mime"
 crime = "mimicry and loitering"
 prosecution_summary = ["My case rests on these points: The mime danced with a girl that had a boyfriend and taunted him. I called the arresting officer to the stand and asked him about the case. The Mime had been loitering and resisted questioning. I then called Party Pete. He maintains the mime wasn't bothering anyone."]
@@ -131,6 +143,7 @@ batch = 2
 xp = 9000
 rewards = ["mystery_box_court_cases"]
 amounts = [1]
+scroll = ["A mystery box"]
 defend = [11, 7]
 prosecute = [1]
 defendant = "the Frog Prince"
@@ -148,6 +161,7 @@ batch = 2
 xp = 9000
 rewards = ["mystery_box_court_cases"]
 amounts = [1]
+scroll = ["A mystery box"]
 defend = [8]
 prosecute = [12]
 orb = true
@@ -166,6 +180,7 @@ batch = 2
 xp = 9000
 rewards = ["spicy_stew"]
 amounts = [5]
+scroll = ["5x Spicy stew"]
 defend = [5, 10]
 prosecute = [1]
 defendant = "EVIL DAVE"
@@ -183,11 +198,12 @@ batch = 2
 xp = 9000
 rewards = ["mystery_box_court_cases"]
 amounts = [1]
+scroll = ["A mystery box"]
 defend = [4]
 prosecute = [9]
-suspects = ["Market Guard", "Victim", "Sandwich Lady"]
-culprit = 3
-print = 4
+suspects = ["Victim", "Sandwich Lady", "Market guard"]
+culprit = 2
+print = 9
 defendant = "the Sandwich Lady"
 crime = "assault with a baguette"
 prosecution_summary = ["My case rests on these points: The baguette had only the Sandwich Lady's fingerprints on it. The victim identified the baguette as the weapon, and the full coin purse in the Sandwich Lady's possession wasn't stolen. If the victim was stealing, wouldn't he take that over a sandwich?", "I called Simon Sez to the stand and he said the Sandwich Lady offered him a sandwich for free but then attacked him when he tried to take it. I then called the Sandwich Lady. She did not have a convincing answer as to why Simon Sez would steal a sandwich and not her coin purse."]
@@ -202,6 +218,7 @@ batch = 2
 xp = 9000
 rewards = ["rainbow_afro"]
 amounts = [1]
+scroll = ["Rainbow afro"]
 defend = [6]
 prosecute = [12]
 orb = true
@@ -219,11 +236,12 @@ batch = 2
 xp = 9000
 rewards = ["humble_pie"]
 amounts = [1]
+scroll = ["Humble pie"]
 defend = [4, 8]
 prosecute = [5]
-suspects = ["Bank Guard", "Miss Schism", "Wise Old Man"]
-culprit = 2
-print = 7
+suspects = ["Miss Schism", "Bank Guard", "Wise Old Man"]
+culprit = 1
+print = 1
 defendant = "Miss Schism"
 crime = "slander and obstructing an investigation"
 prosecution_summary = ["My case rests on these points: Miss Schism's fingerprint was found in the Wise Old Man's house, proving she was snooping. I called Miss Schism to the stand and she admitted to illegally entering a crime scene, claiming it was for the good of the community. I then called the bank guard.", "He stated that Miss Schism is a blabbermouth and revealed to anyone passing that the Wise Old Man was being investigated, compromising the investigation."]
@@ -239,6 +257,7 @@ batch = 2
 xp = 9000
 rewards = ["teak_plank_noted"]
 amounts = [30]
+scroll = ["30x Teak planks"]
 defend = [6]
 prosecute = [6]
 defendant = "Bill, the sawmill owner"
@@ -256,6 +275,7 @@ batch = 2
 xp = 10000
 rewards = ["feather", "red_feather", "yellow_feather", "blue_feather", "raw_bird_meat_noted"]
 amounts = [100, 15, 15, 15, 20]
+scroll = ["100x Feathers, 15x red feathers,", "15x yellow feathers, 15x blue", "feathers, 20x raw bird meat"]
 defend = [8, 12]
 prosecute = [9]
 orb = true
@@ -274,6 +294,7 @@ batch = 2
 xp = 15000
 rewards = ["cave_goblin_wire", "uncut_ruby_noted"]
 amounts = [100, 5]
+scroll = ["100x Cave goblin wire, 5x uncut", "rubies"]
 defend = [4]
 prosecute = [7]
 orb = true
@@ -291,6 +312,7 @@ batch = 2
 xp = 20000
 rewards = ["dagannoth_hide_noted", "law_rune"]
 amounts = [10, 50]
+scroll = ["50x Law runes, 10x dagannoth", "hides"]
 defend = [7]
 prosecute = [2]
 defendant = "the barbarians"

@@ -10,10 +10,8 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.inv.item.addOrDrop
 import content.quest.questComplete
-import content.quest.questJournal
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.name
@@ -83,11 +81,6 @@ class Clerk : Script {
             }
             option("Court procedures.") {
                 procedures()
-            }
-            option("Check cases.") {
-                player<Quiz>("I'd like to see which cases I've completed.")
-                npc<Neutral>("Hmm, let's take a look.")
-                history()
             }
             option("Nothing.")
         }
@@ -243,12 +236,9 @@ class Clerk : Script {
         set("court_reward", 0)
         CourtCases.clear(this)
         // The quest scroll with a gavel on it, reading "You have completed a court case!", "9000 Defence XP" and
-        // "Rainbow afro" in a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 214 s). How a stack of items is
-        // worded is a guess.
-        val lines = items.mapIndexed { index, item ->
-            val name = ItemDefinitions.get(item).name
-            if (amounts[index] == 1) name else "${amounts[index]} x $name"
-        }
+        // "Rainbow afro" in a recording of 10 January 2011 (youtu.be/ipHPp2-5IB8 at 214 s). Each case words its own
+        // reward line.
+        val lines = Tables.stringListOrNull("court_cases.$case.scroll") ?: emptyList()
         questComplete("a court case", listOf("$xp ${side.name} XP") + lines, Item("gavel"))
     }
 
@@ -283,15 +273,6 @@ class Clerk : Script {
             }
         }
         player<Neutral>("Thanks for taking a look.")
-    }
-
-    private fun Player.history() {
-        // The court history interface isn't identified in the cache; the quest scroll stands in for it.
-        val lines = (1..CourtCases.CASES).map { case ->
-            val colour = if (CourtCases.complete(this, case)) "<col=00aa00>" else "<col=aa0000>"
-            "$colour${Tables.string("court_cases.$case.title")}"
-        }
-        questJournal("Court Cases", listOf("Cases completed: ${CourtCases.completed(this)} of ${CourtCases.CASES}", "") + lines)
     }
 
     companion object {
