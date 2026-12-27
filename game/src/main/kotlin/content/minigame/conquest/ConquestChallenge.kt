@@ -2,7 +2,7 @@ package content.minigame.conquest
 
 import content.minigame.conquest.ConquestBattle.Companion.canStartConquest
 import content.minigame.conquest.ConquestBattle.Companion.startConquest
-import content.minigame.duel_arena.DuelArena.Companion.duelReturnItems
+import content.minigame.conquest.ConquestStake.Companion.returnStake
 import content.social.ignore.ignores
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -26,6 +26,8 @@ import world.gregs.voidps.engine.queue.strongQueue
  */
 class ConquestChallenge : Script {
 
+    private val types = listOf("conquest_regular", "conquest_staked")
+
     init {
         playerOperate("Challenge") { (target) ->
             if (tile !in Areas["conquest_challenge_chamber"] || target.tile !in Areas["conquest_challenge_chamber"]) {
@@ -35,7 +37,7 @@ class ConquestChallenge : Script {
                 return@playerOperate
             }
             // Accepting a pending challenge skips the type selection
-            for (type in TYPES) {
+            for (type in types) {
                 if (target.hasRequest(this, type)) {
                     challenge(target, type)
                     return@playerOperate
@@ -148,13 +150,13 @@ class ConquestChallenge : Script {
         val match = ConquestMatch(requester, acceptor, staked)
         for (player in match.players) {
             val opponent = match.opponent(player)
-            for (type in TYPES) {
+            for (type in types) {
                 player.removeRequest(opponent, type)
             }
             player.closeMenu()
             player["conquest_match"] = match
             player["conquest_turn_time"] = DEFAULT_TURN_TIME
-            player.duelReturnItems(player.conquestStake)
+            player.returnStake(player.conquestStake)
             player.otherConquestStake.clear()
             val screen = match.screen
             player.open(screen)
@@ -233,8 +235,30 @@ class ConquestChallenge : Script {
         }
     }
 
+    /**
+     * Calls the Conquest off whilst terms are being agreed, or whilst it loads before either player is on the board
+     */
+    private fun decline(match: ConquestMatch, player: Player) {
+        val loading = match.stage == ConquestMatch.Stage.Battle && match.players.none { it.contains("conquest_battle") }
+        if (match.stage != ConquestMatch.Stage.Options && match.stage != ConquestMatch.Stage.Confirm && !loading) {
+            return
+        }
+        match.stage = ConquestMatch.Stage.Finished
+        for (it in match.players) {
+            it.clear("conquest_match")
+            it.closeMenu()
+            if (match.staked) {
+                it.interfaces.close("duel2_side")
+                it.interfaces.open("inventory")
+            }
+        }
+        if (match.staked) {
+            ConquestStake.settle(match, null)
+        }
+        match.opponent(player).message("Your opponent has declined the Conquest.") // Guessed wording
+    }
+
     companion object {
-        val TYPES = listOf("conquest_regular", "conquest_staked")
         private const val DEFAULT_TURN_TIME = 1
         private const val STAKE_SLOTS = 40
 
@@ -249,29 +273,6 @@ class ConquestChallenge : Script {
             for (player in match.players) {
                 player.interfaces.sendText(match.screen, "status", "")
             }
-        }
-
-        /**
-         * Calls the Conquest off whilst terms are being agreed, or whilst it loads before either player is on the board
-         */
-        fun decline(match: ConquestMatch, player: Player) {
-            val loading = match.stage == ConquestMatch.Stage.Battle && match.players.none { it.contains("conquest_battle") }
-            if (match.stage != ConquestMatch.Stage.Options && match.stage != ConquestMatch.Stage.Confirm && !loading) {
-                return
-            }
-            match.stage = ConquestMatch.Stage.Finished
-            for (it in match.players) {
-                it.clear("conquest_match")
-                it.closeMenu()
-                if (match.staked) {
-                    it.interfaces.close("duel2_side")
-                    it.interfaces.open("inventory")
-                }
-            }
-            if (match.staked) {
-                ConquestStake.settle(match, null)
-            }
-            match.opponent(player).message("Your opponent has declined the Conquest.") // Guessed wording
         }
     }
 }

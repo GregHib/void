@@ -25,6 +25,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -240,6 +241,70 @@ class ConquestMatchTest : WorldTest() {
         assertEquals(0, dark["commendations", 0])
         // The absent player's loss can't be recorded, so neither is the win
         assertEquals(1000, dark["conquest_ranking", 1000])
+    }
+
+    @Test
+    fun `A player who logs back in returns to the battle`() {
+        val (dark, light) = battle()
+        dark.interfaceOption("conquest_turn_options", "end_turn", "End Turn")
+        tick()
+        light["conquest_command_points"] = 75
+        light["conquest_cooldown_charge"] = 3
+        val turn: Int = dark["conquest_turn", 0]
+
+        Despawn.player(light)
+        Players.remove(light)
+        tick()
+        assertTrue(dark.hasOpen("conquest_opponent_logged_out"))
+
+        val returned = createPlayer(Tile(2630, 9051), "target")
+        tick(6)
+
+        assertNull(dark.conquestMatch!!.absent)
+        assertFalse(dark.hasOpen("conquest_opponent_logged_out"))
+        assertTrue(returned.contains("conquest_battle"))
+        assertEquals(dark.tile, returned.tile)
+        assertTrue(returned.appearance.hidden)
+        assertEquals("light", returned["conquest_team", "dark"])
+        assertEquals("light", returned["conquest_current_team", "dark"])
+        assertTrue(returned["conquest_my_turn", false])
+        assertEquals(turn, returned["conquest_turn", 0])
+        // Their turn carries on where it was, without a second helping of Command points
+        assertEquals(75, returned["conquest_command_points", 0])
+        assertEquals(3, returned["conquest_cooldown_charge", 0])
+        assertEquals(0, dark["conquest_bot_command_points", 0])
+        assertEquals(dark.obstacles(), returned.obstacles())
+        // One clock between them
+        assertEquals(1, listOf(dark, returned).count { it.softTimers.contains("conquest_turn") })
+        assertEquals(dark["conquest_turn_time_remaining", 0], returned["conquest_turn_time_remaining", 0])
+
+        returned.interfaceOption("conquest_turn_options", "end_turn", "End Turn")
+        tick()
+        assertEquals("dark", dark["conquest_current_team", "dark"])
+        assertEquals(75, returned["conquest_command_points", 0])
+        assertEquals(25, dark["conquest_command_points", 0])
+    }
+
+    @Test
+    fun `Truce offers to a logged out opponent aren't answered`() {
+        val (dark, light) = battle()
+        Despawn.player(light)
+
+        dark.interfaceOption("conquest_diplomacy", "offer_truce", "Offer Truce")
+
+        assertTrue(dark.containsMessage("Truce offer sent."))
+        assertFalse(dark.containsMessage("declined"))
+    }
+
+    @Test
+    fun `Selecting a troop shows both players the movement phase`() {
+        val (dark, light) = battle()
+        val scout = place(dark, "conq_scout_dark", 2668, 9045)
+
+        dark.npcOption(scout, "Select")
+        tick()
+
+        assertEquals("movement", light["conquest_phase", "selection"])
     }
 
     @Test

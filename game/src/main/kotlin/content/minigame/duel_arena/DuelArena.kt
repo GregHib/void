@@ -61,8 +61,8 @@ class DuelArena : Script {
         /**
          * Moves everything in [inventory] to the player's inventory, falling back to their bank
          */
-        fun Player.duelReturnItems(inventory: Inventory) {
-            var banked = false
+        fun Player.duelReturnItems(inventory: Inventory, banked: String = "Some of your duel items have been sent to your bank.") {
+            var deposited = false
             for (index in inventory.indices) {
                 val item = inventory[index]
                 if (item.isEmpty()) {
@@ -73,13 +73,13 @@ class DuelArena : Script {
                 }
                 BankDeposit.deposit(this, inventory, item, item.amount, index, check = false)
                 if (inventory[index].isEmpty()) {
-                    banked = true
+                    deposited = true
                 } else {
                     logger.warn { "Unable to return duel item $item to $this" }
                 }
             }
-            if (banked) {
-                message("Some of your duel items have been sent to your bank.")
+            if (deposited) {
+                message(banked)
             }
         }
 

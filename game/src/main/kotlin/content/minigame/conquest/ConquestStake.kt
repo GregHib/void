@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.inv.Inventory
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.restrict.ItemRestrictionRule
@@ -34,7 +35,7 @@ class ConquestStake : Script {
             conquestStake.itemRule = stakeRestriction
             // A stake left behind by a logout or crash
             if (!conquestStake.isEmpty()) {
-                duelReturnItems(conquestStake)
+                returnStake(conquestStake)
             }
         }
 
@@ -136,11 +137,18 @@ class ConquestStake : Script {
         }
 
         /**
+         * Moves a stake to the player's inventory, or their bank when it's full
+         */
+        fun Player.returnStake(stake: Inventory) {
+            duelReturnItems(stake, "Some of the staked items have been sent to your bank.") // Guessed wording
+        }
+
+        /**
          * Gives both stakes to the [winner], or each back to its owner when there isn't one
          */
         fun settle(match: ConquestMatch, winner: Player?) {
             for (player in match.players) {
-                (winner ?: player).duelReturnItems(player.conquestStake)
+                (winner ?: player).returnStake(player.conquestStake)
                 player.otherConquestStake.clear()
             }
             DuelArena.save(match.challenger, match.challenged)

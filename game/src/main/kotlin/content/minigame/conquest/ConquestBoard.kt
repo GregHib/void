@@ -238,14 +238,14 @@ class ConquestBoard : Script {
 
         fun Player.selectTroop(troop: NPC) {
             set("conquest_selected", troop.index)
-            set("conquest_phase", "movement")
+            setBattle("conquest_phase", "movement")
             troop.gfx("conquest_selected")
             showTroopDetails(troop)
         }
 
         fun Player.selectedTroop(): NPC? = NPCs.indexed(get("conquest_selected", -1))
 
-        fun Player.showTroopDetails(troop: NPC) {
+        fun Player.showTroopDetails(troop: NPC, switchTab: Boolean = true) {
             val row = Rows.get("conquest_troops.${troop.id}")
             set("conquest_details", troop.index)
             set("conquest_troop_details_type", troop.def.id)
@@ -266,7 +266,9 @@ class ConquestBoard : Script {
             interfaces.sendText("conquest_troop_details", "health", "Health: ${troop["conquest_health", 0]}")
             interfaces.sendText("conquest_troop_details", "range", "Range: ${row.int("range")}")
             interfaces.sendText("conquest_troop_details", "cost", "Cost: ${row.int("cost")}")
-            tab(Tab.QuestJournals)
+            if (switchTab) {
+                tab(Tab.QuestJournals)
+            }
         }
 
         /**

@@ -60,6 +60,10 @@ class ConquestDiplomacy : Script {
             }
             val opponent = opponent()
             message("Truce offer sent.")
+            if (conquestMatch?.absent != null) {
+                // Nobody is there to answer
+                return@interfaceOption
+            }
             if (opponent == null) {
                 // The bot never accepts, wording guessed
                 message("Your opponent has declined your offer of a truce.")

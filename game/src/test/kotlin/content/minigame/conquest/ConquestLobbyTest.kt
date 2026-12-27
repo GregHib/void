@@ -190,6 +190,41 @@ class ConquestLobbyTest : WorldTest() {
     }
 
     @Test
+    fun `Exchange commendations for packs`() {
+        val player = createPlayer(Tile(2637, 2679))
+        player["commendations"] = 100
+        val dorian = createNPC("knight_dorian_pest_control", Tile(2637, 2680))
+        player.npcOption(dorian, "Exchange")
+        tick(2)
+
+        player.interfaceOption("conquest_rewards", "herb_pack", "Exchange")
+        assertEquals(100, player["commendations", 0])
+        assertTrue(player.containsMessage("You need a Herblore level of at least 25"))
+
+        for (skill in listOf(Skill.Herblore, Skill.Mining, Skill.Farming)) {
+            player.experience.set(skill, Level.experience(skill, 25))
+        }
+        player.interfaceOption("conquest_rewards", "herb_pack", "Exchange")
+        player.interfaceOption("conquest_rewards", "confirm_yes", "Yes")
+        assertEquals(70, player["commendations", 0])
+        for (herb in listOf("harralander", "ranarr", "toadflax", "irit", "avantoe", "kwuarm")) {
+            assertTrue(player.inventory.count("grimy_${herb}_noted") > 0)
+        }
+
+        player.interfaceOption("conquest_rewards", "mineral_pack", "Exchange")
+        player.interfaceOption("conquest_rewards", "confirm_yes", "Yes")
+        assertEquals(55, player["commendations", 0])
+        assertEquals(25, player.inventory.count("coal_noted"))
+        assertEquals(18, player.inventory.count("iron_ore_noted"))
+
+        val before = player.inventory.count
+        player.interfaceOption("conquest_rewards", "seed_pack", "Exchange")
+        player.interfaceOption("conquest_rewards", "confirm_yes", "Yes")
+        assertEquals(40, player["commendations", 0])
+        assertTrue(player.inventory.count > before)
+    }
+
+    @Test
     fun `Void equipment needs combat levels`() {
         val player = createPlayer(Tile(2637, 2679))
         player["commendations"] = 300

@@ -58,7 +58,10 @@ class ConquestCommands : Script {
         if (command == "none") {
             return
         }
-        if (get("conquest_current_team", "dark") != team || get("conquest_busy", false)) {
+        if (get("conquest_busy", false)) {
+            return
+        }
+        if (get("conquest_current_team", "dark") != team) {
             message("It is not currently your turn.")
             return
         }
@@ -217,7 +220,8 @@ class ConquestCommands : Script {
             for (player in commanders()) {
                 val shown = NPCs.indexed(player["conquest_details", -1])
                 if (shown != null && shown == target) {
-                    player.showTroopDetails(shown)
+                    // Only the caster is taken to the troop's details
+                    player.showTroopDetails(shown, switchTab = player == caster)
                 }
             }
         }
