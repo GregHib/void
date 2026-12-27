@@ -31,6 +31,7 @@ class InstructionHandlers(
     var changeDisplayMode: ChangeDisplayMode.(Player) -> Unit = empty()
     var walk: Walk.(Player) -> Unit = empty()
     var worldMapClick: WorldMapClick.(Player) -> Unit = empty()
+    var movedCamera: MovedCamera.(Player) -> Unit = empty()
     var interactInterfaceTile: InteractInterfaceTile.(Player) -> Unit = empty()
     var examineItem: ExamineItem.(Player) -> Unit = empty()
     var examineNPC: ExamineNpc.(Player) -> Unit = empty()
@@ -83,6 +84,7 @@ class InstructionHandlers(
             is ChangeDisplayMode -> changeDisplayMode.invoke(instruction, player)
             is Walk -> walk.invoke(instruction, player)
             is WorldMapClick -> worldMapClick.invoke(instruction, player)
+            is MovedCamera -> movedCamera.invoke(instruction, player)
             is InteractInterfaceTile -> interactInterfaceTile.invoke(instruction, player)
             is FinishRegionLoad -> finishRegionLoad.invoke(instruction, player)
             is EnterString -> enterString.invoke(instruction, player)
@@ -117,6 +119,7 @@ inline fun <reified I : Instruction> instruction(noinline handler: I.(Player) ->
         ChangeDisplayMode::class -> get<InstructionHandlers>().changeDisplayMode = handler as ChangeDisplayMode.(Player) -> Unit
         Walk::class -> get<InstructionHandlers>().walk = handler as Walk.(Player) -> Unit
         WorldMapClick::class -> get<InstructionHandlers>().worldMapClick = handler as WorldMapClick.(Player) -> Unit
+        MovedCamera::class -> get<InstructionHandlers>().movedCamera = handler as MovedCamera.(Player) -> Unit
         InteractInterfaceTile::class -> get<InstructionHandlers>().interactInterfaceTile = handler as InteractInterfaceTile.(Player) -> Unit
         ExamineItem::class -> get<InstructionHandlers>().examineItem = handler as ExamineItem.(Player) -> Unit
         ExamineNpc::class -> get<InstructionHandlers>().examineNPC = handler as ExamineNpc.(Player) -> Unit
