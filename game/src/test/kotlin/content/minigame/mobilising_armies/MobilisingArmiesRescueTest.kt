@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.instruction.InteractObject
 import world.gregs.voidps.type.Tile
 
 class MobilisingArmiesRescueTest : WorldTest() {
@@ -155,6 +156,33 @@ class MobilisingArmiesRescueTest : WorldTest() {
             player.inventory.add("dwarf_squad_light", 10)
         }
         assertEquals(4, player["mobilising_armies_scenario_unlocked", 0])
+    }
+
+    @Test
+    fun `A Rescue order on a TzHaar that has just been taken sends the squad to wait at its fissure`() {
+        val (player, _) = rescue()
+        val game = player.game()!!
+        val colour: String = player["mobilising_armies_team", "none"]
+        val fissure = fissures(game).first()
+        val tzhaar = fissure.intId
+        val squad = squad(game, colour, 1)
+        val other = squad(game, colour, 2)
+        other.tele(fissure.tile.add(-3, 0))
+        Rescue.rescue(game, other, fissure)
+        tick(2)
+        assertEquals("mobilising_armies_fiery_fissure", fissures(game).first().id)
+        player.npcOption(squad, "Select")
+        tick()
+
+        // The client hasn't heard yet and still offers "Rescue" on the TzHaar
+        squad.tele(fissure.tile.add(-3, 2))
+        player.instructions.trySend(InteractObject(tzhaar, fissure.tile.x, fissure.tile.y, 1))
+        tick(3)
+
+        assertEquals("rescue", squad["mobilising_armies_order", ""])
+        assertEquals(0, squad["mobilising_armies_fissure", -1])
+        assertEquals(6, squad["mobilising_armies_mode", 0])
+        assertEquals(1, player["mobilising_armies_orders", 0])
     }
 
     private fun huddles(game: NPC, colour: String): List<GameObject> = game["mobilising_armies_stock_$colour", emptyList()]

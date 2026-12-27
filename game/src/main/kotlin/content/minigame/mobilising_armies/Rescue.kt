@@ -51,7 +51,12 @@ internal object Rescue : Scenario {
         val rescue = command == "Rescue" || command == "button4"
         val steal = command == "Steal" || command == "button5"
         return when {
-            rescue && (target.id == "mobilising_armies_tzhaar" || target.id == "mobilising_armies_fiery_fissure") -> rescue(game, squad, target)
+            rescue && (target.id == "mobilising_armies_tzhaar" || target.id == "mobilising_armies_fiery_fissure") -> {
+                if (target.id == "mobilising_armies_fiery_fissure") {
+                    player.battleMessage("Game: There is no TzHaar at that fissure yet, the squad will wait there for one.") // TODO proper message
+                }
+                rescue(game, squad, target)
+            }
             steal && target.id.startsWith("mobilising_armies_rescued_tzhaar") -> {
                 val owner = MobilisingArmiesGame.playing(game).firstOrNull { target in huddles(game, it) } ?: return false
                 if (owner == squad["mobilising_armies_team", ""]) {

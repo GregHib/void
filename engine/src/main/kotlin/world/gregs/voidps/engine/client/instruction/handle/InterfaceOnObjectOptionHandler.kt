@@ -23,7 +23,8 @@ class InterfaceOnObjectOptionHandler(
         }
         val (objectId, x, y, interfaceId, componentId, itemId, itemSlot) = instruction
         val tile = Tile(x, y, player.tile.level)
-        val obj = GameObjects.findOrNull(tile, objectId)
+        // A character interacting from afar may click an object replaced a moment before its client heard
+        val obj = GameObjects.findOrNull(tile, objectId) ?: if (player["remote_interact", false]) GameObjects.at(tile).firstOrNull() else null
         if (obj == null) {
             player.noInterest()
             return false
