@@ -231,7 +231,7 @@ class ConquestTutorialTest : WorldTest() {
         player.skipDialogues()
         player.dialogueOption(1)
         player.skipDialogues()
-        tick(2)
+        tick(4)
         assertNotNull(player["conquest_tutorial"])
         return player
     }

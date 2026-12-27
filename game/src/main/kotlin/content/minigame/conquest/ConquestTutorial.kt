@@ -11,6 +11,7 @@ import content.minigame.conquest.ConquestBoard.Companion.damageTroop
 import content.minigame.conquest.ConquestBoard.Companion.highlight
 import content.minigame.conquest.ConquestBoard.Companion.highlightMoves
 import content.minigame.conquest.ConquestBoard.Companion.inRange
+import content.minigame.conquest.ConquestBoard.Companion.moveError
 import content.minigame.conquest.ConquestBoard.Companion.moveTroop
 import content.minigame.conquest.ConquestBoard.Companion.movementTiles
 import content.minigame.conquest.ConquestBoard.Companion.openConquestCamera
@@ -255,7 +256,7 @@ class ConquestTutorial : Script {
         when {
             stage == "use_battle_cry" -> wrong("You do not need to select a troop at the moment.")
             required == null && before(stage, "select_scout") -> wrong("Selecting troops will be covered later on in the tutorial.")
-            required == null -> wrong("You can only select a troop during the Selection phase.")
+            required == null -> wrong("You can only select a troop in the Selection phase.")
             // TODO proper message
             troop.id != required && required == "conq_scout_dark" -> wrong("Try selecting your Scout for now.")
             troop.id != required -> wrong("Try selecting your Archer for now.")
@@ -445,6 +446,7 @@ class ConquestTutorial : Script {
         clear("conquest_current_team")
         clear("conquest_turn")
         clear("conquest_team")
+        clear("conquest_my_turn")
         clear("conquest_cooldown_battle_cry")
         restoreCommands()
         clear("conquest_command_points")
@@ -463,6 +465,9 @@ class ConquestTutorial : Script {
             smallInstance(Region(10637), levels = 2)
             setInstanceLogout(lobby)
             delay(1)
+            // Loading the map from here lays the client's scene out with the board where its edge scrolling expects it (cs2 412)
+            tele(boardTile(2676, 9076))
+            delay(2)
             tele(boardTile(2668, 9051))
             // Hides the player from everyone including themselves, except staff (rights >= 2) who always see players
             appearance.hidden = true
@@ -485,9 +490,9 @@ class ConquestTutorial : Script {
             val selected = selectedTroop()
             when {
                 stage == "move_scout" && selected != null -> {
-                    if (tile !in movementTiles(selected)) {
-                        // TODO proper message
-                        wrong("Your troop can't move there.")
+                    val error = moveError(selected, tile)
+                    if (error != null) {
+                        wrong(error)
                         return
                     }
                     move(selected, tile, "combat_phase")

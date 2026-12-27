@@ -169,7 +169,8 @@ class ConquestLobbyTest : WorldTest() {
 
         val before = player.experience.get(Skill.Attack)
         player.interfaceOption("conquest_rewards", "attack_10", "Exchange-10")
-        assertEquals(before + 5600.0, player.experience.get(Skill.Attack), 0.1)
+        // Exchanging ten at once is worth 1% more
+        assertEquals(before + 5656.0, player.experience.get(Skill.Attack), 0.1)
         assertEquals(290, player["commendations", 0])
 
         player.interfaceOption("conquest_rewards", "top", "Exchange")
@@ -178,6 +179,11 @@ class ConquestLobbyTest : WorldTest() {
         assertEquals(40, player["commendations", 0])
         assertEquals(1, player.inventory.count("void_knight_top"))
 
+        player.interfaceOption("conquest_rewards", "spinner_all", "Exchange-All")
+        assertEquals(40, player["commendations", 0])
+        assertTrue(player.containsMessage("You must have completed Wolf Whistle"))
+
+        player["wolf_whistle"] = "completed"
         player.interfaceOption("conquest_rewards", "spinner_all", "Exchange-All")
         assertEquals(0, player["commendations", 0])
         assertEquals(20, player.inventory.count("spinner_charm"))

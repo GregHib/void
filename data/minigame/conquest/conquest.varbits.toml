@@ -160,3 +160,24 @@ persist = true
 id = 7529
 format = "int"
 persist = true
+
+# Challenge type picked on interface 1026 (cs2 434)
+[conquest_challenge_type]
+id = 7509
+format = "list"
+values = [ "regular", "staked" ]
+
+# Shows the highlighted board squares and plays the turn and phase sounds (cs2 407, 408, 410)
+[conquest_my_turn]
+id = 7511
+format = "boolean"
+
+[conquest_ignore_truces]
+id = 7537
+format = "boolean"
+persist = true
+
+# Maximum turn time agreed for a challenge: 0:30, 1:00, 1:30, 2:00, 2:30 or 3:00 (cs2 439, 440)
+[conquest_turn_time]
+id = 8087
+format = "int"

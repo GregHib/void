@@ -27,6 +27,9 @@ class DuelStake : Script {
         }
 
         interfaceOption(id = "duel2_side:offer") { (item, _, option) ->
+            if (duel == null) {
+                return@interfaceOption
+            }
             val amount = when (option) {
                 "Stake-1" -> 1
                 "Stake-5" -> 5

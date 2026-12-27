@@ -126,3 +126,13 @@ format = "int"
 [conquest_loading]
 id = 1387
 format = "int"
+
+# Ticks the opponent has been logged out for (cs2 424)
+[conquest_opponent_logout_ticks]
+id = 1365
+format = "int"
+
+# Swaps Resign for Accept Victory on the diplomacy menu (cs2 425)
+[conquest_opponent_logged_out]
+id = 1366
+format = "boolean"
