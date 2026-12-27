@@ -143,12 +143,24 @@ internal object TutorialBattle : Scenario {
     }
 
     /**
-     * The mercenaries wait for the player to be told about attacking
+     * The mercenaries have no commander: once the player has been told about attacking, each idle squad goes for the
+     * nearest of the player's
      */
-    override fun opponent(game: NPC, colour: String, squad: NPC): Boolean = (MobilisingArmiesGame.commander(game, "red")?.get("mobilising_armies_tutorial", 0) ?: 0) < ATTACK
+    private fun mercenaries(game: NPC) {
+        val enemies = Squads.squads(game, "red")
+        for (squad in Squads.squads(game, "blue")) {
+            if (squad["mobilising_armies_order", "idle"] != "idle" || SpecialUnits.distracted(squad)) {
+                continue
+            }
+            Squads.attack(squad, enemies.minByOrNull { it.tile.distanceTo(squad.tile) } ?: return)
+        }
+    }
 
     override fun round(game: NPC) {
         val player = MobilisingArmiesGame.commander(game, "red") ?: return
+        if (player["mobilising_armies_tutorial", 0] >= ATTACK) {
+            mercenaries(game)
+        }
         when {
             Squads.squads(game, "blue").isEmpty() -> {
                 player["mobilising_armies_tutorial"] = VICTORY
