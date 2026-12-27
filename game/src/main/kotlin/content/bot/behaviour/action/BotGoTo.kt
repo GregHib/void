@@ -35,7 +35,7 @@ data class BotGoTo(val target: String, val condition: Condition? = null, val spr
     }
 
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
-        if (bot.mode != EmptyMode) {
+        if (bot.mode != EmptyMode && !bot.stopBlockedWalk()) {
             return BehaviourState.Running
         }
         val def = Areas.getOrNull(target) ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$target'."))

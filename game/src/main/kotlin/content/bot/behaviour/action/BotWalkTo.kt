@@ -22,6 +22,8 @@ data class BotWalkTo(val x: Int, val y: Int, val radius: Int = 4) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame) = when {
         bot.tile.within(x, y, bot.tile.level, radius) -> BehaviourState.Success
         bot.mode is EmptyMode && GameLoop.tick - bot.steps.last > 10 -> BehaviourState.Failed(Reason.Stuck)
+        // A walk blocked part way (e.g. by a gate closing) never goes idle by itself
+        bot.stopBlockedWalk() -> BehaviourState.Failed(Reason.Stuck)
         else -> BehaviourState.Running
     }
 }
