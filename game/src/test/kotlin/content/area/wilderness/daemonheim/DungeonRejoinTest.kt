@@ -10,6 +10,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNotSame
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -103,6 +105,35 @@ class DungeonRejoinTest : WorldTest() {
 
         assertFalse(relogged.inDungeoneering)
         assertEquals(Tile(3460, 3721, 1), relogged.tile)
+    }
+
+    @Test
+    fun `Logging out before reaching the next floor leaves the dungeon`() {
+        val player = createPlayer(Tile(3449, 3725), "between")
+        start(player)
+        val previous = player.dungeonMap
+        player.softTimers.start("dungeon_continuation")
+        player.softTimers.stop("dungeon_continuation")
+        assertNotSame(previous, player.dungeonMap)
+        assertNull(player.dungeonMap!!.room(player.tile))
+
+        val relogged = relog(player)
+        tick(2)
+
+        assertFalse(relogged.inDungeoneering)
+        assertEquals(Tile(3460, 3721, 1), relogged.tile)
+    }
+
+    @Test
+    fun `Tiles outside the dungeon have no room`() {
+        val player = createPlayer(Tile(3449, 3725), "outside")
+        start(player)
+        val dungeon = player.dungeonMap!!
+
+        assertNotNull(dungeon.room(player.tile))
+        assertNull(dungeon.room(dungeon.region.tile.addX(-16)))
+        assertNull(dungeon.room(dungeon.region.tile.addX(dungeon.width * 16)))
+        assertNull(dungeon.room(dungeon.region.tile.addY(dungeon.height * 16)))
     }
 
     private fun start(player: Player) {
