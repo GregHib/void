@@ -24,9 +24,9 @@ class TaskSystem : Script {
                 variables.data["introducing_explorer_jack_task"] = "completed"
                 sendVariable("introducing_explorer_jack_task")
             }
-            // Migrate the invalid "incomplete" value this script used to write
-            if (this["unstable_foundations", ""] == "incomplete") {
-                set("unstable_foundations", "started")
+            // The client treats anyone who hasn't finished it as being in the tutorial, blocking chat filters and closing tabs
+            if (!inTutorial) {
+                set("unstable_foundations", "completed")
             }
             // Not persisted and only set by area events, which don't fire outside lumbridge and draynor on login
             set("task_area", "dnd_activities")
@@ -40,11 +40,10 @@ class TaskSystem : Script {
             if (contains("task_dont_show_again")) {
                 sendVariable("task_dont_show_again")
             }
-            if (!questCompleted("unstable_foundations")) {
+            if (get("introducing_explorer_jack_task", "unstarted") != "completed") {
                 set("task_pinned", 3520) // Talk to explorer jack
                 set("task_pin_slot", 1)
                 set("task_slot_selected", 1)
-                set("unstable_foundations", "started")
             }
         }
 
@@ -205,6 +204,9 @@ class TaskSystem : Script {
         }
         player["task_progress_total"] = total
         player["task_progress_current"] = completed
+        // Setting zero doesn't send it, and the client shows -1 until told otherwise
+        player.sendVariable("task_progress_total")
+        player.sendVariable("task_progress_current")
     }
 
     fun pinned(player: Player, slot: Int): Boolean {
