@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.rsmod.game.pathfinder.PathFinder
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
@@ -14,6 +15,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import java.io.File
@@ -39,7 +41,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
     /**
      * What a squad was doing at the end of the last tick
      */
-    private class Seen(val team: String, val slot: Int, var order: String = "idle", var tile: Tile = Tile.EMPTY, var still: Int = 0)
+    private class Seen(val team: String, val slot: Int, var order: String = "idle", var tile: Tile = Tile.EMPTY, var still: Int = 0, var carrying: Boolean = false, var since: Int = 0)
 
     /**
      * Where one army's battle went, or every battle of a colour added together
@@ -67,6 +69,18 @@ class MobilisingArmiesBotSimulation : WorldTest() {
         // Tiles its ten squads start from each cave, added together
         val start = sortedMapOf<String, Int>()
 
+        // Rescue: TzHaar picked up by fissure and stolen by army, TzHaar handed over and the ticks each took, squad
+        // ticks rescuing or stealing, squad ticks stuck by tile
+        val fissures = sortedMapOf<String, Int>()
+        val stolen = sortedMapOf<String, Int>()
+        val stuckAt = sortedMapOf<String, Int>()
+
+        // Squads lost by what they were doing, whose tent was nearest and who to
+        val lostAs = sortedMapOf<String, Int>()
+        var trips = 0
+        var tripTicks = 0
+        var carrying = 0
+
         // Games and wins by formation and by army
         val formations = sortedMapOf<String, IntArray>()
         val armies = sortedMapOf<String, IntArray>()
@@ -84,7 +98,10 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             stuck += other.stuck
             collectorsLost += other.collectorsLost
             route += other.route
-            for ((from, to) in listOf(other.seats to seats, other.firstCave to firstCave, other.caves to caves, other.lostTo to lostTo, other.struck to struck, other.start to start)) {
+            trips += other.trips
+            tripTicks += other.tripTicks
+            carrying += other.carrying
+            for ((from, to) in listOf(other.seats to seats, other.firstCave to firstCave, other.caves to caves, other.lostTo to lostTo, other.struck to struck, other.start to start, other.fissures to fissures, other.stolen to stolen, other.stuckAt to stuckAt, other.lostAs to lostAs)) {
                 for ((key, value) in from) {
                     to[key] = (to[key] ?: 0) + value
                 }
@@ -134,6 +151,9 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                 val seen = mutableMapOf<Int, Seen>()
                 if (diagnose) {
                     begin(game, bots, diaries)
+                    if (scenario == "rescue") {
+                        lines.addAll(rescueStart(game, number == 0))
+                    }
                 }
                 var given = emptyMap<String, Int>()
                 while (!game["mobilising_armies_over", false]) {
@@ -171,6 +191,9 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                         tally[1] = won
                     }
                     lines.add("    $colour seat ${diary.seats.keys.first()} ${diary.formations.keys.first()} ${diary.armies.keys.first()}: first cave ${diary.firstCave.keys.firstOrNull()} route ${diary.route / SQUADS}, first gold tick ${diary.firstGold}, gold at 3/6/9 min ${diary.gold.joinToString("/")}, caves by minute ${diary.worked}, collectors lost ${diary.collectorsLost}, squads lost to ${diary.lostTo}, squad ticks striking ${diary.struck}, squad ticks idle ${diary.idle} walking to a cave ${diary.commute} collecting ${diary.working} stuck ${diary.stuck}")
+                    if (scenario == "rescue") {
+                        lines.add("    $colour rescue: fissures ${diary.fissures}, stolen from ${diary.stolen}, trips ${diary.trips}, stuck at ${diary.stuckAt.filterValues { it >= 50 }}")
+                    }
                     totals.getOrPut(colour) { Diary() }.add(diary)
                 }
                 tick(12)
@@ -182,6 +205,9 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             for ((colour, total) in totals) {
                 val each = total.games.toDouble()
                 lines.add("== $scenario $colour: ${total.wins} wins of ${total.games}, seats ${total.seats}, squads start from caves ${total.start.mapValues { "%.1f".format(it.value / each / SQUADS) }} tiles, first cave ${total.firstCave} route ${"%.1f".format(total.route / each / SQUADS)}, first gold tick ${"%.0f".format(total.firstGold / each)}, gold at 3/6/9 min ${total.gold.joinToString("/") { "%.0f".format(it / each) }}, squad ticks collecting at ${total.caves}, collectors lost ${"%.2f".format(total.collectorsLost / each)}, squads lost to ${total.lostTo}, squad ticks striking ${total.struck}, squad ticks idle ${"%.0f".format(total.idle / each)} walking to a cave ${"%.0f".format(total.commute / each)} collecting ${"%.0f".format(total.working / each)} stuck ${"%.0f".format(total.stuck / each)}")
+                if (scenario == "rescue") {
+                    lines.add("== rescue $colour: TzHaar by fissure ${total.fissures.mapValues { "%.1f".format(it.value / each) }}, stolen from ${total.stolen.mapValues { "%.1f".format(it.value / each) }}, handed over ${"%.1f".format(total.trips / each)} a game in ${"%.0f".format(total.tripTicks.toDouble() / maxOf(1, total.trips))} ticks each, squad ticks rescuing or stealing ${"%.0f".format(total.carrying / each)}, stuck most at ${total.stuckAt.entries.sortedByDescending { it.value }.take(6).joinToString { "${it.key}:${"%.0f".format(it.value / each)}" }}, squads lost ${total.lostAs.entries.sortedByDescending { it.value }.take(12).joinToString { "${it.key}:${"%.2f".format(it.value / each)}" }}")
+                }
                 lines.add("== $scenario $colour wins/games: by formation ${total.formations.mapValues { "${it.value[1]}/${it.value[0]}" }}, by army ${total.armies.mapValues { "${it.value[1]}/${it.value[0]}" }}")
             }
             lines.add("")
@@ -219,6 +245,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
     private fun watch(game: NPC, bots: Map<String, Player>, diaries: Map<String, Diary>, seen: MutableMap<Int, Seen>) {
         val ticks = game["mobilising_armies_ticks", 0]
         val caves: List<GameObject> = game["mobilising_armies_caves", emptyList()]
+        val fissures: List<GameObject> = game["mobilising_armies_fissures", emptyList()]
         val squads = Squads.squads(game)
         val reach = Tables.int("mobilising_armies_hoard.reach.amount")
         val alive = squads.map { it.index }.toSet()
@@ -228,6 +255,9 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             // My Squads crosses a squad out in the colour of the army that defeated it
             val by = teams.getOrNull(bots[last.team]?.get("mobilising_armies_unit_cross_${last.slot}", 0)?.minus(1) ?: -1) ?: "unknown"
             diary.lostTo[by] = (diary.lostTo[by] ?: 0) + 1
+            val tents = Rows.get("mobilising_armies_scenarios.${game["mobilising_armies_scenario", "conflict"]}")
+            val near = tents.stringList("teams").zip(tents.tileList("tents")).minByOrNull { (_, tent) -> game.tile.add(tent.delta(Region(tents.int("region")).tile)).distanceTo(last.tile) }?.first
+            diary.lostAs.merge("${last.order} by $near's tent to $by", 1, Int::plus)
             if (last.order == "gold") {
                 diary.collectorsLost++
             }
@@ -242,6 +272,25 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             last.order = squad["mobilising_armies_order", "idle"]
             if (squad.mode != EmptyMode && last.still >= STUCK_TICKS) {
                 diary.stuck++
+                diary.stuckAt.merge(place(game, squad.tile), 1, Int::plus)
+            }
+            if (last.order == "rescue" || last.order == "steal") {
+                diary.carrying++
+                val carrying = squad.contains("mobilising_armies_tzhaar")
+                if (carrying && !last.carrying) {
+                    if (last.order == "steal") {
+                        diary.stolen.merge(squad["mobilising_armies_victim", ""], 1, Int::plus)
+                    } else {
+                        diary.fissures.merge(fissures.getOrNull(squad["mobilising_armies_fissure", -1])?.let { place(game, it.tile) } ?: "?", 1, Int::plus)
+                    }
+                } else if (!carrying && last.carrying) {
+                    diary.trips++
+                    diary.tripTicks += ticks - last.since
+                    last.since = ticks
+                }
+                last.carrying = carrying
+            } else {
+                last.carrying = false
             }
             val cave = caves.getOrNull(squad["mobilising_armies_cave", -1])
             when (last.order) {
@@ -265,7 +314,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             }
         }
         for ((colour, diary) in diaries) {
-            val gold = game["mobilising_armies_gold_$colour", 0]
+            val gold = game["mobilising_armies_gold_$colour", 0] + game["mobilising_armies_tzhaar_$colour", 0]
             if (gold > 0 && diary.firstGold == 0) {
                 diary.firstGold = ticks
             }
@@ -277,6 +326,32 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             }
         }
     }
+
+    /**
+     * Rescue: where each army's squads stand and, for the first battle, how far each has to carry a TzHaar by the way
+     * squads walk: from where they start to every fissure and from every fissure to the army's stock
+     */
+    private fun rescueStart(game: NPC, routes: Boolean): List<String> {
+        val lines = mutableListOf<String>()
+        val fissures: List<GameObject> = game["mobilising_armies_fissures", emptyList()]
+        val region = Region(Rows.get("mobilising_armies_scenarios.rescue").int("region")).tile
+        for (colour in game["mobilising_armies_teams", emptyList<String>()]) {
+            val squads = Squads.squads(game, colour)
+            lines.add("    $colour deployed ${squads.sortedBy { it["mobilising_armies_slot", 0] }.joinToString(" ") { place(game, it.tile) }}")
+            if (!routes) {
+                continue
+            }
+            val stock = game.tile.add(Rows.get("mobilising_armies_rescue_stock.$colour").tileList("tiles").first().delta(region))
+            val legs = fissures.map { fissure ->
+                val out = squads.sumOf { route(it.tile, fissure) } / maxOf(1, squads.size)
+                Triple(place(game, fissure.tile), out, route(stock, fissure))
+            }.sortedBy { it.third }
+            lines.add("== rescue $colour routes, stock ${place(game, stock)}: ${legs.joinToString(" ") { "${it.first} start ${it.second} home ${it.third}" }} | nearest five home ${legs.take(5).sumOf { it.third }}, all ${legs.sumOf { it.third }}")
+        }
+        return lines
+    }
+
+    private fun place(game: NPC, tile: Tile) = "${tile.x - game.tile.x},${tile.y - game.tile.y}"
 
     /**
      * The side of the volcano [cave] is on
