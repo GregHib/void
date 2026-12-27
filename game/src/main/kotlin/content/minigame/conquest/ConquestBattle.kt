@@ -226,7 +226,7 @@ class ConquestBattle : Script {
         // Guessed: games shorter than this many moves, attacks and Commands aren't rewarded or ranked
         private const val MIN_ACTIONS = 11
 
-        // Guessed: observed ranking changes of 16 to 39 fit an Elo rating with this factor
+        // Guessed: an Elo rating with this factor gives the 25 lost by a new player to another, and fits the other changes seen (16 to 39)
         private const val RANKING_FACTOR = 50.0
 
         // Guessed: one base Commendation for every three turns a player takes, up to ten

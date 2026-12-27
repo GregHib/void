@@ -209,7 +209,7 @@ class ConquestCommands : Script {
                 "winds_of_fate" -> {
                     val refreshed = windsOfFateOptions(side).random()
                     setSide(side, "cooldown_$refreshed", 0)
-                    sidePlayer(side)?.message("You use Winds of Fate and your ${Rows.get("conquest_commands.$refreshed").string("name")} is ready to use again.")
+                    sidePlayer(side)?.message("You use Winds of Fate and your ${Rows.get("conquest_commands.$refreshed").string("name")} ability is ready to use again.")
                 }
             }
             val caster = sidePlayer(side)

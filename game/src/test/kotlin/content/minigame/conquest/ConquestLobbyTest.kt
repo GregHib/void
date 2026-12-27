@@ -178,6 +178,7 @@ class ConquestLobbyTest : WorldTest() {
         player.interfaceOption("conquest_rewards", "confirm_yes", "Yes")
         assertEquals(40, player["commendations", 0])
         assertEquals(1, player.inventory.count("void_knight_top"))
+        assertTrue(player.containsMessage("You exchange 250 Commendations for a Void knight top."))
 
         player.interfaceOption("conquest_rewards", "spinner_all", "Exchange-All")
         assertEquals(40, player["commendations", 0])

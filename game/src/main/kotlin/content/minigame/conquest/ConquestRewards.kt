@@ -4,6 +4,7 @@ import content.quest.questCompleted
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
@@ -116,6 +117,9 @@ class ConquestRewards : Script {
                     return
                 }
                 dec("commendations", cost)
+                // Only seen for the deflector, the article and plural are guessed for the rest
+                val name = ItemDefinitions.get(item).name
+                message("You exchange $cost Commendations for ${if (amount == 1) "a $name" else "$amount ${name.plural(amount)}"}.")
             }
             skill != null -> {
                 dec("commendations", cost)

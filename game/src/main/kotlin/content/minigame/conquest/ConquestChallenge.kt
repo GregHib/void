@@ -129,7 +129,7 @@ class ConquestChallenge : Script {
             return
         }
         if (target.conquestMatch != null || target.menu != null) {
-            message("The other player is busy at the moment.") // Guessed wording
+            message("Your opponent is currently busy and unable to receive your challenge.")
             return
         }
         val staked = type == "conquest_staked"
