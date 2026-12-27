@@ -67,6 +67,7 @@ import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Area
+import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -535,6 +536,26 @@ class BarbarianAssaultTest : WorldTest() {
         assertEquals(1, wave.killed("healer"))
         assertFalse(target in wave.penance)
         assertEquals(-1, target.index)
+    }
+
+    @Test
+    fun `Whoever fires a launcher turns to it rather than to the target`() {
+        val players = start()
+        val wave = players.wave
+        val healer = wave.spawnOf("healer", wave.tile(Tile(15, 38)))
+        healer.start("movement_delay", 100)
+        wave.eggs["blue_egg"] = 1
+        val defender = players.defender
+        defender.tele(wave.tile(Tile(21, 33)))
+        tick()
+        defender.objectOption(wave.obj(21, 34, ObjectLayer.GROUND_DECORATION), "Shoot")
+        tick(3)
+        defender.face(Direction.WEST)
+        tick()
+        defender.interfaceOption("egg_launcher", "healer_stun", "Select")
+        tick()
+        assertEquals(0, wave.eggs["blue_egg"])
+        assertEquals(wave.tile(Tile(21, 34)), Tile(defender.visuals.face.targetX, defender.visuals.face.targetY))
     }
 
     @Test
