@@ -27,6 +27,9 @@ import world.gregs.voidps.engine.suspend.resumeSuspension
  * [operate] or [approach] is called once when within range. Once [launched] the target is no longer
  * re-evaluated, [Character.suspension] is resumed every subsequent tick until the interaction is completed.
  * Interactions are only processed while the [character] isn't delayed or has menu interface open.
+ *
+ * A [character] with "remote_interact" set commands from afar (e.g. the unseen commander of an army):
+ * it interacts with whatever it clicks from where it stands, without walking to it.
  */
 
 open class Interact(
@@ -38,6 +41,7 @@ open class Interact(
     shape: Int? = null,
 ) : Movement(character, strategy, shape) {
     var launched = false
+    private val remote: Boolean = character["remote_interact", false]
 
     open fun hasOperate(): Boolean = false
 
@@ -75,6 +79,9 @@ open class Interact(
                 character.clearWatch()
             }
             character["face_entity"] = target
+        }
+        if (remote) {
+            clearSteps()
         }
         (character as? Player)?.closeDialogue()
         character.queue.clearWeak()
@@ -190,8 +197,8 @@ open class Interact(
      * that an interaction or [noInterest] occurs.
      */
     private fun interact(afterMovement: Boolean): Boolean {
-        val withinMelee = arrived()
-        val withinRange = arrived(approachRange ?: 10)
+        val withinMelee = remote || arrived()
+        val withinRange = remote || arrived(approachRange ?: 10)
         // Something that can't move is operated the tick after it is reached, never on the tick of the step that reached it
         val operable = !afterMovement || launched || character.steps.last <= GameLoop.tick || (target !is GameObject && target !is FloorItem)
         when {

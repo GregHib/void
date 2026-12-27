@@ -128,6 +128,20 @@ internal class InteractTest : KoinMock() {
         assertTrue(operated)
     }
 
+    @Test
+    fun `Remote interaction operates from afar without moving`() {
+        player.tele(22, 22)
+        target.tele(10, 10)
+        player["remote_interact"] = true
+        interact(operate = true, approach = false, suspend = false)
+
+        interact.tick()
+
+        assertTrue(operated)
+        assertEquals(Tile(22, 22), player.tile)
+        assertEquals(EmptyMode, player.mode)
+    }
+
     @ParameterizedTest
     @ValueSource(ints = [0, 1, 11, 12])
     fun `Approach interacts when in distance`(distance: Int) {
