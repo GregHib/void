@@ -63,9 +63,10 @@ class TaverleyDungeon : Script {
             }
             val direction = if (tile.x > target.tile.x) Direction.WEST else Direction.EAST
             walkToDelay(target.tile.add(direction.inverse()))
+            clear("face_entity")
             face(direction)
             anim("stepping_stone_jump")
-            exactMoveDelay(target.tile.add(direction), startDelay = 15, delay = 45, direction = direction)
+            exactMoveDelay(target.tile.add(direction), startDelay = 15, delay = 30, direction = direction)
             exp(Skill.Agility, 12.5)
         }
     }
