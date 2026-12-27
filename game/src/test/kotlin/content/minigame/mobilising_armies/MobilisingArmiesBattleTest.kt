@@ -3,6 +3,7 @@ package content.minigame.mobilising_armies
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.entity.player.bank.bank
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import content.quest.instanceOffset
 import interfaceOption
@@ -19,11 +20,13 @@ import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -505,6 +508,34 @@ class MobilisingArmiesBattleTest : WorldTest() {
         tick(10)
         assertFalse(red.contains("mobilising_armies_game"))
         assertEquals(1, red.inventory.count("tin_ore"))
+        assertFalse(red["camera_control_mode", false])
+    }
+
+    @Test
+    fun `Finds there is no room to carry go to the bank or the floor`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        // Ten contracts leave 18 spaces: the ore and the coins fill them, the coal takes the bank's last and the berries have nowhere to go
+        red["mobilising_armies_loot"] = mutableMapOf("tin_ore" to 17, "coins" to 150, "coal" to 2, "white_berries" to 2)
+        var id = 1000
+        while (red.bank.spaces > 1) {
+            red.bank.add(ItemDefinitions.get(id++).stringId)
+        }
+
+        for (enemy in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, enemy, 99_999, "red")
+        }
+        tick(10)
+
+        assertFalse(red.contains("mobilising_armies_game"))
+        assertEquals(17, red.inventory.count("tin_ore"))
+        assertEquals(150, red.inventory.count("coins"))
+        assertEquals(0, red.inventory.count("coal"))
+        assertEquals(2, red.bank.count("coal"))
+        assertTrue(red.containsMessage("You can't carry the coal your squads found, it has been sent to your bank."))
+        assertEquals(0, red.inventory.count("white_berries") + red.bank.count("white_berries"))
+        assertEquals(2, FloorItems.at(red.tile).filter { it.id == "white_berries" }.sumOf { it.amount })
+        assertTrue(red.containsMessage("You can't carry the white berries your squads found, it has been left on the floor."))
     }
 
     /**

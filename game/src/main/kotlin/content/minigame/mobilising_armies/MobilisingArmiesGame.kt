@@ -26,6 +26,7 @@ import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
@@ -547,9 +548,16 @@ class MobilisingArmiesGame : Script {
             set("mobilising_armies_debrief", true)
             leave(room)
             // What the squads found exploring, commanders carry nothing but contracts into a battle
+            // TODO estimate: a find there is no room for goes whole to the bank, or failing that the floor
             for ((item, amount) in loot) {
-                if (!inventory.add(item, amount) && !bank.add(item, amount)) {
-                    FloorItems.add(tile, item, amount, revealTicks = 100, disappearTicks = 200, owner = this)
+                val name = ItemDefinitions.get(item).name.lowercase()
+                when {
+                    inventory.add(item, amount) -> continue
+                    bank.add(item, amount) -> message("You can't carry the $name your squads found, it has been sent to your bank.") // TODO proper message
+                    else -> {
+                        FloorItems.add(tile, item, amount, revealTicks = 100, disappearTicks = 200, owner = this)
+                        message("You can't carry the $name your squads found, it has been left on the floor.") // TODO proper message
+                    }
                 }
             }
             val mina = NPCs.at(room.regionLevel).firstOrNull { it.id == "junior_cadet_mina" }
