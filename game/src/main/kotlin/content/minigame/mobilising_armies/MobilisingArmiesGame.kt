@@ -388,7 +388,7 @@ class MobilisingArmiesGame : Script {
 
     private fun announceDefeat(game: NPC, colour: String) {
         for (commander in commanders(game)) {
-            commander.battleMessage("Game: Team ${TEAMS.indexOf(colour) + 1} was defeated!")
+            commander.battleMessage("Game: Team ${TEAMS.indexOf(colour) + 1} $event")
         }
     }
 
@@ -441,23 +441,34 @@ class MobilisingArmiesGame : Script {
         val ticks = game["mobilising_armies_ticks", 0]
         val won = outcome == "won" || outcome == "objective"
 
+        val commanded = get("mobilising_armies_orders", 0) >= Tables.int("mobilising_armies_battle.rank_orders.amount")
         var gain = 0
-        if (ticks >= Tables.int("mobilising_armies_battle.rank_minutes.amount") * TICKS_PER_MINUTE && get("mobilising_armies_orders", 0) >= Tables.int("mobilising_armies_battle.rank_orders.amount")) {
+        if (ticks >= Tables.int("mobilising_armies_battle.rank_minutes.amount") * TICKS_PER_MINUTE && commanded) {
             gain = gainRank(Tables.int(if (won) "mobilising_armies_battle.rank_win.amount" else "mobilising_armies_battle.rank_played.amount"))
         }
 
         val rank = get("mobilising_armies_rank", 0)
-        // The stake limit's tier also sets the rank modifier, from the rank the battle was fought at
-        val rankModifier = Tables.get("mobilising_armies_ranks").rows().last { rank - gain >= it.int("rank") }.int("modifier")
+        // The stake limit's tier also sets the rank modifier and the least a battle pays, from the rank it was fought at
+        val tier = Tables.get("mobilising_armies_ranks").rows().last { rank - gain >= it.int("rank") }
+        val rankModifier = tier.int("modifier")
         val endModifier = when (outcome) {
             "objective" -> scenario.int("objective_modifier")
             "won" -> scenario.int("kill_modifier")
             else -> Tables.int("mobilising_armies_battle.loss_modifier.amount")
         }
-        val time = timeModifier(scenario.intList("time_minutes"), scenario.intList("time_modifiers"), ticks)
-        val killModifier = kills * Tables.int("mobilising_armies_battle.reward_kill.amount")
-        // https://runescape.wiki/w/Mobilising_Armies?oldid=3858186 matches footage of August 2010 to the credit
-        val earned = Tables.int("mobilising_armies_battle.reward_base.amount") + (time + killModifier + stake * rankModifier * endModifier / 10000).coerceAtLeast(0)
+        val time = timeModifier(ticks)
+        val killModifier = kills * scenario.int("kill_reward")
+        // Fits 34 results in footage of 2009-2018 to the credit. Too few commands earn nothing (footage, 2010 and 2018)
+        val earned = if (commanded) tier.int("base") + (time + killModifier + stake * rankModifier * endModifier / 10000).coerceAtLeast(0) else 0
+        if (!commanded) {
+            val quit = outcome == "won" && game["mobilising_armies_teams", emptyList<String>()].all { it == colour || game["mobilising_armies_status_$it", ""] == "forfeit" }
+            if (quit) {
+                inc("mobilising_armies_investment_credits", stake)
+                set("mobilising_armies_result_idle", "The game ended as your opponent quit,<br>and you didn't issue enough commands,<br>so your investment has been refunded.")
+            } else {
+                set("mobilising_armies_result_idle", "You didn't do enough commanding in that game<br>to earn a reward - you need to<br>issue at least ${Tables.int("mobilising_armies_battle.rank_orders.amount")} commands.")
+            }
+        }
         val credits = inc("mobilising_armies_reward_credits", earned)
 
         // The scenarios unlock one after another, win or lose
@@ -477,8 +488,9 @@ class MobilisingArmiesGame : Script {
         }
         set("mobilising_armies_result_rank", gained)
         set("mobilising_armies_result_reward", "Scenario investment: ${stake.toDigitGroupString()}<br>Reward credits earned: ${earned.toDigitGroupString()}<br>Current reward credits: ${credits.toDigitGroupString()}")
-        // TODO proper message: the squad level line is from before the August 2009 update removed squad levels
-        set("mobilising_armies_result_breakdown", "Scenario investment: ${stake.toDigitGroupString()}<br>End condition modifier: $endModifier%<br>Player Rank modifier: $rankModifier%<br>Squad level modifier: 100<br>Time modifier: ${time.toDigitGroupString()}<br>Kill count modifier: ${killModifier.toDigitGroupString()}<br>Reward credits earned: ${earned.toDigitGroupString()}")
+        // Footage, September 2011: no squad level line since squad levels went in August 2009
+        set("mobilising_armies_result_breakdown", "Scenario investment: ${stake.toDigitGroupString()}<br>End condition modifier: $endModifier%<br>Player Rank modifier: $rankModifier%<br>Time modifier: $time<br>Kill count modifier: ${killModifier.toDigitGroupString()}")
+        set("mobilising_armies_result_earned", earned)
         set("mobilising_armies_scores", scores(game))
         set("mobilising_armies_winner", won)
     }
@@ -582,13 +594,20 @@ class MobilisingArmiesGame : Script {
         interfaces.sendVisibility("mobilising_armies_results", "show_breakdown", !breakdown)
         interfaces.sendText("mobilising_armies_results", "reasoning", "")
         if (breakdown) {
-            interfaces.sendText("mobilising_armies_results", "main_title", "~ Reward Credit Breakdown ~")
+            // Footage, September 2011: small print with the numbers in green, a time modifier below zero in red and what
+            // was earned set apart
+            val lines = get("mobilising_armies_result_breakdown", "").split("<br>").map {
+                val value = it.substringAfter(": ")
+                "${it.removeSuffix(value)}<col=${if (value.startsWith("-")) "c00000" else "005000"}>$value</col>"
+            }
+            interfaces.sendText("mobilising_armies_results", "main_title", "")
             interfaces.sendText("mobilising_armies_results", "result", "")
-            interfaces.sendText("mobilising_armies_results", "reward", get("mobilising_armies_result_breakdown", ""))
+            interfaces.sendText("mobilising_armies_results", "reward", "")
+            interfaces.sendText("mobilising_armies_results", "reasoning", get("mobilising_armies_result_idle") ?: "~ Reward credit breakdown ~<br><br>${lines.joinToString("<br>")}<br><br>Reward credits earned: ${get("mobilising_armies_result_earned", 0).toDigitGroupString()}")
         } else {
             interfaces.sendText("mobilising_armies_results", "main_title", get("mobilising_armies_result_title", ""))
             interfaces.sendText("mobilising_armies_results", "result", get("mobilising_armies_result_reason", ""))
-            interfaces.sendText("mobilising_armies_results", "reward", "${get("mobilising_armies_result_rank", "")}<br>${get("mobilising_armies_result_reward", "")}")
+            interfaces.sendText("mobilising_armies_results", "reward", get("mobilising_armies_result_idle") ?: "${get("mobilising_armies_result_rank", "")}<br>${get("mobilising_armies_result_reward", "")}")
         }
     }
 
@@ -642,7 +661,7 @@ class MobilisingArmiesGame : Script {
         private val TEAMS = listOf("red", "green", "blue", "yellow")
         private val colours = mapOf("red" to "ff0000", "green" to "00ff00", "blue" to "0000ff", "yellow" to "ffff00")
         internal val tabs = listOf("mobilising_armies_side_camera", "mobilising_armies_side_command", "mobilising_armies_side_special", "mobilising_armies_side_units", "mobilising_armies_side_forfeit")
-        private val results = listOf("title", "reason", "rank", "reward", "breakdown")
+        private val results = listOf("title", "reason", "rank", "reward", "breakdown", "earned", "idle")
 
         // The pictures on the scenario's own Squad Commands buttons, hidden until shown
         internal val icons = mapOf("siege" to listOf("button4_icon_wall", "button5_collect"), "hoard" to listOf("button4_icon_cave_collect"), "rescue" to listOf("button4_icon_rescue", "button5_steal"))
@@ -772,20 +791,11 @@ class MobilisingArmiesGame : Script {
         }
 
         /**
-         * Reward credit time modifier after [ticks] of play: a straight line between the points either side
+         * Reward credit time modifier of a battle that lasted [ticks], by the whole minutes played
          */
-        internal fun timeModifier(minutes: List<Int>, modifiers: List<Int>, ticks: Int): Int {
-            val played = ticks.toDouble() / TICKS_PER_MINUTE
-            val after = minutes.indexOfFirst { it >= played }
-            if (after == -1) {
-                return modifiers.last()
-            }
-            if (after == 0) {
-                return modifiers.first()
-            }
-            val before = after - 1
-            val share = (played - minutes[before]) / (minutes[after] - minutes[before])
-            return (modifiers[before] + (modifiers[after] - modifiers[before]) * share).toInt()
+        internal fun timeModifier(ticks: Int): Int {
+            val modifiers = Tables.intList("mobilising_armies_time_modifiers.minutes.modifiers")
+            return modifiers[(ticks / TICKS_PER_MINUTE).coerceAtMost(modifiers.lastIndex)]
         }
 
         private fun gameTicks() = Settings["mobilisingArmies.gameMinutes", 30] * TICKS_PER_MINUTE

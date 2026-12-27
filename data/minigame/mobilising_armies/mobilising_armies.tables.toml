@@ -264,47 +264,65 @@ across = [-3, -1, 1, 3, -2, 0, 2, -2, 0, 2]
 forward = [4, 4, 4, 4, 2, 2, 2, 0, 0, 0]
 
 # Rank tiers: most credits that can be staked on a scenario (clientscript 2687), reward credit modifier and the officer who trades at that rank
+# base is the least reward credits a battle pays, on top of which everything else is counted: 100, 400 and 500 in footage
+# TODO estimate: base of 200 and 300, the one result of July 2009 at Rank 219 would need 400
 [mobilising_armies_ranks]
 rank = "int"
 stake = "int"
 modifier = "int"
+base = "int"
 officer = "string"
 
 [.tier_0]
 rank = 0
 stake = 10000
 modifier = 110
+base = 100
 officer = "serjeant_cole"
 
 [.tier_1]
 rank = 100
 stake = 12500
 modifier = 120
+base = 200
 officer = "commander_loman"
 
 [.tier_2]
 rank = 200
 stake = 15000
 modifier = 130
+base = 300
 officer = "war_chief_reeves"
 
 [.tier_3]
 rank = 300
 stake = 17500
 modifier = 140
+base = 400
 officer = "lord_marshal_brogan"
 
 [.tier_4]
 rank = 400
 stake = 20000
 modifier = 150
+base = 500
 officer = "lord_marshal_brogan"
+
+# Reward credits added or taken for how long a battle lasted, by whole minutes played; the last goes for every minute after.
+# Footage of 2009-2018, minutes left on the overlay: 26 -6,000, 25 -5,000, 24 -3,000, 23 -2,000, 22 to 20 nothing, 19 +1,000
+# TODO estimate: 29 and 28 (-10,000 if a squad defeated in Hoard pays 70), 27, 18 to 14 and, from one result of July 2009,
+# +2,000 from 13 on
+[mobilising_armies_time_modifiers]
+modifiers = "list<int>"
+
+[.minutes]
+modifiers = [-10000, -10000, -8000, -6000, -5000, -3000, -2000, 0, 0, 0, 1000, 1000, 1000, 1000, 1000, 1000, 2000]
 
 # Scenarios in unlock order. teams are the seats of a game, tents their command tents in the same order.
 # conditions and story are the Scenario options text (footage, February 2011)
-# time_modifiers is the reward credit time modifier at each of time_minutes played, in between it is a straight line
-# TODO estimate: fitted to footage of 2010-2012 results, Conflict -2,010 after 4 minutes and -780 after 7; Siege -5,000 after 5,
-# -1,700 after 7 and +1,300 after 11; Hoard -9,600 after 1-2. Everything outside those points is extended from them, Rescue copies Hoard
+# kill_modifier and objective_modifier are the percentage of the stake paid for winning as the last army or by the objective,
+# kill_reward the reward credits for each squad defeated (breakdown pages and results in footage, 2009-2018)
+# TODO estimate: Hoard and Rescue, copied from Siege; no win of either and no breakdown page is recorded
 [mobilising_armies_scenarios]
 id = "int"
 name = "string"
@@ -316,8 +334,7 @@ conditions = "string"
 story = "string"
 kill_modifier = "int"
 objective_modifier = "int"
-time_minutes = "list<int>"
-time_modifiers = "list<int>"
+kill_reward = "int"
 
 [.conflict]
 id = 1
@@ -331,10 +348,9 @@ region = 15963
 briefing_room = { x = 4000, y = 5921 }
 conditions = "Winning conditions:<br>Just one - kill your opponent.<br><br>Special tasks:<br>None."
 story = "Story:<br>Friendly 'war-games' exercises have gone bad, with two commanders falling out over a bet. Fight for your lives!"
-kill_modifier = 120
-objective_modifier = 120
-time_minutes = [0, 4, 7, 10, 30]
-time_modifiers = [-3650, -2010, -780, 450, 450]
+kill_modifier = 150
+objective_modifier = 150
+kill_reward = 120
 
 [.siege]
 id = 2
@@ -352,8 +368,7 @@ conditions = "Winning conditions:<br>Primary - Break into the castle.<br>Seconda
 story = "Story:<br>News has spread of a craggy island in the south seas, upon which stands a castle. Heavily fortified, it is rumoured to protect a rogue knight who was exiled for treason against the King of Falador." # TODO proper message: the rest was cut off in footage
 kill_modifier = 120
 objective_modifier = 150
-time_minutes = [0, 5, 7, 11, 30]
-time_modifiers = [-13250, -5000, -1700, 1300, 1300]
+kill_reward = 70
 
 [.hoard]
 id = 3
@@ -372,8 +387,7 @@ conditions = "Winning conditions:<br>Primary - Gather 100,000 gold.<br>Secondary
 story = "Story:<br>Legend tells of a huge dragon, living alone on an island far out to sea. It is said to bed down on a marvellous hoard of gold. Scouts have discovered that the dragon is not only real but asleep, so now's the best time to steal that gold!"
 kill_modifier = 120
 objective_modifier = 150
-time_minutes = [0, 1, 7, 30]
-time_modifiers = [-10000, -9600, 0, 0]
+kill_reward = 70
 
 [.rescue]
 id = 4
@@ -391,8 +405,7 @@ conditions = "Winning conditions:<br>Primary - Rescue 28 TzHaar.<br>Secondary - 
 story = "Story:<br>A colony of TzHaar has been discovered on a geologically unstable island. Save them from their steaming fissures before it is too late." # TODO proper message
 kill_modifier = 120
 objective_modifier = 150
-time_minutes = [0, 1, 7, 30]
-time_modifiers = [-10000, -9600, 0, 0]
+kill_reward = 70
 
 # Battle rules. A round is every squad in a fight striking once (footage: 5 ticks)
 # back_row is how far the back row of a formation stands from the command tent (footage: 6-7 tiles)
@@ -460,12 +473,6 @@ amount = 2
 
 [.rank_played]
 amount = 1
-
-[.reward_base]
-amount = 100
-
-[.reward_kill]
-amount = 70
 
 [.loss_modifier]
 amount = 100

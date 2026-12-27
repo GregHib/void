@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import walk
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.ui.close
@@ -289,6 +291,7 @@ class MobilisingArmiesBattleTest : WorldTest() {
 
     @Test
     fun `Winning pays rank and reward credits and unlocks the next scenario`() {
+        MobilisingArmiesScoreboard.entries.clear()
         val (red, blue) = battle(stake = 1000, rank = 305)
         val game = red.game()!!
         assertEquals(4000, red["mobilising_armies_investment_credits", 0])
@@ -298,21 +301,24 @@ class MobilisingArmiesBattleTest : WorldTest() {
         for (squad in Squads.squads(game, "blue")) {
             SquadCombat.hit(game, squad, 99_999, "red")
         }
-        // Seven minutes in the time modifier is -780
+        // Seven minutes in the time taken neither adds nor costs anything
         game["mobilising_armies_ticks"] = 699
         tick()
 
         assertTrue(game["mobilising_armies_over", false])
         assertEquals(307, red["mobilising_armies_rank", 0])
-        // 100 + (-780 + 10 kills x 70 + 1,000 x 140% x 120%), as in footage of August 2010
-        assertEquals(1700, red["mobilising_armies_reward_credits", 0])
+        // 400 + 10 kills x 120 + 1,000 x 140% x 150%, as in footage of August 2010
+        assertEquals(3700, red["mobilising_armies_reward_credits", 0])
+        assertFalse(red.contains("mobilising_armies_result_idle"))
+        assertFalse(red["mobilising_armies_result_breakdown", ""].contains("Squad level"))
         assertEquals(2, red["mobilising_armies_scenario_unlocked", 0])
         assertEquals(9, red.inventory.count("dwarf_squad_light") + red.inventory.count("dwarf_squad_heavy") + red.inventory.count("goblin_squad_heavy") + red.inventory.count("elf_squad_heavy"))
         assertEquals(1, red.inventory.count("dwarf_squad_heavy_defeated"))
         assertEquals("dwarf_squad_heavy_defeated", red.inventory[3].id)
-        // The loser gave too few orders to gain rank: 100 + (-780 + 1 kill x 70 + 1,000 x 140% x 100%)
+        // The loser gave too few commands to gain rank or be paid
         assertEquals(305, blue["mobilising_armies_rank", 0])
-        assertEquals(790, blue["mobilising_armies_reward_credits", 0])
+        assertEquals(0, blue["mobilising_armies_reward_credits", 0])
+        assertTrue(blue["mobilising_armies_result_idle", ""].contains("issue at least 10 commands."))
         assertEquals(2, blue["mobilising_armies_scenario_unlocked", 0])
         assertEquals(10, blue.inventory.items.count { it.id.endsWith("_defeated") })
 
@@ -417,7 +423,58 @@ class MobilisingArmiesBattleTest : WorldTest() {
 
         tick(5)
         assertEquals("YOU WON", blue["mobilising_armies_result_title", ""])
+        assertTrue(red.containsMessage("You decided to forfeit the game."))
+        // The winner hadn't given ten commands: no reward, but their investment back
+        assertTrue(blue["mobilising_armies_result_idle", ""].contains("your investment has been refunded."))
+        assertEquals(0, blue["mobilising_armies_reward_credits", 0])
+        assertEquals(5000, blue["mobilising_armies_investment_credits", 0])
     }
+
+    /**
+     * Results read from footage: scenario, stake, Rank before, squads defeated, minutes left, won and reward credits earned
+     */
+    @TestFactory
+    fun `Reward credits match results in footage`() = listOf(
+        Result("conflict", 2000, 350, 4, 22, true, 5080), // Breakdown page, August 2010
+        Result("siege", 20_000, 411, 5, 24, true, 33_850), // Breakdown page, September 2011
+        Result("conflict", 1000, 323, 10, 19, true, 4700),
+        Result("conflict", 1000, 321, 9, 23, true, 1580),
+        Result("conflict", 1000, 305, 10, 23, true, 1700),
+        Result("conflict", 5000, 345, 10, 26, true, 6100),
+        Result("conflict", 1000, 339, 9, 25, true, 400),
+        Result("conflict", 17_500, 318, 10, 21, true, 38_350),
+        Result("siege", 17_500, 358, 7, 24, true, 27_290),
+        Result("siege", 17_500, 354, 20, 19, true, 32_200),
+        Result("siege", 0, 399, 0, 26, true, 400),
+        Result("siege", 17_500, 320, 10, 26, false, 19_600),
+        Result("siege", 14_000, 336, 8, 26, false, 14_560),
+        Result("siege", 10_000, 47, 9, 25, false, 6730),
+        Result("siege", 500, 21, 8, 26, false, 100),
+        Result("hoard", 20_000, 9250, 10, 28, false, 21_200),
+    ).mapIndexed { index, result ->
+        dynamicTest(result.toString()) {
+            val player = commander("player$index", 0, result.rank)
+            val other = commander("other$index")
+            player["mobilising_armies_investment_credits"] = result.stake
+            player["mobilising_armies_stake"] = result.stake
+            MobilisingArmiesGame.start(result.scenario, listOf(player, other))
+            tick(8)
+            val game = player.game()!!
+            player["mobilising_armies_orders"] = 10
+            val beaten = if (result.won) other else player
+            // The squads that decide the battle are counted as they fall
+            player["mobilising_armies_squads_defeated"] = result.kills - if (result.won) 10 else 0
+            for (squad in Squads.squads(game, beaten["mobilising_armies_team", ""])) {
+                SquadCombat.hit(game, squad, 99_999, (if (result.won) player else other)["mobilising_armies_team", ""])
+            }
+            game["mobilising_armies_ticks"] = (29 - result.minutesLeft) * 100 + 49
+            tick()
+            assertTrue(game["mobilising_armies_over", false])
+            assertEquals(result.earned, player["mobilising_armies_reward_credits", 0])
+        }
+    }
+
+    private data class Result(val scenario: String, val stake: Int, val rank: Int, val kills: Int, val minutesLeft: Int, val won: Boolean, val earned: Int)
 
     @Test
     fun `Time running out ends the battle for everyone`() {
