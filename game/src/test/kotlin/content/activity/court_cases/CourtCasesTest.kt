@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import skipDialogues
+import walk
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
@@ -93,6 +94,8 @@ internal class CourtCasesTest : WorldTest() {
         advance(player, 12)
 
         assertEquals(1, player["court_reward", 0])
+        val offset = player.instanceOffset()
+        assertTrue((1813..1825).any { x -> (4239..4246).any { y -> GameObjects.at(Tile(x, y).add(offset)).any { it.id.startsWith("party_balloon") } } })
         val gate = GameObjects.find(Tile(1820, 4239).add(player.instanceOffset()), "court_gate")
         player.objectOption(gate, "Exit")
         tick(12)
@@ -132,6 +135,36 @@ internal class CourtCasesTest : WorldTest() {
             player["court_summons_wanted"] = true
             assertTrue(mutableListOf<ItemDrop>().also { table.collect(it, player, roll) }.any { it.id == "court_summons" }, name)
         }
+    }
+
+    @Test
+    fun `The prosecutor can step along the desk and no further`() {
+        val player = lawyer("court-step")
+        pickSide(player, 2)
+        enterCourt(player)
+        val desk = player.tile
+
+        player.walk(desk.addX(1))
+        tick(3)
+        assertEquals(desk.addX(1), player.tile)
+        player.walk(desk.addX(2))
+        tick(3)
+        assertEquals(desk.addX(1), player.tile)
+        player.walk(desk)
+        tick(3)
+        assertEquals(desk, player.tile)
+    }
+
+    @Test
+    fun `The defender can't leave the desk`() {
+        val player = lawyer("court-stay")
+        pickSide(player, 1)
+        enterCourt(player)
+        val desk = player.tile
+
+        player.walk(desk.addX(1))
+        tick(3)
+        assertEquals(desk, player.tile)
     }
 
     @Test

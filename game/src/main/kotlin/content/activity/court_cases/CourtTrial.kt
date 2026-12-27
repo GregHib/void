@@ -12,6 +12,7 @@ import content.quest.clearInstance
 import content.quest.instanceOffset
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
@@ -24,7 +25,12 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.male
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
+import world.gregs.voidps.engine.entity.obj.remove
+import world.gregs.voidps.engine.map.collision.Collisions
+import world.gregs.voidps.engine.map.collision.check
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
@@ -106,6 +112,26 @@ class CourtTrial : Script {
             open("fade_in")
         }
 
+        // https://runescape.wiki/w/Court_Cases?oldid=5098513 "If one lands on either of these squares you can click on it to
+        // pop it... All other balloons cannot be popped." "You can't reach that." follows the verdict in a recording of
+        // 9 June 2010 (youtu.be/OGLuuNsiPzQ at 597 s).
+        objectApproach("Burst", "party_balloon_*") { (target) ->
+            if (!get("court_in_trial", false)) {
+                return@objectApproach
+            }
+            approachRange(DESK_RANGE)
+            steps.clear()
+            val reach: List<Int> = get("no_movement_tiles") ?: listOf(tile.id)
+            if (target.tile.id !in reach || !GameObjects.contains(target)) {
+                message("You can't reach that.")
+                return@objectApproach
+            }
+            anim("prison_pete_stomp")
+            sound("prison_pete_balloon_pop")
+            target.remove(collision = false)
+            GameObjects.add("${target.id}_popped", target.tile, target.shape, target.rotation, ticks = 2, collision = false)
+        }
+
         // TODO proper message
         blockTeleports("You can't teleport out of the courtroom.") { get("court_in_trial", false) }
 
@@ -154,6 +180,9 @@ class CourtTrial : Script {
         private const val EVIDENCE_TOPICS = 5
         private const val JUDGE_RANGE = 5
         private const val DESK_RANGE = 6
+        private const val BALLOONS = 20
+        private const val BALLOON_TICKS = 200
+        private val balloons = listOf("yellow", "red", "blue", "green", "purple", "white", "pair", "trio")
         private const val REACTION_TICKS = 4
 
         // The verdict's arithmetic is a guess: the wiki only says choices are "good, inconsequential or severely damage"
@@ -194,10 +223,13 @@ class CourtTrial : Script {
             NPCs.add("court_stand_$case", stand.add(offset), Direction.SOUTH)
             NPCs.add("court_jury", juryVoice.add(offset), Direction.EAST)
             // https://runescape.wiki/w/Court_Cases?oldid=3823739 "As prosecutor, you are only able to move between the two
-            // squares behind your table... As defender, you cannot move at all". Both are kept to one square here.
+            // squares behind your table... As defender, you cannot move at all". The desk is two tiles wide.
             player.tele((if (prosecuting) prosecutionDesk else defenceDesk).add(offset))
             player.face(Direction.NORTH)
             player["no_movement_message"] = "You can't leave your desk during a trial." // TODO proper message
+            if (prosecuting) {
+                player["no_movement_tiles"] = listOf(prosecutionDesk.add(offset).id, prosecutionDesk.addX(1).add(offset).id)
+            }
             player["court_in_trial"] = true
             player.open("fade_in")
             player.delay(2)
@@ -293,6 +325,7 @@ class CourtTrial : Script {
          * Ends the trial in the player's favour without a summary.
          */
         fun win(player: Player) {
+            celebrate(player)
             player["court_reward"] = player["court_case", 0]
             player["court_stand"] = 0
             player.message("Collect your reward from the court clerk when you leave the courtroom.")
@@ -339,12 +372,31 @@ class CourtTrial : Script {
             player["court_verdict_given"] = false
             player["court_stand"] = 0
             player.clear("no_movement_message")
+            player.clear("no_movement_tiles")
             player.clearCamera()
             player.clearInstance()
             player.tele(courthouse)
         }
 
         private fun decided(topic: Int) = if (topic <= EVIDENCE_TOPICS) "court_evidence_$topic" else "court_witness_${topic - EVIDENCE_TOPICS}"
+
+        /**
+         * "When you win a case, balloons drop from the ceiling." (https://runescape.wiki/w/Court_Cases?oldid=5098513), there
+         * from the day of release (youtu.be/OGLuuNsiPzQ at 587 s). How many and where they land is a guess.
+         */
+        private fun celebrate(player: Player) {
+            if (player["court_balloons", false]) {
+                return
+            }
+            player["court_balloons"] = true
+            val offset = player.instanceOffset()
+            val floor = (1813..1825).flatMap { x -> (4239..4246).map { y -> Tile(x, y).add(offset) } }
+            for (tile in floor.filter(::free).shuffled(random).take(BALLOONS)) {
+                GameObjects.add("party_balloon_${balloons.random(random)}", tile, ticks = BALLOON_TICKS, collision = false)
+            }
+        }
+
+        private fun free(tile: Tile) = GameObjects.getLayer(tile, ObjectLayer.GROUND) == null && !Collisions.check(tile, CollisionFlag.FLOOR or CollisionFlag.OBJECT)
 
         private fun reset(player: Player) {
             for (i in 1..EVIDENCE_TOPICS) {
@@ -358,6 +410,7 @@ class CourtTrial : Script {
             player["court_told_evidence"] = false
             player["court_told_summary"] = false
             player["court_verdict_given"] = false
+            player["court_balloons"] = false
         }
 
         private fun react(player: Player, anim: String, line: String) {
@@ -594,6 +647,7 @@ class CourtTrial : Script {
                     player.statement(result)
                     player.clearCamera()
                     player.message("Verdict: $result")
+                    celebrate(player)
                     when {
                         prosecuting -> player.npc<Neutral>("court_judge", "You are hereby declared guilty by a Jury of your peers. You will be sentenced in due course.")
                         case == HAM -> player.npc<Neutral>("court_judge", "The verdict of this court is that the cave goblin Gamdin knowingly entered a dangerous area and stole from the H.A.M. group. Gamdin will be made to compensate the H.A.M. group in due course.")
