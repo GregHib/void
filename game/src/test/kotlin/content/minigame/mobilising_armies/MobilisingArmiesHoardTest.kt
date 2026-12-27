@@ -156,6 +156,11 @@ class MobilisingArmiesHoardTest : WorldTest() {
         tick(5)
 
         assertEquals("won", game["mobilising_armies_status_${teams.last()}", ""])
+        // Scenario Scores says how the battle was won
+        val scores: List<String> = player["mobilising_armies_scores", emptyList()]
+        assertEquals(1, scores.count { it == "End status: Won - objective completed" })
+        assertEquals(1, scores.count { it == "End status: Lost - objective completed by another team" })
+        assertFalse(scores.contains("End status: Won - last team on the field"))
     }
 
     @Test

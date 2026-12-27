@@ -308,7 +308,7 @@ class MobilisingArmiesGame : Script {
         val remaining = playing(game)
         when {
             objective != null -> finish(game, objective, scenario.objectiveReason)
-            remaining.size <= 1 -> finish(game, remaining.firstOrNull(), "You were leading the last surviving army.")
+            remaining.size <= 1 -> finish(game, remaining.firstOrNull(), LAST_ARMY)
             // Nobody is left to command the squads still standing
             remaining.none { game.contains("mobilising_armies_commander_$it") } -> finish(game, null, "")
         }
@@ -319,6 +319,7 @@ class MobilisingArmiesGame : Script {
      */
     private fun finish(game: NPC, winner: String?, reason: String) {
         game["mobilising_armies_over"] = true
+        game["mobilising_armies_objective"] = winner != null && reason != LAST_ARMY
         for (colour in playing(game)) {
             game["mobilising_armies_status_$colour"] = if (colour == winner) {
                 "won"
@@ -334,7 +335,7 @@ class MobilisingArmiesGame : Script {
                 continue
             }
             when (winner) {
-                colour -> commander.settle(game, if (reason == "You were leading the last surviving army.") "won" else "objective", reason)
+                colour -> commander.settle(game, if (reason == LAST_ARMY) "won" else "objective", reason)
                 null -> commander.settle(game, "timeout", "The battle ran out of time.") // TODO proper message
                 else -> commander.settle(game, "lost", "Another army completed the objective.") // TODO proper message
             }
@@ -474,14 +475,17 @@ class MobilisingArmiesGame : Script {
                 return@flatMap listOf("", "", "", "")
             }
             val status = when (game["mobilising_armies_status_$colour", ""]) {
-                "won" -> "Won - last team on the field" // TODO proper message: winning by the scenario's objective
+                // Footage, 2009: "Won - last team on the field", "Lost - all units defeated" and "Not available"
+                "won" -> if (game["mobilising_armies_objective", false]) "Won - objective completed" else "Won - last team on the field" // TODO proper message: winning by the scenario's objective
                 "defeated" -> "Lost - all units defeated"
                 "forfeit" -> "Lost - forfeited" // TODO proper message
-                "lost", "timeout" -> "Lost" // TODO proper message
+                "lost" -> "Lost - objective completed by another team" // TODO proper message
+                "timeout" -> "Lost - out of time" // TODO proper message
                 else -> "Not available"
             }
             listOf(
-                "${colour.replaceFirstChar { it.uppercase() }} team",
+                // Footage, 2009: each team's name is in its colour
+                "<col=${colours[colour]}>${colour.replaceFirstChar { it.uppercase() }} team",
                 "Squads left: ${Squads.squads(game, colour).size}/$SQUADS",
                 "Squads defeated by army: ${game["mobilising_armies_kills_$colour", 0]}",
                 "End status: $status",
@@ -606,6 +610,7 @@ class MobilisingArmiesGame : Script {
         // Five tiles a click, four each way on a diagonal, clockwise from north (clientscripts 2613-2616)
         private val PAN = listOf(0 to 5, 4 to 4, 5 to 0, 4 to -4, 0 to -5, -4 to -4, -5 to 0, -4 to 4)
         private const val CAMERA_PITCH = 180
+        private const val LAST_ARMY = "You were leading the last surviving army."
         private const val INVESTED_PHRASE = 2
         private const val RANK_PHRASE = 3
 

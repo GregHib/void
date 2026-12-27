@@ -261,6 +261,10 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals(2, blue["mobilising_armies_scenario_unlocked", 0])
         assertEquals(10, blue.inventory.items.count { it.id.endsWith("_defeated") })
 
+        val scores: List<String> = red["mobilising_armies_scores", emptyList()]
+        assertEquals(listOf("<col=ff0000>Red team", "Squads left: 9/10", "Squads defeated by army: 10", "End status: Won - last team on the field"), scores.take(4))
+        assertTrue(scores.contains("End status: Lost - all units defeated"))
+
         tick(5)
         assertTrue(red.tile in Areas["mobilising_armies_conflict_briefing_room"])
         assertFalse(red.appearance.hidden)
