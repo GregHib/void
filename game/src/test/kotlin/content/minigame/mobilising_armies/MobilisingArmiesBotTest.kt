@@ -173,7 +173,7 @@ class MobilisingArmiesBotTest : WorldTest() {
         assertTrue(bots.all { it["mobilising_armies_settled", false] })
         assertTrue(bots.any { it["mobilising_armies_rank", 0] > ranks.getValue(it) })
         // Bots are kept off the scoreboard
-        assertTrue(MobilisingArmiesScoreboard.top.none { entry -> bots.any { it.name == entry.first } })
+        assertTrue(MobilisingArmiesScoreboard.entries.none { entry -> bots.any { it.name == entry.name } })
         tick(12)
         assertEquals(0, Players.size)
         assertFalse(NPCs.contains(game))

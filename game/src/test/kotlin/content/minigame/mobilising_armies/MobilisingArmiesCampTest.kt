@@ -4,6 +4,7 @@ import WorldTest
 import containsMessage
 import interfaceOption
 import itemOption
+import kotlinx.coroutines.runBlocking
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,13 +14,18 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.dialogue.Dialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.timer.resetCurrentTime
+import world.gregs.voidps.engine.timer.setCurrentTime
 import world.gregs.voidps.type.Tile
+import java.util.concurrent.TimeUnit
 
 class MobilisingArmiesCampTest : WorldTest() {
 
@@ -65,19 +71,64 @@ class MobilisingArmiesCampTest : WorldTest() {
         }
         Settings.load(mapOf("storage.disabled" to "false"))
         try {
-            MobilisingArmiesScoreboard.top.clear()
+            MobilisingArmiesScoreboard.entries.clear()
             for (player in players) {
                 MobilisingArmiesScoreboard.record(player)
             }
             val expected = (11 downTo 2).map { "commander $it" to it * 10 }
-            assertEquals(expected, MobilisingArmiesScoreboard.top)
+            assertEquals(expected, MobilisingArmiesScoreboard.top())
 
-            MobilisingArmiesScoreboard.top.clear()
+            // The file is written off the game thread, with the eleventh for when one of the ten drops off
+            runBlocking {
+                MobilisingArmiesScoreboard.saving!!.join()
+            }
+            val saved = MobilisingArmiesScoreboard.entries.toList()
+            MobilisingArmiesScoreboard.entries.clear()
             MobilisingArmiesScoreboard.load()
-            assertEquals(expected, MobilisingArmiesScoreboard.top)
+            assertEquals(saved, MobilisingArmiesScoreboard.entries)
+            assertEquals(11, saved.size)
+            assertEquals(expected, MobilisingArmiesScoreboard.top())
         } finally {
             Settings.load(mapOf("storage.disabled" to "true"))
-            MobilisingArmiesScoreboard.top.clear()
+            MobilisingArmiesScoreboard.entries.clear()
+        }
+    }
+
+    @Test
+    fun `Players who haven't played lately drop off the scoreboard`() {
+        val days = Tables.int("mobilising_armies_battle.scoreboard_days.amount")
+        val (first, second, third) = (1..3).map { index ->
+            val player = createPlayer(Tile(2412, 2840), "commander $index")
+            player["mobilising_armies_rank"] = index * 10
+            player
+        }
+        var day = 100L
+        setCurrentTime { TimeUnit.DAYS.toMillis(day) }
+        try {
+            MobilisingArmiesScoreboard.entries.clear()
+            MobilisingArmiesScoreboard.record(first)
+            MobilisingArmiesScoreboard.record(second)
+            day += days - 1
+            MobilisingArmiesScoreboard.record(third)
+            assertEquals(listOf("commander 3" to 30, "commander 2" to 20, "commander 1" to 10), MobilisingArmiesScoreboard.top())
+
+            // Playing again keeps a place, with the rank of the day
+            first["mobilising_armies_rank"] = 25
+            MobilisingArmiesScoreboard.record(first)
+            day += 2
+            assertEquals(listOf("commander 3" to 30, "commander 1" to 25), MobilisingArmiesScoreboard.top())
+            val viewer = createPlayer(Tile(2412, 2841), "viewer")
+            viewer.open("mobilising_armies_scoreboard")
+            assertTrue(viewer.hasOpen("mobilising_armies_scoreboard"))
+
+            // And a place lost is there again after the next battle
+            MobilisingArmiesScoreboard.record(second)
+            assertEquals(listOf("commander 3" to 30, "commander 1" to 25, "commander 2" to 20), MobilisingArmiesScoreboard.top())
+            day += days + 1
+            assertEquals(emptyList<Pair<String, Int>>(), MobilisingArmiesScoreboard.top())
+        } finally {
+            resetCurrentTime()
+            MobilisingArmiesScoreboard.entries.clear()
         }
     }
 

@@ -486,6 +486,10 @@ amount = 8
 [.camera_zoom]
 amount = 3
 
+# TODO estimate: days since their last battle for which a player has "played recently" and stays on the scoreboards
+[.scoreboard_days]
+amount = 14
+
 # Tutorial progress (varbit 6348) at which Junior Cadet Mal's training is over
 [.tutorial_finished]
 amount = 28

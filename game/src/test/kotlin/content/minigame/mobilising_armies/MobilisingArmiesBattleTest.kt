@@ -337,7 +337,7 @@ class MobilisingArmiesBattleTest : WorldTest() {
         red.close("mobilising_armies_results")
         assertTrue(red.hasOpen("mobilising_armies_waiting_room"))
         // Both are on the scoreboard, highest rank first
-        assertEquals(listOf(red.name to 307, blue.name to 305), MobilisingArmiesScoreboard.top.filter { it.first == red.name || it.first == blue.name })
+        assertEquals(listOf(red.name to 307, blue.name to 305), MobilisingArmiesScoreboard.top().filter { it.first == red.name || it.first == blue.name })
         red.open("mobilising_armies_scoreboard")
         assertTrue(red.hasOpen("mobilising_armies_scoreboard"))
         assertFalse(red.hasOpen("mobilising_armies_waiting_room"))
