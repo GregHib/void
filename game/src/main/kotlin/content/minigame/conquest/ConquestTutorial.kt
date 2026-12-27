@@ -258,7 +258,7 @@ class ConquestTutorial : Script {
             stage == "use_battle_cry" -> wrong("You do not need to select a troop at the moment.")
             required == null && before(stage, "select_scout") -> wrong("Selecting troops will be covered later on in the tutorial.")
             required == null -> wrong("You can only select a troop in the Selection phase.")
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             troop.id != required && required == "conq_scout_dark" -> wrong("Try selecting your Scout for now.")
             troop.id != required -> wrong("Try selecting your Archer for now.")
             else -> {
@@ -279,13 +279,14 @@ class ConquestTutorial : Script {
 
     private fun Player.details(troop: NPC) {
         val stage: String = get("conquest_tutorial") ?: return
-        when (stage) {
-            "select_scout" -> wrong("You don't need to view another troop's details at the moment.")
-            "details" if troop.id == "conq_scout_dark" -> {
+        when {
+            stage == "select_scout" -> wrong("You don't need to view another troop's details at the moment.")
+            stage == "details" && troop.id == "conq_scout_dark" -> {
                 clearHint(HintType.NPC)
                 showTroopDetails(troop)
                 set("conquest_tutorial", "details_info")
             }
+            before(stage, "details") -> wrong("Troop details will be covered later in the tutorial.")
             else -> showTroopDetails(troop)
         }
     }
@@ -299,7 +300,7 @@ class ConquestTutorial : Script {
         when (stage) {
             "attack_scout" if target.id == "conq_scout_light" -> fire(archer, target, "officer")
             "skip_attack" if target.id == "conq_knight_light" -> fire(archer, target, "broken_advance")
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             else -> wrong("You do not need to attack at the moment.")
         }
     }
@@ -318,10 +319,10 @@ class ConquestTutorial : Script {
     private fun Player.command(id: String, target: NPC) {
         val stage: String = get("conquest_tutorial") ?: return
         when {
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             stage != "use_battle_cry" -> wrong("You do not need to use a Command at the moment.")
             id != "conquest_commands:command_1" -> wrong("You do not need to use this Command during the tutorial.")
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             target.id != "conq_archer_dark" -> wrong("Try using Battle Cry on your Archer.")
             else -> {
                 clearHint(HintType.NPC)
