@@ -64,10 +64,26 @@ class MobilisingArmiesLobby : Script {
             }
 
             entered("mobilising_armies_${scenario.rowId}_briefing_room") {
-                open("mobilising_armies_waiting_room")
-                interfaces.sendText("mobilising_armies_waiting_room", "scenario_name", scenario.string("name"))
-                // Junior Cadet Mina fills in the rest on her next tick
-                clear("mobilising_armies_overlay")
+                // Back from a battle the overlay waits for the results scroll to be put away
+                if (!contains("mobilising_armies_debrief")) {
+                    overlay(scenario)
+                }
+            }
+
+            // Footage, 2009 and 2010: the overlay isn't drawn behind the results scroll or Scenario Scores
+            for (screen in listOf("mobilising_armies_results", "mobilising_armies_scoreboard", "mobilising_armies_scenario_scores")) {
+                interfaceOpened(screen) {
+                    close("mobilising_armies_waiting_room")
+                }
+
+                interfaceClosed(screen) {
+                    if (screen == "mobilising_armies_results") {
+                        clear("mobilising_armies_debrief")
+                    }
+                    if (tile in Areas["mobilising_armies_${scenario.rowId}_briefing_room"] && !contains("mobilising_armies_debrief")) {
+                        overlay(scenario)
+                    }
+                }
             }
 
             exited("mobilising_armies_${scenario.rowId}_briefing_room") {
@@ -289,6 +305,13 @@ class MobilisingArmiesLobby : Script {
             player.interfaces.sendText("mobilising_armies_waiting_room", "players", text.substringAfter("|"))
         }
         return Timer.CONTINUE
+    }
+
+    private fun Player.overlay(scenario: RowDefinition) {
+        open("mobilising_armies_waiting_room")
+        interfaces.sendText("mobilising_armies_waiting_room", "scenario_name", scenario.string("name"))
+        // Junior Cadet Mina fills in the rest on her next tick
+        clear("mobilising_armies_overlay")
     }
 
     companion object {

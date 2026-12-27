@@ -505,6 +505,8 @@ class MobilisingArmiesGame : Script {
             }
             val colour: String = get("mobilising_armies_team", "none")
             val loot: Map<String, Int> = get("mobilising_armies_loot", emptyMap())
+            // Footage, 2009 and 2010: the room's "Players waiting" overlay isn't there on the way back from a battle
+            set("mobilising_armies_debrief", true)
             leave(room)
             // What the squads found exploring, commanders carry nothing but contracts into a battle
             for ((item, amount) in loot) {

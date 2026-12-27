@@ -14,13 +14,16 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import walk
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.appearance
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -267,6 +270,8 @@ class MobilisingArmiesBattleTest : WorldTest() {
 
         tick(5)
         assertTrue(red.tile in Areas["mobilising_armies_conflict_briefing_room"])
+        // The room's overlay stays away until the results scroll has been read
+        assertFalse(red.hasOpen("mobilising_armies_waiting_room"))
         assertFalse(red.appearance.hidden)
         assertFalse(red.contains("mobilising_armies_game"))
         assertFalse(red.contains("remote_interact"))
@@ -279,6 +284,14 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals("You gained 2 Rank points.<br>You now have 307 Rank points.", red["mobilising_armies_result_rank", ""])
         assertEquals("YOU LOST", blue["mobilising_armies_result_title", ""])
         red.interfaceOption("mobilising_armies_results", "show_breakdown", "Show breakdown")
+        assertFalse(red.hasOpen("mobilising_armies_waiting_room"))
+        red.close("mobilising_armies_results")
+        assertTrue(red.hasOpen("mobilising_armies_waiting_room"))
+        // Both are on the scoreboard, highest rank first
+        assertEquals(listOf(red.name to 307, blue.name to 305), MobilisingArmiesScoreboard.top.filter { it.first == red.name || it.first == blue.name })
+        red.open("mobilising_armies_scoreboard")
+        assertTrue(red.hasOpen("mobilising_armies_scoreboard"))
+        assertFalse(red.hasOpen("mobilising_armies_waiting_room"))
         // The battle is cleared away once both commanders have left
         assertFalse(NPCs.contains(game))
         assertTrue(NPCs.at(game.tile.regionLevel).isEmpty())
