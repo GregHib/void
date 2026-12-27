@@ -615,6 +615,23 @@ class MobilisingArmiesBattleTest : WorldTest() {
     /**
      * A Conflict between two players, red is always the first
      */
+    @Test
+    fun `Clicks made in one tick are all carried out in order`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val (first, second) = Squads.squads(game, "red").sortedBy { it["mobilising_armies_slot", 0] }
+        val enemy = Squads.squads(game, "blue").first()
+
+        red.npcOption(first, "Select")
+        red.npcOption(enemy, "Attack-Squad")
+        red.npcOption(second, "Select")
+        tick()
+
+        assertEquals("attack", first["mobilising_armies_order", ""])
+        assertEquals("idle", second["mobilising_armies_order", "idle"])
+        assertEquals(second.index, red["mobilising_armies_selected", -1])
+    }
+
     private fun battle(stake: Int = 0, rank: Int = 0): Pair<Player, Player> {
         val first = commander("first", stake, rank)
         val second = commander("second", stake, rank)
