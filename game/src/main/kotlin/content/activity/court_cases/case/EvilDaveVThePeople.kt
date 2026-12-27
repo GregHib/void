@@ -809,6 +809,15 @@ class EvilDaveVThePeople :
         npc<Neutral>("court_judge", "I believe we've heard enough.")
     }
 
+    override suspend fun Player.aftermath(verdict: Verdict) {
+        val line = when {
+            !CourtCases.prosecuting(this) -> if (verdict == Verdict.Won) "NO! I want to appeal! I AM TERRIFYINGLY EVIL!" else "Alright! I'm TOTALLY EVIL!"
+            verdict == Verdict.Won -> "Alright! I'm TOTALLY EVIL."
+            else -> "How could they not see how TOTALLY EVIL I am?"
+        }
+        npc<Neutral>("evil_dave_edgeville_dungeon", line)
+    }
+
     override suspend fun Player.opposition() {
         if (CourtCases.prosecuting(this)) {
             defence()

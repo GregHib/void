@@ -69,11 +69,28 @@ class CourtTrial : Script {
                 npc<Neutral>(target.id, "Balloons we can handle; it's when the dancing knights show up that it gets troublesome.")
                 return@npcApproach
             }
-            val case = cases[get("court_case", 0)] ?: return@npcApproach
+            val number = get("court_case", 0)
+            val case = cases[number] ?: return@npcApproach
             player<Quiz>("Could you state your case for me?")
-            npc<Neutral>(target.id, "Sure.")
-            with(case) {
-                opposition()
+            // Only the second batch of cases have a summary.
+            val summary = Tables.stringListOrNull("court_cases.$number.${if (target.id == "court_prosecutor") "prosecution" else "defence"}_summary")?.joinToString(" ")
+            if (summary.isNullOrEmpty()) {
+                npc<Neutral>(target.id, "Sure.")
+                with(case) {
+                    opposition()
+                }
+                return@npcApproach
+            }
+            npc<Quiz>(target.id, "Sure. Would you like a summary or the full case?")
+            choice("What would you like?") {
+                option("Summary") {
+                    npc<Neutral>(target.id, summary)
+                }
+                option("Full case") {
+                    with(case) {
+                        opposition()
+                    }
+                }
             }
         }
 
@@ -103,11 +120,12 @@ class CourtTrial : Script {
     private suspend fun Player.judge() {
         npc<Quiz>("court_judge", "What can I do for you?")
         choice("What would you like to ask?") {
-            option<Quiz>("Your Honour, could you explain what I need to do?") {
+            option("Your Honour, could you explain what I need to do?") {
+                player<Quiz>("Your Honour, could you remind me of what I need to do?")
                 advice()
             }
-            option<Neutral>("Your Honour, I'd like to present evidence.") {
-                evidence(this, announce = false)
+            option("Your Honour, I'd like to present evidence.") {
+                evidence(this)
             }
             option("Your Honour, I'd like to call a witness.") {
                 player<Neutral>("Your Honour, I would like to call a witness.")
@@ -188,7 +206,7 @@ class CourtTrial : Script {
                 with(trial) {
                     player.opening()
                 }
-                evidence(player, announce = false)
+                evidence(player, opening = true)
                 return
             }
             if (player["court_judge_explained", 0] == 0) {
@@ -313,7 +331,7 @@ class CourtTrial : Script {
                     player.opposition()
                 }
             }
-            pronounce(player, case, verdict)
+            pronounce(player, case, trial, verdict)
         }
 
         fun leave(player: Player) {
@@ -388,23 +406,38 @@ class CourtTrial : Script {
             player.npc<Neutral>("court_judge", "Now, let's get started. The Prosecution may begin.")
         }
 
-        private suspend fun evidence(player: Player, announce: Boolean = true) {
-            val trial = cases[player["court_case", 0]] ?: return
-            if (announce) {
+        /**
+         * The evidence menu; [opening] when the judge moves straight on to it after the Prosecution's opening statement.
+         */
+        private suspend fun evidence(player: Player, announce: Boolean = true, opening: Boolean = false) {
+            val case = player["court_case", 0]
+            val trial = cases[case] ?: return
+            if (announce && !opening) {
                 player.player<Neutral>("Your Honour, I'd like to present evidence.")
             }
             if (trial.evidence(player).isEmpty()) {
-                // Cases argued on witnesses alone have no evidence menu.
-                witnesses(player)
+                when {
+                    opening -> witnesses(player)
+                    case == MIME || case == BARBARIANS -> player.npc<Neutral>("court_judge", "There is no evidence to present for this case. You had best stick to calling witnesses.")
+                    else -> {
+                        player.statement("You have no physical evidence to present.")
+                        player.player<Sad>("Hmm, maybe I should have spent more time researching the case.")
+                    }
+                }
                 return
             }
             while (player["court_in_trial", false] && player["court_reward", 0] == 0) {
                 val options = trial.evidence(player)
-                val picked = pick(player, "What evidence do you want to present?", options + "None. I want to move on to witnesses.")
+                val picked = pick(player, "What evidence do you want to present?", options + if (case == GRAVEDIGGER) "None. I'd like to summarise my case." else "None. I want to move on to witnesses.")
                 if (picked == -1) {
                     return
                 }
                 if (picked > options.size) {
+                    if (case == GRAVEDIGGER) {
+                        player.player<Neutral>("Your Honour, I am ready to summarise my case.")
+                        appeal(player)
+                        return
+                    }
                     if (!allEvidence(player, trial)) {
                         player.npc<Neutral>("court_judge", "You should really present your physical evidence before calling witnesses.")
                     }
@@ -429,13 +462,36 @@ class CourtTrial : Script {
         }
 
         private suspend fun witnesses(player: Player) {
-            val trial = cases[player["court_case", 0]] ?: return
+            val case = player["court_case", 0]
+            val trial = cases[case] ?: return
+            // The first case words its menu differently to the rest.
+            val first = case == MUGGER
+            val back = when (case) {
+                MUGGER -> "I would like to return to the physical evidence."
+                BARBARIANS -> null
+                EVIL_TWIN, RICK_TURPENTINE, MISS_SCHISM, ERNEST, HAM -> "No one at this time. I would like to return to evidence."
+                else -> "No one at this time. I would like to present physical evidence."
+            }
             while (player["court_in_trial", false] && player["court_reward", 0] == 0) {
                 val options = trial.witnesses(player)
-                val picked = pick(player, "Select an option", options + "I would like to return to the physical evidence." + "I would like to finish and summarise my case.")
+                if (options.isEmpty()) {
+                    if (case == GRAVEDIGGER) {
+                        player.npc<Neutral>("court_judge", "There aren't any witnesses to this crime. You'll have to use physical evidence.")
+                    } else {
+                        player.npc<Neutral>("court_judge", "You haven't interviewed anyone, so you have no witness to call.")
+                    }
+                    return
+                }
+                val menu = options + listOfNotNull(back) + if (first) "I would like to finish and summarise my case." else "No one at this time. I would like to finish and summarise my case."
+                val picked = pick(player, if (first) "Select an option" else "Choose your witness:", menu)
                 when {
                     picked == -1 -> return
-                    picked == options.size + 1 -> {
+                    back != null && picked == options.size + 1 -> {
+                        if (!first) {
+                            player.player<Neutral>("No one at this time, Your Honour. I would like to present physical evidence.")
+                            evidence(player, announce = false)
+                            return
+                        }
                         player.player<Neutral>("I would like to return to the physical evidence.")
                         if (allEvidence(player, trial) || trial.evidence(player).isEmpty()) {
                             player.npc<Neutral>("court_judge", "You've presented all your evidence, it is now time to move on to witnesses.")
@@ -444,8 +500,8 @@ class CourtTrial : Script {
                         evidence(player)
                         return
                     }
-                    picked == options.size + 2 -> {
-                        player.player<Neutral>("I would like to finish and summarise my case to the Jury.")
+                    picked == menu.size -> {
+                        player.player<Neutral>(if (first) "I would like to finish and summarise my case to the Jury." else "No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.")
                         if (player["court_jury_agreed", 0] + player["court_jury_disagreed", 0] == 0) {
                             player.npc<Neutral>("court_judge", "You need to finish presenting your case to the Jury before you summarise your case.")
                             continue
@@ -476,11 +532,20 @@ class CourtTrial : Script {
                 return false
             }
             player["court_told_summary"] = true
-            player.npc<Neutral>("court_judge", "I think that will be enough. It's time for you to summarise your case to the Jury.")
-            if (!trial.actedSummary) {
+            val case = player["court_case", 0]
+            if (case == GRAVEDIGGER) {
+                player.player<Neutral>("I have presented all of my physical evidence, Your Honour. There were no witnesses in this case, so I'd like to summarise my case now.")
+            } else {
+                player.npc<Neutral>("court_judge", "I think that ${if (case == MUGGER) "will be" else "is"} enough. It's time for you to summarise your case to the Jury.")
+            }
+            // Only the first case explains the Jury.
+            if (case == MUGGER) {
                 player.npc<Neutral>("court_judge", "Now, you are ready to summarise your case to the Jury. You'll be offered a chance to aim the speech at one specific member of that Jury. Take a good look and appeal to one who will be sympathetic to your case, as they will, in turn, persuade their fellow members during the recess.")
                 player.player<Quiz>("How do I know who to appeal to?")
                 player.npc<Neutral>("court_judge", "I would recommend analysing their appearance and looking at the case from their point of view. I've also heard rumours of jewellery that offers extra insight.")
+                if (!CourtCases.prosecuting(player)) {
+                    player.npc<Quiz>("court_judge", "Which member is more likely to sympathise with your client, Mugger (level: 6)?")
+                }
             }
             appeal(player)
             return true
@@ -514,7 +579,7 @@ class CourtTrial : Script {
             }
         }
 
-        private suspend fun pronounce(player: Player, case: Int, verdict: Verdict) {
+        private suspend fun pronounce(player: Player, case: Int, trial: CourtCase, verdict: Verdict) {
             val prosecuting = CourtCases.prosecuting(player)
             val title = "${if (player.male) "Mr" else "Miss"} ${player.name}"
             player.npc<Neutral>("court_judge", "Would the Jury please pronounce their verdict?")
@@ -536,6 +601,9 @@ class CourtTrial : Script {
                         else -> player.npc<Neutral>("court_judge", "Very well. You are hereby declared 'not guilty' by a Jury of your peers. You are free to go.")
                     }
                     player.player<Happy>("Hurray!")
+                    with(trial) {
+                        player.aftermath(verdict)
+                    }
                     win(player)
                     return
                 }
@@ -558,6 +626,9 @@ class CourtTrial : Script {
                 }
             }
             player.player<Sad>("I guess I'll have to make an appeal and try again.")
+            with(trial) {
+                player.aftermath(verdict)
+            }
             // https://runescape.wiki/w/Court_Cases?oldid=3823739 "You will then be teleported upstairs to the clerk's room."
             player.open("fade_out")
             player.delay(2)
@@ -586,6 +657,13 @@ class CourtTrial : Script {
             }
         }
 
+        private const val MUGGER = 1
+        private const val EVIL_TWIN = 4
+        private const val RICK_TURPENTINE = 5
+        private const val MIME = 6
+        private const val GRAVEDIGGER = 8
+        private const val MISS_SCHISM = 12
+        private const val ERNEST = 14
         private const val HAM = 15
         private const val BARBARIANS = 16
     }

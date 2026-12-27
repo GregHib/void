@@ -19,6 +19,7 @@ import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -169,6 +170,42 @@ internal class CourtCasesTest : WorldTest() {
 
         assertEquals(2, player["court_scene_result", 0])
         assertFalse(player["court_found_1", false])
+    }
+
+    @Test
+    fun `Opposing counsel offers a summary in the later cases`() {
+        val player = lawyer("court-summary")
+        player["court_case"] = 8
+        player["court_side"] = "defend"
+        enterCourt(player)
+        advance(player, 30)
+        val prosecutor = NPCs.at(Tile(1817, 4242).add(player.instanceOffset())).first { it.id == "court_prosecutor" }
+
+        player.npcOption(prosecutor, "Talk-to")
+        advance(player)
+
+        assertEquals("dialogue_multi2", player.dialogue)
+        player.dialogueOption(1)
+        advance(player, 2)
+        assertEquals(null, player.dialogue)
+    }
+
+    @Test
+    fun `The gravedigger case has no witnesses to call`() {
+        val player = lawyer("court-no-witness")
+        player["court_case"] = 8
+        player["court_side"] = "defend"
+        enterCourt(player)
+        advance(player, 30)
+        val judge = GameObjects.find(Tile(1819, 4246).add(player.instanceOffset()), "court_judge_bench")
+
+        player.objectOption(judge, "Talk-to")
+        advance(player)
+        assertEquals("dialogue_multi4", player.dialogue)
+        player.dialogueOption(3)
+        advance(player)
+
+        assertEquals(null, player.dialogue)
     }
 
     @TestFactory

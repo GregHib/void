@@ -1,7 +1,9 @@
 package content.activity.court_cases
 
 import content.entity.player.dialogue.Angry
+import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
 import content.quest.questJournal
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -53,6 +55,10 @@ class CourtDocuments(private val fonts: FontDefinitions) : Script {
                 return@itemOption
             }
             read("Case report ${report.removePrefix("report_")}", lines)
+            val thought = Tables.stringOrNull("court_cases.$case.thought")
+            if (report == "report_2" && !thought.isNullOrEmpty()) {
+                player<Neutral>(thought)
+            }
         }
 
         destroyed("court_summons") {

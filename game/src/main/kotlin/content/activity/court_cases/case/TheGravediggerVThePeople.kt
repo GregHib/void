@@ -97,7 +97,12 @@ class TheGravediggerVThePeople :
             }
         }
 
-        // What the glass says about the dead tree's object isn't recorded.
+        itemOnObjectOperate("magnifying_glass_court_cases", "dead_tree_19") {
+            if (!CourtCases.onCase(this, CASE)) {
+                return@itemOnObjectOperate
+            }
+            player<Neutral>("I just see some bark. There's nothing interesting here.")
+        }
     }
 
     override fun evidence(player: Player): List<String> {

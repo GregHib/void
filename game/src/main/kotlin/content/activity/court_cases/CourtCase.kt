@@ -34,6 +34,10 @@ interface CourtCase {
 
     /** The player's closing statement. */
     suspend fun Player.summary(verdict: Verdict)
+
+    /** What the people in court have to say once the verdict is read. */
+    suspend fun Player.aftermath(verdict: Verdict) {
+    }
 }
 
 enum class Verdict {
