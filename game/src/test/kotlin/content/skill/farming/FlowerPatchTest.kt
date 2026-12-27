@@ -235,4 +235,28 @@ class FlowerPatchTest : WorldTest() {
             assertEquals("weeds_0", player["farming_flower_patch_falador", "empty"])
         }
     }
+
+    @TestFactory
+    fun `Patches which can't be watered`() = listOf(
+        "marigold_diseased_2" to "Water isn't going to cure that!",
+        "marigold_dead_2" to "Water isn't going to cure that!",
+        "limpwurt_dead_4" to "Water isn't going to cure that!",
+        "lilly_0" to "This patch doesn't need watering.",
+        "scarecrow_0" to "This patch doesn't need watering.",
+    ).map { (value, message) ->
+        dynamicTest("Water $value") {
+            val tile = Tile(3054, 3306)
+            val player = createPlayer(tile)
+            player.inventory.add("watering_can_8")
+            player["farming_flower_patch_falador"] = value
+            val patch = GameObjects.find(tile.addY(1), "farming_flower_patch_falador")
+
+            player.itemOnObject(patch, 0)
+            tick(3)
+
+            assertTrue(player.containsMessage(message))
+            assertEquals(1, player.inventory.count("watering_can_8"))
+            assertEquals(value, player["farming_flower_patch_falador", "empty"])
+        }
+    }
 }
