@@ -55,6 +55,19 @@ class TaverleyDungeon : Script {
             delay(2)
             exp(Skill.Agility, 10.0)
         }
+
+        objectOperate("Jump-over", "taverley_dungeon_strange_floor") { (target) ->
+            if (!has(Skill.Agility, 80)) {
+                message("You need an Agility level of 80 to jump over the strange floor.")
+                return@objectOperate
+            }
+            val direction = if (tile.x > target.tile.x) Direction.WEST else Direction.EAST
+            walkToDelay(target.tile.add(direction.inverse()))
+            face(direction)
+            anim("stepping_stone_jump")
+            exactMoveDelay(target.tile.add(direction), startDelay = 15, delay = 45, direction = direction)
+            exp(Skill.Agility, 12.5)
+        }
     }
 
     fun spawn(player: Player, tile: Tile): Boolean {

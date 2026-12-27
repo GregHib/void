@@ -47,4 +47,42 @@ class TaverleyDungeonTest : WorldTest() {
         assertEquals(Tile(2886, 9799), player.tile)
         assertEquals(10.0, player.experience.get(Skill.Agility))
     }
+
+    @Test
+    fun `Jump west over taverley dungeon strange floor`() {
+        val player = createPlayer(Tile(2880, 9813))
+        player.levels.set(Skill.Agility, 80)
+        val floor = GameObjects.find(Tile(2879, 9813), "taverley_dungeon_strange_floor")
+
+        player.objectOption(floor, "Jump-over")
+        tick(5)
+
+        assertEquals(Tile(2878, 9813), player.tile)
+        assertEquals(12.5, player.experience.get(Skill.Agility))
+    }
+
+    @Test
+    fun `Jump east over taverley dungeon strange floor`() {
+        val player = createPlayer(Tile(2878, 9813))
+        player.levels.set(Skill.Agility, 80)
+        val floor = GameObjects.find(Tile(2879, 9813), "taverley_dungeon_strange_floor")
+
+        player.objectOption(floor, "Jump-over")
+        tick(5)
+
+        assertEquals(Tile(2880, 9813), player.tile)
+    }
+
+    @Test
+    fun `Can't jump over taverley dungeon strange floor without level`() {
+        val player = createPlayer(Tile(2880, 9813))
+        player.levels.set(Skill.Agility, 79)
+        val floor = GameObjects.find(Tile(2879, 9813), "taverley_dungeon_strange_floor")
+
+        player.objectOption(floor, "Jump-over")
+        tick(3)
+
+        assertEquals(Tile(2880, 9813), player.tile)
+        assertTrue(player.containsMessage("You need an Agility level of 80"))
+    }
 }

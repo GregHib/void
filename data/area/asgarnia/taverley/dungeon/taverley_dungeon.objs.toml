@@ -13,3 +13,7 @@ examine = "A column of elemental power."
 [taverly_dungeon_pipe_sc]
 id = 9293
 examine = "A pipe I can squeeze through."
+
+[taverley_dungeon_strange_floor]
+id = 9294
+examine = "I wonder what's under it."
