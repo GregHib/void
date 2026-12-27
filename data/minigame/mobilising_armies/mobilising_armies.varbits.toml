@@ -1,3 +1,258 @@
-[investment_credits]
+# Highest scenario unlocked: 1 Conflict, 2 Siege, 3 Hoard, 4 Rescue
+[mobilising_armies_scenario_unlocked]
+id = 6347
+format = "int"
+persist = true
+
+# Tutorial progress, the camp npcs appear at 14 and Junior Cadet Mal gains his last option at 28; 38 is the highest value they are still shown at
+[mobilising_armies_tutorial]
+id = 6348
+format = "int"
+persist = true
+
+# Formation 1-9 in the order of enum 2400
+[mobilising_armies_formation]
+id = 6350
+format = "int"
+persist = true
+
+[mobilising_armies_investment_credits]
 id = 6351
+format = "int"
+persist = true
+
+# Squads morph into their selectable form for their own team and attackable form for the rest
+[mobilising_armies_team]
+id = 6352
+format = "list"
+values = [ "none", "red", "green", "blue", "yellow" ]
+
+[mobilising_armies_scenario]
+id = 6357
+format = "list"
+values = [ "none", "conflict", "siege", "hoard", "rescue" ]
+
+# Special units owned (clientscript 2516)
+[mobilising_armies_distractor]
+id = 6363
+format = "int"
+persist = true
+
+[mobilising_armies_cannon]
+id = 6364
+format = "int"
+persist = true
+
+[mobilising_armies_barricade]
+id = 6365
+format = "int"
+persist = true
+
+[mobilising_armies_glider]
+id = 6366
+format = "int"
+persist = true
+
+[mobilising_armies_chinchompa]
+id = 6367
+format = "int"
+persist = true
+
+# Siege catapult parts collected
+[mobilising_armies_siege_wheels]
+id = 6368
+format = "boolean"
+
+[mobilising_armies_siege_metal_limbs]
+id = 6369
+format = "boolean"
+
+[mobilising_armies_siege_logs]
+id = 6370
+format = "boolean"
+
+[mobilising_armies_siege_rope]
+id = 6371
+format = "boolean"
+
+# All four part bits at once
+[mobilising_armies_siege_parts]
+id = 6372
+format = "int"
+
+[mobilising_armies_siege_rocks]
+id = 6373
+format = "int"
+
+# Spoils of War selections
+[mobilising_armies_spoils_1]
+id = 6375
+format = "boolean"
+
+[mobilising_armies_spoils_2]
+id = 6376
+format = "boolean"
+
+[mobilising_armies_spoils_3]
+id = 6377
+format = "boolean"
+
+[mobilising_armies_spoils_4]
+id = 6378
+format = "boolean"
+
+[mobilising_armies_spoils_5]
+id = 6379
+format = "boolean"
+
+# Value of the commodities offered to Junior Cadet Mal, Squad Recruitment reuses it as the quantity to hire (clientscripts 2491, 2565)
+[mobilising_armies_offer_value]
+id = 6380
+format = "int"
+
+[mobilising_armies_squads_defeated]
+id = 6382
+format = "int"
+
+# Squad Contract Management: race picked for each contract (clientscript 2588)
+[mobilising_armies_squad_race_1]
+id = 6385
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_2]
+id = 6386
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_3]
+id = 6387
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_4]
+id = 6388
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_5]
+id = 6389
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_6]
+id = 6390
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_7]
+id = 6391
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_8]
+id = 6392
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_9]
+id = 6393
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+[mobilising_armies_squad_race_10]
+id = 6394
+format = "list"
+values = [ "unchanged", "dwarf", "goblin", "elf" ]
+
+# Squad Contract Management: defeated contracts marked for resupply (clientscript 2597)
+[mobilising_armies_squad_resupply_1]
+id = 6405
+format = "boolean"
+
+[mobilising_armies_squad_resupply_2]
+id = 6406
+format = "boolean"
+
+[mobilising_armies_squad_resupply_3]
+id = 6407
+format = "boolean"
+
+[mobilising_armies_squad_resupply_4]
+id = 6408
+format = "boolean"
+
+[mobilising_armies_squad_resupply_5]
+id = 6409
+format = "boolean"
+
+[mobilising_armies_squad_resupply_6]
+id = 6410
+format = "boolean"
+
+[mobilising_armies_squad_resupply_7]
+id = 6411
+format = "boolean"
+
+[mobilising_armies_squad_resupply_8]
+id = 6412
+format = "boolean"
+
+[mobilising_armies_squad_resupply_9]
+id = 6413
+format = "boolean"
+
+[mobilising_armies_squad_resupply_10]
+id = 6414
+format = "boolean"
+
+# Squad Contract Management: contracts whose class is being swapped (clientscript 2591)
+[mobilising_armies_squad_class_1]
+id = 6415
+format = "boolean"
+
+[mobilising_armies_squad_class_2]
+id = 6416
+format = "boolean"
+
+[mobilising_armies_squad_class_3]
+id = 6417
+format = "boolean"
+
+[mobilising_armies_squad_class_4]
+id = 6418
+format = "boolean"
+
+[mobilising_armies_squad_class_5]
+id = 6419
+format = "boolean"
+
+[mobilising_armies_squad_class_6]
+id = 6420
+format = "boolean"
+
+[mobilising_armies_squad_class_7]
+id = 6421
+format = "boolean"
+
+[mobilising_armies_squad_class_8]
+id = 6422
+format = "boolean"
+
+[mobilising_armies_squad_class_9]
+id = 6423
+format = "boolean"
+
+[mobilising_armies_squad_class_10]
+id = 6424
+format = "boolean"
+
+# Investment credits staked on the current scenario
+[mobilising_armies_stake]
+id = 6427
+format = "int"
+
+# Contract 1-10 selected in Squad Contract Management
+[mobilising_armies_squad_selected]
+id = 6429
 format = "int"

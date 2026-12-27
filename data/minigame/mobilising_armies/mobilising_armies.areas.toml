@@ -2,3 +2,63 @@
 x = [2412, 2415]
 y = [2847, 2849]
 tags = ["teleport"]
+
+[mobilising_armies_camp]
+x = [2368, 2431]
+y = [2816, 2879]
+
+# Officer tower floors, the extents are a guess from the door and stairs
+[mobilising_armies_tower_basement]
+x = [2368, 2431]
+y = [9216, 9279]
+
+[mobilising_armies_tower_ground]
+x = [2417, 2426]
+y = [2824, 2832]
+level = 0
+
+[mobilising_armies_tower_first]
+x = [2417, 2426]
+y = [2824, 2832]
+level = 1
+
+[mobilising_armies_tower_second]
+x = [2417, 2426]
+y = [2824, 2832]
+level = 2
+
+[mobilising_armies_rescue_briefing_room]
+x = [3731, 3757]
+y = [5908, 5935]
+
+[mobilising_armies_rescue_map]
+x = [3712, 3775]
+y = [5824, 5887]
+
+[mobilising_armies_hoard_briefing_room]
+x = [3859, 3885]
+y = [5908, 5935]
+
+[mobilising_armies_hoard_map]
+x = [3840, 3903]
+y = [5824, 5887]
+
+[mobilising_armies_conflict_briefing_room]
+x = [3987, 4013]
+y = [5908, 5935]
+
+[mobilising_armies_conflict_map]
+x = [3968, 4031]
+y = [5824, 5887]
+
+[mobilising_armies_siege_briefing_room]
+x = [4115, 4141]
+y = [5908, 5935]
+
+[mobilising_armies_siege_map]
+x = [4096, 4159]
+y = [5824, 5887]
+
+[mobilising_armies_operators_room]
+x = [4229, 4248]
+y = [5918, 5945]

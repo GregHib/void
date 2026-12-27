@@ -1,0 +1,25 @@
+# Squad contract text (clientscript 2566)
+[mobilising_armies_contract_stats]
+id = 1701
+
+[mobilising_armies_contract_description]
+id = 1702
+
+# Tooltips of the six wanted items on the Investment Credit Exchange (clientscript 2492)
+[mobilising_armies_wanted_item_1]
+id = 1703
+
+[mobilising_armies_wanted_item_2]
+id = 1704
+
+[mobilising_armies_wanted_item_3]
+id = 1705
+
+[mobilising_armies_wanted_item_4]
+id = 1706
+
+[mobilising_armies_wanted_item_5]
+id = 1707
+
+[mobilising_armies_wanted_item_6]
+id = 1708

@@ -77,3 +77,299 @@ examine = "There to ensure everyone gets to battle."
 [junior_cadet_mina]
 id = 8969
 examine = "She knows what's going on."
+
+# The camp's npcs morph on the tutorial varbit 6348: hidden until it reaches 14, Junior Cadet Mal gains an option at 20, 22 and 28
+[junior_cadet_mal_tutorial]
+id = 8915
+
+[junior_cadet_mal_camp]
+id = 8916
+
+[junior_cadet_mal_intro]
+id = 8917
+examine = "He always seems to be rushed off his feet."
+
+[junior_cadet_mal_talk]
+id = 8918
+examine = "He always seems to be rushed off his feet."
+
+[junior_cadet_mal_commodities]
+id = 8919
+examine = "He always seems to be rushed off his feet."
+
+[junior_cadet_mal_invest]
+id = 8920
+examine = "He always seems to be rushed off his feet."
+
+[serjeant_cole_camp]
+id = 8922
+
+[commander_loman_camp]
+id = 8924
+
+[war_chief_reeves_camp]
+id = 8926
+
+[lord_marshal_brogan_camp]
+id = 8928
+
+[junior_cadet_nirol_camp]
+id = 8933
+
+[junior_cadet_boff_camp]
+id = 8935
+
+[junior_cadet_grimeface_camp]
+id = 8936
+
+[junior_cadet_finda_camp]
+id = 8938
+
+[junior_cadet_bertol_camp]
+id = 8940
+
+[dwarven_recruiter_camp]
+id = 8942
+
+[elven_recruiter_camp]
+id = 8944
+
+[goblin_recruiter_camp]
+id = 8946
+
+# Tutorial battle squads
+[dwarf_squad_light_red_tutorial]
+id = 8729
+
+[elf_squad_light_red_tutorial]
+id = 8730
+
+[goblin_squad_light_red_tutorial]
+id = 8731
+
+[dwarf_squad_light_blue_tutorial]
+id = 8732
+
+[elf_squad_light_blue_tutorial]
+id = 8733
+
+[goblin_squad_light_blue_tutorial]
+id = 8734
+
+# Squads morph on the viewer's team varbit 6352 into a "Select" form for their own colour and an "Attack-Squad" form for the rest
+# Combat, life points and discipline are in mobilising_armies_squads (clientscript 2561)
+[goblin_squad_heavy_red]
+id = 8735
+
+[goblin_squad_heavy_red_enemy]
+id = 9070
+
+[goblin_squad_heavy_red_own]
+id = 9071
+
+[goblin_squad_heavy_green]
+id = 8740
+
+[goblin_squad_heavy_green_enemy]
+id = 9080
+
+[goblin_squad_heavy_green_own]
+id = 9081
+
+[goblin_squad_heavy_blue]
+id = 8745
+
+[goblin_squad_heavy_blue_enemy]
+id = 9090
+
+[goblin_squad_heavy_blue_own]
+id = 9091
+
+[goblin_squad_heavy_yellow]
+id = 8750
+
+[goblin_squad_heavy_yellow_enemy]
+id = 9100
+
+[goblin_squad_heavy_yellow_own]
+id = 9101
+
+[dwarf_squad_light_red]
+id = 8755
+
+[dwarf_squad_light_red_enemy]
+id = 9010
+
+[dwarf_squad_light_red_own]
+id = 9011
+
+[dwarf_squad_light_green]
+id = 8760
+
+[dwarf_squad_light_green_enemy]
+id = 9020
+
+[dwarf_squad_light_green_own]
+id = 9021
+
+[dwarf_squad_light_blue]
+id = 8765
+
+[dwarf_squad_light_blue_enemy]
+id = 9030
+
+[dwarf_squad_light_blue_own]
+id = 9031
+
+[dwarf_squad_light_yellow]
+id = 8770
+
+[dwarf_squad_light_yellow_enemy]
+id = 9040
+
+[dwarf_squad_light_yellow_own]
+id = 9041
+
+[goblin_squad_light_red]
+id = 8775
+
+[goblin_squad_light_red_enemy]
+id = 9110
+
+[goblin_squad_light_red_own]
+id = 9111
+
+[goblin_squad_light_green]
+id = 8780
+
+[goblin_squad_light_green_enemy]
+id = 9120
+
+[goblin_squad_light_green_own]
+id = 9121
+
+[goblin_squad_light_blue]
+id = 8785
+
+[goblin_squad_light_blue_enemy]
+id = 9130
+
+[goblin_squad_light_blue_own]
+id = 9131
+
+[goblin_squad_light_yellow]
+id = 8790
+
+[goblin_squad_light_yellow_enemy]
+id = 9140
+
+[goblin_squad_light_yellow_own]
+id = 9141
+
+[elf_squad_heavy_red]
+id = 8875
+
+[elf_squad_heavy_red_enemy]
+id = 8795
+
+[elf_squad_heavy_red_own]
+id = 8796
+
+[elf_squad_heavy_green]
+id = 8880
+
+[elf_squad_heavy_green_enemy]
+id = 8805
+
+[elf_squad_heavy_green_own]
+id = 8806
+
+[elf_squad_heavy_blue]
+id = 8885
+
+[elf_squad_heavy_blue_enemy]
+id = 8815
+
+[elf_squad_heavy_blue_own]
+id = 8816
+
+[elf_squad_heavy_yellow]
+id = 8890
+
+[elf_squad_heavy_yellow_enemy]
+id = 8825
+
+[elf_squad_heavy_yellow_own]
+id = 8826
+
+[elf_squad_light_red]
+id = 8895
+
+[elf_squad_light_red_enemy]
+id = 8835
+
+[elf_squad_light_red_own]
+id = 8836
+
+[elf_squad_light_green]
+id = 8900
+
+[elf_squad_light_green_enemy]
+id = 8845
+
+[elf_squad_light_green_own]
+id = 8846
+
+[elf_squad_light_blue]
+id = 8905
+
+[elf_squad_light_blue_enemy]
+id = 8855
+
+[elf_squad_light_blue_own]
+id = 8856
+
+[elf_squad_light_yellow]
+id = 8910
+
+[elf_squad_light_yellow_enemy]
+id = 8865
+
+[elf_squad_light_yellow_own]
+id = 8866
+
+[dwarf_squad_heavy_red]
+id = 9050
+
+[dwarf_squad_heavy_red_enemy]
+id = 8970
+
+[dwarf_squad_heavy_red_own]
+id = 8971
+
+[dwarf_squad_heavy_green]
+id = 9055
+
+[dwarf_squad_heavy_green_enemy]
+id = 8980
+
+[dwarf_squad_heavy_green_own]
+id = 8981
+
+[dwarf_squad_heavy_blue]
+id = 9060
+
+[dwarf_squad_heavy_blue_enemy]
+id = 8990
+
+[dwarf_squad_heavy_blue_own]
+id = 8991
+
+[dwarf_squad_heavy_yellow]
+id = 9065
+
+[dwarf_squad_heavy_yellow_enemy]
+id = 9000
+
+[dwarf_squad_heavy_yellow_own]
+id = 9001

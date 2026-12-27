@@ -1,0 +1,79 @@
+# Counts shown on the special unit contract (clientscript 2560)
+[mobilising_armies_contract_cannon]
+id = 828
+format = "int"
+
+[mobilising_armies_contract_glider]
+id = 829
+format = "int"
+
+[mobilising_armies_contract_chinchompa]
+id = 830
+format = "int"
+
+[mobilising_armies_contract_distractor]
+id = 831
+format = "int"
+
+[mobilising_armies_contract_barricade]
+id = 832
+format = "int"
+
+# Squad Recruitment: 0 light, 1 heavy, transmitting it redraws the screen (clientscript 2561)
+[mobilising_armies_recruit_class]
+id = 844
+format = "list"
+values = [ "light", "heavy" ]
+
+# Squad Recruitment: 1 dwarf, 2 goblin, 3 elf
+[mobilising_armies_recruit_race]
+id = 845
+format = "list"
+values = [ "none", "dwarf", "goblin", "elf" ]
+
+# Special units table: quantity to buy (clientscripts 2513, 2518)
+[mobilising_armies_buy_cannon]
+id = 847
+format = "int"
+
+[mobilising_armies_buy_glider]
+id = 848
+format = "int"
+
+[mobilising_armies_buy_chinchompa]
+id = 849
+format = "int"
+
+[mobilising_armies_buy_distractor]
+id = 850
+format = "int"
+
+[mobilising_armies_buy_barricade]
+id = 851
+format = "int"
+
+# Special units table: quantity owned (clientscript 2510)
+[mobilising_armies_owned_cannon]
+id = 852
+format = "int"
+
+[mobilising_armies_owned_glider]
+id = 853
+format = "int"
+
+[mobilising_armies_owned_chinchompa]
+id = 854
+format = "int"
+
+[mobilising_armies_owned_distractor]
+id = 855
+format = "int"
+
+[mobilising_armies_owned_barricade]
+id = 856
+format = "int"
+
+# Squad contract model: 0-2 light dwarf, goblin, elf; 3-5 heavy (clientscript 2566)
+[mobilising_armies_contract_model]
+id = 945
+format = "int"

@@ -1,0 +1,214 @@
+# Squad stats from Squad Recruitment (clientscript 2561), model is the squad contract's varc 945 value (clientscript 2566)
+[mobilising_armies_squads]
+race = "string"
+class = "string"
+combat = "int"
+life_points = "int"
+discipline = "int"
+model = "int"
+contract = "item"
+defeated = "item"
+
+[.dwarf_light]
+race = "dwarf"
+class = "light"
+combat = 175
+life_points = 5300
+discipline = 60
+model = 0
+contract = "dwarf_squad_light"
+defeated = "dwarf_squad_light_defeated"
+
+[.goblin_light]
+race = "goblin"
+class = "light"
+combat = 175
+life_points = 4800
+discipline = 110
+model = 1
+contract = "goblin_squad_light"
+defeated = "goblin_squad_light_defeated"
+
+[.elf_light]
+race = "elf"
+class = "light"
+combat = 225
+life_points = 4800
+discipline = 60
+model = 2
+contract = "elf_squad_light"
+defeated = "elf_squad_light_defeated"
+
+[.dwarf_heavy]
+race = "dwarf"
+class = "heavy"
+combat = 350
+life_points = 10100
+discipline = 60
+model = 3
+contract = "dwarf_squad_heavy"
+defeated = "dwarf_squad_heavy_defeated"
+
+[.goblin_heavy]
+race = "goblin"
+class = "heavy"
+combat = 350
+life_points = 9600
+discipline = 110
+model = 4
+contract = "goblin_squad_heavy"
+defeated = "goblin_squad_heavy_defeated"
+
+[.elf_heavy]
+race = "elf"
+class = "heavy"
+combat = 400
+life_points = 9600
+discipline = 60
+model = 5
+contract = "elf_squad_heavy"
+defeated = "elf_squad_heavy_defeated"
+
+# Squad descriptions (enum 2386), recruiter is the npc hiring that race
+[mobilising_armies_races]
+id = "int"
+name = "string"
+description = "string"
+
+[.dwarf]
+id = 1
+name = "Dwarf"
+description = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[.goblin]
+id = 2
+name = "Goblin"
+description = "Green, mean, fighting machines with an unsavoury smell."
+
+[.elf]
+id = 3
+name = "Elf"
+description = "An uncommon sight, mercenary elves are familiar with battle."
+
+# Squad contract costs: hire price from clientscript 2561, resupply price from clientscript 2599, ten contracts at most
+[mobilising_armies_costs]
+amount = "int"
+
+[.hire]
+amount = 100
+
+[.resupply]
+amount = 50
+
+[.squad_limit]
+amount = 10
+
+[.special_unit_limit]
+amount = 5
+
+# https://runescape.wiki/w/Mobilising_Armies?oldid=3858186 maximum investment credits
+[.investment_limit]
+amount = 500000
+
+# Special unit prices (enum 2454, in the order the client numbers them)
+[mobilising_armies_special_units]
+id = "int"
+cost = "int"
+
+[.cannon]
+id = 1
+cost = 300
+
+[.glider]
+id = 2
+cost = 400
+
+[.chinchompa]
+id = 3
+cost = 500
+
+[.distractor]
+id = 4
+cost = 600
+
+[.barricade]
+id = 5
+cost = 200
+
+# Formations (enum 2403) and the rank they unlock at https://runescape.wiki/w/Mobilising_Armies?oldid=3858186
+[mobilising_armies_formations]
+id = "int"
+rank = "int"
+
+[.wedge]
+id = 1
+rank = 0
+
+[.wall]
+id = 2
+rank = 0
+
+[.flank]
+id = 3
+rank = 0
+
+[.eager]
+id = 4
+rank = 51
+
+[.spread]
+id = 5
+rank = 101
+
+[.lefty]
+id = 6
+rank = 201
+
+[.righty]
+id = 7
+rank = 201
+
+[.block]
+id = 8
+rank = 301
+
+[.grid]
+id = 9
+rank = 401
+
+# Rank tiers: most credits that can be staked on a scenario (clientscript 2687), reward credit modifier and the officer who trades at that rank
+[mobilising_armies_ranks]
+rank = "int"
+stake = "int"
+modifier = "int"
+officer = "string"
+
+[.tier_0]
+rank = 0
+stake = 10000
+modifier = 110
+officer = "serjeant_cole"
+
+[.tier_1]
+rank = 100
+stake = 12500
+modifier = 120
+officer = "commander_loman"
+
+[.tier_2]
+rank = 200
+stake = 15000
+modifier = 130
+officer = "war_chief_reeves"
+
+[.tier_3]
+rank = 300
+stake = 17500
+modifier = 140
+officer = "lord_marshal_brogan"
+
+[.tier_4]
+rank = 400
+stake = 20000
+modifier = 150
+officer = "lord_marshal_brogan"

@@ -1,0 +1,10 @@
+# Rank decides the stake limit, the reward modifier and which officers will trade (clientscript 2687)
+[mobilising_armies_rank]
+id = 1447
+format = "int"
+persist = true
+
+[mobilising_armies_reward_credits]
+id = 1448
+format = "int"
+persist = true
