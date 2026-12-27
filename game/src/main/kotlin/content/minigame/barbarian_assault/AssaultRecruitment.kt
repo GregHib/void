@@ -48,6 +48,10 @@ class AssaultRecruitment : Script {
                 message("Use the scroll on other players to recruit them.") // TODO proper message
                 return@itemOption
             }
+            if (team.wave != null) {
+                message(NOT_HERE)
+                return@itemOption
+            }
             open("barbarian_assault_leader")
         }
 
@@ -76,6 +80,7 @@ class AssaultRecruitment : Script {
             val member = team.members.getOrNull(index) ?: return@interfaceOption
             member.message("You have been removed from the team.") // TODO proper message
             leave(member)
+            message("You removed the person from the team.") // https://youtu.be/Q_auOReO_2Y?t=162
         }
 
         interfaceOption("Accept", "barbarian_assault_leader:accept*") {
@@ -113,7 +118,9 @@ class AssaultRecruitment : Script {
         }
 
         interfaceOption("Decline", "barbarian_assault_recruit:decline*") {
-            decline(offered(this) ?: return@interfaceOption)
+            val team = offered(this) ?: return@interfaceOption
+            team.leader.message("The applicant declined your offer.") // https://youtu.be/bMMjy8vOPEk?t=549
+            decline(team)
         }
 
         interfaceClosed("barbarian_assault_recruit") {
@@ -131,7 +138,11 @@ class AssaultRecruitment : Script {
 
     private suspend fun writeRole(player: Player) {
         val team = player.assaultTeam ?: create(player) ?: return
-        if (team.leader != player || team.wave != null) {
+        if (team.wave != null) {
+            player.message(NOT_HERE)
+            return
+        }
+        if (team.leader != player) {
             return
         }
         val role = AssaultTeam.ROLES[player.choice(AssaultTeam.ROLES.map { it.toTitleCase() }, "Which role would you like?") - 1]
@@ -144,13 +155,13 @@ class AssaultRecruitment : Script {
         }
         team.roles[player] = role
         update(team)
-        player.message("You will play as the ${role.toTitleCase()}.") // TODO proper message
+        player.message("You've set your role to ${role.toTitleCase()}.") // https://youtu.be/Q_auOReO_2Y?t=162
     }
 
     private fun create(player: Player): AssaultTeam? {
         val room = room(player)
         if (room == null) {
-            player.message("You need to be in one of the wave rooms to start a team.") // TODO proper message
+            player.message(NOT_HERE)
             return null
         }
         val team = AssaultTeam(player, room)
@@ -161,6 +172,7 @@ class AssaultRecruitment : Script {
     private fun recruit(player: Player, target: Player) {
         val team = player.assaultTeam ?: create(player) ?: return
         if (team.wave != null) {
+            player.message(NOT_HERE)
             return
         }
         // TODO proper messages
@@ -210,9 +222,8 @@ class AssaultRecruitment : Script {
     private fun join(team: AssaultTeam) {
         val recruit = team.recruit ?: return
         val role = team.recruitRole
-        // TODO proper messages
         if (!team.recruitAccepted || role == null) {
-            team.leader.message("${recruit.name} hasn't accepted yet.")
+            team.leader.message("The other player hasn't confirmed their role yet.") // https://youtu.be/Q_auOReO_2Y?t=114
             return
         }
         clearOffer(team)
@@ -240,6 +251,8 @@ class AssaultRecruitment : Script {
     private fun offered(player: Player): AssaultTeam? = player.get<AssaultTeam>("barbarian_assault_offer")?.takeIf { it.recruit == player }
 
     companion object {
+        private const val NOT_HERE = "You can't use the scroll in here." // https://youtu.be/Q_auOReO_2Y?t=483
+
         fun room(player: Player): Int? = (1..10).firstOrNull { player.tile in Areas["barbarian_assault_room_$it"] }
 
         private fun clearOffer(team: AssaultTeam) {
@@ -295,6 +308,7 @@ class AssaultRecruitment : Script {
             val recruit = team.recruit
             clearOffer(team)
             recruit?.close("barbarian_assault_recruit")
+            recruit?.message("Your recruiter exited the room.") // https://youtu.be/HgN2otGXhdQ?t=68
             // https://youtu.be/EgpCfOAtDVY?t=423
             for (member in team.members) {
                 if (member != team.leader) {

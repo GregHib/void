@@ -139,7 +139,7 @@ class AssaultRooms : Script {
             message("Your Barbarian Assault wave is now $room.") // As when one is handed out https://youtu.be/ylzdrSOnGjQ?t=11
             return true
         }
-        message("You haven't reached wave $room yet. You are on wave $wave.") // TODO proper message
+        message("You need to be at wave $room to enter. You're on wave $wave.") // https://youtu.be/63MEdRRLojE?t=3
         return false
     }
 

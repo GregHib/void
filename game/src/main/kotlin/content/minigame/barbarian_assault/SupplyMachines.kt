@@ -2,6 +2,7 @@ package content.minigame.barbarian_assault
 
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
@@ -70,7 +71,9 @@ class SupplyMachines : Script {
     private fun take(player: Player, machine: GameObject, role: String, add: Player.() -> Boolean) {
         val wave = player.penanceWave ?: return
         if (wave.role(player) != role) {
-            player.message("Only the ${role.replaceFirstChar { it.uppercase() }} can use that.") // TODO proper message
+            // https://youtu.be/bMMjy8vOPEk?t=264, https://youtu.be/Pr32zasy2rE?t=408
+            val name = role.replaceFirstChar { it.uppercase() }
+            player.message("You need to be${role.an()} $name to ${if (role == "defender") "pick from this device" else "take from this dispenser"}.")
             return
         }
         if (!add(player)) {

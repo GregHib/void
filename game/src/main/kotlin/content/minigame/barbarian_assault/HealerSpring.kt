@@ -55,9 +55,8 @@ class HealerSpring : Script {
         if (!healer(player)) {
             return
         }
-        // TODO proper messages
         if (slot == -1) {
-            player.message("You need a healing vial to fill.")
+            player.message("There was nothing to fill.") // https://youtu.be/Q_auOReO_2Y?t=477
             return
         }
         val vial = player.inventory[slot].id
@@ -66,7 +65,7 @@ class HealerSpring : Script {
             return
         }
         if (vial == "healing_vial_4") {
-            player.message("Your vial is already full.")
+            player.message("Your vial is already full.") // TODO proper message
             return
         }
         if (!player.inventory.replace(slot, vial, "healing_vial_4")) {

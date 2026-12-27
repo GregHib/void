@@ -96,7 +96,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
             onDeath.dropItems = false
             // The team is moved out as the player falls, so they rejoin the others once they are back up
             onDeath.teleport = Rows.get("barbarian_assault_rooms.room_${team.room}").tile("inside")
-            fail(wave, "$name has died. Your team must start the wave again.", this) // TODO proper message
+            fail(wave, "The game ended early because one of your teammates died.", this) // https://youtu.be/bMMjy8vOPEk?t=609
         }
 
         playerDespawn {

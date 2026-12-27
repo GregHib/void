@@ -82,7 +82,7 @@ class EggLauncher : Script {
     private fun load(player: Player, types: List<String>) {
         val wave = player.penanceWave ?: return
         if (wave.role(player) != "collector") {
-            player.message("Only the Collector can load the hopper.") // TODO proper message
+            player.message("You need to be a Collector to load eggs.") // https://youtu.be/63MEdRRLojE?t=504
             return
         }
         // https://youtu.be/sa6sO8TDJdA?t=172
@@ -114,7 +114,8 @@ class EggLauncher : Script {
             }
             return
         }
-        player.message("You load the hopper.")
+        // https://youtu.be/bMMjy8vOPEk?t=726
+        player.message(if (types == listOf("omega_egg")) "The omega egg has been loaded into the hopper." else "You load the hopper.")
         player.anim("egg_hopper_load")
         player.sound("egg_hopper_load")
         update(wave)
@@ -202,10 +203,6 @@ class EggLauncher : Script {
             }
             "green_egg" -> PenanceHealers.poison(target, player, POISON)
             "blue_egg" -> {
-                target.directHit(player, STUN, "cannon")
-                if (target.dead) {
-                    return
-                }
                 target.steps.clear()
                 target.mode = EmptyMode
                 target.start("stunned", STUN_TICKS)
@@ -213,6 +210,13 @@ class EggLauncher : Script {
                 // "Will reduce the Penance's combat stats", by how much is a guess
                 for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged)) {
                     target.levels.drain(skill, multiplier = 0.1)
+                }
+                // "Deal 15 damage after the duration of the stun is complete"
+                // https://runescape.wiki/w/Barbarian_Assault/Strategies?oldid=5225821
+                target.queue("blue_egg_damage", STUN_TICKS) {
+                    if (!wave.over && !target.dead) {
+                        target.directHit(player, STUN, "cannon")
+                    }
                 }
             }
             // "Each egg causes 300-400 life points to the Queen" https://runescape.wiki/w/Penance_Queen?oldid=5083451

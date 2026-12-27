@@ -9,6 +9,7 @@ import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.combat.underAttack
+import content.entity.effect.stunned
 import content.entity.effect.toxin.antiPoison
 import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisonDamage
@@ -602,6 +603,32 @@ class BarbarianAssaultTest : WorldTest() {
     }
 
     @Test
+    fun `Stun eggs only do their damage once the stun is over`() {
+        val players = start()
+        val wave = players.wave
+        val healer = wave.spawnOf("healer", wave.tile(Tile(25, 38)))
+        // Never gets to the end of its rest
+        healer["penance_tagged"] = Int.MAX_VALUE
+        healer.start("movement_delay", 100)
+        wave.eggs["blue_egg"] = 1
+        val defender = players.defender
+        defender.tele(wave.tile(Tile(21, 33)))
+        tick()
+        val full = healer.levels.get(Skill.Constitution)
+        defender.objectOption(wave.obj(21, 34, ObjectLayer.GROUND_DECORATION), "Shoot")
+        tick(3)
+        defender.interfaceOption("egg_launcher", "healer_stun", "Select")
+        tickIf(20) { !healer.stunned }
+        assertTrue(healer.stunned)
+        tick(8)
+        assertTrue(healer.stunned)
+        assertEquals(full, healer.levels.get(Skill.Constitution))
+        tick(4)
+        assertFalse(healer.stunned)
+        assertEquals(full - 15, healer.levels.get(Skill.Constitution))
+    }
+
+    @Test
     fun `Healers are poisoned by the called food and one pack kills up to wave six`() {
         val players = start(6)
         val wave = players.wave
@@ -655,9 +682,12 @@ class BarbarianAssaultTest : WorldTest() {
         val players = start()
         val wave = players.wave
         val healer = players.healer
-        healer.inventory.add("healing_vial")
         healer.tele(wave.tile(Tile(27, 16)))
         tick()
+        healer.objectOption(wave.obj(27, 15, ObjectLayer.GROUND), "Take-from")
+        tick(3)
+        assertTrue(healer.containsMessage("There was nothing to fill."))
+        healer.inventory.add("healing_vial")
         healer.objectOption(wave.obj(27, 15, ObjectLayer.GROUND), "Take-from")
         tick(3)
         assertTrue(healer.inventory.contains("healing_vial_4"))

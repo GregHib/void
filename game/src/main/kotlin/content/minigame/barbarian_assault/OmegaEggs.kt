@@ -38,6 +38,10 @@ class OmegaEggs : Script {
             dunk(this, target, "defender", slot, "spiked_and_poisoned_egg", "omega_egg")
         }
 
+        itemOnObjectOperate("omega_egg", "lava_crater*") {
+            message("That egg has already been heated - it can now be loaded into the launcher by the Collector.") // https://youtu.be/bMMjy8vOPEk?t=387
+        }
+
         objectOperate("Dunk", "poison_crater*") { (target) ->
             dunk(this, target, "healer", inventory.indexOf("yellow_egg"), "yellow_egg", "poisoned_egg")
         }
@@ -47,7 +51,7 @@ class OmegaEggs : Script {
         }
 
         objectOperate("Get-spikes", "petrified_mushroom") { (target) ->
-            if (!has(this, "attacker")) {
+            if (!has(this, "attacker", "break off spikes")) {
                 return@objectOperate
             }
             if (!inventory.add("spikes_barbarian_assault")) {
@@ -80,12 +84,13 @@ class OmegaEggs : Script {
         }
     }
 
-    private fun has(player: Player, role: String): Boolean {
+    private fun has(player: Player, role: String, action: String = "do that"): Boolean {
         val wave = player.penanceWave ?: return false
         if (wave.role(player) == role) {
             return true
         }
-        player.message(if (role == "collector") "Only the Collector can pick up penance eggs." else "Only the ${role.replaceFirstChar { it.uppercase() }} can do that.") // TODO proper message
+        // https://youtu.be/bMMjy8vOPEk?t=726 TODO proper message for the other actions
+        player.message(if (role == "collector") "Only the Collector can pick up penance eggs." else "Only the ${role.replaceFirstChar { it.uppercase() }} can $action.")
         return false
     }
 
