@@ -1991,7 +1991,7 @@ id = 84
 
 [mobilising_armies_side_camera]
 id = 853
-type = "combat_styles_tab"
+type = "task_system_tab"
 
 [.minus]
 id = 0

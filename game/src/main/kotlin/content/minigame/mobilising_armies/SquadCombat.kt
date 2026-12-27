@@ -34,6 +34,10 @@ internal object SquadCombat {
             strikes.add(Triple(squad, target, damage(squad, target)))
         }
         for ((squad, target, amount) in strikes) {
+            // Defeated earlier in the round by another squad
+            if (target["mobilising_armies_life_points", 0] <= 0) {
+                continue
+            }
             squad.face(target)
             squad.say(Tables.stringList("mobilising_armies_shouts.${squad["mobilising_armies_order", "attack"]}.lines").random(random))
             // TODO attack animations of the squad's soldiers

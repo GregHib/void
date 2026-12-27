@@ -5,10 +5,10 @@ import content.entity.player.modal.tab
 import content.minigame.mobilising_armies.Squads.Companion.selected
 import content.minigame.mobilising_armies.Squads.Companion.showCommands
 import content.quest.clearInstance
+import content.quest.closeTabs
 import content.quest.joinInstance
 import content.quest.openTabs
 import content.quest.setInstanceLogout
-import content.skill.magic.spell.spellBook
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
@@ -270,6 +270,10 @@ class MobilisingArmiesGame : Script {
             }
             commander.depart(game)
         }
+        // A commander knocked out by the strike that ended the battle sees how it ended for the others too
+        for (commander in commanders(game)) {
+            commander["mobilising_armies_scores"] = scores(game)
+        }
     }
 
     private fun announceDefeat(game: NPC, colour: String) {
@@ -441,20 +445,18 @@ class MobilisingArmiesGame : Script {
             return
         }
         open("mobilising_armies_results")
-        // TODO the layout is unseen in a client: which of the scroll's lines belong to which component is a guess
+        // The scroll's second layer only holds the button back to the overview
         interfaces.sendVisibility("mobilising_armies_results", "breakdown_layer", breakdown)
         interfaces.sendVisibility("mobilising_armies_results", "show_breakdown", !breakdown)
-        interfaces.sendVisibility("mobilising_armies_results", "show_main", breakdown)
+        interfaces.sendText("mobilising_armies_results", "reasoning", "")
         if (breakdown) {
             interfaces.sendText("mobilising_armies_results", "main_title", "~ Reward Credit Breakdown ~")
-            interfaces.sendText("mobilising_armies_results", "reasoning", "")
             interfaces.sendText("mobilising_armies_results", "result", "")
             interfaces.sendText("mobilising_armies_results", "reward", get("mobilising_armies_result_breakdown", ""))
         } else {
             interfaces.sendText("mobilising_armies_results", "main_title", get("mobilising_armies_result_title", ""))
-            interfaces.sendText("mobilising_armies_results", "reasoning", get("mobilising_armies_result_reason", ""))
-            interfaces.sendText("mobilising_armies_results", "result", get("mobilising_armies_result_rank", ""))
-            interfaces.sendText("mobilising_armies_results", "reward", get("mobilising_armies_result_reward", ""))
+            interfaces.sendText("mobilising_armies_results", "result", get("mobilising_armies_result_reason", ""))
+            interfaces.sendText("mobilising_armies_results", "reward", "${get("mobilising_armies_result_rank", "")}<br>${get("mobilising_armies_result_reward", "")}")
         }
     }
 
@@ -470,14 +472,11 @@ class MobilisingArmiesGame : Script {
         if (next != null) {
             set("mobilising_armies_scripts", next)
         }
-        if (remove<Boolean>("mobilising_armies_chat_sent") == true) {
-            sendScript("mobilising_armies_chat_update")
-        }
+        // The chat box adds the line itself when it arrives (clientscript 2622), one a tick so none are skipped
         val lines: MutableList<String>? = get("mobilising_armies_chat")
         if (!lines.isNullOrEmpty()) {
             set("mobilising_armies_chat_line", lines.removeAt(0))
             sendVariable("mobilising_armies_chat_line")
-            set("mobilising_armies_chat_sent", true)
         }
         val camera = get("mobilising_armies_camera_moved", 0)
         if (camera == 1) {
@@ -702,11 +701,7 @@ class MobilisingArmiesGame : Script {
         private suspend fun Player.intro(game: NPC, squads: List<NPC>) {
             val scenario: String = game["mobilising_armies_scenario", "conflict"]
             val colour: String = get("mobilising_armies_team", "none")
-            for (tab in listOf("combat_styles", "task_system", "stats", "quest_journals", "inventory", "worn_equipment", "prayer_list", "emotes")) {
-                close(tab)
-            }
-            set("spell_book", spellBook)
-            close(spellBook)
+            closeTabs()
             for (squad in squads) {
                 val slot = squad["mobilising_armies_slot", 1]
                 val race = Rows.get("mobilising_armies_races.${Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")}")
@@ -714,6 +709,9 @@ class MobilisingArmiesGame : Script {
                 set("mobilising_armies_unit_cross_$slot", 0)
             }
             set("mobilising_armies_camera_zoom", Tables.int("mobilising_armies_battle.camera_zoom.amount"))
+            // The chat box would open with the last line of the battle before
+            set("mobilising_armies_chat_line", "")
+            sendVariable("mobilising_armies_chat_line")
             // Loading card: the scenario's name and "You're the Red team"
             open("mobilising_armies_${scenario}_scenario")
             interfaces.sendText("mobilising_armies_${scenario}_scenario", "team", "You're the ${colour.replaceFirstChar { it.uppercase() }} team")
@@ -721,7 +719,7 @@ class MobilisingArmiesGame : Script {
             if (get("mobilising_armies_game", -1) != game.index) {
                 return
             }
-            // The tabs take the place of combat styles, stats, quests, inventory and worn equipment, whose icons change to match
+            // The tabs take the place of the task list, stats, quests, inventory and worn equipment, whose icons change to match
             set("camera_tab", true)
             set("stat_tab", "squad_commands")
             set("quest_tab", "special_units")
@@ -789,7 +787,7 @@ class MobilisingArmiesGame : Script {
                 clear(variable)
             }
             openTabs()
-            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "chat_sent", "camera_moved", "camera_reset")) {
+            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset")) {
                 clear("mobilising_armies_$variable")
             }
             clear("remote_interact")

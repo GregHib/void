@@ -158,7 +158,7 @@ class Squads : Script {
     private fun Player.goTo(squad: NPC) {
         tele(squad.tile)
         // The camera centres on where the client believes the player is, so it follows a tick behind the teleport
-        set("mobilising_armies_camera_moved", true)
+        set("mobilising_armies_camera_moved", 2)
     }
 
     companion object {

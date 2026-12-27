@@ -22,9 +22,6 @@ id = 2504
 [mobilising_armies_camera_reset]
 id = 2619
 
-[mobilising_armies_chat_update]
-id = 2622
-
 [mobilising_armies_command_status]
 id = 2627
 
