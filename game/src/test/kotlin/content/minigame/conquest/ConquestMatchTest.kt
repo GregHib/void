@@ -3,6 +3,8 @@ package content.minigame.conquest
 import FakeRandom
 import WorldTest
 import containsMessage
+import content.minigame.conquest.ConquestBoard.Companion.boardTile
+import content.minigame.conquest.ConquestBoard.Companion.obstacles
 import content.minigame.conquest.ConquestBoard.Companion.spawnTroop
 import content.minigame.conquest.ConquestBoard.Companion.troops
 import content.minigame.conquest.ConquestRecruitment.Companion.defaultSquad
@@ -15,7 +17,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import playerOption
+import walk
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -234,7 +238,84 @@ class ConquestMatchTest : WorldTest() {
         assertFalse(dark.contains("conquest_battle"))
         assertTrue(dark.containsMessage("The dark squad was victorious!"))
         assertEquals(0, dark["commendations", 0])
-        assertEquals(1025, dark["conquest_ranking", 1000])
+        // The absent player's loss can't be recorded, so neither is the win
+        assertEquals(1000, dark["conquest_ranking", 1000])
+    }
+
+    @Test
+    fun `Logging out mid-move frees the other player`() {
+        val (dark, light) = battle()
+        val scout = place(dark, "conq_scout_dark", 2668, 9045)
+        place(dark, "conq_scout_light", 2668, 9060)
+        dark.npcOption(scout, "Select")
+        tick()
+        dark.walk(dark.boardTile(2668, 9048))
+        tick()
+        assertTrue(light["conquest_busy", false])
+
+        Despawn.player(dark)
+
+        assertFalse(light["conquest_busy", false])
+    }
+
+    @Test
+    fun `An open interface doesn't hold up a move`() {
+        val (dark, light) = battle()
+        val scout = place(dark, "conq_scout_dark", 2668, 9045)
+        place(dark, "conq_scout_light", 2668, 9060)
+        dark.npcOption(scout, "Select")
+        tick()
+        dark.walk(dark.boardTile(2668, 9048))
+        tick()
+        dark.open("conquest_rewards")
+
+        tick(6)
+
+        assertFalse(light["conquest_busy", false])
+        assertEquals("combat", light["conquest_phase", "selection"])
+    }
+
+    @Test
+    fun `Obstacles block both players`() {
+        val (dark, light) = battle()
+
+        assertTrue(dark.obstacles().isNotEmpty())
+        assertEquals(dark.obstacles(), light.obstacles())
+    }
+
+    @Test
+    fun `The shortest turn time is thirty seconds`() {
+        val (challenger, target) = challenge(staked = false)
+        target.interfaceOption("conquest_options", "time_0", "0:30")
+        for (screen in listOf("conquest_options", "conquest_options_confirm")) {
+            challenger.interfaceOption(screen, "accept", "Accept")
+            target.interfaceOption(screen, "accept", "Accept")
+        }
+        tick(6)
+
+        assertEquals(50, challenger["conquest_turn_ticks", 0])
+        assertEquals(50, target["conquest_turn_ticks", 0])
+    }
+
+    @Test
+    fun `Logging out whilst loading calls the Conquest off`() {
+        val (challenger, target) = chamber()
+        target.inventory.add("coins", 1000)
+        challenge(challenger, target, staked = true)
+        target.interfaceOption("duel2_side", "offer", "Stake-All", item = Item("coins"), slot = 0)
+        for (screen in listOf("conquest_stake_options", "conquest_stake_confirm")) {
+            challenger.interfaceOption(screen, "accept", "Accept")
+            target.interfaceOption(screen, "accept", "Accept")
+        }
+
+        Despawn.player(target)
+        tick(8)
+
+        assertFalse(challenger.contains("conquest_battle"))
+        assertNull(challenger.conquestMatch)
+        assertEquals(1000, target.inventory.count("coins"))
+        assertEquals(0, challenger.inventory.count("coins"))
+        assertTrue(target.conquestStake.isEmpty())
     }
 
     @Test
@@ -301,6 +382,20 @@ class ConquestMatchTest : WorldTest() {
         // Always a minute a turn
         assertEquals(100, first["conquest_turn_ticks", 0])
         assertTrue(first.conquestMatch!!.autoMatched)
+    }
+
+    @Test
+    fun `Auto-matching ignores players who aren't ready`() {
+        val first = commander("first", Tile(2646, 2673))
+        val second = commander("second", Tile(2646, 2673))
+        second["conquest_position_1"] = 0
+        first.tele(Tile(2645, 9060))
+        tick(4)
+        second.tele(Tile(2647, 9060))
+        tick(3)
+
+        assertFalse(first.contains("conquest_battle"))
+        assertNull(second.conquestMatch)
     }
 
     @Test

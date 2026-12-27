@@ -47,7 +47,7 @@ class ConquestCommands : Script {
         variableSet("conquest_turn") { _, _, _ ->
             val side: String = get("conquest_current_team", "dark")
             // Each player looks after their own side, and the other when nobody else commands it
-            if (contains("conquest_battle") && (side == get("conquest_team", "dark") || opponent() == null)) {
+            if (contains("conquest_battle") && !contains("conquest_returning") && (side == get("conquest_team", "dark") || opponent() == null)) {
                 upkeep(side)
             }
         }

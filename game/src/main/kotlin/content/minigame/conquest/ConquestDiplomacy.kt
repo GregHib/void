@@ -155,6 +155,8 @@ class ConquestDiplomacy : Script {
             opponent["conquest_bot_$key"] = value
         }
         match.absent = accountName
+        // Whatever this player's troop was doing won't be finished
+        opponent.clear("conquest_busy")
         opponent["conquest_opponent_logout_ticks"] = 0
         opponent["conquest_opponent_logged_out"] = true
         opponent.open("conquest_opponent_logged_out")
@@ -169,6 +171,10 @@ class ConquestDiplomacy : Script {
      */
     private suspend fun Player.returned(waiting: Player) {
         val match = waiting.conquestMatch ?: return
+        // The battle may have ended whilst this player was still logging in
+        if (match.stage != ConquestMatch.Stage.Battle || match.absent != accountName || !waiting.contains("conquest_battle") || Players.indexed(waiting.index) !== waiting) {
+            return
+        }
         val instance: Int = waiting["instance"] ?: return
         match.replace(accountName, this)
         set("conquest_match", match)
@@ -183,6 +189,10 @@ class ConquestDiplomacy : Script {
             val value: Any = waiting.remove("conquest_bot_$key") ?: continue
             set("conquest_$key", value)
         }
+        // The turn is already under way, so it is restored without its start of turn effects
+        set("conquest_returning", true)
+        set("conquest_turn", waiting["conquest_turn", 0])
+        clear("conquest_returning")
         for (key in listOf("conquest_turn_ticks", "conquest_actions", "conquest_obstacles", "conquest_turn_time_remaining", "conquest_current_team", "conquest_phase")) {
             val value: Any = waiting[key] ?: continue
             set(key, value)
@@ -202,7 +212,6 @@ class ConquestDiplomacy : Script {
         reopenCommands()
         val playerTurn = get("conquest_current_team", "dark") == side
         set("conquest_my_turn", playerTurn)
-        set("conquest_turn", waiting["conquest_turn", 0])
         interfaces.sendVisibility("conquest_turn_options", "buttons_layer", playerTurn)
         interfaces.sendVisibility("conquest_turn_options", "opponent_layer", !playerTurn)
     }

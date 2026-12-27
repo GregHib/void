@@ -1,6 +1,7 @@
 package content.minigame.conquest
 
 import content.minigame.conquest.ConquestBattle.Companion.canStartConquest
+import content.minigame.conquest.ConquestBattle.Companion.conquestProblem
 import content.minigame.conquest.ConquestBattle.Companion.startConquest
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -11,7 +12,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
-import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.Timer
 import kotlin.math.absoluteValue
 
@@ -90,13 +91,13 @@ class ConquestLobby : Script {
         }
         val ranking: Int = get("conquest_ranking", 1000)
         val opponent = Players
-            .filter { it != this && it.tile in Areas["conquest_auto_matching_chamber"] && it.waiting() }
+            .filter { it != this && it.tile in Areas["conquest_auto_matching_chamber"] && it.waiting() && it.conquestProblem() == null }
             .minByOrNull { (it["conquest_ranking", 1000] - ranking).absoluteValue }
         if (opponent == null) {
             if (inc("conquest_auto_match_ticks", MATCH_TICKS) < BOT_TICKS) {
                 return false
             }
-            queue("conquest_start") {
+            strongQueue("conquest_start") {
                 startConquest(null, AUTO_TURN_TIME)
             }
             return true
@@ -109,7 +110,7 @@ class ConquestLobby : Script {
         for (player in match.players) {
             player.message("Loading - please wait.")
         }
-        queue("conquest_start") {
+        strongQueue("conquest_start") {
             startConquest(opponent, AUTO_TURN_TIME)
         }
         return true

@@ -48,7 +48,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.remove
-import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
@@ -76,7 +76,7 @@ class ConquestBattle : Script {
         }
 
         variableSet("conquest_turn") { _, _, _ ->
-            if (contains("conquest_battle")) {
+            if (contains("conquest_battle") && !contains("conquest_returning")) {
                 turnStarted()
             }
         }
@@ -128,7 +128,7 @@ class ConquestBattle : Script {
         interfaces.sendVisibility("conquest_turn_options", "confirm_layer", false)
         set("conquest_turn_time_remaining", get("conquest_turn_ticks", TURN_TIME_TICKS * (DEFAULT_TURN_TIME + 1)))
         // One player keeps the time for both
-        if (commanders().minBy { it.index } == this && !softTimers.contains("conquest_turn")) {
+        if (commanders().none { it.softTimers.contains("conquest_turn") }) {
             softTimers.start("conquest_turn")
         }
     }
@@ -187,7 +187,8 @@ class ConquestBattle : Script {
                 setBattle("conquest_busy", true)
                 clearHighlights()
                 setBattle("conquest_phase", "combat")
-                queue("conquest_combat") {
+                // Strong so an open interface can't hold the battle up
+                strongQueue("conquest_combat") {
                     combat(troop, target)
                     setBattle("conquest_phase", "rally")
                     clearBattle("conquest_busy")
@@ -243,15 +244,21 @@ class ConquestBattle : Script {
          * Whether the player may take part in a Conquest, telling them why not
          */
         fun Player.canStartConquest(): Boolean {
-            val troops = (1..10).filter { get("conquest_troop_$it", "none") != "none" }
-            // Wording guessed
-            when {
-                combatLevel < MIN_COMBAT_LEVEL -> message("You need a combat level of at least $MIN_COMBAT_LEVEL to take part in a Conquest.")
-                troops.isEmpty() -> message("You need to recruit some troops from Knight Dorian before you can start a Conquest.")
-                troops.any { get("conquest_position_$it", 0) == 0 } -> message("You need to place all of your troops in a formation before you can start a Conquest.")
-                else -> return true
-            }
+            message(conquestProblem() ?: return true)
             return false
+        }
+
+        /**
+         * Why the player can't take part in a Conquest, if anything. Wording guessed.
+         */
+        fun Player.conquestProblem(): String? {
+            val troops = (1..10).filter { get("conquest_troop_$it", "none") != "none" }
+            return when {
+                combatLevel < MIN_COMBAT_LEVEL -> "You need a combat level of at least $MIN_COMBAT_LEVEL to take part in a Conquest."
+                troops.isEmpty() -> "You need to recruit some troops from Knight Dorian before you can start a Conquest."
+                troops.any { get("conquest_position_$it", 0) == 0 } -> "You need to place all of your troops in a formation before you can start a Conquest."
+                else -> null
+            }
         }
 
         /**
@@ -259,7 +266,11 @@ class ConquestBattle : Script {
          * Both squads and who goes first are chosen at random.
          */
         suspend fun Player.startConquest(opponent: Player?, turnTime: Int) {
-            val players = listOfNotNull(this, opponent)
+            // Called off by a logout whilst loading
+            if (opponent != null && conquestMatch?.stage != ConquestMatch.Stage.Battle) {
+                return
+            }
+            var players = listOfNotNull(this, opponent)
             val dark = random.nextBoolean()
             val first = if (random.nextBoolean()) "dark" else "light"
             val match = conquestMatch
@@ -279,6 +290,10 @@ class ConquestBattle : Script {
                 player.setInstanceLogout(lobby)
             }
             delay(1)
+            if (opponent != null && conquestMatch?.stage != ConquestMatch.Stage.Battle) {
+                clearInstance()
+                return
+            }
             for (player in players) {
                 player.enterBattle(if ((player == this) == dark) "dark" else "light", turnTime)
             }
@@ -294,11 +309,20 @@ class ConquestBattle : Script {
             }
             placeBarricades()
             delay(2)
+            // The opponent may have logged out since
+            if (!contains("conquest_battle")) {
+                return
+            }
+            players = commanders()
             for (player in players) {
                 player.tele(boardTile(2668, 9051))
             }
             // The camera centres on the player's position as the client knows it, so wait for the teleport to arrive
             delay(1)
+            if (!contains("conquest_battle")) {
+                return
+            }
+            players = commanders()
             for (player in players) {
                 val side: String = player["conquest_team", "dark"]
                 if (side == "dark") {
@@ -367,7 +391,7 @@ class ConquestBattle : Script {
             for (tile in tiles) {
                 GameObjects.add("conquest_barricade_${random.nextInt(1, 5)}", tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, collision = false)
             }
-            set("conquest_obstacles", tiles.map { it.id })
+            setBattle("conquest_obstacles", tiles.map { it.id })
         }
 
         fun Player.conquestBattleClick(tile: Tile) {
@@ -391,9 +415,10 @@ class ConquestBattle : Script {
                 player.inc("conquest_actions")
             }
             val ticks = moveTroop(troop, tile)
-            queue("conquest_move", ticks + 1) {
+            // Strong so an open interface can't hold the battle up
+            strongQueue("conquest_move", ticks + 1) {
                 if (!contains("conquest_battle")) {
-                    return@queue
+                    return@strongQueue
                 }
                 clearBattle("conquest_busy")
                 combatPhase()
@@ -430,7 +455,8 @@ class ConquestBattle : Script {
             val players = commanders()
             val counted = get("conquest_actions", 0) >= MIN_ACTIONS
             val base = (get("conquest_turn", 0) / TURNS_PER_COMMENDATION).coerceIn(1, 10)
-            val changes = if (match != null && counted) rankingChanges(match, players, winner) else emptyMap()
+            // A victory taken from a logged out opponent isn't ranked, their loss couldn't be recorded
+            val changes = if (match != null && counted && rewards) rankingChanges(match, players, winner) else emptyMap()
             for (player in players) {
                 player["conquest_busy"] = true
                 player.clear("conquest_battle")
@@ -452,7 +478,7 @@ class ConquestBattle : Script {
                     player["conquest_ranking"] = ranking
                     player.message("Your Conquest ranking has ${if (change > 0) "increased" else "decreased"} by ${change.absoluteValue}. It is now $ranking.")
                 }
-                player.queue("conquest_end", END_TICKS) {
+                player.strongQueue("conquest_end", END_TICKS) {
                     leaveConquest()
                 }
             }

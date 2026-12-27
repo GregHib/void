@@ -18,7 +18,7 @@ import world.gregs.voidps.engine.entity.character.player.req.request
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.sendInventory
-import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.queue.strongQueue
 
 /**
  * Challenging another player in the challenge chamber: pick a regular or staked Conquest, agree the maximum turn time
@@ -118,10 +118,7 @@ class ConquestChallenge : Script {
         }
 
         playerDespawn {
-            val match = conquestMatch ?: return@playerDespawn
-            if (match.stage == ConquestMatch.Stage.Options || match.stage == ConquestMatch.Stage.Confirm) {
-                decline(match, this)
-            }
+            decline(conquestMatch ?: return@playerDespawn, this)
         }
     }
 
@@ -225,12 +222,13 @@ class ConquestChallenge : Script {
 
     private fun begin(match: ConquestMatch) {
         match.stage = ConquestMatch.Stage.Battle
-        val turnTime: Int = match.challenger["conquest_turn_time", DEFAULT_TURN_TIME]
+        // 0:30 is the variable's default so isn't stored
+        val turnTime: Int = match.challenger["conquest_turn_time", 0]
         for (player in match.players) {
             player.closeMenu()
             player.message("Loading - please wait.")
         }
-        match.challenger.queue("conquest_start") {
+        match.challenger.strongQueue("conquest_start") {
             startConquest(match.challenged, turnTime)
         }
     }
@@ -253,8 +251,12 @@ class ConquestChallenge : Script {
             }
         }
 
+        /**
+         * Calls the Conquest off whilst terms are being agreed, or whilst it loads before either player is on the board
+         */
         fun decline(match: ConquestMatch, player: Player) {
-            if (match.stage != ConquestMatch.Stage.Options && match.stage != ConquestMatch.Stage.Confirm) {
+            val loading = match.stage == ConquestMatch.Stage.Battle && match.players.none { it.contains("conquest_battle") }
+            if (match.stage != ConquestMatch.Stage.Options && match.stage != ConquestMatch.Stage.Confirm && !loading) {
                 return
             }
             match.stage = ConquestMatch.Stage.Finished
