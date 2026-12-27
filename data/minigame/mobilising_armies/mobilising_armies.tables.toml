@@ -382,9 +382,9 @@ tents = [
 ]
 region = 15451
 briefing_room = { x = 3872, y = 5921 }
-# Both from footage of 2012, read off a small frame
-conditions = "Winning conditions:<br>Primary - Gather 100,000 gold.<br>Secondary - Eradicate opponents.<br><br>Special tasks:<br>You can use the 'Collect gold' command to collect gold from the caves." # TODO proper message: the rest of the special tasks was cut off in footage
-story = "Story:<br>Legend tells of a huge dragon, living alone on an island far out to sea. It is said to bed down on a marvellous hoard of gold. Scouts have discovered that the dragon is not only real but asleep, so now's the best time to steal that gold!"
+# https://runescape.wiki/w/File:Scenario_options_-_Hoard.png from July 2009, the top of each part is the same in footage of 2012
+conditions = "Winning conditions:<br>Primary: Gather 100,000 gold.<br>Secondary: Eradicate opponents.<br><br>Special tasks:<br>You can use the 'Collect gold' command to collect gold from the caves. You may also attack enemy squads while they are collecting, stealing their gold if you are successful. If a squad is collecting gold, it is more likely to receive damage when attacked. The gold in the caves will eventually run out, but it is replenished after a few minutes."
+story = "Story:<br>Legend tells of a huge dragon, living alone on an island far out to sea. It is said to bed down on a marvellous hoard of gold. Scouts have discovered that the dragon is not only real but asleep, so now is the best time to steal that gold! Use your troops to gather as much loot as possible while defending your booty. You'll also be able to defeat other squads to collect their gold."
 kill_modifier = 120
 objective_modifier = 150
 kill_reward = 70
@@ -402,7 +402,8 @@ tents = [
 region = 14939
 briefing_room = { x = 3744, y = 5921 }
 conditions = "Winning conditions:<br>Primary - Rescue 28 TzHaar.<br>Secondary - Eradicate opponents.<br><br>Special tasks:<br>Rescue TzHaar from the fissures or steal them from enemy landers." # TODO proper message
-story = "Story:<br>A colony of TzHaar has been discovered on a geologically unstable island. Save them from their steaming fissures before it is too late." # TODO proper message
+# https://runescape.wiki/w/Mobilising_Armies/Rescue?oldid=26344307
+story = "Story:<br>Since the discovery of this archipelago, explorers have been finding all sorts of wonders. When a team arrived on one geologically unstable island, they found a colony of estranged TzHaar. The team were surprised to be approached by this usually self-sufficient race, who appealed for help in abandoning their island home. Apparently, the island is rapidly cooling and liable to sink into the ocean: the TzHaar are far from exceptional swimmers!"
 kill_modifier = 120
 objective_modifier = 150
 kill_reward = 70

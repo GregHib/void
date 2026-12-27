@@ -30,7 +30,7 @@ id = 179
 
 # Scenario options: winning conditions and story (clientscript 2504)
 [mobilising_armies_scenario_text]
-id = 180
+id = 181
 
 [mobilising_armies_scenario_story]
-id = 181
+id = 180
