@@ -77,3 +77,111 @@ format = "int"
 [mobilising_armies_contract_model]
 id = 945
 format = "int"
+
+# Resource Locator: charges left and locator tier 1-4 (clientscript 2490)
+[mobilising_armies_locator_display_charges]
+id = 826
+format = "int"
+
+[mobilising_armies_locator_tier]
+id = 827
+format = "int"
+
+# Quest kit: whether each item is still in the kit (clientscript 2568)
+[mobilising_armies_quest_kit_item_1]
+id = 857
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_2]
+id = 858
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_3]
+id = 859
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_4]
+id = 860
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_5]
+id = 861
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_6]
+id = 862
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_7]
+id = 863
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_8]
+id = 864
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_9]
+id = 865
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_10]
+id = 866
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_11]
+id = 867
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_12]
+id = 868
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_13]
+id = 869
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_14]
+id = 870
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_15]
+id = 871
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_16]
+id = 872
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_17]
+id = 873
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_18]
+id = 874
+format = "boolean"
+
+# Enum listing the reward shop's stock or the Spoils of War on offer (clientscripts 2480, 2521)
+[mobilising_armies_shop_enum]
+id = 875
+format = "int"
+
+# Spoils of War: amount of each item on offer (clientscript 2521)
+[mobilising_armies_spoils_amount_1]
+id = 876
+format = "int"
+
+[mobilising_armies_spoils_amount_2]
+id = 877
+format = "int"
+
+[mobilising_armies_spoils_amount_3]
+id = 878
+format = "int"
+
+[mobilising_armies_spoils_amount_4]
+id = 879
+format = "int"
+
+[mobilising_armies_spoils_amount_5]
+id = 880
+format = "int"

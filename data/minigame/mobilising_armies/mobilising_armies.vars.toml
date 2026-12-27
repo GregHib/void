@@ -1,0 +1,17 @@
+# The officer whose reward shop or Spoils of War is open
+[mobilising_armies_officer]
+format = "string"
+
+# Rank prefix chosen from an officer: 0 none, 1 Junior Cadet, 2 Serjeant, 3 Commander, 4 War-chief
+[mobilising_armies_prefix]
+format = "int"
+persist = true
+
+[mobilising_armies_locator_charges]
+format = "int"
+persist = true
+
+# One bit per item of the quest kit's contents still inside it
+[mobilising_armies_quest_kit_items]
+format = "int"
+persist = true

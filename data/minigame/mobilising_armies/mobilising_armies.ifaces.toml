@@ -390,6 +390,7 @@ id = 74
 id = 75
 
 # Officer reward shop, stock drawn from the enum in varc 875 (clientscript 2480)
+# Reward shop, the stock is drawn from the enum in varc 875 whenever the inventory is sent (clientscript 2480)
 [mobilising_armies_reward_shop]
 id = 41
 type = "main_screen"
@@ -402,6 +403,7 @@ id = 14
 
 [.main_stock]
 id = 15
+options = { Value = 0, "Buy 1" = 1, Examine = 2 }
 
 [.text_16]
 id = 16
@@ -1210,6 +1212,8 @@ type = "inventory_tab"
 
 [.side_lay]
 id = 0
+inventory = "inventory"
+options = { Store = 0, Examine = 9 } # TODO proper option names
 
 [mobilising_armies_quest_kit]
 id = 842
@@ -1232,6 +1236,7 @@ id = 16
 
 [.content]
 id = 17
+options = { Withdraw = 0, Examine = 1 }
 
 [.text_18]
 id = 18
@@ -1533,6 +1538,7 @@ id = 1
 
 [.spoils]
 id = 2
+options = { Select = 0, Examine = 1 }
 
 [.close_button]
 id = 15
@@ -2558,3 +2564,4 @@ type = "inventory_tab"
 
 [.inventory_layer]
 id = 0
+options = { Value = 0, "Sell 1" = 1, "Sell X" = 2, Examine = 3 }

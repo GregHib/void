@@ -32,6 +32,9 @@ id = 43863
 [mobilising_armies_officer_tower_door_opened]
 id = 43864
 
+[mobilising_armies_basement_door]
+id = 43776
+
 [mobilising_armies_briefing_room_entrance]
 id = 43901
 

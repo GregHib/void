@@ -146,7 +146,7 @@ class CustomsOfficer : Script {
     }
 
     private val Player.charmed: Boolean
-        get() = equipped(EquipSlot.Ring).id == "ring_of_charos_a"
+        get() = equipped(EquipSlot.Ring).id.startsWith("ring_of_charos_a")
 
     private suspend fun Player.travel(officer: NPC) {
         message("You pay 30 coins and board the ship.")

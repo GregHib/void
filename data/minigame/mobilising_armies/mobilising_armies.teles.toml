@@ -1,0 +1,40 @@
+# Officer tower: the stairs outside lead down to Serjeant Cole, the landing tiles are a guess
+[mobilising_armies_stairs_down]
+option = "Climb-down"
+tile = { x = 2422, y = 2833 }
+to = { x = 2395, y = 9250 }
+
+[mobilising_armies_basement_door]
+option = "Open"
+tile = { x = 2395, y = 9251 }
+to = { x = 2422, y = 2834 }
+
+[mobilising_armies_stairs_up]
+option = "Climb-up"
+tile = { x = 2396, y = 9246 }
+to = { x = 2424, y = 2828 }
+
+[mobilising_armies_stairs_down_3]
+option = "Climb-down"
+tile = { x = 2425, y = 2827 }
+to = { x = 2396, y = 9245 }
+
+[mobilising_armies_stairs_up]
+option = "Climb-up"
+tile = { x = 2421, y = 2831 }
+to = { x = 2421, y = 2830, level = 1 }
+
+[mobilising_armies_stairs_down_2]
+option = "Climb-down"
+tile = { x = 2421, y = 2831, level = 1 }
+to = { x = 2421, y = 2830 }
+
+[mobilising_armies_stairs_up]
+option = "Climb-up"
+tile = { x = 2418, y = 2827, level = 1 }
+to = { x = 2419, y = 2827, level = 2 }
+
+[mobilising_armies_stairs_down_2]
+option = "Climb-down"
+tile = { x = 2418, y = 2827, level = 2 }
+to = { x = 2419, y = 2827, level = 1 }

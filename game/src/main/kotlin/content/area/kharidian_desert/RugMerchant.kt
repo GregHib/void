@@ -159,7 +159,7 @@ class RugMerchant : Script {
             npc<Neutral>("There is a fare for this service you know : it's 200 gold per journey.")
         }
         // https://youtu.be/qGX2YLs1Pb0?t=652
-        if (equipped(EquipSlot.Ring).id != "ring_of_charos_a") {
+        if (!equipped(EquipSlot.Ring).id.startsWith("ring_of_charos_a")) {
             travel(from, to, price, skip)
             return
         }
