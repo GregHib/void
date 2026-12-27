@@ -487,3 +487,9 @@ options = { Select = 0 }
 [orb_of_oculus]
 id = 475
 type = "full_screen"
+
+[.chat_box]
+id = 55
+
+[.filter_buttons]
+id = 57
