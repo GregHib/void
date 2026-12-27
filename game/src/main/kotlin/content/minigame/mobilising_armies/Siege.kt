@@ -133,7 +133,7 @@ internal object Siege : Scenario {
                 target == null -> Squads.stop(squad)
                 order == "catapult" && owner(game, target) == null -> Squads.stop(squad)
                 squad.contains("mobilising_armies_carrying") -> haul(game, squad)
-                gap(squad, target) == 0 || ((squad.mode == EmptyMode || squad.steps.blocked) && gap(squad, target) <= REACH) -> when (order) {
+                Squads.gap(squad, target) == 0 || ((squad.mode == EmptyMode || squad.steps.blocked) && Squads.gap(squad, target) <= REACH) -> when (order) {
                     "collect" -> pickUp(game, squad, target)
                     else -> {
                         if (squad.mode != EmptyMode) {
@@ -400,15 +400,6 @@ internal object Siege : Scenario {
      */
     private fun approach(squad: NPC, target: GameObject) {
         squad.walkTo(target.nearestTo(squad.tile))
-    }
-
-    /**
-     * Tiles between [squad] and [target], none when they touch
-     */
-    private fun gap(squad: NPC, target: GameObject): Int {
-        val x = maxOf(target.tile.x - (squad.tile.x + squad.size - 1), squad.tile.x - (target.tile.x + target.width - 1)) - 1
-        val y = maxOf(target.tile.y - (squad.tile.y + squad.size - 1), squad.tile.y - (target.tile.y + target.height - 1)) - 1
-        return maxOf(x, y, 0)
     }
 
     /**

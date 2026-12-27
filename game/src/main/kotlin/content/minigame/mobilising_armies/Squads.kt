@@ -317,6 +317,15 @@ class Squads : Script {
         }
 
         /**
+         * Tiles between [squad] and [target], none when they touch or overlap
+         */
+        fun gap(squad: NPC, target: GameObject): Int {
+            val x = maxOf(target.tile.x - (squad.tile.x + squad.size - 1), squad.tile.x - (target.tile.x + target.width - 1)) - 1
+            val y = maxOf(target.tile.y - (squad.tile.y + squad.size - 1), squad.tile.y - (target.tile.y + target.height - 1)) - 1
+            return maxOf(x, y, 0)
+        }
+
+        /**
          * Keeps the squads of the battle [game] controls moving: heavy squads at half pace, attackers after their targets
          */
         fun tick(game: NPC, ticks: Int) {

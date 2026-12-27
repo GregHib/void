@@ -15,6 +15,7 @@ import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.command.intArg
+import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
@@ -82,6 +83,10 @@ class MobilisingArmiesGame : Script {
             for (type in MobilisingArmiesOpponent.squads()) {
                 inventory.add(Rows.get("mobilising_armies_squads.$type").item("contract"))
             }
+        }
+
+        adminCommand("ma_var", stringArg("name"), intArg("value"), desc = "Set a number of the battle being commanded, e.g. gold_red or cave_gold_0 in Hoard") { args ->
+            game()?.set("mobilising_armies_${args[0]}", args[1].toInt())
         }
 
         adminCommand("ma_rank", intArg("rank"), desc = "Set Mobilising Armies rank") { args ->
@@ -510,9 +515,9 @@ class MobilisingArmiesGame : Script {
     companion object {
         /**
          * The scenarios that can be played, by row of the mobilising_armies_scenarios table
-         * TODO hoard and rescue
+         * TODO rescue
          */
-        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege)
+        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege, "hoard" to Hoard)
 
         // Where the stairs out of a briefing room lead, by the briefing room entrance
         val CAMP = Tile(2412, 2826)

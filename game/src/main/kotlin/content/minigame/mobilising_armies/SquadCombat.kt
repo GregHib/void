@@ -81,6 +81,10 @@ internal object SquadCombat {
             modifier = modifier * Tables.int("mobilising_armies_battle.first_strike.amount") / 100
         }
         modifier = modifier * Tables.int("mobilising_armies_battle.${side(attacker, defender)}.amount") / 100
+        // Official game guide, December 2010: "squads collecting gold are more susceptible to damage"
+        if (order == "gold") {
+            modifier = modifier * Tables.int("mobilising_armies_hoard.collector_damage.amount") / 100
+        }
         // Footage shows a squad on special terrain barely being hurt, the wiki has the squad on it hitting harder instead
         if (onTerrain(defender)) {
             modifier = modifier * Tables.int("mobilising_armies_battle.terrain.amount") / 100
