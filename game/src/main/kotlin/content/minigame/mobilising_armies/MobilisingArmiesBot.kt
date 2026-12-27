@@ -297,8 +297,9 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
     }
 
     /**
-     * Siege: the two quickest squads fetch the catapult's parts and then keep it in rocks, the rest batter the wall
-     * facing their tent but for a few who see off enemy squads and go for enemy catapults
+     * Siege: the two quickest squads fetch the catapult's parts and the quickest few then keep it in rocks, the rest
+     * batter the wall facing their tent but for a few who see off enemy squads and go for enemy catapults.
+     * A squad waits where it handed over, so each trip is an order of its own.
      */
     private fun siege(field: Field) {
         val game = field.game
@@ -318,6 +319,7 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
                 free.add(squad)
             }
         }
+        // Back from a trip and idle, or not sent yet
         for (squad in free) {
             // Rocks brought before the catapult stands are wasted
             val kind = missing.removeFirstOrNull() ?: if (built) "rocks" else continue
