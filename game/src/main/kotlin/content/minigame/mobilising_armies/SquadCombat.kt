@@ -3,8 +3,8 @@ package content.minigame.mobilising_armies
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.flagHits
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
-import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
@@ -40,8 +40,10 @@ internal object SquadCombat {
             }
             squad.face(target)
             squad.say(Tables.stringList("mobilising_armies_shouts.${squad["mobilising_armies_order", "attack"]}.lines").random(random))
-            // TODO attack animations of the squad's soldiers
-            hit(game, target, amount, squad["mobilising_armies_team", ""])
+            squad.anim("mobilising_armies_squad_attack_${race(squad)}")
+            if (!hit(game, target, amount, squad["mobilising_armies_team", ""])) {
+                target.anim("mobilising_armies_squad_defend_${race(target)}")
+            }
             if (target["mobilising_armies_life_points", 0] > 0 && target["mobilising_armies_order", "idle"] == "idle") {
                 Squads.attack(target, squad, retaliate = true)
             }
@@ -102,8 +104,11 @@ internal object SquadCombat {
         }
         squad.say(Tables.stringList("mobilising_armies_shouts.defeat.lines").random(random))
         MobilisingArmiesGame.defeated(game, squad, colour)
-        // TODO death animation, the squad vanishes with the strike that defeats it in footage
-        NPCs.remove(squad)
+        // Footage, August 2010: a defeated squad is gone by the next round
+        squad.steps.clear()
+        squad.mode = EmptyMode
+        squad.anim("mobilising_armies_squad_death")
+        squad.softTimers.start("mobilising_armies_squad_death")
         return true
     }
 

@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.network.client.instruction.InteractInterfaceTile
 import world.gregs.voidps.network.login.protocol.encode.HintArrow
 import world.gregs.voidps.type.Direction
@@ -31,6 +32,13 @@ import world.gregs.voidps.type.random
 class Squads : Script {
 
     init {
+        npcTimerStart("mobilising_armies_squad_death") { Tables.int("mobilising_armies_battle.death_ticks.amount") }
+
+        npcTimerTick("mobilising_armies_squad_death") {
+            NPCs.remove(this)
+            Timer.CANCEL
+        }
+
         npcOperate("Select", OWN) { (target) ->
             select(target)
         }

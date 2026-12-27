@@ -363,6 +363,10 @@ amount = "int"
 [.round_ticks]
 amount = 5
 
+# Ticks a defeated squad takes to fall and vanish: gone by the next round in footage, the animation lasts six
+[.death_ticks]
+amount = 5
+
 [.back_row]
 amount = 7
 

@@ -1,4 +1,29 @@
-# TODO estimate: "quite similar to the Magic skillcape's emote" https://runescape.wiki/w/Inferior_locator?oldid=3724649
+# Holds the locator up and fades away
 [teleport_locator]
-id = 4939
+id = 11871
+ticks = 5
+
+[mobilising_armies_locator_fail]
+id = 11873
+
+[mobilising_armies_squad_attack_elf]
+id = 11840
+
+[mobilising_armies_squad_attack_dwarf]
+id = 11841
+
+[mobilising_armies_squad_attack_goblin]
+id = 11842
+
+[mobilising_armies_squad_defend_elf]
+id = 11827
+
+[mobilising_armies_squad_defend_dwarf]
+id = 11828
+
+[mobilising_armies_squad_defend_goblin]
+id = 11829
+
+[mobilising_armies_squad_death]
+id = 11844
 ticks = 6
