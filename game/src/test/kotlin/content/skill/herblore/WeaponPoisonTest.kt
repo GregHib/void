@@ -23,7 +23,7 @@ class WeaponPoisonTest : WorldTest() {
             player.inventory.add("bronze_dagger")
 
             player.itemOnItem(poison, "bronze_dagger")
-            tick()
+            tick(2)
 
             assertEquals(1, player.inventory.count(poisoned))
             assertEquals(1, player.inventory.count(vial))
@@ -39,7 +39,7 @@ class WeaponPoisonTest : WorldTest() {
         player.inventory.add("weapon_poison")
 
         player.itemOnItem("bronze_arrow", "weapon_poison")
-        tick()
+        tick(2)
 
         assertEquals(5, player.inventory.count("bronze_arrow_p"))
         assertEquals(15, player.inventory.count("bronze_arrow"))
@@ -47,16 +47,33 @@ class WeaponPoisonTest : WorldTest() {
     }
 
     @Test
-    fun `A small stack is poisoned in place`() {
+    fun `Fewer than five arrows can't be poisoned`() {
         val player = createPlayer()
         player.inventory.add("weapon_poison")
         player.inventory.add("bronze_arrow", 3)
 
         player.itemOnItem("weapon_poison", "bronze_arrow")
-        tick()
+        tick(2)
 
-        assertEquals(3, player.inventory.count("bronze_arrow_p"))
-        assertEquals(0, player.inventory.count("bronze_arrow"))
+        assertEquals(3, player.inventory.count("bronze_arrow"))
+        assertEquals(1, player.inventory.count("weapon_poison"))
+    }
+
+    @Test
+    fun `Dungeoneering poison only works on dungeoneering weapons`() {
+        val player = createPlayer()
+        player.inventory.add("weak_weapon_poison")
+        player.inventory.add("novite_dagger")
+        player.inventory.add("bronze_dagger")
+
+        player.itemOnItem("weak_weapon_poison", "bronze_dagger")
+        tick(2)
+        player.itemOnItem("weak_weapon_poison", "novite_dagger")
+        tick(2)
+
+        assertEquals(1, player.inventory.count("bronze_dagger"))
+        assertEquals(1, player.inventory.count("novite_dagger_p"))
+        assertEquals(1, player.inventory.count("vial_dungeoneering"))
     }
 
     @Test
@@ -67,7 +84,7 @@ class WeaponPoisonTest : WorldTest() {
         player.inventory.add("shark", 26)
 
         player.itemOnItem("weapon_poison", "bronze_arrow")
-        tick()
+        tick(2)
 
         assertEquals(20, player.inventory.count("bronze_arrow"))
         assertEquals(1, player.inventory.count("weapon_poison"))
@@ -80,7 +97,7 @@ class WeaponPoisonTest : WorldTest() {
         player.inventory.add("bronze_spear")
 
         player.itemOnItem("karambwan_paste_poison", "bronze_spear")
-        tick()
+        tick(2)
 
         assertEquals(1, player.inventory.count("bronze_spear_kp"))
         assertEquals(1, player.inventory.count)
@@ -93,7 +110,7 @@ class WeaponPoisonTest : WorldTest() {
         player.inventory.add("bronze_dagger")
 
         player.itemOnItem("karambwan_paste_poison", "bronze_dagger")
-        tick()
+        tick(2)
 
         assertEquals(1, player.inventory.count("karambwan_paste_poison"))
         assertEquals(1, player.inventory.count("bronze_dagger"))
