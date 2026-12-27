@@ -322,6 +322,12 @@ class MobilisingArmiesBattleTest : WorldTest() {
         red["mobilising_armies_cannon"] = 2
         red["mobilising_armies_orders"] = 10
         game["mobilising_armies_ticks"] = 1000
+        val heavy = Squads.squads(game, "red").first { it["mobilising_armies_type", ""].endsWith("_heavy") }
+        red.npcOption(heavy, "Select")
+        tick()
+        Squads.move(heavy, heavy.tile.addY(3))
+        assertEquals(1, red["mobilising_armies_command_weight", 0])
+        assertEquals(22, red["mobilising_armies_command_mode", 0])
 
         red.interfaceOption("mobilising_armies_side_forfeit", "forfeit_button", "Forfeit game")
         assertTrue(red.contains("mobilising_armies_game"))
@@ -330,6 +336,9 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals(MobilisingArmiesGame.CAMP, red.tile)
         assertFalse(red.contains("mobilising_armies_game"))
         assertFalse(red.appearance.hidden)
+        // The next battle's Squad Commands tab starts without this battle's squad
+        assertEquals(0, red["mobilising_armies_command_weight", 0])
+        assertEquals(0, red["mobilising_armies_command_mode", 0])
         assertEquals(4500, red["mobilising_armies_investment_credits", 0])
         assertEquals(50, red["mobilising_armies_rank", 0])
         assertEquals(0, red["mobilising_armies_reward_credits", 0])

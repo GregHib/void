@@ -884,6 +884,11 @@ class MobilisingArmiesGame : Script {
             close("mobilising_armies_${scenario}_scenario")
             close("mobilising_armies_status_overlay")
             close("mobilising_armies_chat")
+            // The client keeps these and would write the last squad's class and status into the next battle's tab
+            for (variable in listOf("command_head", "command_weight", "command_status", "command_mode")) {
+                set("mobilising_armies_$variable", 0)
+                sendVariable("mobilising_armies_$variable")
+            }
             for (tab in tabs) {
                 close(tab)
             }
