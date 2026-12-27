@@ -128,30 +128,75 @@ amount = 5
 [.investment_limit]
 amount = 500000
 
-# Special unit prices (enum 2454, in the order the client numbers them)
+# Special unit prices (enum 2454, in the order the client numbers them) and what each does in a battle
+# delay is the ticks from placing a unit to it striking, for the distractor how long it lasts
+# reach is the tiles a cannon fires, around a chinchompa or distractor that are caught, and the length of a barricade
+# light and heavy are the life points a squad of that class loses
+# Footage, 2010-2012: cannon 1,104-1,934 a squad about 1.6 seconds after it is placed; chinchompa 1,171-1,533 on light and
+# 680-844 on heavy squads up to 2 tiles away after 6-7 seconds; glider 1,382 and about 1,718 on heavy squads after 2-5 seconds;
+# distractor 22-26 seconds
+# The delays are when the units' own animations strike: the cannon's shot, the chinchompa's blast, the glider's dive (6 ticks)
+# and the distractor's whole flight (37 ticks)
+# TODO estimate: cannon reach, glider damage on light squads (scaled like the chinchompa's), distractor reach, barricade length
 [mobilising_armies_special_units]
 id = "int"
 cost = "int"
+delay = "int"
+reach = "int"
+light_min = "int"
+light_max = "int"
+heavy_min = "int"
+heavy_max = "int"
 
 [.cannon]
 id = 1
 cost = 300
+delay = 3
+reach = 10
+light_min = 1100
+light_max = 1950
+heavy_min = 1100
+heavy_max = 1950
 
 [.glider]
 id = 2
 cost = 400
+delay = 6
+reach = 0
+light_min = 2400
+light_max = 2950
+heavy_min = 1400
+heavy_max = 1700
 
 [.chinchompa]
 id = 3
 cost = 500
+delay = 10
+reach = 2
+light_min = 1171
+light_max = 1533
+heavy_min = 680
+heavy_max = 844
 
 [.distractor]
 id = 4
 cost = 600
+delay = 37
+reach = 4
+light_min = 0
+light_max = 0
+heavy_min = 0
+heavy_max = 0
 
 [.barricade]
 id = 5
 cost = 200
+delay = 0
+reach = 7
+light_min = 0
+light_max = 0
+heavy_min = 0
+heavy_max = 0
 
 # Formations (enum 2403) and the rank they unlock at https://runescape.wiki/w/Mobilising_Armies?oldid=3858186
 # across and forward place the ten squads from the command tent: across is tiles to the right when facing the map centre,
@@ -450,6 +495,9 @@ lines = ["Argh! Run away!", "Fleeee!"]
 
 [.surrender]
 lines = ["We surrender."]
+
+[.distracted]
+lines = ["Look at that!", "It's so big!", "Oooh. What's that?"]
 
 # Battle quick chat phrases in the order of the panel's buttons (enum 2448)
 [mobilising_armies_phrases]

@@ -44,7 +44,7 @@ internal object SquadCombat {
             if (!hit(game, target, amount, squad["mobilising_armies_team", ""])) {
                 target.anim("mobilising_armies_squad_defend_${race(target)}")
             }
-            if (target["mobilising_armies_life_points", 0] > 0 && target["mobilising_armies_order", "idle"] == "idle") {
+            if (target["mobilising_armies_life_points", 0] > 0 && target["mobilising_armies_order", "idle"] == "idle" && !SpecialUnits.distracted(target)) {
                 Squads.attack(target, squad, retaliate = true)
             }
         }
@@ -88,10 +88,11 @@ internal object SquadCombat {
     }
 
     /**
-     * Takes [amount] life points off [squad], which is defeated at none; [colour] is the team that dealt it
+     * Takes [amount] life points off [squad], which is defeated at none; [colour] is the team that dealt it and [cause]
+     * what with: "squad" or the special unit
      * @return whether the squad was defeated
      */
-    fun hit(game: NPC, squad: NPC, amount: Int, colour: String): Boolean {
+    fun hit(game: NPC, squad: NPC, amount: Int, colour: String, cause: String = "squad"): Boolean {
         val max = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").int("life_points")
         val lifePoints = (squad["mobilising_armies_life_points", 0] - amount).coerceAtLeast(0)
         squad["mobilising_armies_life_points"] = lifePoints
@@ -103,7 +104,7 @@ internal object SquadCombat {
             return false
         }
         squad.say(Tables.stringList("mobilising_armies_shouts.defeat.lines").random(random))
-        MobilisingArmiesGame.defeated(game, squad, colour)
+        MobilisingArmiesGame.defeated(game, squad, colour, cause)
         // Footage, August 2010: a defeated squad is gone by the next round
         squad.steps.clear()
         squad.mode = EmptyMode

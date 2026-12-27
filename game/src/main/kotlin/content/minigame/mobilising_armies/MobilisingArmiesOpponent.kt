@@ -20,7 +20,7 @@ internal object MobilisingArmiesOpponent {
     fun round(game: NPC, colour: String) {
         val enemies = Squads.squads(game).filter { it["mobilising_armies_team", ""] != colour }
         for (squad in Squads.squads(game, colour)) {
-            if (squad["mobilising_armies_order", "idle"] != "idle") {
+            if (squad["mobilising_armies_order", "idle"] != "idle" || SpecialUnits.distracted(squad)) {
                 continue
             }
             val target = enemies.minByOrNull { it.tile.distanceTo(squad.tile) } ?: return

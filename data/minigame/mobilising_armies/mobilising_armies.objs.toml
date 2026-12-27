@@ -178,3 +178,10 @@ id = 43712
 
 [mobilising_armies_special_terrain_18]
 id = 43713
+
+# Barricade special unit: a wall of fire
+[mobilising_armies_barricade]
+id = 43778
+
+[mobilising_armies_barricade_end]
+id = 43779

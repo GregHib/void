@@ -27,3 +27,6 @@ id = 11829
 [mobilising_armies_squad_death]
 id = 11844
 ticks = 6
+
+[mobilising_armies_squad_distracted]
+id = 11845

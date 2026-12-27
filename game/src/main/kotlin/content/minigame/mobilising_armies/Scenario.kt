@@ -38,6 +38,11 @@ internal interface Scenario {
     fun command(player: Player, squad: NPC, target: GameObject, command: String): Boolean = false
 
     /**
+     * [squad] was defeated by [colour]'s team, [cause] is "squad" or the special unit that did it
+     */
+    fun defeated(game: NPC, squad: NPC, colour: String, cause: String) {}
+
+    /**
      * Colour of the team that has completed the scenario's objective, ending the battle
      */
     fun objective(game: NPC): String? = null

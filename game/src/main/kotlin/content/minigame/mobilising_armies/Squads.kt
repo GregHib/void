@@ -51,6 +51,10 @@ class Squads : Script {
             orderAttack(target)
         }
 
+        onNPCOperate("mobilising_armies_side_special:glider", "$OWN,$ENEMY") { (target) ->
+            SpecialUnits.glider(this, target)
+        }
+
         instruction<InteractInterfaceTile> { player ->
             val definition = InterfaceDefinitions.get(interfaceId)
             val component = definition.components?.get(componentId)?.stringId ?: return@instruction
@@ -129,6 +133,7 @@ class Squads : Script {
             squad == null -> battleMessage("Game: You must select one of your squads first.")
             target["mobilising_armies_team", ""] == get("mobilising_armies_team", "none") -> battleMessage("Game: You can't target your own squads.") // TODO proper message: 2012 wording, 2009 said "units"
             target["mobilising_armies_life_points", 0] <= 0 -> return
+            SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
             else -> {
                 inc("mobilising_armies_orders")
                 attack(squad, target)
@@ -139,11 +144,12 @@ class Squads : Script {
 
     /**
      * An interface button used on the ground. Special units are placed the same way.
-     * TODO special units: mobilising_armies_side_special's cannon, barricade, distractor and chinchompa buttons
      */
     private fun Player.tileCommand(id: String, component: String, tile: Tile) {
         if (id == "mobilising_armies_side_command" && component == "button2") {
             orderMove(tile, warn = true)
+        } else if (id == "mobilising_armies_side_special") {
+            SpecialUnits.place(this, component, tile)
         }
     }
 
@@ -155,6 +161,10 @@ class Squads : Script {
         val squad = selected()
         if (squad == null) {
             battleMessage("Game: You must select one of your squads first.")
+            return
+        }
+        if (SpecialUnits.distracted(squad)) {
+            battleMessage(DISTRACTED)
             return
         }
         val scenario = MobilisingArmiesGame.scenarios[game["mobilising_armies_scenario", ""]] ?: return
@@ -172,6 +182,7 @@ class Squads : Script {
     companion object {
         private const val OWN = "*_squad_light_*_own,*_squad_heavy_*_own"
         private const val ENEMY = "*_squad_light_*_enemy,*_squad_heavy_*_enemy"
+        private const val DISTRACTED = "Game: The squad is distracted - you'll have to wait before sending any commands."
         private val arrows = mapOf("red" to HintArrow.RED, "green" to HintArrow.GREEN, "blue" to HintArrow.BLUE, "yellow" to HintArrow.GOLD)
 
         // The values the Squad Commands tab knows each order by (clientscript 2628)
@@ -258,6 +269,15 @@ class Squads : Script {
             }
         }
 
+        /**
+         * Takes [squad]'s orders away, leaving it standing where it is
+         */
+        fun stop(squad: NPC) {
+            squad.clear("mobilising_armies_target")
+            halt(squad)
+            order(squad, "idle")
+        }
+
         fun target(squad: NPC): NPC? {
             val target = NPCs.indexed(squad["mobilising_armies_target", -1]) ?: return null
             return if (target["mobilising_armies_life_points", 0] > 0 && target["mobilising_armies_game", -1] == squad["mobilising_armies_game", -2]) target else null
@@ -339,6 +359,7 @@ class Squads : Script {
                     battleMessage("Game: You must select one of your squads first.")
                 }
                 tile.region != game.tile.region -> battleMessage("Game: You can't move a squad off the island.")
+                SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
                 else -> {
                     move(squad, tile)
                     squad.say(Tables.stringList("mobilising_armies_shouts.move.lines").random(random))

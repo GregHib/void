@@ -198,9 +198,11 @@ class MobilisingArmiesGame : Script {
                     NPCs.remove(npc)
                 }
             }
+            SpecialUnits.clear(game)
             NPCs.remove(game)
             return Timer.CANCEL
         }
+        SpecialUnits.tick(game, ticks)
         Squads.tick(game, ticks)
         if (ticks % Tables.int("mobilising_armies_battle.round_ticks.amount") == 0) {
             val scenario = scenarios[game["mobilising_armies_scenario", ""]]
@@ -604,9 +606,10 @@ class MobilisingArmiesGame : Script {
         }
 
         /**
-         * A squad was defeated by [colour]'s team, called before it is removed
+         * A squad was defeated by [colour]'s team with [cause], "squad" or a special unit, called before it is removed
          */
-        internal fun defeated(game: NPC, squad: NPC, colour: String) {
+        internal fun defeated(game: NPC, squad: NPC, colour: String, cause: String) {
+            scenarios[game["mobilising_armies_scenario", ""]]?.defeated(game, squad, colour, cause)
             game.inc("mobilising_armies_kills_$colour")
             val killer = commander(game, colour)
             if (killer != null) {
@@ -738,12 +741,7 @@ class MobilisingArmiesGame : Script {
                 val race = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")
                 interfaces.sendText("mobilising_armies_side_units", "race_${squad["mobilising_armies_slot", 1]}", Rows.get("mobilising_armies_races.$race").string("name"))
             }
-            // TODO special units: the tab only shows how many of each the commander has
-            for ((unit, component) in listOf("cannon" to "cannon_num", "barricade" to "barricade_num", "distractor" to "distract_num", "chinchompa" to "mine_num", "glider" to "glider_num")) {
-                val owned = get("mobilising_armies_$unit", 0)
-                // Footage, July 2009: none left is shown in red
-                interfaces.sendText("mobilising_armies_side_special", component, if (owned == 0) "<col=ff0000>0" else owned.toString())
-            }
+            SpecialUnits.refresh(this)
             delay(CARD_TICKS)
             if (get("mobilising_armies_game", -1) != game.index) {
                 return
