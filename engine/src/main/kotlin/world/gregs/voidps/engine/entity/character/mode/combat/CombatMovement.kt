@@ -11,9 +11,7 @@ import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Mode
 import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.mode.move.Movement
-import world.gregs.voidps.engine.entity.character.mode.move.hasLineOfSight
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
-import org.rsmod.game.pathfinder.LineValidator
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -38,6 +36,11 @@ class CombatMovement(
     private var unreachableTicks = 0
 
     override fun start() {
+        if (target.tile.level != character.tile.level || !target.tile.within(character.tile, 64)) {
+            character.clearWatch()
+            character.mode = EmptyMode
+            return
+        }
         if (character is NPC) {
             character.steps.clear()
         }
@@ -50,7 +53,8 @@ class CombatMovement(
         if (character is Player && character.dialogue != null) {
             return
         }
-        if (target.tile.level != character.tile.level) {
+        if (target.tile.level != character.tile.level || !target.tile.within(character.tile, 64)) {
+            character.clearWatch()
             character.mode = EmptyMode
             return
         }
@@ -134,16 +138,7 @@ class CombatMovement(
     fun inAttackRange(): Boolean {
         val attackRange = attackRange()
         val melee = attackRange == 1 && character["weapon", Item.EMPTY].def["weapon_type", ""] != "salamander"
-        if (!arrived(if (melee) -1 else attackRange)) {
-            return false
-        }
-        if (melee) {
-            val validator = get<LineValidator>()
-            if (!validator.hasLineOfSight(character, target)) {
-                return false
-            }
-        }
-        return true
+        return arrived(if (melee) -1 else attackRange)
     }
 
     private fun attackRange(): Int {
