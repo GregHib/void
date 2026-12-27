@@ -234,14 +234,18 @@ id = 7898
 examine = "This nasturtium has died while growing."
 
 [lilly_seed]
-id = 41539
+id = 41538
 examine = "A lily is growing in this patch."
 
 [lilly_1]
-id = 41540
+id = 41539
 examine = "A lily is growing in this patch."
 
 [lilly_2]
+id = 41540
+examine = "A lily is growing in this patch."
+
+[lilly_3]
 id = 41541
 examine = "A lily is growing in this patch."
 
