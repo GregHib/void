@@ -8,12 +8,15 @@ import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.npc
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
+import content.social.trade.exchange.GrandExchange
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
@@ -24,12 +27,15 @@ import world.gregs.voidps.engine.inv.moveAll
 import world.gregs.voidps.engine.inv.sendInventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.MoveItemLimit.moveToLimit
+import world.gregs.voidps.engine.timer.epochSeconds
+import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 
 /**
  * Junior Cadet Mal exchanges commodities for investment credits (interface 862), lists the commodities he accepts (860)
  * and offers extra lessons (854).
  */
-class JuniorCadetMal : Script {
+class JuniorCadetMal(private val exchange: GrandExchange) : Script {
 
     init {
         npcOperate("Talk-to", "junior_cadet_mal*") {
@@ -60,11 +66,31 @@ class JuniorCadetMal : Script {
             sendInventory(inventory)
         }
 
+        interfaceOption("Search", "mobilising_armies_commodities:search") {
+            open("grand_exchange_item_dialog")
+            // After opening: a search already open is closed first, which clears it
+            set("item_search", "mobilising_armies_commodities")
+            sendScript("item_dialogue_reset", "Mobilising Armies Commodities Search")
+        }
+
+        continueItemDialogue("mobilising_armies_commodities") { item ->
+            clear("item_search")
+            val definition = ItemDefinitions.getOrNull(item) ?: return@continueItemDialogue
+            if (commodity(Item(item))) {
+                message("The item: ${definition.name} <col=00ff00>can</col> be exchanged for investment credit.")
+            } else {
+                message("The item: ${definition.name} <col=ff0000>cannot</col> be exchanged for investment credit.")
+            }
+        }
+
+        interfaceClosed("grand_exchange_item_dialog") {
+            clear("item_search")
+        }
+
         interfaceOpened("mobilising_armies_invest") { id ->
             interfaceOptions.send(id, "offer")
             interfaceOptions.unlockAll(id, "offer", 0 until 10)
-            // TODO wanted items: which six items are wanted and the bonus they give is unknown
-            interfaces.sendVisibility(id, "wanted_items", false)
+            showWanted()
             set("mobilising_armies_offer_value", 0)
             sendCredits()
             open("mobilising_armies_invest_side")
@@ -144,6 +170,28 @@ class JuniorCadetMal : Script {
         interfaces.sendText("mobilising_armies_invest", "credits", get("mobilising_armies_investment_credits", 0).toDigitGroupString())
     }
 
+    /**
+     * The "Wanted items" row: six commodities with their price in coins, "You'll find lots of these on the Grand Exchange"
+     * TODO estimate: which six are shown is unknown, here six commodities with a guide price are picked each day
+     */
+    private fun Player.showWanted() {
+        val day = TimeUnit.SECONDS.toDays(epochSeconds().toLong())
+        val wanted = (EnumDefinitions.get("mobilising_armies_commodities").map ?: return).values
+            .map { ItemDefinitions.get(it as Int) }
+            .filter { it.contains("price") }
+            .sortedBy { it.id }
+            .shuffled(Random(day))
+            .take(WANTED)
+        if (wanted.size < WANTED) {
+            interfaces.sendVisibility("mobilising_armies_invest", "wanted_items", false)
+            return
+        }
+        sendScript("mobilising_armies_wanted_items", *wanted.map { it.id }.toTypedArray())
+        for ((index, definition) in wanted.withIndex()) {
+            interfaces.sendText("mobilising_armies_invest", "item_price${index + 1}", "${value(Item(definition.stringId)).toDigitGroupString()} gp")
+        }
+    }
+
     private fun Player.offer(item: Item, amount: Int) {
         if (!commodity(item)) {
             message("Junior Cadet Mal isn't interested in that item.") // TODO proper message
@@ -196,13 +244,18 @@ class JuniorCadetMal : Script {
     private fun commodity(item: Item) = EnumDefinitions.intOrNull("mobilising_armies_commodity_index", unnoted(item).def.id) != null
 
     /**
-     * "Prices are based on selling to general stores" (interface 862): 30% of the item's value plus one, which fits 25 of
-     * the 34 credit values listed in https://runescape.wiki/w/Mobilising_Armies/Investments?oldid=3902035
+     * "Prices are based on Grand Exchange values." (interface 862): the item's guide price, which the dearer items listed in
+     * https://runescape.wiki/w/Mobilising_Armies/Investments?oldid=3902035 were worth (rune chainbody 29,735).
+     * TODO estimate: items without a guide price are worth 30% of their value plus one, which fits the cheap items in that list
      */
-    private fun value(item: Item) = unnoted(item).def.cost * 3 / 10 + 1
+    private fun value(item: Item): Int {
+        val definition = unnoted(item).def
+        return if (definition.contains("price")) exchange.history.marketPrice(definition.stringId) else definition.cost * 3 / 10 + 1
+    }
 
     companion object {
         // The offered value's varbit is 20 bits wide
         private const val MAX_OFFER = 1_048_575L
+        private const val WANTED = 6
     }
 }

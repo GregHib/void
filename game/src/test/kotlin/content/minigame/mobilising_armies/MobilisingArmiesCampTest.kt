@@ -1,6 +1,7 @@
 package content.minigame.mobilising_armies
 
 import WorldTest
+import containsMessage
 import interfaceOption
 import itemOption
 import npcOption
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.dialogue.Dialogues
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
@@ -36,20 +38,54 @@ class MobilisingArmiesCampTest : WorldTest() {
         player.offer("mithril_dagger", "Offer-All")
         player.offer("mithril_dagger_noted", "Offer-All")
         player.offer("fire_rune", "Offer-10")
-        // 30% of the item's value plus one: 98 a dagger, 6 a rune
-        assertEquals(12 * 98 + 10 * 6, player["mobilising_armies_offer_value", 0])
+        // Grand Exchange guide prices: 81 a dagger, 4 a rune
+        assertEquals(12 * 81 + 10 * 4, player["mobilising_armies_offer_value", 0])
         assertEquals(90, player.inventory.count("fire_rune"))
 
         player.interfaceOption("mobilising_armies_invest", "offer", "Remove-5", item = Item("fire_rune", 10), slot = 3)
-        assertEquals(12 * 98 + 5 * 6, player["mobilising_armies_offer_value", 0])
+        assertEquals(12 * 81 + 5 * 4, player["mobilising_armies_offer_value", 0])
 
         player.interfaceOption("mobilising_armies_invest", "exchange", "Exchange")
         assertEquals(0, player["mobilising_armies_investment_credits", 0])
         player.interfaceOption("mobilising_armies_invest", "confirm_exchange", "Exchange")
-        assertEquals(1206, player["mobilising_armies_investment_credits", 0])
+        assertEquals(992, player["mobilising_armies_investment_credits", 0])
         assertEquals(0, player["mobilising_armies_offer_value", 0])
         assertEquals(95, player.inventory.count("fire_rune"))
         assertEquals(0, player.inventory.count("mithril_dagger_noted"))
+    }
+
+    @Test
+    fun `Dear commodities are worth their guide price`() {
+        val player = createPlayer(Tile(2412, 2840))
+        val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
+        player.inventory.add("rune_chainbody")
+        player.inventory.add("mithril_platebody")
+
+        player.npcOption(mal, "Invest")
+        tick(2)
+        player.offer("rune_chainbody", "Offer")
+        // https://runescape.wiki/w/Mobilising_Armies/Investments?oldid=3902035 lists 29,735 and 2,904
+        assertEquals(29_800, player["mobilising_armies_offer_value", 0])
+        player.offer("mithril_platebody", "Offer")
+        assertEquals(29_800 + 2_960, player["mobilising_armies_offer_value", 0])
+    }
+
+    @Test
+    fun `Search tells whether an item is a commodity`() {
+        val player = createPlayer(Tile(2412, 2840))
+        val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
+
+        player.npcOption(mal, "Commodities")
+        tick(2)
+        player.interfaceOption("mobilising_armies_commodities", "search", "Search")
+        assertEquals("mobilising_armies_commodities", player["item_search", ""])
+        Dialogues.continueItem(player, "mithril_bolts")
+        assertTrue(player.containsMessage("The item: Mithril bolts <col=00ff00>can</col> be exchanged"))
+        assertFalse(player.contains("item_search"))
+
+        player.interfaceOption("mobilising_armies_commodities", "search", "Search")
+        Dialogues.continueItem(player, "dragon_battleaxe")
+        assertTrue(player.containsMessage("The item: Dragon battleaxe <col=ff0000>cannot</col> be exchanged"))
     }
 
     @Test

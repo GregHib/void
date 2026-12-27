@@ -90,3 +90,7 @@ id = 2556
 
 [mobilising_armies_unit_cross_10]
 id = 2557
+
+# Sets the six wanted items of the Investment Credit Exchange
+[mobilising_armies_wanted_items]
+id = 2493

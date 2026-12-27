@@ -2,3 +2,6 @@
 persist = true
 format = "list"
 values = [ "unstarted", "completed"]
+# What an open item search is for when it isn't the Grand Exchange's
+[item_search]
+format = "string"
