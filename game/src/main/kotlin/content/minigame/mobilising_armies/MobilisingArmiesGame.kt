@@ -764,22 +764,35 @@ class MobilisingArmiesGame : Script {
             val across = row.intList("across")
             val forward = row.intList("forward")
             val back = Tables.int("mobilising_armies_battle.back_row.amount")
+            val starts = forward.map { tent.add(Delta(facing.delta.x * (back + it), facing.delta.y * (back + it))) }
+            // A tent in a corner of its island hasn't the room for a wide formation on one side: the formation moves
+            // along by as many tiles as its end squads fall short of the shore or the island's edge
+            val short = types.indices.map { abs(across[it]) - reach(game, starts[it], if (across[it] > 0) right else right.inverse(), abs(across[it])) }
+            val shift = (types.indices.filter { across[it] < 0 }.maxOfOrNull { short[it] } ?: 0) - (types.indices.filter { across[it] > 0 }.maxOfOrNull { short[it] } ?: 0)
+            return types.mapIndexed { index, type ->
+                // Each squad stands as far out from the middle of its row as it could have walked
+                val wanted = across[index] + shift
+                val side = if (wanted > 0) right else right.inverse()
+                val steps = reach(game, starts[index], side, abs(wanted))
+                Squads.spawn(game, colour, index + 1, type, starts[index].add(Delta(side.delta.x * steps, side.delta.y * steps)), facing)
+            }
+        }
+
+        /**
+         * How many of [limit] steps to the [side] a squad could walk from [start] without leaving the island
+         */
+        private fun reach(game: NPC, start: Tile, side: Direction, limit: Int): Int {
             val steps: StepValidator = get()
             val island = game.tile.region
-            return types.mapIndexed { index, type ->
-                // A tent in a corner of its island hasn't the room for a wide formation: each squad stands as far out
-                // from the middle of its row as it could have walked, short of the shore and the island's edge
-                var tile = tent.add(Delta(facing.delta.x * (back + forward[index]), facing.delta.y * (back + forward[index])))
-                val side = if (across[index] > 0) right else right.inverse()
-                for (step in 0 until abs(across[index])) {
-                    val next = tile.add(side)
-                    if (next.region != island || next.add(SQUAD_SIZE - 1, SQUAD_SIZE - 1).region != island || !steps.canTravel(tile.level, tile.x, tile.y, side.delta.x, side.delta.y, SQUAD_SIZE)) {
-                        break
-                    }
-                    tile = next
+            var tile = start
+            for (step in 0 until limit) {
+                val next = tile.add(side)
+                if (next.region != island || next.add(SQUAD_SIZE - 1, SQUAD_SIZE - 1).region != island || !steps.canTravel(tile.level, tile.x, tile.y, side.delta.x, side.delta.y, SQUAD_SIZE)) {
+                    return step
                 }
-                Squads.spawn(game, colour, index + 1, type, tile, facing)
+                tile = next
             }
+            return limit
         }
 
         /**
@@ -806,7 +819,8 @@ class MobilisingArmiesGame : Script {
             // Hides the player from everyone including themselves, except staff (rights >= 2) who always see players
             appearance.hidden = true
             flagAppearance()
-            tele(squads.first().tile)
+            // The view opens on the middle of the formation
+            tele(squads.first().tile.copy(x = squads.sumOf { it.tile.x } / squads.size, y = squads.sumOf { it.tile.y } / squads.size))
             queue("mobilising_armies_start") {
                 intro(game, squads)
             }

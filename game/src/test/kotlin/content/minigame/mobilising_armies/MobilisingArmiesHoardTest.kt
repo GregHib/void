@@ -175,6 +175,8 @@ class MobilisingArmiesHoardTest : WorldTest() {
             val squads = Squads.squads(game)
             val start = squads.associateWith { it.tile }
             assertEquals(40, squads.size)
+            // The formation moves along from the shore rather than piling its end squads up
+            assertEquals(40, squads.map { it.tile }.toSet().size, "formation $formation")
             for (squad in squads) {
                 assertEquals(game.tile.region, squad.tile.add(1, 1).region)
                 Squads.move(squad, game.tile.add(32, 16))

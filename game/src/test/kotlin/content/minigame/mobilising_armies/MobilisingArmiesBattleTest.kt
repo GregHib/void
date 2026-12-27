@@ -117,8 +117,8 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals(own.index, red["mobilising_armies_selected", -1])
         assertEquals(1, red["mobilising_armies_command_head", 0])
         assertEquals(0, red["mobilising_armies_command_weight", 0])
-        // The commander orders from where they stand
-        assertEquals(Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }.tile, red.tile)
+        // The commander orders from where they stand, the middle of the formation
+        assertEquals(red.tile(3999, 5826 + 9), red.tile)
     }
 
     @Test

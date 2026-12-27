@@ -120,8 +120,8 @@ class MobilisingArmiesBotTest : WorldTest() {
 
         for (bot in bots) {
             val squads = Squads.squads(game, bot["mobilising_armies_team", "none"])
-            // The squad a commander ordered last stays selected
-            assertTrue(squads.any { it.index == bot["mobilising_armies_selected", -1] }, bot.name)
+            // The squad a commander ordered last stays selected, until it is defeated
+            assertTrue(!bot.contains("mobilising_armies_selected") || squads.any { it.index == bot["mobilising_armies_selected", -1] }, bot.name)
             assertTrue(squads.any { it["mobilising_armies_order", ""] == "collect" } || game.contains("mobilising_armies_catapult_${bot["mobilising_armies_team", "none"]}"), bot.name)
             assertTrue(squads.any { it["mobilising_armies_order", ""] == "wall" }, bot.name)
             // Only orders a commander gives are counted, moving doesn't
@@ -156,6 +156,8 @@ class MobilisingArmiesBotTest : WorldTest() {
         assertTrue(game["mobilising_armies_ticks", 0] < 3000)
         assertTrue(bots.all { it["mobilising_armies_settled", false] })
         assertTrue(bots.any { it["mobilising_armies_rank", 0] > ranks.getValue(it) })
+        // Bots are kept off the scoreboard
+        assertTrue(MobilisingArmiesScoreboard.top.none { entry -> bots.any { it.name == entry.first } })
         tick(12)
         assertEquals(0, Players.size)
         assertFalse(NPCs.contains(game))
