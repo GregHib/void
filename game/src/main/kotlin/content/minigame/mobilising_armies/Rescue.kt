@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 
 /**
  * Rescue: four armies on an island that is breaking apart, the first with 28 TzHaar by its lander wins. Squads carry
@@ -144,7 +145,15 @@ internal object Rescue : Scenario {
         release(game, squad)
     }
 
-    override fun objective(game: NPC): String? = MobilisingArmiesGame.playing(game).firstOrNull { count(game, it) >= amount("target") }
+    override fun objective(game: NPC): String? {
+        val playing = MobilisingArmiesGame.playing(game)
+        val most = playing.maxOfOrNull { count(game, it) } ?: return null
+        if (most < amount("target")) {
+            return null
+        }
+        // TODO estimate: armies that reach the target in the same round win by having the most TzHaar, by chance if level
+        return playing.filter { count(game, it) == most }.random(random)
+    }
 
     override fun hud(player: Player, game: NPC) {
         // TODO proper message: laid out like Hoard's gold

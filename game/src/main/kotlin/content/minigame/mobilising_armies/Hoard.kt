@@ -134,7 +134,15 @@ internal object Hoard : Scenario {
         MobilisingArmiesGame.commander(game, colour)?.battleMessage("You gained ${gain.toDigitGroupString()} gold, because you defeated a collecting squad.") // TODO proper message
     }
 
-    override fun objective(game: NPC): String? = MobilisingArmiesGame.playing(game).filter { gold(game, it) >= amount("target") }.maxByOrNull { gold(game, it) }
+    override fun objective(game: NPC): String? {
+        val playing = MobilisingArmiesGame.playing(game)
+        val most = playing.maxOfOrNull { gold(game, it) } ?: return null
+        if (most < amount("target")) {
+            return null
+        }
+        // TODO estimate: armies that pass the target in the same round win by having the most gold, by chance if level
+        return playing.filter { gold(game, it) == most }.random(random)
+    }
 
     /**
      * Footage, 2012: "Gold:" with the army's gold on the row under "Squads defeated" and "(100,000)" under that

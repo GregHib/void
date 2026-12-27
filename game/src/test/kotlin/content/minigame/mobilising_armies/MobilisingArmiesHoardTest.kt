@@ -1,5 +1,6 @@
 package content.minigame.mobilising_armies
 
+import FakeRandom
 import WorldTest
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import npcOption
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 
 class MobilisingArmiesHoardTest : WorldTest() {
 
@@ -121,6 +123,39 @@ class MobilisingArmiesHoardTest : WorldTest() {
         assertEquals(37_500, game["mobilising_armies_cave_gold_0", 0])
         tick(10)
         assertTrue(game["mobilising_armies_gold_$colour", 0] > 200)
+    }
+
+    @Test
+    fun `Armies level on gold past the target have an even chance of winning`() {
+        val (player, _) = hoard()
+        val game = player.game()!!
+        val teams: List<String> = game["mobilising_armies_teams", emptyList()]
+        for (colour in teams) {
+            game["mobilising_armies_gold_$colour"] = 100_200
+        }
+        // The last of those level is picked
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = until - 1
+        })
+
+        tick(5)
+
+        assertTrue(game["mobilising_armies_over", false])
+        assertEquals("won", game["mobilising_armies_status_${teams.last()}", ""])
+        assertEquals("lost", game["mobilising_armies_status_${teams.first()}", ""])
+    }
+
+    @Test
+    fun `The army with the most gold past the target wins`() {
+        val (player, _) = hoard()
+        val game = player.game()!!
+        val teams: List<String> = game["mobilising_armies_teams", emptyList()]
+        game["mobilising_armies_gold_${teams.first()}"] = 100_000
+        game["mobilising_armies_gold_${teams.last()}"] = 100_300
+
+        tick(5)
+
+        assertEquals("won", game["mobilising_armies_status_${teams.last()}", ""])
     }
 
     private fun caves(game: NPC): List<GameObject> = game["mobilising_armies_caves", emptyList()]
