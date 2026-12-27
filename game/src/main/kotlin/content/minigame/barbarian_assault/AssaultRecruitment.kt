@@ -166,6 +166,7 @@ class AssaultRecruitment : Script {
         }
         val team = AssaultTeam(player, room)
         player["barbarian_assault_team"] = team
+        AssaultBots.watch(team)
         return team
     }
 
@@ -281,6 +282,7 @@ class AssaultRecruitment : Script {
             if (team.leader == player) {
                 // "The randomly selected leader can fill that spot or clear the team"
                 team.leader = AssaultTeam.leader(team.members)
+                AssaultBots.watch(team)
             }
             if (team.leader.softTimers.contains("barbarian_assault_countdown")) {
                 team.leader.softTimers.stop("barbarian_assault_countdown")

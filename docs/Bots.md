@@ -214,15 +214,15 @@ Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers, hunter
 
 Set `bots.minigame.castle_wars.count` or use `::bots 10 castle_wars`.
 
-Barbarian Assault bots (`data/minigame/barbarian_assault/barbarian_assault.bots.toml`) wait between the rooms beneath the Barbarian Outpost and only play to make up a real player's team. They can take any role, so there is a single `bot_roles` row, and everything they do is in `BotBarbarianAssault` (the lobby) and `BotAssaultWave` (each role).
+Barbarian Assault bots (`data/minigame/barbarian_assault/barbarian_assault.bots.toml`) only exist while a real player's team is short of people. `AssaultBots` asks for them with `BotCommands.request`, they appear in the room they're needed in and log out once they aren't. They can take any role, so there is a single `bot_roles` row, and everything they do is in `BotBarbarianAssault` (the lobby) and `BotAssaultWave` (each role).
 
-- Once a player has been in the quick start room for 15 seconds, enough of them follow to fill the team. They never lower the wave which is played.
-- When a player with a recruitment scroll has spaces in their team, they come to that room and have to be asked to join. They pick a role which is missing.
+- Quick start room: they come 6 seconds after the last real player walked in, so friends can join together. They never lower the wave which is played, and real players get a place first.
+- Recruitment scroll: they come as soon as somebody starts a team, and have to be asked to join. They pick a role which is missing.
 - The fifth member shares the real player's role, and uses the Horn of Glory whenever somebody's call is late.
-- They leave as real players join, and once there are none left in their team.
+- Real players always lead, and bots go once there are none left in their team.
 - Each wears one of the outfits in `barbarian_assault.loadouts.toml`, picked at random. Every outfit needs a magic shortbow worn or carried, as any bot can end up as the Attacker.
 
-Set `bots.minigame.barbarian_assault.count` or use `::bots 4 barbarian_assault`.
+Set `bots.minigame.barbarian_assault.max` for the most there can be at once.
 
 ## Spawning
 

@@ -5,6 +5,7 @@ import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotSpawns
 import content.bot.behaviour.BotGameWorld
 import content.entity.player.dialogue.type.statement
+import content.minigame.barbarian_assault.AssaultBots
 import content.minigame.barbarian_assault.AssaultTeam
 import content.minigame.barbarian_assault.BarbarianAssault
 import content.minigame.barbarian_assault.PenanceWave
@@ -21,11 +22,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.closeInterfaces
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.equip.EquipType
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -33,6 +36,7 @@ import world.gregs.voidps.engine.entity.item.type
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -54,39 +58,21 @@ class BarbarianAssaultBotsTest : WorldTest() {
         for (bot in manager.bots.toList()) {
             manager.remove(bot)
         }
+        Settings.load(mapOf("bots.minigame.barbarian_assault.max" to "0"))
+        BotCommands.cancelRequests()
     }
 
     @Test
-    fun `Bots wait outside while nobody needs them`() {
-        val bots = List(4) { spawn(it) }
-        tick(100)
-        assertTrue(bots.all { it.tile in Areas["barbarian_assault_corridor"] })
-    }
-
-    @Test
-    fun `The quick start room can be reached from everywhere bots wait`() {
-        val world = BotGameWorld()
-        val corridor = Areas["barbarian_assault_corridor"]
-        val reached = mutableSetOf(Tile(2605, 5277))
-        val queue = ArrayDeque(reached)
-        while (queue.isNotEmpty()) {
-            val tile = queue.removeFirst()
-            for ((x, y) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
-                if (tile.add(x, y) in corridor && world.canTravel(tile, x, y) && reached.add(tile.add(x, y))) {
-                    queue.add(tile.add(x, y))
-                }
-            }
-        }
-        assertEquals(emptyList<Tile>(), corridor.toList() - reached)
-    }
-
-    @Test
-    fun `Bots join someone who has waited a while in the quick start room and keep to their wave`() {
-        val bots = List(6) { spawn(it) }
+    fun `Bots are spawned for someone alone in the quick start room and the wave starts`() {
+        Settings.load(mapOf("bots.minigame.barbarian_assault.max" to "20"))
         val player = quickStarter("defender", wave = 3)
-        tick(15)
-        assertTrue(bots.none { it.contains("quick_start_role") })
-        until(100) { player.penanceWave != null }
+        tick(6)
+        assertEquals(0, BotCommands.requested("barbarian_assault"))
+        // Logging in isn't done by the game's own thread
+        until(100) {
+            Thread.sleep(5)
+            player.penanceWave != null
+        }
 
         val wave = player.penanceWave!!
         assertEquals(3, wave.number)
@@ -94,29 +80,42 @@ class BarbarianAssaultBotsTest : WorldTest() {
         assertEquals(player, wave.team.leader)
         assertEquals(AssaultTeam.ROLES.toSet(), wave.team.roles.values.toSet())
         assertEquals(2, wave.players("defender").size)
-        tick(40)
-        assertEquals(2, bots.count { it.tile in Areas["barbarian_assault_corridor"] })
+        assertEquals(4, Players.count { it.isBot })
     }
 
     @Test
-    fun `Bots make way for real players and leave once there are none`() {
+    fun `Bots are only asked for up to the most allowed and never twice`() {
+        Settings.load(mapOf("bots.minigame.barbarian_assault.max" to "3"))
+        val player = quickStarter("defender")
+        player["quick_start_entered"] = -20
+        AssaultBots.fill()
+        AssaultBots.fill()
+        assertEquals(3, BotCommands.requested("barbarian_assault"))
+    }
+
+    @Test
+    fun `Bots leave when nobody needs them`() {
+        val (bot) = listOf(spawn(0)).start()
+        until(5) { bot["logged_out", false] }
+    }
+
+    @Test
+    fun `Real players get a place before bots and the spare ones leave`() {
+        val first = quickStarter("healer")
         // Too few of them for a wave to start
-        val bots = List(2) { spawn(it) }
-        val players = mutableListOf(quickStarter("healer"))
-        until(100) { bots.all { it.contains("quick_start_role") } }
+        val bots = List(2) { spawn(it) }.start()
+        until(5) { bots.all { it.tile in Areas["barbarian_assault_quick_start_room"] } }
 
-        repeat(3) { players.add(quickStarter("healer")) }
-        until(60) { bots.count { it.contains("quick_start_role") } == 1 }
+        repeat(3) { quickStarter("healer") }
+        until(10) { bots.count { it["logged_out", false] } == 1 }
 
-        for (player in players) {
-            player.tele(2605, 5278)
-        }
-        until(60) { bots.all { it.tile in Areas["barbarian_assault_corridor"] } }
+        first.tele(2605, 5278)
+        tick(3)
+        assertEquals(1, bots.count { it["logged_out", false] })
     }
 
     @Test
-    fun `Bots come to a leader's room to be recruited and pick what's missing`() {
-        val bots = List(4) { spawn(it) }
+    fun `Bots appear in a leader's room to be recruited and pick what's missing`() {
         val leader = createPlayer(room(2), "leader")
         leader.tele(room(2))
         leader["barbarian_assault_wave"] = 2
@@ -124,7 +123,8 @@ class BarbarianAssaultBotsTest : WorldTest() {
         val team = AssaultTeam(leader, 2)
         leader["barbarian_assault_team"] = team
         team.roles[leader] = "collector"
-        until(100) { bots.all { it.tile in Areas["barbarian_assault_room_2"] } }
+        val bots = List(4) { spawn(it) }.start()
+        until(5) { bots.all { it.tile in Areas["barbarian_assault_room_2"] } }
         for (bot in bots) {
             val slot = leader.inventory.indexOf("scroll_barbarian_assault")
             leader.closeInterfaces()
@@ -137,8 +137,31 @@ class BarbarianAssaultBotsTest : WorldTest() {
         assertEquals(listOf("attacker", "defender", "healer", "collector"), bots.map { team.roles[it] })
 
         leader.itemOption("Clear", "scroll_barbarian_assault")
-        until(60) { bots.all { it.tile in Areas["barbarian_assault_corridor"] || it.tile.y == 5294 } }
-        assertTrue(bots.all { it.assaultTeam == null })
+        until(10) { bots.all { it["logged_out", false] } }
+    }
+
+    @Test
+    fun `Everywhere bots can appear is within reach of the door`() {
+        val world = BotGameWorld()
+        val rooms = (1..10).map { "barbarian_assault_room_$it" to room(it) } + ("barbarian_assault_quick_start_room" to Tile(2605, 5276))
+        val bot = spawn(0)
+        for ((name, door) in rooms) {
+            val area = Areas[name]
+            val reached = mutableSetOf(door)
+            val queue = ArrayDeque(reached)
+            while (queue.isNotEmpty()) {
+                val tile = queue.removeFirst()
+                for ((x, y) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
+                    if (tile.add(x, y) in area && world.canTravel(tile, x, y) && reached.add(tile.add(x, y))) {
+                        queue.add(tile.add(x, y))
+                    }
+                }
+            }
+            repeat(200) {
+                val tile = area.random(bot)
+                assertTrue(tile in reached) { "$name $tile" }
+            }
+        }
     }
 
     @Test
@@ -155,6 +178,14 @@ class BarbarianAssaultBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots leave when the player they're standing in for does`() {
+        val players = team(1)
+        players.first().tele(2605, 5278)
+        until(20) { players.drop(1).all { it.assaultTeam == null && it["logged_out", false] } }
+        assertNull(players.first().assaultTeam)
+    }
+
+    @Test
     fun `Every outfit has a bow and no shield with a two-handed weapon`() {
         for (id in outfits()) {
             val bot = spawn(0, id)
@@ -166,23 +197,11 @@ class BarbarianAssaultBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Bots change to a bow to attack and back once they're out`() {
+    fun `Bots dressed for melee change to a bow to attack`() {
         val bot = spawn(1, "barbarian_assault_fighter")
         assertEquals("abyssal_whip", bot.equipped(EquipSlot.Weapon).id)
-        val players = team(1, listOf(bot, spawn(2), spawn(3), spawn(4)), listOf("defender", "attacker", "collector", "healer", "defender"))
+        team(1, listOf(bot, spawn(2), spawn(3), spawn(4)), listOf("defender", "attacker", "collector", "healer", "defender"))
         until(20) { bot.equipped(EquipSlot.Weapon).id == "magic_shortbow" }
-
-        players.first().tele(2605, 5278)
-        until(100) { bot.equipped(EquipSlot.Weapon).id == "abyssal_whip" && bot.equipped(EquipSlot.Shield).id == "dragon_defender" }
-        assertNull(bot.assaultTeam)
-    }
-
-    @Test
-    fun `Bots leave when the player they're standing in for does`() {
-        val players = team(1)
-        players.first().tele(2605, 5278)
-        until(80) { players.drop(1).all { it.assaultTeam == null && it.tile !in Areas["barbarian_assault_room_1"] } }
-        assertNull(players.first().assaultTeam)
     }
 
     @Test
@@ -206,8 +225,11 @@ class BarbarianAssaultBotsTest : WorldTest() {
         bots: List<Player> = List(4) { spawn(it) },
         roles: List<String> = listOf("attacker", "defender", "collector", "healer", "attacker"),
     ): List<Player> {
-        // They settle in at the lobby first
-        tick(6)
+        for (bot in bots) {
+            for (role in AssaultTeam.ROLES) {
+                bot["barbarian_assault_${role}_level"] = 5
+            }
+        }
         val players = listOf(createPlayer(room(room), "real")) + bots
         for (player in players) {
             player.tele(room(room))
@@ -224,6 +246,7 @@ class BarbarianAssaultBotsTest : WorldTest() {
             team.roles[player] = roles[index]
             player["barbarian_assault_team"] = team
         }
+        bots.start()
         BarbarianAssault.start(team)
         return players
     }
@@ -264,16 +287,26 @@ class BarbarianAssaultBotsTest : WorldTest() {
             bot.loadout = outfit
             provisioner.restore(bot, role)
         }
-        manager.add(bot)
         bot.pinned = role.activity
-        bot.available.clear()
-        bot.available.add(role.activity)
-        manager.assign(bot, role.activity)
         // As every new account is
         player.queue("welcome") {
             statement("Welcome to Lumbridge!")
         }
         return player
+    }
+
+    /**
+     * They would leave straight away if they had been before there was anywhere to go
+     */
+    private fun List<Player>.start(): List<Player> {
+        for (player in this) {
+            val bot = player.bot
+            manager.add(bot)
+            bot.available.clear()
+            bot.available.add(bot.pinned!!)
+            manager.assign(bot, bot.pinned!!)
+        }
+        return this
     }
 
     private var count = 0

@@ -129,12 +129,9 @@ roles = [
     "bot_roles.castle_wars_zamorak_skirmisher_centre_ranged",
 ]
 
+# Asked for by AssaultBots as real players need them, bots.minigame.barbarian_assault.max sets how many there can be
 [.barbarian_assault]
 mode = "weighted"
-count_setting = "bots.minigame.barbarian_assault.count"
-spawn_seconds = 5
-spawn_seconds_setting = "bots.minigame.barbarian_assault.spawnSeconds"
-spawn_areas = ["barbarian_assault_corridor"]
-refill = true
+spawn_areas = ["barbarian_assault_bot_spawn"]
 restock_on_death = false
 roles = ["bot_roles.barbarian_assault"]

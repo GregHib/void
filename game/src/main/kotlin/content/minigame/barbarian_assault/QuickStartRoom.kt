@@ -36,7 +36,20 @@ class QuickStartRoom : Script {
             if (!AssaultRooms.allowed(this)) {
                 return@objectOperate
             }
-            val role = if (isBot) "any" else choose() ?: return@objectOperate
+            // https://youtu.be/EgpCfOAtDVY?t=445
+            statement("Beware: if you enter this room, your current wave may be reset to a lower value.")
+            // https://youtu.be/43jjuc5Xud8?t=140
+            if (choice(listOf("Yes.", "No."), "Proceed?") != 1) {
+                return@objectOperate
+            }
+            // https://youtu.be/ylzdrSOnGjQ?t=14
+            val role = when (choice(listOf("Attacker", "Defender", "Collector", "Healer", "I'll be any role."), "Which role would you like to take?")) {
+                1 -> "attacker"
+                2 -> "defender"
+                3 -> "collector"
+                4 -> "healer"
+                else -> "any"
+            }
             walkToDelay(outside)
             set("quick_start_role", role)
             walkOverDelay(inside)
@@ -67,6 +80,7 @@ class QuickStartRoom : Script {
                 return@timerTick Timer.CANCEL
             }
             update()
+            AssaultBots.fill()
             Timer.CONTINUE
         }
 
@@ -84,25 +98,8 @@ class QuickStartRoom : Script {
         }
     }
 
-    private suspend fun Player.choose(): String? {
-        // https://youtu.be/EgpCfOAtDVY?t=445
-        statement("Beware: if you enter this room, your current wave may be reset to a lower value.")
-        // https://youtu.be/43jjuc5Xud8?t=140
-        if (choice(listOf("Yes.", "No."), "Proceed?") != 1) {
-            return null
-        }
-        // https://youtu.be/ylzdrSOnGjQ?t=14
-        return when (choice(listOf("Attacker", "Defender", "Collector", "Healer", "I'll be any role."), "Which role would you like to take?")) {
-            1 -> "attacker"
-            2 -> "defender"
-            3 -> "collector"
-            4 -> "healer"
-            else -> "any"
-        }
-    }
-
     private fun waiting() = Players.filter { it.contains("quick_start_role") && it.tile in Areas["barbarian_assault_quick_start_room"] }
-        .sortedBy { it["quick_start_entered", 0] }
+        .sortedWith(compareBy({ it.isBot }, { it["quick_start_entered", 0] }))
 
     /**
      * Those who don't mind could end up as the Collector, who needs the most space
@@ -174,6 +171,7 @@ class QuickStartRoom : Script {
             player.clear("quick_start_role")
             player.message("Your team leader is ${team.leader.name}.") // TODO proper message
         }
+        AssaultBots.watch(team)
         BarbarianAssault.start(team)
     }
 

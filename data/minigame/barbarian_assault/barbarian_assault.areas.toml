@@ -39,7 +39,7 @@ x = [2583, 2592]
 y = [5263, 5276]
 
 [barbarian_assault_quick_start_room]
-x = [2594, 2615]
+x = [2595, 2615]
 y = [5263, 5276]
 
 [barbarian_assault_lobby]
@@ -52,7 +52,8 @@ x = [1856, 1919]
 y = [5376, 5503]
 tags = ["multi_combat"]
 
-# Between the rooms, where bots wait for someone to play with
-[barbarian_assault_corridor]
+# Above the lobby, so nobody sees bots before they're in a room
+[barbarian_assault_bot_spawn]
 x = [2577, 2612]
 y = [5277, 5278]
+level = 3

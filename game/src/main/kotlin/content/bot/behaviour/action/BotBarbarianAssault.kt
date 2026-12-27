@@ -5,35 +5,35 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.isBot
+import content.minigame.barbarian_assault.AssaultBots
+import content.minigame.barbarian_assault.AssaultBots.Companion.QUICK_START
 import content.minigame.barbarian_assault.AssaultRecruitment
 import content.minigame.barbarian_assault.AssaultTeam
 import content.minigame.barbarian_assault.PenanceWave
 import content.minigame.barbarian_assault.assaultTeam
 import content.minigame.barbarian_assault.penanceWave
-import world.gregs.voidps.engine.GameLoop
+import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
-import world.gregs.voidps.engine.data.definition.Rows
-import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.obj.GameObject
-import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.network.client.instruction.InteractInterface
 import world.gregs.voidps.network.client.instruction.InteractObject
-import world.gregs.voidps.network.client.instruction.Walk
-import world.gregs.voidps.type.Tile
-import world.gregs.voidps.type.random
 
 /**
- * Stands around beneath the Barbarian Outpost until a real player's team is short of people, then makes up the numbers for
- * as long as they keep playing. How each role is played is in [BotAssaultWave].
+ * Appears in the room a real player's team is short of people in, makes up the numbers for as long as they keep playing and
+ * then logs out, see [AssaultBots] for when they're asked for. How each role is played is in [BotAssaultWave].
  *
- * Bots go to whoever is waiting in the quick start room, and to the room of anyone with a recruitment scroll and spaces left
- * where they have to be asked to join like anybody else.
+ * In the quick start room they take any role. Everywhere else they have to be asked to join with a recruitment scroll like
+ * anybody else.
  */
 data object BotBarbarianAssault : BotAction {
 
@@ -56,34 +56,42 @@ data object BotBarbarianAssault : BotAction {
             answer(player, offer, world)
             return BehaviourState.Running
         }
-        if (player.mode !is EmptyMode || GameLoop.tick % THINK_TICKS != 0) {
-            return BehaviourState.Running
-        }
         val team = player.assaultTeam
         if (team != null) {
             if (team.members.all { it.isBot }) {
                 // Nobody left to stand in for
-                pass(player, room(player) ?: return BehaviourState.Running, world)
+                AssaultRecruitment.leave(player)
             }
             return BehaviourState.Running
         }
-        // Back to what they came in after shooting for a team
-        outfit.update(bot, world, frame)
         // Bots never hold a team back, whoever has got the least far decides which wave is played
         player["barbarian_assault_wave"] = PenanceWave.QUEEN_WAVE
         for (role in AssaultTeam.ROLES) {
             player["barbarian_assault_${role}_level"] = MAX_LEVEL
         }
         val post = post(player)
-        val room = room(player)
-        when {
-            room != null && room != post -> pass(player, room, world)
-            post != null && room == null -> pass(player, post, world)
-            // Out of the doorway
-            room != null && player.tile == door(room) -> stroll(player, area(room), world)
-            room == null && random.nextInt(STROLL_CHANCE) == 0 -> stroll(player, "barbarian_assault_corridor", world)
+        if (post == null) {
+            logout(player)
+        } else if (room(player) != post) {
+            appear(player, post)
         }
         return BehaviourState.Running
+    }
+
+    private fun appear(player: Player, room: String) {
+        val tile = Areas[if (room == QUICK_START) "barbarian_assault_quick_start_room" else "barbarian_assault_room_$room"].random(player) ?: return
+        if (room == QUICK_START) {
+            player["quick_start_role"] = "any"
+        }
+        player.tele(tile)
+    }
+
+    private fun logout(player: Player) {
+        if (!player["logged_out", false]) {
+            Script.launch {
+                get<AccountManager>().logout(player, true)
+            }
+        }
     }
 
     /**
@@ -106,7 +114,7 @@ data object BotBarbarianAssault : BotAction {
      */
     private fun post(player: Player): String? {
         val current: String? = player["barbarian_assault_bot_post"]
-        val needed = needed()
+        val needed = AssaultBots.needed()
         val taken = Players.filter { it != player && it.isBot && it.assaultTeam == null }.groupingBy { it["barbarian_assault_bot_post", ""] }.eachCount()
         val post = needed.keys.sortedByDescending { it == current }.firstOrNull { (taken[it] ?: 0) < needed.getValue(it) }
         if (post == null) {
@@ -117,40 +125,9 @@ data object BotBarbarianAssault : BotAction {
         return post
     }
 
-    /**
-     * How many bots each room with real players in could do with
-     */
-    private fun needed(): Map<String, Int> {
-        val needed = mutableMapOf<String, Int>()
-        val waiting = Players.filter { !it.isBot && it.contains("quick_start_role") }
-        if (waiting.any { GameLoop.tick - it["quick_start_entered", GameLoop.tick] >= PATIENCE_TICKS }) {
-            needed["quick_start"] = AssaultTeam.size - waiting.size
-        }
-        for (leader in Players.filter { !it.isBot && it.assaultTeam?.leader == it }) {
-            val team = leader.assaultTeam ?: continue
-            if (team.wave == null && !team.full) {
-                needed.merge(team.room.toString(), AssaultTeam.size - team.members.size, Int::plus)
-            }
-        }
-        return needed
-    }
-
     private fun room(player: Player): String? = when {
-        player.tile in Areas["barbarian_assault_quick_start_room"] -> "quick_start"
+        player.tile in Areas["barbarian_assault_quick_start_room"] -> QUICK_START
         else -> AssaultRecruitment.room(player)?.toString()
-    }
-
-    private fun area(room: String) = if (room == "quick_start") "barbarian_assault_quick_start_room" else "barbarian_assault_room_$room"
-
-    private fun door(room: String) = if (room == "quick_start") quickStartDoor else Rows.get("barbarian_assault_rooms.room_$room").tile("inside")
-
-    private fun stroll(player: Player, area: String, world: BotWorld) {
-        val tile = Areas[area].random()
-        world.execute(player, Walk(tile.x, tile.y))
-    }
-
-    private fun pass(player: Player, room: String, world: BotWorld) {
-        operate(world, player, GameObjects.findOrNull(door(room), "barbarian_assault_door_$room") ?: return, "Pass")
     }
 
     fun operate(world: BotWorld, player: Player, target: GameObject, option: String): Boolean {
@@ -168,10 +145,5 @@ data object BotBarbarianAssault : BotAction {
         return world.execute(player, InteractInterface(InterfaceDefinitions.get(id).id, InterfaceDefinitions.getComponentId(id, component) ?: return false, -1, -1, index))
     }
 
-    private val outfit = BotEquipLoadout()
-    private val quickStartDoor = Tile(2605, 5276)
     private const val MAX_LEVEL = 5
-    private const val THINK_TICKS = 5
-    private const val PATIENCE_TICKS = 25 // Other players get a chance to join first
-    private const val STROLL_CHANCE = 30
 }
