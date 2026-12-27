@@ -226,6 +226,9 @@ class Recruiters : Script {
             }
         }
         dec("mobilising_armies_investment_credits", cost)
+        if (resupplyOnly) {
+            message("You have re-supplied all your defeated squads.")
+        }
         resetChanges()
         // The contract list is only read when the screen loads
         close("mobilising_armies_squad_exchange")

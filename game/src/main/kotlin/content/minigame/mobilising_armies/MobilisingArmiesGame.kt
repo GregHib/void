@@ -103,11 +103,14 @@ class MobilisingArmiesGame : Script {
         }
 
         interfaceOption("Forfeit game", "mobilising_armies_side_forfeit:forfeit_button") {
+            // The question takes the button's place
+            interfaces.sendVisibility("mobilising_armies_side_forfeit", "forfeit_button", false)
             interfaces.sendVisibility("mobilising_armies_side_forfeit", "confirm_layer", true)
         }
 
         interfaceOption("Decline forfeit", "mobilising_armies_side_forfeit:decline") {
             interfaces.sendVisibility("mobilising_armies_side_forfeit", "confirm_layer", false)
+            interfaces.sendVisibility("mobilising_armies_side_forfeit", "forfeit_button", true)
         }
 
         interfaceOption("Confirm forfeit", "mobilising_armies_side_forfeit:confirm") {
@@ -737,7 +740,9 @@ class MobilisingArmiesGame : Script {
             }
             // TODO special units: the tab only shows how many of each the commander has
             for ((unit, component) in listOf("cannon" to "cannon_num", "barricade" to "barricade_num", "distractor" to "distract_num", "chinchompa" to "mine_num", "glider" to "glider_num")) {
-                interfaces.sendText("mobilising_armies_side_special", component, get("mobilising_armies_$unit", 0).toString())
+                val owned = get("mobilising_armies_$unit", 0)
+                // Footage, July 2009: none left is shown in red
+                interfaces.sendText("mobilising_armies_side_special", component, if (owned == 0) "<col=ff0000>0" else owned.toString())
             }
             delay(CARD_TICKS)
             if (get("mobilising_armies_game", -1) != game.index) {
@@ -749,10 +754,15 @@ class MobilisingArmiesGame : Script {
             set("mobilising_armies_camera_reset", true)
             set("mobilising_armies_camera_moved", 1)
             tab(Tab.Stats)
+            // Squad Commands shows placeholder text until it is told otherwise
+            for (component in listOf("title", "weight_txt", "unit_status", "command_title", "command_desc")) {
+                interfaces.sendText("mobilising_armies_side_command", component, "")
+            }
+            // Siege and Rescue have two commands of their own, Hoard one and Conflict none (clientscript 2626, footage)
+            interfaces.sendVisibility("mobilising_armies_side_command", "button4", scenario != "conflict")
+            interfaces.sendVisibility("mobilising_armies_side_command", "button5", scenario == "siege" || scenario == "rescue")
             val squad = selected()
-            if (squad == null) {
-                interfaces.sendText("mobilising_armies_side_command", "title", "")
-            } else {
+            if (squad != null) {
                 showCommands(squad)
             }
         }
