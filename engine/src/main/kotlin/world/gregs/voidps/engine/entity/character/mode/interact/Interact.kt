@@ -69,6 +69,11 @@ open class Interact(
         if (faceTarget) {
             val target = target
             if (target is Character) {
+                if (target.tile.level != character.tile.level || !target.tile.within(character.tile, 64)) {
+                    character.clearWatch()
+                    character.mode = EmptyMode
+                    return
+                }
                 character.watch(target)
             } else {
                 // Otherwise the previous character is faced until the character next stands still
