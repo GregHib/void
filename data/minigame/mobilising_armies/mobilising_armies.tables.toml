@@ -567,6 +567,80 @@ amounts = [10, 10, 20, 200]
 items = ["willow_logs", "white_berries", "pure_essence"]
 amounts = [10, 5, 20]
 
+# Siege. Footage, 2009-2010: about 37 catapult shots break into the castle, a wall under attack shows no life points,
+# the turret mages strike each stack of squads by the walls for 275-539 a round, the catapult appears about 3 seconds after
+# its last part and fires on every fourth rock
+# castle_* is the castle's place on the island's map, turrets included
+# TODO estimate: wall_life (a side of the castle; ten heavy squads batter through in about six minutes) and with it
+# catapult_damage, catapult_life, mage_range (tiles from the castle), deliver_range (tiles from the spot by the tent)
+[mobilising_armies_siege]
+amount = "int"
+
+[.wall_life]
+amount = 288600
+
+[.catapult_damage]
+amount = 7800
+
+[.catapult_life]
+amount = 15000
+
+[.build_ticks]
+amount = 5
+
+[.rocks]
+amount = 4
+
+[.mage_min]
+amount = 275
+
+[.mage_max]
+amount = 539
+
+[.mage_range]
+amount = 3
+
+[.deliver_range]
+amount = 2
+
+[.castle_x]
+amount = 4124
+
+[.castle_y]
+amount = 5852
+
+[.castle_width]
+amount = 9
+
+[.castle_height]
+amount = 8
+
+# What squads collect in Siege, by the pile it comes from: "Elf squad (light) (blue) picked up some <name>." and the line
+# when a part reaches the command tent (footage, 2009)
+[mobilising_armies_siege_parts]
+name = "string"
+delivered = "string"
+
+[.wheels]
+name = "catapult wheels"
+delivered = "The catapult wheels were collected."
+
+[.metal]
+name = "catapult limbs"
+delivered = "The catapult limbs were collected."
+
+[.wood]
+name = "wood"
+delivered = "The catapult wood was collected."
+
+[.ropes]
+name = "rope"
+delivered = "The catapult rope was collected."
+
+[.rocks]
+name = "rocks for ammo"
+delivered = ""
+
 # Lines squads shout overhead when ordered (footage 2009-2011)
 [mobilising_armies_shouts]
 lines = "list<string>"
@@ -588,6 +662,18 @@ lines = ["Argh! Run away!", "Fleeee!"]
 
 [.surrender]
 lines = ["We surrender."]
+
+[.wall_order]
+lines = ["Foul bricks, beware.", "That wall, over there!", "Assault the walls!", "Battering rams at the ready.", "We're off to slay a wall."]
+
+[.wall]
+lines = ["Bring down the wall!", "Pull the wall down.", "Battering rams unleash.", "Die, evil wall!", "Take that wall!"]
+
+[.collect]
+lines = ["Collecting", "Collecting rocks.", "Gettin' me rocks.", "Getting some ammo.", "Picking up ammo.", "Put your back into it."]
+
+[.haul]
+lines = ["Coming back from collection.", "Bringing back the stuff.", "Here, rocky rockies!", "Got the rocks.", "Returning with the ammo.", "Rocks on the way."]
 
 [.distracted]
 lines = ["Look at that!", "It's so big!", "Oooh. What's that?"]

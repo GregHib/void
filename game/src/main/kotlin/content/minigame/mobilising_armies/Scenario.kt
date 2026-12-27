@@ -26,6 +26,11 @@ internal interface Scenario {
     fun setup(game: NPC) {}
 
     /**
+     * Called every tick of the battle, [ticks] since it began
+     */
+    fun tick(game: NPC, ticks: Int) {}
+
+    /**
      * Called once a combat round after the squads have struck
      */
     fun round(game: NPC) {}
@@ -41,6 +46,12 @@ internal interface Scenario {
      * [squad] was defeated by [colour]'s team, [cause] is "squad" or the special unit that did it
      */
     fun defeated(game: NPC, squad: NPC, colour: String, cause: String) {}
+
+    /**
+     * Gives [squad], idle and of [colour]'s team which nobody commands, something to do for the scenario
+     * @return false to leave it to fight
+     */
+    fun opponent(game: NPC, colour: String, squad: NPC): Boolean = false
 
     /**
      * Colour of the team that has completed the scenario's objective, ending the battle

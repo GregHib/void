@@ -185,3 +185,40 @@ id = 43778
 
 [mobilising_armies_barricade_end]
 id = 43779
+
+# Castle walls crumbling in four stages, the last is broken through
+[mobilising_armies_castle_wall_stage_1]
+id = 43714
+
+[mobilising_armies_castle_wall_3_stage_1]
+id = 43715
+
+[mobilising_armies_castle_wall_2_stage_1]
+id = 43716
+
+[mobilising_armies_castle_wall_stage_2]
+id = 43717
+
+[mobilising_armies_castle_wall_3_stage_2]
+id = 43718
+
+[mobilising_armies_castle_wall_2_stage_2]
+id = 43719
+
+[mobilising_armies_castle_wall_stage_3]
+id = 43720
+
+[mobilising_armies_castle_wall_3_stage_3]
+id = 43721
+
+[mobilising_armies_castle_wall_2_stage_3]
+id = 43722
+
+[mobilising_armies_castle_wall_stage_4]
+id = 43723
+
+[mobilising_armies_castle_wall_3_stage_4]
+id = 43724
+
+[mobilising_armies_castle_wall_2_stage_4]
+id = 43725

@@ -51,7 +51,7 @@ class MobilisingArmiesLobby : Script {
                     return@interfaceOption
                 }
                 if (scenario.rowId !in MobilisingArmiesGame.scenarios) {
-                    message("That scenario isn't available yet.") // TODO siege, hoard and rescue
+                    message("That scenario isn't available yet.") // TODO hoard and rescue
                     return@interfaceOption
                 }
                 set("mobilising_armies_scenario", scenario.rowId)

@@ -63,16 +63,18 @@ import kotlin.math.abs
 class MobilisingArmiesGame : Script {
 
     init {
-        adminCommand("ma_conflict", desc = "Start a Mobilising Armies Conflict against the built-in opponent") {
-            if (contains("mobilising_armies_game")) {
-                message("You are already in a battle.")
-                return@adminCommand
+        for (scenario in scenarios.keys) {
+            adminCommand("ma_$scenario", desc = "Start a Mobilising Armies ${scenario.replaceFirstChar { it.uppercase() }} against the built-in opponent") {
+                if (contains("mobilising_armies_game")) {
+                    message("You are already in a battle.")
+                    return@adminCommand
+                }
+                if (contracts(this).size < SQUADS) {
+                    message("You need ten squad contracts, see ::ma_contracts.")
+                    return@adminCommand
+                }
+                start(scenario, listOf(this), fill = true)
             }
-            if (contracts(this).size < SQUADS) {
-                message("You need ten squad contracts, see ::ma_contracts.")
-                return@adminCommand
-            }
-            start("conflict", listOf(this), fill = true)
         }
 
         adminCommand("ma_contracts", desc = "Replace the inventory with ten Mobilising Armies squad contracts") {
@@ -206,6 +208,7 @@ class MobilisingArmiesGame : Script {
         }
         SpecialUnits.tick(game, ticks)
         Squads.tick(game, ticks)
+        scenarios[game["mobilising_armies_scenario", ""]]?.tick(game, ticks)
         if (ticks % Tables.int("mobilising_armies_battle.round_ticks.amount") == 0) {
             val scenario = scenarios[game["mobilising_armies_scenario", ""]]
             for (colour in playing(game)) {
@@ -507,9 +510,9 @@ class MobilisingArmiesGame : Script {
     companion object {
         /**
          * The scenarios that can be played, by row of the mobilising_armies_scenarios table
-         * TODO siege, hoard and rescue
+         * TODO hoard and rescue
          */
-        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict)
+        internal val scenarios: Map<String, Scenario> = mapOf("conflict" to Conflict, "siege" to Siege)
 
         // Where the stairs out of a briefing room lead, by the briefing room entrance
         val CAMP = Tile(2412, 2826)
@@ -519,6 +522,9 @@ class MobilisingArmiesGame : Script {
         private val colours = mapOf("red" to "ff0000", "green" to "00ff00", "blue" to "0000ff", "yellow" to "ffff00")
         private val tabs = listOf("mobilising_armies_side_camera", "mobilising_armies_side_command", "mobilising_armies_side_special", "mobilising_armies_side_units", "mobilising_armies_side_forfeit")
         private val results = listOf("title", "reason", "rank", "reward", "breakdown")
+
+        // The pictures on the scenario's own Squad Commands buttons, hidden until shown
+        private val icons = mapOf("siege" to listOf("button4_icon_wall", "button5_collect"), "hoard" to listOf("button4_icon_cave_collect"), "rescue" to listOf("button4_icon_rescue", "button5_steal"))
         private const val SQUADS = 10
         private const val TICKS_PER_MINUTE = 100
         private const val SECONDS_PER_HOUR = 3600
@@ -630,7 +636,8 @@ class MobilisingArmiesGame : Script {
             owner.battleMessage("One of your squads has been defeated.")
             // My Squads crosses the squad out in the colour of the team that defeated it
             val slot = squad["mobilising_armies_slot", 1]
-            owner["mobilising_armies_unit_cross_$slot"] = TEAMS.indexOf(colour) + 1
+            // TODO estimate: a squad the castle's mages finish off is crossed out in red
+            owner["mobilising_armies_unit_cross_$slot"] = (TEAMS.indexOf(colour) + 1).coerceAtLeast(1)
             owner.laterScript("mobilising_armies_unit_cross_$slot")
             if (owner["mobilising_armies_selected", -1] == squad.index) {
                 owner.clear("mobilising_armies_selected")
@@ -768,6 +775,9 @@ class MobilisingArmiesGame : Script {
             // Siege and Rescue have two commands of their own, Hoard one and Conflict none (clientscript 2626, footage)
             interfaces.sendVisibility("mobilising_armies_side_command", "button4", scenario != "conflict")
             interfaces.sendVisibility("mobilising_armies_side_command", "button5", scenario == "siege" || scenario == "rescue")
+            for (icon in icons[scenario] ?: emptyList()) {
+                interfaces.sendVisibility("mobilising_armies_side_command", icon, true)
+            }
             val squad = selected()
             if (squad != null) {
                 showCommands(squad)
@@ -804,7 +814,7 @@ class MobilisingArmiesGame : Script {
                 clear(variable)
             }
             openTabs()
-            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "loot")) {
+            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "loot", "siege_wheels", "siege_metal_limbs", "siege_logs", "siege_rope", "siege_rocks")) {
                 clear("mobilising_armies_$variable")
             }
             clear("remote_interact")
