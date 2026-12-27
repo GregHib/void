@@ -82,6 +82,35 @@ class MobilisingArmiesBattleTest : WorldTest() {
     }
 
     @Test
+    fun `A camera button pressed straight after turning the view slides the way the view faces`() {
+        val (red, _) = battle()
+        val start = red.tile
+        // The arrow keys are the camera buttons' in a battle
+        assertTrue(red["camera_control_mode", false])
+
+        // The client's word of a turn to the east follows the click, in the same tick or the next
+        red.interfaceOption("mobilising_armies_side_camera", "n", "View")
+        red.interfaceOption("mobilising_armies_side_camera", "e", "View")
+        assertEquals(start.add(5, 5), red.tile)
+        tick()
+        get<InstructionHandlers>().handle(red, MovedCamera(yaw = 1500, pitch = 300))
+        assertEquals(start.add(5, -5), red.tile)
+        assertEquals(((red.tile.x - 16) shl 14) or (red.tile.y - 16), red["mobilising_armies_camera_coord", 0])
+        assertEquals(2, red["mobilising_armies_camera_moved", 0])
+
+        // Only the first word after a slide counts: the view turned on after it
+        get<InstructionHandlers>().handle(red, MovedCamera(yaw = 1000, pitch = 300))
+        assertEquals(start.add(5, -5), red.tile)
+
+        // A turn long after a slide leaves it alone
+        red.interfaceOption("mobilising_armies_side_camera", "n", "View")
+        assertEquals(start.add(5, -10), red.tile)
+        tick(2)
+        get<InstructionHandlers>().handle(red, MovedCamera(yaw = 0, pitch = 300))
+        assertEquals(start.add(5, -10), red.tile)
+    }
+
+    @Test
     fun `Camera buttons take the commander across the whole island`() {
         val (red, _) = battle()
         val game = red.game()!!
@@ -90,12 +119,15 @@ class MobilisingArmiesBattleTest : WorldTest() {
 
         red.interfaceOption("mobilising_armies_side_camera", "n", "View")
         assertEquals(start.addY(5), red.tile)
+        tick(2)
         // Facing east: forward is east and left is north
         get<InstructionHandlers>().handle(red, MovedCamera(yaw = 1500, pitch = 300))
+        assertEquals(start.addY(5), red.tile)
         red.interfaceOption("mobilising_armies_status_overlay", "n", "View")
         assertEquals(start.add(5, 5), red.tile)
         red.interfaceOption("mobilising_armies_side_camera", "w", "View")
         assertEquals(start.add(5, 10), red.tile)
+        tick(2)
         // Facing north-east: back is south-west
         get<InstructionHandlers>().handle(red, MovedCamera(yaw = 1700, pitch = 300))
         red.interfaceOption("mobilising_armies_side_camera", "s", "View")

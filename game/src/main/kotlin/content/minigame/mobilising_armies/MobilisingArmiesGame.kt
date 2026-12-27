@@ -11,6 +11,7 @@ import content.quest.joinInstance
 import content.quest.openTabs
 import content.quest.setInstanceLogout
 import org.rsmod.game.pathfinder.StepValidator
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
@@ -178,8 +179,16 @@ class MobilisingArmiesGame : Script {
         }
 
         instruction<MovedCamera> { player ->
-            if (player.contains("mobilising_armies_game")) {
-                player["mobilising_armies_camera_yaw"] = yaw
+            val game = player.game() ?: return@instruction
+            val before = player.facing()
+            player["mobilising_armies_camera_yaw"] = yaw
+            // The client reports a turn of its view at most once in 20 cycles, so a button pressed straight after a
+            // turn gets here ahead of the direction it was pressed in (client, packet 55): the first report to follow
+            // a slide is the way the view faced, and the slide is made again from where it began
+            val pans: List<Int> = player.remove("mobilising_armies_pans") ?: return@instruction
+            val from: Tile = player.remove("mobilising_armies_pan_from") ?: return@instruction
+            if (GameLoop.tick <= player["mobilising_armies_pan_tick", 0] + 1 && player.facing() != before) {
+                player.slide(game, from, pans)
             }
         }
 
@@ -217,9 +226,39 @@ class MobilisingArmiesGame : Script {
      */
     private fun Player.pan(turn: Int) {
         val game = game() ?: return
+        val pans: MutableList<Int> = getOrPut("mobilising_armies_pans") { mutableListOf() }
+        if (pans.isEmpty() || GameLoop.tick > get("mobilising_armies_pan_tick", 0) + 1) {
+            pans.clear()
+            set("mobilising_armies_pan_from", tile)
+        }
+        pans.add(turn)
+        set("mobilising_armies_pan_tick", GameLoop.tick)
+        slide(game, tile, listOf(turn))
+    }
+
+    /**
+     * Moves the commander from [from] a slide for each of the quarter [turns], stopping at the island's edge
+     */
+    private fun Player.slide(game: NPC, from: Tile, turns: List<Int>) {
+        val island = game.tile.region.tile
+        var to = from
+        for (turn in turns) {
+            val (x, y) = PAN[(facing() + turn) % PAN.size]
+            to = to.copy(x = (to.x + x).coerceIn(island.x, island.x + ISLAND_EDGE), y = (to.y + y).coerceIn(island.y, island.y + ISLAND_EDGE))
+        }
+        tele(to)
+        // The client forgets its own slide half a second on unless it is told the same
+        sendCamera()
+        set("mobilising_armies_camera_moved", 2)
+    }
+
+    /**
+     * The compass point the view faces of the eight the client splits its camera's turn into, clockwise from north
+     * (clientscript 2617)
+     */
+    private fun Player.facing(): Int {
         val yaw = get("mobilising_armies_camera_yaw", 0)
-        // The eight compass points the client splits its camera's turn into, anticlockwise from north (clientscript 2617)
-        val facing = when {
+        return when {
             yaw < 128 || yaw >= 1920 -> 0
             yaw < 384 -> 7
             yaw < 650 -> 6
@@ -229,12 +268,6 @@ class MobilisingArmiesGame : Script {
             yaw < 1664 -> 2
             else -> 1
         }
-        val (x, y) = PAN[(facing + turn) % PAN.size]
-        val island = game.tile.region.tile
-        tele(tile.copy(x = (tile.x + x).coerceIn(island.x, island.x + ISLAND_EDGE), y = (tile.y + y).coerceIn(island.y, island.y + ISLAND_EDGE)))
-        // The client forgets its own slide half a second on unless it is told the same
-        sendCamera()
-        set("mobilising_armies_camera_moved", 2)
     }
 
     /**
@@ -857,6 +890,9 @@ class MobilisingArmiesGame : Script {
             }
             // The tabs take the place of the task list, stats, quests, inventory and worn equipment, whose icons change to match
             set("camera_tab", true)
+            // The arrow keys slide the view through the camera buttons' key bindings and turn it only with Ctrl held
+            // (interface 37's key bindings); this stops the gameframe turning it on the plain keys as well (seen in the client)
+            set("camera_control_mode", true)
             set("stat_tab", "squad_commands")
             set("quest_tab", "special_units")
             set("inventory_tab", "my_squads")
@@ -931,11 +967,11 @@ class MobilisingArmiesGame : Script {
             for (tab in tabs) {
                 close(tab)
             }
-            for (variable in listOf("camera_tab", "stat_tab", "quest_tab", "inventory_tab", "equipment_tab")) {
+            for (variable in listOf("camera_tab", "camera_control_mode", "stat_tab", "quest_tab", "inventory_tab", "equipment_tab")) {
                 clear(variable)
             }
             openTabs()
-            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "camera_yaw", "loot", "siege_wheels", "siege_metal_limbs", "siege_logs", "siege_rope", "siege_rocks")) {
+            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "camera_yaw", "pans", "pan_from", "pan_tick", "loot", "siege_wheels", "siege_metal_limbs", "siege_logs", "siege_rope", "siege_rocks")) {
                 clear("mobilising_armies_$variable")
             }
             clear("remote_interact")
