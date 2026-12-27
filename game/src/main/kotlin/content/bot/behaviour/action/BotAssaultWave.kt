@@ -165,6 +165,10 @@ class BotAssaultWave(private val player: Player, private val wave: PenanceWave, 
             help()
             return
         }
+        if (inventory.contains(BOW)) {
+            option(inventory.indexOf(BOW), "Wield")
+            return
+        }
         val arrow = call?.let { Tables.item("barbarian_assault_calls.$it.arrow") }
         if (arrow == null) {
             if (fighting) {
@@ -575,6 +579,8 @@ class BotAssaultWave(private val player: Player, private val wave: PenanceWave, 
         private const val WEAK = 35
         private const val SHARED = 5
         private const val CLOSE = 4
+
+        private const val BOW = "magic_shortbow"
 
         private val EAST_TRAP = Tile(45, 34)
         private val TRAIL = listOf(Tile(45, 35) to 2, Tile(43, 37) to 1, Tile(40, 40) to 1, Tile(37, 43) to 1)

@@ -67,6 +67,8 @@ data object BotBarbarianAssault : BotAction {
             }
             return BehaviourState.Running
         }
+        // Back to what they came in after shooting for a team
+        outfit.update(bot, world, frame)
         // Bots never hold a team back, whoever has got the least far decides which wave is played
         player["barbarian_assault_wave"] = PenanceWave.QUEEN_WAVE
         for (role in AssaultTeam.ROLES) {
@@ -166,6 +168,7 @@ data object BotBarbarianAssault : BotAction {
         return world.execute(player, InteractInterface(InterfaceDefinitions.get(id).id, InterfaceDefinitions.getComponentId(id, component) ?: return false, -1, -1, index))
     }
 
+    private val outfit = BotEquipLoadout()
     private val quickStartDoor = Tile(2605, 5276)
     private const val MAX_LEVEL = 5
     private const val THINK_TICKS = 5

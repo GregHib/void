@@ -14,6 +14,7 @@ import interfaceOption
 import itemOption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,10 +26,15 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnPlayerInteract
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.equip.EquipType
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.type
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -149,6 +155,29 @@ class BarbarianAssaultBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Every outfit has a bow and no shield with a two-handed weapon`() {
+        for (id in outfits()) {
+            val bot = spawn(0, id)
+            assertTrue("magic_shortbow" in bot.equipment.items.map { it.id } + bot.inventory.items.map { it.id }) { id }
+            val twoHanded = bot.equipped(EquipSlot.Weapon).type == EquipType.TwoHanded
+            assertFalse(twoHanded && bot.equipped(EquipSlot.Shield).isNotEmpty()) { id }
+        }
+        assertTrue(outfits().size > 5)
+    }
+
+    @Test
+    fun `Bots change to a bow to attack and back once they're out`() {
+        val bot = spawn(1, "barbarian_assault_fighter")
+        assertEquals("abyssal_whip", bot.equipped(EquipSlot.Weapon).id)
+        val players = team(1, listOf(bot, spawn(2), spawn(3), spawn(4)), listOf("defender", "attacker", "collector", "healer", "defender"))
+        until(20) { bot.equipped(EquipSlot.Weapon).id == "magic_shortbow" }
+
+        players.first().tele(2605, 5278)
+        until(100) { bot.equipped(EquipSlot.Weapon).id == "abyssal_whip" && bot.equipped(EquipSlot.Shield).id == "dragon_defender" }
+        assertNull(bot.assaultTeam)
+    }
+
+    @Test
     fun `Bots leave when the player they're standing in for does`() {
         val players = team(1)
         players.first().tele(2605, 5278)
@@ -172,9 +201,11 @@ class BarbarianAssaultBotsTest : WorldTest() {
     /**
      * A wave with one real player who shares their role with a bot, as they would from the quick start room
      */
-    private fun team(room: Int): List<Player> {
-        val roles = listOf("attacker", "defender", "collector", "healer", "attacker")
-        val bots = List(4) { spawn(it) }
+    private fun team(
+        room: Int,
+        bots: List<Player> = List(4) { spawn(it) },
+        roles: List<String> = listOf("attacker", "defender", "collector", "healer", "attacker"),
+    ): List<Player> {
         // They settle in at the lobby first
         tick(6)
         val players = listOf(createPlayer(room(room), "real")) + bots
@@ -218,14 +249,21 @@ class BarbarianAssaultBotsTest : WorldTest() {
         assertTrue(done()) { "Not done after $limit ticks" }
     }
 
-    private fun spawn(index: Int): Player {
+    private fun outfits() = manager.activity("barbarian_assault")!!.loadout!!.options.map { (loadout, _) -> loadout.id }
+
+    private fun spawn(index: Int, outfit: String? = null): Player {
         val allocation = BotSpawns.get("barbarian_assault")
         val role = allocation.role("barbarian_assault")!!
         val player = createPlayer(Tile(2590 + index, 5278), "ba_bot_${count++}")
         val bot = Bot(player)
         player["bot"] = bot
         bot.allocation = allocation.id
-        BotProvisioner(manager::activity).provision(bot, role)
+        val provisioner = BotProvisioner(manager::activity)
+        provisioner.provision(bot, role)
+        if (outfit != null) {
+            bot.loadout = outfit
+            provisioner.restore(bot, role)
+        }
         manager.add(bot)
         bot.pinned = role.activity
         bot.available.clear()
