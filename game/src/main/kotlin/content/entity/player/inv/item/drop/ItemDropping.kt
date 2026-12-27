@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.entity.player.inv.item.tradeable
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.Item
@@ -11,6 +12,7 @@ import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.inv.Items
 import world.gregs.voidps.engine.inv.charges
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 
@@ -28,6 +30,13 @@ class ItemDropping : Script {
         fun drop(player: Player, item: Item, slot: Int) {
             player.queue.clearWeak()
             if (!Items.droppable(player, item)) {
+                return
+            }
+            val flagOnTile = GameObjects.at(player.tile).any { 
+                it.id == "castle_wars_saradomin_banner" || it.id == "castle_wars_zamorak_banner" 
+            }
+            if (flagOnTile) {
+                player.message("You can't drop that here.")
                 return
             }
             AuditLog.event(player, "dropped", item, player.tile)
