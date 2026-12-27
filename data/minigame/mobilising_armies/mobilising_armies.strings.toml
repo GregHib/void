@@ -1,36 +1,36 @@
 # Squad contract text (clientscript 2566)
 [mobilising_armies_contract_stats]
-id = 1701
+id = 182
 
 [mobilising_armies_contract_description]
-id = 1702
+id = 183
 
 # Tooltips of the six wanted items on the Investment Credit Exchange (clientscript 2492)
 [mobilising_armies_wanted_item_1]
-id = 1703
+id = 184
 
 [mobilising_armies_wanted_item_2]
-id = 1704
+id = 185
 
 [mobilising_armies_wanted_item_3]
-id = 1705
+id = 186
 
 [mobilising_armies_wanted_item_4]
-id = 1706
+id = 187
 
 [mobilising_armies_wanted_item_5]
-id = 1707
+id = 188
 
 [mobilising_armies_wanted_item_6]
-id = 1708
+id = 189
 
 # Line added to the battle chat (clientscript 2622)
 [mobilising_armies_chat_line]
-id = 1698
+id = 179
 
 # Scenario options: winning conditions and story (clientscript 2504)
 [mobilising_armies_scenario_text]
-id = 1699
+id = 180
 
 [mobilising_armies_scenario_story]
-id = 1700
+id = 181
