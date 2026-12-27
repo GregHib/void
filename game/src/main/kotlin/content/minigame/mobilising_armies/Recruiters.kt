@@ -73,6 +73,10 @@ class Recruiters : Script {
             hire(get("mobilising_armies_offer_value", 1))
         }
 
+        itemOption("Read", "dwarf_squad_*,goblin_squad_*,elf_squad_*") {
+            read(squad(it.item.id) ?: return@itemOption)
+        }
+
         npcOperate("Manage", "dwarven_recruiter,elven_recruiter,goblin_recruiter") {
             open("mobilising_armies_squad_exchange")
         }
@@ -131,12 +135,12 @@ class Recruiters : Script {
         }
         val held = contracts().size + bank.items.count { squad(it.id) != null }
         if (held + quantity > limit) {
-            message("You can't have more than $limit squad contracts.") // TODO proper message
+            message("You may only have $limit squad contracts total.")
             return
         }
         val cost = Tables.int("mobilising_armies_costs.hire.amount") * quantity
         if (get("mobilising_armies_investment_credits", 0) < cost) {
-            message("You don't have enough investment credits.") // TODO proper message
+            message("You do not have enough investment credits to afford that. Speak to Junior Cadet Mal to manage your investments.")
             return
         }
         val race: String = get("mobilising_armies_recruit_race", "none")
@@ -147,6 +151,24 @@ class Recruiters : Script {
             return
         }
         dec("mobilising_armies_investment_credits", cost)
+        message("You successfully purchased the squad contracts.")
+    }
+
+    /**
+     * The squad contract takes its text and model from variables, which need a tick to arrive before it opens
+     * (clientscript 2566)
+     */
+    private suspend fun Player.read(row: RowDefinition) {
+        val race = Rows.get("mobilising_armies_races.${row.string("race")}")
+        // TODO proper message: the contract's wording isn't recorded, these are the Squad Recruitment screen's lines
+        set("mobilising_armies_contract_stats", "Race: ${race.string("name")}<br>Class: ${row.string("class").replaceFirstChar(Char::uppercase)}<br>Combat stat: ${row.int("combat")}<br>Life points: ${row.int("life_points")}<br>Discipline stat: ${row.int("discipline")}")
+        set("mobilising_armies_contract_description", race.string("description"))
+        set("mobilising_armies_contract_model", row.int("model"))
+        for (variable in listOf("stats", "description", "model")) {
+            sendVariable("mobilising_armies_contract_$variable")
+        }
+        delay(1)
+        open("mobilising_armies_squad_contract")
     }
 
     /**
@@ -188,7 +210,7 @@ class Recruiters : Script {
         }
         val cost = Tables.int("mobilising_armies_costs.resupply.amount") * resupplies
         if (get("mobilising_armies_investment_credits", 0) < cost) {
-            message("You don't have enough investment credits.") // TODO proper message
+            message("You do not have enough investment credits to afford that. Speak to Junior Cadet Mal to manage your investments.")
             return
         }
         for ((index, slot) in contracts.withIndex()) {

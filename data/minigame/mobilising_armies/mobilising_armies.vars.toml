@@ -1,3 +1,24 @@
+# Special units owned, at most five in total
+[mobilising_armies_cannon]
+format = "int"
+persist = true
+
+[mobilising_armies_glider]
+format = "int"
+persist = true
+
+[mobilising_armies_chinchompa]
+format = "int"
+persist = true
+
+[mobilising_armies_distractor]
+format = "int"
+persist = true
+
+[mobilising_armies_barricade]
+format = "int"
+persist = true
+
 # The officer whose reward shop or Spoils of War is open
 [mobilising_armies_officer]
 format = "string"

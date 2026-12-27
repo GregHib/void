@@ -1,5 +1,6 @@
 package content.minigame.mobilising_armies
 
+import content.entity.player.bank.bank
 import content.entity.player.bank.isNote
 import content.entity.player.bank.noted
 import content.entity.player.dialogue.Neutral
@@ -51,6 +52,12 @@ class JuniorCadetMal : Script {
         interfaceOption("Select", "mobilising_armies_tutorial:*") {
             // TODO tutorial: extra lessons (rewards, extra information, Siege, Hoard, Rescue)
             message("That lesson is not available yet.") // TODO proper message
+        }
+
+        interfaceOpened("mobilising_armies_commodities") {
+            // The client marks the commodities it finds in its copies of the bank and inventory
+            sendInventory(bank)
+            sendInventory(inventory)
         }
 
         interfaceOpened("mobilising_armies_invest") { id ->
@@ -167,7 +174,7 @@ class JuniorCadetMal : Script {
         }
         set("mobilising_armies_investment_credits", credits + value)
         sendCredits()
-        message("You exchange your commodities for ${value.toDigitGroupString()} investment credits.") // TODO proper message
+        message("You have exchanged the items for investment credits.")
     }
 
     private fun Player.offerValue(): Int {

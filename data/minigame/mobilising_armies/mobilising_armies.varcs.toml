@@ -31,27 +31,6 @@ id = 845
 format = "list"
 values = [ "none", "dwarf", "goblin", "elf" ]
 
-# Special units table: quantity to buy (clientscripts 2513, 2518)
-[mobilising_armies_buy_cannon]
-id = 847
-format = "int"
-
-[mobilising_armies_buy_glider]
-id = 848
-format = "int"
-
-[mobilising_armies_buy_chinchompa]
-id = 849
-format = "int"
-
-[mobilising_armies_buy_distractor]
-id = 850
-format = "int"
-
-[mobilising_armies_buy_barricade]
-id = 851
-format = "int"
-
 # Special units table: quantity owned (clientscript 2510)
 [mobilising_armies_owned_cannon]
 id = 852

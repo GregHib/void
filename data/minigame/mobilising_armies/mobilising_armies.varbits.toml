@@ -32,31 +32,26 @@ id = 6357
 format = "list"
 values = [ "none", "conflict", "siege", "hoard", "rescue" ]
 
-# Special units owned (clientscript 2516)
-[mobilising_armies_distractor]
+# Special units table: quantity picked to buy, the client copies them into its own counters (clientscript 2516)
+[mobilising_armies_buy_distractor]
 id = 6363
 format = "int"
-persist = true
 
-[mobilising_armies_cannon]
+[mobilising_armies_buy_cannon]
 id = 6364
 format = "int"
-persist = true
 
-[mobilising_armies_barricade]
+[mobilising_armies_buy_barricade]
 id = 6365
 format = "int"
-persist = true
 
-[mobilising_armies_glider]
+[mobilising_armies_buy_glider]
 id = 6366
 format = "int"
-persist = true
 
-[mobilising_armies_chinchompa]
+[mobilising_armies_buy_chinchompa]
 id = 6367
 format = "int"
-persist = true
 
 # Siege catapult parts collected
 [mobilising_armies_siege_wheels]

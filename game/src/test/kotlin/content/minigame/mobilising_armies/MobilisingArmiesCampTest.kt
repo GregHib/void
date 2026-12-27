@@ -188,8 +188,22 @@ class MobilisingArmiesCampTest : WorldTest() {
 
         player.close("mobilising_armies_special_units")
         player.itemOption("View", "special_unit_contract")
+        tick(2)
         assertTrue(player.hasOpen("mobilising_armies_special_unit_contract"))
         assertEquals(2, player["mobilising_armies_contract_cannon", 0])
+    }
+
+    @Test
+    fun `Read a squad contract`() {
+        val player = createPlayer(Tile(2424, 2839))
+        player.inventory.add("elf_squad_heavy")
+
+        player.itemOption("Read", "elf_squad_heavy")
+        tick(2)
+
+        assertTrue(player.hasOpen("mobilising_armies_squad_contract"))
+        assertEquals("Race: Elf<br>Class: Heavy<br>Combat stat: 400<br>Life points: 9600<br>Discipline stat: 60", player["mobilising_armies_contract_stats", ""])
+        assertEquals(5, player["mobilising_armies_contract_model", 0])
     }
 
     private fun Player.offer(item: String, option: String) {

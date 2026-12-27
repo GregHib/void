@@ -14,7 +14,8 @@ import world.gregs.voidps.engine.inv.inventory
 /**
  * The special units tables sell up to five single-use special units (interface 654), the special unit contract lists
  * the ones owned (interface 845).
- * The client counts the quantities to buy itself (clientscripts 2518, 2519), they are mirrored here to know what to sell.
+ * The client counts the quantities to buy itself (clientscripts 2518, 2519) and takes them from the varbits whenever
+ * those are sent (clientscript 2516).
  */
 class SpecialUnitsTable : Script {
 
@@ -46,7 +47,10 @@ class SpecialUnitsTable : Script {
         itemOption("View", "special_unit_contract") {
             for (unit in units()) {
                 set("mobilising_armies_contract_$unit", get("mobilising_armies_$unit", 0))
+                sendVariable("mobilising_armies_contract_$unit")
             }
+            // The counts need a tick to arrive before the contract reads them (clientscript 2560)
+            delay(1)
             open("mobilising_armies_special_unit_contract")
         }
     }
@@ -59,29 +63,32 @@ class SpecialUnitsTable : Script {
 
     private fun Player.refresh() {
         for (unit in units()) {
-            clear("mobilising_armies_buy_$unit")
-            // The client keeps its own count, which has to be reset too
+            // Sent even when unchanged to put the client's own count back to none
+            clear("mobilising_armies_buy_$unit", refresh = false)
             sendVariable("mobilising_armies_buy_$unit")
             set("mobilising_armies_owned_$unit", get("mobilising_armies_$unit", 0))
+            sendVariable("mobilising_armies_owned_$unit")
         }
     }
 
     private fun Player.buy() {
         val buying = buying()
         if (buying == 0) {
+            message("You've not selected any quantities of special units. You must select at least 1.")
             return
         }
         if (owned() + buying > Tables.int("mobilising_armies_costs.special_unit_limit.amount")) {
-            message("You can't have more than five special units.") // TODO proper message
+            message("You may have a maximum of 5 special units.")
             return
         }
         val cost = units().sumOf { get("mobilising_armies_buy_$it", 0) * Rows.get("mobilising_armies_special_units.$it").int("cost") }
         if (get("mobilising_armies_investment_credits", 0) < cost) {
-            message("You don't have enough investment credits.") // TODO proper message
+            message("You do not have enough investment credits to afford that. Speak to Junior Cadet Mal to manage your investments.")
             return
         }
-        // The contract only shows the units, they are counted in varbits
-        if (!inventory.contains("special_unit_contract") && !bank.contains("special_unit_contract") && !inventory.add("special_unit_contract")) {
+        // The contract only shows the units, they are counted in variables
+        val held = inventory.contains("special_unit_contract") || bank.contains("special_unit_contract")
+        if (!held && !inventory.add("special_unit_contract")) {
             inventoryFull()
             return
         }
@@ -89,6 +96,7 @@ class SpecialUnitsTable : Script {
             inc("mobilising_armies_$unit", get("mobilising_armies_buy_$unit", 0))
         }
         dec("mobilising_armies_investment_credits", cost)
+        message("You've purchased a special unit contract. ${if (held) "Your contracts have been updated." else "It has been added to your inventory."}")
         refresh()
     }
 }
