@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.client.instruction.InteractInterfaceTile
+import world.gregs.voidps.network.client.instruction.MovedCamera
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -59,6 +60,45 @@ class MobilisingArmiesBattleTest : WorldTest() {
         // Blue lines up to the north, facing south
         val enemy = Squads.squads(game, "blue").first { it["mobilising_armies_slot", 0] == 1 }
         assertEquals(blue.tile(3999, 5882 - 13), enemy.tile)
+    }
+
+    @Test
+    fun `Camera buttons take the commander across the whole island`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val island = game.tile.region.tile
+        val start = red.tile
+
+        red.interfaceOption("mobilising_armies_side_camera", "n", "View")
+        assertEquals(start.addY(5), red.tile)
+        // Facing east: forward is east and left is north
+        get<InstructionHandlers>().handle(red, MovedCamera(yaw = 1500, pitch = 300))
+        red.interfaceOption("mobilising_armies_status_overlay", "n", "View")
+        assertEquals(start.add(5, 5), red.tile)
+        red.interfaceOption("mobilising_armies_side_camera", "w", "View")
+        assertEquals(start.add(5, 10), red.tile)
+        // Facing north-east: back is south-west
+        get<InstructionHandlers>().handle(red, MovedCamera(yaw = 1700, pitch = 300))
+        red.interfaceOption("mobilising_armies_side_camera", "s", "View")
+        assertEquals(start.add(1, 6), red.tile)
+
+        // Reset view faces north again, and the view stops at the island's south-west corner
+        red.interfaceOption("mobilising_armies_side_camera", "reset", "Reset view")
+        tick(2)
+        repeat(13) {
+            red.interfaceOption("mobilising_armies_side_camera", "s", "View")
+            red.interfaceOption("mobilising_armies_side_camera", "w", "View")
+        }
+        assertEquals(island, red.tile)
+        assertEquals(((island.x - 16) shl 14) or (island.y - 16), red["mobilising_armies_camera_coord", 0])
+        assertEquals(island.region.x - 1, red["mobilising_armies_camera_map_x", 0])
+        assertEquals(island.region.y - 1, red["mobilising_armies_camera_map_y", 0])
+
+        // A squad at the other end of the island can still be picked and ordered about
+        val far = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 10 }
+        red.interfaceOption("mobilising_armies_side_units", "unit10", "Go to and activate")
+        assertEquals(far.tile, red.tile)
+        assertEquals(far.index, red["mobilising_armies_selected", -1])
     }
 
     @Test

@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.command.intArg
 import world.gregs.voidps.engine.client.command.stringArg
+import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.turnCamera
@@ -45,6 +46,7 @@ import world.gregs.voidps.engine.map.zone.DynamicZones
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
+import world.gregs.voidps.network.client.instruction.MovedCamera
 import world.gregs.voidps.network.login.protocol.encode.HintType
 import world.gregs.voidps.type.Delta
 import world.gregs.voidps.type.Direction
@@ -154,6 +156,19 @@ class MobilisingArmiesGame : Script {
             interfaceOption(id = "$id:minus") {
                 zoom(-1)
             }
+
+            // Forward, right, back and left are a quarter turn apart
+            for ((index, button) in listOf("n", "e", "s", "w").withIndex()) {
+                interfaceOption("View", "$id:$button") {
+                    pan(index * 2)
+                }
+            }
+        }
+
+        instruction<MovedCamera> { player ->
+            if (player.contains("mobilising_armies_game")) {
+                player["mobilising_armies_camera_yaw"] = yaw
+            }
         }
 
         interfaceOption("Reset view", "mobilising_armies_status_overlay:component_2") {
@@ -181,6 +196,44 @@ class MobilisingArmiesGame : Script {
         set("mobilising_armies_camera_zoom", (get("mobilising_armies_camera_zoom", 0) + change).coerceIn(0, ZOOM_STEPS))
         sendVariable("mobilising_armies_camera_zoom")
         set("mobilising_armies_camera_moved", 1)
+    }
+
+    /**
+     * The client slides its own view five tiles a click (clientscripts 2613-2616) but only ever knows the squads
+     * within 15 tiles of its player, so the unseen commander goes where the view went. The slide runs along the
+     * compass point the camera faces, a quarter [turn]s round from it.
+     */
+    private fun Player.pan(turn: Int) {
+        val game = game() ?: return
+        val yaw = get("mobilising_armies_camera_yaw", 0)
+        // The eight compass points the client splits its camera's turn into, anticlockwise from north (clientscript 2617)
+        val facing = when {
+            yaw < 128 || yaw >= 1920 -> 0
+            yaw < 384 -> 7
+            yaw < 650 -> 6
+            yaw < 896 -> 5
+            yaw < 1152 -> 4
+            yaw < 1408 -> 3
+            yaw < 1664 -> 2
+            else -> 1
+        }
+        val (x, y) = PAN[(facing + turn) % PAN.size]
+        val island = game.tile.region.tile
+        tele(tile.copy(x = (tile.x + x).coerceIn(island.x, island.x + ISLAND_EDGE), y = (tile.y + y).coerceIn(island.y, island.y + ISLAND_EDGE)))
+        // The client forgets its own slide half a second on unless it is told the same
+        sendCamera()
+        set("mobilising_armies_camera_moved", 2)
+    }
+
+    /**
+     * Where the view is centred and the map square it may slide about in. The client's camera buttons look 16 tiles
+     * north-east of the coordinate (clientscript 2612), so the square is the one that coordinate is in.
+     */
+    private fun Player.sendCamera() {
+        val corner = tile.minus(CAMERA_OFFSET, CAMERA_OFFSET)
+        set("mobilising_armies_camera_coord", (tile.level shl 28) or (corner.x shl 14) or corner.y)
+        set("mobilising_armies_camera_map_x", corner.region.x)
+        set("mobilising_armies_camera_map_y", corner.region.y)
     }
 
     private fun Player.resetView() {
@@ -503,11 +556,16 @@ class MobilisingArmiesGame : Script {
         }
         val camera = get("mobilising_armies_camera_moved", 0)
         if (camera == 1) {
-            // The client's own camera buttons look 16 tiles north-east of this coordinate (clientscript 2612)
-            set("mobilising_armies_camera_coord", (tile.level shl 28) or ((tile.x - CAMERA_OFFSET) shl 14) or (tile.y - CAMERA_OFFSET))
-            set("mobilising_armies_camera_map_x", tile.region.x)
-            set("mobilising_armies_camera_map_y", tile.region.y)
-            sendScript("camera_unlock", get("mobilising_armies_camera_zoom", 0), if (remove<Boolean>("mobilising_armies_camera_reset") == true) 1 else 0)
+            sendCamera()
+            val reset = remove<Boolean>("mobilising_armies_camera_reset") == true
+            if (reset) {
+                // The script turns the view back to face north
+                set("mobilising_armies_camera_yaw", 0)
+            }
+            sendScript("camera_unlock", get("mobilising_armies_camera_zoom", 0), if (reset) 1 else 0)
+            // The star on the camera tab's "My location" box, a pixel a tile with north at the top
+            val island = tile.region.tile
+            interfaces.sendPosition("mobilising_armies_side_camera", "player_location", tile.x - island.x - STAR_CENTRE, ISLAND_EDGE - (tile.y - island.y) - STAR_CENTRE)
         }
         if (camera > 0) {
             set("mobilising_armies_camera_moved", camera - 1)
@@ -537,6 +595,11 @@ class MobilisingArmiesGame : Script {
         private const val SECONDS_PER_HOUR = 3600
         private const val ZOOM_STEPS = 4
         private const val CAMERA_OFFSET = 16
+        private const val ISLAND_EDGE = 63
+        private const val STAR_CENTRE = 4
+
+        // Five tiles a click, four each way on a diagonal, clockwise from north (clientscripts 2613-2616)
+        private val PAN = listOf(0 to 5, 4 to 4, 5 to 0, 4 to -4, 0 to -5, -4 to -4, -5 to 0, -4 to 4)
         private const val CAMERA_PITCH = 180
         private const val INVESTED_PHRASE = 2
         private const val RANK_PHRASE = 3
@@ -828,7 +891,7 @@ class MobilisingArmiesGame : Script {
                 clear(variable)
             }
             openTabs()
-            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "loot", "siege_wheels", "siege_metal_limbs", "siege_logs", "siege_rope", "siege_rocks")) {
+            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "camera_yaw", "loot", "siege_wheels", "siege_metal_limbs", "siege_logs", "siege_rope", "siege_rocks")) {
                 clear("mobilising_armies_$variable")
             }
             clear("remote_interact")

@@ -2014,6 +2014,9 @@ id = 5
 [.goto_text]
 id = 6
 
+[.player_location]
+id = 8
+
 [.content_layer]
 id = 9
 

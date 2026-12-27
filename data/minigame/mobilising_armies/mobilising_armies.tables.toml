@@ -865,8 +865,6 @@ instructions = "Finish off the remaining enemy squads using what you've learnt s
 
 # Where the tutorial battle's squads start, on a copy of the Conflict island
 # TODO estimate: the island and every tile, footage shows grass and sand with the sea to the west and south and the mercenaries "mainly around the west of the map".
-# All of them are within sight of where the view starts: the client is only told of squads near the unseen commander,
-# and its camera buttons can't centre on the 16 tiles along the island's west and south edges.
 [mobilising_armies_tutorial_squads]
 team = "string"
 type = "string"
