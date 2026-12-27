@@ -220,7 +220,7 @@ class Clerk : Script {
     private suspend fun Player.reward() {
         val case = get("court_reward", 0)
         val side = if (CourtCases.prosecuting(this)) Skill.Attack else Skill.Defence
-        val items = Tables.stringListOrNull("court_cases.$case.rewards").orEmpty()
+        val items = Tables.itemListOrNull("court_cases.$case.rewards").orEmpty()
         val amounts = Tables.intListOrNull("court_cases.$case.amounts").orEmpty()
         for ((index, item) in items.withIndex()) {
             addOrDrop(item, amounts[index])

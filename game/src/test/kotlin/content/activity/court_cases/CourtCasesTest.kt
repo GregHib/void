@@ -104,6 +104,20 @@ internal class CourtCasesTest : WorldTest() {
     }
 
     @Test
+    fun `The clerk hands over a case's items`() {
+        val player = lawyer("court-items")
+        player["court_side"] = "defend"
+        player["court_reward"] = 14
+
+        player.npcOption(clerk, "Talk-to")
+        advance(player)
+
+        assertEquals(100, player.inventory.count("feather"))
+        assertEquals(20, player.inventory.count("raw_bird_meat_noted"))
+        assertTrue(player["court_case_complete_14", false])
+    }
+
+    @Test
     fun `Arguing badly loses the case and keeps the files`() {
         val player = lawyer("court-lose")
         pickSide(player, 1)
