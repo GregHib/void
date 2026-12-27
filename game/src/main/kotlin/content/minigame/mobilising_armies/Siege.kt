@@ -287,8 +287,8 @@ internal object Siege : Scenario {
         val wall = walls.filter { side(game, it.tile) == side }.minByOrNull { it.tile.distanceTo(catapult.tile) }
         catapult.anim("mobilising_armies_catapult_fire")
         if (wall != null) {
-            catapult.tile.add(1, 1).shoot("mobilising_armies_catapult_rock", wall.tile, flightTime = IMPACT_DELAY)
-            areaGfx("mobilising_armies_catapult_impact_$side", wall.tile, delay = IMPACT_DELAY)
+            catapult.tile.add(1, 1).shoot("mobilising_armies_catapult_rock", wall.tile, delay = THROW_DELAY, flightTime = ROCK_TIME)
+            areaGfx("mobilising_armies_catapult_impact_$side", wall.tile, delay = THROW_DELAY + ROCK_TIME)
         }
         damageWall(game, side, amount("catapult_damage"), colour)
         val commander = MobilisingArmiesGame.commander(game, colour) ?: return
@@ -431,7 +431,10 @@ internal object Siege : Scenario {
     // A squad that can't get nearer than a tile short of a wall, pile or catapult is close enough
     private const val REACH = 1
 
+    // Client cycles until the catapult's arm is upright, measured in the 634 client
+    private const val THROW_DELAY = 32
+
     // Client cycles the rock is in the air
-    private const val IMPACT_DELAY = 90
+    private const val ROCK_TIME = 90
     private const val BOLT_TIME = 40
 }
