@@ -21,6 +21,7 @@ import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.equipment
@@ -372,8 +373,13 @@ class CastleWarsFlag : Script {
 
         internal fun removeDroppedFlag(team: String) {
             val flag: GameObject = lanthus().remove("castle_wars_${team}_dropped_flag") ?: return
+            val tile = flag.tile
             GameObjects.remove(flag, collision = false)
             Collisions.remove(flag.x, flag.y, flag.level, FLAG_COLLISION)
+            val barricade = NPCs.at(tile).firstOrNull { it.id.startsWith("castle_wars_barricade_") }
+            if (barricade != null) {
+                Collisions.add(tile.x, tile.y, tile.level, barricade.collisionFlag)
+            }
         }
 
         /**
