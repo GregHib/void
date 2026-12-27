@@ -1,0 +1,199 @@
+package content.minigame.mobilising_armies
+
+import WorldTest
+import interfaceOption
+import itemOption
+import npcOption
+import objectOption
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.type.Tile
+
+class MobilisingArmiesCampTest : WorldTest() {
+
+    @Test
+    fun `Exchange commodities for investment credits`() {
+        val player = createPlayer(Tile(2412, 2840))
+        assertEquals(38, player["mobilising_armies_tutorial", 0])
+        val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
+        player.inventory.add("mithril_dagger", 2)
+        player.inventory.add("mithril_dagger_noted", 10)
+        player.inventory.add("fire_rune", 100)
+
+        player.npcOption(mal, "Invest")
+        tick(2)
+        assertTrue(player.hasOpen("mobilising_armies_invest"))
+        assertTrue(player.hasOpen("mobilising_armies_invest_side"))
+        player.offer("mithril_dagger", "Offer-All")
+        player.offer("mithril_dagger_noted", "Offer-All")
+        player.offer("fire_rune", "Offer-10")
+        // 30% of the item's value plus one: 98 a dagger, 6 a rune
+        assertEquals(12 * 98 + 10 * 6, player["mobilising_armies_offer_value", 0])
+        assertEquals(90, player.inventory.count("fire_rune"))
+
+        player.interfaceOption("mobilising_armies_invest", "offer", "Remove-5", item = Item("fire_rune", 10), slot = 3)
+        assertEquals(12 * 98 + 5 * 6, player["mobilising_armies_offer_value", 0])
+
+        player.interfaceOption("mobilising_armies_invest", "exchange", "Exchange")
+        assertEquals(0, player["mobilising_armies_investment_credits", 0])
+        player.interfaceOption("mobilising_armies_invest", "confirm_exchange", "Exchange")
+        assertEquals(1206, player["mobilising_armies_investment_credits", 0])
+        assertEquals(0, player["mobilising_armies_offer_value", 0])
+        assertEquals(95, player.inventory.count("fire_rune"))
+        assertEquals(0, player.inventory.count("mithril_dagger_noted"))
+    }
+
+    @Test
+    fun `Investment credits are capped and offered items are returned`() {
+        val player = createPlayer(Tile(2412, 2840))
+        val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
+        player["mobilising_armies_investment_credits"] = 499_990
+        player.inventory.add("fire_rune", 100)
+
+        player.npcOption(mal, "Invest")
+        tick(2)
+        player.offer("fire_rune", "Offer-10")
+        player.interfaceOption("mobilising_armies_invest", "exchange", "Exchange")
+        player.interfaceOption("mobilising_armies_invest", "confirm_exchange", "Exchange")
+        assertEquals(499_990, player["mobilising_armies_investment_credits", 0])
+
+        player.close("mobilising_armies_invest")
+        assertFalse(player.hasOpen("mobilising_armies_invest_side"))
+        assertEquals(100, player.inventory.count("fire_rune"))
+    }
+
+    @Test
+    fun `Only commodities can be offered`() {
+        val player = createPlayer(Tile(2412, 2840))
+        val mal = createNPC("junior_cadet_mal_camp", Tile(2412, 2841))
+        player.inventory.add("abyssal_whip")
+
+        player.npcOption(mal, "Invest")
+        tick(2)
+        player.offer("abyssal_whip", "Offer")
+
+        assertEquals(1, player.inventory.count("abyssal_whip"))
+        assertEquals(0, player["mobilising_armies_offer_value", 0])
+    }
+
+    @Test
+    fun `Recruit squads up to ten contracts`() {
+        val player = createPlayer(Tile(2412, 2840))
+        val recruiter = createNPC("dwarven_recruiter_camp", Tile(2412, 2841))
+        player["mobilising_armies_investment_credits"] = 2000
+
+        player.npcOption(recruiter, "Recruit")
+        tick(2)
+        assertTrue(player.hasOpen("mobilising_armies_squad_buy"))
+        player.interfaceOption("mobilising_armies_squad_buy", "heavy", "Heavy (strong but slow)")
+        player.interfaceOption("mobilising_armies_squad_buy", "add", "Add")
+        player.interfaceOption("mobilising_armies_squad_buy", "add", "Add")
+        player.interfaceOption("mobilising_armies_squad_buy", "buy", "Buy Squad")
+        assertEquals(3, player.inventory.count("dwarf_squad_heavy"))
+        assertEquals(1700, player["mobilising_armies_investment_credits", 0])
+
+        // Eight more would make eleven
+        repeat(5) {
+            player.interfaceOption("mobilising_armies_squad_buy", "add", "Add")
+        }
+        player.interfaceOption("mobilising_armies_squad_buy", "buy", "Buy Squad")
+        assertEquals(3, player.inventory.count("dwarf_squad_heavy"))
+        assertEquals(1700, player["mobilising_armies_investment_credits", 0])
+
+        player.interfaceOption("mobilising_armies_squad_buy", "subtract", "Subtract")
+        player.interfaceOption("mobilising_armies_squad_buy", "light", "Light (fast but weak)")
+        player.interfaceOption("mobilising_armies_squad_buy", "buy", "Buy Squad")
+        assertEquals(7, player.inventory.count("dwarf_squad_light"))
+        assertEquals(1000, player["mobilising_armies_investment_credits", 0])
+
+        player["mobilising_armies_offer_value"] = 1
+        player.interfaceOption("mobilising_armies_squad_buy", "buy", "Buy Squad")
+        assertEquals(7, player.inventory.count("dwarf_squad_light"))
+        assertEquals(1000, player["mobilising_armies_investment_credits", 0])
+    }
+
+    @Test
+    fun `Manage changes a squad and resupplies a defeated one`() {
+        val player = createPlayer(Tile(2412, 2840))
+        val recruiter = createNPC("goblin_recruiter_camp", Tile(2412, 2841))
+        player["mobilising_armies_investment_credits"] = 120
+        player.inventory.add("dwarf_squad_light")
+        player.inventory.add("elf_squad_heavy_defeated")
+        player.inventory.add("elf_squad_light_defeated")
+
+        player.npcOption(recruiter, "Manage")
+        tick(2)
+        assertTrue(player.hasOpen("mobilising_armies_squad_exchange"))
+        player.interfaceOption("mobilising_armies_squad_exchange", "goblin", "Select Goblin")
+        player.interfaceOption("mobilising_armies_squad_exchange", "heavy", "Select Heavy")
+        player.interfaceOption("mobilising_armies_squad_exchange", "squad_2", "Select")
+        assertEquals(2, player["mobilising_armies_squad_selected", 0])
+        // A defeated squad can't be changed
+        player.interfaceOption("mobilising_armies_squad_exchange", "dwarf", "Select Dwarf")
+        assertEquals("unchanged", player["mobilising_armies_squad_race_2", "unchanged"])
+        player.interfaceOption("mobilising_armies_squad_exchange", "resupply", "Select Resupply")
+        player.interfaceOption("mobilising_armies_squad_exchange", "confirm_apply", "Apply Changes")
+
+        assertEquals("goblin_squad_heavy", player.inventory[0].id)
+        assertEquals("elf_squad_heavy", player.inventory[1].id)
+        assertEquals("elf_squad_light_defeated", player.inventory[2].id)
+        assertEquals(70, player["mobilising_armies_investment_credits", 0])
+        assertEquals("unchanged", player["mobilising_armies_squad_race_1", "unchanged"])
+
+        player.interfaceOption("mobilising_armies_squad_exchange", "confirm_resupply_all", "Resupply All")
+        assertEquals("elf_squad_light", player.inventory[2].id)
+        assertEquals(20, player["mobilising_armies_investment_credits", 0])
+    }
+
+    @Test
+    fun `Special units are limited to five`() {
+        val player = createPlayer(Tile(2424, 2839))
+        player["mobilising_armies_investment_credits"] = 5000
+
+        player.objectOption(GameObjects.find(Tile(2422, 2840), "mobilising_armies_special_units_table"), "Use")
+        tick(3)
+        assertTrue(player.hasOpen("mobilising_armies_special_units"))
+        player.interfaceOption("mobilising_armies_special_units", "cannon_add", "Add")
+        player.interfaceOption("mobilising_armies_special_units", "cannon_add", "Add")
+        player.interfaceOption("mobilising_armies_special_units", "glider_add", "Add")
+        repeat(3) {
+            player.interfaceOption("mobilising_armies_special_units", "chinchompa_add", "Add")
+        }
+        assertEquals(2, player["mobilising_armies_buy_chinchompa", 0])
+        player.interfaceOption("mobilising_armies_special_units", "chinchompa_subtract", "Subtract")
+        player.interfaceOption("mobilising_armies_special_units", "distractor_add", "Add")
+        player.interfaceOption("mobilising_armies_special_units", "buy", "Buy")
+
+        // Two cannons at 300, a glider at 400, a chinchompa at 500 and a distractor at 600
+        assertEquals(5000 - 2100, player["mobilising_armies_investment_credits", 0])
+        assertEquals(2, player["mobilising_armies_cannon", 0])
+        assertEquals(1, player["mobilising_armies_glider", 0])
+        assertEquals(1, player["mobilising_armies_chinchompa", 0])
+        assertEquals(1, player["mobilising_armies_distractor", 0])
+        assertEquals(1, player.inventory.count("special_unit_contract"))
+
+        player.interfaceOption("mobilising_armies_special_units", "barricade_add", "Add")
+        player.interfaceOption("mobilising_armies_special_units", "buy", "Buy")
+        assertEquals(0, player["mobilising_armies_barricade", 0])
+        assertEquals(2900, player["mobilising_armies_investment_credits", 0])
+
+        player.close("mobilising_armies_special_units")
+        player.itemOption("View", "special_unit_contract")
+        assertTrue(player.hasOpen("mobilising_armies_special_unit_contract"))
+        assertEquals(2, player["mobilising_armies_contract_cannon", 0])
+    }
+
+    private fun Player.offer(item: String, option: String) {
+        val slot = inventory.indexOf(item)
+        interfaceOption("mobilising_armies_invest_side", "items", option, item = inventory[slot], slot = slot)
+    }
+}

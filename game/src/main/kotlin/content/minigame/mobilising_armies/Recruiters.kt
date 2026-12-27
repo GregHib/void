@@ -1,0 +1,220 @@
+package content.minigame.mobilising_armies
+
+import content.entity.player.bank.bank
+import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.type.npc
+import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.replace
+
+/**
+ * The dwarven, elven and goblin recruiters hire out squad contracts (interface 863) and change or resupply the ten
+ * contracts a player holds (interface 292).
+ * Squad Contract Management lists the inventory's contracts itself, each button press is mirrored in a varbit per
+ * contract until the changes are applied (clientscripts 2569-2605).
+ */
+class Recruiters : Script {
+
+    init {
+        npcOperate("Talk-to", "dwarven_recruiter,elven_recruiter,goblin_recruiter") {
+            npc<Neutral>("I've squads ready for hire. Recruit some, or let me manage the contracts you already hold.") // TODO proper message
+        }
+
+        npcOperate("Recruit", "dwarven_recruiter,elven_recruiter,goblin_recruiter") { (target) ->
+            val race = when (target.def(this).stringId) {
+                "dwarven_recruiter" -> "dwarf"
+                "elven_recruiter" -> "elf"
+                else -> "goblin"
+            }
+            set("mobilising_armies_recruit_race", race)
+            set("mobilising_armies_recruit_class", "light")
+            open("mobilising_armies_squad_buy")
+        }
+
+        interfaceOpened("mobilising_armies_squad_buy") {
+            // TODO estimate: the quantity the screen opens with
+            set("mobilising_armies_offer_value", 1)
+            // The screen is only drawn when the class is transmitted
+            sendVariable("mobilising_armies_recruit_class")
+        }
+
+        interfaceClosed("mobilising_armies_squad_buy") {
+            clear("mobilising_armies_offer_value")
+        }
+
+        interfaceOption(id = "mobilising_armies_squad_buy:light") {
+            set("mobilising_armies_recruit_class", "light")
+            sendVariable("mobilising_armies_recruit_class")
+        }
+
+        interfaceOption(id = "mobilising_armies_squad_buy:heavy") {
+            set("mobilising_armies_recruit_class", "heavy")
+            sendVariable("mobilising_armies_recruit_class")
+        }
+
+        interfaceOption("Add", "mobilising_armies_squad_buy:add") {
+            set("mobilising_armies_offer_value", (get("mobilising_armies_offer_value", 1) + 1).coerceAtMost(Tables.int("mobilising_armies_costs.squad_limit.amount")))
+        }
+
+        interfaceOption("Subtract", "mobilising_armies_squad_buy:subtract") {
+            set("mobilising_armies_offer_value", (get("mobilising_armies_offer_value", 1) - 1).coerceAtLeast(1))
+        }
+
+        interfaceOption("Buy Squad", "mobilising_armies_squad_buy:buy") {
+            hire(get("mobilising_armies_offer_value", 1))
+        }
+
+        npcOperate("Manage", "dwarven_recruiter,elven_recruiter,goblin_recruiter") {
+            open("mobilising_armies_squad_exchange")
+        }
+
+        interfaceOpened("mobilising_armies_squad_exchange") {
+            resetChanges()
+            set("mobilising_armies_squad_selected", 1)
+        }
+
+        interfaceOption("Select", "mobilising_armies_squad_exchange:squad_*") {
+            val squad = it.component.removePrefix("squad_").toInt()
+            if (squad > contracts().size) {
+                return@interfaceOption
+            }
+            set("mobilising_armies_squad_selected", squad)
+        }
+
+        interfaceOption(id = "mobilising_armies_squad_exchange:dwarf,mobilising_armies_squad_exchange:elf,mobilising_armies_squad_exchange:goblin") {
+            val squad = get("mobilising_armies_squad_selected", 1)
+            val row = selected(defeated = false) ?: return@interfaceOption
+            set("mobilising_armies_squad_race_$squad", if (row.string("race") == it.component) "unchanged" else it.component)
+        }
+
+        interfaceOption(id = "mobilising_armies_squad_exchange:light,mobilising_armies_squad_exchange:heavy") {
+            val squad = get("mobilising_armies_squad_selected", 1)
+            val row = selected(defeated = false) ?: return@interfaceOption
+            set("mobilising_armies_squad_class_$squad", row.string("class") != it.component)
+        }
+
+        interfaceOption(id = "mobilising_armies_squad_exchange:resupply") {
+            val squad = get("mobilising_armies_squad_selected", 1)
+            selected(defeated = true) ?: return@interfaceOption
+            toggle("mobilising_armies_squad_resupply_$squad")
+        }
+
+        interfaceOption("Reset All", "mobilising_armies_squad_exchange:confirm_reset") {
+            resetChanges()
+        }
+
+        interfaceOption("Resupply All", "mobilising_armies_squad_exchange:confirm_resupply_all") {
+            for (squad in 1..contracts().size) {
+                set("mobilising_armies_squad_resupply_$squad", true)
+            }
+            applyChanges(resupplyOnly = true)
+        }
+
+        interfaceOption("Apply Changes", "mobilising_armies_squad_exchange:confirm_apply") {
+            applyChanges(resupplyOnly = false)
+        }
+    }
+
+    private fun Player.hire(quantity: Int) {
+        val limit = Tables.int("mobilising_armies_costs.squad_limit.amount")
+        if (quantity !in 1..limit) {
+            return
+        }
+        val held = contracts().size + bank.items.count { squad(it.id) != null }
+        if (held + quantity > limit) {
+            message("You can't have more than $limit squad contracts.") // TODO proper message
+            return
+        }
+        val cost = Tables.int("mobilising_armies_costs.hire.amount") * quantity
+        if (get("mobilising_armies_investment_credits", 0) < cost) {
+            message("You don't have enough investment credits.") // TODO proper message
+            return
+        }
+        val race: String = get("mobilising_armies_recruit_race", "none")
+        val type: String = get("mobilising_armies_recruit_class", "light")
+        val row = Rows.getOrNull("mobilising_armies_squads.${race}_$type") ?: return
+        if (!inventory.add(row.item("contract"), quantity)) {
+            inventoryFull()
+            return
+        }
+        dec("mobilising_armies_investment_credits", cost)
+    }
+
+    /**
+     * Inventory slots of the contracts held, in the order the client numbers them
+     */
+    private fun Player.contracts(): List<Int> = inventory.indices.filter { squad(inventory[it].id) != null }
+
+    private fun squad(item: String): RowDefinition? = Tables.get("mobilising_armies_squads").rows().firstOrNull { it.item("contract") == item || it.item("defeated") == item }
+
+    /**
+     * The selected contract's squad, if it is [defeated] or not
+     */
+    private fun Player.selected(defeated: Boolean): RowDefinition? {
+        val slot = contracts().getOrNull(get("mobilising_armies_squad_selected", 1) - 1) ?: return null
+        val item = inventory[slot].id
+        val row = squad(item) ?: return null
+        if ((row.item("defeated") == item) != defeated) {
+            return null
+        }
+        return row
+    }
+
+    private fun Player.resetChanges() {
+        for (squad in 1..10) {
+            clear("mobilising_armies_squad_race_$squad")
+            clear("mobilising_armies_squad_class_$squad")
+            clear("mobilising_armies_squad_resupply_$squad")
+        }
+    }
+
+    /**
+     * Changing a squad's race or class is free, only resupplying a defeated contract costs
+     */
+    private fun Player.applyChanges(resupplyOnly: Boolean) {
+        val contracts = contracts()
+        val resupplies = contracts.indices.count { index ->
+            val item = inventory[contracts[index]].id
+            get("mobilising_armies_squad_resupply_${index + 1}", false) && squad(item)?.item("defeated") == item
+        }
+        val cost = Tables.int("mobilising_armies_costs.resupply.amount") * resupplies
+        if (get("mobilising_armies_investment_credits", 0) < cost) {
+            message("You don't have enough investment credits.") // TODO proper message
+            return
+        }
+        for ((index, slot) in contracts.withIndex()) {
+            val item = inventory[slot].id
+            val row = squad(item) ?: continue
+            val replacement = when {
+                row.item("defeated") == item -> if (get("mobilising_armies_squad_resupply_${index + 1}", false)) row.item("contract") else item
+                resupplyOnly -> item
+                else -> changed(row, index + 1).item("contract")
+            }
+            if (replacement != item) {
+                inventory.replace(slot, item, replacement)
+            }
+        }
+        dec("mobilising_armies_investment_credits", cost)
+        resetChanges()
+        // The contract list is only read when the screen loads
+        close("mobilising_armies_squad_exchange")
+        open("mobilising_armies_squad_exchange")
+    }
+
+    private fun Player.changed(row: RowDefinition, squad: Int): RowDefinition {
+        val picked: String = get("mobilising_armies_squad_race_$squad", "unchanged")
+        val race = if (picked == "unchanged") row.string("race") else picked
+        val swap = get("mobilising_armies_squad_class_$squad", false)
+        val type = if ((row.string("class") == "light") != swap) "light" else "heavy"
+        return Rows.get("mobilising_armies_squads.${race}_$type")
+    }
+}
