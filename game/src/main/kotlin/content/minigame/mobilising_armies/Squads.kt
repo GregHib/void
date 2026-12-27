@@ -26,7 +26,8 @@ import world.gregs.voidps.type.random
 /**
  * The squads of a battle and the orders their commanders give them.
  * A squad is a two-by-two npc of its team's colour which every player sees as selectable when it's their own and
- * attackable otherwise (varbit 6352). Its "mobilising_armies_*" variables hold its state: the battle (game), team, slot
+ * attackable otherwise (varbit 6352). Squads find their way around obstacles (`pathfinds` in their definitions) and walk
+ * through each other. Its "mobilising_armies_*" variables hold its state: the battle (game), team, slot
  * 1-10 of its contract, type (row of mobilising_armies_squads), life_points, order, mode and target.
  */
 class Squads : Script {
@@ -274,6 +275,7 @@ class Squads : Script {
                 return
             }
             order(squad, "move")
+            squad.clear("mobilising_armies_cut_off")
             squad.walkTo(tile)
         }
 
@@ -325,8 +327,11 @@ class Squads : Script {
                     squad.start("movement_delay", 1)
                 }
                 when (squad["mobilising_armies_order", "idle"]) {
-                    "move" -> if (squad.mode == EmptyMode) {
-                        order(squad, "idle")
+                    // A route ends at the nearest tile a squad can get to, so one that can't reach where it was sent
+                    // stops short and waits for orders
+                    "move" -> when {
+                        squad.mode == EmptyMode -> order(squad, "idle")
+                        squad.steps.blocked -> reroute(squad)
                     }
                     "explore" -> Exploring.tick(game, squad, ticks)
                     "attack", "retaliate" -> {
@@ -387,6 +392,19 @@ class Squads : Script {
                     squad.say(Tables.stringList("mobilising_armies_shouts.move.lines").random(random))
                 }
             }
+        }
+
+        /**
+         * Finds another way for a [squad] whose route was cut off after it set out, e.g. by a barricade.
+         * One that is cut off again where it stands has nowhere to go.
+         */
+        private fun reroute(squad: NPC) {
+            if (squad["mobilising_armies_cut_off", -1] == squad.tile.id) {
+                stop(squad)
+                return
+            }
+            squad["mobilising_armies_cut_off"] = squad.tile.id
+            squad.walkTo(squad.steps.destination.copy(level = squad.tile.level))
         }
 
         private fun halt(squad: NPC) {

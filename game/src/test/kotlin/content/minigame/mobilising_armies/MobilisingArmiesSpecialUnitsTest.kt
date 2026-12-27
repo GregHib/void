@@ -5,6 +5,7 @@ import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -161,7 +162,7 @@ class MobilisingArmiesSpecialUnitsTest : WorldTest() {
     }
 
     @Test
-    fun `Barricade blocks squads until the battle is cleared away`() {
+    fun `Squads walk round a barricade until the battle is cleared away`() {
         val (red, blue) = battle()
         val game = red.game()!!
         red["mobilising_armies_barricade"] = 1
@@ -177,10 +178,19 @@ class MobilisingArmiesSpecialUnitsTest : WorldTest() {
         assertNull(GameObjects.getLayer(spot.addX(4), ObjectLayer.GROUND))
         assertNull(GameObjects.getLayer(spot.addY(1), ObjectLayer.GROUND))
 
-        // Squads walk straight at where they are sent, so the wall stops this one
-        Squads.move(squad, squad.tile.addY(6))
-        tick(20)
-        assertEquals(spot.y - 2, squad.tile.y)
+        // Squads find their way round
+        val beyond = squad.tile.addY(6)
+        Squads.move(squad, beyond)
+        tick(30)
+        assertEquals(beyond, squad.tile)
+        assertEquals("idle", squad["mobilising_armies_order", ""])
+
+        // A squad sent where it can't stand stops as near as it can get and waits for orders
+        Squads.move(squad, spot)
+        assertEquals("move", squad["mobilising_armies_order", ""])
+        tick(30)
+        assertNotEquals(spot, squad.tile)
+        assertEquals("idle", squad["mobilising_armies_order", ""])
 
         // Gone with the rest of the battle once everyone has left
         game["mobilising_armies_over"] = true

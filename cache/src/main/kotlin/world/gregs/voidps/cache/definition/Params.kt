@@ -269,9 +269,11 @@ object Params {
     const val DEPLETED = 5273
     const val BOT_CAPACITY = 5274
     const val INTERACT_WHILE_REPLACED = 5275
+    const val PATHFINDS = 5276
 
     private fun custom(name: String) = when (name) {
         "opened" -> OPENED
+        "pathfinds" -> PATHFINDS
         "closed" -> CLOSED
         "stump" -> STUMP
         "depleted" -> DEPLETED

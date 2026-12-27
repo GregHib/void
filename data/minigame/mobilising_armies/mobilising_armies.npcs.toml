@@ -162,6 +162,7 @@ id = 8734
 [goblin_squad_heavy_red]
 id = 8735
 solid = false
+pathfinds = true
 
 [goblin_squad_heavy_red_enemy]
 id = 9070
@@ -172,6 +173,7 @@ id = 9071
 [goblin_squad_heavy_green]
 id = 8740
 solid = false
+pathfinds = true
 
 [goblin_squad_heavy_green_enemy]
 id = 9080
@@ -182,6 +184,7 @@ id = 9081
 [goblin_squad_heavy_blue]
 id = 8745
 solid = false
+pathfinds = true
 
 [goblin_squad_heavy_blue_enemy]
 id = 9090
@@ -192,6 +195,7 @@ id = 9091
 [goblin_squad_heavy_yellow]
 id = 8750
 solid = false
+pathfinds = true
 
 [goblin_squad_heavy_yellow_enemy]
 id = 9100
@@ -202,6 +206,7 @@ id = 9101
 [dwarf_squad_light_red]
 id = 8755
 solid = false
+pathfinds = true
 
 [dwarf_squad_light_red_enemy]
 id = 9010
@@ -212,6 +217,7 @@ id = 9011
 [dwarf_squad_light_green]
 id = 8760
 solid = false
+pathfinds = true
 
 [dwarf_squad_light_green_enemy]
 id = 9020
@@ -222,6 +228,7 @@ id = 9021
 [dwarf_squad_light_blue]
 id = 8765
 solid = false
+pathfinds = true
 
 [dwarf_squad_light_blue_enemy]
 id = 9030
@@ -232,6 +239,7 @@ id = 9031
 [dwarf_squad_light_yellow]
 id = 8770
 solid = false
+pathfinds = true
 
 [dwarf_squad_light_yellow_enemy]
 id = 9040
@@ -242,6 +250,7 @@ id = 9041
 [goblin_squad_light_red]
 id = 8775
 solid = false
+pathfinds = true
 
 [goblin_squad_light_red_enemy]
 id = 9110
@@ -252,6 +261,7 @@ id = 9111
 [goblin_squad_light_green]
 id = 8780
 solid = false
+pathfinds = true
 
 [goblin_squad_light_green_enemy]
 id = 9120
@@ -262,6 +272,7 @@ id = 9121
 [goblin_squad_light_blue]
 id = 8785
 solid = false
+pathfinds = true
 
 [goblin_squad_light_blue_enemy]
 id = 9130
@@ -272,6 +283,7 @@ id = 9131
 [goblin_squad_light_yellow]
 id = 8790
 solid = false
+pathfinds = true
 
 [goblin_squad_light_yellow_enemy]
 id = 9140
@@ -282,6 +294,7 @@ id = 9141
 [elf_squad_heavy_red]
 id = 8875
 solid = false
+pathfinds = true
 
 [elf_squad_heavy_red_enemy]
 id = 8795
@@ -292,6 +305,7 @@ id = 8796
 [elf_squad_heavy_green]
 id = 8880
 solid = false
+pathfinds = true
 
 [elf_squad_heavy_green_enemy]
 id = 8805
@@ -302,6 +316,7 @@ id = 8806
 [elf_squad_heavy_blue]
 id = 8885
 solid = false
+pathfinds = true
 
 [elf_squad_heavy_blue_enemy]
 id = 8815
@@ -312,6 +327,7 @@ id = 8816
 [elf_squad_heavy_yellow]
 id = 8890
 solid = false
+pathfinds = true
 
 [elf_squad_heavy_yellow_enemy]
 id = 8825
@@ -322,6 +338,7 @@ id = 8826
 [elf_squad_light_red]
 id = 8895
 solid = false
+pathfinds = true
 
 [elf_squad_light_red_enemy]
 id = 8835
@@ -332,6 +349,7 @@ id = 8836
 [elf_squad_light_green]
 id = 8900
 solid = false
+pathfinds = true
 
 [elf_squad_light_green_enemy]
 id = 8845
@@ -342,6 +360,7 @@ id = 8846
 [elf_squad_light_blue]
 id = 8905
 solid = false
+pathfinds = true
 
 [elf_squad_light_blue_enemy]
 id = 8855
@@ -352,6 +371,7 @@ id = 8856
 [elf_squad_light_yellow]
 id = 8910
 solid = false
+pathfinds = true
 
 [elf_squad_light_yellow_enemy]
 id = 8865
@@ -362,6 +382,7 @@ id = 8866
 [dwarf_squad_heavy_red]
 id = 9050
 solid = false
+pathfinds = true
 
 [dwarf_squad_heavy_red_enemy]
 id = 8970
@@ -372,6 +393,7 @@ id = 8971
 [dwarf_squad_heavy_green]
 id = 9055
 solid = false
+pathfinds = true
 
 [dwarf_squad_heavy_green_enemy]
 id = 8980
@@ -382,6 +404,7 @@ id = 8981
 [dwarf_squad_heavy_blue]
 id = 9060
 solid = false
+pathfinds = true
 
 [dwarf_squad_heavy_blue_enemy]
 id = 8990
@@ -392,6 +415,7 @@ id = 8991
 [dwarf_squad_heavy_yellow]
 id = 9065
 solid = false
+pathfinds = true
 
 [dwarf_squad_heavy_yellow_enemy]
 id = 9000
