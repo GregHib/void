@@ -28,6 +28,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -107,6 +108,9 @@ class MobilisingArmiesGame : Script {
         adminCommand("ma_credits", intArg("amount"), desc = "Set Mobilising Armies reward credits") { args ->
             set("mobilising_armies_reward_credits", args[0].toInt())
         }
+
+        // Everything on the island is measured from where the controller stands: it must not stroll off
+        npcDefaultMode("mobilising_armies_game_controller") { EmptyMode }
 
         npcTimerStart("mobilising_armies_game") { 1 }
 

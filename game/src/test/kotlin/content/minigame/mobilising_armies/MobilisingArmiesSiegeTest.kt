@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -69,6 +71,18 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         assertEquals("mobilising_armies_castle_wall_stage_1", GameObjects.getLayer(wall.tile, ObjectLayer.GROUND)?.id)
         assertEquals(288_600, game["mobilising_armies_wall_south", 0])
         assertFalse(game["mobilising_armies_over", false])
+        // The other sides of the castle stand untouched
+        assertEquals("mobilising_armies_castle_wall_2", wall(game, 4126, 5853).id)
+        assertEquals("mobilising_armies_castle_wall", wall(game, 4131, 5854).id)
+        assertEquals("mobilising_armies_castle_wall", wall(game, 4126, 5858).id)
+
+        // A wall that has crumbled further than its neighbours keeps its own look when they are struck
+        game["mobilising_armies_wall_west"] = 288_600 / 4 + 1
+        tick(5)
+        assertEquals("mobilising_armies_castle_wall_stage_3", wall(game, 4125, 5854).id)
+        assertEquals("mobilising_armies_castle_wall_stage_3", wall(game, 4125, 5856).id)
+        assertEquals("mobilising_armies_castle_wall_2", wall(game, 4126, 5853).id)
+        assertEquals("mobilising_armies_castle_wall", wall(game, 4131, 5854).id)
     }
 
     @Test
@@ -253,6 +267,21 @@ class MobilisingArmiesSiegeTest : WorldTest() {
             player.inventory.add(type.replace("_", "_squad_"))
         }
         return player
+    }
+
+    @Test
+    fun `The controller stays in the corner of the island when npcs wander`() {
+        Settings.load(mapOf("world.npcs.randomWalk" to "true"))
+        try {
+            val (player, _) = siege()
+            val game = player.game()!!
+            val corner = game.tile
+            tick(200)
+            assertEquals(EmptyMode, game.mode)
+            assertEquals(corner, game.tile)
+        } finally {
+            Settings.load(mapOf("world.npcs.randomWalk" to "false"))
+        }
     }
 
     /**
