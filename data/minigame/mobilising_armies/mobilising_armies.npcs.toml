@@ -305,91 +305,115 @@ id = 9141
 
 [elf_squad_heavy_red]
 id = 8875
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_heavy_red_enemy]
 id = 8795
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_red_own]
 id = 8796
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_green]
 id = 8880
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_heavy_green_enemy]
 id = 8805
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_green_own]
 id = 8806
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_blue]
 id = 8885
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_heavy_blue_enemy]
 id = 8815
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_blue_own]
 id = 8816
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_yellow]
 id = 8890
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_heavy_yellow_enemy]
 id = 8825
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_heavy_yellow_own]
 id = 8826
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_red]
 id = 8895
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_light_red_enemy]
 id = 8835
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_red_own]
 id = 8836
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_green]
 id = 8900
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_light_green_enemy]
 id = 8845
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_green_own]
 id = 8846
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_blue]
 id = 8905
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_light_blue_enemy]
 id = 8855
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_blue_own]
 id = 8856
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_yellow]
 id = 8910
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
 
 [elf_squad_light_yellow_enemy]
 id = 8865
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [elf_squad_light_yellow_own]
 id = 8866
+examine = "An uncommon sight, mercenary elves are familiar with battle."
 
 [dwarf_squad_heavy_red]
 id = 9050

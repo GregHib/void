@@ -272,7 +272,7 @@ class MobilisingArmiesBattleTest : WorldTest() {
         tick(7)
         assertTrue(red.hasOpen("mobilising_armies_results"))
         assertEquals("YOU WON", red["mobilising_armies_result_title", ""])
-        assertEquals("You gained 2 Rank points<br>You now have 307 Rank points.", red["mobilising_armies_result_rank", ""])
+        assertEquals("You gained 2 Rank points.<br>You now have 307 Rank points.", red["mobilising_armies_result_rank", ""])
         assertEquals("YOU LOST", blue["mobilising_armies_result_title", ""])
         red.interfaceOption("mobilising_armies_results", "show_breakdown", "Show breakdown")
         // The battle is cleared away once both commanders have left
@@ -296,7 +296,7 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals(22, red["mobilising_armies_rank", 0])
         assertEquals(20, blue["mobilising_armies_rank", 0])
         assertTrue(blue.containsMessage("You need to wait another 50 minutes before you can gain more rank."))
-        assertEquals("You gained no Rank.<br>You now have 20 Rank points.", blue["mobilising_armies_result_rank", ""])
+        assertEquals("You have 20 Rank points.", blue["mobilising_armies_result_rank", ""])
     }
 
     @Test

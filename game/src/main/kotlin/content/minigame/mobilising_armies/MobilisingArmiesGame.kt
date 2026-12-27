@@ -430,12 +430,14 @@ class MobilisingArmiesGame : Script {
 
         set("mobilising_armies_result_title", if (won) "YOU WON" else "YOU LOST") // TODO proper message: the title when time runs out
         set("mobilising_armies_result_reason", reason)
+        // Footage: "You gained a Rank." (2010-11), "You gained 2 Rank points." (2010) and, of a battle that gave none, only
+        // "You have 9,250 Rank points." (2012)
         val gained = when (gain) {
-            0 -> "You gained no Rank." // TODO proper message
-            1 -> "You gained a Rank."
-            else -> "You gained $gain Rank points"
+            0 -> "You have ${rank.toDigitGroupString()} Rank points."
+            1 -> "You gained a Rank.<br>You now have ${rank.toDigitGroupString()} Rank points."
+            else -> "You gained $gain Rank points.<br>You now have ${rank.toDigitGroupString()} Rank points."
         }
-        set("mobilising_armies_result_rank", "$gained<br>You now have ${rank.toDigitGroupString()} Rank points.")
+        set("mobilising_armies_result_rank", gained)
         set("mobilising_armies_result_reward", "Scenario investment: ${stake.toDigitGroupString()}<br>Reward credits earned: ${earned.toDigitGroupString()}<br>Current reward credits: ${credits.toDigitGroupString()}")
         // TODO proper message: the squad level line is from before the August 2009 update removed squad levels
         set("mobilising_armies_result_breakdown", "Scenario investment: ${stake.toDigitGroupString()}<br>End condition modifier: $endModifier%<br>Player Rank modifier: $rankModifier%<br>Squad level modifier: 100<br>Time modifier: ${time.toDigitGroupString()}<br>Kill count modifier: ${killModifier.toDigitGroupString()}<br>Reward credits earned: ${earned.toDigitGroupString()}")
@@ -509,7 +511,7 @@ class MobilisingArmiesGame : Script {
                 }
             }
             val mina = NPCs.at(room.regionLevel).firstOrNull { it.id == "junior_cadet_mina" }
-            // TODO proper message: both lines are partly hidden in footage and who says them isn't shown
+            // Footage, 2010 and 2012: yellow overhead text, the welcome stands over the cadet at the briefing room's table
             if (get("mobilising_armies_winner", false)) {
                 mina?.say("$name of the ${colour.replaceFirstChar { it.uppercase() }} team was the winner.")
             } else {

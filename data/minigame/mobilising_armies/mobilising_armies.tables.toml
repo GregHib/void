@@ -367,8 +367,9 @@ tents = [
 ]
 region = 15451
 briefing_room = { x = 3872, y = 5921 }
-conditions = "Winning conditions:<br>Primary - Collect 100,000 gold.<br>Secondary - Eradicate opponents.<br><br>Special tasks:<br>Collect gold from the cave entrances." # TODO proper message
-story = "Story:<br>A volcanic isle that is home to a sleeping dragon and its large treasure has been discovered. Carry off its hoard before your rivals do." # TODO proper message
+# Both from footage of 2012, read off a small frame
+conditions = "Winning conditions:<br>Primary - Gather 100,000 gold.<br>Secondary - Eradicate opponents.<br><br>Special tasks:<br>You can use the 'Collect gold' command to collect gold from the caves." # TODO proper message: the rest of the special tasks was cut off in footage
+story = "Story:<br>Legend tells of a huge dragon, living alone on an island far out to sea. It is said to bed down on a marvellous hoard of gold. Scouts have discovered that the dragon is not only real but asleep, so now's the best time to steal that gold!"
 kill_modifier = 120
 objective_modifier = 150
 time_minutes = [0, 1, 7, 30]
@@ -774,7 +775,7 @@ objects = ["mobilising_armies_rescued_tzhaar", "mobilising_armies_rescued_tzhaar
 lines = "list<string>"
 
 [.move]
-lines = ["Time to move.", "Move it.", "Quick march!", "Off we go.", "We like to move it."]
+lines = ["Time to move.", "Move it.", "Quick march!", "Off we go.", "We like to move it.", "We're on our way to conquer."]
 
 [.attack]
 lines = ["Cut them down.", "Steady, men.", "Take them out.", "Slay them.", "This enemy will perish.", "Charge!", "Hunt them down!", "Find them and slay them.", "The enemy is over there!"]
@@ -801,7 +802,7 @@ lines = ["Bring down the wall!", "Pull the wall down.", "Battering rams unleash.
 lines = ["Collecting", "Collecting rocks.", "Gettin' me rocks.", "Getting some ammo.", "Picking up ammo.", "Put your back into it."]
 
 [.haul]
-lines = ["Coming back from collection.", "Bringing back the stuff.", "Here, rocky rockies!", "Got the rocks.", "Returning with the ammo.", "Rocks on the way."]
+lines = ["Coming back from collection.", "Bringing back the stuff.", "Returning with the stuff.", "Here, rocky rockies!", "Got the rocks.", "Returning with the ammo.", "Rocks on the way."]
 
 [.distracted]
 lines = ["Look at that!", "It's so big!", "Oooh. What's that?"]

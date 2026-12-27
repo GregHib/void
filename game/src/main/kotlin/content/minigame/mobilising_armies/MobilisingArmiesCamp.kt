@@ -15,10 +15,11 @@ class MobilisingArmiesCamp : Script {
             open("mobilising_armies_player_scores")
         }
 
+        // Footage, 2009 and 2011: "Rank: 220", "Reward credits: 444,135", "Investment credits: 170,533"
         interfaceOpened("mobilising_armies_player_scores") { id ->
-            interfaces.sendText(id, "rank", "Rank: ${get("mobilising_armies_rank", 0).toDigitGroupString()}") // TODO proper message
-            interfaces.sendText(id, "reward_credits", "Reward credits: ${get("mobilising_armies_reward_credits", 0).toDigitGroupString()}") // TODO proper message
-            interfaces.sendText(id, "investment_credits", "Investment credits: ${get("mobilising_armies_investment_credits", 0).toDigitGroupString()}") // TODO proper message
+            interfaces.sendText(id, "rank", "Rank: ${get("mobilising_armies_rank", 0).toDigitGroupString()}")
+            interfaces.sendText(id, "reward_credits", "Reward credits: ${get("mobilising_armies_reward_credits", 0).toDigitGroupString()}")
+            interfaces.sendText(id, "investment_credits", "Investment credits: ${get("mobilising_armies_investment_credits", 0).toDigitGroupString()}")
         }
 
         objectOperate("View", "mobilising_armies_scoreboard,mobilising_armies_briefing_room_scoreboard") {

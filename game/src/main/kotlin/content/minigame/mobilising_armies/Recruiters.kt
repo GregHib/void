@@ -253,7 +253,8 @@ class Recruiters : Script {
         }
         val cost = Tables.int("mobilising_armies_costs.resupply.amount") * resupplies
         if (get("mobilising_armies_investment_credits", 0) < cost) {
-            message("You do not have enough investment credits to afford that. Speak to Junior Cadet Mal to manage your investments.")
+            // The screen says the same itself before it lets the click through (clientscript 2606)
+            message("You do not have sufficient investment credits to ${if (resupplyOnly) "resupply all your squads" else "apply the selected changes"}.")
             return
         }
         for ((index, slot) in contracts.withIndex()) {
