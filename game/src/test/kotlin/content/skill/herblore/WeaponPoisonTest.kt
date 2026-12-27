@@ -1,6 +1,7 @@
 package content.skill.herblore
 
 import WorldTest
+import containsMessage
 import itemOnItem
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class WeaponPoisonTest : WorldTest() {
 
@@ -57,6 +59,7 @@ class WeaponPoisonTest : WorldTest() {
 
         assertEquals(3, player.inventory.count("bronze_arrow"))
         assertEquals(1, player.inventory.count("weapon_poison"))
+        assertTrue(player.containsMessage("You need five bronze arrows to poison them."))
     }
 
     @Test

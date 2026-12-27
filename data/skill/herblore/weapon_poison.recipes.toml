@@ -3,12 +3,14 @@ remove = ["weapon_poison", { id = "adamant_arrow", amount = 5 }]
 add = [{ id = "adamant_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant arrow in the poison."
+requires_message = "You need five adamant arrows to poison them."
 
 [adamant_bolts_p]
 remove = ["weapon_poison", { id = "adamant_bolts", amount = 5 }]
 add = [{ id = "adamant_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant bolts in the poison."
+requires_message = "You need five adamant bolts to poison them."
 
 [adamant_dagger_p]
 remove = ["weapon_poison", "adamant_dagger"]
@@ -21,6 +23,7 @@ remove = ["weapon_poison", { id = "adamant_dart", amount = 5 }]
 add = [{ id = "adamant_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant dart in the poison."
+requires_message = "You need five adamant darts to poison them."
 
 [adamant_hasta_p]
 remove = ["weapon_poison", "adamant_hasta"]
@@ -33,12 +36,14 @@ remove = ["weapon_poison", { id = "adamant_javelin", amount = 5 }]
 add = [{ id = "adamant_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant javelin in the poison."
+requires_message = "You need five adamant javelins to poison them."
 
 [adamant_knife_p]
 remove = ["weapon_poison", { id = "adamant_knife", amount = 5 }]
 add = [{ id = "adamant_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant knife in the poison."
+requires_message = "You need five adamant knives to poison them."
 
 [adamant_spear_p]
 remove = ["weapon_poison", "adamant_spear"]
@@ -51,6 +56,7 @@ remove = ["weak_weapon_poison", { id = "argonite_arrows", amount = 5 }]
 add = [{ id = "argonite_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the argonite arrows in the poison."
+requires_message = "You need five argonite arrows to poison them."
 
 [argonite_dagger_p]
 remove = ["weak_weapon_poison", "argonite_dagger"]
@@ -69,6 +75,7 @@ remove = ["weak_weapon_poison", { id = "bathus_arrows", amount = 5 }]
 add = [{ id = "bathus_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the bathus arrows in the poison."
+requires_message = "You need five bathus arrows to poison them."
 
 [bathus_dagger_p]
 remove = ["weak_weapon_poison", "bathus_dagger"]
@@ -87,6 +94,7 @@ remove = ["weapon_poison", { id = "black_bolts", amount = 5 }]
 add = [{ id = "black_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black bolts in the poison."
+requires_message = "You need five black bolts to poison them."
 
 [black_dagger_p]
 remove = ["weapon_poison", "black_dagger"]
@@ -99,12 +107,14 @@ remove = ["weapon_poison", { id = "black_dart", amount = 5 }]
 add = [{ id = "black_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black dart in the poison."
+requires_message = "You need five black darts to poison them."
 
 [black_knife_p]
 remove = ["weapon_poison", { id = "black_knife", amount = 5 }]
 add = [{ id = "black_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black knife in the poison."
+requires_message = "You need five black knives to poison them."
 
 [black_spear_p]
 remove = ["weapon_poison", "black_spear"]
@@ -117,6 +127,7 @@ remove = ["weapon_poison", { id = "blurite_bolts", amount = 5 }]
 add = [{ id = "blurite_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the blurite bolts in the poison."
+requires_message = "You need five blurite bolts to poison them."
 
 [bone_dagger_p]
 remove = ["weapon_poison", "bone_dagger"]
@@ -129,12 +140,14 @@ remove = ["weapon_poison", { id = "bronze_arrow", amount = 5 }]
 add = [{ id = "bronze_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze arrow in the poison."
+requires_message = "You need five bronze arrows to poison them."
 
 [bronze_bolts_p]
 remove = ["weapon_poison", { id = "bronze_bolts", amount = 5 }]
 add = [{ id = "bronze_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze bolts in the poison."
+requires_message = "You need five bronze bolts to poison them."
 
 [bronze_dagger_p]
 remove = ["weapon_poison", "bronze_dagger"]
@@ -147,6 +160,7 @@ remove = ["weapon_poison", { id = "bronze_dart", amount = 5 }]
 add = [{ id = "bronze_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze dart in the poison."
+requires_message = "You need five bronze darts to poison them."
 
 [bronze_hasta_p]
 remove = ["weapon_poison", "bronze_hasta"]
@@ -159,12 +173,14 @@ remove = ["weapon_poison", { id = "bronze_javelin", amount = 5 }]
 add = [{ id = "bronze_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze javelin in the poison."
+requires_message = "You need five bronze javelins to poison them."
 
 [bronze_knife_p]
 remove = ["weapon_poison", { id = "bronze_knife", amount = 5 }]
 add = [{ id = "bronze_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze knife in the poison."
+requires_message = "You need five bronze knives to poison them."
 
 [bronze_spear_p]
 remove = ["weapon_poison", "bronze_spear"]
@@ -177,12 +193,14 @@ remove = ["weapon_poison", { id = "corrupt_morrigans_javelin", amount = 5 }]
 add = [{ id = "corrupt_morrigans_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the corrupt morrigan's javelin in the poison."
+requires_message = "You need five corrupt morrigan's javelins to poison them."
 
 [dragon_arrow_p]
 remove = ["weapon_poison", { id = "dragon_arrow", amount = 5 }]
 add = [{ id = "dragon_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the dragon arrow in the poison."
+requires_message = "You need five dragon arrows to poison them."
 
 [dragon_dagger_p]
 remove = ["weapon_poison", "dragon_dagger"]
@@ -195,6 +213,7 @@ remove = ["weapon_poison", { id = "dragon_dart", amount = 5 }]
 add = [{ id = "dragon_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the dragon dart in the poison."
+requires_message = "You need five dragon darts to poison them."
 
 [dragon_spear_p]
 remove = ["weapon_poison", "dragon_spear"]
@@ -207,6 +226,7 @@ remove = ["weak_weapon_poison", { id = "fractite_arrows", amount = 5 }]
 add = [{ id = "fractite_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the fractite arrows in the poison."
+requires_message = "You need five fractite arrows to poison them."
 
 [fractite_dagger_p]
 remove = ["weak_weapon_poison", "fractite_dagger"]
@@ -225,6 +245,7 @@ remove = ["weak_weapon_poison", { id = "gorgonite_arrows", amount = 5 }]
 add = [{ id = "gorgonite_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the gorgonite arrows in the poison."
+requires_message = "You need five gorgonite arrows to poison them."
 
 [gorgonite_dagger_p]
 remove = ["weak_weapon_poison", "gorgonite_dagger"]
@@ -243,12 +264,14 @@ remove = ["weapon_poison", { id = "iron_arrow", amount = 5 }]
 add = [{ id = "iron_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron arrow in the poison."
+requires_message = "You need five iron arrows to poison them."
 
 [iron_bolts_p]
 remove = ["weapon_poison", { id = "iron_bolts", amount = 5 }]
 add = [{ id = "iron_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron bolts in the poison."
+requires_message = "You need five iron bolts to poison them."
 
 [iron_dagger_p]
 remove = ["weapon_poison", "iron_dagger"]
@@ -261,6 +284,7 @@ remove = ["weapon_poison", { id = "iron_dart", amount = 5 }]
 add = [{ id = "iron_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron dart in the poison."
+requires_message = "You need five iron darts to poison them."
 
 [iron_hasta_p]
 remove = ["weapon_poison", "iron_hasta"]
@@ -273,12 +297,14 @@ remove = ["weapon_poison", { id = "iron_javelin", amount = 5 }]
 add = [{ id = "iron_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron javelin in the poison."
+requires_message = "You need five iron javelins to poison them."
 
 [iron_knife_p]
 remove = ["weapon_poison", { id = "iron_knife", amount = 5 }]
 add = [{ id = "iron_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron knife in the poison."
+requires_message = "You need five iron knives to poison them."
 
 [iron_spear_p]
 remove = ["weapon_poison", "iron_spear"]
@@ -291,6 +317,7 @@ remove = ["weak_weapon_poison", { id = "katagon_arrows", amount = 5 }]
 add = [{ id = "katagon_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the katagon arrows in the poison."
+requires_message = "You need five katagon arrows to poison them."
 
 [katagon_dagger_p]
 remove = ["weak_weapon_poison", "katagon_dagger"]
@@ -315,6 +342,7 @@ remove = ["weak_weapon_poison", { id = "kratonite_arrows", amount = 5 }]
 add = [{ id = "kratonite_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the kratonite arrows in the poison."
+requires_message = "You need five kratonite arrows to poison them."
 
 [kratonite_dagger_p]
 remove = ["weak_weapon_poison", "kratonite_dagger"]
@@ -333,6 +361,7 @@ remove = ["weak_weapon_poison", { id = "marmaros_arrows", amount = 5 }]
 add = [{ id = "marmaros_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the marmaros arrows in the poison."
+requires_message = "You need five marmaros arrows to poison them."
 
 [marmaros_dagger_p]
 remove = ["weak_weapon_poison", "marmaros_dagger"]
@@ -351,12 +380,14 @@ remove = ["weapon_poison", { id = "mithril_arrow", amount = 5 }]
 add = [{ id = "mithril_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril arrow in the poison."
+requires_message = "You need five mithril arrows to poison them."
 
 [mithril_bolts_p]
 remove = ["weapon_poison", { id = "mithril_bolts", amount = 5 }]
 add = [{ id = "mithril_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril bolts in the poison."
+requires_message = "You need five mithril bolts to poison them."
 
 [mithril_dagger_p]
 remove = ["weapon_poison", "mithril_dagger"]
@@ -369,6 +400,7 @@ remove = ["weapon_poison", { id = "mithril_dart", amount = 5 }]
 add = [{ id = "mithril_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril dart in the poison."
+requires_message = "You need five mithril darts to poison them."
 
 [mithril_hasta_p]
 remove = ["weapon_poison", "mithril_hasta"]
@@ -381,12 +413,14 @@ remove = ["weapon_poison", { id = "mithril_javelin", amount = 5 }]
 add = [{ id = "mithril_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril javelin in the poison."
+requires_message = "You need five mithril javelins to poison them."
 
 [mithril_knife_p]
 remove = ["weapon_poison", { id = "mithril_knife", amount = 5 }]
 add = [{ id = "mithril_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril knife in the poison."
+requires_message = "You need five mithril knives to poison them."
 
 [mithril_spear_p]
 remove = ["weapon_poison", "mithril_spear"]
@@ -399,12 +433,14 @@ remove = ["weapon_poison", { id = "morrigans_javelin", amount = 5 }]
 add = [{ id = "morrigans_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the morrigan's javelin in the poison."
+requires_message = "You need five morrigan's javelins to poison them."
 
 [novite_arrows_p]
 remove = ["weak_weapon_poison", { id = "novite_arrows", amount = 5 }]
 add = [{ id = "novite_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the novite arrows in the poison."
+requires_message = "You need five novite arrows to poison them."
 
 [novite_dagger_p]
 remove = ["weak_weapon_poison", "novite_dagger"]
@@ -435,6 +471,7 @@ remove = ["weak_weapon_poison", { id = "promethium_arrows", amount = 5 }]
 add = [{ id = "promethium_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the promethium arrows in the poison."
+requires_message = "You need five promethium arrows to poison them."
 
 [promethium_dagger_p]
 remove = ["weak_weapon_poison", "promethium_dagger"]
@@ -453,6 +490,7 @@ remove = ["weapon_poison", { id = "rune_arrow", amount = 5 }]
 add = [{ id = "rune_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune arrow in the poison."
+requires_message = "You need five rune arrows to poison them."
 
 [rune_dagger_p]
 remove = ["weapon_poison", "rune_dagger"]
@@ -465,6 +503,7 @@ remove = ["weapon_poison", { id = "rune_dart", amount = 5 }]
 add = [{ id = "rune_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune dart in the poison."
+requires_message = "You need five rune darts to poison them."
 
 [rune_hasta_p]
 remove = ["weapon_poison", "rune_hasta"]
@@ -477,12 +516,14 @@ remove = ["weapon_poison", { id = "rune_javelin", amount = 5 }]
 add = [{ id = "rune_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune javelin in the poison."
+requires_message = "You need five rune javelins to poison them."
 
 [rune_knife_p]
 remove = ["weapon_poison", { id = "rune_knife", amount = 5 }]
 add = [{ id = "rune_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune knife in the poison."
+requires_message = "You need five rune knives to poison them."
 
 [rune_spear_p]
 remove = ["weapon_poison", "rune_spear"]
@@ -495,30 +536,35 @@ remove = ["weapon_poison", { id = "runite_bolts", amount = 5 }]
 add = [{ id = "runite_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the runite bolts in the poison."
+requires_message = "You need five runite bolts to poison them."
 
 [sagittarian_arrows_p]
 remove = ["weak_weapon_poison", { id = "sagittarian_arrows", amount = 5 }]
 add = [{ id = "sagittarian_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the sagittarian arrows in the poison."
+requires_message = "You need five sagittarian arrows to poison them."
 
 [silver_bolts_p]
 remove = ["weapon_poison", { id = "silver_bolts", amount = 5 }]
 add = [{ id = "silver_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the silver bolts in the poison."
+requires_message = "You need five silver bolts to poison them."
 
 [steel_arrow_p]
 remove = ["weapon_poison", { id = "steel_arrow", amount = 5 }]
 add = [{ id = "steel_arrow_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel arrow in the poison."
+requires_message = "You need five steel arrows to poison them."
 
 [steel_bolts_p]
 remove = ["weapon_poison", { id = "steel_bolts", amount = 5 }]
 add = [{ id = "steel_bolts_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel bolts in the poison."
+requires_message = "You need five steel bolts to poison them."
 
 [steel_dagger_p]
 remove = ["weapon_poison", "steel_dagger"]
@@ -531,6 +577,7 @@ remove = ["weapon_poison", { id = "steel_dart", amount = 5 }]
 add = [{ id = "steel_dart_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel dart in the poison."
+requires_message = "You need five steel darts to poison them."
 
 [steel_hasta_p]
 remove = ["weapon_poison", "steel_hasta"]
@@ -543,12 +590,14 @@ remove = ["weapon_poison", { id = "steel_javelin", amount = 5 }]
 add = [{ id = "steel_javelin_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel javelin in the poison."
+requires_message = "You need five steel javelins to poison them."
 
 [steel_knife_p]
 remove = ["weapon_poison", { id = "steel_knife", amount = 5 }]
 add = [{ id = "steel_knife_p", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel knife in the poison."
+requires_message = "You need five steel knives to poison them."
 
 [steel_spear_p]
 remove = ["weapon_poison", "steel_spear"]
@@ -567,6 +616,7 @@ remove = ["weak_weapon_poison", { id = "zephyrium_arrows", amount = 5 }]
 add = [{ id = "zephyrium_arrows_p", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the zephyrium arrows in the poison."
+requires_message = "You need five zephyrium arrows to poison them."
 
 [zephyrium_dagger_p]
 remove = ["weak_weapon_poison", "zephyrium_dagger"]
@@ -585,12 +635,14 @@ remove = ["weapon_poison+", { id = "adamant_arrow", amount = 5 }]
 add = [{ id = "adamant_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant arrow in the poison."
+requires_message = "You need five adamant arrows to poison them."
 
 ["adamant_bolts_p+"]
 remove = ["weapon_poison+", { id = "adamant_bolts", amount = 5 }]
 add = [{ id = "adamant_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant bolts in the poison."
+requires_message = "You need five adamant bolts to poison them."
 
 ["adamant_dagger_p+"]
 remove = ["weapon_poison+", "adamant_dagger"]
@@ -603,6 +655,7 @@ remove = ["weapon_poison+", { id = "adamant_dart", amount = 5 }]
 add = [{ id = "adamant_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant dart in the poison."
+requires_message = "You need five adamant darts to poison them."
 
 ["adamant_hasta_p+"]
 remove = ["weapon_poison+", "adamant_hasta"]
@@ -615,12 +668,14 @@ remove = ["weapon_poison+", { id = "adamant_javelin", amount = 5 }]
 add = [{ id = "adamant_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant javelin in the poison."
+requires_message = "You need five adamant javelins to poison them."
 
 ["adamant_knife_p+"]
 remove = ["weapon_poison+", { id = "adamant_knife", amount = 5 }]
 add = [{ id = "adamant_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant knife in the poison."
+requires_message = "You need five adamant knives to poison them."
 
 ["adamant_spear_p+"]
 remove = ["weapon_poison+", "adamant_spear"]
@@ -633,6 +688,7 @@ remove = ["weapon_poison_dungeoneering", { id = "argonite_arrows", amount = 5 }]
 add = [{ id = "argonite_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the argonite arrows in the poison."
+requires_message = "You need five argonite arrows to poison them."
 
 ["argonite_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "argonite_dagger"]
@@ -651,6 +707,7 @@ remove = ["weapon_poison_dungeoneering", { id = "bathus_arrows", amount = 5 }]
 add = [{ id = "bathus_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the bathus arrows in the poison."
+requires_message = "You need five bathus arrows to poison them."
 
 ["bathus_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "bathus_dagger"]
@@ -669,6 +726,7 @@ remove = ["weapon_poison+", { id = "black_bolts", amount = 5 }]
 add = [{ id = "black_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black bolts in the poison."
+requires_message = "You need five black bolts to poison them."
 
 ["black_dagger_p+"]
 remove = ["weapon_poison+", "black_dagger"]
@@ -681,12 +739,14 @@ remove = ["weapon_poison+", { id = "black_dart", amount = 5 }]
 add = [{ id = "black_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black dart in the poison."
+requires_message = "You need five black darts to poison them."
 
 ["black_knife_p+"]
 remove = ["weapon_poison+", { id = "black_knife", amount = 5 }]
 add = [{ id = "black_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black knife in the poison."
+requires_message = "You need five black knives to poison them."
 
 ["black_spear_p+"]
 remove = ["weapon_poison+", "black_spear"]
@@ -699,6 +759,7 @@ remove = ["weapon_poison+", { id = "blurite_bolts", amount = 5 }]
 add = [{ id = "blurite_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the blurite bolts in the poison."
+requires_message = "You need five blurite bolts to poison them."
 
 ["bone_dagger_p+"]
 remove = ["weapon_poison+", "bone_dagger"]
@@ -711,12 +772,14 @@ remove = ["weapon_poison+", { id = "bronze_arrow", amount = 5 }]
 add = [{ id = "bronze_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze arrow in the poison."
+requires_message = "You need five bronze arrows to poison them."
 
 ["bronze_bolts_p+"]
 remove = ["weapon_poison+", { id = "bronze_bolts", amount = 5 }]
 add = [{ id = "bronze_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze bolts in the poison."
+requires_message = "You need five bronze bolts to poison them."
 
 ["bronze_dagger_p+"]
 remove = ["weapon_poison+", "bronze_dagger"]
@@ -729,6 +792,7 @@ remove = ["weapon_poison+", { id = "bronze_dart", amount = 5 }]
 add = [{ id = "bronze_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze dart in the poison."
+requires_message = "You need five bronze darts to poison them."
 
 ["bronze_hasta_p+"]
 remove = ["weapon_poison+", "bronze_hasta"]
@@ -741,12 +805,14 @@ remove = ["weapon_poison+", { id = "bronze_javelin", amount = 5 }]
 add = [{ id = "bronze_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze javelin in the poison."
+requires_message = "You need five bronze javelins to poison them."
 
 ["bronze_knife_p+"]
 remove = ["weapon_poison+", { id = "bronze_knife", amount = 5 }]
 add = [{ id = "bronze_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze knife in the poison."
+requires_message = "You need five bronze knives to poison them."
 
 ["bronze_spear_p+"]
 remove = ["weapon_poison+", "bronze_spear"]
@@ -759,12 +825,14 @@ remove = ["weapon_poison+", { id = "corrupt_morrigans_javelin", amount = 5 }]
 add = [{ id = "corrupt_morrigans_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the corrupt morrigan's javelin in the poison."
+requires_message = "You need five corrupt morrigan's javelins to poison them."
 
 ["dragon_arrow_p+"]
 remove = ["weapon_poison+", { id = "dragon_arrow", amount = 5 }]
 add = [{ id = "dragon_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the dragon arrow in the poison."
+requires_message = "You need five dragon arrows to poison them."
 
 ["dragon_dagger_p+"]
 remove = ["weapon_poison+", "dragon_dagger"]
@@ -777,6 +845,7 @@ remove = ["weapon_poison+", { id = "dragon_dart", amount = 5 }]
 add = [{ id = "dragon_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the dragon dart in the poison."
+requires_message = "You need five dragon darts to poison them."
 
 ["dragon_spear_p+"]
 remove = ["weapon_poison+", "dragon_spear"]
@@ -789,6 +858,7 @@ remove = ["weapon_poison_dungeoneering", { id = "fractite_arrows", amount = 5 }]
 add = [{ id = "fractite_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the fractite arrows in the poison."
+requires_message = "You need five fractite arrows to poison them."
 
 ["fractite_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "fractite_dagger"]
@@ -807,6 +877,7 @@ remove = ["weapon_poison_dungeoneering", { id = "gorgonite_arrows", amount = 5 }
 add = [{ id = "gorgonite_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the gorgonite arrows in the poison."
+requires_message = "You need five gorgonite arrows to poison them."
 
 ["gorgonite_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "gorgonite_dagger"]
@@ -825,12 +896,14 @@ remove = ["weapon_poison+", { id = "iron_arrow", amount = 5 }]
 add = [{ id = "iron_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron arrow in the poison."
+requires_message = "You need five iron arrows to poison them."
 
 ["iron_bolts_p+"]
 remove = ["weapon_poison+", { id = "iron_bolts", amount = 5 }]
 add = [{ id = "iron_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron bolts in the poison."
+requires_message = "You need five iron bolts to poison them."
 
 ["iron_dagger_p+"]
 remove = ["weapon_poison+", "iron_dagger"]
@@ -843,6 +916,7 @@ remove = ["weapon_poison+", { id = "iron_dart", amount = 5 }]
 add = [{ id = "iron_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron dart in the poison."
+requires_message = "You need five iron darts to poison them."
 
 ["iron_hasta_p+"]
 remove = ["weapon_poison+", "iron_hasta"]
@@ -855,12 +929,14 @@ remove = ["weapon_poison+", { id = "iron_javelin", amount = 5 }]
 add = [{ id = "iron_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron javelin in the poison."
+requires_message = "You need five iron javelins to poison them."
 
 ["iron_knife_p+"]
 remove = ["weapon_poison+", { id = "iron_knife", amount = 5 }]
 add = [{ id = "iron_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron knife in the poison."
+requires_message = "You need five iron knives to poison them."
 
 ["iron_spear_p+"]
 remove = ["weapon_poison+", "iron_spear"]
@@ -873,6 +949,7 @@ remove = ["weapon_poison_dungeoneering", { id = "katagon_arrows", amount = 5 }]
 add = [{ id = "katagon_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the katagon arrows in the poison."
+requires_message = "You need five katagon arrows to poison them."
 
 ["katagon_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "katagon_dagger"]
@@ -897,6 +974,7 @@ remove = ["weapon_poison_dungeoneering", { id = "kratonite_arrows", amount = 5 }
 add = [{ id = "kratonite_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the kratonite arrows in the poison."
+requires_message = "You need five kratonite arrows to poison them."
 
 ["kratonite_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "kratonite_dagger"]
@@ -915,6 +993,7 @@ remove = ["weapon_poison_dungeoneering", { id = "marmaros_arrows", amount = 5 }]
 add = [{ id = "marmaros_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the marmaros arrows in the poison."
+requires_message = "You need five marmaros arrows to poison them."
 
 ["marmaros_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "marmaros_dagger"]
@@ -933,12 +1012,14 @@ remove = ["weapon_poison+", { id = "mithril_arrow", amount = 5 }]
 add = [{ id = "mithril_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril arrow in the poison."
+requires_message = "You need five mithril arrows to poison them."
 
 ["mithril_bolts_p+"]
 remove = ["weapon_poison+", { id = "mithril_bolts", amount = 5 }]
 add = [{ id = "mithril_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril bolts in the poison."
+requires_message = "You need five mithril bolts to poison them."
 
 ["mithril_dagger_p+"]
 remove = ["weapon_poison+", "mithril_dagger"]
@@ -951,6 +1032,7 @@ remove = ["weapon_poison+", { id = "mithril_dart", amount = 5 }]
 add = [{ id = "mithril_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril dart in the poison."
+requires_message = "You need five mithril darts to poison them."
 
 ["mithril_hasta_p+"]
 remove = ["weapon_poison+", "mithril_hasta"]
@@ -963,12 +1045,14 @@ remove = ["weapon_poison+", { id = "mithril_javelin", amount = 5 }]
 add = [{ id = "mithril_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril javelin in the poison."
+requires_message = "You need five mithril javelins to poison them."
 
 ["mithril_knife_p+"]
 remove = ["weapon_poison+", { id = "mithril_knife", amount = 5 }]
 add = [{ id = "mithril_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril knife in the poison."
+requires_message = "You need five mithril knives to poison them."
 
 ["mithril_spear_p+"]
 remove = ["weapon_poison+", "mithril_spear"]
@@ -981,12 +1065,14 @@ remove = ["weapon_poison+", { id = "morrigans_javelin", amount = 5 }]
 add = [{ id = "morrigans_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the morrigan's javelin in the poison."
+requires_message = "You need five morrigan's javelins to poison them."
 
 ["novite_arrows_p+"]
 remove = ["weapon_poison_dungeoneering", { id = "novite_arrows", amount = 5 }]
 add = [{ id = "novite_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the novite arrows in the poison."
+requires_message = "You need five novite arrows to poison them."
 
 ["novite_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "novite_dagger"]
@@ -1017,6 +1103,7 @@ remove = ["weapon_poison_dungeoneering", { id = "promethium_arrows", amount = 5 
 add = [{ id = "promethium_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the promethium arrows in the poison."
+requires_message = "You need five promethium arrows to poison them."
 
 ["promethium_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "promethium_dagger"]
@@ -1035,6 +1122,7 @@ remove = ["weapon_poison+", { id = "rune_arrow", amount = 5 }]
 add = [{ id = "rune_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune arrow in the poison."
+requires_message = "You need five rune arrows to poison them."
 
 ["rune_dagger_p+"]
 remove = ["weapon_poison+", "rune_dagger"]
@@ -1047,6 +1135,7 @@ remove = ["weapon_poison+", { id = "rune_dart", amount = 5 }]
 add = [{ id = "rune_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune dart in the poison."
+requires_message = "You need five rune darts to poison them."
 
 ["rune_hasta_p+"]
 remove = ["weapon_poison+", "rune_hasta"]
@@ -1059,12 +1148,14 @@ remove = ["weapon_poison+", { id = "rune_javelin", amount = 5 }]
 add = [{ id = "rune_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune javelin in the poison."
+requires_message = "You need five rune javelins to poison them."
 
 ["rune_knife_p+"]
 remove = ["weapon_poison+", { id = "rune_knife", amount = 5 }]
 add = [{ id = "rune_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune knife in the poison."
+requires_message = "You need five rune knives to poison them."
 
 ["rune_spear_p+"]
 remove = ["weapon_poison+", "rune_spear"]
@@ -1077,30 +1168,35 @@ remove = ["weapon_poison+", { id = "runite_bolts", amount = 5 }]
 add = [{ id = "runite_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the runite bolts in the poison."
+requires_message = "You need five runite bolts to poison them."
 
 ["sagittarian_arrows_p+"]
 remove = ["weapon_poison_dungeoneering", { id = "sagittarian_arrows", amount = 5 }]
 add = [{ id = "sagittarian_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the sagittarian arrows in the poison."
+requires_message = "You need five sagittarian arrows to poison them."
 
 ["silver_bolts_p+"]
 remove = ["weapon_poison+", { id = "silver_bolts", amount = 5 }]
 add = [{ id = "silver_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the silver bolts in the poison."
+requires_message = "You need five silver bolts to poison them."
 
 ["steel_arrow_p+"]
 remove = ["weapon_poison+", { id = "steel_arrow", amount = 5 }]
 add = [{ id = "steel_arrow_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel arrow in the poison."
+requires_message = "You need five steel arrows to poison them."
 
 ["steel_bolts_p+"]
 remove = ["weapon_poison+", { id = "steel_bolts", amount = 5 }]
 add = [{ id = "steel_bolts_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel bolts in the poison."
+requires_message = "You need five steel bolts to poison them."
 
 ["steel_dagger_p+"]
 remove = ["weapon_poison+", "steel_dagger"]
@@ -1113,6 +1209,7 @@ remove = ["weapon_poison+", { id = "steel_dart", amount = 5 }]
 add = [{ id = "steel_dart_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel dart in the poison."
+requires_message = "You need five steel darts to poison them."
 
 ["steel_hasta_p+"]
 remove = ["weapon_poison+", "steel_hasta"]
@@ -1125,12 +1222,14 @@ remove = ["weapon_poison+", { id = "steel_javelin", amount = 5 }]
 add = [{ id = "steel_javelin_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel javelin in the poison."
+requires_message = "You need five steel javelins to poison them."
 
 ["steel_knife_p+"]
 remove = ["weapon_poison+", { id = "steel_knife", amount = 5 }]
 add = [{ id = "steel_knife_p+", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel knife in the poison."
+requires_message = "You need five steel knives to poison them."
 
 ["steel_spear_p+"]
 remove = ["weapon_poison+", "steel_spear"]
@@ -1149,6 +1248,7 @@ remove = ["weapon_poison_dungeoneering", { id = "zephyrium_arrows", amount = 5 }
 add = [{ id = "zephyrium_arrows_p+", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the zephyrium arrows in the poison."
+requires_message = "You need five zephyrium arrows to poison them."
 
 ["zephyrium_dagger_p+"]
 remove = ["weapon_poison_dungeoneering", "zephyrium_dagger"]
@@ -1167,12 +1267,14 @@ remove = ["weapon_poison++", { id = "adamant_arrow", amount = 5 }]
 add = [{ id = "adamant_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant arrow in the poison."
+requires_message = "You need five adamant arrows to poison them."
 
 ["adamant_bolts_p++"]
 remove = ["weapon_poison++", { id = "adamant_bolts", amount = 5 }]
 add = [{ id = "adamant_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant bolts in the poison."
+requires_message = "You need five adamant bolts to poison them."
 
 ["adamant_dagger_p++"]
 remove = ["weapon_poison++", "adamant_dagger"]
@@ -1185,6 +1287,7 @@ remove = ["weapon_poison++", { id = "adamant_dart", amount = 5 }]
 add = [{ id = "adamant_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant dart in the poison."
+requires_message = "You need five adamant darts to poison them."
 
 ["adamant_hasta_p++"]
 remove = ["weapon_poison++", "adamant_hasta"]
@@ -1197,12 +1300,14 @@ remove = ["weapon_poison++", { id = "adamant_javelin", amount = 5 }]
 add = [{ id = "adamant_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant javelin in the poison."
+requires_message = "You need five adamant javelins to poison them."
 
 ["adamant_knife_p++"]
 remove = ["weapon_poison++", { id = "adamant_knife", amount = 5 }]
 add = [{ id = "adamant_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the adamant knife in the poison."
+requires_message = "You need five adamant knives to poison them."
 
 ["adamant_spear_p++"]
 remove = ["weapon_poison++", "adamant_spear"]
@@ -1215,6 +1320,7 @@ remove = ["strong_weapon_poison", { id = "argonite_arrows", amount = 5 }]
 add = [{ id = "argonite_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the argonite arrows in the poison."
+requires_message = "You need five argonite arrows to poison them."
 
 ["argonite_dagger_p++"]
 remove = ["strong_weapon_poison", "argonite_dagger"]
@@ -1233,6 +1339,7 @@ remove = ["strong_weapon_poison", { id = "bathus_arrows", amount = 5 }]
 add = [{ id = "bathus_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the bathus arrows in the poison."
+requires_message = "You need five bathus arrows to poison them."
 
 ["bathus_dagger_p++"]
 remove = ["strong_weapon_poison", "bathus_dagger"]
@@ -1251,6 +1358,7 @@ remove = ["weapon_poison++", { id = "black_bolts", amount = 5 }]
 add = [{ id = "black_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black bolts in the poison."
+requires_message = "You need five black bolts to poison them."
 
 ["black_dagger_p++"]
 remove = ["weapon_poison++", "black_dagger"]
@@ -1263,12 +1371,14 @@ remove = ["weapon_poison++", { id = "black_dart", amount = 5 }]
 add = [{ id = "black_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black dart in the poison."
+requires_message = "You need five black darts to poison them."
 
 ["black_knife_p++"]
 remove = ["weapon_poison++", { id = "black_knife", amount = 5 }]
 add = [{ id = "black_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the black knife in the poison."
+requires_message = "You need five black knives to poison them."
 
 ["black_spear_p++"]
 remove = ["weapon_poison++", "black_spear"]
@@ -1281,6 +1391,7 @@ remove = ["weapon_poison++", { id = "blurite_bolts", amount = 5 }]
 add = [{ id = "blurite_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the blurite bolts in the poison."
+requires_message = "You need five blurite bolts to poison them."
 
 ["bone_dagger_p++"]
 remove = ["weapon_poison++", "bone_dagger"]
@@ -1293,12 +1404,14 @@ remove = ["weapon_poison++", { id = "bronze_arrow", amount = 5 }]
 add = [{ id = "bronze_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze arrow in the poison."
+requires_message = "You need five bronze arrows to poison them."
 
 ["bronze_bolts_p++"]
 remove = ["weapon_poison++", { id = "bronze_bolts", amount = 5 }]
 add = [{ id = "bronze_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze bolts in the poison."
+requires_message = "You need five bronze bolts to poison them."
 
 ["bronze_dagger_p++"]
 remove = ["weapon_poison++", "bronze_dagger"]
@@ -1311,6 +1424,7 @@ remove = ["weapon_poison++", { id = "bronze_dart", amount = 5 }]
 add = [{ id = "bronze_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze dart in the poison."
+requires_message = "You need five bronze darts to poison them."
 
 ["bronze_hasta_p++"]
 remove = ["weapon_poison++", "bronze_hasta"]
@@ -1323,12 +1437,14 @@ remove = ["weapon_poison++", { id = "bronze_javelin", amount = 5 }]
 add = [{ id = "bronze_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze javelin in the poison."
+requires_message = "You need five bronze javelins to poison them."
 
 ["bronze_knife_p++"]
 remove = ["weapon_poison++", { id = "bronze_knife", amount = 5 }]
 add = [{ id = "bronze_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the bronze knife in the poison."
+requires_message = "You need five bronze knives to poison them."
 
 ["bronze_spear_p++"]
 remove = ["weapon_poison++", "bronze_spear"]
@@ -1341,12 +1457,14 @@ remove = ["weapon_poison++", { id = "corrupt_morrigans_javelin", amount = 5 }]
 add = [{ id = "corrupt_morrigans_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the corrupt morrigan's javelin in the poison."
+requires_message = "You need five corrupt morrigan's javelins to poison them."
 
 ["dragon_arrow_p++"]
 remove = ["weapon_poison++", { id = "dragon_arrow", amount = 5 }]
 add = [{ id = "dragon_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the dragon arrow in the poison."
+requires_message = "You need five dragon arrows to poison them."
 
 ["dragon_dagger_p++"]
 remove = ["weapon_poison++", "dragon_dagger"]
@@ -1359,6 +1477,7 @@ remove = ["weapon_poison++", { id = "dragon_dart", amount = 5 }]
 add = [{ id = "dragon_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the dragon dart in the poison."
+requires_message = "You need five dragon darts to poison them."
 
 ["dragon_spear_p++"]
 remove = ["weapon_poison++", "dragon_spear"]
@@ -1371,6 +1490,7 @@ remove = ["strong_weapon_poison", { id = "fractite_arrows", amount = 5 }]
 add = [{ id = "fractite_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the fractite arrows in the poison."
+requires_message = "You need five fractite arrows to poison them."
 
 ["fractite_dagger_p++"]
 remove = ["strong_weapon_poison", "fractite_dagger"]
@@ -1389,6 +1509,7 @@ remove = ["strong_weapon_poison", { id = "gorgonite_arrows", amount = 5 }]
 add = [{ id = "gorgonite_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the gorgonite arrows in the poison."
+requires_message = "You need five gorgonite arrows to poison them."
 
 ["gorgonite_dagger_p++"]
 remove = ["strong_weapon_poison", "gorgonite_dagger"]
@@ -1407,12 +1528,14 @@ remove = ["weapon_poison++", { id = "iron_arrow", amount = 5 }]
 add = [{ id = "iron_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron arrow in the poison."
+requires_message = "You need five iron arrows to poison them."
 
 ["iron_bolts_p++"]
 remove = ["weapon_poison++", { id = "iron_bolts", amount = 5 }]
 add = [{ id = "iron_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron bolts in the poison."
+requires_message = "You need five iron bolts to poison them."
 
 ["iron_dagger_p++"]
 remove = ["weapon_poison++", "iron_dagger"]
@@ -1425,6 +1548,7 @@ remove = ["weapon_poison++", { id = "iron_dart", amount = 5 }]
 add = [{ id = "iron_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron dart in the poison."
+requires_message = "You need five iron darts to poison them."
 
 ["iron_hasta_p++"]
 remove = ["weapon_poison++", "iron_hasta"]
@@ -1437,12 +1561,14 @@ remove = ["weapon_poison++", { id = "iron_javelin", amount = 5 }]
 add = [{ id = "iron_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron javelin in the poison."
+requires_message = "You need five iron javelins to poison them."
 
 ["iron_knife_p++"]
 remove = ["weapon_poison++", { id = "iron_knife", amount = 5 }]
 add = [{ id = "iron_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the iron knife in the poison."
+requires_message = "You need five iron knives to poison them."
 
 ["iron_spear_p++"]
 remove = ["weapon_poison++", "iron_spear"]
@@ -1455,6 +1581,7 @@ remove = ["strong_weapon_poison", { id = "katagon_arrows", amount = 5 }]
 add = [{ id = "katagon_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the katagon arrows in the poison."
+requires_message = "You need five katagon arrows to poison them."
 
 ["katagon_dagger_p++"]
 remove = ["strong_weapon_poison", "katagon_dagger"]
@@ -1479,6 +1606,7 @@ remove = ["strong_weapon_poison", { id = "kratonite_arrows", amount = 5 }]
 add = [{ id = "kratonite_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the kratonite arrows in the poison."
+requires_message = "You need five kratonite arrows to poison them."
 
 ["kratonite_dagger_p++"]
 remove = ["strong_weapon_poison", "kratonite_dagger"]
@@ -1497,6 +1625,7 @@ remove = ["strong_weapon_poison", { id = "marmaros_arrows", amount = 5 }]
 add = [{ id = "marmaros_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the marmaros arrows in the poison."
+requires_message = "You need five marmaros arrows to poison them."
 
 ["marmaros_dagger_p++"]
 remove = ["strong_weapon_poison", "marmaros_dagger"]
@@ -1515,12 +1644,14 @@ remove = ["weapon_poison++", { id = "mithril_arrow", amount = 5 }]
 add = [{ id = "mithril_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril arrow in the poison."
+requires_message = "You need five mithril arrows to poison them."
 
 ["mithril_bolts_p++"]
 remove = ["weapon_poison++", { id = "mithril_bolts", amount = 5 }]
 add = [{ id = "mithril_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril bolts in the poison."
+requires_message = "You need five mithril bolts to poison them."
 
 ["mithril_dagger_p++"]
 remove = ["weapon_poison++", "mithril_dagger"]
@@ -1533,6 +1664,7 @@ remove = ["weapon_poison++", { id = "mithril_dart", amount = 5 }]
 add = [{ id = "mithril_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril dart in the poison."
+requires_message = "You need five mithril darts to poison them."
 
 ["mithril_hasta_p++"]
 remove = ["weapon_poison++", "mithril_hasta"]
@@ -1545,12 +1677,14 @@ remove = ["weapon_poison++", { id = "mithril_javelin", amount = 5 }]
 add = [{ id = "mithril_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril javelin in the poison."
+requires_message = "You need five mithril javelins to poison them."
 
 ["mithril_knife_p++"]
 remove = ["weapon_poison++", { id = "mithril_knife", amount = 5 }]
 add = [{ id = "mithril_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the mithril knife in the poison."
+requires_message = "You need five mithril knives to poison them."
 
 ["mithril_spear_p++"]
 remove = ["weapon_poison++", "mithril_spear"]
@@ -1563,12 +1697,14 @@ remove = ["weapon_poison++", { id = "morrigans_javelin", amount = 5 }]
 add = [{ id = "morrigans_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the morrigan's javelin in the poison."
+requires_message = "You need five morrigan's javelins to poison them."
 
 ["novite_arrows_p++"]
 remove = ["strong_weapon_poison", { id = "novite_arrows", amount = 5 }]
 add = [{ id = "novite_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the novite arrows in the poison."
+requires_message = "You need five novite arrows to poison them."
 
 ["novite_dagger_p++"]
 remove = ["strong_weapon_poison", "novite_dagger"]
@@ -1599,6 +1735,7 @@ remove = ["strong_weapon_poison", { id = "promethium_arrows", amount = 5 }]
 add = [{ id = "promethium_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the promethium arrows in the poison."
+requires_message = "You need five promethium arrows to poison them."
 
 ["promethium_dagger_p++"]
 remove = ["strong_weapon_poison", "promethium_dagger"]
@@ -1617,6 +1754,7 @@ remove = ["weapon_poison++", { id = "rune_arrow", amount = 5 }]
 add = [{ id = "rune_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune arrow in the poison."
+requires_message = "You need five rune arrows to poison them."
 
 ["rune_dagger_p++"]
 remove = ["weapon_poison++", "rune_dagger"]
@@ -1629,6 +1767,7 @@ remove = ["weapon_poison++", { id = "rune_dart", amount = 5 }]
 add = [{ id = "rune_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune dart in the poison."
+requires_message = "You need five rune darts to poison them."
 
 ["rune_hasta_p++"]
 remove = ["weapon_poison++", "rune_hasta"]
@@ -1641,12 +1780,14 @@ remove = ["weapon_poison++", { id = "rune_javelin", amount = 5 }]
 add = [{ id = "rune_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune javelin in the poison."
+requires_message = "You need five rune javelins to poison them."
 
 ["rune_knife_p++"]
 remove = ["weapon_poison++", { id = "rune_knife", amount = 5 }]
 add = [{ id = "rune_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the rune knife in the poison."
+requires_message = "You need five rune knives to poison them."
 
 ["rune_spear_p++"]
 remove = ["weapon_poison++", "rune_spear"]
@@ -1659,30 +1800,35 @@ remove = ["weapon_poison++", { id = "runite_bolts", amount = 5 }]
 add = [{ id = "runite_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the runite bolts in the poison."
+requires_message = "You need five runite bolts to poison them."
 
 ["sagittarian_arrows_p++"]
 remove = ["strong_weapon_poison", { id = "sagittarian_arrows", amount = 5 }]
 add = [{ id = "sagittarian_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the sagittarian arrows in the poison."
+requires_message = "You need five sagittarian arrows to poison them."
 
 ["silver_bolts_p++"]
 remove = ["weapon_poison++", { id = "silver_bolts", amount = 5 }]
 add = [{ id = "silver_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the silver bolts in the poison."
+requires_message = "You need five silver bolts to poison them."
 
 ["steel_arrow_p++"]
 remove = ["weapon_poison++", { id = "steel_arrow", amount = 5 }]
 add = [{ id = "steel_arrow_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel arrow in the poison."
+requires_message = "You need five steel arrows to poison them."
 
 ["steel_bolts_p++"]
 remove = ["weapon_poison++", { id = "steel_bolts", amount = 5 }]
 add = [{ id = "steel_bolts_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel bolts in the poison."
+requires_message = "You need five steel bolts to poison them."
 
 ["steel_dagger_p++"]
 remove = ["weapon_poison++", "steel_dagger"]
@@ -1695,6 +1841,7 @@ remove = ["weapon_poison++", { id = "steel_dart", amount = 5 }]
 add = [{ id = "steel_dart_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel dart in the poison."
+requires_message = "You need five steel darts to poison them."
 
 ["steel_hasta_p++"]
 remove = ["weapon_poison++", "steel_hasta"]
@@ -1707,12 +1854,14 @@ remove = ["weapon_poison++", { id = "steel_javelin", amount = 5 }]
 add = [{ id = "steel_javelin_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel javelin in the poison."
+requires_message = "You need five steel javelins to poison them."
 
 ["steel_knife_p++"]
 remove = ["weapon_poison++", { id = "steel_knife", amount = 5 }]
 add = [{ id = "steel_knife_p++", amount = 5 }, "vial"]
 type = "poison"
 message = "You dip the tip of the steel knife in the poison."
+requires_message = "You need five steel knives to poison them."
 
 ["steel_spear_p++"]
 remove = ["weapon_poison++", "steel_spear"]
@@ -1731,6 +1880,7 @@ remove = ["strong_weapon_poison", { id = "zephyrium_arrows", amount = 5 }]
 add = [{ id = "zephyrium_arrows_p++", amount = 5 }, "vial_dungeoneering"]
 type = "poison"
 message = "You dip the tip of the zephyrium arrows in the poison."
+requires_message = "You need five zephyrium arrows to poison them."
 
 ["zephyrium_dagger_p++"]
 remove = ["strong_weapon_poison", "zephyrium_dagger"]
