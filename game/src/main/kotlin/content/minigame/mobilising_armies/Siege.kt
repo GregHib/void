@@ -422,7 +422,7 @@ internal object Siege : Scenario {
     private fun delivery(game: NPC, colour: String): Tile {
         val tent = tent(game, colour)
         val facing = facing(game, tent)
-        val distance = amount("delivery_$colour")
+        val distance = amount("delivery")
         return tent.add(facing.delta.x * distance, facing.delta.y * distance)
     }
 
