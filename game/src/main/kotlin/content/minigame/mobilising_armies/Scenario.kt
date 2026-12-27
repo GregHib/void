@@ -3,6 +3,7 @@ package content.minigame.mobilising_armies
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.type.Tile
 
 /**
  * What one of the four scenarios adds to a battle. Every battle already has squads that move and fight, a clock and
@@ -42,6 +43,12 @@ internal interface Scenario {
      * @return false to refuse it
      */
     fun order(player: Player, game: NPC, order: String): Boolean = true
+
+    /**
+     * The tile of the scenario's island the middle of the back row of [colour]'s formation starts on, when it isn't
+     * straight out from the army's command tent
+     */
+    fun start(colour: String): Tile? = null
 
     /**
      * Prepares the copied map once the teams' squads are in formation, e.g. spawning what isn't part of the map

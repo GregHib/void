@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -86,12 +87,11 @@ class MobilisingArmiesSiegeTest : WorldTest() {
     }
 
     @Test
-    fun `Four parts brought to the tent build the catapult`() {
+    fun `Four parts brought to where the army hands over build the catapult`() {
         val (player, _) = siege()
         val game = player.game()!!
         val colour: String = player["mobilising_armies_team", "none"]
         val squad = squad(game, colour, 1)
-        val home = squad.tile
         player.npcOption(squad, "Select")
         tick()
 
@@ -104,11 +104,14 @@ class MobilisingArmiesSiegeTest : WorldTest() {
             assertEquals(15, squad["mobilising_armies_mode", 0])
             // One part a trip
             assertFalse(game["mobilising_armies_part_${kind}_$colour", false])
-            squad.tele(delivery(game, home))
+            squad.tele(spot(game, colour, "deliver"))
             tick(2)
             assertTrue(game["mobilising_armies_part_${kind}_$colour", false])
             assertEquals(index + 1, player["mobilising_armies_orders", 0])
+            // The squad waits where it handed over
             assertEquals("idle", squad["mobilising_armies_order", ""])
+            assertEquals(0, player["mobilising_armies_command_mode", 0])
+            assertEquals(spot(game, colour, "deliver"), squad.tile)
         }
         assertTrue(player["mobilising_armies_siege_wheels", false])
         assertTrue(player["mobilising_armies_siege_rope", false])
@@ -124,6 +127,62 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         val catapult: GameObject? = game["mobilising_armies_catapult_$colour"]
         assertNotNull(catapult)
         assertEquals("mobilising_armies_catapult", GameObjects.getLayer(catapult!!.tile, ObjectLayer.GROUND)?.id)
+        assertEquals(spot(game, colour, "catapult"), catapult.tile)
+        // The squad that brought the last part still stands against it, on open ground
+        assertEquals(0, Squads.gap(squad, catapult))
+        assertEquals("idle", squad["mobilising_armies_order", ""])
+    }
+
+    @Test
+    fun `A part the army has by the time it arrives isn't needed`() {
+        val (player, _) = siege()
+        val game = player.game()!!
+        val colour: String = player["mobilising_armies_team", "none"]
+        val pile = pile(game, "wheels")
+        val first = squad(game, colour, 1)
+        val second = squad(game, colour, 2)
+        for (squad in listOf(first, second)) {
+            squad.tele(pile.tile.add(2, 0))
+            Siege.collect(game, squad, pile)
+        }
+        tick(2)
+        first.tele(spot(game, colour, "deliver"))
+        tick(2)
+        assertEquals("The catapult wheels were collected.", player["mobilising_armies_chat_line", ""])
+
+        second.tele(spot(game, colour, "deliver"))
+        tick(2)
+        assertEquals("More catapult wheels have been delivered, but no more are required.", player["mobilising_armies_chat_line", ""])
+        assertEquals("idle", second["mobilising_armies_order", ""])
+        assertFalse(second.contains("mobilising_armies_carrying"))
+    }
+
+    @Test
+    fun `Every army lines up and hands over where footage shows it`() {
+        val players = listOf("first", "second", "third", "fourth").map { commander(it) }
+        MobilisingArmiesGame.start("siege", players)
+        tick(8)
+        val game = players.first().game()!!
+        // The front squad of a wedge stands six tiles before the middle of the back row
+        val front = mapOf("red" to Tile(4128, 5838), "green" to Tile(4112, 5856), "blue" to Tile(4127, 5869), "yellow" to Tile(4143, 5855))
+        val deliver = mapOf("red" to Tile(4128, 5833), "green" to Tile(4107, 5856), "blue" to Tile(4129, 5874), "yellow" to Tile(4150, 5855))
+        val pile = pile(game, "wood")
+        for (player in players) {
+            val colour: String = player["mobilising_armies_team", "none"]
+            val squad = squad(game, colour, 1)
+            assertEquals(front.getValue(colour), squad.tile.minus(game.tile).add(4096, 5824), colour)
+            val spot = game.tile.add(deliver.getValue(colour).x - 4096, deliver.getValue(colour).y - 5824)
+            squad.tele(pile.tile.add(2, 0))
+            Siege.collect(game, squad, pile)
+            tick(2)
+            // A tile short doesn't count, the squad walks the rest
+            squad.tele(spot.add(1, 1))
+            tick()
+            assertFalse(game["mobilising_armies_part_wood_$colour", false], colour)
+            tick(3)
+            assertEquals(spot, squad.tile, colour)
+            assertTrue(game["mobilising_armies_part_wood_$colour", false], colour)
+        }
     }
 
     @Test
@@ -132,7 +191,6 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         val game = player.game()!!
         val colour: String = player["mobilising_armies_team", "none"]
         val squad = squad(game, colour, 1)
-        val home = squad.tile
         val pile = pile(game, "rocks")
 
         // Rocks are no use without a catapult
@@ -140,31 +198,37 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         Siege.collect(game, squad, pile)
         tick(2)
         assertEquals(18, squad["mobilising_armies_mode", 0])
-        squad.tele(delivery(game, home))
+        squad.tele(spot(game, colour, "deliver"))
         tick(2)
         assertEquals("Dwarf squad (light) ($colour) delivered rocks but the catapult is not complete.", player["mobilising_armies_chat_line", ""])
         assertEquals("idle", squad["mobilising_armies_order", ""])
 
-        catapult(game, squad, home)
+        catapult(game, squad)
         val walls = listOf("north", "east", "south", "west").sumOf { game["mobilising_armies_wall_$it", 0] }
         for (rock in 1..4) {
-            squad.tele(pile.tile.add(1, 0))
-            if (rock == 1) {
-                Siege.collect(game, squad, pile)
-            }
+            // Squads walk onto a pile of rocks
+            squad.tele(pile.tile)
+            Siege.collect(game, squad, pile)
             tick(2)
             assertEquals("rocks", squad["mobilising_armies_carrying", ""])
-            squad.tele(delivery(game, home))
+            squad.tele(spot(game, colour, "deliver"))
             tick(2)
-            assertEquals(rock, game["mobilising_armies_rocks_$colour", 0])
-            // The squad goes back for more by itself
-            assertEquals(16, squad["mobilising_armies_mode", 0])
+            if (rock < 4) {
+                assertEquals(rock, game["mobilising_armies_rocks_$colour", 0])
+            }
+            // The squad waits for its commander to send it again
+            assertEquals("idle", squad["mobilising_armies_order", ""])
+            assertEquals(0, squad["mobilising_armies_mode", -1])
+            tick(2)
+            assertEquals(spot(game, colour, "deliver"), squad.tile)
+            assertFalse(squad.contains("mobilising_armies_carrying"))
             if (rock < 4) {
                 assertEquals("You need to load ${4 - rock} more rocks before the catapult will fire.", player["mobilising_armies_chat_line", ""])
                 assertEquals(rock, player["mobilising_armies_siege_rocks", 0])
             }
         }
-        tick(5)
+        // It fires on the round after the fourth rock, not as the rock arrives
+        tickIf(5) { game["mobilising_armies_rocks_$colour", 0] == 4 }
         assertEquals(0, game["mobilising_armies_rocks_$colour", 0])
         assertEquals(walls - 7800, listOf("north", "east", "south", "west").sumOf { game["mobilising_armies_wall_$it", 0] })
         assertEquals(0, player["mobilising_armies_siege_rocks", 0])
@@ -196,7 +260,7 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         val colour: String = player["mobilising_armies_team", "none"]
         val other: String = enemy["mobilising_armies_team", "none"]
         val hauler = squad(game, colour, 1)
-        catapult(game, hauler, hauler.tile)
+        catapult(game, hauler)
         val catapult: GameObject = game["mobilising_armies_catapult_$colour"]!!
         game["mobilising_armies_catapult_life_$colour"] = 100
         val own = squad(game, colour, 2)
@@ -228,13 +292,13 @@ class MobilisingArmiesSiegeTest : WorldTest() {
     /**
      * Brings the four parts home without the walking
      */
-    private fun catapult(game: NPC, squad: NPC, home: Tile) {
+    private fun catapult(game: NPC, squad: NPC) {
         for (kind in listOf("wheels", "metal", "wood", "ropes")) {
             val pile = pile(game, kind)
             squad.tele(pile.tile.add(2, 0))
             Siege.collect(game, squad, pile)
             tick(2)
-            squad.tele(delivery(game, home))
+            squad.tele(spot(game, squad["mobilising_armies_team", ""], "deliver"))
             tick(2)
         }
         tick(10)
@@ -242,17 +306,9 @@ class MobilisingArmiesSiegeTest : WorldTest() {
     }
 
     /**
-     * The spot by the command tent that parts and rocks are brought to: the first squad of a wedge starts 13 tiles in
-     * front of its tent, the spot is 4 in front
+     * One of an army's tiles of the mobilising_armies_siege_armies table on the battle's copy of the island
      */
-    private fun delivery(game: NPC, front: Tile): Tile {
-        val x = game.tile.x + 32 - front.x
-        val y = game.tile.y + 32 - front.y
-        return when {
-            kotlin.math.abs(y) >= kotlin.math.abs(x) -> front.addY(if (y > 0) -9 else 9)
-            else -> front.addX(if (x > 0) -9 else 9)
-        }
-    }
+    private fun spot(game: NPC, colour: String, column: String): Tile = game.tile.add(Rows.get("mobilising_armies_siege_armies.$colour").tile(column).delta(Tile(4096, 5824)))
 
     private fun wall(game: NPC, x: Int, y: Int): GameObject = GameObjects.getLayer(game.tile.add(x - 4096, y - 5824), ObjectLayer.GROUND)!!
 

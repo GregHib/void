@@ -733,7 +733,7 @@ class MobilisingArmiesGame : Script {
                 game["mobilising_armies_status_$colour"] = "playing"
                 val contracts = contracts(player).take(SQUADS)
                 val formation = Tables.get("mobilising_armies_formations").rows().firstOrNull { it.int("id") == player["mobilising_armies_formation", 1] }?.rowId ?: "wedge"
-                val squads = deploy(game, colour, contracts.map { it.first }, formation, tents[seat].add(offset))
+                val squads = deploy(game, colour, contracts.map { it.first }, formation, tents[seat].add(offset), scenarios[scenario]?.start(colour)?.add(offset))
                 game["mobilising_armies_commander_$colour"] = player.accountName
                 player["mobilising_armies_contract_slots"] = contracts.map { it.second }
                 player["mobilising_armies_contract_types"] = contracts.map { it.first }
@@ -791,9 +791,10 @@ class MobilisingArmiesGame : Script {
         private fun gameTicks() = Settings["mobilisingArmies.gameMinutes", 30] * TICKS_PER_MINUTE
 
         /**
-         * Lines [types] up in [formation] in front of the command tent at [tent], facing the middle of the island
+         * Lines [types] up in [formation] in front of the command tent at [tent], facing the middle of the island.
+         * The middle of the back row is at [back], or straight out from the tent.
          */
-        private fun deploy(game: NPC, colour: String, types: List<String>, formation: String, tent: Tile): List<NPC> {
+        private fun deploy(game: NPC, colour: String, types: List<String>, formation: String, tent: Tile, back: Tile?): List<NPC> {
             val x = game.tile.x + 32 - tent.x
             val y = game.tile.y + 32 - tent.y
             val facing = when {
@@ -809,8 +810,9 @@ class MobilisingArmiesGame : Script {
             val row = Rows.get("mobilising_armies_formations.$formation")
             val across = row.intList("across")
             val forward = row.intList("forward")
-            val back = Tables.int("mobilising_armies_battle.back_row.amount")
-            val starts = forward.map { tent.add(Delta(facing.delta.x * (back + it), facing.delta.y * (back + it))) }
+            val distance = Tables.int("mobilising_armies_battle.back_row.amount")
+            val rear = back ?: tent.add(facing.delta.x * distance, facing.delta.y * distance)
+            val starts = forward.map { rear.add(Delta(facing.delta.x * it, facing.delta.y * it)) }
             // A tent in a corner of its island hasn't the room for a wide formation on one side: the formation moves
             // along by as many tiles as its end squads fall short of the shore or the island's edge
             val short = types.indices.map { abs(across[it]) - reach(game, starts[it], if (across[it] > 0) right else right.inverse(), abs(across[it])) }

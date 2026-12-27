@@ -15,7 +15,6 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.replace
-import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -24,13 +23,15 @@ import kotlin.math.abs
 /**
  * Siege: four armies around a castle, the first to break through a castle wall wins. Squads can batter a wall
  * themselves while the mages on the turrets strike at them, or fetch the four catapult parts lying by the shipwrecks to
- * their command tent and then keep the catapult that appears there loaded with rocks: it fires at the castle with every
- * fourth rock. Enemy catapults can be attacked.
+ * the spot their army hands over at and then keep the catapult that appears behind it loaded with rocks: it fires at the
+ * castle with every fourth rock. A squad brings one part or rock and waits there for its next order. Enemy catapults can
+ * be attacked.
  *
  * The controller holds, per side of the castle (north, east, south, west) the wall's life points; per team colour the
  * parts delivered, rocks loaded, the catapult and its life points; and the team that broke in.
  * A squad's "mobilising_armies_object" is the wall, pile or catapult it was sent to and "mobilising_armies_carrying"
- * what it is hauling back. The numbers are in the mobilising_armies_siege table.
+ * what it is hauling back. The numbers are in the mobilising_armies_siege table, each army's tiles in
+ * mobilising_armies_siege_armies.
  */
 internal object Siege : Scenario {
 
@@ -59,6 +60,8 @@ internal object Siege : Scenario {
             game["mobilising_armies_wall_$side"] = amount("wall_life")
         }
     }
+
+    override fun start(colour: String): Tile? = Rows.getOrNull("mobilising_armies_siege_armies.$colour")?.tile("start")
 
     override fun command(player: Player, squad: NPC, target: GameObject, command: String): Boolean {
         val game = player.game() ?: return false
@@ -104,7 +107,7 @@ internal object Siege : Scenario {
     }
 
     /**
-     * Sends [squad] to fetch a catapult part or a rock from [pile] back to its command tent
+     * Sends [squad] to fetch a catapult part or a rock from [pile] back to where its army hands over
      * @return false when the team already has that part
      */
     fun collect(game: NPC, squad: NPC, pile: GameObject): Boolean {
@@ -208,32 +211,37 @@ internal object Siege : Scenario {
     }
 
     /**
-     * Footage, 2009: picking up takes no time, the squad turns straight back for its tent
+     * Footage, 2009: picking up takes no time, the squad turns straight back
      */
     private fun pickUp(game: NPC, squad: NPC, pile: GameObject) {
         val kind = pile.id.removePrefix("mobilising_armies_pile_of_")
         squad["mobilising_armies_carrying"] = kind
         Squads.order(squad, "collect", if (kind == "rocks") 18 else 15)
-        squad.walkTo(delivery(game, squad["mobilising_armies_team", ""]))
+        squad.walkTo(spot(game, squad["mobilising_armies_team", ""], "deliver"))
         squad.say(Tables.stringList("mobilising_armies_shouts.haul.lines").random(random))
         MobilisingArmiesGame.commander(game, squad["mobilising_armies_team", ""])?.battleMessage("${Squads.name(squad)} picked up some ${Rows.get("mobilising_armies_siege_parts.$kind").string("name")}.")
     }
 
+    /**
+     * Footage, 2009-2011: a part or rock counts when the squad carrying it stands on its army's hand-over tile, where
+     * the squad then waits ("Idle") to be sent again
+     */
     private fun haul(game: NPC, squad: NPC) {
         val colour: String = squad["mobilising_armies_team", ""]
-        val delivery = delivery(game, colour)
-        if (squad.tile.distanceTo(delivery) > amount("deliver_range")) {
+        val delivery = spot(game, colour, "deliver")
+        if (squad.tile != delivery) {
             if (squad.mode == EmptyMode) {
                 squad.walkTo(delivery)
             }
             return
         }
         val kind: String = squad.remove("mobilising_armies_carrying") ?: return
-        val pile: GameObject? = squad["mobilising_armies_object"]
+        Squads.stop(squad)
         val commander = MobilisingArmiesGame.commander(game, colour)
         if (kind != "rocks") {
-            Squads.stop(squad)
+            val part = Rows.get("mobilising_armies_siege_parts.$kind")
             if (game["mobilising_armies_part_${kind}_$colour", false]) {
+                commander?.battleMessage(part.string("extra"))
                 return
             }
             game["mobilising_armies_part_${kind}_$colour"] = true
@@ -241,10 +249,9 @@ internal object Siege : Scenario {
                 game["mobilising_armies_catapult_due_$colour"] = game["mobilising_armies_ticks", 0] + amount("build_ticks")
                 commander?.battleMessage("The last catapult piece was delivered. Load the catapult with ${amount("rocks")} rocks for it to fire.")
             } else {
-                commander?.battleMessage(Rows.get("mobilising_armies_siege_parts.$kind").string("delivered"))
+                commander?.battleMessage(part.string("delivered"))
             }
         } else if (!game.contains("mobilising_armies_catapult_$colour")) {
-            Squads.stop(squad)
             commander?.battleMessage("${Squads.name(squad)} delivered rocks but the catapult is not complete.")
         } else {
             val rocks = (game["mobilising_armies_rocks_$colour", 0] + 1).coerceAtMost(amount("rocks"))
@@ -253,10 +260,6 @@ internal object Siege : Scenario {
                 // Footage, 2009: "1 more rocks"
                 commander?.battleMessage("You need to load ${amount("rocks") - rocks} more rocks before the catapult will fire.")
             }
-            // TODO estimate: a squad keeps fetching rocks until it is told otherwise, footage shows ten squads keeping a catapult firing for five minutes
-            if (pile == null || !collect(game, squad, pile)) {
-                Squads.stop(squad)
-            }
         }
         if (commander != null) {
             hud(commander, game)
@@ -264,17 +267,12 @@ internal object Siege : Scenario {
     }
 
     /**
-     * Footage, 2009: the catapult appears by the command tent about 3 seconds after its last part arrives
+     * Footage, 2009: the catapult appears about 3 seconds after its last part arrives, against the squads that
+     * brought it
      */
     private fun build(game: NPC, colour: String) {
-        val tent = tent(game, colour)
-        val facing = facing(game, tent)
-        val right = right(facing)
-        // TODO estimate: where by the tent the catapult stands
-        val tile = tent.add(facing.delta.x * 3 + right.delta.x * 4 - 1, facing.delta.y * 3 + right.delta.y * 4 - 1)
-        // TODO estimate: which way the model faces unrotated
-        val rotation = sides.indexOf(side(game, tent))
-        game["mobilising_armies_catapult_$colour"] = GameObjects.add("mobilising_armies_catapult", tile, ObjectShape.CENTRE_PIECE_STRAIGHT, rotation)
+        val rotation = Rows.get("mobilising_armies_siege_armies.$colour").int("rotation")
+        game["mobilising_armies_catapult_$colour"] = GameObjects.add("mobilising_armies_catapult", spot(game, colour, "catapult"), ObjectShape.CENTRE_PIECE_STRAIGHT, rotation)
         game["mobilising_armies_catapult_life_$colour"] = amount("catapult_life")
     }
 
@@ -401,29 +399,12 @@ internal object Siege : Scenario {
         return game.tile.add(row.tileList("tents")[row.stringList("teams").indexOf(colour)].delta(Region(row.int("region")).tile))
     }
 
-    private fun facing(game: NPC, tent: Tile): Direction = when (side(game, tent)) {
-        "north" -> Direction.SOUTH
-        "east" -> Direction.WEST
-        "south" -> Direction.NORTH
-        else -> Direction.EAST
-    }
-
-    private fun right(facing: Direction) = when (facing) {
-        Direction.NORTH -> Direction.EAST
-        Direction.EAST -> Direction.SOUTH
-        Direction.SOUTH -> Direction.WEST
-        else -> Direction.NORTH
-    }
-
     /**
-     * Where squads bring what they collect
-     * TODO estimate: footage only shows parts being delivered "at the starting area"
+     * One of [colour]'s army's tiles of the mobilising_armies_siege_armies table on this battle's copy of the island
      */
-    private fun delivery(game: NPC, colour: String): Tile {
-        val tent = tent(game, colour)
-        val facing = facing(game, tent)
-        val distance = amount("delivery")
-        return tent.add(facing.delta.x * distance, facing.delta.y * distance)
+    private fun spot(game: NPC, colour: String, column: String): Tile {
+        val region = Region(Rows.get("mobilising_armies_scenarios.siege").int("region")).tile
+        return game.tile.add(Rows.get("mobilising_armies_siege_armies.$colour").tile(column).delta(region))
     }
 
     /**

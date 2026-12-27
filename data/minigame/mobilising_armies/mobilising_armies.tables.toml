@@ -577,7 +577,7 @@ amounts = [10, 5, 20]
 # its last part and fires on every fourth rock
 # castle_* is the castle's place on the island's map, turrets included
 # TODO estimate: wall_life (a side of the castle; ten heavy squads batter through in about six minutes) and with it
-# catapult_damage, catapult_life, mage_range (tiles from the castle), deliver_range (tiles from the spot by the tent)
+# catapult_damage, catapult_life, mage_range (tiles from the castle)
 [mobilising_armies_siege]
 amount = "int"
 
@@ -605,15 +605,6 @@ amount = 539
 [.mage_range]
 amount = 3
 
-[.deliver_range]
-amount = 2
-
-# Tiles out from its command tent, towards the castle, that an army brings parts and rocks to
-# TODO estimate: footage only shows them delivered "at the start area". The piles of rocks don't lie evenly round the
-# tents: the nearest is 7 tiles from where the west army delivers, 8 for the south, 10 for the east and 12 for the north
-[.delivery]
-amount = 4
-
 [.castle_x]
 amount = 4124
 
@@ -626,31 +617,79 @@ amount = 9
 [.castle_height]
 amount = 8
 
-# What squads collect in Siege, by the pile it comes from: "Elf squad (light) (blue) picked up some <name>." and the line
-# when a part reaches the command tent (footage, 2009)
+# Where each army lines up, hands over and has its catapult in Siege, as tiles of the island's map (footage, 2009-2011:
+# measured off the minimap, where a squad's dot is the middle of its two-by-two and the castle is drawn in outline)
+# start is the middle of a formation's back row: blue's wedge has its axis at x 4127-4128 and its back row at y 5875
+# with the tent at 4123,5885, green's starting block is centred on 4110,5857, yellow's wedge lies along y 5855-5856
+# deliver is the tile a squad carrying a part or a rock stands on for it to count, the squad stays there; from it to the
+# pile of rocks it used red's squads walked 7 east and 5 north, blue's 8 east and 6 south, green's 6 east and 8 south
+# catapult is the south-west tile of the catapult, which stands against the delivering squads on the tent's side, and
+# rotation turns it to throw at the castle (unrotated it throws south in the client)
+# TODO estimate: red's start (no footage of red lining up, one tile behind deliver as for blue and green); all of
+# yellow's but the axis (no footage of yellow hauling: deliver is 8 and 9 tiles from its two piles of rocks like blue's
+# and green's, the back row was read as x 4147-4150); every catapult may be a tile to the side; rotation, footage is
+# too coarse to tell a catapult's front from its back
+[mobilising_armies_siege_armies]
+start = "tile"
+deliver = "tile"
+catapult = "tile"
+rotation = "int"
+
+[.red]
+start = { x = 4128, y = 5832 }
+deliver = { x = 4128, y = 5833 }
+catapult = { x = 4128, y = 5830 }
+rotation = 2
+
+[.green]
+start = { x = 4106, y = 5856 }
+deliver = { x = 4107, y = 5856 }
+catapult = { x = 4104, y = 5856 }
+rotation = 3
+
+[.blue]
+start = { x = 4127, y = 5875 }
+deliver = { x = 4129, y = 5874 }
+catapult = { x = 4128, y = 5876 }
+rotation = 0
+
+[.yellow]
+start = { x = 4149, y = 5855 }
+deliver = { x = 4150, y = 5855 }
+catapult = { x = 4152, y = 5855 }
+rotation = 1
+
+# What squads collect in Siege, by the pile it comes from: "Elf squad (light) (blue) picked up some <name>.", the line
+# when a part reaches the army's catapult and the line when it had that part already (footage, 2009-2010)
 [mobilising_armies_siege_parts]
 name = "string"
 delivered = "string"
+extra = "string"
 
 [.wheels]
 name = "catapult wheels"
 delivered = "The catapult wheels were collected."
+extra = "More catapult wheels have been delivered, but no more are required."
 
 [.metal]
 name = "catapult limbs"
 delivered = "The catapult limbs were collected."
+extra = "More catapult limbs have been delivered, but no more are required." # TODO proper message: only the lines for wheels and wood were filmed
 
 [.wood]
 name = "wood"
 delivered = "The catapult wood was collected."
+extra = "More catapult wood has been delivered, but no more is required."
 
 [.ropes]
 name = "rope"
 delivered = "The catapult rope was collected."
+extra = "More catapult rope has been delivered, but no more is required." # TODO proper message: only the lines for wheels and wood were filmed
 
 [.rocks]
 name = "rocks for ammo"
 delivered = ""
+extra = ""
 
 # Hoard. Footage, 2009 and 2012: an army's gold goes up once a round in hundreds, about 1,200 a round for ten light squads
 # standing between a cave and its boat; a cave held about 37,500 gold and filled up again about three minutes after it ran dry
