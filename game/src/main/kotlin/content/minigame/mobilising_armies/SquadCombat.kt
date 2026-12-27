@@ -57,7 +57,8 @@ internal object SquadCombat {
         if (random.nextInt(100) < Tables.int("mobilising_armies_battle.block.amount")) {
             return 0
         }
-        val combat = Rows.get("mobilising_armies_squads.${attacker["mobilising_armies_type", "dwarf_light"]}").int("combat")
+        // A squad's Combat can drop while it explores
+        val combat = (Rows.get("mobilising_armies_squads.${attacker["mobilising_armies_type", "dwarf_light"]}").int("combat") + attacker["mobilising_armies_combat_change", 0]).coerceAtLeast(0)
         val roll = random.nextInt(Tables.int("mobilising_armies_battle.damage_min.amount"), Tables.int("mobilising_armies_battle.damage_max.amount") + 1)
         return (combat * roll / 100 * modifier(attacker, defender) / 100).coerceAtMost(Tables.int("mobilising_armies_battle.damage_cap.amount"))
     }

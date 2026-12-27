@@ -1,5 +1,6 @@
 package content.minigame.mobilising_armies
 
+import content.entity.player.bank.bank
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.minigame.mobilising_armies.Squads.Companion.selected
@@ -30,6 +31,7 @@ import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.clear
@@ -432,7 +434,14 @@ class MobilisingArmiesGame : Script {
                 return@queue
             }
             val colour: String = get("mobilising_armies_team", "none")
+            val loot: Map<String, Int> = get("mobilising_armies_loot", emptyMap())
             leave(room)
+            // What the squads found exploring, commanders carry nothing but contracts into a battle
+            for ((item, amount) in loot) {
+                if (!inventory.add(item, amount) && !bank.add(item, amount)) {
+                    FloorItems.add(tile, item, amount, revealTicks = 100, disappearTicks = 200, owner = this)
+                }
+            }
             val mina = NPCs.at(room.regionLevel).firstOrNull { it.id == "junior_cadet_mina" }
             // TODO proper message: both lines are partly hidden in footage and who says them isn't shown
             if (get("mobilising_armies_winner", false)) {
@@ -795,7 +804,7 @@ class MobilisingArmiesGame : Script {
                 clear(variable)
             }
             openTabs()
-            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset")) {
+            for (variable in listOf("game", "team", "scenario", "selected", "orders", "stake", "squads_defeated", "settled", "contract_slots", "contract_types", "scripts", "scripts_next", "chat", "camera_moved", "camera_reset", "loot")) {
                 clear("mobilising_armies_$variable")
             }
             clear("remote_interact")

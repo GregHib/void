@@ -469,6 +469,18 @@ amount = 70
 [.loss_modifier]
 amount = 100
 
+# Exploring: a squad wanders up to explore_wander tiles at a time and every explore_ticks has explore_chance percent of
+# something happening (footage, August 2010: events 7 seconds apart at the quickest, 12 in 260 seconds)
+# TODO estimate: explore_wander, explore_chance
+[.explore_ticks]
+amount = 11
+
+[.explore_chance]
+amount = 33
+
+[.explore_wander]
+amount = 8
+
 # TODO estimate: the zoom step the battle camera starts on
 [.camera_zoom]
 amount = 3
@@ -476,6 +488,84 @@ amount = 3
 # Tutorial progress (varbit 6348) at which Junior Cadet Mal's training is over
 [.tutorial_finished]
 amount = 38
+
+# What happens to an exploring squad, message follows "POS: Elf squad (heavy) (red) " or "NEG: ..." (footage, August 2010)
+# weight is how often each was seen in one squad's 12 events; item is a find from mobilising_armies_explore_loot
+# TODO estimate: taking a break does nothing but tell the commander
+[mobilising_armies_explore]
+weight = "int"
+good = "boolean"
+life_points = "int"
+combat = "int"
+discipline = "int"
+message = "string"
+
+[.potion]
+weight = 5
+good = true
+life_points = 500
+combat = 0
+discipline = 0
+message = "found a healing potion. +500 life points"
+
+[.brawl]
+weight = 2
+good = false
+life_points = 0
+combat = -5
+discipline = 0
+message = "had a brawl: -5 Combat"
+
+[.lazy]
+weight = 2
+good = false
+life_points = 0
+combat = 0
+discipline = -5
+message = "are getting lazy: -5 Discipline"
+
+[.break]
+weight = 1
+good = false
+life_points = 0
+combat = 0
+discipline = 0
+message = "decided to take a break."
+
+[.bad_food]
+weight = 1
+good = false
+life_points = -200
+combat = 0
+discipline = 0
+message = "ate bad food: -200 life points"
+
+[.item]
+weight = 1
+good = true
+life_points = 0
+combat = 0
+discipline = 0
+message = ""
+
+# Items found exploring: dwarves find ores, gems and coins, goblins seeds and coins, elves logs and white berries
+# https://runescape.wiki/w/Mobilising_Armies?oldid=3858186 ; footage of August 2010 shows goblins finding pure essence
+# TODO estimate: amounts (the most of each found at once), pure essence for elves
+[mobilising_armies_explore_loot]
+items = "list<string>"
+amounts = "list<int>"
+
+[.dwarf]
+items = ["tin_ore", "coal", "uncut_opal", "uncut_jade", "uncut_red_topaz", "coins"]
+amounts = [10, 10, 2, 2, 1, 200]
+
+[.goblin]
+items = ["cabbage_seed", "tomato_seed", "pure_essence", "coins"]
+amounts = [10, 10, 20, 200]
+
+[.elf]
+items = ["willow_logs", "white_berries", "pure_essence"]
+amounts = [10, 5, 20]
 
 # Lines squads shout overhead when ordered (footage 2009-2011)
 [mobilising_armies_shouts]
@@ -489,6 +579,9 @@ lines = ["Cut them down.", "Steady, men.", "Take them out.", "Slay them.", "This
 
 [.retaliate]
 lines = ["Attacking back!", "Retaliating!"]
+
+[.explore]
+lines = ["I'll explore over there.", "Oooh, what's that over there?", "Oooh. What's that?", "Hunt the treasure down!", "Arrr, buried treasure be mine.", "I spy with my little eye...", "Ah, buried treasure!"]
 
 [.defeat]
 lines = ["Argh! Run away!", "Fleeee!"]

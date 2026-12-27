@@ -1,5 +1,6 @@
 package content.minigame.mobilising_armies
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
@@ -333,6 +334,89 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertFalse(NPCs.contains(game))
         assertTrue(NPCs.at(game.tile.regionLevel).isEmpty())
     }
+
+    @Test
+    fun `Exploring squads wander and find healing potions`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val squad = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }
+        squad["mobilising_armies_life_points"] = 1000
+        val start = squad.tile
+        red.npcOption(squad, "Select")
+        tick()
+
+        red.interfaceOption("mobilising_armies_side_command", "button3", "Explore")
+        assertEquals("explore", squad["mobilising_armies_order", ""])
+        assertEquals(1, red["mobilising_armies_command_mode", 0])
+        // Not an order that counts towards rank
+        assertEquals(0, red["mobilising_armies_orders", 0])
+        tick(12)
+
+        assertTrue(squad.tile != start)
+        assertEquals(1500, squad["mobilising_armies_life_points", 0])
+        assertTrue(red.heard("POS: Dwarf squad (light) (red) found a healing potion. +500 life points"))
+        // Until it is given another order
+        tick(30)
+        assertEquals("explore", squad["mobilising_armies_order", ""])
+        Squads.move(squad, start)
+        tick(30)
+        assertEquals("idle", squad["mobilising_armies_order", ""])
+    }
+
+    @Test
+    fun `Exploring can cost a squad Combat`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val squad = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 2 }
+        val enemy = Squads.squads(game, "blue").first { it["mobilising_armies_slot", 0] == 2 }
+        // The sixth of twelve chances is a brawl, and no strike is blocked
+        var percent = 50
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = when (until) {
+                12 -> 5
+                100 -> percent
+                else -> 0
+            }
+        })
+        val before = SquadCombat.damage(squad, enemy)
+
+        percent = 0
+        Exploring.start(game, squad)
+        tick(12)
+        percent = 50
+
+        assertEquals(-5, squad["mobilising_armies_combat_change", 0])
+        assertTrue(red.heard("NEG: Dwarf squad (heavy) (red) had a brawl: -5 Combat"))
+        assertTrue(SquadCombat.damage(squad, enemy) < before)
+    }
+
+    @Test
+    fun `Items found exploring are handed over after the battle`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val squad = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }
+        // The last of twelve chances is an item
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = if (until == 12) 11 else 0
+        })
+
+        Exploring.start(game, squad)
+        tick(12)
+        assertTrue(red.heard("Dwarf squad (light) (red) the following while exploring: Tin ore !"))
+        assertEquals(0, red.inventory.count("tin_ore"))
+
+        for (enemy in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, enemy, 99_999, "red")
+        }
+        tick(10)
+        assertFalse(red.contains("mobilising_armies_game"))
+        assertEquals(1, red.inventory.count("tin_ore"))
+    }
+
+    /**
+     * Whether a line was added to the battle chat, which shows one a tick
+     */
+    private fun Player.heard(line: String) = get("mobilising_armies_chat", emptyList<String>()).contains(line) || get("mobilising_armies_chat_line", "") == line
 
     private fun commander(name: String, stake: Int = 0, rank: Int = 0): Player {
         val player = createPlayer(Tile(4000, 5921), name)

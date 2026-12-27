@@ -76,6 +76,10 @@ class Squads : Script {
             }
         }
 
+        interfaceOption("Explore", "mobilising_armies_side_command:button3") {
+            orderExplore()
+        }
+
         interfaceOption("Go to", "mobilising_armies_side_command:unit_race") {
             goTo(selected() ?: return@interfaceOption)
         }
@@ -138,6 +142,23 @@ class Squads : Script {
                 inc("mobilising_armies_orders")
                 attack(squad, target)
                 squad.say(Tables.stringList("mobilising_armies_shouts.attack.lines").random(random))
+            }
+        }
+    }
+
+    /**
+     * Exploring isn't an order that counts towards gaining rank
+     */
+    private fun Player.orderExplore() {
+        val game = game() ?: return
+        val squad = selected()
+        when {
+            game["mobilising_armies_over", false] -> return
+            squad == null -> battleMessage("Game: You must select one of your squads first.")
+            SpecialUnits.distracted(squad) -> battleMessage(DISTRACTED)
+            else -> {
+                Exploring.start(game, squad)
+                squad.say(Tables.stringList("mobilising_armies_shouts.explore.lines").random(random))
             }
         }
     }
@@ -307,6 +328,7 @@ class Squads : Script {
                     "move" -> if (squad.mode == EmptyMode) {
                         order(squad, "idle")
                     }
+                    "explore" -> Exploring.tick(game, squad, ticks)
                     "attack", "retaliate" -> {
                         val target = target(squad)
                         when {
