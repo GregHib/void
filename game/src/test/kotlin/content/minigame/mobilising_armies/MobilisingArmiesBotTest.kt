@@ -118,14 +118,28 @@ class MobilisingArmiesBotTest : WorldTest() {
         setRandom(Random(3))
         val bots = MobilisingArmiesBot.fill("siege", emptyList())
         val game = MobilisingArmiesGame.start("siege", bots)
-        tick(150)
+        // Orders come and go as squads are defeated and catapults built, so each is looked for over the whole time
+        val collected = mutableSetOf<String>()
+        val battered = mutableSetOf<String>()
+        repeat(150) {
+            tick()
+            for (bot in bots) {
+                val squads = Squads.squads(game, bot["mobilising_armies_team", "none"])
+                if (squads.any { it["mobilising_armies_order", ""] == "collect" }) {
+                    collected.add(bot.name)
+                }
+                if (squads.any { it["mobilising_armies_order", ""] == "wall" }) {
+                    battered.add(bot.name)
+                }
+            }
+        }
 
         for (bot in bots) {
             val squads = Squads.squads(game, bot["mobilising_armies_team", "none"])
             // The squad a commander ordered last stays selected, until it is defeated
             assertTrue(!bot.contains("mobilising_armies_selected") || squads.any { it.index == bot["mobilising_armies_selected", -1] }, bot.name)
-            assertTrue(squads.any { it["mobilising_armies_order", ""] == "collect" } || game.contains("mobilising_armies_catapult_${bot["mobilising_armies_team", "none"]}"), bot.name)
-            assertTrue(squads.any { it["mobilising_armies_order", ""] == "wall" }, bot.name)
+            assertTrue(bot.name in collected, bot.name)
+            assertTrue(bot.name in battered, bot.name)
             // Only orders a commander gives are counted, moving doesn't
             assertTrue(bot["mobilising_armies_orders", 0] >= 5, bot.name)
         }
@@ -232,12 +246,13 @@ class MobilisingArmiesBotTest : WorldTest() {
             val game = MobilisingArmiesGame.start("rescue", players + bot)
             tick(8)
             // Each of the other armies has rescued one TzHaar
-            val fissures: List<GameObject> = game["mobilising_armies_fissures", emptyList()]
-            for ((index, player) in players.withIndex()) {
+            for (player in players) {
                 val colour: String = player["mobilising_armies_team", "none"]
                 val squad = Squads.squads(game, colour).first()
-                Rescue.rescue(game, squad, fissures[index])
-                squad.tele(fissures[index].tile)
+                // The bot's squads may have emptied a fissure already
+                val fissure = game.get<List<GameObject>>("mobilising_armies_fissures")!!.first { it.id == "mobilising_armies_tzhaar" }
+                Rescue.rescue(game, squad, fissure)
+                squad.tele(fissure.tile)
                 tick(2)
                 squad.tele(game.tile.add(Rows.get("mobilising_armies_rescue_stock.$colour").tileList("tiles").first().delta(Tile(3712, 5824))))
                 tick(2)
