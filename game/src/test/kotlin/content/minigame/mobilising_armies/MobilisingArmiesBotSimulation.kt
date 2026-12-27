@@ -77,6 +77,9 @@ class MobilisingArmiesBotSimulation : WorldTest() {
 
         // Squads lost by what they were doing, whose tent was nearest and who to
         val lostAs = sortedMapOf<String, Int>()
+
+        // Squad ticks striking by what swayed the damage, and the damage percentages added together under "modifier"
+        val strikes = sortedMapOf<String, Int>()
         var trips = 0
         var tripTicks = 0
         var carrying = 0
@@ -101,7 +104,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             trips += other.trips
             tripTicks += other.tripTicks
             carrying += other.carrying
-            for ((from, to) in listOf(other.seats to seats, other.firstCave to firstCave, other.caves to caves, other.lostTo to lostTo, other.struck to struck, other.start to start, other.fissures to fissures, other.stolen to stolen, other.stuckAt to stuckAt, other.lostAs to lostAs)) {
+            for ((from, to) in listOf(other.seats to seats, other.firstCave to firstCave, other.caves to caves, other.lostTo to lostTo, other.struck to struck, other.start to start, other.fissures to fissures, other.stolen to stolen, other.stuckAt to stuckAt, other.lostAs to lostAs, other.strikes to strikes)) {
                 for ((key, value) in from) {
                     to[key] = (to[key] ?: 0) + value
                 }
@@ -153,6 +156,10 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                     begin(game, bots, diaries)
                     if (scenario == "rescue") {
                         lines.addAll(rescueStart(game, number == 0))
+                    } else {
+                        for (colour in teams) {
+                            lines.add("    $colour deployed ${Squads.squads(game, colour).sortedBy { it["mobilising_armies_slot", 0] }.joinToString(" ") { place(game, it.tile) }}")
+                        }
                     }
                 }
                 var given = emptyMap<String, Int>()
@@ -208,6 +215,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                 if (scenario == "rescue") {
                     lines.add("== rescue $colour: TzHaar by fissure ${total.fissures.mapValues { "%.1f".format(it.value / each) }}, stolen from ${total.stolen.mapValues { "%.1f".format(it.value / each) }}, handed over ${"%.1f".format(total.trips / each)} a game in ${"%.0f".format(total.tripTicks.toDouble() / maxOf(1, total.trips))} ticks each, squad ticks rescuing or stealing ${"%.0f".format(total.carrying / each)}, stuck most at ${total.stuckAt.entries.sortedByDescending { it.value }.take(6).joinToString { "${it.key}:${"%.0f".format(it.value / each)}" }}, squads lost ${total.lostAs.entries.sortedByDescending { it.value }.take(12).joinToString { "${it.key}:${"%.2f".format(it.value / each)}" }}")
                 }
+                lines.add("== $scenario $colour strikes a game: ${total.strikes.mapValues { "%.0f".format(it.value / each) }}")
                 lines.add("== $scenario $colour wins/games: by formation ${total.formations.mapValues { "${it.value[1]}/${it.value[0]}" }}, by army ${total.armies.mapValues { "${it.value[1]}/${it.value[0]}" }}")
             }
             lines.add("")
@@ -296,8 +304,12 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             when (last.order) {
                 "idle" -> diary.idle++
                 "attack", "retaliate" -> {
-                    val target = Squads.target(squad)?.get("mobilising_armies_team", "") ?: continue
+                    val enemy = Squads.target(squad) ?: continue
+                    val target = enemy["mobilising_armies_team", ""]
                     diary.struck[target] = (diary.struck[target] ?: 0) + 1
+                    if (Squads.inReach(squad, enemy)) {
+                        strike(diary, squad, enemy)
+                    }
                 }
                 "gold" -> if (cave == null || Squads.gap(squad, cave) > reach) {
                     diary.commute++
@@ -349,6 +361,28 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             lines.add("== rescue $colour routes, stock ${place(game, stock)}: ${legs.joinToString(" ") { "${it.first} start ${it.second} home ${it.third}" }} | nearest five home ${legs.take(5).sumOf { it.third }}, all ${legs.sumOf { it.third }}")
         }
         return lines
+    }
+
+    /**
+     * Notes what would sway the damage were [squad] to strike [enemy] now
+     */
+    private fun strike(diary: Diary, squad: NPC, enemy: NPC) {
+        val facing = enemy.direction.delta
+        val x = squad.tile.x - enemy.tile.x
+        val y = squad.tile.y - enemy.tile.y
+        val dot = facing.x * x + facing.y * y
+        val cross = abs(facing.x * y - facing.y * x)
+        val side = when {
+            (x == 0 && y == 0) || dot > 0 && dot >= cross -> "front"
+            dot < 0 && -dot >= cross -> "rear"
+            else -> "flank"
+        }
+        val order = enemy["mobilising_armies_order", "idle"]
+        val modifier = SquadCombat.modifier(squad, enemy)
+        for (key in listOfNotNull("in reach", side, "target facing ${enemy.direction.name.lowercase()}", "first strike".takeIf { order != "attack" && order != "retaliate" }, "target on terrain".takeIf { SquadCombat.onTerrain(enemy) }, "on terrain".takeIf { SquadCombat.onTerrain(squad) })) {
+            diary.strikes.merge(key, 1, Int::plus)
+        }
+        diary.strikes.merge("modifier", modifier, Int::plus)
     }
 
     private fun place(game: NPC, tile: Tile) = "${tile.x - game.tile.x},${tile.y - game.tile.y}"
