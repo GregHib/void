@@ -2,13 +2,17 @@ package content.skill.fishing
 
 import FakeRandom
 import WorldTest
+import containsMessage
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.setRandom
@@ -96,5 +100,67 @@ internal class FishingTest : WorldTest() {
         tickIf { player.inventory.spaces >= 26 }
 
         assertTrue(player.inventory.contains("raw_cave_eel"))
+    }
+
+    @Test
+    fun `Agility levels allow two fish to be caught at once`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = 0
+        })
+        for ((fish, message) in listOf("raw_tuna" to "two tuna.", "raw_swordfish" to "two swordfish.", "raw_shark" to "two sharks.")) {
+            val player = harpoon(fish, agility = Tables.intRange("fishing.$fish.agility").first)
+
+            assertEquals(2, player.inventory.count(fish), fish)
+            assertTrue(player.containsMessage("Your quick reactions allow you to catch $message"), fish)
+            assertEquals(Tables.int("fishing.$fish.xp").toDouble(), player.experience.get(Skill.Fishing) - Level.experience(player.levels.get(Skill.Fishing)), 0.1, fish)
+        }
+    }
+
+    @Test
+    fun `Only one fish is caught without the agility level or space for two`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = 0
+        })
+        for (fish in listOf("raw_tuna", "raw_swordfish", "raw_shark")) {
+            val lowLevel = harpoon(fish, agility = Tables.intRange("fishing.$fish.agility").first - 1)
+            assertEquals(1, lowLevel.inventory.count(fish), fish)
+
+            val lowSpace = harpoon(fish, agility = 99, spaces = 1)
+            assertEquals(1, lowSpace.inventory.count(fish), fish)
+            assertFalse(lowSpace.containsMessage("Your quick reactions"), fish)
+        }
+    }
+
+    @Test
+    fun `Double catch chance stops rising at the agility limit`() {
+        val row = Rows.get("fishing.raw_tuna")
+        val limit = row.intRange("agility").last
+        val chances = row.intRange("double_chance")
+        // Highest roll which passes at level 99 but not at the limit
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = chances.last
+        })
+        assertTrue(Level.success(99, chances))
+        assertFalse(Level.success(limit, chances))
+
+        val player = harpoon("raw_tuna", agility = 99)
+
+        assertEquals(1, player.inventory.count("raw_tuna"))
+    }
+
+    private fun harpoon(fish: String, agility: Int, spaces: Int = 27): Player {
+        val player = createPlayer(emptyTile)
+        val level = Tables.int("fishing.$fish.level")
+        player.experience.set(Skill.Fishing, Level.experience(level))
+        player.levels.set(Skill.Fishing, level)
+        player.levels.set(Skill.Agility, agility)
+        val spot = if (fish == "raw_shark") "fishing_spot_big_net_harpoon_catherby" else "fishing_spot_cage_harpoon_catherby"
+        val fishingSpot = createNPC(spot, emptyTile.addY(1))
+        player.inventory.add("harpoon")
+        player.inventory.add("bucket", 27 - spaces)
+
+        player.npcOption(fishingSpot, "Harpoon")
+        tickIf { !player.inventory.contains(fish) }
+        return player
     }
 }

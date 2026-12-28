@@ -185,6 +185,7 @@ class Fishing : Script {
 
     fun addCatch(player: Player, catch: String) {
         var fish = catch
+        var amount = 1
         var message = "You catch some ${fish.toLowerSpaceCase()}."
         if (bigCatch(fish)) {
             fish = fish.replace("raw_", "big_")
@@ -192,13 +193,24 @@ class Fishing : Script {
         } else if (fish == "raw_shark" && player.jujuActive("juju_fishing") && random.nextInt(100) < JUJU_SHARK_PERCENT) {
             fish = "raw_baron_shark"
             message = "You catch a raw baron shark!"
+        } else if (player.inventory.spaces > 1 && doubleCatch(player, fish)) {
+            amount = 2
+            message = "Your quick reactions allow you to catch two ${if (fish == "raw_shark") "sharks" else fish.removePrefix("raw_")}."
         }
-        player.inventory.add(fish)
+        player.inventory.add(fish, amount)
         when (player.inventory.transaction.error) {
             TransactionError.None -> player.message(message, ChatType.Filter)
             is TransactionError.Full -> player.inventoryFull()
             else -> logger.warn { "Error adding fish $fish ${player.inventory.transaction.error}" }
         }
+    }
+
+    private fun doubleCatch(player: Player, fish: String): Boolean {
+        val levels = Tables.intRangeOrNull("fishing.$fish.agility") ?: return false
+        if (!World.members || !player.has(Skill.Agility, levels.first)) {
+            return false
+        }
+        return success(player.levels.get(Skill.Agility).coerceAtMost(levels.last), Tables.intRange("fishing.$fish.double_chance"))
     }
 
     companion object {
