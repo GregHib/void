@@ -171,6 +171,7 @@ pathfinds = true
 # Examining your own squad is filmed (September 2010), the others' lines are from https://runescape.wiki/w/Elf_squad_(heavy)_(blue)
 # and the like, which don't say whose squad it was
 # Squads can stand on the same tiles so none of them block movement
+# Heavy squads take two ticks over a tile, which the client draws as one unbroken step when told that they crawl
 # Squads morph on the viewer's team varbit 6352 into a "Select" form for their own colour and an "Attack-Squad" form for the rest
 # Combat, life points and discipline are in mobilising_armies_squads (clientscript 2561)
 [goblin_squad_heavy_red]
@@ -178,6 +179,7 @@ id = 8735
 examine = "Green, mean, fighting machines with an unsavoury smell."
 solid = false
 pathfinds = true
+crawl = true
 
 [goblin_squad_heavy_red_enemy]
 id = 9070
@@ -192,6 +194,7 @@ id = 8740
 examine = "Green, mean, fighting machines with an unsavoury smell."
 solid = false
 pathfinds = true
+crawl = true
 
 [goblin_squad_heavy_green_enemy]
 id = 9080
@@ -206,6 +209,7 @@ id = 8745
 examine = "Green, mean, fighting machines with an unsavoury smell."
 solid = false
 pathfinds = true
+crawl = true
 
 [goblin_squad_heavy_blue_enemy]
 id = 9090
@@ -220,6 +224,7 @@ id = 8750
 examine = "Green, mean, fighting machines with an unsavoury smell."
 solid = false
 pathfinds = true
+crawl = true
 
 [goblin_squad_heavy_yellow_enemy]
 id = 9100
@@ -346,6 +351,7 @@ id = 8875
 examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
+crawl = true
 
 [elf_squad_heavy_red_enemy]
 id = 8795
@@ -360,6 +366,7 @@ id = 8880
 examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
+crawl = true
 
 [elf_squad_heavy_green_enemy]
 id = 8805
@@ -374,6 +381,7 @@ id = 8885
 examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
+crawl = true
 
 [elf_squad_heavy_blue_enemy]
 id = 8815
@@ -388,6 +396,7 @@ id = 8890
 examine = "An uncommon sight, mercenary elves are familiar with battle."
 solid = false
 pathfinds = true
+crawl = true
 
 [elf_squad_heavy_yellow_enemy]
 id = 8825
@@ -458,6 +467,7 @@ id = 9050
 examine = "Small folk, found in the dark depths. Not averse to getting a tan."
 solid = false
 pathfinds = true
+crawl = true
 
 [dwarf_squad_heavy_red_enemy]
 id = 8970
@@ -472,6 +482,7 @@ id = 9055
 examine = "Small folk, found in the dark depths. Not averse to getting a tan."
 solid = false
 pathfinds = true
+crawl = true
 
 [dwarf_squad_heavy_green_enemy]
 id = 8980
@@ -486,6 +497,7 @@ id = 9060
 examine = "Small folk, found in the dark depths. Not averse to getting a tan."
 solid = false
 pathfinds = true
+crawl = true
 
 [dwarf_squad_heavy_blue_enemy]
 id = 8990
@@ -500,6 +512,7 @@ id = 9065
 examine = "Small folk, found in the dark depths. Not averse to getting a tan."
 solid = false
 pathfinds = true
+crawl = true
 
 [dwarf_squad_heavy_yellow_enemy]
 id = 9000

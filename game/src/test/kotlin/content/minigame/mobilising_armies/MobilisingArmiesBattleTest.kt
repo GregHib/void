@@ -25,7 +25,9 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.ObjectDefinitions
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -186,6 +188,13 @@ class MobilisingArmiesBattleTest : WorldTest() {
         val light = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }
         val heavy = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 2 }
         assertEquals("dwarf_squad_heavy_red", heavy.id)
+        // A crawled step fills the two ticks it takes, the client would walk it in one and stand still for the other
+        for (type in Tables.get("mobilising_armies_squads").rows()) {
+            for (colour in listOf("red", "green", "blue", "yellow")) {
+                val def = NPCDefinitions.get("${type.string("race")}_squad_${type.string("class")}_$colour")
+                assertEquals(type.int("ticks_per_tile") == 2, def["crawl", false], def.stringId)
+            }
+        }
 
         red.npcOption(light, "Select")
         tick()
