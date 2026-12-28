@@ -90,10 +90,11 @@ class PlayerDeath : Script {
                 attackers.clear()
                 damageDealers.clear()
                 jingle("death")
+                // Before its timer stops, which would remove it without dropping what it's carrying where it stands
+                dismissFamiliar()
                 timers.stopAll()
                 softTimers.stopAll()
                 clear(getActivePrayerVarKey())
-                dismissFamiliar()
                 if (onDeath.dropItems) {
                     dropItems(this, killer, dropTile(this, killer, onDeath, tile))
                 }
