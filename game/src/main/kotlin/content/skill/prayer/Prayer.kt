@@ -11,7 +11,6 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import kotlin.math.floor
 
 object Prayer {
 
@@ -43,7 +42,7 @@ object Prayer {
                 val style = if (skill == Skill.Ranged) if (accuracy) "_attack" else "_strength" else ""
                 var bonus = 1.0 + character["base_${skill.name.lowercase()}${style}_bonus", 0] / 100.0
                 if (character.equipped(EquipSlot.Amulet).id == "amulet_of_zealots") {
-                    bonus = floor(1.0 + (bonus - 1.0) * 2)
+                    bonus += character["zealots_${skill.name.lowercase()}${style}_bonus", 0] / 100.0
                 }
                 if (!character.contains("turmoil")) {
                     bonus += character.getLeech(skill) * 100.0 / character.levels.getMax(skill) / 100.0

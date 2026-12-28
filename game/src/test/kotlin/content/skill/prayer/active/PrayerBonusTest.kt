@@ -18,6 +18,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 internal class PrayerBonusTest : WorldTest() {
@@ -62,6 +63,63 @@ internal class PrayerBonusTest : WorldTest() {
         toggle(player, "ultimate_strength")
 
         assertEquals(99, modified(player, Skill.Strength))
+    }
+
+    @TestFactory
+    fun `Amulet of zealots adds five percent to prayers for a single stat`() = listOf(
+        Triple("burst_of_strength", Skill.Strength, 108),
+        Triple("ultimate_strength", Skill.Strength, 118),
+        Triple("steel_skin", Skill.Defence, 118),
+        Triple("eagle_eye", Skill.Ranged, 118),
+        Triple("mystic_might", Skill.Magic, 118),
+        Triple("leech_attack", Skill.Attack, 108),
+        Triple("piety", Skill.Strength, 121),
+        Triple("chivalry", Skill.Attack, 113),
+        Triple("rigour", Skill.Ranged, 118),
+        Triple("augury", Skill.Magic, 123),
+        Triple("turmoil", Skill.Strength, 121),
+    ).map { (prayer, skill, expected) ->
+        dynamicTest(prayer) {
+            val player = createPlayer(prayer = if (get<PrayerDefinitions>().get(prayer).isCurse) "curses" else "normal")
+            player.equipment.set(EquipSlot.Amulet.index, "amulet_of_zealots")
+
+            toggle(player, prayer)
+            assertTrue(player.praying(prayer))
+
+            assertEquals(expected, modified(player, skill, accuracy = true))
+        }
+    }
+
+    @Test
+    fun `Amulet of zealots only counts while worn`() {
+        val player = createPlayer(prayer = "normal")
+        toggle(player, "ultimate_strength")
+        assertEquals(113, modified(player, Skill.Strength))
+
+        player.equipment.set(EquipSlot.Amulet.index, "amulet_of_zealots")
+        assertEquals(118, modified(player, Skill.Strength))
+        assertEquals(99, modified(player, Skill.Attack))
+
+        player.equipment.transaction { clear(EquipSlot.Amulet.index) }
+        assertEquals(113, modified(player, Skill.Strength))
+    }
+
+    @Test
+    fun `Amulet of zealots follows the active prayer when switching`() {
+        val player = createPlayer(prayer = "normal")
+        player.equipment.set(EquipSlot.Amulet.index, "amulet_of_zealots")
+
+        toggle(player, "superhuman_strength")
+        toggle(player, "ultimate_strength")
+        assertEquals(118, modified(player, Skill.Strength))
+
+        toggle(player, "augury")
+        assertEquals(99, modified(player, Skill.Strength))
+        assertEquals(123, modified(player, Skill.Magic))
+
+        toggle(player, "mystic_might")
+        assertEquals(118, modified(player, Skill.Magic))
+        assertEquals(99, modified(player, Skill.Defence))
     }
 
     @Test
