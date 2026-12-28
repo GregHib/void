@@ -55,7 +55,13 @@ class Teleports : Script {
                 if (component == "lumbridge_home_teleport") {
                     tele(Areas["lumbridge_teleport"].random())
                     set("click_your_heels_three_times_task", true)
-                    start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+                    startHomeTeleportCooldown()
+                } else if (component == "edgeville_home_teleport") {
+                    tele(Areas["edgeville_home_teleport"].random())
+                    startHomeTeleportCooldown()
+                } else if (component == "lunar_home_teleport") {
+                    tele(Areas["lunar_home_teleport"].random())
+                    startHomeTeleportCooldown()
                 } else if (component == "home_teleport") {
                     val map = dungeonMap
                     if (map == null) {
@@ -74,14 +80,21 @@ class Teleports : Script {
             if (it != "lumbridge_home_teleport") {
                 return@teleportTakeOff true
             }
-            val seconds = remaining("home_teleport_timeout", epochSeconds())
-            if (seconds > 0) {
-                val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
-                message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
-                false
-            } else {
-                !hasClock("teleport_delay")
+            canUseHomeTeleport()
+        }
+
+        teleportTakeOff("ancient") {
+            if (it != "edgeville_home_teleport") {
+                return@teleportTakeOff true
             }
+            canUseHomeTeleport()
+        }
+
+        teleportTakeOff("lunar") {
+            if (it != "lunar_home_teleport") {
+                return@teleportTakeOff true
+            }
+            canUseHomeTeleport()
         }
 
         itemOption("Read", "*_teleport", handler = ::teleport)
@@ -105,6 +118,20 @@ class Teleports : Script {
 
         teleportRemoveItems("scroll", ::removeItem)
         teleportRemoveItems("tablet", ::removeItem)
+    }
+
+    private fun Player.canUseHomeTeleport(): Boolean {
+        val seconds = remaining("home_teleport_timeout", epochSeconds())
+        if (seconds > 0) {
+            val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
+            message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
+            return false
+        }
+        return !hasClock("teleport_delay")
+    }
+
+    private fun Player.startHomeTeleportCooldown() {
+        start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
     }
 
     fun removeItem(player: Player, item: String): Boolean = player.inventory.remove(item)

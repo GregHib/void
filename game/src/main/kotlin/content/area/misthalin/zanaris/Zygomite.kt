@@ -51,7 +51,7 @@ class Zygomite : Script {
         if (to > 80) {
             return
         }
-        for (attacker in npc.attackers) {
+        for (attacker in npc.attackers.toList()) {
             attacker.mode = EmptyMode
             attacker.message("The zygomite is on its last legs! Finish it quickly!")
             if (attacker is Player && attacker["killing_blow", false]) {

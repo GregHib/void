@@ -201,7 +201,8 @@ class DeadfallTrap : Script {
     private fun collapse(player: Player, npc: NPC, target: GameObject) {
         player.dec("trap_count")
         player.dec("deadfall_count")
-        NPCs.remove(npc)
+        // Object first, else the npc's despawn handler treats the trap as collapsed
         GameObjects.remove(target)
+        NPCs.remove(npc)
     }
 }
