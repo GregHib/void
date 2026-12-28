@@ -4,6 +4,7 @@ import WorldTest
 import content.skill.prayer.Prayer
 import content.skill.prayer.PrayerConfigs.PRAYERS
 import content.skill.prayer.praying
+import content.skill.prayer.setDrain
 import interfaceOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -61,6 +62,34 @@ internal class PrayerBonusTest : WorldTest() {
         toggle(player, "ultimate_strength")
 
         assertEquals(99, modified(player, Skill.Strength))
+    }
+
+    @Test
+    fun `Fifteen percent of a boosted level isn't rounded down`() {
+        val player = createPlayer(prayer = "normal")
+        player.levels.set(Skill.Strength, 100)
+
+        toggle(player, "ultimate_strength")
+
+        assertEquals(115, modified(player, Skill.Strength))
+    }
+
+    @Test
+    fun `Every leeched level counts`() {
+        val player = createPlayer(prayer = "curses")
+
+        for (leech in 0..4) {
+            player["leech_strength"] = leech
+            assertEquals(99 + leech, modified(player, Skill.Strength))
+        }
+    }
+
+    @Test
+    fun `Drained npc levels aren't rounded too low`() {
+        val npc = createNPC("giant_rat")
+        npc.setDrain(Skill.Attack, value = 10, base = 20)
+
+        assertEquals(63, Prayer.effectiveLevelModifier(npc, Skill.Attack, false, 90))
     }
 
     private fun createPlayer(prayer: String): Player {
