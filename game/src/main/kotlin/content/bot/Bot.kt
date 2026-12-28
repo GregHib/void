@@ -32,11 +32,6 @@ data class Bot(val player: Player) : Character by player {
     var chase: BotChase? = null
 
     /**
-     * Number of consecutive ticks a walk or interaction has been blocked, see [BotManager.tick]
-     */
-    var blockedTicks = 0
-
-    /**
      * Forces the manager to always (re)assign this activity id instead of picking from [available] or [previous].
      *
      * Used by bots that are designed for a single role (e.g. PvP clan-war tiers) where the normal pick/reuse

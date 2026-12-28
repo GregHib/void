@@ -83,6 +83,22 @@ class BotBlockedMovementTest : WorldTest() {
     }
 
     @Test
+    fun `New walk after giving up isn't stopped`() {
+        val bot = createBot(Tile(4, 16))
+        walk(bot.player)
+        run(bot, 2)
+        wall(add = true)
+        run(bot, 20)
+        assertEquals(EmptyMode, bot.mode)
+
+        wall(add = false)
+        walk(bot.player)
+        run(bot, 20)
+
+        assertEquals(Tile(20, 16), bot.tile)
+    }
+
+    @Test
     fun `Walk carries on if the way clears in time`() {
         val bot = createBot(Tile(4, 12))
         walk(bot.player)

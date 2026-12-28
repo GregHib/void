@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Mode
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -38,6 +39,10 @@ open class Movement(
     private val lineValidator: LineValidator = get()
     private val pathFinder: PathFinder = get()
     private var needsCalculation = true
+
+    override fun start() {
+        character.steps.blockedTicks = 0
+    }
 
     internal fun calculate() {
         if (!needsCalculation || strategy == null) {
@@ -134,8 +139,8 @@ open class Movement(
         if (runStep && target.noRun) {
             return false
         }
-        val direction = nextDirection(target) ?: return blocked()
-        character.steps.blocked = false
+        val direction = nextDirection(target) ?: return blocked(target, runStep)
+        character.steps.blockedTicks = 0
         setMovementType(runStep, end = false)
         if (runStep) {
             character.visuals.runStep = clockwise(direction)
@@ -151,8 +156,11 @@ open class Movement(
     /**
      * Steps are kept so movement carries on if whatever is in the way goes, unless the target has moved
      */
-    private fun blocked(): Boolean {
-        character.steps.blocked = true
+    private fun blocked(target: Step, runStep: Boolean): Boolean {
+        // A run step failing after a walk step, or a step onto the current tile, isn't being stuck
+        if (!runStep && !character.tile.equals(target.x, target.y)) {
+            character.steps.blockedTicks++
+        }
         recalculate()
         return false
     }
@@ -249,6 +257,11 @@ open class Movement(
     companion object {
 
         /**
+         * Ticks in a row a [travelling] bot or npc can be blocked for before giving up
+         */
+        const val BLOCKED_TICKS = 10
+
+        /**
          * Alternative comparator as an updated Step with no collision won't match a regular tile if using Tile.equals()
          */
         fun equals(one: Tile, two: Tile) = one.level == two.level && one.x == two.x && one.y == two.y
@@ -325,3 +338,9 @@ open class Movement(
         }
     }
 }
+
+/**
+ * Walking somewhere or approaching a target; not combat, following or wandering
+ */
+val Character.travelling: Boolean
+    get() = mode.javaClass == Movement::class.java || (mode as? Interact)?.launched == false
