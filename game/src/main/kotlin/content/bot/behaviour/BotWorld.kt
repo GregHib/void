@@ -58,13 +58,28 @@ class BotGameWorld : BotWorld {
 
     override fun canTravel(x: Int, y: Int, level: Int, deltaX: Int, deltaY: Int) = steps.canTravel(level, x, y, deltaX, deltaY)
 
-    override fun find(player: Player, output: MutableList<Int>, area: String) = graph.find(player, output, area) { reachable(player, it) }
+    override fun find(player: Player, output: MutableList<Int>, area: String) = graph.find(player, output, area) { walkDistance(player, it) }
 
-    override fun findNearest(player: Player, output: MutableList<Int>, tag: String) = graph.findNearest(player, output, tag) { reachable(player, it) }
+    override fun findNearest(player: Player, output: MutableList<Int>, tag: String) = graph.findNearest(player, output, tag) { walkDistance(player, it) }
 
-    private fun reachable(player: Player, tile: Tile): Boolean {
+    /**
+     * Number of steps for [player] to walk to [tile], or null if it can't be reached
+     */
+    private fun walkDistance(player: Player, tile: Tile): Int? {
         val route = pathFinder.findPath(tile.level, player.tile.x, player.tile.y, tile.x, tile.y)
-        return route.success && !route.alternative
+        if (!route.success || route.alternative) {
+            return null
+        }
+        var distance = 0
+        var previous = player.tile
+        // Waypoints are only the corners of the route
+        for (waypoint in route.waypoints) {
+            val corner = tile.copy(waypoint.x, waypoint.z)
+            distance += previous.distanceTo(corner)
+            previous = corner
+        }
+        // Routes with too many corners are cut short of the tile
+        return distance + previous.distanceTo(tile)
     }
 
     override fun canReach(player: Player, target: Character): Boolean {

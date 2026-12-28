@@ -53,8 +53,8 @@ class NavigationGraph(
     /**
      * Find a path to the nearest area with a [tag].
      */
-    fun findNearest(player: Player, output: MutableList<Int>, tag: String, reachable: (Tile) -> Boolean = { true }): Boolean {
-        val start = startingPoints(player, reachable)
+    fun findNearest(player: Player, output: MutableList<Int>, tag: String, walkDistance: (Tile) -> Int? = { player.tile.distanceTo(it) }): Boolean {
+        val start = startingPoints(player, walkDistance)
         return find(player, output, start, target = {
             tags[it]?.contains(tag) ?: false
         })
@@ -63,29 +63,27 @@ class NavigationGraph(
     /**
      * Find a path to [area].
      */
-    fun find(player: Player, output: MutableList<Int>, area: String, reachable: (Tile) -> Boolean = { true }): Boolean {
-        val start = startingPoints(player, reachable)
+    fun find(player: Player, output: MutableList<Int>, area: String, walkDistance: (Tile) -> Int? = { player.tile.distanceTo(it) }): Boolean {
+        val start = startingPoints(player, walkDistance)
         return find(player, output, start, target = { Tile(tiles[it]) in Areas[area] })
     }
 
     /**
-     * Nodes within 10 tiles of [player] which are [reachable] (e.g. not on the other side of a wall), plus any usable shortcuts
+     * Nodes within 10 tiles of [player] costing the [walkDistance] to get to them, plus any usable shortcuts.
+     * Nodes without a [walkDistance] are unreachable (e.g. on the other side of a wall) and are left out.
      */
-    internal fun startingPoints(player: Player, reachable: (Tile) -> Boolean = { true }): Set<Node> = buildSet {
+    internal fun startingPoints(player: Player, walkDistance: (Tile) -> Int? = { player.tile.distanceTo(it) }): Set<Node> = buildSet {
         // Append all nodes within 10 tiles
         for (index in 1 until tiles.size) {
             val tile = Tile(tiles[index])
             if (player.tile.level != tile.level) {
                 continue
             }
-            val distance = player.tile.distanceTo(tile)
-            if (distance > 10) {
+            if (player.tile.distanceTo(tile) > 10) {
                 continue
             }
-            if (!reachable(tile)) {
-                continue
-            }
-            add(Node(index, distance.coerceAtLeast(0)))
+            val distance = walkDistance(tile) ?: continue
+            add(Node(index, distance))
         }
         // Check for shortcuts (i.e. item teleports)
         val blocked = if (player.isBot) player.bot.blocked else emptySet()
@@ -127,7 +125,7 @@ class NavigationGraph(
                 // Not an issue as we queue all nearby points - normal dijkstra's would produce points not edges.
                 continue
             }
-            distance[start.index] = -1
+            distance[start.index] = start.cost
             queue.add(start)
         }
         while (queue.isNotEmpty()) {

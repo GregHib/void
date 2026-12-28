@@ -303,10 +303,39 @@ class NavigationGraphTest {
         val player = Player()
         player.tile = Tile(10, 10)
 
-        val starts = graph.startingPoints(player) { it != a }
+        val starts = graph.startingPoints(player) { if (it == a) null else 10 }
 
         Assertions.assertFalse(starts.contains(NavigationGraph.Node(1, 9)))
         assertTrue(starts.contains(NavigationGraph.Node(2, 10)))
+    }
+
+    @Test
+    fun `Starting points cost the distance walked to them`() {
+        val builder = NavigationGraph.Builder()
+        builder.add(Tile(12, 10))
+
+        val graph = builder.build()
+        val player = Player()
+        player.tile = Tile(10, 10)
+
+        val starts = graph.startingPoints(player) { 90 }
+
+        assertTrue(starts.contains(NavigationGraph.Node(1, 90)))
+    }
+
+    @Test
+    fun `Starting points are reached through an edge when it's cheaper than walking`() {
+        val builder = NavigationGraph.Builder()
+        val crossing = builder.addEdge(1, 2, weight = 5)
+        val onwards = builder.addEdge(2, 3, weight = 10)
+
+        val graph = builder.build()
+        val path = mutableListOf<Int>()
+        val start = setOf(NavigationGraph.Node(1, 1), NavigationGraph.Node(2, 90))
+        val found = graph.find(Player(), path, start, target = 3)
+
+        assertTrue(found)
+        assertEquals(listOf(crossing, onwards), path)
     }
 
     @Test

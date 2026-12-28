@@ -68,6 +68,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 
 class CastleWarsBotsTest : WorldTest() {
 
@@ -258,6 +259,8 @@ class CastleWarsBotsTest : WorldTest() {
     @Test
     fun `Bots join their team and head to their posts`() {
         val (saradominAttacker, saradominDefender, zamorakAttacker, zamorakDefender) = startGame(ROLES)
+        // Always walking to the same side of a tile never enters areas which it's on the edge of
+        setRandom(Random(4))
         assertEquals("saradomin", saradominAttacker["castle_wars_team", ""])
         assertEquals("zamorak", zamorakDefender["castle_wars_team", ""])
 
@@ -282,6 +285,7 @@ class CastleWarsBotsTest : WorldTest() {
     @Test
     fun `Bots fight enemy team members`() {
         val bots = startGame(ROLES)
+        setRandom(Random(4))
         until(500, bots) { bots.none { it.target is Player } }
         for (bot in bots) {
             val target = bot.target as? Player ?: continue

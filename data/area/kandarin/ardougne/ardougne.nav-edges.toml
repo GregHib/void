@@ -126,7 +126,7 @@ edges = [
     { from = { x = 2582, y = 3319 }, to = { x = 2592, y = 3323 } },
     { from = { x = 2592, y = 3323 }, to = { x = 2598, y = 3336 } },
     { from = { x = 2598, y = 3336 }, to = { x = 2602, y = 3336 }, actions = [{ object = { option = "Walk-across", id = "ardougne_log_balance_west", x = 2599, y = 3336, radius = 0, success = { tile = { x = 2602, y = 3336, level = 0 } } } }, { tile = { x = 2602, y = 3336, radius = 1 } }], requires = [{ skill = { id = "agility", min = 33 } }], cost = 5 },
-    { from = { x = 2602, y = 3336 }, to = { x = 2598, y = 3336 }, actions = [{ object = { option = "Walk-across", id = "ardougne_log_balance_west", x = 2599, y = 3336, radius = 0, success = { tile = { x = 2598, y = 3336, level = 0 } } } }, { tile = { x = 2598, y = 3336, radius = 1 } }], requires = [{ skill = { id = "agility", min = 33 } }], cost = 5 },
+    { from = { x = 2602, y = 3336 }, to = { x = 2598, y = 3336 }, actions = [{ object = { option = "Walk-across", id = "ardougne_log_balance_east", x = 2601, y = 3336, radius = 0, success = { tile = { x = 2598, y = 3336, level = 0 } } } }, { tile = { x = 2598, y = 3336, radius = 1 } }], requires = [{ skill = { id = "agility", min = 33 } }], cost = 5 },
     { from = { x = 2602, y = 3336 }, to = { x = 2608, y = 3332 } },
     { from = { x = 2613, y = 3339 }, to = { x = 2602, y = 3336 } },
 
