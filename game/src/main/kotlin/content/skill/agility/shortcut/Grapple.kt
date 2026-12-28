@@ -22,7 +22,7 @@ class Grapple : Script {
 
     init {
         objectApproach("Grapple", "lumbridge_broken_raft") { (target) ->
-            if (!hasRequirements(ranged = 37, agility = 8, strength = 17)) {
+            if (!hasRequirements(ranged = 37, agility = 8, strength = 19)) {
                 return@objectApproach
             }
             steps.clear()

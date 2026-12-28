@@ -15,7 +15,7 @@ class UnderWallTunnels : Script {
         objectOperate("Climb-into", "yanille_underwall_tunnel_hole") { (target) ->
             tunnel(
                 target,
-                level = 15,
+                level = 16,
                 start = Tile(2575, 3112),
                 end = Tile(2575, 3108),
                 direction = Direction.SOUTH,
@@ -25,7 +25,7 @@ class UnderWallTunnels : Script {
         objectOperate("Climb-under", "yanille_underwall_tunnel_castle_wall") { (target) ->
             tunnel(
                 target,
-                level = 15,
+                level = 16,
                 start = Tile(2575, 3107),
                 end = Tile(2575, 3111),
                 direction = Direction.NORTH,
