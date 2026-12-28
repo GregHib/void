@@ -243,6 +243,8 @@ class MobilisingArmiesBotTest : WorldTest() {
             setRandom(Random(seed))
             val players = listOf("first", "second", "third").map { commander("$it$seed") }
             val bot = MobilisingArmiesBot.fill("rescue", players).single()
+            // New players are given an easy bot, which doesn't rob until it is well behind
+            bot["mobilising_armies_bot_difficulty"] = "normal"
             val game = MobilisingArmiesGame.start("rescue", players + bot)
             tick(8)
             // Each of the other armies has rescued one TzHaar

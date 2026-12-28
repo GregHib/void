@@ -1,5 +1,5 @@
 # How the bots' difficulty follows how well the players in a battle do, see MobilisingArmiesRating. Ratings are on the Elo
-# scale: 400 points more is ten wins to one.
+# scale of Conflict: 400 points more is ten wins to one.
 # TODO estimate: every number here, measured with MobilisingArmiesBotSimulation
 
 # What each difficulty in mobilising_armies_bots is rated, new players start level with easy
@@ -10,27 +10,33 @@ rating = "int"
 rating = 1000
 
 [.normal]
-rating = 1215
+rating = 1150
 
 [.hard]
-rating = 1480
+rating = 1330
 
 # How far below the players' average rating the bots' average is aimed, so that a player wins a little over half of their
-# battles against one army and a little over a third of those against three
-[mobilising_armies_rating_offsets]
+# battles against one army and a little over a third of those against three, and how many points more is ten wins to one:
+# the better army finishes ahead less often in the scenarios with four, where it is robbed or set upon by the others
+[mobilising_armies_rating_scenarios]
 offset = "int"
+scale = "int"
 
 [.conflict]
 offset = 50
+scale = 400
 
 [.siege]
-offset = 100
+offset = 130
+scale = 600
 
 [.hoard]
-offset = 100
+offset = 140
+scale = 900
 
 [.rescue]
-offset = 100
+offset = 200
+scale = 1500
 
 [mobilising_armies_rating]
 amount = "int"

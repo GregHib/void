@@ -28,7 +28,7 @@ internal object MobilisingArmiesRating {
         if (players.isEmpty() || Settings["mobilisingArmies.botDifficulty", "adaptive"] != "adaptive") {
             return emptyList()
         }
-        val target = players.sumOf { rating(it) } / players.size - Tables.int("mobilising_armies_rating_offsets.$scenario.offset")
+        val target = players.sumOf { rating(it) } / players.size - Tables.int("mobilising_armies_rating_scenarios.$scenario.offset")
         val levels = Tables.get("mobilising_armies_bot_ratings").rows().sortedBy { it.int("rating") }
         val lower = levels.lastOrNull { it.int("rating") <= target } ?: levels.first()
         val upper = levels.firstOrNull { it.int("rating") > target } ?: levels.last()
@@ -58,7 +58,7 @@ internal object MobilisingArmiesRating {
         if (player.isBot || results.isEmpty()) {
             return
         }
-        player["mobilising_armies_rating"] = next(rating(player), player["mobilising_armies_rated_games", 0], results)
+        player["mobilising_armies_rating"] = next(rating(player), player["mobilising_armies_rated_games", 0], results, Tables.int("mobilising_armies_rating_scenarios.${game["mobilising_armies_scenario", ""]}.scale"))
         player.inc("mobilising_armies_rated_games")
     }
 
@@ -74,12 +74,12 @@ internal object MobilisingArmiesRating {
     }
 
     /**
-     * [rating] after [games] battles and another that ended in [results]. The step is shared between the opponents, so
-     * a battle of four armies doesn't move it further than one of two.
+     * [rating] after [games] battles and another that ended in [results], where [scale] points more is ten wins to one.
+     * The step is shared between the opponents, so a battle of four armies doesn't move it further than one of two.
      */
-    fun next(rating: Int, games: Int, results: List<Pair<Int, Double>>): Int {
+    fun next(rating: Int, games: Int, results: List<Pair<Int, Double>>, scale: Int): Int {
         val step = amount(if (games < amount("new_games")) "new_step" else "step")
-        val change = results.sumOf { (opponent, score) -> score - 1 / (1 + 10.0.pow((opponent - rating) / 400.0)) } * step / results.size
+        val change = results.sumOf { (opponent, score) -> score - 1 / (1 + 10.0.pow((opponent - rating) / scale.toDouble())) } * step / results.size
         return (rating + change.roundToInt()).coerceAtLeast(amount("floor"))
     }
 
