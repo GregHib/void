@@ -123,10 +123,9 @@ class PyreShips(val drops: DropTables, val stepValidator: StepValidator) : Scrip
                 val spawn = Direction.cardinal.map { tile.add(it) }.filter { stepValidator.canFit(it, collision, size, blockMove) }.randomOrNull(random) ?: tile
                 val npc = NPCs.add("ferocious_barbarian_spirit", spawn, ticks = TimeUnit.MINUTES.toTicks(5), owner = this)
                 npc.anim("ferocious_barbarian_spirit_appear")
+                npc.delay = 3
                 val player = this
                 npc.queue("appear") {
-                    // Delayed so hunting doesn't cut its appearance short
-                    npc.delay(2)
                     npc.interactPlayer(player, "Attack")
                 }
             }

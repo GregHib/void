@@ -87,7 +87,6 @@ class BotItemOnNpcTest {
     fun `Uses item on matching npc`() {
         player.inventory.add("bucket")
         val npc = NPCs.add("barricade", player.tile)
-        NPCs.run()
 
         var instruction: Any? = null
         val world = FakeWorld(
@@ -107,7 +106,6 @@ class BotItemOnNpcTest {
     fun `Execution failure returns failed`() {
         player.inventory.add("bucket")
         NPCs.add("barricade", player.tile)
-        NPCs.run()
 
         val world = FakeWorld(execute = { _, _ -> false })
 
@@ -147,7 +145,6 @@ class BotItemOnNpcTest {
     fun `Npc outside radius is ignored`() {
         player.inventory.add("bucket")
         NPCs.add("barricade", player.tile.addX(5))
-        NPCs.run()
 
         val state = BotItemOnNpc("bucket", "barricade", radius = 2).update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
