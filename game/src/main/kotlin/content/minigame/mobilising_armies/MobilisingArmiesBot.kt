@@ -445,7 +445,7 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
         val leader = if (field.mind.victim in level) field.mind.victim else level.randomOrNull(random)
         field.mind.victim = leader ?: ""
         val stock = game.get<List<GameObject>>("mobilising_armies_stock_$leader")?.firstOrNull()
-        val thieves = if (leader != null && stock != null && game["mobilising_armies_tzhaar_$leader", 0] >= game["mobilising_armies_tzhaar_$colour", 0]) rest.take(field.row.int("thieves")) else emptyList()
+        val thieves = if (leader != null && stock != null && game["mobilising_armies_tzhaar_$leader", 0] + field.row.int("lead") >= game["mobilising_armies_tzhaar_$colour", 0]) rest.take(field.row.int("thieves")) else emptyList()
         for (squad in thieves) {
             field.jobs[squad] = Order(squad, "Steal", obj = stock, victim = leader ?: "")
         }
@@ -480,7 +480,8 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
     private fun fight(field: Field, squads: List<NPC>, targets: List<NPC>) {
         for (squad in squads) {
             val target = targets.maxByOrNull { value(field, squad, it) } ?: return
-            val perch = if (field.row.bool("terrain")) perch(field, squad, target) else null
+            val chance = field.row.int("terrain")
+            val perch = if (chance > 0 && random.nextInt(100) < chance) perch(field, squad, target) else null
             if (perch != null) {
                 field.move(squad, perch)
             } else {

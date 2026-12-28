@@ -1,4 +1,6 @@
-# How the commander bots that fill a battle's empty seats play, by the mobilisingArmies.botDifficulty setting
+# How the commander bots that fill a battle's empty seats play, by the mobilisingArmies.botDifficulty setting.
+# Levels differ only in how a bot plays, its squads fight, walk and last the same. A level is meant to beat the one below
+# it in about two battles of three; the squads sent on each task are set by what wins, more of them isn't always better.
 # TODO estimate: every number here, tuned with MobilisingArmiesBotSimulation
 [mobilising_armies_bots]
 think_ticks = "int" # Ticks between looking the battle over
@@ -8,33 +10,35 @@ triangle = "int" # How far the combat triangle sways the choice of target, 15 is
 focus = "int" # How far a weakened squad or one already under attack does
 numbers = "int" # How far each squad more or less around the target does
 retreat = "int" # Life points percentage below which a squad under attack is pulled back, 0 for never
-terrain = "boolean" # Whether ranged squads fight from special terrain
+terrain = "int" # Percentage chance each time that a ranged squad sent to fight makes for special terrain first
 regroup = "boolean" # Whether the army gathers before it advances and hurt squads sit out
 specials = "int" # Percentage chance each time of looking for a use for a special unit
 loaders = "int" # Siege: squads sent for a rock each time they are back once the catapult stands, two fetch its parts
-guards = "int" # Siege: squads kept back from the wall to fight
+guards = "int" # Siege: squads kept to fight and to go for catapults, without regroup they batter the wall in between
 collectors = "int" # Hoard: squads collecting gold
 strikers = "int" # Hoard: squads hunting enemy collectors
 rescuers = "int" # Rescue: squads carrying TzHaar
 thieves = "int" # Rescue: squads stealing from the leading army
+lead = "int" # Rescue: how many TzHaar ahead of the best other army a bot can be and still steal, below 0 for how many behind it has to be
 
 [.easy]
-think_ticks = 20
+think_ticks = 14
 think_jitter = 10
-orders = 2
-triangle = 0
+orders = 3
+triangle = 25
 focus = 0
 numbers = 0
 retreat = 0
-terrain = false
+terrain = 0
 regroup = false
 specials = 5
-loaders = 2
-guards = 1
+loaders = 5
+guards = 4
 collectors = 4
 strikers = 1
 rescuers = 3
 thieves = 1
+lead = -4
 
 [.normal]
 think_ticks = 10
@@ -44,7 +48,7 @@ triangle = 150
 focus = 150
 numbers = 15
 retreat = 25
-terrain = false
+terrain = 0
 regroup = true
 specials = 25
 loaders = 4
@@ -53,6 +57,7 @@ collectors = 4
 strikers = 1
 rescuers = 5
 thieves = 2
+lead = 0
 
 [.hard]
 think_ticks = 5
@@ -62,15 +67,16 @@ triangle = 250
 focus = 300
 numbers = 30
 retreat = 30
-terrain = true
+terrain = 3
 regroup = true
 specials = 60
-loaders = 6
+loaders = 4
 guards = 3
-collectors = 4
+collectors = 3
 strikers = 1
 rescuers = 5
-thieves = 2
+thieves = 5
+lead = 3
 
 # The ten squads a bot hires, rows of mobilising_armies_squads in contract order
 # TODO estimate: what armies players fielded, every one has light squads to fetch and carry
