@@ -1,0 +1,25 @@
+# Tenths of a percent
+[tai_bwo_wannai_favour]
+id = 885
+persist = true
+format = "int"
+
+[tai_bwo_wannai_cleanup]
+id = 888
+persist = true
+format = "list"
+default = "unstarted"
+values = [ "unstarted", "started", "cut_jungle", "repaired_fence", "rewarded" ]
+
+[gabooty_shops_unlocked]
+id = 904
+persist = true
+format = "boolean"
+
+[tai_bwo_wannai_favour_percentage]
+id = 907
+format = "int"
+
+[jungle_event_chance]
+id = 908
+format = "int"

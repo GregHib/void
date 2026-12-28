@@ -6,6 +6,7 @@ def = 45
 style = "crush"
 max_hit_melee = 10
 hunt_mode = "cowardly"
+combat_def = "giant_mosquito"
 drop_table = "mosquito"
 examine = "A flying bloodsucker."
 
@@ -14,11 +15,11 @@ id = 2494
 hitpoints = 90
 att = 10
 def = 45
-attack_speed = 2
+attack_speed = 3
 style = "crush"
 max_hit_melee = 10
 hunt_mode = "cowardly"
-drop_table = "mosquito"
+combat_def = "giant_mosquito"
 examine = "A swarm of three highly agile mosquitoes."
 
 [mosquito_swarm_level_20]
@@ -26,10 +27,11 @@ id = 2495
 hitpoints = 150
 att = 15
 def = 45
+attack_speed = 2
 style = "crush"
 max_hit_melee = 10
 hunt_mode = "cowardly"
-drop_table = "mosquito"
+combat_def = "giant_mosquito"
 examine = "A swarm of five highly agile mosquitoes."
 
 [broodoo_victim_green]
@@ -40,8 +42,10 @@ str = 0
 def = 26
 mage = 60
 style = "magic"
-max_hit_magic = 70
+max_hit_magic = 60
+attack_speed = 6
 hunt_mode = "cowardly"
+combat_def = "broodoo_victim"
 drop_table = "broodoo_victim_green"
 examine = "An undead victim of some ancient murderous ritual; his skin appears deep green."
 
@@ -49,11 +53,13 @@ examine = "An undead victim of some ancient murderous ritual; his skin appears d
 id = 2501
 clone = "broodoo_victim_green"
 drop_table = "broodoo_victim_orange"
+examine = "An undead victim of some ancient murderous ritual; his skin appears pale yellow."
 
 [broodoo_victim_blue]
 id = 2503
 clone = "broodoo_victim_green"
 drop_table = "broodoo_victim_blue"
+examine = "An undead victim of some ancient murderous ritual; his skin is pale and drawn."
 
 [bush_snake]
 id = 2489
@@ -61,9 +67,11 @@ hitpoints = 250
 att = 25
 str = 25
 def = 50
+attack_speed = 3
 style = "stab"
-max_hit_melee = 30
+max_hit_melee = 38
 hunt_mode = "cowardly"
+combat_def = "bush_snake"
 examine = "A slithering serpent that likes to hide in the bush."
 
 [bush_snake_2]

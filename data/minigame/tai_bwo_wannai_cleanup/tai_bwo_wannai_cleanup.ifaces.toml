@@ -1,0 +1,13 @@
+[tai_bwo_wannai_favour]
+id = 377
+type = "game_screen_overlay"
+
+[tai_bwo_wannai_parcel]
+id = 323
+type = "main_screen"
+
+# Filled in by cs2 1415
+[.inventory]
+id = 5
+inventory = "inventory"
+options = { Value = 0, "Pack 1" = 1, "Pack 5" = 2, "Pack All" = 3, "Pack X" = 4, Examine = 9 }

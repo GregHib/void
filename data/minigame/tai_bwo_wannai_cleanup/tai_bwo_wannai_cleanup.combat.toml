@@ -1,0 +1,21 @@
+[bush_snake]
+clone = "snake"
+
+[bush_snake.melee]
+clone = "snake.melee"
+target_hit = { offense = "stab", max = 38 }
+impact_poison = 68
+
+[broodoo_victim]
+defend_anim = "human_defend"
+defend_sound = "broodoo_victim_hit"
+death_anim = "human_death"
+
+# "They appear to be casting snare" https://runescape.wiki/w/Broodoo_victim?oldid=3800522
+[broodoo_victim.magic]
+range = 10
+anim = "broodoo_victim_dance"
+target_hit = { offense = "magic", max = 60 }
+impact_gfx = "snare_impact"
+miss_gfx = "spell_splash"
+miss_sound = "spell_splash"

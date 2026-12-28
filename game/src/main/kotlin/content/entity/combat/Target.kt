@@ -297,6 +297,8 @@ object Target {
             0
         }
         is NPC if target.id == "harpie_bug_swarm" && source is Player && source.equipped(EquipSlot.Shield).id != "lit_bug_lantern" -> 0
+        // Poison does its full damage: https://runescape.wiki/w/Broodoo_victim?oldid=3800522
+        is NPC if target.id.startsWith("broodoo_victim") && type != "" -> damage / 4
         is NPC if target.id.startsWith("pheasant") -> target.levels.get(Skill.Constitution)
         is NPC if target.def.contains("damage_cap") -> damage.coerceAtMost(target.def["damage_cap"])
         is NPC if target.def.contains("immune_death") -> damage.coerceAtMost(target.levels.get(Skill.Constitution) - 10)

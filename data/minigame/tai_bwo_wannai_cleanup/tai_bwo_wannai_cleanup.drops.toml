@@ -34,3 +34,23 @@ type = "all"
 drops = [
     { id = "proboscis" },
 ]
+
+# One proboscis for each mosquito in the swarm
+# https://runescape.wiki/w/Mosquito_swarm?oldid=3574707
+[mosquito_swarm_level_17_drop_table]
+type = "all"
+drops = [
+    { id = "proboscis", amount = 3 },
+]
+
+[mosquito_swarm_level_20_drop_table]
+type = "all"
+drops = [
+    { id = "proboscis", amount = 5 },
+]
+
+[tribesman_tai_bwo_wannai_drop_table]
+type = "all"
+drops = [
+    { id = "bones" },
+]

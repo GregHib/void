@@ -467,6 +467,15 @@ ores = ["stardust"]
 [.crashed_star_tier_9]
 ores = ["stardust"]
 
+[.gem_rock_tai_bwo_wannai_1]
+ores = ["uncut_opal", "uncut_jade", "uncut_red_topaz", "uncut_sapphire", "uncut_emerald", "uncut_ruby", "uncut_diamond"]
+
+[.gem_rock_tai_bwo_wannai_2]
+ores = ["uncut_opal", "uncut_jade", "uncut_red_topaz", "uncut_sapphire", "uncut_emerald", "uncut_ruby", "uncut_diamond"]
+
+[.gem_rock_tai_bwo_wannai_3]
+ores = ["uncut_opal", "uncut_jade", "uncut_red_topaz", "uncut_sapphire", "uncut_emerald", "uncut_ruby", "uncut_diamond"]
+
 [.gem_rocks_ingneous_1]
 ores = ["uncut_opal", "uncut_jade", "uncut_red_topaz", "uncut_sapphire", "uncut_emerald", "uncut_ruby", "uncut_diamond"]
 

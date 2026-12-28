@@ -41,6 +41,8 @@ death_anim = "tribesman_death"
 [tribesman.melee]
 range = 1
 target_hit = { offense = "stab", max = 40 }
+# https://runescape.wiki/w/Tai_Bwo_Wannai_Cleanup?oldid=3793145#Trivia
+impact_poison = 68
 anim = "tribesman_attack"
 
 [frog]

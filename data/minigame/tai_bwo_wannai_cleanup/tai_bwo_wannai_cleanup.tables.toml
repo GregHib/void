@@ -1,0 +1,216 @@
+# Levels and xp: https://runescape.wiki/w/Tai_Bwo_Wannai_Cleanup?oldid=3793145
+# Favour (tenths of a percent), regrowth and chances: https://oldschool.runescape.wiki/w/Light_Jungle
+[jungle]
+level = "int"
+xp = "int"
+favour = "int"
+spar = "item"
+respawn_delay = "int"
+machete = "range"
+opal_machete = "range"
+jade_machete = "range"
+red_topaz_machete = "range"
+
+[.light]
+level = 10
+xp = 320
+favour = 3
+spar = "thatch_spar_light"
+respawn_delay = 150
+machete = [49, 169]
+opal_machete = [54, 174]
+jade_machete = [70, 190]
+red_topaz_machete = [85, 205]
+
+[.medium]
+level = 20
+xp = 550
+favour = 5
+spar = "thatch_spar_medium"
+respawn_delay = 150
+machete = [34, 85]
+opal_machete = [39, 90]
+jade_machete = [54, 105]
+red_topaz_machete = [70, 121]
+
+[.dense]
+level = 35
+xp = 800
+favour = 10
+spar = "thatch_spar_dense"
+respawn_delay = 147
+machete = [16, 44]
+opal_machete = [21, 49]
+jade_machete = [36, 64]
+red_topaz_machete = [52, 80]
+
+# Three light spars took 3, 5 and 3 ticks to add: https://youtu.be/x5clnsQhwtA?t=180
+# TODO the other types are faster by an unknown amount
+[thatch_spars]
+row_id = "item"
+xp = "int"
+favour = "int"
+ticks = "range"
+
+[.thatch_spar_light]
+xp = 281
+favour = 1
+ticks = [3, 5]
+
+[.thatch_spar_medium]
+xp = 421
+favour = 3
+ticks = [3, 4]
+
+[.thatch_spar_dense]
+xp = 651
+favour = 5
+ticks = [2, 3]
+
+# Weights are out of 99, the remaining 5 are for a gem rock: https://oldschool.runescape.wiki/w/Light_Jungle#Event_types
+# Agility xp: https://runescape.wiki/w/Mosquito_swarm?oldid=3574707
+[jungle_threats]
+row_id = "npc"
+weight = "int"
+favour = "range"
+agility_xp = "int"
+hidden = "npc"
+anim = "anim"
+sound = "string"
+message = "string"
+ticks = "int"
+
+[.jungle_spider]
+weight = 22
+favour = [10, 20]
+hidden = "jungle_spider_2"
+anim = "jungle_spider_surprise"
+sound = "jungle_spider_appear"
+message = "A spider jumps out and attacks you."
+ticks = 500
+
+[.tribesman_tai_bwo_wannai]
+weight = 21
+favour = [10, 20]
+hidden = "tribesman_tai_bwo_wannai_hidden"
+anim = "tribesman_surprise"
+sound = "tribesman_appear"
+message = "You disturb a tribesman hiding in the jungle."
+ticks = 500
+
+[.bush_snake]
+weight = 21
+favour = [10, 10]
+hidden = "bush_snake_2"
+anim = "bush_snake_surprise"
+sound = "bush_snake_appear"
+message = "A snake strikes by surprise."
+ticks = 500
+
+[.large_mosquito]
+weight = 8
+favour = [10, 10]
+agility_xp = 175
+sound = "large_mosquito_appear"
+message = "You disturb a giant mosquito nest."
+ticks = 500
+
+[.mosquito_swarm_level_17]
+weight = 7
+favour = [10, 10]
+agility_xp = 350
+sound = "mosquito_swarm_level_17_appear"
+message = "You disturb a giant mosquito nest."
+ticks = 500
+
+[.mosquito_swarm_level_20]
+weight = 6
+favour = [10, 10]
+agility_xp = 750
+sound = "mosquito_swarm_level_20_appear"
+message = "You disturb a giant mosquito nest."
+ticks = 500
+
+[.broodoo_victim_blue]
+weight = 4
+favour = [30, 30]
+sound = "broodoo_victim_appear"
+message = "You disturb the grave of a Broodoo victim - an entity appears before you."
+ticks = 5000
+
+[.broodoo_victim_green]
+weight = 3
+favour = [30, 30]
+sound = "broodoo_victim_appear"
+message = "You disturb the grave of a Broodoo victim - an entity appears before you."
+ticks = 5000
+
+[.broodoo_victim_orange]
+weight = 2
+favour = [30, 30]
+sound = "broodoo_victim_appear"
+message = "You disturb the grave of a Broodoo victim - an entity appears before you."
+ticks = 5000
+
+# Live in the village rather than the jungle
+[.tribesman]
+favour = [10, 20]
+
+[.jungle_spider_hazelmeres_island]
+favour = [10, 20]
+
+# Maximums: https://oldschool.runescape.wiki/w/Broodoo_victim#Weaknesses
+# Minimum: "usually around 100-250 LP" https://runescape.wiki/w/Broodoo_victim?oldid=3800522
+[broodoo_cures]
+victims = "list<npc>"
+damage = "range"
+
+[.antipoison]
+victims = ["broodoo_victim_green"]
+damage = [100, 200]
+
+[.super_antipoison]
+victims = ["broodoo_victim_green"]
+damage = [100, 300]
+
+[.antipoison+]
+victims = ["broodoo_victim_green"]
+damage = [100, 400]
+
+[.antipoison++]
+victims = ["broodoo_victim_green"]
+damage = [100, 500]
+
+[.sanfew_serum]
+victims = ["broodoo_victim_green", "broodoo_victim_orange"]
+damage = [100, 300]
+
+[.relicyms_balm]
+victims = ["broodoo_victim_orange"]
+damage = [100, 300]
+
+# https://runescape.wiki/w/Safta_Doc?oldid=3574720
+[safta_doc_machetes]
+row_id = "item"
+name = "string"
+sticks = "int"
+gem = "item"
+uncut = "item"
+
+[.opal_machete]
+name = "Opal"
+sticks = 300
+gem = "opal"
+uncut = "uncut_opal"
+
+[.jade_machete]
+name = "Jade"
+sticks = 600
+gem = "jade"
+uncut = "uncut_jade"
+
+[.red_topaz_machete]
+name = "Red Topaz"
+sticks = 1200
+gem = "red_topaz"
+uncut = "uncut_red_topaz"

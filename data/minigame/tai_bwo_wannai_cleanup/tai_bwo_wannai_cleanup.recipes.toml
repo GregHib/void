@@ -1,0 +1,15 @@
+[spider_on_stick_raw]
+remove = [{ id = "skewer_stick" }, { id = "spider_carcass" }]
+add = ["spider_on_stick_raw"]
+animation = "spider_on_stick_make"
+sound = "spider_on_stick_make"
+ticks = 1
+message = "You pierce the spider carcass with the skewer stick." # TODO proper message
+
+[spider_on_shaft_raw]
+remove = [{ id = "arrow_shaft" }, { id = "spider_carcass" }]
+add = ["spider_on_shaft_raw"]
+animation = "spider_on_stick_make"
+sound = "spider_on_stick_make"
+ticks = 1
+message = "You pierce the spider carcass with the arrow shaft." # TODO proper message
