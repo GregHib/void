@@ -124,7 +124,6 @@ abstract class WorldTest : KoinTest {
     fun createNPC(id: String, tile: Tile = Tile.EMPTY, block: (NPC) -> Unit = {}): NPC {
         val npc = NPCs.add(id, tile)
         block.invoke(npc)
-        NPCs.run()
         return npc
     }
 
@@ -215,7 +214,6 @@ abstract class WorldTest : KoinTest {
         if (loadNpcs) {
             NPCSpawnLoader.install(npcSpawns)
             loadNpcSpawns()
-            NPCs.run()
         }
     }
 

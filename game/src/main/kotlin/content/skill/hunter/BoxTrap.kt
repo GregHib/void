@@ -201,7 +201,8 @@ class BoxTrap : Script {
 
     private fun Player.collapse(npc: NPC, target: GameObject) {
         dec("trap_count")
-        NPCs.remove(npc)
+        // Object first, else the npc's despawn handler treats the trap as collapsed
         GameObjects.remove(target)
+        NPCs.remove(npc)
     }
 }

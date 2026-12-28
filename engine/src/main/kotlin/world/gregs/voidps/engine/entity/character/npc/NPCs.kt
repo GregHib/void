@@ -1,8 +1,10 @@
 package world.gregs.voidps.engine.entity.character.npc
 
-import com.github.michaelbull.logging.InlineLogger
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import world.gregs.voidps.cache.definition.data.NPCDefinition
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.MAX_NPCS
@@ -27,64 +29,45 @@ object NPCs :
     CharacterSearch<NPC> {
     private val indexArray: Array<NPC?> = arrayOfNulls(MAX_NPCS)
     private var indexer = 1
-    private val spawnQueue: Array<NPC?> = arrayOfNulls(MAX_NPCS)
-    private var spawnIndex = 0
-    private val removeQueue: IntArray = IntArray(MAX_NPCS)
-    private var removeIndex = 0
+    private val removed = ObjectArrayList<NPC>()
+    private val free = IntArrayFIFOQueue()
     var size = 0
         private set
     private val zoneMap = CharacterIndexMap(MAX_NPCS)
     internal val regionMap = CharacterIndexMap(MAX_NPCS)
     internal val spawns = Int2IntOpenHashMap(MAX_NPCS)
-    private val logger = InlineLogger()
 
+    /**
+     * Frees the indices of npcs removed since the last tick.
+     * Indices are held until now so clients are always sent the removal before an index is given to another npc.
+     */
     override fun run() {
-        var i = 0
-        while (i < removeIndex) {
-            val index = removeQueue[i]
-            removeQueue[i++] = -1
-            val npc = indexArray[index] ?: continue
-            size--
-            indexArray[index] = null
-            regionMap.remove(npc.tile.regionLevel.id, npc.index)
-            zoneMap.remove(npc.tile.zone.id, npc.index)
-            Despawn.npc(npc)
+        for (npc in removed) {
+            free.enqueue(npc.index)
             npc.index = -1
         }
-        removeIndex = 0
-        i = 0
-        while (i < spawnIndex) {
-            val npc = spawnQueue[i++] ?: continue
-            if (!spawn(npc)) {
-                logger.warn { "Failed to spawn $npc" }
-            } else {
-                size++
-            }
-            spawnQueue[i - 1] = null
-        }
-        spawnIndex = 0
+        removed.clear()
     }
 
     fun indexed(index: Int): NPC? = indexArray.getOrNull(index)
 
-    fun add(id: String, tile: Tile, direction: Direction = Direction.SOUTH): NPC {
-        val def = NPCDefinitions.getOrNull(id) ?: return NPC(id, tile, NPCDefinition.EMPTY)
-        val index = index() ?: return NPC(id, tile, NPCDefinition.EMPTY)
-        val npc = NPC(id, tile, def, index)
-        if (spawnIndex < spawnQueue.size) {
-            spawnQueue[spawnIndex++] = npc
-        }
+    /**
+     * Adds an npc to the world immediately, it will first be processed on the following tick.
+     * [direction], [ticks] and [owner] are set before spawn handlers are called, anything set on the returned npc isn't.
+     */
+    fun add(id: String, tile: Tile, direction: Direction = Direction.SOUTH, ticks: Int = -1, owner: Player? = null): NPC {
+        val def = NPCDefinitions.getOrNull(id)
+        val index = if (def == null) null else index()
+        val npc = if (def == null || index == null) NPC(id, tile, NPCDefinition.EMPTY) else NPC(id, tile, def, index)
         npc.face(direction)
-        return npc
-    }
-
-    fun add(id: String, tile: Tile, direction: Direction = Direction.SOUTH, ticks: Int, owner: Player? = null): NPC {
-        val npc = add(id, tile, direction)
         if (ticks > 0) {
             npc.despawn(ticks)
         }
         if (owner != null) {
             npc["owner"] = owner.accountName
+        }
+        if (npc.index != -1) {
+            spawn(npc)
         }
         return npc
     }
@@ -104,23 +87,36 @@ object NPCs :
         return add(id, tile, direction, ticks, owner)
     }
 
+    /**
+     * Removes an npc from the world immediately, it keeps its index until the start of the next tick.
+     */
     fun remove(npc: NPC?): Boolean {
-        if (npc == null) {
+        if (npc == null || !contains(npc)) {
             return false
         }
-        if (npc.index == -1) {
-            logger.warn { "Unable to remove npc $npc." }
-            return false
+        npc.hide = true
+        size--
+        indexArray[npc.index] = null
+        regionMap.remove(npc.tile.regionLevel.id, npc.index)
+        zoneMap.remove(npc.tile.zone.id, npc.index)
+        val spawn: Tile? = npc["spawn_tile"]
+        if (spawn != null) {
+            spawns.remove(spawn.id, npc.index)
         }
-        if (removeIndex < removeQueue.size) {
-            npc.hide = true
-            removeQueue[removeIndex++] = npc.index
-            return true
-        }
-        return false
+        removed.add(npc)
+        Despawn.npc(npc)
+        return true
     }
 
+    /**
+     * Whether [npc] is currently spawned, false once removed
+     */
+    fun contains(npc: NPC): Boolean = npc.index != -1 && indexArray[npc.index] === npc
+
     fun update(npc: NPC, from: Tile) {
+        if (!contains(npc)) {
+            return
+        }
         if (from.regionLevel != npc.tile.regionLevel) {
             regionMap.add(npc.tile.regionLevel.id, npc.index)
         }
@@ -190,16 +186,13 @@ object NPCs :
         if (indexer < indexArray.size) {
             return indexer++
         }
-        for (i in 1 until indexArray.size) {
-            if (indexArray[i] == null) {
-                return i
-            }
-        }
-        return null
+        return if (free.isEmpty) null else free.dequeueInt()
     }
 
-    private fun spawn(npc: NPC): Boolean {
+    private fun spawn(npc: NPC) {
         indexArray[npc.index] = npc
+        size++
+        npc.spawnTick = GameLoop.tick
         npc.levels.link(npc, NPCLevels(npc.def))
         npc.levels.clear(Skill.Constitution)
         npc.levels.clear(Skill.Attack)
@@ -225,52 +218,47 @@ object NPCs :
             npc["respawn_direction"] = npc.direction
         }
         Spawn.npc(npc)
-        return true
     }
 
     fun clear(region: RegionLevel) {
-        regionMap.onEach(region.id) { index ->
-            if (removeIndex < removeQueue.size) {
-                removeQueue[removeIndex++] = index
-            }
+        for (npc in at(region)) {
+            remove(npc)
         }
     }
 
     fun clear() {
-        for (npc in this) {
-            Despawn.npc(npc)
+        for (npc in toList()) {
+            remove(npc)
             npc.softTimers.stopAll()
         }
         indexArray.fill(null)
         indexer = 1
+        removed.clear()
+        free.clear()
+        spawns.clear()
         size = 0
         regionMap.clear()
         zoneMap.clear()
     }
 
+    /**
+     * Safe to add and remove npcs while iterating.
+     */
     override fun iterator(): Iterator<NPC> = object : Iterator<NPC> {
         private var nextIndex = 1
 
-        init {
-            nextIndex()
+        override fun hasNext(): Boolean {
+            while (nextIndex < indexer && indexArray[nextIndex] == null) {
+                nextIndex++
+            }
+            return nextIndex < indexer
         }
-
-        override fun hasNext(): Boolean = nextIndex < indexArray.size
 
         override fun next(): NPC {
             if (!hasNext()) {
                 throw NoSuchElementException("No more elements in the NPC array")
             }
-
-            val current = indexArray[nextIndex++]!!
-            nextIndex()
-            return current
-        }
-
-        private fun nextIndex() {
-            while (nextIndex < indexArray.size && indexArray[nextIndex] == null) {
-                nextIndex++
-            }
+            return indexArray[nextIndex++]!!
         }
     }
 }

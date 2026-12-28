@@ -7,3 +7,9 @@ id = 2
 inventory = "diangos_item_retrieval"
 options = { Claim = 0, Examine = 9 }
 
+[golden_joystick]
+id = 1069
+type = "main_screen"
+
+[golden_joystick.description]
+id = 17

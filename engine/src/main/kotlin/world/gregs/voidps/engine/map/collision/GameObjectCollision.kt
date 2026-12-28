@@ -19,9 +19,14 @@ abstract class GameObjectCollision {
             ObjectShape.WALL_DIAGONAL_CORNER, ObjectShape.WALL_SQUARE_CORNER -> modifyWall(x, y, level, def.block, ordinal[rotation])
             ObjectShape.WALL_CORNER -> modifyWallCorner(x, y, level, def.block, ordinal[rotation])
             in ObjectShape.WALL_DIAGONAL until ObjectShape.GROUND_DECOR -> modifyObject(def, x, y, level, rotation, def.block)
-            ObjectShape.GROUND_DECOR -> if (def.interactive == 1 && def.solid == 1) modifyCardinal(x, y, level, def.block)
+            ObjectShape.GROUND_DECOR -> if (interactive(def) && def.solid == 1) modifyCardinal(x, y, level, def.block)
         }
     }
+
+    /**
+     * Like the client, objects which don't specify whether they're interactive are if they have options
+     */
+    private fun interactive(def: ObjectDefinition) = def.interactive == 1 || (def.interactive == -1 && def.options != null)
 
     private fun modifyWall(x: Int, y: Int, level: Int, block: Int, direction: Int) {
         modifyTile(x, y, level, block, direction)

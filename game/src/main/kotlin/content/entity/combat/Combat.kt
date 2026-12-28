@@ -1,5 +1,6 @@
 package content.entity.combat
 
+import content.area.wilderness.inMultiCombat
 import content.area.wilderness.inSingleCombat
 import content.entity.effect.stunned
 import content.entity.player.combat.special.specialAttack
@@ -35,14 +36,15 @@ class Combat(val combatDefinitions: CombatDefinitions) :
             combat(this, target)
         }
 
+        // Attackers are copied as stopping combat removes them from the list
         playerDespawn {
-            for (attacker in attackers) {
+            for (attacker in attackers.toList()) {
                 attacker.mode = EmptyMode
             }
         }
 
         npcDespawn {
-            for (attacker in attackers) {
+            for (attacker in attackers.toList()) {
                 attacker.mode = EmptyMode
             }
         }
@@ -52,7 +54,7 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 target.attackers.clear()
                 target.attacker = this
             }
-            target.attackers.add(this)
+            track(target, this)
             retaliate(target, this)
         }
 
@@ -61,7 +63,7 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 target.attackers.clear()
                 target.attacker = this
             }
-            target.attackers.add(this)
+            track(target, this)
             retaliate(target, this)
         }
 
@@ -91,6 +93,14 @@ class Combat(val combatDefinitions: CombatDefinitions) :
 
         combatDamage(handler = ::damage)
         npcCombatDamage(handler = ::damage)
+    }
+
+    /**
+     * Lists [attacker] once as the most recent attacker of [target]
+     */
+    private fun track(target: Character, attacker: Character) {
+        target.attackers.remove(attacker)
+        target.attackers.add(attacker)
     }
 
     fun damage(character: Character, it: CombatDamage) {
@@ -211,7 +221,8 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 }
                 player.message("---- Swing ($id) -> ($targetId) -----")
             }
-            if (!target.hasClock("under_attack")) {
+            // In multi-combat every new attacker starts combat, even when the target is already under attack
+            if (!target.hasClock("under_attack") || (target.inMultiCombat && character !in target.attackers)) {
                 if (character is Player) {
                     CombatApi.start(character, target)
                 } else if (character is NPC) {
@@ -226,7 +237,7 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 CombatApi.swing(character, target, character.fightStyle)
             } else if (character is Player) {
                 val style = character.fightStyle
-                if (style == "magic" || style == "blaze") {
+                if (style == "magic") {
                     if (Magic.castSpell(character, target)) {
                         CombatApi.swing(character, target, character.weapon.id, style)
                     }

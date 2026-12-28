@@ -30,8 +30,8 @@ object World : Entity, VariableStore, Runnable, KoinComponent {
     fun start(files: ConfigFiles) {
         loadItemSpawns(files.list(Settings["spawns.items"]))
         loadObjectSpawns(files.list(Settings["spawns.objects"]))
-        loadNpcSpawns()
         Spawn.world(files)
+        loadNpcSpawns()
     }
 
     val timers: Timers = TimerQueue(this)
