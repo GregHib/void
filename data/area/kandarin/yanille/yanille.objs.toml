@@ -269,3 +269,7 @@ examine = "Use this to swing across gaps."
 [yanille_branch]
 id = 2326
 examine = "A branch protrudes here."
+
+[watchtower_trellis]
+id = 20056
+examine = "I could climb up this."
