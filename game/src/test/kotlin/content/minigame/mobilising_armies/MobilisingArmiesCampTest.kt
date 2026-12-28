@@ -75,7 +75,7 @@ class MobilisingArmiesCampTest : WorldTest() {
             val table = GameObjects.at(Tile(2409, if (progress == 0) 2834 else 2835)).first { it.def(player).name == "Map table" }
             player.objectOption(table, "View")
             tick(3)
-            verify(exactly = views + 1) { client.moveCamera(any(), any(), any(), any(), any()) }
+            verify(exactly = 2 * (views + 1)) { client.moveCamera(any(), any(), any(), any(), any()) }
             verify(exactly = views) { client.clearCamera() }
             tick(10)
             verify(exactly = views + 1) { client.clearCamera() }

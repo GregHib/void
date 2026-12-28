@@ -18,9 +18,13 @@ class MobilisingArmiesCamp : Script {
             open("mobilising_armies_player_scores")
         }
 
-        // TODO estimate: no source shows what View did, here the camera slides in over the map for a few seconds
+        // TODO estimate: no source shows what View did, here the camera slides in over the map for a few seconds.
+        // It cuts to under the canvas first, from outside it would slide through it.
         objectOperate("View", "mobilising_armies_map_table*") { (target) ->
             val centre = target.tile.add(1, 1)
+            moveCamera(centre.addY(-3), 550)
+            turnCamera(centre, 200)
+            delay(1)
             moveCamera(centre.addY(-2), 750, SLIDE, SLIDE)
             turnCamera(centre, 200, SLIDE, SLIDE)
             delay(VIEW_TICKS)
@@ -36,7 +40,7 @@ class MobilisingArmiesCamp : Script {
     }
 
     private companion object {
-        private const val SLIDE = 10
-        private const val VIEW_TICKS = 8
+        private const val SLIDE = 2
+        private const val VIEW_TICKS = 7
     }
 }
