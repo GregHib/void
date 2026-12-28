@@ -828,3 +828,13 @@ cooked = "stew"
 cooked_message = "You cook some stew."
 burnt = "burnt_stew"
 burnt_message = "You accidentally burn the stew."
+
+[.raw_vile_fish]
+level = 1
+xp = 1
+chance_fire = [255, 255]
+chance_range = [255, 255]
+chance_cook_o_matic = [255, 255]
+chance_gauntlet = [255, 255]
+cooked = "vile_fish"
+cooked_message = "You cook the fish."

@@ -37,24 +37,27 @@ chance_hatchet_dif_high = [11, 14]
 [.blood_spindle_branches]
 level = 20
 xp = 850
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [40, 140]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
 [.bovistrangler_branches]
 level = 50
 xp = 1750
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [24, 90]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
 [.corpsethorn_branches]
 level = 70
 xp = 2450
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [16, 70]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
@@ -77,8 +80,9 @@ chance_hatchet_dif_high = [50, 100]
 [.entgallow_branches]
 level = 80
 xp = 2850
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [12, 60]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
@@ -94,8 +98,9 @@ chance_hatchet_dif_high = [4, 9]
 [.grave_creeper_branches]
 level = 90
 xp = 3300
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [10, 50]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
@@ -155,23 +160,27 @@ chance_hatchet_dif_high = [2, 6]
 [.seeping_elm_branches]
 level = 10
 xp = 600
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [48, 160]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
 [.spinebeam_branches]
 level = 40
 xp = 1450
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [28, 105]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
+# TODO success chances are estimates, depletion is from recordings
 [.tangle_gum_branches]
 xp = 350
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [64, 200]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
@@ -187,16 +196,18 @@ chance_hatchet_dif_high = [15, 24]
 [.thigat_branches]
 level = 60
 xp = 2100
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [20, 80]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 
 [.utuku_branches]
 level = 30
 xp = 1150
-deplete_rate = 125
+deplete_rate = 184
 respawn_delay = 0
+chance = [32, 120]
 chance_hatchet_dif_low = [0, 1]
 chance_hatchet_dif_high = [0, 1]
 

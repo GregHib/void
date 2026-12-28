@@ -1,0 +1,13 @@
+[necrolord_raise_cast]
+id = 134
+
+[necrolord_raise_travel]
+id = 135
+delay = 60
+height = 53
+curve = 5
+time_offset = 60
+multiplier = 0
+
+[necrolord_raise_impact]
+id = 136

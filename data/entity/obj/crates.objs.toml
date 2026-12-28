@@ -1419,16 +1419,8 @@ examine = "For storage."
 id = 53657
 examine = "A crude wooden crate."
 
-[crate_366]
-id = 54021
-examine = "It's full of wooden planks."
-
 [crate_367]
 id = 54022
-
-[crate_368]
-id = 54023
-examine = "It's full of wooden planks."
 
 [crate_369]
 id = 54024

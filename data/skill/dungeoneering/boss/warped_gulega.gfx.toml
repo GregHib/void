@@ -1,0 +1,35 @@
+[warped_gulega_tentacle_cast]
+id = 2877
+
+[warped_gulega_tentacle]
+id = 2878
+
+[warped_gulega_magic_cast]
+id = 2879
+
+[warped_gulega_magic_travel]
+id = 2880
+delay = 35
+height = 74
+end_height = -4
+curve = 25
+time_offset = 55
+multiplier = 0
+
+[warped_gulega_magic_impact]
+id = 2881 # Guess, never recorded landing
+
+[warped_gulega_range_cast]
+id = 2882
+
+[warped_gulega_range_travel]
+id = 2883
+delay = 30
+height = 9
+end_height = -4
+curve = 25
+time_offset = 60
+multiplier = 0
+
+[warped_gulega_range_impact]
+id = 2884

@@ -43,13 +43,13 @@ y = 626
 start_floor = 1
 doors = [false, false, false, true]
 
-#[.gluttonous_behemoth]
-#type = "boss"
-#x = 28
-#y = 624
-#start_floor = 1
-#doors = [false, false, false, true]
-#
+[.gluttonous_behemoth]
+type = "boss"
+x = 28
+y = 624
+start_floor = 1
+doors = [false, false, false, true]
+
 #[.luminescent_icefiend]
 #type = "boss"
 #x = 24

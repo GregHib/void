@@ -1,0 +1,29 @@
+[puzzle_shock]
+id = 2616
+
+[monolith_drain]
+id = 1823
+
+[follow_the_leader_zap]
+id = 2382
+
+[strong_ghost_swap]
+id = 2383
+
+[weak_ghost_attack]
+id = 460
+
+[throw_vile_fish]
+id = 2521
+
+[vile_fish_travel]
+id = 2522
+
+[vile_fish_land]
+id = 2523
+
+[throw_climbing_hook]
+id = 137
+
+[magic_construct_cast]
+id = 2426

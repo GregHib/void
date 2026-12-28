@@ -1,0 +1,38 @@
+[warped_gulega]
+defend_anim = "warped_gulega_defend"
+death_anim = "warped_gulega_death"
+# TODO attack, defend and death sounds
+
+# Chances are the number of times each attack was recorded in a single fight
+[warped_gulega.melee]
+chance = 4
+range = 12
+anim = "warped_gulega_melee"
+gfx = "warped_gulega_tentacle_cast"
+target_hit = { offense = "crush", delay = 30, max = 10 }
+
+[warped_gulega.range]
+chance = 5
+range = 12
+anim = "warped_gulega_range"
+gfx = "warped_gulega_range_cast"
+projectile = "warped_gulega_range_travel"
+impact_gfx = "warped_gulega_range_impact"
+multi_target_area = "dungeoneering_room"
+target_hit = { offense = "range", max = 10 }
+
+[warped_gulega.magic]
+chance = 1
+range = 12
+anim = "warped_gulega_magic"
+gfx = "warped_gulega_magic_cast"
+projectile = "warped_gulega_magic_travel"
+impact_gfx = "warped_gulega_magic_impact"
+multi_target_area = "dungeoneering_room"
+target_hit = { offense = "magic", max = 10 }
+
+[warped_gulega.tentacles]
+chance = 6
+range = 12
+anim = "warped_gulega_melee"
+gfx = "warped_gulega_tentacle_cast"

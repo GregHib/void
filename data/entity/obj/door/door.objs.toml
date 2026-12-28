@@ -3305,11 +3305,6 @@ id = 50706
 opened = "locked_door_14_opened"
 examine = "The door is closed."
 
-[door_833_closed]
-id = 49693
-opened = "locked_door_15_opened"
-examine = "A sturdy door."
-
 [door_871_closed]
 id = 51805
 opened = "locked_door_15_opened"

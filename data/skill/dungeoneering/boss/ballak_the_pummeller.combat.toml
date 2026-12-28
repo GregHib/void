@@ -1,0 +1,44 @@
+[ballak_the_pummeller]
+defend_anim = "ballak_defend"
+death_anim = "ballak_death"
+# TODO sounds
+# TODO damages players stood underneath him (not recorded)
+
+[ballak_the_pummeller.hammer_right]
+chance = 2
+range = 1
+anim = "ballak_hammer_right"
+target_hit = { offense = "crush", max = 10 }
+
+[ballak_the_pummeller.hammer_left]
+chance = 2
+range = 1
+anim = "ballak_hammer_left"
+target_hit = { offense = "crush", max = 10 }
+
+[ballak_the_pummeller.iban_blast]
+chance = 2
+range = 10
+anim = "ballak_iban_blast"
+gfx = "ballak_iban_blast_cast"
+projectile = "ballak_iban_blast_travel"
+projectile_origin_x = 2
+projectile_origin_y = 2
+multi_target_area = "dungeoneering_room"
+impact_gfx = "iban_blast_impact"
+miss_gfx = "spell_splash"
+target_hit = { offense = "magic", max = 10 }
+
+# Specials have a high chance so they're used soon after their cooldown ends
+[ballak_the_pummeller.whirlwind]
+chance = 20
+range = 1
+condition = "ballak_whirlwind_ready"
+anim = "ballak_whirlwind"
+
+[ballak_the_pummeller.ground_strike]
+chance = 20
+range = 10
+condition = "ballak_ground_strike_ready"
+say = "Rrrraargh!"
+anim = "ballak_ground_strike"

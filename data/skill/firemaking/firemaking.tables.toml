@@ -5,6 +5,10 @@ xp = "int"
 colour = "string"
 colour_default = "orange"
 chance = "range"
+# Only for dungeoneering branches, measured from recordings
+# TODO confirm how long tiers 8 and 9 (corpsethorn and entgallow) burn for, only a few were recorded
+fire_tier = "int"
+fire_ticks = "range"
 
 [.red_logs]
 level = 1
@@ -59,52 +63,72 @@ chance = [65, 513]
 [.tangle_gum_branches]
 level = 1
 xp = 250
-chance = [65, 513]
+chance = [140, 338]
+fire_tier = 1
+fire_ticks = [194, 204]
 
 [.seeping_elm_branches]
 level = 10
 xp = 445
-chance = [65, 513]
+chance = [122, 320]
+fire_tier = 2
+fire_ticks = [234, 244]
 
 [.blood_spindle_branches]
 level = 20
 xp = 656
-chance = [65, 513]
+chance = [102, 300]
+fire_tier = 3
+fire_ticks = [274, 284]
 
 [.utuku_branches]
 level = 30
 xp = 883
-chance = [65, 513]
+chance = [81, 279]
+fire_tier = 4
+fire_ticks = [304, 314]
 
 [.spinebeam_branches]
 level = 40
 xp = 1126
-chance = [65, 513]
+chance = [61, 259]
+fire_tier = 5
+fire_ticks = [324, 334]
 
 [.bovistrangler_branches]
 level = 50
 xp = 1385
-chance = [65, 513]
+chance = [41, 239]
+fire_tier = 6
+fire_ticks = [344, 354]
 
 [.thigat_branches]
 level = 60
 xp = 1660
-chance = [65, 513]
+chance = [21, 219]
+fire_tier = 7
+fire_ticks = [394, 404]
 
 [.corpsethorn_branches]
 level = 70
 xp = 1951
-chance = [65, 513]
+chance = [0, 198]
+fire_tier = 8
+fire_ticks = [494, 504]
 
 [.entgallow_branches]
 level = 80
 xp = 2258
-chance = [65, 513]
+chance = [-20, 178]
+fire_tier = 9
+fire_ticks = [544, 554]
 
 [.grave_creeper_branches]
 level = 90
 xp = 2581
-chance = [65, 513]
+chance = [-40, 158]
+fire_tier = 10
+fire_ticks = [594, 604]
 
 [.logs]
 level = 1

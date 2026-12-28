@@ -1,0 +1,29 @@
+[runebound_behemoth_defend]
+id = 14422
+
+[runebound_behemoth_melee]
+id = 14423
+
+[runebound_behemoth_range]
+id = 14424
+
+[runebound_behemoth_death]
+id = 14425
+
+[runebound_behemoth_trample]
+id = 14426
+
+[runebound_behemoth_magic]
+id = 14427
+
+[runebound_behemoth_orbs_start]
+id = 14428
+
+[runebound_behemoth_orbs_hold]
+id = 14429
+
+[runebound_behemoth_orbs_end]
+id = 14430
+
+[behemoth_trample_thrown]
+id = 10070

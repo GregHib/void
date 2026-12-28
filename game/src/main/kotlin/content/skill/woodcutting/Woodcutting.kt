@@ -5,6 +5,7 @@ import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.bank
 import content.entity.player.dialogue.type.statement
 import content.skill.constitution.drink.jujuBank
+import content.skill.dungeoneering.dungeonMap
 import content.skill.summoning.familiarBoost
 import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.Script
@@ -86,7 +87,7 @@ class Woodcutting(val drops: DropTables) : Script {
             }
             val remaining = player.remaining("action_delay")
             if (remaining < 0) {
-                player.anim("${hatchet.id}_chop${if (ivy) "_ivy" else ""}")
+                player.anim("${hatchet.id.removeSuffix("_bound")}_chop${if (ivy) "_ivy" else ""}")
                 player.start("action_delay", 3)
                 player.pause(3)
             } else if (remaining > 0) {
@@ -163,7 +164,8 @@ class Woodcutting(val drops: DropTables) : Script {
         }
         val stumpId = obj.def["stump", "${obj.id}_stump"]
         if (ObjectDefinitions.contains(stumpId)) {
-            val delay = getRegrowTickDelay(log)
+            // Trees don't regrow inside dungeons
+            val delay = if (player.dungeonMap == null) getRegrowTickDelay(log) else -1
             GameObjects.replace(obj, stumpId, ticks = delay)
             areaSound("fell_tree", obj.tile)
         }

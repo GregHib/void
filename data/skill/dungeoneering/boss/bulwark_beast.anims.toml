@@ -1,0 +1,17 @@
+[bulwark_beast_defend]
+id = 13000
+
+[bulwark_beast_melee]
+id = 13001
+
+[bulwark_beast_magic]
+id = 13004
+
+[bulwark_beast_death]
+id = 13005
+
+[bulwark_beast_range]
+id = 13006
+
+[bulwark_beast_rock_fall]
+id = 13007

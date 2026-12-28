@@ -1,0 +1,145 @@
+# TODO max hits and ranges are guesses scaled by tier
+
+[rand_ghost_strong_1]
+defend_anim = "ghost_tendril_defend"
+death_anim = "ghost_tendril_death"
+
+[rand_ghost_strong_1.melee]
+range = 1
+anim = "ghost_tendril_attack"
+target_hit = { offense = "crush", max = 20 }
+
+[rand_ghost_strong_2]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_2.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 40 }
+
+[rand_ghost_strong_3]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_3.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 60 }
+
+[rand_ghost_strong_4]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_4.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 90 }
+
+[rand_ghost_strong_5]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_5.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 120 }
+
+[rand_ghost_strong_6]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_6.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 150 }
+
+[rand_ghost_strong_7]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_7.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 190 }
+
+[rand_ghost_strong_8]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_8.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 230 }
+
+[rand_ghost_strong_9]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_9.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 270 }
+
+[rand_ghost_strong_10]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_strong_10.melee]
+clone = "rand_ghost_strong_1.melee"
+target_hit = { offense = "crush", max = 320 }
+
+[rand_ghost_weak_1]
+clone = "rand_ghost_strong_1"
+
+[rand_ghost_weak_1.range]
+range = 8
+anim = "ghost_tendril_attack"
+projectile = "weak_ghost_attack"
+target_hit = { offense = "range", max = 10 }
+
+[rand_ghost_weak_2]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_2.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 20 }
+
+[rand_ghost_weak_3]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_3.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 30 }
+
+[rand_ghost_weak_4]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_4.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 45 }
+
+[rand_ghost_weak_5]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_5.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 60 }
+
+[rand_ghost_weak_6]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_6.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 75 }
+
+[rand_ghost_weak_7]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_7.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 95 }
+
+[rand_ghost_weak_8]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_8.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 115 }
+
+[rand_ghost_weak_9]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_9.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 135 }
+
+[rand_ghost_weak_10]
+clone = "rand_ghost_weak_1"
+
+[rand_ghost_weak_10.range]
+clone = "rand_ghost_weak_1.range"
+target_hit = { offense = "range", max = 160 }

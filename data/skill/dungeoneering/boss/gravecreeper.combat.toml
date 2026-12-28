@@ -1,0 +1,26 @@
+# https://runescape.wiki/w/Gravecreeper
+[gravecreeper]
+defend_anim = "gravecreeper_defend"
+death_anim = "gravecreeper_death"
+# TODO sounds
+
+[gravecreeper.melee]
+chance = 3
+range = 1
+anim = "gravecreeper_melee"
+target_hit = { offense = "slash", max = 10 }
+
+[gravecreeper.axe]
+chance = 1
+range = 10
+anim = "gravecreeper_ranged"
+gfx = "gravecreeper_throw"
+projectile = "gravecreeper_axe"
+target_hit = { offense = "range", max = 10 }
+impact_drain = { skill = "prayer", amount = 2 } # Guess
+
+[gravecreeper.burn]
+chance = 1 # Guess
+range = 10
+condition = "gravecreeper_can_burn"
+say = "Burrrn"

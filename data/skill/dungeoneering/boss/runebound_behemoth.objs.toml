@@ -1,0 +1,17 @@
+[runebound_melee_crystal]
+id = 53977
+
+[runebound_magic_crystal]
+id = 53978
+
+[runebound_range_crystal]
+id = 53979
+
+[runebound_melee_crystal_inactive]
+id = 53980
+
+[runebound_magic_crystal_inactive]
+id = 53981
+
+[runebound_range_crystal_inactive]
+id = 53982

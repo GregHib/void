@@ -1,0 +1,8 @@
+[flesh_spawn_travel]
+id = 2765
+height = 0
+end_height = 0
+curve = 45
+
+[flesh_core_birth]
+id = 2766

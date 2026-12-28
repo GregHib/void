@@ -1,10 +1,12 @@
 package content.skill.dungeoneering
 
 import com.github.michaelbull.logging.InlineLogger
+import content.skill.dungeoneering.puzzle.*
 import org.rsmod.game.pathfinder.flag.CollisionFlag
+import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
-import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.skill.level.Interpolation
@@ -25,8 +27,15 @@ object DungeonNPCs {
         val members = dungeon.members.sortedBy { it.combatLevel }.take(dungeon.playerCount)
         val average = members.sumOf { it.combatLevel } / members.size
 
-        val row = Rows.getOrNull("boss_spawns.${room.name}") ?: return
+        for (row in Tables.get("boss_spawns").rows()) {
+            // Rooms with multiple bosses have a row for each
+            if (row.rowId == room.name || row.rowId.startsWith("${room.name}_")) {
+                spawnBoss(dungeon, room, row, average)
+            }
+        }
+    }
 
+    private fun spawnBoss(dungeon: DungeonMap, room: DungeonRoom, row: RowDefinition, average: Int) {
         val ids = row.npcList("ids")
         // Take lowest level
         val id = ids
@@ -36,10 +45,11 @@ object DungeonNPCs {
 
         val tile = row.tile("tile")
         val direction = Direction.SOUTH
-        val actual = Tile(tile.x.rem(16), tile.y.rem(16))
         val clientRotation = (4 - room.rotation) % 4
-        val boss = NPCs.add(id, dungeon.tile(room, actual.x, actual.y), direction.rotate(clientRotation * 2))
+        val size = NPCDefinitions.get(id).size
+        val boss = NPCs.add(id, dungeon.tile(room, tile.x.rem(16), tile.y.rem(16), size), direction.rotate(clientRotation * 2))
         boss["in_multi_combat"] = true
+        boss["room_rotation"] = room.rotation
         room.monsters++
     }
 
@@ -48,15 +58,42 @@ object DungeonNPCs {
             DungeonRoomType.Base -> NPCs.add("smuggler_dungeoneering", dungeon.startTile().addX(-1))
             DungeonRoomType.Boss -> spawnBoss(dungeon, room)
             DungeonRoomType.Puzzle -> {
-                // TODO
+                spawnPuzzle(dungeon, room, floor, complexity)
+                spawnMonsters(room, dungeon, floor, complexity)
             }
             DungeonRoomType.Normal -> spawnMonsters(room, dungeon, floor, complexity)
+        }
+    }
+
+    private fun spawnPuzzle(dungeon: DungeonMap, room: DungeonRoom, floor: Int, complexity: Int) {
+        when (room.puzzle) {
+            "barrel_puzzle" -> BarrelPuzzle.spawn(dungeon, room)
+            "crystal_puzzle" -> CrystalPuzzle.spawn(dungeon, room)
+            "fishing_ferret" -> FishingFerret.spawn(dungeon, room)
+            "flip_tiles" -> FlipTiles.spawn(dungeon, room)
+            "flower_roots" -> FlowerRoots.spawn(dungeon, room)
+            "follow_the_leader" -> FollowTheLeader.spawn(dungeon, room)
+            "ghosts" -> Ghosts.spawn(dungeon, room, monsterLevel(dungeon, floor, complexity))
+            "grapple_tightrope" -> GrappleTightrope.spawn(dungeon, room)
+            "magic_construct" -> MagicConstruct.spawn(dungeon, room)
+            "mercenary_leader" -> MercenaryLeader.spawn(dungeon, room, monsterLevel(dungeon, floor, complexity))
+            "monolith" -> Monolith.spawn(dungeon, room, monsterLevel(dungeon, floor, complexity))
+            "poltergeist" -> Poltergeist.spawn(dungeon, room)
+            "pondskaters" -> Pondskaters.spawn(dungeon, room)
+            "return_the_flow" -> ReturnTheFlow.spawn(dungeon, room)
+            "sliding_block" -> SlidingBlocks.spawn(dungeon, room)
+            "suspicious_grooves" -> SuspiciousGrooves.spawn(room)
+            "three_statue_weapon" -> ThreeStatueWeapon.spawn(dungeon, room)
+            "unhappy_ghost" -> UnhappyGhost.spawn(dungeon, room)
         }
     }
 
     private fun spawnMonsters(room: DungeonRoom, dungeon: DungeonMap, floor: Int, complexity: Int) {
         val npcSpawns = room.findObjects(dungeon, setOf("rand_npc_spawn_1x1", "rand_npc_spawn_2x2", "rand_npc_spawn_3x3", "rand_npc_spawn_4x4", "rand_npc_spawn_5x5"))
         if (npcSpawns.isEmpty()) {
+            if (room.type == DungeonRoomType.Puzzle) {
+                return
+            }
             logger.warn { "No spawn points found in room ${room.name} ${room.type} ${room.zone}" }
             return
         }
@@ -68,13 +105,7 @@ object DungeonNPCs {
             return
         }
         val spawnCount = random.nextInt(1..dungeon.playerCount + 3)
-        val members = dungeon.members.sortedBy { it.combatLevel }.take(dungeon.playerCount)
-        val average = members.sumOf { it.combatLevel } / members.size
-
-        // TODO replace with accurate algorithm
-        val combatLevel = dungeon.members.maxOf { it.combatLevel }
-        var total = (average * (Interpolation.lerp(floor, 1..60, 50..100) / 100.0)).toInt()
-        total += complexityBonus(combatLevel, complexity)
+        var total = monsterLevel(dungeon, floor, complexity)
 
         val npcs = mutableListOf<String>()
         npcs.addAll(Tables.npcList("dungeon_monsters.base.npcs"))
@@ -104,11 +135,29 @@ object DungeonNPCs {
                 logger.warn { "Failed to find dungeoneering spawn combat=$total, zone=${room.zone} spawns=$npcSpawns" }
                 continue
             }
-            val npc = NPCs.add(id, tile)
-            npc["in_multi_combat"] = true
+            add(dungeon, room, id, tile)
             total -= def.combat
-            room.monsters++
         }
+    }
+
+    fun add(dungeon: DungeonMap, room: DungeonRoom, id: String, tile: Tile, direction: Direction = Direction.SOUTH): NPC {
+        val npc = NPCs.add(id, tile, direction)
+        npc["dungeon"] = dungeon
+        npc["in_multi_combat"] = true
+        room.monsters++
+        return npc
+    }
+
+    /**
+     * Combined combat level of the monsters in a room
+     */
+    private fun monsterLevel(dungeon: DungeonMap, floor: Int, complexity: Int): Int {
+        val members = dungeon.members.sortedBy { it.combatLevel }.take(dungeon.playerCount)
+        val average = members.sumOf { it.combatLevel } / members.size
+
+        // TODO replace with accurate algorithm
+        val combatLevel = dungeon.members.maxOf { it.combatLevel }
+        return (average * (Interpolation.lerp(floor, 1..60, 50..100) / 100.0)).toInt() + complexityBonus(combatLevel, complexity)
     }
 
     /**

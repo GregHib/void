@@ -1,0 +1,40 @@
+[runebound_behemoth]
+defend_anim = "runebound_behemoth_defend"
+death_anim = "runebound_behemoth_death"
+# TODO attack, defend and death sounds
+
+[runebound_behemoth.melee]
+chance = 4
+range = 1
+anim = "runebound_behemoth_melee"
+target_hit = { offense = "crush", max = 10 }
+
+[runebound_behemoth.range]
+chance = 3
+range = 12
+condition = "runebound_behemoth_no_protect_range"
+anim = "runebound_behemoth_range"
+gfx = "bulwark_beast_range_cast"
+projectile = { id = "bulwark_beast_range_travel", delay = 34, curve = 20, end_height = 30 }
+impact_gfx = "bulwark_beast_range_impact"
+impact_regardless = true
+target_hit = { offense = "range", max = 10 }
+
+[runebound_behemoth.magic]
+chance = 1
+range = 12
+condition = "runebound_behemoth_no_protect_magic"
+anim = "runebound_behemoth_magic"
+gfx = "runebound_behemoth_magic_cast"
+projectile = "runebound_behemoth_magic_travel"
+impact_gfx = "runebound_behemoth_magic_impact"
+impact_regardless = true
+target_hit = { offense = "magic", max = 10 }
+
+# Weighted so it's always used when ready
+[runebound_behemoth.orbs]
+chance = 1000
+range = 16
+condition = "runebound_behemoth_orbs_ready"
+anim = "runebound_behemoth_orbs_start"
+gfx = "runebound_behemoth_orbs_start"

@@ -29,10 +29,12 @@ x = 8
 y = 696
 doors = [true, true, true, true]
 
+# start_floor: https://runescape.wiki/w/Dungeoneering/Bosses
 [warped_c1_boss]
 type = "string"
 x = "int"
 y = "int"
+start_floor = "int"
 doors = "list<boolean>"
 
 [.boss_0_s]
@@ -41,16 +43,18 @@ x = 26
 y = 690
 doors = [false, false, false, true]
 
-[.boss_1_s]
+[.blink]
 type = "boss"
 x = 24
 y = 688
+start_floor = 48
 doors = [false, false, false, true]
 
-[.boss_2_s]
+[.warped_gulega]
 type = "boss"
 x = 26
 y = 688
+start_floor = 48
 doors = [false, false, false, true]
 
 [.boss_3_s]

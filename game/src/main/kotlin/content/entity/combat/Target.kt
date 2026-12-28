@@ -12,6 +12,11 @@ import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
+import content.skill.dungeoneering.boss.Blink
+import content.skill.dungeoneering.boss.BulwarkBeast
+import content.skill.dungeoneering.boss.Gravecreeper
+import content.skill.dungeoneering.boss.RuneboundBehemoth
+import content.skill.dungeoneering.boss.SkeletalTrio
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
 import content.skill.ranged.ammo
@@ -286,6 +291,11 @@ object Target {
      */
     fun damageLimitModifiers(source: Character, target: Character, damage: Int, type: String = "", weapon: Item = Item.EMPTY, spell: String = ""): Int = when (target) {
         is NPC if target.id == "salarin_the_twisted" -> SalarinTheTwisted.damage(damage, type, weapon, spell)
+        is NPC if target.id.startsWith("rand_boulder_beast_") -> BulwarkBeast.damage(target, damage, type)
+        is NPC if target.id.startsWith("rand_blink_") -> Blink.damage(target, damage)
+        is NPC if target.id.startsWith("rand_oclt_runed_behemoth_") -> RuneboundBehemoth.damage(target, damage, type)
+        is NPC if target.id.startsWith("rand_oclt_zombie_") -> Gravecreeper.damage(target, damage)
+        is NPC if target.id.startsWith("rand_trio_") -> SkeletalTrio.damage(target, damage, type)
         is NPC if (target.id.startsWith("turoth") || target.id.startsWith("kurask")) -> when {
             type == "magic" && spell != "magic_dart" -> 0
             type == "range" && source.ammo != "broad_tipped_bolts" && source.ammo != "broad_arrow" && source.ammo != "broad_arrows" -> 0

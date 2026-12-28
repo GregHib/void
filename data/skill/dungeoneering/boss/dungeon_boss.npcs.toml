@@ -1832,6 +1832,16 @@ mage = 236 # Guess
 
 [rand_survival_boss_0]
 id = 9948
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 24 # Guess
+max_hit_range = 24 # Guess
+max_hit_magic = 28 # Guess
+range = 5 # Guess
+mage = 5 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 210 # Guess
 att = 5 # Guess
 str = 4 # Guess
@@ -1840,6 +1850,16 @@ examine = "He looks hungry!"
 
 [rand_survival_boss_05]
 id = 9949
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 58 # Guess
+max_hit_range = 58 # Guess
+max_hit_magic = 53 # Guess
+range = 16 # Guess
+mage = 16 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 820 # Guess
 att = 16 # Guess
 str = 12 # Guess
@@ -1847,6 +1867,16 @@ def = 9 # Guess
 
 [rand_survival_boss_1]
 id = 9950
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 87 # Guess
+max_hit_range = 87 # Guess
+max_hit_magic = 72 # Guess
+range = 25 # Guess
+mage = 25 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1330 # Guess
 att = 25 # Guess
 str = 19 # Guess
@@ -1854,6 +1884,16 @@ def = 13 # Guess
 
 [rand_survival_boss_2]
 id = 9951
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 126 # Guess
+max_hit_range = 126 # Guess
+max_hit_magic = 100 # Guess
+range = 37 # Guess
+mage = 37 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2020 # Guess
 att = 37 # Guess
 str = 29 # Guess
@@ -1861,6 +1901,16 @@ def = 20 # Guess
 
 [rand_survival_boss_3]
 id = 9952
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 174 # Guess
+max_hit_range = 174 # Guess
+max_hit_magic = 133 # Guess
+range = 52 # Guess
+mage = 52 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2870 # Guess
 att = 52 # Guess
 str = 41 # Guess
@@ -1868,6 +1918,16 @@ def = 28 # Guess
 
 [rand_survival_boss_4]
 id = 9953
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 246 # Guess
+max_hit_range = 246 # Guess
+max_hit_magic = 184 # Guess
+range = 75 # Guess
+mage = 75 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4150 # Guess
 att = 75 # Guess
 str = 58 # Guess
@@ -1875,6 +1935,16 @@ def = 40 # Guess
 
 [rand_survival_boss_5]
 id = 9954
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 326 # Guess
+max_hit_range = 326 # Guess
+max_hit_magic = 239 # Guess
+range = 99 # Guess
+mage = 99 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5560 # Guess
 att = 99 # Guess
 str = 78 # Guess
@@ -1882,6 +1952,16 @@ def = 53 # Guess
 
 [rand_survival_boss_6]
 id = 9955
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 384 # Guess
+max_hit_range = 384 # Guess
+max_hit_magic = 280 # Guess
+range = 117 # Guess
+mage = 117 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6600 # Guess
 att = 117 # Guess
 str = 92 # Guess
@@ -1889,6 +1969,16 @@ def = 63 # Guess
 
 [rand_survival_boss_7]
 id = 9956
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 450 # Guess
+max_hit_range = 450 # Guess
+max_hit_magic = 327 # Guess
+range = 138 # Guess
+mage = 138 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7770 # Guess
 att = 138 # Guess
 str = 108 # Guess
@@ -1896,6 +1986,16 @@ def = 74 # Guess
 
 [rand_survival_boss_8]
 id = 9957
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 512 # Guess
+max_hit_range = 512 # Guess
+max_hit_magic = 370 # Guess
+range = 158 # Guess
+mage = 158 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8860 # Guess
 att = 158 # Guess
 str = 123 # Guess
@@ -1903,6 +2003,16 @@ def = 84 # Guess
 
 [rand_survival_boss_9]
 id = 9958
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 572 # Guess
+max_hit_range = 572 # Guess
+max_hit_magic = 412 # Guess
+range = 176 # Guess
+mage = 176 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9920 # Guess
 att = 176 # Guess
 str = 138 # Guess
@@ -1910,6 +2020,16 @@ def = 95 # Guess
 
 [rand_survival_boss_10]
 id = 9959
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 628 # Guess
+max_hit_range = 628 # Guess
+max_hit_magic = 452 # Guess
+range = 194 # Guess
+mage = 194 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10930 # Guess
 att = 194 # Guess
 str = 152 # Guess
@@ -1917,6 +2037,16 @@ def = 104 # Guess
 
 [rand_survival_boss_11]
 id = 9960
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 688 # Guess
+max_hit_range = 688 # Guess
+max_hit_magic = 494 # Guess
+range = 213 # Guess
+mage = 213 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12000 # Guess
 att = 213 # Guess
 str = 166 # Guess
@@ -1924,6 +2054,16 @@ def = 114 # Guess
 
 [rand_survival_boss_12]
 id = 9961
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 539 # Guess
+range = 234 # Guess
+mage = 234 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13140 # Guess
 att = 234 # Guess
 str = 182 # Guess
@@ -1931,6 +2071,16 @@ def = 125 # Guess
 
 [rand_survival_boss_13]
 id = 9962
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 583 # Guess
+range = 253 # Guess
+mage = 253 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 14260 # Guess
 att = 253 # Guess
 str = 197 # Guess
@@ -1938,6 +2088,16 @@ def = 136 # Guess
 
 [rand_survival_boss_14]
 id = 9963
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 271 # Guess
+mage = 271 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 15300 # Guess
 att = 271 # Guess
 str = 212 # Guess
@@ -1945,6 +2105,16 @@ def = 145 # Guess
 
 [rand_survival_boss_15]
 id = 9964
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 289 # Guess
+mage = 289 # Guess
+combat_def = "gluttonous_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 16310 # Guess
 att = 289 # Guess
 str = 226 # Guess
@@ -2065,6 +2235,14 @@ def = 142 # Guess
 
 [rand_hobgoblin_shaman_1]
 id = 10059
+categories = ["dungeoneering_boss"]
+max_hit_crush = 60 # Guess
+max_hit_magic = 54 # Guess
+att = 26 # Guess
+str = 26 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 660 # Guess
 def = 14 # Guess
 mage = 26 # Guess
@@ -2072,84 +2250,197 @@ examine = "An ugly, smelly creature with a makeshift staff."
 
 [rand_hobgoblin_shaman_2]
 id = 10060
+categories = ["dungeoneering_boss"]
+max_hit_crush = 87 # Guess
+max_hit_magic = 72 # Guess
+att = 40 # Guess
+str = 40 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1030 # Guess
 def = 22 # Guess
 mage = 40 # Guess
 
 [rand_hobgoblin_shaman_3]
 id = 10061
+categories = ["dungeoneering_boss"]
+max_hit_crush = 114 # Guess
+max_hit_magic = 91 # Guess
+att = 54 # Guess
+str = 54 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1400 # Guess
 def = 30 # Guess
 mage = 54 # Guess
 
 [rand_hobgoblin_shaman_4]
 id = 10062
+categories = ["dungeoneering_boss"]
+max_hit_crush = 140 # Guess
+max_hit_magic = 109 # Guess
+att = 67 # Guess
+str = 67 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1750 # Guess
 def = 37 # Guess
 mage = 67 # Guess
 
 [rand_hobgoblin_shaman_5]
 id = 10063
+categories = ["dungeoneering_boss"]
+max_hit_crush = 166 # Guess
+max_hit_magic = 128 # Guess
+att = 82 # Guess
+str = 82 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2120 # Guess
 def = 44 # Guess
 mage = 82 # Guess
 
 [rand_hobgoblin_shaman_6]
 id = 10064
+categories = ["dungeoneering_boss"]
+max_hit_crush = 192 # Guess
+max_hit_magic = 146 # Guess
+att = 98 # Guess
+str = 98 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2390 # Guess
 def = 53 # Guess
 mage = 98 # Guess
 
 [rand_hobgoblin_shaman_7]
 id = 10065
+categories = ["dungeoneering_boss"]
+max_hit_crush = 220 # Guess
+max_hit_magic = 166 # Guess
+att = 111 # Guess
+str = 111 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2840 # Guess
 def = 60 # Guess
 mage = 111 # Guess
 
 [rand_hobgoblin_shaman_8]
 id = 10066
+categories = ["dungeoneering_boss"]
+max_hit_crush = 258 # Guess
+max_hit_magic = 192 # Guess
+att = 126 # Guess
+str = 126 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3460 # Guess
 def = 68 # Guess
 mage = 126 # Guess
 
 [rand_hobgoblin_shaman_9]
 id = 10067
+categories = ["dungeoneering_boss"]
+max_hit_crush = 321 # Guess
+max_hit_magic = 236 # Guess
+att = 151 # Guess
+str = 151 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4520 # Guess
 def = 82 # Guess
 mage = 151 # Guess
 
 [rand_hobgoblin_shaman_10]
 id = 10068
+categories = ["dungeoneering_boss"]
+max_hit_crush = 390 # Guess
+max_hit_magic = 285 # Guess
+att = 176 # Guess
+str = 176 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5720 # Guess
 def = 96 # Guess
 mage = 176 # Guess
 
 [rand_hobgoblin_shaman_11]
 id = 10069
+categories = ["dungeoneering_boss"]
+max_hit_crush = 492 # Guess
+max_hit_magic = 356 # Guess
+att = 211 # Guess
+str = 211 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7560 # Guess
 def = 115 # Guess
 mage = 211 # Guess
 
 [rand_hobgoblin_shaman_12]
 id = 10070
+categories = ["dungeoneering_boss"]
+max_hit_crush = 645 # Guess
+max_hit_magic = 463 # Guess
+att = 261 # Guess
+str = 261 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10410 # Guess
 def = 142 # Guess
 mage = 261 # Guess
 
 [rand_hobgoblin_shaman_13]
 id = 10071
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 575 # Guess
+att = 309 # Guess
+str = 309 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13500 # Guess
 def = 168 # Guess
 mage = 309 # Guess
 
 [rand_hobgoblin_shaman_14]
 id = 10072
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 600 # Guess
+att = 362 # Guess
+str = 362 # Guess
+combat_def = "hobgoblin_geomancer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 15850 # Guess
 def = 197 # Guess
 mage = 362 # Guess
 
 [rand_boulder_beast_1_armoured]
 id = 10073
+categories = ["dungeoneering_boss"]
+max_hit_crush = 40 # Guess
+max_hit_range = 40 # Guess
+max_hit_magic = 40 # Guess
+range = 13 # Guess
+mage = 13 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 340 # Guess
 att = 13 # Guess
 str = 12 # Guess
@@ -2158,6 +2449,15 @@ examine = "Its armour is made of a hard stone."
 
 [rand_boulder_beast_1_broken]
 id = 10074
+categories = ["dungeoneering_boss"]
+max_hit_crush = 40 # Guess
+max_hit_range = 40 # Guess
+max_hit_magic = 40 # Guess
+range = 13 # Guess
+mage = 13 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 340 # Guess
 att = 13 # Guess
 str = 12 # Guess
@@ -2166,6 +2466,15 @@ examine = "Its armour is made of a hard stone."
 
 [rand_boulder_beast_2_armoured]
 id = 10075
+categories = ["dungeoneering_boss"]
+max_hit_crush = 52 # Guess
+max_hit_range = 52 # Guess
+max_hit_magic = 48 # Guess
+range = 19 # Guess
+mage = 19 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 490 # Guess
 att = 19 # Guess
 str = 17 # Guess
@@ -2173,6 +2482,15 @@ def = 16 # Guess
 
 [rand_boulder_beast_2_broken]
 id = 10076
+categories = ["dungeoneering_boss"]
+max_hit_crush = 52 # Guess
+max_hit_range = 52 # Guess
+max_hit_magic = 48 # Guess
+range = 19 # Guess
+mage = 19 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 490 # Guess
 att = 19 # Guess
 str = 17 # Guess
@@ -2180,6 +2498,15 @@ def = 16 # Guess
 
 [rand_boulder_beast_3_armoured]
 id = 10077
+categories = ["dungeoneering_boss"]
+max_hit_crush = 69 # Guess
+max_hit_range = 69 # Guess
+max_hit_magic = 60 # Guess
+range = 25 # Guess
+mage = 25 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 690 # Guess
 att = 25 # Guess
 str = 24 # Guess
@@ -2187,6 +2514,15 @@ def = 22 # Guess
 
 [rand_boulder_beast_3_broken]
 id = 10078
+categories = ["dungeoneering_boss"]
+max_hit_crush = 70 # Guess
+max_hit_range = 70 # Guess
+max_hit_magic = 61 # Guess
+range = 27 # Guess
+mage = 27 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 700 # Guess
 att = 27 # Guess
 str = 24 # Guess
@@ -2194,6 +2530,15 @@ def = 23 # Guess
 
 [rand_boulder_beast_4_armoured]
 id = 10079
+categories = ["dungeoneering_boss"]
+max_hit_crush = 90 # Guess
+max_hit_range = 90 # Guess
+max_hit_magic = 75 # Guess
+range = 35 # Guess
+mage = 35 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 940 # Guess
 att = 35 # Guess
 str = 32 # Guess
@@ -2201,6 +2546,15 @@ def = 30 # Guess
 
 [rand_boulder_beast_4_broken]
 id = 10080
+categories = ["dungeoneering_boss"]
+max_hit_crush = 90 # Guess
+max_hit_range = 90 # Guess
+max_hit_magic = 75 # Guess
+range = 35 # Guess
+mage = 35 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 940 # Guess
 att = 35 # Guess
 str = 32 # Guess
@@ -2208,6 +2562,15 @@ def = 30 # Guess
 
 [rand_boulder_beast_5_armoured]
 id = 10081
+categories = ["dungeoneering_boss"]
+max_hit_crush = 117 # Guess
+max_hit_range = 117 # Guess
+max_hit_magic = 94 # Guess
+range = 47 # Guess
+mage = 47 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1270 # Guess
 att = 47 # Guess
 str = 43 # Guess
@@ -2215,6 +2578,15 @@ def = 39 # Guess
 
 [rand_boulder_beast_5_broken]
 id = 10082
+categories = ["dungeoneering_boss"]
+max_hit_crush = 117 # Guess
+max_hit_range = 117 # Guess
+max_hit_magic = 94 # Guess
+range = 47 # Guess
+mage = 47 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1270 # Guess
 att = 47 # Guess
 str = 43 # Guess
@@ -2222,6 +2594,15 @@ def = 39 # Guess
 
 [rand_boulder_beast_6_armoured]
 id = 10083
+categories = ["dungeoneering_boss"]
+max_hit_crush = 150 # Guess
+max_hit_range = 150 # Guess
+max_hit_magic = 117 # Guess
+range = 59 # Guess
+mage = 59 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1660 # Guess
 att = 59 # Guess
 str = 57 # Guess
@@ -2229,6 +2610,15 @@ def = 55 # Guess
 
 [rand_boulder_beast_6_broken]
 id = 10084
+categories = ["dungeoneering_boss"]
+max_hit_crush = 150 # Guess
+max_hit_range = 150 # Guess
+max_hit_magic = 117 # Guess
+range = 59 # Guess
+mage = 59 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1660 # Guess
 att = 59 # Guess
 str = 57 # Guess
@@ -2236,6 +2626,15 @@ def = 55 # Guess
 
 [rand_boulder_beast_7_armoured]
 id = 10085
+categories = ["dungeoneering_boss"]
+max_hit_crush = 184 # Guess
+max_hit_range = 184 # Guess
+max_hit_magic = 141 # Guess
+range = 77 # Guess
+mage = 77 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 77 # Guess
 str = 72 # Guess
@@ -2243,6 +2642,15 @@ def = 62 # Guess
 
 [rand_boulder_beast_7_broken]
 id = 10086
+categories = ["dungeoneering_boss"]
+max_hit_crush = 184 # Guess
+max_hit_range = 184 # Guess
+max_hit_magic = 141 # Guess
+range = 77 # Guess
+mage = 77 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 77 # Guess
 str = 72 # Guess
@@ -2250,6 +2658,15 @@ def = 62 # Guess
 
 [rand_boulder_beast_8_armoured]
 id = 10087
+categories = ["dungeoneering_boss"]
+max_hit_crush = 206 # Guess
+max_hit_range = 206 # Guess
+max_hit_magic = 155 # Guess
+range = 86 # Guess
+mage = 86 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2330 # Guess
 att = 86 # Guess
 str = 81 # Guess
@@ -2257,6 +2674,15 @@ def = 69 # Guess
 
 [rand_boulder_beast_8_broken]
 id = 10088
+categories = ["dungeoneering_boss"]
+max_hit_crush = 206 # Guess
+max_hit_range = 206 # Guess
+max_hit_magic = 155 # Guess
+range = 86 # Guess
+mage = 86 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2330 # Guess
 att = 86 # Guess
 str = 81 # Guess
@@ -2264,6 +2690,15 @@ def = 69 # Guess
 
 [rand_boulder_beast_9_armoured]
 id = 10089
+categories = ["dungeoneering_boss"]
+max_hit_crush = 225 # Guess
+max_hit_range = 225 # Guess
+max_hit_magic = 169 # Guess
+range = 94 # Guess
+mage = 94 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 94 # Guess
 str = 89 # Guess
@@ -2271,6 +2706,15 @@ def = 76 # Guess
 
 [rand_boulder_beast_9_broken]
 id = 10090
+categories = ["dungeoneering_boss"]
+max_hit_crush = 225 # Guess
+max_hit_range = 225 # Guess
+max_hit_magic = 169 # Guess
+range = 94 # Guess
+mage = 94 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 94 # Guess
 str = 89 # Guess
@@ -2278,6 +2722,15 @@ def = 76 # Guess
 
 [rand_boulder_beast_10_armoured]
 id = 10091
+categories = ["dungeoneering_boss"]
+max_hit_crush = 242 # Guess
+max_hit_range = 242 # Guess
+max_hit_magic = 181 # Guess
+range = 103 # Guess
+mage = 103 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2770 # Guess
 att = 103 # Guess
 str = 96 # Guess
@@ -2285,6 +2738,15 @@ def = 79 # Guess
 
 [rand_boulder_beast_10_broken]
 id = 10092
+categories = ["dungeoneering_boss"]
+max_hit_crush = 242 # Guess
+max_hit_range = 242 # Guess
+max_hit_magic = 181 # Guess
+range = 103 # Guess
+mage = 103 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2770 # Guess
 att = 103 # Guess
 str = 96 # Guess
@@ -2292,6 +2754,15 @@ def = 79 # Guess
 
 [rand_boulder_beast_11_armoured]
 id = 10093
+categories = ["dungeoneering_boss"]
+max_hit_crush = 266 # Guess
+max_hit_range = 266 # Guess
+max_hit_magic = 197 # Guess
+range = 113 # Guess
+mage = 113 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3060 # Guess
 att = 113 # Guess
 str = 106 # Guess
@@ -2299,6 +2770,15 @@ def = 88 # Guess
 
 [rand_boulder_beast_11_broken]
 id = 10094
+categories = ["dungeoneering_boss"]
+max_hit_crush = 266 # Guess
+max_hit_range = 266 # Guess
+max_hit_magic = 197 # Guess
+range = 113 # Guess
+mage = 113 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3060 # Guess
 att = 113 # Guess
 str = 106 # Guess
@@ -2306,6 +2786,15 @@ def = 88 # Guess
 
 [rand_boulder_beast_12_armoured]
 id = 10095
+categories = ["dungeoneering_boss"]
+max_hit_crush = 303 # Guess
+max_hit_range = 303 # Guess
+max_hit_magic = 224 # Guess
+range = 130 # Guess
+mage = 130 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3510 # Guess
 att = 130 # Guess
 str = 122 # Guess
@@ -2313,6 +2802,15 @@ def = 101 # Guess
 
 [rand_boulder_beast_12_broken]
 id = 10096
+categories = ["dungeoneering_boss"]
+max_hit_crush = 303 # Guess
+max_hit_range = 303 # Guess
+max_hit_magic = 224 # Guess
+range = 130 # Guess
+mage = 130 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3510 # Guess
 att = 130 # Guess
 str = 122 # Guess
@@ -2320,6 +2818,15 @@ def = 101 # Guess
 
 [rand_boulder_beast_13_armoured]
 id = 10097
+categories = ["dungeoneering_boss"]
+max_hit_crush = 356 # Guess
+max_hit_range = 356 # Guess
+max_hit_magic = 260 # Guess
+range = 153 # Guess
+mage = 153 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4140 # Guess
 att = 153 # Guess
 str = 144 # Guess
@@ -2327,6 +2834,15 @@ def = 119 # Guess
 
 [rand_boulder_beast_13_broken]
 id = 10098
+categories = ["dungeoneering_boss"]
+max_hit_crush = 356 # Guess
+max_hit_range = 356 # Guess
+max_hit_magic = 260 # Guess
+range = 153 # Guess
+mage = 153 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4140 # Guess
 att = 153 # Guess
 str = 144 # Guess
@@ -2334,6 +2850,15 @@ def = 119 # Guess
 
 [rand_boulder_beast_14_armoured]
 id = 10099
+categories = ["dungeoneering_boss"]
+max_hit_crush = 411 # Guess
+max_hit_range = 411 # Guess
+max_hit_magic = 299 # Guess
+range = 206 # Guess
+mage = 206 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4810 # Guess
 att = 206 # Guess
 str = 160 # Guess
@@ -2341,6 +2866,15 @@ def = 110 # Guess
 
 [rand_boulder_beast_14_broken]
 id = 10100
+categories = ["dungeoneering_boss"]
+max_hit_crush = 411 # Guess
+max_hit_range = 411 # Guess
+max_hit_magic = 299 # Guess
+range = 206 # Guess
+mage = 206 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4810 # Guess
 att = 206 # Guess
 str = 160 # Guess
@@ -2348,6 +2882,15 @@ def = 110 # Guess
 
 [rand_boulder_beast_15_armoured]
 id = 10101
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 235 # Guess
+mage = 235 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5500 # Guess
 att = 235 # Guess
 str = 183 # Guess
@@ -2355,6 +2898,15 @@ def = 126 # Guess
 
 [rand_boulder_beast_15_broken]
 id = 10102
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 235 # Guess
+mage = 235 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5500 # Guess
 att = 235 # Guess
 str = 183 # Guess
@@ -2362,6 +2914,15 @@ def = 126 # Guess
 
 [rand_boulder_beast_16_armoured]
 id = 10103
+categories = ["dungeoneering_boss"]
+max_hit_crush = 534 # Guess
+max_hit_range = 534 # Guess
+max_hit_magic = 385 # Guess
+range = 269 # Guess
+mage = 269 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6290 # Guess
 att = 269 # Guess
 str = 210 # Guess
@@ -2369,6 +2930,15 @@ def = 144 # Guess
 
 [rand_boulder_beast_16_broken]
 id = 10104
+categories = ["dungeoneering_boss"]
+max_hit_crush = 534 # Guess
+max_hit_range = 534 # Guess
+max_hit_magic = 385 # Guess
+range = 269 # Guess
+mage = 269 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6290 # Guess
 att = 269 # Guess
 str = 210 # Guess
@@ -2376,6 +2946,15 @@ def = 144 # Guess
 
 [rand_boulder_beast_17_armoured]
 id = 10105
+categories = ["dungeoneering_boss"]
+max_hit_crush = 614 # Guess
+max_hit_range = 614 # Guess
+max_hit_magic = 441 # Guess
+range = 310 # Guess
+mage = 310 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7250 # Guess
 att = 310 # Guess
 str = 241 # Guess
@@ -2383,6 +2962,15 @@ def = 166 # Guess
 
 [rand_boulder_beast_17_broken]
 id = 10106
+categories = ["dungeoneering_boss"]
+max_hit_crush = 614 # Guess
+max_hit_range = 614 # Guess
+max_hit_magic = 441 # Guess
+range = 310 # Guess
+mage = 310 # Guess
+combat_def = "bulwark_beast"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7250 # Guess
 att = 310 # Guess
 str = 241 # Guess
@@ -2402,6 +2990,14 @@ id = 10110
 
 [rand_undead_archmage_1]
 id = 10111
+categories = ["dungeoneering_boss"]
+max_hit_crush = 45 # Guess
+max_hit_magic = 43 # Guess
+att = 17 # Guess
+str = 17 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 500 # Guess
 def = 9 # Guess
 mage = 17 # Guess
@@ -2409,102 +3005,237 @@ examine = "This mage died a long time ago."
 
 [rand_undead_archmage_2]
 id = 10112
+categories = ["dungeoneering_boss"]
+max_hit_crush = 62 # Guess
+max_hit_magic = 55 # Guess
+att = 24 # Guess
+str = 24 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 760 # Guess
 def = 13 # Guess
 mage = 24 # Guess
 
 [rand_undead_archmage_3]
 id = 10113
+categories = ["dungeoneering_boss"]
+max_hit_crush = 92 # Guess
+max_hit_magic = 76 # Guess
+att = 37 # Guess
+str = 37 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1220 # Guess
 def = 20 # Guess
 mage = 37 # Guess
 
 [rand_undead_archmage_4]
 id = 10114
+categories = ["dungeoneering_boss"]
+max_hit_crush = 118 # Guess
+max_hit_magic = 95 # Guess
+att = 50 # Guess
+str = 50 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1630 # Guess
 def = 27 # Guess
 mage = 50 # Guess
 
 [rand_undead_archmage_5]
 id = 10115
+categories = ["dungeoneering_boss"]
+max_hit_crush = 150 # Guess
+max_hit_magic = 117 # Guess
+att = 64 # Guess
+str = 64 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2110 # Guess
 def = 35 # Guess
 mage = 64 # Guess
 
 [rand_undead_archmage_6]
 id = 10116
+categories = ["dungeoneering_boss"]
+max_hit_crush = 184 # Guess
+max_hit_magic = 141 # Guess
+att = 75 # Guess
+str = 75 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2750 # Guess
 def = 41 # Guess
 mage = 75 # Guess
 
 [rand_undead_archmage_7]
 id = 10117
+categories = ["dungeoneering_boss"]
+max_hit_crush = 220 # Guess
+max_hit_magic = 166 # Guess
+att = 86 # Guess
+str = 86 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3450 # Guess
 def = 47 # Guess
 mage = 86 # Guess
 
 [rand_undead_archmage_8]
 id = 10118
+categories = ["dungeoneering_boss"]
+max_hit_crush = 266 # Guess
+max_hit_magic = 197 # Guess
+att = 98 # Guess
+str = 98 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4340 # Guess
 def = 54 # Guess
 mage = 98 # Guess
 
 [rand_undead_archmage_9]
 id = 10119
+categories = ["dungeoneering_boss"]
+max_hit_crush = 320 # Guess
+max_hit_magic = 235 # Guess
+att = 112 # Guess
+str = 112 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5440 # Guess
 def = 61 # Guess
 mage = 112 # Guess
 
 [rand_undead_archmage_10]
 id = 10120
+categories = ["dungeoneering_boss"]
+max_hit_crush = 381 # Guess
+max_hit_magic = 278 # Guess
+att = 126 # Guess
+str = 126 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6730 # Guess
 def = 69 # Guess
 mage = 126 # Guess
 
 [rand_undead_archmage_11]
 id = 10121
+categories = ["dungeoneering_boss"]
+max_hit_crush = 430 # Guess
+max_hit_magic = 313 # Guess
+att = 137 # Guess
+str = 137 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7790 # Guess
 def = 74 # Guess
 mage = 137 # Guess
 
 [rand_undead_archmage_12]
 id = 10122
+categories = ["dungeoneering_boss"]
+max_hit_crush = 474 # Guess
+max_hit_magic = 343 # Guess
+att = 145 # Guess
+str = 145 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8740 # Guess
 def = 79 # Guess
 mage = 145 # Guess
 
 [rand_undead_archmage_13]
 id = 10123
+categories = ["dungeoneering_boss"]
+max_hit_crush = 516 # Guess
+max_hit_magic = 373 # Guess
+att = 153 # Guess
+str = 153 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9660 # Guess
 def = 84 # Guess
 mage = 153 # Guess
 
 [rand_undead_archmage_14]
 id = 10124
+categories = ["dungeoneering_boss"]
+max_hit_crush = 561 # Guess
+max_hit_magic = 404 # Guess
+att = 160 # Guess
+str = 160 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10670 # Guess
 def = 88 # Guess
 mage = 160 # Guess
 
 [rand_undead_archmage_15]
 id = 10125
+categories = ["dungeoneering_boss"]
+max_hit_crush = 614 # Guess
+max_hit_magic = 441 # Guess
+att = 169 # Guess
+str = 169 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11850 # Guess
 def = 92 # Guess
 mage = 169 # Guess
 
 [rand_undead_archmage_16]
 id = 10126
+categories = ["dungeoneering_boss"]
+max_hit_crush = 662 # Guess
+max_hit_magic = 475 # Guess
+att = 182 # Guess
+str = 182 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12800 # Guess
 def = 100 # Guess
 mage = 182 # Guess
 
 [rand_undead_archmage_17]
 id = 10127
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_magic = 519 # Guess
+att = 200 # Guess
+str = 200 # Guess
+combat_def = "unholy_cursebearer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 14040 # Guess
 def = 109 # Guess
 mage = 200 # Guess
 
 [rand_war_demon_1]
 id = 10128
+categories = ["dungeoneering_boss"]
+max_hit_crush = 148 # Guess
+max_hit_magic = 116 # Guess
+mage = 55 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1880 # Guess
 att = 55 # Guess
 str = 51 # Guess
@@ -2513,6 +3244,13 @@ examine = "A soldier of a demon army."
 
 [rand_war_demon_2]
 id = 10129
+categories = ["dungeoneering_boss"]
+max_hit_crush = 174 # Guess
+max_hit_magic = 133 # Guess
+mage = 62 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 62 # Guess
 str = 58 # Guess
@@ -2520,6 +3258,13 @@ def = 48 # Guess
 
 [rand_war_demon_3]
 id = 10130
+categories = ["dungeoneering_boss"]
+max_hit_crush = 202 # Guess
+max_hit_magic = 153 # Guess
+mage = 70 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2800 # Guess
 att = 70 # Guess
 str = 66 # Guess
@@ -2527,6 +3272,13 @@ def = 55 # Guess
 
 [rand_war_demon_4]
 id = 10131
+categories = ["dungeoneering_boss"]
+max_hit_crush = 237 # Guess
+max_hit_magic = 178 # Guess
+mage = 79 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3420 # Guess
 att = 79 # Guess
 str = 75 # Guess
@@ -2534,6 +3286,13 @@ def = 61 # Guess
 
 [rand_war_demon_5]
 id = 10132
+categories = ["dungeoneering_boss"]
+max_hit_crush = 273 # Guess
+max_hit_magic = 203 # Guess
+mage = 88 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4090 # Guess
 att = 88 # Guess
 str = 83 # Guess
@@ -2541,6 +3300,13 @@ def = 68 # Guess
 
 [rand_war_demon_6]
 id = 10133
+categories = ["dungeoneering_boss"]
+max_hit_crush = 306 # Guess
+max_hit_magic = 226 # Guess
+mage = 96 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4710 # Guess
 att = 96 # Guess
 str = 90 # Guess
@@ -2548,6 +3314,13 @@ def = 74 # Guess
 
 [rand_war_demon_7]
 id = 10134
+categories = ["dungeoneering_boss"]
+max_hit_crush = 354 # Guess
+max_hit_magic = 259 # Guess
+mage = 107 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5630 # Guess
 att = 107 # Guess
 str = 100 # Guess
@@ -2555,6 +3328,13 @@ def = 83 # Guess
 
 [rand_war_demon_8]
 id = 10135
+categories = ["dungeoneering_boss"]
+max_hit_crush = 405 # Guess
+max_hit_magic = 295 # Guess
+mage = 118 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6630 # Guess
 att = 118 # Guess
 str = 111 # Guess
@@ -2562,6 +3342,13 @@ def = 91 # Guess
 
 [rand_war_demon_9]
 id = 10136
+categories = ["dungeoneering_boss"]
+max_hit_crush = 464 # Guess
+max_hit_magic = 336 # Guess
+mage = 130 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7800 # Guess
 att = 130 # Guess
 str = 122 # Guess
@@ -2569,6 +3356,13 @@ def = 100 # Guess
 
 [rand_war_demon_10]
 id = 10137
+categories = ["dungeoneering_boss"]
+max_hit_crush = 526 # Guess
+max_hit_magic = 380 # Guess
+mage = 141 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9090 # Guess
 att = 141 # Guess
 str = 133 # Guess
@@ -2576,6 +3370,13 @@ def = 110 # Guess
 
 [rand_war_demon_11]
 id = 10138
+categories = ["dungeoneering_boss"]
+max_hit_crush = 594 # Guess
+max_hit_magic = 427 # Guess
+mage = 154 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10490 # Guess
 att = 154 # Guess
 str = 144 # Guess
@@ -2583,6 +3384,13 @@ def = 119 # Guess
 
 [rand_war_demon_12]
 id = 10139
+categories = ["dungeoneering_boss"]
+max_hit_crush = 662 # Guess
+max_hit_magic = 475 # Guess
+mage = 165 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11920 # Guess
 att = 165 # Guess
 str = 155 # Guess
@@ -2590,6 +3398,13 @@ def = 127 # Guess
 
 [rand_war_demon_13]
 id = 10140
+categories = ["dungeoneering_boss"]
+max_hit_crush = 742 # Guess
+max_hit_magic = 531 # Guess
+mage = 178 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13660 # Guess
 att = 178 # Guess
 str = 167 # Guess
@@ -2597,6 +3412,13 @@ def = 137 # Guess
 
 [rand_war_demon_14]
 id = 10141
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 590 # Guess
+mage = 190 # Guess
+combat_def = "ballak_the_pummeller"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 15490 # Guess
 att = 190 # Guess
 str = 179 # Guess
@@ -2604,6 +3426,15 @@ def = 147 # Guess
 
 [rand_shadow_forger_1]
 id = 10143
+categories = ["dungeoneering_boss"]
+max_hit_crush = 142 # Guess
+max_hit_range = 142 # Guess
+max_hit_magic = 111 # Guess
+range = 29 # Guess
+mage = 29 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2690 # Guess
 att = 29 # Guess
 str = 23 # Guess
@@ -2612,6 +3443,15 @@ examine = "It's hanging over a deep chasm with four fleshy tentacles."
 
 [rand_shadow_forger_2]
 id = 10144
+categories = ["dungeoneering_boss"]
+max_hit_crush = 166 # Guess
+max_hit_range = 166 # Guess
+max_hit_magic = 128 # Guess
+range = 34 # Guess
+mage = 34 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3190 # Guess
 att = 34 # Guess
 str = 26 # Guess
@@ -2619,6 +3459,15 @@ def = 18 # Guess
 
 [rand_shadow_forger_3]
 id = 10145
+categories = ["dungeoneering_boss"]
+max_hit_crush = 188 # Guess
+max_hit_range = 188 # Guess
+max_hit_magic = 143 # Guess
+range = 38 # Guess
+mage = 38 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3620 # Guess
 att = 38 # Guess
 str = 30 # Guess
@@ -2626,6 +3475,15 @@ def = 21 # Guess
 
 [rand_shadow_forger_4]
 id = 10146
+categories = ["dungeoneering_boss"]
+max_hit_crush = 231 # Guess
+max_hit_range = 231 # Guess
+max_hit_magic = 173 # Guess
+range = 48 # Guess
+mage = 48 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4520 # Guess
 att = 48 # Guess
 str = 37 # Guess
@@ -2633,6 +3491,15 @@ def = 25 # Guess
 
 [rand_shadow_forger_5]
 id = 10147
+categories = ["dungeoneering_boss"]
+max_hit_crush = 279 # Guess
+max_hit_range = 279 # Guess
+max_hit_magic = 207 # Guess
+range = 58 # Guess
+mage = 58 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5510 # Guess
 att = 58 # Guess
 str = 45 # Guess
@@ -2640,6 +3507,15 @@ def = 31 # Guess
 
 [rand_shadow_forger_6]
 id = 10148
+categories = ["dungeoneering_boss"]
+max_hit_crush = 318 # Guess
+max_hit_range = 318 # Guess
+max_hit_magic = 234 # Guess
+range = 66 # Guess
+mage = 66 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6320 # Guess
 att = 66 # Guess
 str = 51 # Guess
@@ -2647,6 +3523,15 @@ def = 35 # Guess
 
 [rand_shadow_forger_7]
 id = 10149
+categories = ["dungeoneering_boss"]
+max_hit_crush = 369 # Guess
+max_hit_range = 369 # Guess
+max_hit_magic = 270 # Guess
+range = 76 # Guess
+mage = 76 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7370 # Guess
 att = 76 # Guess
 str = 60 # Guess
@@ -2654,6 +3539,15 @@ def = 41 # Guess
 
 [rand_shadow_forger_8]
 id = 10150
+categories = ["dungeoneering_boss"]
+max_hit_crush = 414 # Guess
+max_hit_range = 414 # Guess
+max_hit_magic = 301 # Guess
+range = 86 # Guess
+mage = 86 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8300 # Guess
 att = 86 # Guess
 str = 67 # Guess
@@ -2661,6 +3555,15 @@ def = 46 # Guess
 
 [rand_shadow_forger_9]
 id = 10151
+categories = ["dungeoneering_boss"]
+max_hit_crush = 462 # Guess
+max_hit_range = 462 # Guess
+max_hit_magic = 335 # Guess
+range = 96 # Guess
+mage = 96 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9290 # Guess
 att = 96 # Guess
 str = 75 # Guess
@@ -2668,6 +3571,15 @@ def = 52 # Guess
 
 [rand_shadow_forger_10]
 id = 10152
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 113 # Guess
+mage = 113 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10930 # Guess
 att = 113 # Guess
 str = 88 # Guess
@@ -2675,6 +3587,15 @@ def = 61 # Guess
 
 [rand_shadow_forger_11]
 id = 10153
+categories = ["dungeoneering_boss"]
+max_hit_crush = 622 # Guess
+max_hit_range = 622 # Guess
+max_hit_magic = 447 # Guess
+range = 130 # Guess
+mage = 130 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12600 # Guess
 att = 130 # Guess
 str = 102 # Guess
@@ -2682,6 +3603,15 @@ def = 70 # Guess
 
 [rand_shadow_forger_12]
 id = 10154
+categories = ["dungeoneering_boss"]
+max_hit_crush = 712 # Guess
+max_hit_range = 712 # Guess
+max_hit_magic = 510 # Guess
+range = 150 # Guess
+mage = 150 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 14460 # Guess
 att = 150 # Guess
 str = 116 # Guess
@@ -2689,6 +3619,15 @@ def = 80 # Guess
 
 [rand_shadow_forger_13]
 id = 10155
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 566 # Guess
+range = 166 # Guess
+mage = 166 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 16100 # Guess
 att = 166 # Guess
 str = 130 # Guess
@@ -2696,13 +3635,59 @@ def = 89 # Guess
 
 [rand_shadow_forger_14]
 id = 10156
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 181 # Guess
+mage = 181 # Guess
+combat_def = "shadow_forger_ihlakhizan"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 17520 # Guess
 att = 181 # Guess
 str = 141 # Guess
 def = 97 # Guess
 
+[rand_oclt_zombie_1]
+id = 532
+categories = ["dungeoneering_boss"]
+max_hit_slash = 237 # Guess
+max_hit_range = 237 # Guess
+range = 114 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
+hitpoints = 2570 # Guess
+att = 114 # Guess
+str = 89 # Guess
+def = 61 # Guess
+examine = "A zombie found in Daemonheim." # TODO proper examine
+
+[rand_oclt_zombie_2]
+id = 533
+categories = ["dungeoneering_boss"]
+max_hit_slash = 273 # Guess
+max_hit_range = 273 # Guess
+range = 129 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
+hitpoints = 3170 # Guess
+att = 129 # Guess
+str = 101 # Guess
+def = 69 # Guess
+examine = "A zombie found in Daemonheim." # TODO proper examine
+
 [rand_oclt_zombie_3]
 id = 11708
+categories = ["dungeoneering_boss"]
+max_hit_slash = 326 # Guess
+max_hit_range = 326 # Guess
+range = 148 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4160 # Guess
 att = 148 # Guess
 str = 116 # Guess
@@ -2710,6 +3695,13 @@ def = 80 # Guess
 
 [rand_oclt_zombie_4]
 id = 11709
+categories = ["dungeoneering_boss"]
+max_hit_slash = 370 # Guess
+max_hit_range = 370 # Guess
+range = 160 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5030 # Guess
 att = 160 # Guess
 str = 125 # Guess
@@ -2717,6 +3709,13 @@ def = 86 # Guess
 
 [rand_oclt_zombie_5]
 id = 11710
+categories = ["dungeoneering_boss"]
+max_hit_slash = 426 # Guess
+max_hit_range = 426 # Guess
+range = 173 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6140 # Guess
 att = 173 # Guess
 str = 135 # Guess
@@ -2724,6 +3723,13 @@ def = 93 # Guess
 
 [rand_oclt_zombie_6]
 id = 11711
+categories = ["dungeoneering_boss"]
+max_hit_slash = 490 # Guess
+max_hit_range = 490 # Guess
+range = 187 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7480 # Guess
 att = 187 # Guess
 str = 145 # Guess
@@ -2731,6 +3737,13 @@ def = 100 # Guess
 
 [rand_oclt_zombie_7]
 id = 11712
+categories = ["dungeoneering_boss"]
+max_hit_slash = 546 # Guess
+max_hit_range = 546 # Guess
+range = 197 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8670 # Guess
 att = 197 # Guess
 str = 153 # Guess
@@ -2738,6 +3751,13 @@ def = 105 # Guess
 
 [rand_oclt_zombie_8]
 id = 11713
+categories = ["dungeoneering_boss"]
+max_hit_slash = 670 # Guess
+max_hit_range = 670 # Guess
+range = 215 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11460 # Guess
 att = 215 # Guess
 str = 168 # Guess
@@ -2745,6 +3765,13 @@ def = 115 # Guess
 
 [rand_oclt_zombie_9]
 id = 11714
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 225 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13450 # Guess
 att = 225 # Guess
 str = 176 # Guess
@@ -2752,6 +3779,13 @@ def = 121 # Guess
 
 [rand_oclt_zombie_10]
 id = 11715
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 234 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 15500 # Guess
 att = 234 # Guess
 str = 182 # Guess
@@ -2759,6 +3793,13 @@ def = 125 # Guess
 
 [rand_oclt_zombie_11]
 id = 11716
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 227 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 18000 # Guess
 att = 227 # Guess
 str = 177 # Guess
@@ -2766,6 +3807,13 @@ def = 122 # Guess
 
 [rand_oclt_zombie_12]
 id = 11717
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 239 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 18940 # Guess
 att = 239 # Guess
 str = 187 # Guess
@@ -2773,6 +3821,13 @@ def = 128 # Guess
 
 [rand_oclt_zombie_13]
 id = 11718
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 251 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 19890 # Guess
 att = 251 # Guess
 str = 195 # Guess
@@ -2780,6 +3835,13 @@ def = 134 # Guess
 
 [rand_oclt_zombie_14]
 id = 11719
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 263 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 20860 # Guess
 att = 263 # Guess
 str = 205 # Guess
@@ -2787,6 +3849,13 @@ def = 141 # Guess
 
 [rand_oclt_zombie_15]
 id = 11720
+categories = ["dungeoneering_boss"]
+max_hit_slash = 750 # Guess
+max_hit_range = 750 # Guess
+range = 275 # Guess
+combat_def = "gravecreeper"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 21800 # Guess
 att = 275 # Guess
 str = 214 # Guess
@@ -2794,6 +3863,12 @@ def = 147 # Guess
 
 [rand_oclt_necrolord_01]
 id = 11737
+categories = ["dungeoneering_boss"]
+max_hit_magic = 101 # Guess
+mage = 56 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1530 # Guess
 att = 56 # Guess
 str = 43 # Guess
@@ -2802,6 +3877,12 @@ examine = "An immensely powerful necromancer."
 
 [rand_oclt_necrolord_02]
 id = 11738
+categories = ["dungeoneering_boss"]
+max_hit_magic = 133 # Guess
+mage = 72 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 72 # Guess
 str = 56 # Guess
@@ -2809,6 +3890,12 @@ def = 38 # Guess
 
 [rand_oclt_necrolord_03]
 id = 11739
+categories = ["dungeoneering_boss"]
+max_hit_magic = 168 # Guess
+mage = 88 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3180 # Guess
 att = 88 # Guess
 str = 68 # Guess
@@ -2816,6 +3903,12 @@ def = 47 # Guess
 
 [rand_oclt_necrolord_04]
 id = 11740
+categories = ["dungeoneering_boss"]
+max_hit_magic = 197 # Guess
+mage = 100 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3950 # Guess
 att = 100 # Guess
 str = 78 # Guess
@@ -2823,6 +3916,12 @@ def = 53 # Guess
 
 [rand_oclt_necrolord_05]
 id = 11741
+categories = ["dungeoneering_boss"]
+max_hit_magic = 232 # Guess
+mage = 114 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4880 # Guess
 att = 114 # Guess
 str = 88 # Guess
@@ -2830,6 +3929,12 @@ def = 61 # Guess
 
 [rand_oclt_necrolord_06]
 id = 11742
+categories = ["dungeoneering_boss"]
+max_hit_magic = 267 # Guess
+mage = 126 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5830 # Guess
 att = 126 # Guess
 str = 99 # Guess
@@ -2837,6 +3942,12 @@ def = 68 # Guess
 
 [rand_oclt_necrolord_07]
 id = 11743
+categories = ["dungeoneering_boss"]
+max_hit_magic = 298 # Guess
+mage = 137 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6720 # Guess
 att = 137 # Guess
 str = 107 # Guess
@@ -2844,6 +3955,12 @@ def = 74 # Guess
 
 [rand_oclt_necrolord_08]
 id = 11744
+categories = ["dungeoneering_boss"]
+max_hit_magic = 330 # Guess
+mage = 148 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7620 # Guess
 att = 148 # Guess
 str = 115 # Guess
@@ -2851,6 +3968,12 @@ def = 79 # Guess
 
 [rand_oclt_necrolord_09]
 id = 11745
+categories = ["dungeoneering_boss"]
+max_hit_magic = 360 # Guess
+mage = 158 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8500 # Guess
 att = 158 # Guess
 str = 123 # Guess
@@ -2858,6 +3981,12 @@ def = 84 # Guess
 
 [rand_oclt_necrolord_10]
 id = 11746
+categories = ["dungeoneering_boss"]
+max_hit_magic = 391 # Guess
+mage = 167 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -2865,6 +3994,12 @@ def = 89 # Guess
 
 [rand_oclt_necrolord_11]
 id = 11747
+categories = ["dungeoneering_boss"]
+max_hit_magic = 421 # Guess
+mage = 176 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10300 # Guess
 att = 176 # Guess
 str = 137 # Guess
@@ -2872,6 +4007,12 @@ def = 95 # Guess
 
 [rand_oclt_necrolord_12]
 id = 11748
+categories = ["dungeoneering_boss"]
+max_hit_magic = 450 # Guess
+mage = 184 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11190 # Guess
 att = 184 # Guess
 str = 143 # Guess
@@ -2879,6 +4020,12 @@ def = 99 # Guess
 
 [rand_oclt_necrolord_13]
 id = 11749
+categories = ["dungeoneering_boss"]
+max_hit_magic = 481 # Guess
+mage = 193 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12110 # Guess
 att = 193 # Guess
 str = 150 # Guess
@@ -2886,6 +4033,12 @@ def = 103 # Guess
 
 [rand_oclt_necrolord_14]
 id = 11750
+categories = ["dungeoneering_boss"]
+max_hit_magic = 510 # Guess
+mage = 200 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13010 # Guess
 att = 200 # Guess
 str = 156 # Guess
@@ -2893,6 +4046,12 @@ def = 107 # Guess
 
 [rand_oclt_necrolord_15]
 id = 11751
+categories = ["dungeoneering_boss"]
+max_hit_magic = 540 # Guess
+mage = 207 # Guess
+combat_def = "necrolord"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13920 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -2900,6 +4059,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_01]
 id = 11752
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -2908,6 +4076,15 @@ examine = "It looks like a magically enhanced behemoth!"
 
 [rand_oclt_runed_behemoth_me1ma0ra1_02]
 id = 11753
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -2915,6 +4092,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_03]
 id = 11754
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -2922,6 +4108,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_04]
 id = 11755
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -2929,6 +4124,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_05]
 id = 11756
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -2936,6 +4140,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_06]
 id = 11757
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -2943,6 +4156,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_07]
 id = 11758
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -2950,6 +4172,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_08]
 id = 11759
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -2957,6 +4188,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_09]
 id = 11760
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -2964,6 +4204,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_10]
 id = 11761
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -2971,6 +4220,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_11]
 id = 11762
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -2978,6 +4236,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_12]
 id = 11763
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -2985,6 +4252,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_13]
 id = 11764
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -2992,6 +4268,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_14]
 id = 11765
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -2999,6 +4284,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra1_15]
 id = 11766
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3006,6 +4300,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_01]
 id = 11767
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3013,6 +4316,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_02]
 id = 11768
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3020,6 +4332,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_03]
 id = 11769
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3027,6 +4348,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_04]
 id = 11770
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3034,6 +4364,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_05]
 id = 11771
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3041,6 +4380,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_06]
 id = 11772
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3048,6 +4396,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_07]
 id = 11773
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3055,6 +4412,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_08]
 id = 11774
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3062,6 +4428,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_09]
 id = 11775
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3069,6 +4444,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_10]
 id = 11776
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3076,6 +4460,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_11]
 id = 11777
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3083,6 +4476,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_12]
 id = 11778
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3090,6 +4492,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_13]
 id = 11779
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3097,6 +4508,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_14]
 id = 11780
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3104,6 +4524,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra0_15]
 id = 11781
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3111,6 +4540,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_01]
 id = 11782
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3118,6 +4556,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_02]
 id = 11783
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3125,6 +4572,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_03]
 id = 11784
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3132,6 +4588,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_04]
 id = 11785
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3139,6 +4604,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_05]
 id = 11786
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3146,6 +4620,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_06]
 id = 11787
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3153,6 +4636,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_07]
 id = 11788
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3160,6 +4652,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_08]
 id = 11789
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3167,6 +4668,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_09]
 id = 11790
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3174,6 +4684,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_10]
 id = 11791
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3181,6 +4700,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_11]
 id = 11792
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3188,6 +4716,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_12]
 id = 11793
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3195,6 +4732,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_13]
 id = 11794
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3202,6 +4748,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_14]
 id = 11795
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3209,6 +4764,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra0_15]
 id = 11796
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3216,6 +4780,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_01]
 id = 11797
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3223,6 +4796,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_02]
 id = 11798
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3230,6 +4812,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_03]
 id = 11799
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3237,6 +4828,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_04]
 id = 11800
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3244,6 +4844,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_05]
 id = 11801
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3251,6 +4860,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_06]
 id = 11802
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3258,6 +4876,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_07]
 id = 11803
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3265,6 +4892,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_08]
 id = 11804
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3272,6 +4908,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_09]
 id = 11805
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3279,6 +4924,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_10]
 id = 11806
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3286,6 +4940,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_11]
 id = 11807
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3293,6 +4956,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_12]
 id = 11808
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3300,6 +4972,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_13]
 id = 11809
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3307,6 +4988,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_14]
 id = 11810
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3314,6 +5004,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra1_15]
 id = 11811
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3321,6 +5020,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_01]
 id = 11812
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3328,6 +5036,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_02]
 id = 11813
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3335,6 +5052,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_03]
 id = 11814
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3342,6 +5068,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_04]
 id = 11815
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3349,6 +5084,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_05]
 id = 11816
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3356,6 +5100,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_06]
 id = 11817
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3363,6 +5116,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_07]
 id = 11818
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3370,6 +5132,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_08]
 id = 11819
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3377,6 +5148,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_09]
 id = 11820
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3384,6 +5164,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_10]
 id = 11821
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3391,6 +5180,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_11]
 id = 11822
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3398,6 +5196,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_12]
 id = 11823
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3405,6 +5212,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_13]
 id = 11824
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3412,6 +5228,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_14]
 id = 11825
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3419,6 +5244,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me1ma1ra1_15]
 id = 11826
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3426,6 +5260,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_01]
 id = 11827
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3433,6 +5276,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_02]
 id = 11828
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3440,6 +5292,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_03]
 id = 11829
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3447,6 +5308,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_04]
 id = 11830
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3454,6 +5324,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_05]
 id = 11831
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3461,6 +5340,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_06]
 id = 11832
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3468,6 +5356,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_07]
 id = 11833
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3475,6 +5372,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_08]
 id = 11834
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3482,6 +5388,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_09]
 id = 11835
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3489,6 +5404,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_10]
 id = 11836
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3496,6 +5420,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_11]
 id = 11837
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3503,6 +5436,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_12]
 id = 11838
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3510,6 +5452,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_13]
 id = 11839
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3517,6 +5468,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_14]
 id = 11840
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3524,6 +5484,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me0ma0ra1_15]
 id = 11841
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3531,6 +5500,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_01]
 id = 11842
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3538,6 +5516,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_02]
 id = 11843
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3545,6 +5532,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_03]
 id = 11844
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3552,6 +5548,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_04]
 id = 11845
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3559,6 +5564,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_05]
 id = 11846
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3566,6 +5580,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_06]
 id = 11847
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3573,6 +5596,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_07]
 id = 11848
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3580,6 +5612,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_08]
 id = 11849
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3587,6 +5628,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_09]
 id = 11850
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3594,6 +5644,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_10]
 id = 11851
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3601,6 +5660,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_11]
 id = 11852
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3608,6 +5676,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_12]
 id = 11853
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3615,6 +5692,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_13]
 id = 11854
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3622,6 +5708,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_14]
 id = 11855
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3629,6 +5724,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me0ma1ra0_15]
 id = 11856
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3636,6 +5740,15 @@ def = 111 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_01]
 id = 11857
+categories = ["dungeoneering_boss"]
+max_hit_crush = 160 # Guess
+max_hit_range = 160 # Guess
+max_hit_magic = 124 # Guess
+range = 67 # Guess
+mage = 67 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2080 # Guess
 att = 67 # Guess
 str = 52 # Guess
@@ -3643,6 +5756,15 @@ def = 36 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_02]
 id = 11858
+categories = ["dungeoneering_boss"]
+max_hit_crush = 230 # Guess
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 89 # Guess
+mage = 89 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 89 # Guess
 str = 70 # Guess
@@ -3650,6 +5772,15 @@ def = 48 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_03]
 id = 11859
+categories = ["dungeoneering_boss"]
+max_hit_crush = 309 # Guess
+max_hit_range = 309 # Guess
+max_hit_magic = 228 # Guess
+range = 112 # Guess
+mage = 112 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4760 # Guess
 att = 112 # Guess
 str = 87 # Guess
@@ -3657,6 +5788,15 @@ def = 60 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_04]
 id = 11860
+categories = ["dungeoneering_boss"]
+max_hit_crush = 386 # Guess
+max_hit_range = 386 # Guess
+max_hit_magic = 281 # Guess
+range = 132 # Guess
+mage = 132 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 132 # Guess
 str = 103 # Guess
@@ -3664,6 +5804,15 @@ def = 70 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_05]
 id = 11861
+categories = ["dungeoneering_boss"]
+max_hit_crush = 429 # Guess
+max_hit_range = 429 # Guess
+max_hit_magic = 312 # Guess
+range = 142 # Guess
+mage = 142 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7110 # Guess
 att = 142 # Guess
 str = 111 # Guess
@@ -3671,6 +5820,15 @@ def = 76 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_06]
 id = 11862
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -3678,6 +5836,15 @@ def = 81 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_07]
 id = 11863
+categories = ["dungeoneering_boss"]
+max_hit_crush = 507 # Guess
+max_hit_range = 507 # Guess
+max_hit_magic = 366 # Guess
+range = 160 # Guess
+mage = 160 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8690 # Guess
 att = 160 # Guess
 str = 124 # Guess
@@ -3685,6 +5852,15 @@ def = 85 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_08]
 id = 11864
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_range = 542 # Guess
+max_hit_magic = 391 # Guess
+range = 167 # Guess
+mage = 167 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3692,6 +5868,15 @@ def = 89 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_09]
 id = 11865
+categories = ["dungeoneering_boss"]
+max_hit_crush = 574 # Guess
+max_hit_range = 574 # Guess
+max_hit_magic = 414 # Guess
+range = 174 # Guess
+mage = 174 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10080 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3699,6 +5884,15 @@ def = 93 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_10]
 id = 11866
+categories = ["dungeoneering_boss"]
+max_hit_crush = 608 # Guess
+max_hit_range = 608 # Guess
+max_hit_magic = 437 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10770 # Guess
 att = 180 # Guess
 str = 141 # Guess
@@ -3706,6 +5900,15 @@ def = 97 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_11]
 id = 11867
+categories = ["dungeoneering_boss"]
+max_hit_crush = 638 # Guess
+max_hit_range = 638 # Guess
+max_hit_magic = 458 # Guess
+range = 186 # Guess
+mage = 186 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11410 # Guess
 att = 186 # Guess
 str = 145 # Guess
@@ -3713,6 +5916,15 @@ def = 100 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_12]
 id = 11868
+categories = ["dungeoneering_boss"]
+max_hit_crush = 668 # Guess
+max_hit_range = 668 # Guess
+max_hit_magic = 479 # Guess
+range = 192 # Guess
+mage = 192 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12050 # Guess
 att = 192 # Guess
 str = 149 # Guess
@@ -3720,6 +5932,15 @@ def = 103 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_13]
 id = 11869
+categories = ["dungeoneering_boss"]
+max_hit_crush = 698 # Guess
+max_hit_range = 698 # Guess
+max_hit_magic = 500 # Guess
+range = 197 # Guess
+mage = 197 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12690 # Guess
 att = 197 # Guess
 str = 154 # Guess
@@ -3727,6 +5948,15 @@ def = 106 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_14]
 id = 11870
+categories = ["dungeoneering_boss"]
+max_hit_crush = 724 # Guess
+max_hit_range = 724 # Guess
+max_hit_magic = 519 # Guess
+range = 202 # Guess
+mage = 202 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13270 # Guess
 att = 202 # Guess
 str = 158 # Guess
@@ -3734,6 +5964,15 @@ def = 108 # Guess
 
 [rand_oclt_runed_behemoth_me1ma0ra0_15]
 id = 11871
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 538 # Guess
+range = 207 # Guess
+mage = 207 # Guess
+combat_def = "runebound_behemoth"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13850 # Guess
 att = 207 # Guess
 str = 162 # Guess
@@ -3741,6 +5980,13 @@ def = 111 # Guess
 
 [rand_oclt_demon_1]
 id = 11872
+categories = ["dungeoneering_boss"]
+max_hit_crush = 224 # Guess
+max_hit_magic = 168 # Guess
+mage = 88 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3180 # Guess
 att = 88 # Guess
 str = 68 # Guess
@@ -3749,6 +5995,13 @@ examine = "A demon used to barking orders to its warriors."
 
 [rand_oclt_demon_2]
 id = 11873
+categories = ["dungeoneering_boss"]
+max_hit_crush = 267 # Guess
+max_hit_magic = 198 # Guess
+mage = 101 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3970 # Guess
 att = 101 # Guess
 str = 78 # Guess
@@ -3756,6 +6009,13 @@ def = 54 # Guess
 
 [rand_oclt_demon_3]
 id = 11874
+categories = ["dungeoneering_boss"]
+max_hit_crush = 312 # Guess
+max_hit_magic = 230 # Guess
+mage = 113 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4820 # Guess
 att = 113 # Guess
 str = 88 # Guess
@@ -3763,6 +6023,13 @@ def = 60 # Guess
 
 [rand_oclt_demon_4]
 id = 11875
+categories = ["dungeoneering_boss"]
+max_hit_crush = 350 # Guess
+max_hit_magic = 256 # Guess
+mage = 123 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5540 # Guess
 att = 123 # Guess
 str = 95 # Guess
@@ -3770,6 +6037,13 @@ def = 66 # Guess
 
 [rand_oclt_demon_5]
 id = 11876
+categories = ["dungeoneering_boss"]
+max_hit_crush = 416 # Guess
+max_hit_magic = 302 # Guess
+mage = 139 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6840 # Guess
 att = 139 # Guess
 str = 108 # Guess
@@ -3777,6 +6051,13 @@ def = 74 # Guess
 
 [rand_oclt_demon_6]
 id = 11877
+categories = ["dungeoneering_boss"]
+max_hit_crush = 483 # Guess
+max_hit_magic = 350 # Guess
+mage = 155 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8190 # Guess
 att = 155 # Guess
 str = 120 # Guess
@@ -3784,6 +6065,13 @@ def = 83 # Guess
 
 [rand_oclt_demon_7]
 id = 11878
+categories = ["dungeoneering_boss"]
+max_hit_crush = 542 # Guess
+max_hit_magic = 391 # Guess
+mage = 167 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9400 # Guess
 att = 167 # Guess
 str = 130 # Guess
@@ -3791,6 +6079,13 @@ def = 89 # Guess
 
 [rand_oclt_demon_8]
 id = 11879
+categories = ["dungeoneering_boss"]
+max_hit_crush = 586 # Guess
+max_hit_magic = 422 # Guess
+mage = 176 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10330 # Guess
 att = 176 # Guess
 str = 137 # Guess
@@ -3798,6 +6093,13 @@ def = 95 # Guess
 
 [rand_oclt_demon_9]
 id = 11880
+categories = ["dungeoneering_boss"]
+max_hit_crush = 669 # Guess
+max_hit_magic = 480 # Guess
+mage = 192 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12080 # Guess
 att = 192 # Guess
 str = 150 # Guess
@@ -3805,6 +6107,13 @@ def = 103 # Guess
 
 [rand_oclt_demon_10]
 id = 11881
+categories = ["dungeoneering_boss"]
+max_hit_crush = 730 # Guess
+max_hit_magic = 523 # Guess
+mage = 203 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13400 # Guess
 att = 203 # Guess
 str = 159 # Guess
@@ -3812,6 +6121,13 @@ def = 109 # Guess
 
 [rand_oclt_demon_11]
 id = 11882
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 600 # Guess
+mage = 227 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 16450 # Guess
 att = 227 # Guess
 str = 177 # Guess
@@ -3819,6 +6135,13 @@ def = 121 # Guess
 
 [rand_oclt_demon_12]
 id = 11883
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 600 # Guess
+mage = 239 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 18250 # Guess
 att = 239 # Guess
 str = 187 # Guess
@@ -3826,6 +6149,13 @@ def = 128 # Guess
 
 [rand_oclt_demon_13]
 id = 11884
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 600 # Guess
+mage = 251 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 19940 # Guess
 att = 251 # Guess
 str = 195 # Guess
@@ -3833,6 +6163,13 @@ def = 134 # Guess
 
 [rand_oclt_demon_14]
 id = 11885
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 600 # Guess
+mage = 257 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 21030 # Guess
 att = 257 # Guess
 str = 200 # Guess
@@ -3840,6 +6177,13 @@ def = 138 # Guess
 
 [rand_oclt_demon_15]
 id = 11886
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_magic = 600 # Guess
+mage = 264 # Guess
+combat_def = "yklagor_the_thunderous"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 22120 # Guess
 att = 264 # Guess
 str = 205 # Guess
@@ -3847,6 +6191,13 @@ def = 141 # Guess
 
 [rand_oclt_eyesplosion_static_01]
 id = 11895
+categories = ["dungeoneering_boss"]
+max_hit_crush = 130 # Guess
+max_hit_magic = 103 # Guess
+mage = 76 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1030 # Guess
 att = 76 # Guess
 str = 59 # Guess
@@ -3855,6 +6206,13 @@ examine = "The core of the beast."
 
 [rand_oclt_eyesplosion_static_02]
 id = 11896
+categories = ["dungeoneering_boss"]
+max_hit_crush = 228 # Guess
+max_hit_magic = 171 # Guess
+mage = 138 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1870 # Guess
 att = 138 # Guess
 str = 107 # Guess
@@ -3862,6 +6220,13 @@ def = 74 # Guess
 
 [rand_oclt_eyesplosion_static_03]
 id = 11897
+categories = ["dungeoneering_boss"]
+max_hit_crush = 285 # Guess
+max_hit_magic = 211 # Guess
+mage = 174 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2360 # Guess
 att = 174 # Guess
 str = 135 # Guess
@@ -3869,6 +6234,13 @@ def = 93 # Guess
 
 [rand_oclt_eyesplosion_static_04]
 id = 11898
+categories = ["dungeoneering_boss"]
+max_hit_crush = 326 # Guess
+max_hit_magic = 239 # Guess
+mage = 200 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2700 # Guess
 att = 200 # Guess
 str = 156 # Guess
@@ -3876,6 +6248,13 @@ def = 107 # Guess
 
 [rand_oclt_eyesplosion_static_05]
 id = 11899
+categories = ["dungeoneering_boss"]
+max_hit_crush = 358 # Guess
+max_hit_magic = 263 # Guess
+mage = 221 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2990 # Guess
 att = 221 # Guess
 str = 172 # Guess
@@ -3883,6 +6262,13 @@ def = 118 # Guess
 
 [rand_oclt_eyesplosion_static_06]
 id = 11900
+categories = ["dungeoneering_boss"]
+max_hit_crush = 384 # Guess
+max_hit_magic = 280 # Guess
+mage = 237 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3210 # Guess
 att = 237 # Guess
 str = 184 # Guess
@@ -3890,6 +6276,13 @@ def = 127 # Guess
 
 [rand_oclt_eyesplosion_static_07]
 id = 11901
+categories = ["dungeoneering_boss"]
+max_hit_crush = 405 # Guess
+max_hit_magic = 295 # Guess
+mage = 250 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3390 # Guess
 att = 250 # Guess
 str = 195 # Guess
@@ -3897,6 +6290,13 @@ def = 134 # Guess
 
 [rand_oclt_eyesplosion_static_08]
 id = 11902
+categories = ["dungeoneering_boss"]
+max_hit_crush = 424 # Guess
+max_hit_magic = 309 # Guess
+mage = 262 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3560 # Guess
 att = 262 # Guess
 str = 204 # Guess
@@ -3904,6 +6304,13 @@ def = 141 # Guess
 
 [rand_oclt_eyesplosion_static_09]
 id = 11903
+categories = ["dungeoneering_boss"]
+max_hit_crush = 441 # Guess
+max_hit_magic = 320 # Guess
+mage = 273 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3700 # Guess
 att = 273 # Guess
 str = 213 # Guess
@@ -3911,6 +6318,13 @@ def = 146 # Guess
 
 [rand_oclt_eyesplosion_static_10]
 id = 11904
+categories = ["dungeoneering_boss"]
+max_hit_crush = 456 # Guess
+max_hit_magic = 331 # Guess
+mage = 283 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3830 # Guess
 att = 283 # Guess
 str = 220 # Guess
@@ -3918,6 +6332,13 @@ def = 151 # Guess
 
 [rand_oclt_eyesplosion_static_11]
 id = 11905
+categories = ["dungeoneering_boss"]
+max_hit_crush = 470 # Guess
+max_hit_magic = 340 # Guess
+mage = 291 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3940 # Guess
 att = 291 # Guess
 str = 227 # Guess
@@ -3925,6 +6346,13 @@ def = 156 # Guess
 
 [rand_oclt_eyesplosion_static_12]
 id = 11906
+categories = ["dungeoneering_boss"]
+max_hit_crush = 482 # Guess
+max_hit_magic = 349 # Guess
+mage = 299 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4040 # Guess
 att = 299 # Guess
 str = 233 # Guess
@@ -3932,6 +6360,13 @@ def = 160 # Guess
 
 [rand_oclt_eyesplosion_static_13]
 id = 11907
+categories = ["dungeoneering_boss"]
+max_hit_crush = 492 # Guess
+max_hit_magic = 356 # Guess
+mage = 305 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4140 # Guess
 att = 305 # Guess
 str = 238 # Guess
@@ -3939,6 +6374,13 @@ def = 164 # Guess
 
 [rand_oclt_eyesplosion_static_14]
 id = 11908
+categories = ["dungeoneering_boss"]
+max_hit_crush = 502 # Guess
+max_hit_magic = 363 # Guess
+mage = 312 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4230 # Guess
 att = 312 # Guess
 str = 243 # Guess
@@ -3946,6 +6388,13 @@ def = 167 # Guess
 
 [rand_oclt_eyesplosion_static_15]
 id = 11909
+categories = ["dungeoneering_boss"]
+max_hit_crush = 513 # Guess
+max_hit_magic = 371 # Guess
+mage = 318 # Guess
+combat_def = "flesh_spoiler_core"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4320 # Guess
 att = 318 # Guess
 str = 248 # Guess
@@ -3953,6 +6402,13 @@ def = 171 # Guess
 
 [rand_oclt_eyesplosion_mobile_01]
 id = 11925
+categories = ["dungeoneering_boss"]
+max_hit_crush = 138 # Guess
+max_hit_magic = 108 # Guess
+mage = 81 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1090 # Guess
 att = 81 # Guess
 str = 63 # Guess
@@ -3961,6 +6417,13 @@ examine = "A bloated abomination. It looks fit to burst..."
 
 [rand_oclt_eyesplosion_mobile_02]
 id = 11926
+categories = ["dungeoneering_boss"]
+max_hit_crush = 238 # Guess
+max_hit_magic = 179 # Guess
+mage = 144 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1960 # Guess
 att = 144 # Guess
 str = 113 # Guess
@@ -3968,6 +6431,13 @@ def = 77 # Guess
 
 [rand_oclt_eyesplosion_mobile_03]
 id = 11927
+categories = ["dungeoneering_boss"]
+max_hit_crush = 298 # Guess
+max_hit_magic = 221 # Guess
+mage = 183 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2470 # Guess
 att = 183 # Guess
 str = 142 # Guess
@@ -3975,6 +6445,13 @@ def = 98 # Guess
 
 [rand_oclt_eyesplosion_mobile_04]
 id = 11928
+categories = ["dungeoneering_boss"]
+max_hit_crush = 340 # Guess
+max_hit_magic = 250 # Guess
+mage = 209 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2840 # Guess
 att = 209 # Guess
 str = 163 # Guess
@@ -3982,6 +6459,13 @@ def = 112 # Guess
 
 [rand_oclt_eyesplosion_mobile_05]
 id = 11929
+categories = ["dungeoneering_boss"]
+max_hit_crush = 374 # Guess
+max_hit_magic = 273 # Guess
+mage = 230 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3120 # Guess
 att = 230 # Guess
 str = 179 # Guess
@@ -3989,6 +6473,13 @@ def = 123 # Guess
 
 [rand_oclt_eyesplosion_mobile_06]
 id = 11930
+categories = ["dungeoneering_boss"]
+max_hit_crush = 400 # Guess
+max_hit_magic = 292 # Guess
+mage = 247 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3350 # Guess
 att = 247 # Guess
 str = 193 # Guess
@@ -3996,6 +6487,13 @@ def = 132 # Guess
 
 [rand_oclt_eyesplosion_mobile_07]
 id = 11931
+categories = ["dungeoneering_boss"]
+max_hit_crush = 423 # Guess
+max_hit_magic = 308 # Guess
+mage = 262 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3540 # Guess
 att = 262 # Guess
 str = 204 # Guess
@@ -4003,6 +6501,13 @@ def = 140 # Guess
 
 [rand_oclt_eyesplosion_mobile_08]
 id = 11932
+categories = ["dungeoneering_boss"]
+max_hit_crush = 442 # Guess
+max_hit_magic = 321 # Guess
+mage = 274 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3710 # Guess
 att = 274 # Guess
 str = 213 # Guess
@@ -4010,6 +6515,13 @@ def = 147 # Guess
 
 [rand_oclt_eyesplosion_mobile_09]
 id = 11933
+categories = ["dungeoneering_boss"]
+max_hit_crush = 460 # Guess
+max_hit_magic = 334 # Guess
+mage = 285 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3870 # Guess
 att = 285 # Guess
 str = 222 # Guess
@@ -4017,6 +6529,13 @@ def = 153 # Guess
 
 [rand_oclt_eyesplosion_mobile_10]
 id = 11934
+categories = ["dungeoneering_boss"]
+max_hit_crush = 476 # Guess
+max_hit_magic = 344 # Guess
+mage = 295 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3990 # Guess
 att = 295 # Guess
 str = 230 # Guess
@@ -4024,6 +6543,13 @@ def = 158 # Guess
 
 [rand_oclt_eyesplosion_mobile_11]
 id = 11935
+categories = ["dungeoneering_boss"]
+max_hit_crush = 489 # Guess
+max_hit_magic = 354 # Guess
+mage = 303 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4110 # Guess
 att = 303 # Guess
 str = 236 # Guess
@@ -4031,6 +6557,13 @@ def = 163 # Guess
 
 [rand_oclt_eyesplosion_mobile_12]
 id = 11936
+categories = ["dungeoneering_boss"]
+max_hit_crush = 502 # Guess
+max_hit_magic = 363 # Guess
+mage = 312 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4230 # Guess
 att = 312 # Guess
 str = 243 # Guess
@@ -4038,6 +6571,13 @@ def = 167 # Guess
 
 [rand_oclt_eyesplosion_mobile_13]
 id = 11937
+categories = ["dungeoneering_boss"]
+max_hit_crush = 513 # Guess
+max_hit_magic = 371 # Guess
+mage = 318 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4320 # Guess
 att = 318 # Guess
 str = 248 # Guess
@@ -4045,6 +6585,13 @@ def = 171 # Guess
 
 [rand_oclt_eyesplosion_mobile_14]
 id = 11938
+categories = ["dungeoneering_boss"]
+max_hit_crush = 524 # Guess
+max_hit_magic = 378 # Guess
+mage = 325 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4410 # Guess
 att = 325 # Guess
 str = 254 # Guess
@@ -4052,6 +6599,13 @@ def = 174 # Guess
 
 [rand_oclt_eyesplosion_mobile_15]
 id = 11939
+categories = ["dungeoneering_boss"]
+max_hit_crush = 534 # Guess
+max_hit_magic = 385 # Guess
+mage = 332 # Guess
+combat_def = "flesh_spoiler_haasghenahk"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4500 # Guess
 att = 332 # Guess
 str = 258 # Guess
@@ -4059,6 +6613,12 @@ def = 178 # Guess
 
 [rand_trio_melee_melee_01]
 id = 11940
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 117 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1360 # Guess
 att = 45 # Guess
 str = 42 # Guess
@@ -4067,6 +6627,12 @@ examine = "A former adventurer, slain and resurrected by a necrolord."
 
 [rand_trio_melee_range_01]
 id = 11941
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 93 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 990 # Guess
 att = 29 # Guess
 str = 26 # Guess
@@ -4076,6 +6642,12 @@ range = 48 # Guess
 
 [rand_trio_melee_magic_01]
 id = 11942
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 93 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 990 # Guess
 att = 22 # Guess
 str = 14 # Guess
@@ -4084,6 +6656,12 @@ mage = 45 # Guess
 
 [rand_trio_melee_melee_02]
 id = 11943
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 152 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1930 # Guess
 att = 55 # Guess
 str = 52 # Guess
@@ -4091,6 +6669,12 @@ def = 43 # Guess
 
 [rand_trio_melee_range_02]
 id = 11944
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 118 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1390 # Guess
 att = 36 # Guess
 str = 32 # Guess
@@ -4100,6 +6684,12 @@ range = 59 # Guess
 
 [rand_trio_melee_magic_02]
 id = 11945
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 118 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1390 # Guess
 att = 27 # Guess
 str = 17 # Guess
@@ -4108,6 +6698,12 @@ mage = 55 # Guess
 
 [rand_trio_melee_melee_03]
 id = 11946
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 177 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2360 # Guess
 att = 63 # Guess
 str = 59 # Guess
@@ -4115,6 +6711,12 @@ def = 49 # Guess
 
 [rand_trio_melee_range_03]
 id = 11947
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 136 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1680 # Guess
 att = 40 # Guess
 str = 36 # Guess
@@ -4124,6 +6726,12 @@ range = 67 # Guess
 
 [rand_trio_melee_magic_03]
 id = 11948
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 136 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1680 # Guess
 att = 30 # Guess
 str = 20 # Guess
@@ -4132,6 +6740,12 @@ mage = 63 # Guess
 
 [rand_trio_melee_melee_04]
 id = 11949
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 196 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2700 # Guess
 att = 69 # Guess
 str = 64 # Guess
@@ -4139,6 +6753,12 @@ def = 53 # Guess
 
 [rand_trio_melee_range_04]
 id = 11950
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 152 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1930 # Guess
 att = 44 # Guess
 str = 39 # Guess
@@ -4148,6 +6768,12 @@ range = 73 # Guess
 
 [rand_trio_melee_magic_04]
 id = 11951
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 152 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1930 # Guess
 att = 33 # Guess
 str = 21 # Guess
@@ -4156,6 +6782,12 @@ mage = 68 # Guess
 
 [rand_trio_melee_melee_05]
 id = 11952
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 214 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3020 # Guess
 att = 73 # Guess
 str = 69 # Guess
@@ -4163,6 +6795,12 @@ def = 57 # Guess
 
 [rand_trio_melee_range_05]
 id = 11953
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 165 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2150 # Guess
 att = 48 # Guess
 str = 42 # Guess
@@ -4172,6 +6810,12 @@ range = 79 # Guess
 
 [rand_trio_melee_magic_05]
 id = 11954
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 165 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2150 # Guess
 att = 36 # Guess
 str = 23 # Guess
@@ -4180,6 +6824,12 @@ mage = 73 # Guess
 
 [rand_trio_melee_melee_06]
 id = 11955
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 230 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3290 # Guess
 att = 77 # Guess
 str = 72 # Guess
@@ -4187,6 +6837,12 @@ def = 60 # Guess
 
 [rand_trio_melee_range_06]
 id = 11956
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 178 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2390 # Guess
 att = 50 # Guess
 str = 45 # Guess
@@ -4196,6 +6852,12 @@ range = 83 # Guess
 
 [rand_trio_melee_magic_06]
 id = 11957
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 178 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2390 # Guess
 att = 38 # Guess
 str = 24 # Guess
@@ -4204,6 +6866,12 @@ mage = 78 # Guess
 
 [rand_trio_melee_melee_07]
 id = 11958
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 243 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3530 # Guess
 att = 81 # Guess
 str = 76 # Guess
@@ -4211,6 +6879,12 @@ def = 62 # Guess
 
 [rand_trio_melee_range_07]
 id = 11959
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 190 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2590 # Guess
 att = 53 # Guess
 str = 47 # Guess
@@ -4220,6 +6894,12 @@ range = 89 # Guess
 
 [rand_trio_melee_magic_07]
 id = 11960
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 190 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2590 # Guess
 att = 40 # Guess
 str = 26 # Guess
@@ -4228,6 +6908,12 @@ mage = 82 # Guess
 
 [rand_trio_melee_melee_08]
 id = 11961
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 261 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3860 # Guess
 att = 86 # Guess
 str = 80 # Guess
@@ -4235,6 +6921,12 @@ def = 66 # Guess
 
 [rand_trio_melee_range_08]
 id = 11962
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 204 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 56 # Guess
 str = 50 # Guess
@@ -4244,6 +6936,12 @@ range = 93 # Guess
 
 [rand_trio_melee_magic_08]
 id = 11963
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 204 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 42 # Guess
 str = 27 # Guess
@@ -4252,6 +6950,12 @@ mage = 87 # Guess
 
 [rand_trio_melee_melee_09]
 id = 11964
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 284 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4280 # Guess
 att = 91 # Guess
 str = 85 # Guess
@@ -4259,6 +6963,12 @@ def = 70 # Guess
 
 [rand_trio_melee_range_09]
 id = 11965
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 226 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3230 # Guess
 att = 61 # Guess
 str = 54 # Guess
@@ -4268,6 +6978,12 @@ range = 101 # Guess
 
 [rand_trio_melee_magic_09]
 id = 11966
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 226 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3230 # Guess
 att = 46 # Guess
 str = 30 # Guess
@@ -4276,6 +6992,12 @@ mage = 94 # Guess
 
 [rand_trio_melee_melee_10]
 id = 11967
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 308 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4730 # Guess
 att = 96 # Guess
 str = 91 # Guess
@@ -4283,6 +7005,12 @@ def = 75 # Guess
 
 [rand_trio_melee_range_10]
 id = 11968
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 248 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3620 # Guess
 att = 65 # Guess
 str = 58 # Guess
@@ -4292,6 +7020,12 @@ range = 108 # Guess
 
 [rand_trio_melee_magic_10]
 id = 11969
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 248 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3620 # Guess
 att = 49 # Guess
 str = 32 # Guess
@@ -4300,6 +7034,12 @@ mage = 101 # Guess
 
 [rand_trio_melee_melee_11]
 id = 11970
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 330 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5160 # Guess
 att = 102 # Guess
 str = 95 # Guess
@@ -4307,6 +7047,12 @@ def = 79 # Guess
 
 [rand_trio_melee_range_11]
 id = 11971
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 270 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4030 # Guess
 att = 69 # Guess
 str = 62 # Guess
@@ -4316,6 +7062,12 @@ range = 115 # Guess
 
 [rand_trio_melee_magic_11]
 id = 11972
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 270 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4030 # Guess
 att = 53 # Guess
 str = 34 # Guess
@@ -4324,6 +7076,12 @@ mage = 108 # Guess
 
 [rand_trio_melee_melee_12]
 id = 11973
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 351 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5570 # Guess
 att = 106 # Guess
 str = 100 # Guess
@@ -4331,6 +7089,12 @@ def = 82 # Guess
 
 [rand_trio_melee_range_12]
 id = 11974
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 290 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4390 # Guess
 att = 74 # Guess
 str = 65 # Guess
@@ -4340,6 +7104,12 @@ range = 122 # Guess
 
 [rand_trio_melee_magic_12]
 id = 11975
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 290 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4390 # Guess
 att = 55 # Guess
 str = 36 # Guess
@@ -4348,6 +7118,12 @@ mage = 114 # Guess
 
 [rand_trio_melee_melee_13]
 id = 11976
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 375 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6040 # Guess
 att = 111 # Guess
 str = 105 # Guess
@@ -4355,6 +7131,12 @@ def = 86 # Guess
 
 [rand_trio_melee_range_13]
 id = 11977
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 312 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4820 # Guess
 att = 78 # Guess
 str = 69 # Guess
@@ -4364,6 +7146,12 @@ range = 129 # Guess
 
 [rand_trio_melee_magic_13]
 id = 11978
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 312 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4820 # Guess
 att = 58 # Guess
 str = 38 # Guess
@@ -4372,6 +7160,12 @@ mage = 120 # Guess
 
 [rand_trio_melee_melee_14]
 id = 11979
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 396 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6450 # Guess
 att = 116 # Guess
 str = 109 # Guess
@@ -4379,6 +7173,12 @@ def = 90 # Guess
 
 [rand_trio_melee_range_14]
 id = 11980
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 332 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5190 # Guess
 att = 81 # Guess
 str = 72 # Guess
@@ -4388,6 +7188,12 @@ range = 135 # Guess
 
 [rand_trio_melee_magic_14]
 id = 11981
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 332 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5190 # Guess
 att = 61 # Guess
 str = 39 # Guess
@@ -4396,6 +7202,12 @@ mage = 126 # Guess
 
 [rand_trio_melee_melee_15]
 id = 11982
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 418 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6900 # Guess
 att = 121 # Guess
 str = 113 # Guess
@@ -4403,6 +7215,12 @@ def = 93 # Guess
 
 [rand_trio_melee_range_15]
 id = 11983
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 352 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5600 # Guess
 att = 85 # Guess
 str = 75 # Guess
@@ -4412,6 +7230,12 @@ range = 141 # Guess
 
 [rand_trio_melee_magic_15]
 id = 11984
+attack_speed = 4
+categories = ["dungeoneering_boss"]
+max_hit_slash = 352 # Guess
+combat_def = "skeletal_warrior"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5600 # Guess
 att = 64 # Guess
 str = 41 # Guess
@@ -4420,6 +7244,11 @@ mage = 131 # Guess
 
 [rand_trio_magic_melee_01]
 id = 11999
+categories = ["dungeoneering_boss"]
+max_hit_magic = 84 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1150 # Guess
 att = 24 # Guess
 str = 15 # Guess
@@ -4429,6 +7258,11 @@ examine = "A former adventurer, slain and resurrected by a necrolord."
 
 [rand_trio_magic_range_01]
 id = 12000
+categories = ["dungeoneering_boss"]
+max_hit_magic = 84 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1150 # Guess
 att = 24 # Guess
 str = 15 # Guess
@@ -4437,6 +7271,11 @@ mage = 49 # Guess
 
 [rand_trio_magic_magic_01]
 id = 12001
+categories = ["dungeoneering_boss"]
+max_hit_magic = 84 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1150 # Guess
 att = 24 # Guess
 str = 15 # Guess
@@ -4445,6 +7284,11 @@ mage = 49 # Guess
 
 [rand_trio_magic_melee_02]
 id = 12002
+categories = ["dungeoneering_boss"]
+max_hit_magic = 106 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1650 # Guess
 att = 30 # Guess
 str = 20 # Guess
@@ -4453,6 +7297,11 @@ mage = 62 # Guess
 
 [rand_trio_magic_range_02]
 id = 12003
+categories = ["dungeoneering_boss"]
+max_hit_magic = 106 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1650 # Guess
 att = 30 # Guess
 str = 20 # Guess
@@ -4461,6 +7310,11 @@ mage = 62 # Guess
 
 [rand_trio_magic_magic_02]
 id = 12004
+categories = ["dungeoneering_boss"]
+max_hit_magic = 106 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1650 # Guess
 att = 30 # Guess
 str = 20 # Guess
@@ -4469,6 +7323,11 @@ mage = 62 # Guess
 
 [rand_trio_magic_melee_03]
 id = 12005
+categories = ["dungeoneering_boss"]
+max_hit_magic = 121 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2000 # Guess
 att = 34 # Guess
 str = 22 # Guess
@@ -4477,6 +7336,11 @@ mage = 70 # Guess
 
 [rand_trio_magic_range_03]
 id = 12006
+categories = ["dungeoneering_boss"]
+max_hit_magic = 121 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2000 # Guess
 att = 34 # Guess
 str = 22 # Guess
@@ -4485,6 +7349,11 @@ mage = 70 # Guess
 
 [rand_trio_magic_magic_03]
 id = 12007
+categories = ["dungeoneering_boss"]
+max_hit_magic = 121 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2000 # Guess
 att = 34 # Guess
 str = 22 # Guess
@@ -4493,6 +7362,11 @@ mage = 70 # Guess
 
 [rand_trio_magic_melee_04]
 id = 12008
+categories = ["dungeoneering_boss"]
+max_hit_magic = 133 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 37 # Guess
 str = 24 # Guess
@@ -4501,6 +7375,11 @@ mage = 77 # Guess
 
 [rand_trio_magic_range_04]
 id = 12009
+categories = ["dungeoneering_boss"]
+max_hit_magic = 133 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 37 # Guess
 str = 24 # Guess
@@ -4509,6 +7388,11 @@ mage = 77 # Guess
 
 [rand_trio_magic_magic_04]
 id = 12010
+categories = ["dungeoneering_boss"]
+max_hit_magic = 133 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 37 # Guess
 str = 24 # Guess
@@ -4517,6 +7401,11 @@ mage = 77 # Guess
 
 [rand_trio_magic_melee_05]
 id = 12011
+categories = ["dungeoneering_boss"]
+max_hit_magic = 144 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 40 # Guess
 str = 26 # Guess
@@ -4525,6 +7414,11 @@ mage = 82 # Guess
 
 [rand_trio_magic_range_05]
 id = 12012
+categories = ["dungeoneering_boss"]
+max_hit_magic = 144 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 40 # Guess
 str = 26 # Guess
@@ -4533,6 +7427,11 @@ mage = 82 # Guess
 
 [rand_trio_magic_magic_05]
 id = 12013
+categories = ["dungeoneering_boss"]
+max_hit_magic = 144 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 40 # Guess
 str = 26 # Guess
@@ -4541,6 +7440,11 @@ mage = 82 # Guess
 
 [rand_trio_magic_melee_06]
 id = 12014
+categories = ["dungeoneering_boss"]
+max_hit_magic = 154 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 42 # Guess
 str = 27 # Guess
@@ -4549,6 +7453,11 @@ mage = 87 # Guess
 
 [rand_trio_magic_range_06]
 id = 12015
+categories = ["dungeoneering_boss"]
+max_hit_magic = 154 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 42 # Guess
 str = 27 # Guess
@@ -4557,6 +7466,11 @@ mage = 87 # Guess
 
 [rand_trio_magic_magic_06]
 id = 12016
+categories = ["dungeoneering_boss"]
+max_hit_magic = 154 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 42 # Guess
 str = 27 # Guess
@@ -4565,6 +7479,11 @@ mage = 87 # Guess
 
 [rand_trio_magic_melee_07]
 id = 12017
+categories = ["dungeoneering_boss"]
+max_hit_magic = 163 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3040 # Guess
 att = 44 # Guess
 str = 29 # Guess
@@ -4573,6 +7492,11 @@ mage = 91 # Guess
 
 [rand_trio_magic_range_07]
 id = 12018
+categories = ["dungeoneering_boss"]
+max_hit_magic = 163 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3040 # Guess
 att = 44 # Guess
 str = 29 # Guess
@@ -4581,6 +7505,11 @@ mage = 91 # Guess
 
 [rand_trio_magic_magic_07]
 id = 12019
+categories = ["dungeoneering_boss"]
+max_hit_magic = 163 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3040 # Guess
 att = 44 # Guess
 str = 29 # Guess
@@ -4589,6 +7518,11 @@ mage = 91 # Guess
 
 [rand_trio_magic_melee_08]
 id = 12020
+categories = ["dungeoneering_boss"]
+max_hit_magic = 174 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3340 # Guess
 att = 47 # Guess
 str = 30 # Guess
@@ -4597,6 +7531,11 @@ mage = 96 # Guess
 
 [rand_trio_magic_range_08]
 id = 12021
+categories = ["dungeoneering_boss"]
+max_hit_magic = 174 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3340 # Guess
 att = 47 # Guess
 str = 30 # Guess
@@ -4605,6 +7544,11 @@ mage = 96 # Guess
 
 [rand_trio_magic_magic_08]
 id = 12022
+categories = ["dungeoneering_boss"]
+max_hit_magic = 174 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3340 # Guess
 att = 47 # Guess
 str = 30 # Guess
@@ -4613,6 +7557,11 @@ mage = 96 # Guess
 
 [rand_trio_magic_melee_09]
 id = 12023
+categories = ["dungeoneering_boss"]
+max_hit_magic = 190 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3750 # Guess
 att = 50 # Guess
 str = 32 # Guess
@@ -4621,6 +7570,11 @@ mage = 103 # Guess
 
 [rand_trio_magic_range_09]
 id = 12024
+categories = ["dungeoneering_boss"]
+max_hit_magic = 190 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3750 # Guess
 att = 50 # Guess
 str = 32 # Guess
@@ -4629,6 +7583,11 @@ mage = 103 # Guess
 
 [rand_trio_magic_magic_09]
 id = 12025
+categories = ["dungeoneering_boss"]
+max_hit_magic = 190 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3750 # Guess
 att = 50 # Guess
 str = 32 # Guess
@@ -4637,6 +7596,11 @@ mage = 103 # Guess
 
 [rand_trio_magic_melee_10]
 id = 12026
+categories = ["dungeoneering_boss"]
+max_hit_magic = 206 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4170 # Guess
 att = 54 # Guess
 str = 35 # Guess
@@ -4645,6 +7609,11 @@ mage = 110 # Guess
 
 [rand_trio_magic_range_10]
 id = 12027
+categories = ["dungeoneering_boss"]
+max_hit_magic = 206 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4170 # Guess
 att = 54 # Guess
 str = 35 # Guess
@@ -4653,6 +7622,11 @@ mage = 110 # Guess
 
 [rand_trio_magic_magic_10]
 id = 12028
+categories = ["dungeoneering_boss"]
+max_hit_magic = 206 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4170 # Guess
 att = 54 # Guess
 str = 35 # Guess
@@ -4661,6 +7635,11 @@ mage = 110 # Guess
 
 [rand_trio_magic_melee_11]
 id = 12029
+categories = ["dungeoneering_boss"]
+max_hit_magic = 222 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4590 # Guess
 att = 57 # Guess
 str = 37 # Guess
@@ -4669,6 +7648,11 @@ mage = 117 # Guess
 
 [rand_trio_magic_range_11]
 id = 12030
+categories = ["dungeoneering_boss"]
+max_hit_magic = 222 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4590 # Guess
 att = 57 # Guess
 str = 37 # Guess
@@ -4677,6 +7661,11 @@ mage = 117 # Guess
 
 [rand_trio_magic_magic_11]
 id = 12031
+categories = ["dungeoneering_boss"]
+max_hit_magic = 222 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4590 # Guess
 att = 57 # Guess
 str = 37 # Guess
@@ -4685,6 +7674,11 @@ mage = 117 # Guess
 
 [rand_trio_magic_melee_12]
 id = 12032
+categories = ["dungeoneering_boss"]
+max_hit_magic = 236 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4990 # Guess
 att = 60 # Guess
 str = 39 # Guess
@@ -4693,6 +7687,11 @@ mage = 123 # Guess
 
 [rand_trio_magic_range_12]
 id = 12033
+categories = ["dungeoneering_boss"]
+max_hit_magic = 236 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4990 # Guess
 att = 60 # Guess
 str = 39 # Guess
@@ -4701,6 +7700,11 @@ mage = 123 # Guess
 
 [rand_trio_magic_magic_12]
 id = 12034
+categories = ["dungeoneering_boss"]
+max_hit_magic = 236 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4990 # Guess
 att = 60 # Guess
 str = 39 # Guess
@@ -4709,6 +7713,11 @@ mage = 123 # Guess
 
 [rand_trio_magic_melee_13]
 id = 12035
+categories = ["dungeoneering_boss"]
+max_hit_magic = 251 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5390 # Guess
 att = 63 # Guess
 str = 40 # Guess
@@ -4717,6 +7726,11 @@ mage = 129 # Guess
 
 [rand_trio_magic_range_13]
 id = 12036
+categories = ["dungeoneering_boss"]
+max_hit_magic = 251 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5390 # Guess
 att = 63 # Guess
 str = 40 # Guess
@@ -4725,6 +7739,11 @@ mage = 129 # Guess
 
 [rand_trio_magic_magic_13]
 id = 12037
+categories = ["dungeoneering_boss"]
+max_hit_magic = 251 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5390 # Guess
 att = 63 # Guess
 str = 40 # Guess
@@ -4733,6 +7752,11 @@ mage = 129 # Guess
 
 [rand_trio_magic_melee_14]
 id = 12038
+categories = ["dungeoneering_boss"]
+max_hit_magic = 266 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5800 # Guess
 att = 65 # Guess
 str = 42 # Guess
@@ -4741,6 +7765,11 @@ mage = 134 # Guess
 
 [rand_trio_magic_range_14]
 id = 12039
+categories = ["dungeoneering_boss"]
+max_hit_magic = 266 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5800 # Guess
 att = 65 # Guess
 str = 42 # Guess
@@ -4749,6 +7778,11 @@ mage = 134 # Guess
 
 [rand_trio_magic_magic_14]
 id = 12040
+categories = ["dungeoneering_boss"]
+max_hit_magic = 266 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5800 # Guess
 att = 65 # Guess
 str = 42 # Guess
@@ -4757,6 +7791,11 @@ mage = 134 # Guess
 
 [rand_trio_magic_melee_15]
 id = 12041
+categories = ["dungeoneering_boss"]
+max_hit_magic = 281 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 68 # Guess
 str = 44 # Guess
@@ -4765,6 +7804,11 @@ mage = 140 # Guess
 
 [rand_trio_magic_range_15]
 id = 12042
+categories = ["dungeoneering_boss"]
+max_hit_magic = 281 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 68 # Guess
 str = 44 # Guess
@@ -4773,6 +7817,11 @@ mage = 140 # Guess
 
 [rand_trio_magic_magic_15]
 id = 12043
+categories = ["dungeoneering_boss"]
+max_hit_magic = 281 # Guess
+combat_def = "skeletal_sorcerer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 68 # Guess
 str = 44 # Guess
@@ -4781,6 +7830,11 @@ mage = 140 # Guess
 
 [rand_trio_range_melee_01]
 id = 12044
+categories = ["dungeoneering_boss"]
+max_hit_range = 104 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1150 # Guess
 att = 32 # Guess
 str = 29 # Guess
@@ -4791,6 +7845,11 @@ examine = "A former adventurer, slain and resurrected by a necrolord."
 
 [rand_trio_range_range_01]
 id = 12045
+categories = ["dungeoneering_boss"]
+max_hit_range = 104 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1150 # Guess
 att = 32 # Guess
 str = 29 # Guess
@@ -4800,6 +7859,12 @@ range = 53 # Guess
 
 [rand_trio_range_magic_01]
 id = 12046
+categories = ["dungeoneering_boss"]
+max_hit_range = 104 # Guess
+range = 24 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1150 # Guess
 att = 24 # Guess
 str = 15 # Guess
@@ -4808,6 +7873,11 @@ mage = 49 # Guess
 
 [rand_trio_range_melee_02]
 id = 12047
+categories = ["dungeoneering_boss"]
+max_hit_range = 135 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1650 # Guess
 att = 40 # Guess
 str = 36 # Guess
@@ -4817,6 +7887,11 @@ range = 67 # Guess
 
 [rand_trio_range_range_02]
 id = 12048
+categories = ["dungeoneering_boss"]
+max_hit_range = 135 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1650 # Guess
 att = 40 # Guess
 str = 36 # Guess
@@ -4826,6 +7901,12 @@ range = 67 # Guess
 
 [rand_trio_range_magic_02]
 id = 12049
+categories = ["dungeoneering_boss"]
+max_hit_range = 135 # Guess
+range = 30 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 1650 # Guess
 att = 30 # Guess
 str = 20 # Guess
@@ -4834,6 +7915,11 @@ mage = 62 # Guess
 
 [rand_trio_range_melee_03]
 id = 12050
+categories = ["dungeoneering_boss"]
+max_hit_range = 156 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2000 # Guess
 att = 45 # Guess
 str = 40 # Guess
@@ -4843,6 +7929,11 @@ range = 75 # Guess
 
 [rand_trio_range_range_03]
 id = 12051
+categories = ["dungeoneering_boss"]
+max_hit_range = 156 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2000 # Guess
 att = 45 # Guess
 str = 40 # Guess
@@ -4852,6 +7943,12 @@ range = 75 # Guess
 
 [rand_trio_range_magic_03]
 id = 12052
+categories = ["dungeoneering_boss"]
+max_hit_range = 156 # Guess
+range = 34 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2000 # Guess
 att = 34 # Guess
 str = 22 # Guess
@@ -4860,6 +7957,11 @@ mage = 70 # Guess
 
 [rand_trio_range_melee_04]
 id = 12053
+categories = ["dungeoneering_boss"]
+max_hit_range = 174 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 50 # Guess
 str = 44 # Guess
@@ -4869,6 +7971,11 @@ range = 82 # Guess
 
 [rand_trio_range_range_04]
 id = 12054
+categories = ["dungeoneering_boss"]
+max_hit_range = 174 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 50 # Guess
 str = 44 # Guess
@@ -4878,6 +7985,12 @@ range = 82 # Guess
 
 [rand_trio_range_magic_04]
 id = 12055
+categories = ["dungeoneering_boss"]
+max_hit_range = 174 # Guess
+range = 37 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2310 # Guess
 att = 37 # Guess
 str = 24 # Guess
@@ -4886,6 +7999,11 @@ mage = 77 # Guess
 
 [rand_trio_range_melee_05]
 id = 12056
+categories = ["dungeoneering_boss"]
+max_hit_range = 189 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 52 # Guess
 str = 47 # Guess
@@ -4895,6 +8013,11 @@ range = 87 # Guess
 
 [rand_trio_range_range_05]
 id = 12057
+categories = ["dungeoneering_boss"]
+max_hit_range = 189 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 52 # Guess
 str = 47 # Guess
@@ -4904,6 +8027,12 @@ range = 87 # Guess
 
 [rand_trio_range_magic_05]
 id = 12058
+categories = ["dungeoneering_boss"]
+max_hit_range = 189 # Guess
+range = 40 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2570 # Guess
 att = 40 # Guess
 str = 26 # Guess
@@ -4912,6 +8041,11 @@ mage = 82 # Guess
 
 [rand_trio_range_melee_06]
 id = 12059
+categories = ["dungeoneering_boss"]
+max_hit_range = 204 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 56 # Guess
 str = 50 # Guess
@@ -4921,6 +8055,11 @@ range = 93 # Guess
 
 [rand_trio_range_range_06]
 id = 12060
+categories = ["dungeoneering_boss"]
+max_hit_range = 204 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 56 # Guess
 str = 50 # Guess
@@ -4930,6 +8069,12 @@ range = 93 # Guess
 
 [rand_trio_range_magic_06]
 id = 12061
+categories = ["dungeoneering_boss"]
+max_hit_range = 204 # Guess
+range = 42 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2830 # Guess
 att = 42 # Guess
 str = 27 # Guess
@@ -4938,6 +8083,11 @@ mage = 87 # Guess
 
 [rand_trio_range_melee_07]
 id = 12062
+categories = ["dungeoneering_boss"]
+max_hit_range = 216 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3040 # Guess
 att = 58 # Guess
 str = 52 # Guess
@@ -4947,6 +8097,11 @@ range = 97 # Guess
 
 [rand_trio_range_range_07]
 id = 12063
+categories = ["dungeoneering_boss"]
+max_hit_range = 216 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3040 # Guess
 att = 58 # Guess
 str = 52 # Guess
@@ -4956,6 +8111,12 @@ range = 97 # Guess
 
 [rand_trio_range_magic_07]
 id = 12064
+categories = ["dungeoneering_boss"]
+max_hit_range = 216 # Guess
+range = 44 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3040 # Guess
 att = 44 # Guess
 str = 29 # Guess
@@ -4964,6 +8125,11 @@ mage = 91 # Guess
 
 [rand_trio_range_melee_08]
 id = 12065
+categories = ["dungeoneering_boss"]
+max_hit_range = 232 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3340 # Guess
 att = 62 # Guess
 str = 55 # Guess
@@ -4973,6 +8139,11 @@ range = 103 # Guess
 
 [rand_trio_range_range_08]
 id = 12066
+categories = ["dungeoneering_boss"]
+max_hit_range = 232 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3340 # Guess
 att = 62 # Guess
 str = 55 # Guess
@@ -4982,6 +8153,12 @@ range = 103 # Guess
 
 [rand_trio_range_magic_08]
 id = 12067
+categories = ["dungeoneering_boss"]
+max_hit_range = 232 # Guess
+range = 47 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3340 # Guess
 att = 47 # Guess
 str = 30 # Guess
@@ -4990,6 +8167,11 @@ mage = 96 # Guess
 
 [rand_trio_range_melee_09]
 id = 12068
+categories = ["dungeoneering_boss"]
+max_hit_range = 255 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3750 # Guess
 att = 67 # Guess
 str = 59 # Guess
@@ -4999,6 +8181,11 @@ range = 111 # Guess
 
 [rand_trio_range_range_09]
 id = 12069
+categories = ["dungeoneering_boss"]
+max_hit_range = 255 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3750 # Guess
 att = 67 # Guess
 str = 59 # Guess
@@ -5008,6 +8195,12 @@ range = 111 # Guess
 
 [rand_trio_range_magic_09]
 id = 12070
+categories = ["dungeoneering_boss"]
+max_hit_range = 255 # Guess
+range = 50 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3750 # Guess
 att = 50 # Guess
 str = 32 # Guess
@@ -5016,6 +8209,11 @@ mage = 103 # Guess
 
 [rand_trio_range_melee_10]
 id = 12071
+categories = ["dungeoneering_boss"]
+max_hit_range = 278 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4170 # Guess
 att = 71 # Guess
 str = 63 # Guess
@@ -5025,6 +8223,11 @@ range = 118 # Guess
 
 [rand_trio_range_range_10]
 id = 12072
+categories = ["dungeoneering_boss"]
+max_hit_range = 278 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4170 # Guess
 att = 71 # Guess
 str = 63 # Guess
@@ -5034,6 +8237,12 @@ range = 118 # Guess
 
 [rand_trio_range_magic_10]
 id = 12073
+categories = ["dungeoneering_boss"]
+max_hit_range = 278 # Guess
+range = 54 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4170 # Guess
 att = 54 # Guess
 str = 35 # Guess
@@ -5042,6 +8251,11 @@ mage = 110 # Guess
 
 [rand_trio_range_melee_11]
 id = 12074
+categories = ["dungeoneering_boss"]
+max_hit_range = 300 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4590 # Guess
 att = 75 # Guess
 str = 67 # Guess
@@ -5051,6 +8265,11 @@ range = 125 # Guess
 
 [rand_trio_range_range_11]
 id = 12075
+categories = ["dungeoneering_boss"]
+max_hit_range = 300 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4590 # Guess
 att = 75 # Guess
 str = 67 # Guess
@@ -5060,6 +8279,12 @@ range = 125 # Guess
 
 [rand_trio_range_magic_11]
 id = 12076
+categories = ["dungeoneering_boss"]
+max_hit_range = 300 # Guess
+range = 57 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4590 # Guess
 att = 57 # Guess
 str = 37 # Guess
@@ -5068,6 +8293,11 @@ mage = 117 # Guess
 
 [rand_trio_range_melee_12]
 id = 12077
+categories = ["dungeoneering_boss"]
+max_hit_range = 321 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4990 # Guess
 att = 79 # Guess
 str = 70 # Guess
@@ -5077,6 +8307,11 @@ range = 131 # Guess
 
 [rand_trio_range_range_12]
 id = 12078
+categories = ["dungeoneering_boss"]
+max_hit_range = 321 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4990 # Guess
 att = 79 # Guess
 str = 70 # Guess
@@ -5086,6 +8321,12 @@ range = 131 # Guess
 
 [rand_trio_range_magic_12]
 id = 12079
+categories = ["dungeoneering_boss"]
+max_hit_range = 321 # Guess
+range = 60 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4990 # Guess
 att = 60 # Guess
 str = 39 # Guess
@@ -5094,6 +8335,11 @@ mage = 123 # Guess
 
 [rand_trio_range_melee_13]
 id = 12080
+categories = ["dungeoneering_boss"]
+max_hit_range = 342 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5390 # Guess
 att = 83 # Guess
 str = 73 # Guess
@@ -5103,6 +8349,11 @@ range = 138 # Guess
 
 [rand_trio_range_range_13]
 id = 12081
+categories = ["dungeoneering_boss"]
+max_hit_range = 342 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5390 # Guess
 att = 83 # Guess
 str = 73 # Guess
@@ -5112,6 +8363,12 @@ range = 138 # Guess
 
 [rand_trio_range_magic_13]
 id = 12082
+categories = ["dungeoneering_boss"]
+max_hit_range = 342 # Guess
+range = 63 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5390 # Guess
 att = 63 # Guess
 str = 40 # Guess
@@ -5120,6 +8377,11 @@ mage = 129 # Guess
 
 [rand_trio_range_melee_14]
 id = 12083
+categories = ["dungeoneering_boss"]
+max_hit_range = 363 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5800 # Guess
 att = 87 # Guess
 str = 77 # Guess
@@ -5129,6 +8391,11 @@ range = 144 # Guess
 
 [rand_trio_range_range_14]
 id = 12084
+categories = ["dungeoneering_boss"]
+max_hit_range = 363 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5800 # Guess
 att = 87 # Guess
 str = 77 # Guess
@@ -5138,6 +8405,12 @@ range = 144 # Guess
 
 [rand_trio_range_magic_14]
 id = 12085
+categories = ["dungeoneering_boss"]
+max_hit_range = 363 # Guess
+range = 65 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5800 # Guess
 att = 65 # Guess
 str = 42 # Guess
@@ -5146,6 +8419,11 @@ mage = 134 # Guess
 
 [rand_trio_range_melee_15]
 id = 12086
+categories = ["dungeoneering_boss"]
+max_hit_range = 386 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 90 # Guess
 str = 80 # Guess
@@ -5155,6 +8433,11 @@ range = 151 # Guess
 
 [rand_trio_range_range_15]
 id = 12087
+categories = ["dungeoneering_boss"]
+max_hit_range = 386 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 90 # Guess
 str = 80 # Guess
@@ -5164,6 +8447,12 @@ range = 151 # Guess
 
 [rand_trio_range_magic_15]
 id = 12088
+categories = ["dungeoneering_boss"]
+max_hit_range = 386 # Guess
+range = 68 # Guess
+combat_def = "skeletal_archer"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6240 # Guess
 att = 68 # Guess
 str = 44 # Guess
@@ -5900,6 +9189,16 @@ mage = 237 # Guess
 
 [rand_warp_gulega_01]
 id = 12737
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 194 # Guess
+max_hit_range = 194 # Guess
+max_hit_magic = 147 # Guess
+range = 78 # Guess
+mage = 78 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 2650 # Guess
 att = 78 # Guess
 str = 61 # Guess
@@ -5908,6 +9207,16 @@ examine = "A monster from the Gorajo plane, warped by Daemonheim's taint."
 
 [rand_warp_gulega_02]
 id = 12738
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 252 # Guess
+max_hit_range = 252 # Guess
+max_hit_magic = 188 # Guess
+range = 96 # Guess
+mage = 96 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3700 # Guess
 att = 96 # Guess
 str = 75 # Guess
@@ -5915,6 +9224,16 @@ def = 51 # Guess
 
 [rand_warp_gulega_03]
 id = 12739
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 306 # Guess
+max_hit_range = 306 # Guess
+max_hit_magic = 226 # Guess
+range = 111 # Guess
+mage = 111 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 4710 # Guess
 att = 111 # Guess
 str = 87 # Guess
@@ -5922,6 +9241,16 @@ def = 59 # Guess
 
 [rand_warp_gulega_04]
 id = 12740
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 366 # Guess
+max_hit_range = 366 # Guess
+max_hit_magic = 268 # Guess
+range = 127 # Guess
+mage = 127 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5860 # Guess
 att = 127 # Guess
 str = 99 # Guess
@@ -5929,6 +9258,16 @@ def = 68 # Guess
 
 [rand_warp_gulega_05]
 id = 12741
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 416 # Guess
+max_hit_range = 416 # Guess
+max_hit_magic = 302 # Guess
+range = 139 # Guess
+mage = 139 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6840 # Guess
 att = 139 # Guess
 str = 108 # Guess
@@ -5936,6 +9275,16 @@ def = 74 # Guess
 
 [rand_warp_gulega_06]
 id = 12742
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 468 # Guess
+max_hit_range = 468 # Guess
+max_hit_magic = 339 # Guess
+range = 151 # Guess
+mage = 151 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7890 # Guess
 att = 151 # Guess
 str = 118 # Guess
@@ -5943,6 +9292,16 @@ def = 81 # Guess
 
 [rand_warp_gulega_07]
 id = 12743
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 514 # Guess
+max_hit_range = 514 # Guess
+max_hit_magic = 372 # Guess
+range = 161 # Guess
+mage = 161 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8840 # Guess
 att = 161 # Guess
 str = 126 # Guess
@@ -5950,6 +9309,16 @@ def = 86 # Guess
 
 [rand_warp_gulega_08]
 id = 12744
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 560 # Guess
+max_hit_range = 560 # Guess
+max_hit_magic = 403 # Guess
+range = 171 # Guess
+mage = 171 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 9770 # Guess
 att = 171 # Guess
 str = 133 # Guess
@@ -5957,6 +9326,16 @@ def = 91 # Guess
 
 [rand_warp_gulega_09]
 id = 12745
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 604 # Guess
+max_hit_range = 604 # Guess
+max_hit_magic = 435 # Guess
+range = 180 # Guess
+mage = 180 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10710 # Guess
 att = 180 # Guess
 str = 140 # Guess
@@ -5964,6 +9343,16 @@ def = 96 # Guess
 
 [rand_warp_gulega_10]
 id = 12746
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 648 # Guess
+max_hit_range = 648 # Guess
+max_hit_magic = 465 # Guess
+range = 188 # Guess
+mage = 188 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11630 # Guess
 att = 188 # Guess
 str = 147 # Guess
@@ -5971,6 +9360,16 @@ def = 101 # Guess
 
 [rand_warp_gulega_11]
 id = 12747
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 684 # Guess
+max_hit_range = 684 # Guess
+max_hit_magic = 490 # Guess
+range = 195 # Guess
+mage = 195 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12400 # Guess
 att = 195 # Guess
 str = 152 # Guess
@@ -5978,6 +9377,16 @@ def = 104 # Guess
 
 [rand_warp_gulega_12]
 id = 12748
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 716 # Guess
+max_hit_range = 716 # Guess
+max_hit_magic = 512 # Guess
+range = 201 # Guess
+mage = 201 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13070 # Guess
 att = 201 # Guess
 str = 156 # Guess
@@ -5985,6 +9394,16 @@ def = 108 # Guess
 
 [rand_warp_gulega_13]
 id = 12749
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 747 # Guess
+max_hit_range = 747 # Guess
+max_hit_magic = 534 # Guess
+range = 206 # Guess
+mage = 206 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13750 # Guess
 att = 206 # Guess
 str = 161 # Guess
@@ -5992,6 +9411,16 @@ def = 111 # Guess
 
 [rand_warp_gulega_14]
 id = 12750
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 559 # Guess
+range = 212 # Guess
+mage = 212 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 14500 # Guess
 att = 212 # Guess
 str = 166 # Guess
@@ -5999,6 +9428,16 @@ def = 114 # Guess
 
 [rand_warp_gulega_15]
 id = 12751
+attack_speed = 5
+categories = ["dungeoneering_boss"]
+max_hit_crush = 750 # Guess
+max_hit_range = 750 # Guess
+max_hit_magic = 584 # Guess
+range = 219 # Guess
+mage = 219 # Guess
+combat_def = "warped_gulega"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 15290 # Guess
 att = 219 # Guess
 str = 170 # Guess
@@ -6775,6 +10214,15 @@ def = 125 # Guess
 
 [rand_blink_1]
 id = 12865
+attack_speed = 3
+max_hit_stab = 192 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 192 # Guess
+max_hit_magic = 146 # Guess
+range = 63 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3240 # Guess
 def = 37 # Guess
 mage = 63 # Guess
@@ -6782,78 +10230,195 @@ examine = "All work and no portal magic makes Blink a dull boy."
 
 [rand_blink_2]
 id = 12866
+attack_speed = 3
+max_hit_stab = 230 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 230 # Guess
+max_hit_magic = 172 # Guess
+range = 75 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 3920 # Guess
 def = 44 # Guess
 mage = 75 # Guess
 
 [rand_blink_3]
 id = 12867
+attack_speed = 3
+max_hit_stab = 294 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 294 # Guess
+max_hit_magic = 217 # Guess
+range = 97 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 5080 # Guess
 def = 57 # Guess
 mage = 97 # Guess
 
 [rand_blink_4]
 id = 12868
+attack_speed = 3
+max_hit_stab = 360 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 360 # Guess
+max_hit_magic = 264 # Guess
+range = 120 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 6270 # Guess
 def = 70 # Guess
 mage = 120 # Guess
 
 [rand_blink_5]
 id = 12869
+attack_speed = 3
+max_hit_stab = 434 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 434 # Guess
+max_hit_magic = 315 # Guess
+range = 145 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 7590 # Guess
 def = 86 # Guess
 mage = 145 # Guess
 
 [rand_blink_6]
 id = 12870
+attack_speed = 3
+max_hit_stab = 502 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 502 # Guess
+max_hit_magic = 363 # Guess
+range = 169 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 8840 # Guess
 def = 99 # Guess
 mage = 169 # Guess
 
 [rand_blink_7]
 id = 12871
+attack_speed = 3
+max_hit_stab = 580 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 580 # Guess
+max_hit_magic = 418 # Guess
+range = 195 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 10240 # Guess
 def = 115 # Guess
 mage = 195 # Guess
 
 [rand_blink_8]
 id = 12872
+attack_speed = 3
+max_hit_stab = 632 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 632 # Guess
+max_hit_magic = 454 # Guess
+range = 213 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 11160 # Guess
 def = 125 # Guess
 mage = 213 # Guess
 
 [rand_blink_9]
 id = 12873
+attack_speed = 3
+max_hit_stab = 710 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 710 # Guess
+max_hit_magic = 508 # Guess
+range = 239 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 12570 # Guess
 def = 141 # Guess
 mage = 239 # Guess
 
 [rand_blink_10]
 id = 12874
+attack_speed = 3
+max_hit_stab = 750 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 750 # Guess
+max_hit_magic = 559 # Guess
+range = 264 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 13860 # Guess
 def = 155 # Guess
 mage = 264 # Guess
 
 [rand_blink_11]
 id = 12875
+attack_speed = 3
+max_hit_stab = 750 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 284 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 14950 # Guess
 def = 167 # Guess
 mage = 284 # Guess
 
 [rand_blink_12]
 id = 12876
+attack_speed = 3
+max_hit_stab = 750 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 311 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 16350 # Guess
 def = 183 # Guess
 mage = 311 # Guess
 
 [rand_blink_13]
 id = 12877
+attack_speed = 3
+max_hit_stab = 750 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 329 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 17320 # Guess
 def = 194 # Guess
 mage = 329 # Guess
 
 [rand_blink_14]
 id = 12878
+attack_speed = 3
+max_hit_stab = 750 # Guess
+categories = ["dungeoneering_boss"]
+max_hit_range = 750 # Guess
+max_hit_magic = 600 # Guess
+range = 364 # Guess
+combat_def = "blink"
+hunt_mode = "aggressive_retarget"
+hunt_range = 12
 hitpoints = 19190 # Guess
 def = 215 # Guess
 mage = 364 # Guess

@@ -1,0 +1,23 @@
+[gravecreeper_death]
+id = 14500
+
+[gravecreeper_defend]
+id = 14501
+
+[gravecreeper_melee]
+id = 14503
+
+[gravecreeper_ranged]
+id = 14504
+
+[gravecreeper_rise]
+id = 14506
+
+[gravecreeper_dig]
+id = 14507
+
+[gravecreeper_scream]
+id = 14509
+
+[gravecreeper_tomb_glow]
+id = 14514

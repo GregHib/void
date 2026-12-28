@@ -1,0 +1,26 @@
+[runebound_behemoth_orbs_start]
+id = 2769
+
+[runebound_behemoth_orbs_hold]
+id = 2770
+
+[runebound_behemoth_orbs_end]
+id = 2771
+
+[runebound_behemoth_orb_travel]
+id = 2772
+
+[runebound_behemoth_magic_cast]
+id = 2773
+
+[runebound_behemoth_magic_travel]
+id = 2774
+delay = 28
+height = 11
+end_height = -10
+curve = 0
+time_offset = 16 # Guess
+multiplier = 4 # Guess
+
+[runebound_behemoth_magic_impact]
+id = 2775

@@ -1,0 +1,97 @@
+# Puzzle rooms which can be generated.
+# door - Room exits when the puzzle has its own doors, otherwise they're regular dungeon doors
+# locked - Shown when entering a door before the puzzle has been solved
+# guardian - Exits are always guardian doors
+[dungeon_puzzles]
+row_id = "string"
+door = "string"
+locked = "string"
+statement = "boolean"
+statement_default = false
+guardian = "boolean"
+guardian_default = false
+
+[.levers]
+door = "synch_switch_door"
+locked = "The door is securely locked and cannot be opened."
+statement = true
+
+[.flip_tiles]
+door = "lights_out_door"
+locked = "The door will not open."
+statement = true
+
+[.monolith]
+door = "monolith_door"
+locked = "This door is locked. It won't open until the monolith has been fully charged."
+
+[.pondskaters]
+door = "fishing_keys_door"
+locked = "This door is locked. You'll need the key."
+
+[.unhappy_ghost]
+door = "ransacked_tomb_door"
+locked = "This door is blocked by an otherworldly ire."
+
+[.three_statue_weapon]
+door = "somethings_missing_door"
+locked = "The door will not open."
+statement = true
+
+[.sliding_block]
+door = "sliding_block_puzzle_door"
+locked = "The door is locked magically. The device is probably connected to the tiles<br>in the centre of the room."
+statement = true
+
+[.follow_the_leader]
+door = "follow_the_leader_door"
+locked = "The door will not open." # TODO proper message
+statement = true
+
+[.crystal_puzzle]
+door = "convergence_door"
+locked = "This door is locked. It won't open until the lights converge."
+
+[.fishing_ferret]
+door = "bait_the_plate_door"
+locked = "The door will not open."
+statement = true
+
+[.return_the_flow]
+door = "restore_flow_door"
+locked = "This door is locked. The mechanism seems to be connected to the pool in the centre of the room."
+
+[.barrel_puzzle]
+door = "fill_barrel_door"
+locked = "The door is locked. Perhaps something in the room needs to be activated."
+statement = true
+
+[.flower_roots]
+door = "overgrown_garden_door"
+locked = "The door will not open." # TODO proper message
+statement = true
+
+[.poltergeist]
+door = "ghost_with_key_door"
+locked = "The door is locked. You can't see any obvious keyhole or mechanism."
+statement = true
+
+[.ghosts]
+guardian = true
+
+[.mercenary_leader]
+guardian = true
+
+[.agility_maze]
+
+[.statue_bridge]
+
+[.collapsing_room]
+
+[.broken_plank_bridge]
+
+[.grapple_tightrope]
+
+[.suspicious_grooves]
+
+[.magic_construct]

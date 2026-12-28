@@ -1,0 +1,35 @@
+[skeletal_warrior]
+defend_anim = "skeletal_warrior_defend"
+death_anim = "human_death"
+# TODO sounds
+
+[skeletal_warrior.melee]
+range = 1
+anim = "skeletal_warrior_melee"
+target_hit = { offense = "crush", max = 10 }
+
+[skeletal_archer]
+defend_anim = "necrolord_defend"
+death_anim = "human_death"
+# TODO sounds
+
+[skeletal_archer.range]
+range = 12
+anim = "bow_accurate" # RS3 anim 23943 isn't in the cache
+gfx = "sagittarian_arrows_shoot"
+projectile = "sagittarian_arrows"
+target_hit = { offense = "range", max = 10 }
+
+[skeletal_sorcerer]
+defend_anim = "necrolord_defend"
+death_anim = "human_death"
+# TODO sounds
+
+[skeletal_sorcerer.magic]
+range = 12
+anim = "earth_spell"
+gfx = "earth_wave_cast"
+projectile = { id = "earth_wave", delay = 60 }
+impact_gfx = "earth_wave_impact"
+impact_regardless = true
+target_hit = { offense = "magic", max = 10 }

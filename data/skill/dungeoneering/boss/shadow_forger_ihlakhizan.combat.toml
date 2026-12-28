@@ -1,0 +1,25 @@
+# The death animation loops so is handled by the script
+[shadow_forger_ihlakhizan]
+defend_anim = "ihlakhizan_defend"
+# TODO defend sound
+
+[shadow_forger_ihlakhizan.melee]
+chance = 1
+range = 1
+anim = "ihlakhizan_melee"
+target_hit = { offense = "crush", max = 10 }
+
+[shadow_forger_ihlakhizan.tears]
+chance = 1
+range = 12
+anim = "ihlakhizan_tears"
+gfx = "ihlakhizan_tears_cast"
+
+[shadow_forger_ihlakhizan.beam]
+chance = 1
+range = 12
+anim = "ihlakhizan_beam"
+gfx = "ihlakhizan_beam_cast"
+projectile = "ihlakhizan_beam_travel"
+impact_gfx = "ihlakhizan_beam_impact"
+impact_regardless = true

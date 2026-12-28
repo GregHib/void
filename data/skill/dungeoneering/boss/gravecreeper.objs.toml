@@ -1,0 +1,18 @@
+# The stones in front of each tomb, the tombs are already named "tomb_10" to "tomb_23"
+[gravecreeper_plinth_1]
+id = 54443
+
+[gravecreeper_plinth_1_burnt]
+id = 54444
+
+[gravecreeper_plinth_2]
+id = 54449
+
+[gravecreeper_plinth_2_burnt]
+id = 54450
+
+[gravecreeper_plinth_3]
+id = 54457
+
+[gravecreeper_plinth_3_burnt]
+id = 54458

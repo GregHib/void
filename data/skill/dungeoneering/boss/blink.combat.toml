@@ -1,0 +1,35 @@
+[blink]
+defend_anim = "shield_block"
+death_anim = "human_death"
+# TODO attack, defend and death sounds
+
+[blink.stab]
+chance = 2
+range = 1
+condition = "blink_ready"
+anim = "blink_stab"
+target_hit = { offense = "stab", max = 10 }
+
+[blink.range]
+chance = 2
+range = 12
+condition = "blink_ready"
+anim = "blink_ranged_attack"
+projectile = "blink_dagger_travel"
+target_hit = { offense = "range", max = 10 }
+
+# Guess, a magic attack was never recorded
+[blink.magic]
+chance = 1
+range = 12
+condition = "blink_ready"
+anim = "blink_cloud"
+gfx = "blink_cloud_cast"
+target_hit = { offense = "magic", delay = 30, max = 10 }
+
+# Knives are thrown into a wall portal and fly out of the others, handled by the script
+[blink.knives]
+chance = 1
+range = 12
+condition = "blink_final"
+anim = "blink_ranged_attack"

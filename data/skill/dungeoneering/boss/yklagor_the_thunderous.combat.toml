@@ -1,0 +1,34 @@
+[yklagor_the_thunderous]
+death_anim = "yklagor_death"
+defend_anim = "yklagor_defend"
+# TODO sounds
+
+[yklagor_the_thunderous.melee]
+chance = 1
+range = 1
+condition = "yklagor_melee"
+anim = "yklagor_melee"
+target_hit = { offense = "crush", max = 10, delay = 30 }
+
+# Damage is dealt by the script as it ignores protection prayers
+[yklagor_the_thunderous.magic]
+chance = 1
+range = 12
+condition = "yklagor_magic"
+anim = "yklagor_magic"
+projectile = { id = "fire_wave_2", curve = 16, end_height = 22 }
+impact_gfx = "yklagor_magic_impact"
+impact_regardless = true
+multi_target_area = "dungeoneering_room"
+
+[yklagor_mage]
+death_anim = "human_death"
+# TODO sounds
+
+[yklagor_mage.magic]
+chance = 1
+range = 12
+anim = "fire_spell"
+gfx = "fire_spell_cast"
+projectile = { id = "fire_blast_1", curve = 20, end_height = 22 }
+target_hit = { offense = "magic", max = 80 } # Guess

@@ -1,0 +1,48 @@
+# Tiles water flows across from each pillar to the pedestal, by the exits of the room
+[dungeon_puzzle_channels]
+south_west = "list<tile>"
+north_west = "list<tile>"
+south_east = "list<tile>"
+north_east = "list<tile>"
+
+[.sw]
+south_west = [{ x = 6, y = 5 }, { x = 7, y = 5 }, { x = 8, y = 5 }, { x = 8, y = 6 }, { x = 7, y = 6 }]
+north_west = [{ x = 5, y = 9 }, { x = 5, y = 8 }, { x = 5, y = 7 }, { x = 6, y = 7 }, { x = 6, y = 8 }]
+south_east = [{ x = 10, y = 6 }, { x = 10, y = 7 }, { x = 10, y = 8 }, { x = 9, y = 8 }, { x = 9, y = 7 }]
+north_east = [{ x = 9, y = 10 }, { x = 8, y = 10 }, { x = 7, y = 10 }, { x = 7, y = 9 }, { x = 8, y = 9 }]
+
+[.nsw]
+south_west = [{ x = 5, y = 6 }, { x = 5, y = 7 }, { x = 6, y = 7 }, { x = 6, y = 6 }, { x = 7, y = 6 }]
+north_west = [{ x = 6, y = 10 }, { x = 7, y = 10 }, { x = 7, y = 9 }, { x = 6, y = 9 }, { x = 6, y = 8 }]
+south_east = [{ x = 9, y = 5 }, { x = 8, y = 5 }, { x = 8, y = 6 }, { x = 9, y = 6 }, { x = 9, y = 7 }]
+north_east = [{ x = 10, y = 9 }, { x = 10, y = 8 }, { x = 9, y = 8 }, { x = 9, y = 9 }, { x = 8, y = 9 }]
+
+[.es]
+south_west = [{ x = 5, y = 6 }, { x = 6, y = 6 }, { x = 6, y = 7 }, { x = 6, y = 8 }]
+north_west = [{ x = 6, y = 10 }, { x = 6, y = 9 }, { x = 7, y = 9 }, { x = 8, y = 9 }]
+south_east = [{ x = 9, y = 5 }, { x = 9, y = 6 }, { x = 8, y = 6 }, { x = 7, y = 6 }]
+north_east = [{ x = 10, y = 9 }, { x = 9, y = 9 }, { x = 9, y = 8 }, { x = 9, y = 7 }]
+
+[.ns]
+south_west = [{ x = 5, y = 6 }, { x = 5, y = 7 }, { x = 5, y = 8 }, { x = 6, y = 8 }]
+north_west = [{ x = 6, y = 10 }, { x = 6, y = 9 }, { x = 7, y = 9 }, { x = 7, y = 10 }, { x = 8, y = 10 }, { x = 8, y = 9 }]
+south_east = [{ x = 9, y = 5 }, { x = 9, y = 6 }, { x = 8, y = 6 }, { x = 8, y = 5 }, { x = 7, y = 5 }, { x = 7, y = 6 }]
+north_east = [{ x = 10, y = 9 }, { x = 10, y = 8 }, { x = 10, y = 7 }, { x = 9, y = 7 }]
+
+[.esw]
+south_west = [{ x = 5, y = 6 }, { x = 6, y = 6 }, { x = 6, y = 7 }, { x = 6, y = 8 }]
+north_west = [{ x = 6, y = 10 }, { x = 7, y = 10 }, { x = 8, y = 10 }, { x = 8, y = 9 }]
+south_east = [{ x = 9, y = 5 }, { x = 8, y = 5 }, { x = 7, y = 5 }, { x = 7, y = 6 }]
+north_east = [{ x = 10, y = 9 }, { x = 9, y = 9 }, { x = 9, y = 8 }, { x = 9, y = 7 }]
+
+[.nesw]
+south_west = [{ x = 6, y = 5 }, { x = 7, y = 5 }, { x = 8, y = 5 }, { x = 9, y = 5 }, { x = 9, y = 6 }, { x = 8, y = 6 }, { x = 7, y = 6 }]
+north_west = [{ x = 5, y = 9 }, { x = 5, y = 8 }, { x = 6, y = 8 }]
+south_east = [{ x = 10, y = 6 }, { x = 10, y = 7 }, { x = 9, y = 7 }]
+north_east = [{ x = 9, y = 10 }, { x = 8, y = 10 }, { x = 7, y = 10 }, { x = 6, y = 10 }, { x = 6, y = 9 }, { x = 7, y = 9 }, { x = 8, y = 9 }]
+
+[.nes]
+south_west = [{ x = 6, y = 5 }, { x = 6, y = 6 }, { x = 7, y = 6 }]
+north_west = [{ x = 5, y = 9 }, { x = 5, y = 8 }, { x = 6, y = 8 }]
+south_east = [{ x = 10, y = 6 }, { x = 10, y = 7 }, { x = 9, y = 7 }]
+north_east = [{ x = 9, y = 10 }, { x = 9, y = 9 }, { x = 8, y = 9 }]

@@ -1,0 +1,14 @@
+[blink_stab]
+id = 12305
+
+[blink_walk_fall]
+id = 14946
+
+[blink_ranged_attack]
+id = 14949
+
+[blink_portal_down]
+id = 14994
+
+[blink_cloud]
+id = 14997

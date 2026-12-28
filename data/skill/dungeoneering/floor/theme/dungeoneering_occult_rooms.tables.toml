@@ -29,46 +29,54 @@ x = 8
 y = 678
 doors = [true, true, false, true]
 
+# start_floor: https://runescape.wiki/w/Dungeoneering/Bosses
 [occult_c1_boss]
 type = "string"
 x = "int"
 y = "int"
+start_floor = "int"
 doors = "list<boolean>"
 
-[.boss_0_s]
+[.runed_behemoth]
 type = "boss"
 x = 26
 y = 674
+start_floor = 36
 doors = [false, false, false, true]
 
-[.boss_1_s]
+[.gravecreeper]
 type = "boss"
 x = 28
 y = 672
+start_floor = 36
 doors = [false, false, false, true]
 
-[.boss_2_s]
+[.necrolord]
 type = "boss"
 x = 30
 y = 672
+start_floor = 39
 doors = [false, false, false, true]
 
-[.boss_3_s]
+[.skeletal_trio]
 type = "boss"
 x = 24
 y = 672
+start_floor = 36
 doors = [false, false, false, true]
 
-[.boss_4_s]
+[.flesh_spoiler_haasghenahk]
 type = "boss"
 x = 24
 y = 674
+start_floor = 42
 doors = [false, false, false, true]
 
-[.boss_5_s]
+[.yklagor_the_thunderous]
 type = "boss"
 x = 26
 y = 672
+start_floor = 45
 doors = [false, false, false, true]
 
 [occult_c1_normal]

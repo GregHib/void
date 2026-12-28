@@ -1,0 +1,14 @@
+[warped_gulega_defend]
+id = 15000
+
+[warped_gulega_range]
+id = 15001
+
+[warped_gulega_death]
+id = 15003
+
+[warped_gulega_melee]
+id = 15004
+
+[warped_gulega_magic]
+id = 15007

@@ -50,3 +50,348 @@ ids = [
 ]
 tile = { x = 245, y = 5002 }
 direction = "south"
+
+[.gluttonous_behemoth]
+ids = [
+    "rand_survival_boss_0",
+    "rand_survival_boss_05",
+    "rand_survival_boss_1",
+    "rand_survival_boss_2",
+    "rand_survival_boss_3",
+    "rand_survival_boss_4",
+    "rand_survival_boss_5",
+    "rand_survival_boss_6",
+    "rand_survival_boss_7",
+    "rand_survival_boss_8",
+    "rand_survival_boss_9",
+    "rand_survival_boss_10",
+    "rand_survival_boss_11",
+    "rand_survival_boss_12",
+    "rand_survival_boss_13",
+    "rand_survival_boss_14",
+    "rand_survival_boss_15",
+]
+tile = { x = 229, y = 5002 }
+direction = "south"
+
+[.hobgoblin_geomancer]
+ids = [
+    "rand_hobgoblin_shaman_1",
+    "rand_hobgoblin_shaman_2",
+    "rand_hobgoblin_shaman_3",
+    "rand_hobgoblin_shaman_4",
+    "rand_hobgoblin_shaman_5",
+    "rand_hobgoblin_shaman_6",
+    "rand_hobgoblin_shaman_7",
+    "rand_hobgoblin_shaman_8",
+    "rand_hobgoblin_shaman_9",
+    "rand_hobgoblin_shaman_10",
+    "rand_hobgoblin_shaman_11",
+    "rand_hobgoblin_shaman_12",
+    "rand_hobgoblin_shaman_13",
+    "rand_hobgoblin_shaman_14",
+]
+tile = { x = 200, y = 5128 }
+direction = "south"
+
+[.bulwark_beast]
+ids = [
+    "rand_boulder_beast_1_armoured",
+    "rand_boulder_beast_2_armoured",
+    "rand_boulder_beast_3_armoured",
+    "rand_boulder_beast_4_armoured",
+    "rand_boulder_beast_5_armoured",
+    "rand_boulder_beast_6_armoured",
+    "rand_boulder_beast_7_armoured",
+    "rand_boulder_beast_8_armoured",
+    "rand_boulder_beast_9_armoured",
+    "rand_boulder_beast_10_armoured",
+    "rand_boulder_beast_11_armoured",
+    "rand_boulder_beast_12_armoured",
+    "rand_boulder_beast_13_armoured",
+    "rand_boulder_beast_14_armoured",
+    "rand_boulder_beast_15_armoured",
+    "rand_boulder_beast_16_armoured",
+    "rand_boulder_beast_17_armoured",
+]
+tile = { x = 197, y = 5142 }
+direction = "south"
+
+[.unholy_cursebearer]
+ids = [
+    "rand_undead_archmage_1",
+    "rand_undead_archmage_2",
+    "rand_undead_archmage_3",
+    "rand_undead_archmage_4",
+    "rand_undead_archmage_5",
+    "rand_undead_archmage_6",
+    "rand_undead_archmage_7",
+    "rand_undead_archmage_8",
+    "rand_undead_archmage_9",
+    "rand_undead_archmage_10",
+    "rand_undead_archmage_11",
+    "rand_undead_archmage_12",
+    "rand_undead_archmage_13",
+    "rand_undead_archmage_14",
+    "rand_undead_archmage_15",
+    "rand_undead_archmage_16",
+    "rand_undead_archmage_17",
+]
+tile = { x = 216, y = 5128 }
+direction = "south"
+
+[.ballak_the_pummeller]
+ids = [
+    "rand_war_demon_1",
+    "rand_war_demon_2",
+    "rand_war_demon_3",
+    "rand_war_demon_4",
+    "rand_war_demon_5",
+    "rand_war_demon_6",
+    "rand_war_demon_7",
+    "rand_war_demon_8",
+    "rand_war_demon_9",
+    "rand_war_demon_10",
+    "rand_war_demon_11",
+    "rand_war_demon_12",
+    "rand_war_demon_13",
+    "rand_war_demon_14",
+]
+tile = { x = 213, y = 5141 }
+direction = "south"
+
+[.shadow_forger_ihlakhizan]
+ids = [
+    "rand_shadow_forger_1",
+    "rand_shadow_forger_2",
+    "rand_shadow_forger_3",
+    "rand_shadow_forger_4",
+    "rand_shadow_forger_5",
+    "rand_shadow_forger_6",
+    "rand_shadow_forger_7",
+    "rand_shadow_forger_8",
+    "rand_shadow_forger_9",
+    "rand_shadow_forger_10",
+    "rand_shadow_forger_11",
+    "rand_shadow_forger_12",
+    "rand_shadow_forger_13",
+    "rand_shadow_forger_14",
+]
+tile = { x = 230, y = 5126 }
+direction = "south"
+
+[.divine_skinweaver]
+ids = [
+    "divine_skinweaver_dungeoneering",
+]
+tile = { x = 245, y = 5122 }
+direction = "south"
+
+[.gravecreeper]
+ids = [
+    "rand_oclt_zombie_1",
+    "rand_oclt_zombie_2",
+    "rand_oclt_zombie_3",
+    "rand_oclt_zombie_4",
+    "rand_oclt_zombie_5",
+    "rand_oclt_zombie_6",
+    "rand_oclt_zombie_7",
+    "rand_oclt_zombie_8",
+    "rand_oclt_zombie_9",
+    "rand_oclt_zombie_10",
+    "rand_oclt_zombie_11",
+    "rand_oclt_zombie_12",
+    "rand_oclt_zombie_13",
+    "rand_oclt_zombie_14",
+    "rand_oclt_zombie_15",
+]
+tile = { x = 234, y = 5386 }
+direction = "south"
+
+[.necrolord]
+ids = [
+    "rand_oclt_necrolord_01",
+    "rand_oclt_necrolord_02",
+    "rand_oclt_necrolord_03",
+    "rand_oclt_necrolord_04",
+    "rand_oclt_necrolord_05",
+    "rand_oclt_necrolord_06",
+    "rand_oclt_necrolord_07",
+    "rand_oclt_necrolord_08",
+    "rand_oclt_necrolord_09",
+    "rand_oclt_necrolord_10",
+    "rand_oclt_necrolord_11",
+    "rand_oclt_necrolord_12",
+    "rand_oclt_necrolord_13",
+    "rand_oclt_necrolord_14",
+    "rand_oclt_necrolord_15",
+]
+tile = { x = 247, y = 5388 }
+direction = "south"
+
+[.runed_behemoth]
+ids = [
+    "rand_oclt_runed_behemoth_me1ma1ra1_01",
+    "rand_oclt_runed_behemoth_me1ma1ra1_02",
+    "rand_oclt_runed_behemoth_me1ma1ra1_03",
+    "rand_oclt_runed_behemoth_me1ma1ra1_04",
+    "rand_oclt_runed_behemoth_me1ma1ra1_05",
+    "rand_oclt_runed_behemoth_me1ma1ra1_06",
+    "rand_oclt_runed_behemoth_me1ma1ra1_07",
+    "rand_oclt_runed_behemoth_me1ma1ra1_08",
+    "rand_oclt_runed_behemoth_me1ma1ra1_09",
+    "rand_oclt_runed_behemoth_me1ma1ra1_10",
+    "rand_oclt_runed_behemoth_me1ma1ra1_11",
+    "rand_oclt_runed_behemoth_me1ma1ra1_12",
+    "rand_oclt_runed_behemoth_me1ma1ra1_13",
+    "rand_oclt_runed_behemoth_me1ma1ra1_14",
+    "rand_oclt_runed_behemoth_me1ma1ra1_15",
+]
+tile = { x = 213, y = 5397 }
+direction = "south"
+
+[.yklagor_the_thunderous]
+ids = [
+    "rand_oclt_demon_1",
+    "rand_oclt_demon_2",
+    "rand_oclt_demon_3",
+    "rand_oclt_demon_4",
+    "rand_oclt_demon_5",
+    "rand_oclt_demon_6",
+    "rand_oclt_demon_7",
+    "rand_oclt_demon_8",
+    "rand_oclt_demon_9",
+    "rand_oclt_demon_10",
+    "rand_oclt_demon_11",
+    "rand_oclt_demon_12",
+    "rand_oclt_demon_13",
+    "rand_oclt_demon_14",
+    "rand_oclt_demon_15",
+]
+tile = { x = 213, y = 5382 }
+direction = "south"
+
+[.flesh_spoiler_haasghenahk]
+ids = [
+    "rand_oclt_eyesplosion_mobile_01",
+    "rand_oclt_eyesplosion_mobile_02",
+    "rand_oclt_eyesplosion_mobile_03",
+    "rand_oclt_eyesplosion_mobile_04",
+    "rand_oclt_eyesplosion_mobile_05",
+    "rand_oclt_eyesplosion_mobile_06",
+    "rand_oclt_eyesplosion_mobile_07",
+    "rand_oclt_eyesplosion_mobile_08",
+    "rand_oclt_eyesplosion_mobile_09",
+    "rand_oclt_eyesplosion_mobile_10",
+    "rand_oclt_eyesplosion_mobile_11",
+    "rand_oclt_eyesplosion_mobile_12",
+    "rand_oclt_eyesplosion_mobile_13",
+    "rand_oclt_eyesplosion_mobile_14",
+    "rand_oclt_eyesplosion_mobile_15",
+]
+tile = { x = 198, y = 5398 }
+direction = "south"
+
+[.skeletal_trio_melee]
+ids = [
+    "rand_trio_melee_magic_01",
+    "rand_trio_melee_magic_02",
+    "rand_trio_melee_magic_03",
+    "rand_trio_melee_magic_04",
+    "rand_trio_melee_magic_05",
+    "rand_trio_melee_magic_06",
+    "rand_trio_melee_magic_07",
+    "rand_trio_melee_magic_08",
+    "rand_trio_melee_magic_09",
+    "rand_trio_melee_magic_10",
+    "rand_trio_melee_magic_11",
+    "rand_trio_melee_magic_12",
+    "rand_trio_melee_magic_13",
+    "rand_trio_melee_magic_14",
+    "rand_trio_melee_magic_15",
+]
+tile = { x = 200, y = 5383 }
+direction = "south"
+
+[.skeletal_trio_range]
+ids = [
+    "rand_trio_range_melee_01",
+    "rand_trio_range_melee_02",
+    "rand_trio_range_melee_03",
+    "rand_trio_range_melee_04",
+    "rand_trio_range_melee_05",
+    "rand_trio_range_melee_06",
+    "rand_trio_range_melee_07",
+    "rand_trio_range_melee_08",
+    "rand_trio_range_melee_09",
+    "rand_trio_range_melee_10",
+    "rand_trio_range_melee_11",
+    "rand_trio_range_melee_12",
+    "rand_trio_range_melee_13",
+    "rand_trio_range_melee_14",
+    "rand_trio_range_melee_15",
+]
+tile = { x = 199, y = 5383 }
+direction = "south"
+
+[.skeletal_trio_magic]
+ids = [
+    "rand_trio_magic_range_01",
+    "rand_trio_magic_range_02",
+    "rand_trio_magic_range_03",
+    "rand_trio_magic_range_04",
+    "rand_trio_magic_range_05",
+    "rand_trio_magic_range_06",
+    "rand_trio_magic_range_07",
+    "rand_trio_magic_range_08",
+    "rand_trio_magic_range_09",
+    "rand_trio_magic_range_10",
+    "rand_trio_magic_range_11",
+    "rand_trio_magic_range_12",
+    "rand_trio_magic_range_13",
+    "rand_trio_magic_range_14",
+    "rand_trio_magic_range_15",
+]
+tile = { x = 200, y = 5384 }
+direction = "south"
+
+[.warped_gulega]
+ids = [
+    "rand_warp_gulega_01",
+    "rand_warp_gulega_02",
+    "rand_warp_gulega_03",
+    "rand_warp_gulega_04",
+    "rand_warp_gulega_05",
+    "rand_warp_gulega_06",
+    "rand_warp_gulega_07",
+    "rand_warp_gulega_08",
+    "rand_warp_gulega_09",
+    "rand_warp_gulega_10",
+    "rand_warp_gulega_11",
+    "rand_warp_gulega_12",
+    "rand_warp_gulega_13",
+    "rand_warp_gulega_14",
+    "rand_warp_gulega_15",
+]
+tile = { x = 214, y = 5511 }
+direction = "south"
+
+[.blink]
+ids = [
+    "rand_blink_1",
+    "rand_blink_2",
+    "rand_blink_3",
+    "rand_blink_4",
+    "rand_blink_5",
+    "rand_blink_6",
+    "rand_blink_7",
+    "rand_blink_8",
+    "rand_blink_9",
+    "rand_blink_10",
+    "rand_blink_11",
+    "rand_blink_12",
+    "rand_blink_13",
+    "rand_blink_14",
+]
+tile = { x = 195, y = 5510 }
+direction = "south"

@@ -30,11 +30,7 @@ class Smuggler : Script {
         }
 
         npcOperate("Trade", "smuggler_dungeoneering") {
-            if (inDungeoneering && get("rand_invite_complexity", 1) > 1) {
-                open("dungeon_shop")
-            } else {
-                npc<Neutral>("Sorry, but I don't have anything to sell.")
-            }
+            trade()
         }
 
         itemOnNPCOperate("*", "smuggler_dungeoneering") {
@@ -48,6 +44,17 @@ class Smuggler : Script {
             player<Quiz>("If they're nothing, why would you want them?")
             npc<Unimpressed>("Pft. It was worth a try.") // Roll eyes
             npc<Neutral>("Those are rusty coins: lovely money. You can buy things from me with them.")
+        }
+    }
+
+    private suspend fun Player.trade() {
+        val complexity = get("dungeoneering_party_complexity", 1)
+        if (inDungeoneering && complexity > 1) {
+            // The client chooses which stock to display by complexity
+            set("rand_party_complexity_level_trans", complexity)
+            open("dungeon_shop")
+        } else {
+            npc<Neutral>("Sorry, but I don't have anything to sell.")
         }
     }
 
@@ -91,7 +98,7 @@ class Smuggler : Script {
     private fun ChoiceOption.hereToTrade() {
         option<Confused>("I'm here to trade.") {
             // Looking down
-            npc<Neutral>("Sorry, but I don't have anything to sell.")
+            trade()
         }
     }
 

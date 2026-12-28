@@ -1,8 +1,11 @@
 package content.skill.dungeoneering
 
+import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
@@ -20,12 +23,28 @@ class DungeonMap(
     val playerCount: Int,
 ) {
     var region = Region.EMPTY
+        set(value) {
+            field = value
+            key = Instances.key(value)
+        }
+    private var key: Long? = null
     val players = mutableListOf<Int>()
 
     /**
      * The party has moved on to another floor, logged out players can't return
      */
     var ended = false
+
+    /**
+     * Attempts left at each fishing spot which has been fished from
+     */
+    val fishingAttempts = mutableMapOf<Tile, Int>()
+
+    /**
+     * If the instance is still being used by this dungeon
+     */
+    val active: Boolean
+        get() = !ended && Instances.valid(region, key)
 
     val members: List<Player>
         get() = players.mapNotNull { i -> Players.indexed(i) }
@@ -209,7 +228,7 @@ class DungeonMap(
 
     fun startTile() = tile(start()).add(8, 8)
 
-    fun room(x: Int, y: Int): DungeonRoom? = grid[y * width + x]
+    fun room(x: Int, y: Int): DungeonRoom? = if (x in 0 until width && y in 0 until height) grid[y * width + x] else null
 
     fun room(tile: Tile): DungeonRoom? {
         val offset = tile.minus(region.tile)
@@ -218,10 +237,30 @@ class DungeonMap(
 
     fun tile(room: DungeonRoom): Tile = region.tile.add(room.tile.x * 16, room.tile.y * 16)
 
-    fun tile(room: DungeonRoom, x: Int, y: Int): Tile {
-        val rotX = rotateX(x, y, room.rotation, 15)
-        val rotY = rotateY(x, y, room.rotation, 15)
+    /**
+     * @param size The size of the entity on the tile, as the south-west corner changes when rotated
+     */
+    fun tile(room: DungeonRoom, x: Int, y: Int, size: Int = 1): Tile {
+        val rotX = rotateX(x, y, room.rotation, 16 - size)
+        val rotY = rotateY(x, y, room.rotation, 16 - size)
         return tile(room).add(rotX, rotY)
+    }
+
+    fun direction(room: DungeonRoom, direction: Direction): Direction = direction.rotate(((4 - room.rotation) % 4) * 2)
+
+    /**
+     * Runs [block] in [ticks] time, replacing any in [room] with the same [name], unless the dungeon has since been left
+     */
+    fun queue(room: DungeonRoom, name: String, ticks: Int, block: () -> Unit) {
+        World.queue("${name}_${tile(room).id}", ticks - 1) {
+            if (active) {
+                block()
+            }
+        }
+    }
+
+    fun clearQueue(room: DungeonRoom, name: String) {
+        World.clearQueue("${name}_${tile(room).id}")
     }
 
     fun traverse(filter: (from: DungeonRoom, door: DungeonDoor, neighbour: DungeonRoom) -> Boolean = { _, _, _ -> true }): List<DungeonRoom> = traverse(start(), width, height, grid, filter)
@@ -299,5 +338,5 @@ class DungeonMap(
     }
 }
 
-internal val Player.dungeonMap: DungeonMap?
+internal val Character.dungeonMap: DungeonMap?
     get() = get("dungeon")

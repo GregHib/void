@@ -38,34 +38,12 @@ class Cooking : Script {
 
     init {
         itemOnObjectOperate(obj = "fire_*,cooking_range*,firepit,firepit_with_hook,firepit_with_pot,small_oven,large_oven,steel_range,fancy_range") { (target, item) ->
-            val start = GameLoop.tick
-            var sinew = false
-            if (item.id == "raw_beef" && target.id.startsWith("cooking_range")) {
-                val choice = choice(listOf("Dry the meat into sinew.", "Cook the meat."))
-                sinew = choice == 1
-            }
-            val definition = if (sinew) {
-                ItemDefinitions.get("sinew")
-            } else if (item.id == "sinew") {
-                return@itemOnObjectOperate
-            } else {
-                item.def
-            }
-            val row = Rows.getOrNull("cooking.${definition.stringId}") ?: return@itemOnObjectOperate
-            var amount = inventory.count(item.id)
-            if (amount != 1) {
-                val type = row.string("type")
-                amount = makeAmount(
-                    listOf(item.id),
-                    type = type.toSentenceCase(),
-                    maximum = inventory.count(item.id),
-                    text = "How many would you like to $type?",
-                ).second
-            }
-            val offset = (4 - (GameLoop.tick - start)).coerceAtLeast(0)
-            closeDialogue()
-            softTimers.start("cooking")
-            cook(row, item, amount, target, offset)
+            useOnHeat(target, item)
+        }
+
+        // The fire in the dungeoneering fishing ferret puzzle room
+        itemOnObjectOperate("raw_vile_fish", "rand_fire_1") { (target, item) ->
+            useOnHeat(target, item)
         }
 
         // Ranges and fires can be clicked directly rather than using an item on them.
@@ -86,6 +64,37 @@ class Cooking : Script {
             softTimers.start("cooking")
             cook(row, item, amount, target)
         }
+    }
+
+    private suspend fun Player.useOnHeat(target: GameObject, item: Item) {
+        val start = GameLoop.tick
+        var sinew = false
+        if (item.id == "raw_beef" && target.id.startsWith("cooking_range")) {
+            val choice = choice(listOf("Dry the meat into sinew.", "Cook the meat."))
+            sinew = choice == 1
+        }
+        val definition = if (sinew) {
+            ItemDefinitions.get("sinew")
+        } else if (item.id == "sinew") {
+            return
+        } else {
+            item.def
+        }
+        val row = Rows.getOrNull("cooking.${definition.stringId}") ?: return
+        var amount = inventory.count(item.id)
+        if (amount != 1) {
+            val type = row.string("type")
+            amount = makeAmount(
+                listOf(item.id),
+                type = type.toSentenceCase(),
+                maximum = inventory.count(item.id),
+                text = "How many would you like to $type?",
+            ).second
+        }
+        val offset = (4 - (GameLoop.tick - start)).coerceAtLeast(0)
+        closeDialogue()
+        softTimers.start("cooking")
+        cook(row, item, amount, target, offset)
     }
 
     fun Player.cook(row: RowDefinition, item: Item, count: Int, obj: GameObject, offset: Int? = null) {
@@ -114,7 +123,7 @@ class Cooking : Script {
             return
         }
         face(obj)
-        anim("cook_${if (obj.id.startsWith("fire_")) "fire" else "range"}")
+        anim("cook_${if (obj.id.startsWith("fire_") || obj.id.startsWith("rand_fire_")) "fire" else "range"}")
         weakQueue("cooking", offset ?: 4) {
             if (!GameObjects.contains(obj)) {
                 return@weakQueue

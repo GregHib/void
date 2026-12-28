@@ -1916,6 +1916,7 @@ id = 15990
 [novite_hatchet_bound]
 id = 15991
 tradeable = false
+rank = 0
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1923,6 +1924,7 @@ weight = 1.36
 [bathus_hatchet_bound]
 id = 15992
 tradeable = false
+rank = 1
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1930,6 +1932,7 @@ weight = 1.36
 [marmaros_hatchet_bound]
 id = 15993
 tradeable = false
+rank = 2
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1937,6 +1940,7 @@ weight = 1.36
 [kratonite_hatchet_bound]
 id = 15994
 tradeable = false
+rank = 3
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1944,6 +1948,7 @@ weight = 1.36
 [fractite_hatchet_bound]
 id = 15995
 tradeable = false
+rank = 4
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1951,6 +1956,7 @@ weight = 1.36
 [zephyrium_hatchet_bound]
 id = 15996
 tradeable = false
+rank = 5
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1958,6 +1964,7 @@ weight = 1.36
 [argonite_hatchet_bound]
 id = 15997
 tradeable = false
+rank = 6
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1965,6 +1972,7 @@ weight = 1.36
 [katagon_hatchet_bound]
 id = 15998
 tradeable = false
+rank = 7
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1972,6 +1980,7 @@ weight = 1.36
 [gorgonite_hatchet_bound]
 id = 15999
 tradeable = false
+rank = 8
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1979,6 +1988,7 @@ weight = 1.36
 [promethium_hatchet_bound]
 id = 16000
 tradeable = false
+rank = 9
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36
@@ -1986,6 +1996,7 @@ weight = 1.36
 [primal_hatchet_bound]
 id = 16001
 tradeable = false
+rank = 10
 slot = "Weapon"
 examine = "A hatchet for woodcutting."
 weight = 1.36

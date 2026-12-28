@@ -1,0 +1,12 @@
+[ballak_iban_blast_travel]
+id = 2872
+delay = 53
+height = 80
+end_height = -9
+curve = 10
+size_offset = -103
+time_offset = 20
+multiplier = 10 # Guess
+
+[ballak_iban_blast_cast]
+id = 2871 # Guess, the recorded one (3805) isn't in the cache

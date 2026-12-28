@@ -1,0 +1,47 @@
+# https://runescape.wiki/w/Necrolord
+# The recorded basic attack is a later graphical update (gfx 7881, 7882) which isn't in the cache
+[necrolord]
+defend_anim = "necrolord_defend"
+death_anim = "human_death"
+# TODO sounds
+
+[necrolord.blast]
+chance = 8
+range = 16
+anim = "necrolord_blast"
+projectile = { id = "shadow_blitz", delay = 0 } # Guess
+impact_gfx = "shadow_blitz_impact" # Guess
+target_hit = { offense = "magic", max = 10 }
+
+# Damage is typeless so dealt by the script
+[necrolord.bind]
+chance = 1
+range = 16
+condition = "necrolord_can_bind"
+anim = "human_castentangle"
+gfx = "bind_cast"
+projectile = "bind"
+
+# Targets the tile rather than the player so is shot by the script
+[necrolord.drain]
+chance = 1
+range = 16
+anim = "vulnerability"
+gfx = "vulnerability_cast"
+
+[necrolord.raise]
+chance = 3 # Guess
+range = 16
+condition = "necrolord_can_raise"
+anim = "necrolord_raise_dead"
+gfx = "necrolord_raise_cast"
+
+[necrolord_skeleton]
+defend_anim = "skeleton_defend"
+death_anim = "skeleton_death"
+# TODO sounds
+
+[necrolord_skeleton.melee]
+range = 1
+anim = "skeleton_crush"
+target_hit = { offense = "crush", max = 30 }

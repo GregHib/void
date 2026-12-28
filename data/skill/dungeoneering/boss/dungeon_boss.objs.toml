@@ -17,3 +17,35 @@ examine = "There's something odd about it."
 [rand_dungeon_end_trapdoor_unlocked_frozen]
 id = 49696
 examine = "A ladder to the next floor of Daemonheim."
+
+[rand_dungeon_end_trapdoor_locked_abandoned]
+id = 49697
+examine = "There's something odd about it."
+
+[rand_dungeon_end_trapdoor_unlocked_abandoned]
+id = 49698
+examine = "A ladder to the next floor of Daemonheim."
+
+[rand_dungeon_end_trapdoor_locked_furnished]
+id = 49699
+examine = "There's something odd about it."
+
+[rand_dungeon_end_trapdoor_unlocked_furnished]
+id = 49700
+examine = "A ladder to the next floor of Daemonheim."
+
+[rand_dungeon_end_trapdoor_locked_occult]
+id = 53747
+examine = "There's something odd about it."
+
+[rand_dungeon_end_trapdoor_unlocked_occult]
+id = 53748
+examine = "A ladder to the next floor of Daemonheim."
+
+[rand_dungeon_end_trapdoor_locked_warped]
+id = 55483
+examine = "There's something odd about it."
+
+[rand_dungeon_end_trapdoor_unlocked_warped]
+id = 55484
+examine = "A ladder to the next floor of Daemonheim."

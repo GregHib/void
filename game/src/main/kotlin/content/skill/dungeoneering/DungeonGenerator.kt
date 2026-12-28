@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.data.definition.GraphicDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.ObjectDefinitions
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -355,7 +356,11 @@ class DungeonGenerator(
                         }
                     }
                     if (floor in 12..17) {
-                        // TODO skip seeker sentinel puzzle, balak pummeller and shadow forgr ihlakhizan bosses
+                        // TODO skip seeker sentinel puzzle
+                    }
+                    if (room.type == DungeonRoomType.Puzzle && Rows.getOrNull("dungeon_puzzles.${row.string("type")}") == null) {
+                        // TODO puzzle isn't implemented
+                        continue
                     }
                     val zone = Zone(row.int("x"), row.int("y"))
                     val actualDoors = row.boolList("doors")
@@ -389,12 +394,33 @@ class DungeonGenerator(
                 room.zone = selection.first
                 room.rotation = selection.second
                 room.name = selection.third
+                if (room.type == DungeonRoomType.Puzzle) {
+                    assignPuzzle(room, "${theme}_c5_puzzle")
+                }
             } else {
                 System.err.println("Warning: No matching layout template found for ${theme}_c${complexity}_$typeName room at (${room.tile.x}, ${room.tile.y}) [${requiredDoors.joinToString()}]")
                 return false
             }
         }
         return true
+    }
+
+    /**
+     * Rooms with their own doors aren't also blocked by skills or guardians
+     */
+    internal fun assignPuzzle(room: DungeonRoom, table: String) {
+        val puzzle = Tables.string("$table.${room.name}.type")
+        room.puzzle = puzzle
+        val guardian = Tables.bool("dungeon_puzzles.$puzzle.guardian")
+        if (!guardian && Tables.stringOrNull("dungeon_puzzles.$puzzle.door") == null) {
+            return
+        }
+        for ((i, adjacent) in room.adjacentRooms.withIndex()) {
+            if (adjacent == null || adjacent == room.parent || room.doors[i] is DungeonDoor.Locked) {
+                continue
+            }
+            room.doors[i] = if (guardian) DungeonDoor.Guardian else DungeonDoor.Normal
+        }
     }
 
     private fun theme(): String = when (floor) {
