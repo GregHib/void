@@ -51,10 +51,6 @@ class RewardShop : Script {
             softTimers.start("mobilising_armies_shop_load")
         }
 
-        interfaceClosed("mobilising_armies_shop_side") {
-            open("inventory")
-        }
-
         timerStart("mobilising_armies_shop_load") { 1 }
 
         timerTick("mobilising_armies_shop_load") {

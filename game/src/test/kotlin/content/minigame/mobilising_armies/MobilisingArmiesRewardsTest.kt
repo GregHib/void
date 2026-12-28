@@ -43,6 +43,8 @@ class MobilisingArmiesRewardsTest : WorldTest() {
         tick(2)
         assertTrue(player.hasOpen("mobilising_armies_reward_shop"))
         assertTrue(player.hasOpen("mobilising_armies_shop_side"))
+        // The panel covers the inventory and its tab icons rather than replacing it (footage, 2010-2011)
+        assertTrue(player.hasOpen("inventory"))
         assertEquals(2378, player["mobilising_armies_shop_enum", 0])
 
         player.interfaceOption("mobilising_armies_reward_shop", "main_stock", "Value", item = Item("serjeant_cap"), slot = 2)

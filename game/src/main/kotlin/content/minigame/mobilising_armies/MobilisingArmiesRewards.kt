@@ -91,10 +91,6 @@ class MobilisingArmiesRewards : Script {
             sendInventory(inventory)
         }
 
-        interfaceClosed("mobilising_armies_quest_kit_side") {
-            open("inventory")
-        }
-
         timerStart("mobilising_armies_quest_kit_refresh") { 1 }
 
         timerTick("mobilising_armies_quest_kit_refresh") {

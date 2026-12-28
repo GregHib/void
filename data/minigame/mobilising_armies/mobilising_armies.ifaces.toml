@@ -1212,7 +1212,7 @@ id = 42
 # Inventory beside the Investment Credit Exchange
 [mobilising_armies_invest_side]
 id = 656
-type = "inventory_tab"
+type = "overlay_tab"
 
 [.items]
 id = 0
@@ -1258,7 +1258,7 @@ id = 10
 
 [mobilising_armies_quest_kit_side]
 id = 841
-type = "inventory_tab"
+type = "overlay_tab"
 
 [.side_lay]
 id = 0
@@ -2619,7 +2619,7 @@ id = 59
 
 [mobilising_armies_shop_side]
 id = 881
-type = "inventory_tab"
+type = "overlay_tab"
 
 [.inventory_layer]
 id = 0

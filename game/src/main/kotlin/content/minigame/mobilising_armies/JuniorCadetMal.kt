@@ -107,10 +107,6 @@ class JuniorCadetMal(private val exchange: GrandExchange) : Script {
             sendInventory(inventory)
         }
 
-        interfaceClosed("mobilising_armies_invest_side") {
-            open("inventory")
-        }
-
         interfaceOption(id = "mobilising_armies_invest_side:items") { (item, _, option) ->
             val amount = when (option) {
                 "Offer" -> 1
