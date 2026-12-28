@@ -24,11 +24,12 @@ class WatchtowerTrellis : Script {
                 return@objectOperate
             }
             face(Direction.SOUTH)
+            // https://youtu.be/0Ne5zWJzHaM?t=38
             message("You climb up the wall...", ChatType.Filter)
+            message("...and squeeze in through the window.", ChatType.Filter)
             anim("climb_up")
             delay(2)
             tele(Tile(2548, 3117, 1))
-            message("...and squeeze in through the window.", ChatType.Filter)
             exp(Skill.Agility, 31.0)
         }
     }

@@ -26,7 +26,8 @@ class GodwarsWildernessHandholds : Script {
                 return@objectOperate
             }
             walkOverDelay(Tile(2943, 3768))
-            for (tile in listOf(Tile(2947, 3768), Tile(2950, 3767))) {
+            // https://youtu.be/VetJd0Bwf8I?t=240
+            for (tile in listOf(Tile(2947, 3767), Tile(2950, 3767))) {
                 anim("human_climbing_down")
                 exactMoveDelay(tile, delay = 120, direction = Direction.WEST)
             }
