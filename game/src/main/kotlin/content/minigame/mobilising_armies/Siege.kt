@@ -186,6 +186,12 @@ internal object Siege : Scenario {
 
     override fun objective(game: NPC): String? = game["mobilising_armies_breach"]
 
+    override fun progress(game: NPC, colour: String): Int {
+        val scenario = Rows.get("mobilising_armies_scenarios.siege")
+        val tent = scenario.tileList("tents")[scenario.stringList("teams").indexOf(colour)]
+        return amount("wall_life") - game["mobilising_armies_wall_${side(game, game.tile.add(tent.delta(Region(scenario.int("region")).tile)))}", 0]
+    }
+
     override fun hud(player: Player, game: NPC) {
         val colour: String = player["mobilising_armies_team", "none"]
         // The overlay draws the four part icons, then the four rock icons, from these (clientscript 2610)

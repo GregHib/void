@@ -162,6 +162,8 @@ internal object Rescue : Scenario {
         return playing.filter { count(game, it) == most }.random(random)
     }
 
+    override fun progress(game: NPC, colour: String): Int = count(game, colour)
+
     override fun hud(player: Player, game: NPC) {
         // TODO proper message: laid out like Hoard's gold
         player.interfaces.sendText("mobilising_armies_status_overlay", "title_spec", "TzHaar:")

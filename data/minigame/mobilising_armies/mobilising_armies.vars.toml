@@ -58,6 +58,19 @@ persist = true
 format = "int"
 persist = true
 
+# How well the player commands and how many battles that is worked out from, never shown to them (see MobilisingArmiesRating)
+[mobilising_armies_rating]
+format = "int"
+persist = true
+
+[mobilising_armies_rated_games]
+format = "int"
+persist = true
+
+# How well a bot plays, a row of mobilising_armies_bots
+[mobilising_armies_bot_difficulty]
+format = "string"
+
 # Junior Cadet Mal's tutorial: gliders owned before he lent his own for the battle
 [mobilising_armies_tutorial_gliders]
 format = "int"

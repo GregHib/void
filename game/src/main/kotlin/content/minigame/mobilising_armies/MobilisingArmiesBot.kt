@@ -46,7 +46,8 @@ import kotlin.math.abs
  * A bot looks the battle over every few ticks and decides what each of its squads should be doing, then gives the
  * orders that differ from what the squads are doing already the way a player does: one click a tick, selecting the
  * squad and then using a command, through the same instructions a client sends. How often it looks, how many orders
- * it gives and how well it picks its fights are set by mobilisingArmies.botDifficulty, a row of mobilising_armies_bots.
+ * it gives and how well it picks its fights are set by mobilisingArmies.botDifficulty, a row of mobilising_armies_bots
+ * or by default the one that suits the players, see [MobilisingArmiesRating].
  */
 class MobilisingArmiesBot(private val accounts: AccountManager, private val handlers: InstructionHandlers) : Script {
 
@@ -770,7 +771,14 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
          */
         fun fill(scenario: String, players: List<Player>, seats: Int = Rows.get("mobilising_armies_scenarios.$scenario").stringList("teams").size - players.size): List<Player> {
             val rank = if (players.isEmpty()) 0 else players.sumOf { it["mobilising_armies_rank", 0] } / players.size
-            return (0 until seats).mapNotNull { commander(Rows.get("mobilising_armies_scenarios.$scenario").tile("briefing_room"), rank) }
+            val levels = MobilisingArmiesRating.levels(scenario, players, seats)
+            return (0 until seats).mapNotNull { seat ->
+                val bot = commander(Rows.get("mobilising_armies_scenarios.$scenario").tile("briefing_room"), rank)
+                if (levels.isNotEmpty()) {
+                    bot?.set("mobilising_armies_bot_difficulty", levels[seat])
+                }
+                bot
+            }
         }
 
         /**

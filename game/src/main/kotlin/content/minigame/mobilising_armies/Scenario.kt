@@ -83,6 +83,11 @@ internal interface Scenario {
     fun objective(game: NPC): String? = null
 
     /**
+     * How near [colour]'s army is to the scenario's objective, more is nearer
+     */
+    fun progress(game: NPC, colour: String): Int = 0
+
+    /**
      * Fills the scenario's rows of the battle overlay, called for every commander each round
      */
     fun hud(player: Player, game: NPC) {}

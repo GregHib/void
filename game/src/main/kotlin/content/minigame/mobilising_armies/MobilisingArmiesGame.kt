@@ -416,6 +416,7 @@ class MobilisingArmiesGame : Script {
      */
     private fun Player.settle(game: NPC, outcome: String, reason: String) {
         set("mobilising_armies_settled", true)
+        MobilisingArmiesRating.record(this, game)
         val colour: String = get("mobilising_armies_team", "none")
         val scenario = Rows.get("mobilising_armies_scenarios.${game["mobilising_armies_scenario", "conflict"]}")
         val standing = if (outcome == "forfeit") emptySet() else Squads.squads(game, colour).map { it["mobilising_armies_slot", 0] }.toSet()
@@ -751,6 +752,7 @@ class MobilisingArmiesGame : Script {
                 val player = players.getOrNull(index) ?: continue
                 val colour = teams[seat]
                 seated.add(colour)
+                MobilisingArmiesRating.seat(game, colour, player)
                 game["mobilising_armies_status_$colour"] = "playing"
                 val contracts = contracts(player).take(SQUADS)
                 val formation = Tables.get("mobilising_armies_formations").rows().firstOrNull { it.int("id") == player["mobilising_armies_formation", 1] }?.rowId ?: "wedge"

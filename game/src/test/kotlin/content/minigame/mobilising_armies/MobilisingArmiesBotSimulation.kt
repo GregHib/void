@@ -3,8 +3,10 @@ package content.minigame.mobilising_armies
 import WorldTest
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.rsmod.game.pathfinder.PathFinder
+import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.World
@@ -17,9 +19,12 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 import world.gregs.voidps.type.setRandom
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
@@ -32,6 +37,14 @@ import kotlin.random.Random
  * `MA_SIM_LEVELS` (difficulties handed to the bots in turn, e.g. "hard,easy"; the setting's when not given),
  * `MA_SIM_SEED` (1) and `MA_SIM_DIAG` (any value: a line per army per battle and totals by team colour of where each
  * army's time and squads went, for telling whether a seat is favoured and why).
+ *
+ * `MA_SIM_PAIRS` (any value) adds how often each difficulty finished ahead of each other one, for the ratings in
+ * mobilising_armies_bot_ratings.
+ *
+ * `MA_SIM_PLAYERS` plays stand-ins for players against adaptive bots instead, one after another for `MA_SIM_GAMES`
+ * battles each, and writes how often each won over the last half of them and where its rating settled. A stand-in plays at
+ * a difficulty, "idle" (gives no orders) or "hard*150" (its squads have 150% life points, a player better than any bot);
+ * "easy+normal" plays each battle at one of them by chance. "conflict+siege" in `MA_SIM_SCENARIOS` plays them in turn.
  *
  * A seed plays out the same way every time.
  */
@@ -122,6 +135,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
     private val finder by lazy { PathFinder(flags = Collisions.map, useRouteBlockerFlags = false) }
 
     @Test
+    @DisabledIfEnvironmentVariable(named = "MA_SIM_PLAYERS", matches = ".+")
     fun `Bots play whole battles against each other`() {
         val label = System.getenv("MA_SIM")
         val games = System.getenv("MA_SIM_GAMES")?.toInt() ?: 20
@@ -129,6 +143,7 @@ class MobilisingArmiesBotSimulation : WorldTest() {
         val levels = System.getenv("MA_SIM_LEVELS")?.split(",") ?: emptyList()
         val seed = System.getenv("MA_SIM_SEED")?.toInt() ?: 1
         val diagnose = System.getenv("MA_SIM_DIAG") != null
+        val pairs = sortedMapOf<String, MutableList<Double>>()
         // World events draw from the same random numbers at moments of their own
         World.timers.clear("evil_tree_spawn")
         val lines = mutableListOf<String>()
@@ -178,6 +193,15 @@ class MobilisingArmiesBotSimulation : WorldTest() {
                     standing > 1 -> "objective"
                     else -> "wipe-out"
                 }
+                if (System.getenv("MA_SIM_PAIRS") != null) {
+                    for (colour in teams) {
+                        for ((other, result) in (teams - colour).zip(MobilisingArmiesRating.results(game, colour))) {
+                            if (level[colour] != level[other]) {
+                                pairs.getOrPut("$scenario ${level[colour]} over ${level[other]}") { mutableListOf() }.add(result.second)
+                            }
+                        }
+                    }
+                }
                 minutes.add(ticks / 100.0)
                 ends[end] = (ends[end] ?: 0) + 1
                 val key = if (levels.isEmpty()) winner ?: "nobody" else "${level[winner] ?: "nobody"}"
@@ -220,6 +244,72 @@ class MobilisingArmiesBotSimulation : WorldTest() {
             }
             lines.add("")
         }
+        for ((pair, results) in pairs) {
+            lines.add("== $pair ${"%.1f".format(results.average() * 100)}% of ${results.size}")
+        }
+        write(label, lines)
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "MA_SIM_PLAYERS", matches = ".+")
+    fun `Bots adapt to stand-ins for players`() {
+        val games = System.getenv("MA_SIM_GAMES")?.toInt() ?: 200
+        val seed = System.getenv("MA_SIM_SEED")?.toInt() ?: 1
+        World.timers.clear("evil_tree_spawn")
+        val lines = mutableListOf<String>()
+        for (scenarios in System.getenv("MA_SIM_SCENARIOS")?.split(",") ?: listOf("conflict", "siege", "hoard", "rescue")) {
+            for (strength in System.getenv("MA_SIM_PLAYERS").split(",")) {
+                val ratings = mutableListOf<Int>()
+                val wins = sortedMapOf<String, MutableList<Int>>()
+                val faced = sortedMapOf<String, Int>()
+                for (number in 0 until games) {
+                    setRandom(Random((seed * 1000L + number) * SPREAD))
+                    val scenario = scenarios.split("+").let { it[number % it.size] }
+                    val level = strength.split("+").random(random)
+                    val player = MobilisingArmiesBot.fill(scenario, emptyList(), seats = 1).single()
+                    player.clear("bot")
+                    player["mobilising_armies_bot_difficulty"] = level.substringBefore("*")
+                    if (number > 0) {
+                        player["mobilising_armies_rating"] = ratings.last()
+                        player["mobilising_armies_rated_games"] = number
+                    }
+                    val bots = MobilisingArmiesBot.fill(scenario, listOf(player))
+                    val game = MobilisingArmiesGame.start(scenario, listOf(player) + bots)
+                    val colour: String = player["mobilising_armies_team", "none"]
+                    for (squad in Squads.squads(game, colour)) {
+                        squad["mobilising_armies_life_points"] = squad["mobilising_armies_life_points", 0] * level.substringAfter("*", "100").toInt() / 100
+                    }
+                    if (level == "idle") {
+                        player.softTimers.stop("mobilising_armies_bot")
+                    }
+                    val levels = bots.map { it["mobilising_armies_bot_difficulty", "none"] }
+                    while (!game["mobilising_armies_over", false]) {
+                        player.closeDialogue()
+                        tick()
+                    }
+                    ratings.add(player["mobilising_armies_rating", 0])
+                    if (number >= games / 2) {
+                        wins.getOrPut(scenario) { mutableListOf() }.add(if (game["mobilising_armies_status_$colour", ""] == "won") 1 else 0)
+                        for (faces in levels) {
+                            faced.merge(faces, 1, Int::plus)
+                        }
+                    }
+                    lines.add("$scenario $level #$number: ${game["mobilising_armies_status_$colour", ""]} against $levels, rating ${ratings.last()}")
+                    if (level == "idle") {
+                        player.softTimers.start("mobilising_armies_bot")
+                    }
+                    tick(12)
+                    assertTrue(Players.size == 0, "players left after the battle: ${Players.map { it.accountName }}")
+                }
+                val settled = ratings.drop(games / 2)
+                val spread = sqrt(settled.sumOf { (it - settled.average()).pow(2) } / settled.size)
+                lines.add("== $scenarios $strength: won ${wins.mapValues { "%.1f%%".format(it.value.average() * 100) }}, rating ${"%.0f".format(settled.average())} +-${"%.0f".format(spread)} (${settled.min()} to ${settled.max()}), after 10 battles ${ratings[9]}, faced $faced")
+            }
+        }
+        write(System.getenv("MA_SIM"), lines)
+    }
+
+    private fun write(label: String, lines: List<String>) {
         val file = File("build/ma-sim/$label.txt")
         file.parentFile.mkdirs()
         file.writeText(lines.joinToString("\n"))

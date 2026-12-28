@@ -144,6 +144,8 @@ internal object Hoard : Scenario {
         return playing.filter { gold(game, it) == most }.random(random)
     }
 
+    override fun progress(game: NPC, colour: String): Int = gold(game, colour)
+
     /**
      * Footage, 2012: "Gold:" with the army's gold on the row under "Squads defeated" and "(100,000)" under that
      */
