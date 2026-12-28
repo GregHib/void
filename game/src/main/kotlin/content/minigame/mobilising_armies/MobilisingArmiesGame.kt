@@ -680,6 +680,7 @@ class MobilisingArmiesGame : Script {
         private const val ZOOM_STEPS = 4
         private const val CAMERA_OFFSET = 16
         private const val ISLAND_EDGE = 63
+        private const val ISLAND_MIDDLE = 32
         private const val STAR_CENTRE = 4
 
         // Five tiles a click, four each way on a diagonal, clockwise from north (clientscripts 2613-2616)
@@ -903,6 +904,9 @@ class MobilisingArmiesGame : Script {
             // Hides the player from everyone including themselves, except staff (rights >= 2) who always see players
             appearance.hidden = true
             flagAppearance()
+            // Loaded from its middle the whole island is in the client's scene, which rebuilds with a freeze whenever its
+            // player comes near the edge of it
+            tele(instance.tile.add(ISLAND_MIDDLE, ISLAND_MIDDLE))
             // The view opens on the middle of the formation
             tele(squads.first().tile.copy(x = squads.sumOf { it.tile.x } / squads.size, y = squads.sumOf { it.tile.y } / squads.size))
             queue("mobilising_armies_start") {

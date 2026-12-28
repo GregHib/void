@@ -7,6 +7,7 @@ import content.entity.player.bank.bank
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import content.quest.instanceOffset
 import interfaceOption
+import io.mockk.mockk
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -22,6 +23,7 @@ import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.update.view.Viewport
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -90,6 +92,23 @@ class MobilisingArmiesBattleTest : WorldTest() {
             red.interfaceOption("mobilising_armies_side_camera", "plus", "Increase Zoom")
         }
         assertEquals(0, red["mobilising_armies_camera_zoom", 0])
+    }
+
+    @Test
+    fun `The client never has to load the island again as the view crosses it`() {
+        val commander = commander("commander")
+        commander.viewport = Viewport()
+        commander.client = mockk(relaxed = true)
+        MobilisingArmiesGame.start("conflict", listOf(commander, commander("other")))
+        tick(8)
+        val island = commander.game()!!.tile.region.tile
+        val loaded = commander.viewport!!.lastLoadZone
+        assertEquals(island.add(32, 32).zone, loaded)
+        for ((x, y) in listOf(0 to 0, 63 to 0, 63 to 63, 0 to 63)) {
+            commander.tele(island.add(x, y))
+            tick()
+            assertEquals(loaded, commander.viewport!!.lastLoadZone, "$x, $y")
+        }
     }
 
     @Test
