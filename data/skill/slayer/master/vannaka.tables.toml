@@ -53,11 +53,6 @@ amount = [30, 60]
 weight = 15
 tip = "An Earth warrior is a monster made of earth which fights using melee."
 
-[.elves]
-amount = [30, 60]
-weight = 10
-tip = "Elves are agile creatures."
-
 [.ghouls]
 amount = [60, 120]
 weight = 10

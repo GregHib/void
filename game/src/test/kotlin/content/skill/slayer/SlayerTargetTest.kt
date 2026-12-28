@@ -1,6 +1,7 @@
 package content.skill.slayer
 
 import WorldTest
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.cache.definition.data.NPCDefinition
 import world.gregs.voidps.engine.client.variable.MapValues
@@ -74,5 +75,13 @@ class SlayerTargetTest : WorldTest() {
     }
 
     private val copy = Regex("_\\d+$")
+
+    @Test
+    fun `Only Chaeldar and Sumona assign elves`() {
+        val assigning = masters.filter { master -> Tables.get("${master}_slayer_tasks").rows.any { Rows.get(it).rowId == "elves" } }
+
+        assertEquals(listOf("chaeldar", "sumona"), assigning)
+    }
+
     private val masters = listOf("turael", "mazchna", "vannaka", "chaeldar", "sumona", "duradel", "kuradal")
 }
