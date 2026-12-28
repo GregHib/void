@@ -10,12 +10,9 @@ import content.bot.behaviour.action.BotGoTo
 import content.bot.behaviour.action.BotGoToNearest
 import content.bot.behaviour.activity.BotActivity
 import content.bot.behaviour.perception.BotCombatContext
-import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
-import world.gregs.voidps.engine.entity.character.mode.EmptyMode
-import world.gregs.voidps.engine.entity.character.mode.move.Movement
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import java.util.Stack
@@ -33,6 +30,11 @@ data class Bot(val player: Player) : Character by player {
     var evaluate = mutableSetOf<String>()
     var combatContext: BotCombatContext? = null
     var chase: BotChase? = null
+
+    /**
+     * Number of consecutive ticks a walk or interaction has been blocked, see [BotManager.tick]
+     */
+    var blockedTicks = 0
 
     /**
      * Forces the manager to always (re)assign this activity id instead of picking from [available] or [previous].
@@ -105,22 +107,6 @@ data class Bot(val player: Player) : Character by player {
 
     internal fun queue(frame: BehaviourFrame) {
         frames.add(frame)
-    }
-
-    /**
-     * Gives up on a walk whose next step has been blocked for more than [ticks], e.g. by a gate closed in front of the bot.
-     * Blocked steps stay queued in case the way clears, so the bot would otherwise never go idle and be noticed as stuck.
-     * Only plain walks are stopped; interactions, follows and combat are left alone.
-     * @return true if a blocked walk was stopped
-     */
-    internal fun stopBlockedWalk(ticks: Int = 10): Boolean {
-        if (!steps.blocked || mode.javaClass != Movement::class.java || GameLoop.tick - steps.last <= ticks) {
-            return false
-        }
-        steps.clear()
-        steps.blocked = false
-        mode = EmptyMode
-        return true
     }
 
     fun stop() {

@@ -8,25 +8,13 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.BotHasClock
-import io.mockk.mockk
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import org.rsmod.game.pathfinder.LineValidator
-import org.rsmod.game.pathfinder.PathFinder
-import org.rsmod.game.pathfinder.StepValidator
-import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
-import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.PauseMode
-import world.gregs.voidps.engine.entity.character.mode.move.Movement
-import world.gregs.voidps.engine.entity.character.mode.move.target.TileTargetStrategy
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.type.Tile
@@ -44,27 +32,6 @@ class BotGoToTest {
         Areas.clear()
         player = Player(tile = Tile(1234, 1234))
         bot = Bot(player)
-        GameLoop.tick = 0
-    }
-
-    @AfterEach
-    fun teardown() {
-        stopKoin()
-    }
-
-    private fun blockedWalk(target: Tile) {
-        startKoin {
-            modules(
-                module {
-                    single { mockk<StepValidator>(relaxed = true) }
-                    single { mockk<LineValidator>(relaxed = true) }
-                    single { mockk<PathFinder>(relaxed = true) }
-                },
-            )
-        }
-        bot.mode = Movement(player, TileTargetStrategy(target))
-        bot.steps.queueStep(target)
-        bot.steps.blocked = true
     }
 
     @Test
@@ -166,21 +133,6 @@ class BotGoToTest {
         val state = action.update(bot, FakeWorld(), BehaviourFrame(FakeBehaviour()))
 
         assertEquals(BehaviourState.Running, state)
-    }
-
-    @Test
-    fun `Update routes again once a walk has been blocked for a while`() {
-        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(999, 999, 999, 999))))
-        val target = player.tile.add(10, 10)
-        blockedWalk(target)
-        GameLoop.tick = 11
-
-        val action = BotGoTo("home")
-
-        val state = action.update(bot, FakeWorld(find = { _, _, _ -> false }), BehaviourFrame(FakeBehaviour()))
-
-        assertEquals(BehaviourState.Failed(Reason.NoRoute), state)
-        assertEquals(EmptyMode, bot.mode)
     }
 
     @Test
