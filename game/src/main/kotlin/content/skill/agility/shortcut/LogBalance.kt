@@ -103,9 +103,9 @@ class LogBalance : Script {
                 message("You feel like you're drowning...", ChatType.Filter)
                 // Players come to shore on the other side, the exact place is a guess
                 walkOverDelay(end.addY(-1).minus(direction))
+                walkOverDelay(end.addY(-1))
                 message("You finally come to shore.", ChatType.Filter)
                 clearRenderEmote()
-                walkOverDelay(end.addY(-1))
                 damage(20 + levels.get(Skill.Constitution) / 20)
                 exp(Skill.Agility, 2.0)
             }
