@@ -13,15 +13,15 @@ import kotlin.test.assertTrue
 class HomeTeleportTest : WorldTest() {
 
     @ParameterizedTest
-    @CsvSource("modern,lumbridge_home_teleport", "ancient,edgeville_home_teleport", "lunar,lunar_home_teleport")
-    fun `Home teleport lands at the book's home and starts the cooldown`(book: String, spell: String) {
+    @CsvSource("modern,lumbridge_home_teleport,lumbridge_teleport", "ancient,edgeville_home_teleport,edgeville_home_teleport", "lunar,lunar_home_teleport,lunar_home_teleport")
+    fun `Home teleport lands at the book's home and starts the cooldown`(book: String, spell: String, area: String) {
         val player = createPlayer()
         player.open("${book}_spellbook")
 
         player.interfaceOption("${book}_spellbook", spell, "Cast")
         tick(19)
 
-        assertTrue(player.tile in Areas[spell])
+        assertTrue(player.tile in Areas[area])
 
         val tile = player.tile
         player.interfaceOption("${book}_spellbook", spell, "Cast")

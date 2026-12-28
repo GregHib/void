@@ -69,7 +69,8 @@ class Teleports : Script {
                     }
                     return@weakQueue
                 }
-                tele(Areas[component].random())
+                // Lumbridge's home and regular teleport share an area
+                tele(Areas[if (component == "lumbridge_home_teleport") "lumbridge_teleport" else component].random())
                 if (component == "lumbridge_home_teleport") {
                     set("click_your_heels_three_times_task", true)
                 }
