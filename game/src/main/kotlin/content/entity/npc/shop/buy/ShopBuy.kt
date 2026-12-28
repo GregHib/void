@@ -92,8 +92,8 @@ class ShopBuy : Script {
 
     fun buy(player: Player, shop: Inventory, index: Int, amount: Int) {
         val item = shop[index]
-        val price = Price.getPrice(player, item.id, index, amount)
-        buy(player, item, amount, price, index, shop)
+        // Every item costs more than the last: https://runescape.wiki/w/Unfinished_broad_bolts?oldid=3889995
+        buy(player, item, amount, { bought -> Price.getPrice(player, item.id, index, item.amount - bought) }, index, shop)
     }
 
     companion object {
@@ -103,27 +103,33 @@ class ShopBuy : Script {
             player: Player,
             item: Item,
             amount: Int,
-            price: Int,
+            price: (bought: Int) -> Int,
             index: Int = -1,
             shop: Inventory? = null,
             deficient: String? = null,
         ) {
             val currency = player["shop_currency", "coins"]
-            val budget = player.inventory.count(currency) / price
             val available = shop?.get(index)?.amount ?: Int.MAX_VALUE
             if (available <= 0) {
                 player.message("The shop has run out of stock.")
                 return
-            } else if (budget < available && budget < amount) {
+            }
+            val limit = minOf(amount, available)
+            var remaining = player.inventory.count(currency)
+            var actualAmount = 0
+            while (actualAmount < limit && remaining >= price(actualAmount)) {
+                remaining -= price(actualAmount++)
+            }
+            if (actualAmount < limit) {
                 player.message(deficient ?: "You don't have enough $currency.")
-            } else if (available < budget && available < amount) {
+            } else if (available < amount) {
                 player.message("The shop has run out of stock.")
             }
-            val actualAmount = minOf(budget, amount, available)
             if (actualAmount == 0) {
                 return
             }
             var added = 0
+            var cost = 0
             player.inventory.transaction {
                 added = addToLimit(item.id, actualAmount)
                 if (added == 0) {
@@ -132,14 +138,15 @@ class ShopBuy : Script {
                 if (shop != null) {
                     link(shop).remove(item.id, added)
                 }
-                remove(currency, added * price)
+                cost = (0 until added).sumOf(price)
+                remove(currency, cost)
             }
             val shopId = shop?.id ?: "dungeoneering_smuggler"
             when (player.inventory.transaction.error) {
                 TransactionError.None -> {
                     if (added < actualAmount) player.inventoryFull()
                     val actual = Item(item.id, added)
-                    AuditLog.event(player, "bought", actual, shopId, price)
+                    AuditLog.event(player, "bought", actual, shopId, cost / added)
                     Items.bought(player, actual)
                 }
                 is TransactionError.Full -> player.inventoryFull()

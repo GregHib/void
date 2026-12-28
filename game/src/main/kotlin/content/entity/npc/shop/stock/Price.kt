@@ -5,7 +5,6 @@ import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import kotlin.math.max
-import kotlin.math.min
 
 object Price {
     private fun getRealItem(item: String): Int {
@@ -16,7 +15,11 @@ object Price {
         return def.id
     }
 
-    fun getPrice(player: Player, item: String, index: Int, amount: Int): Int {
+    /**
+     * The price of one [item] with [stock] left in the shop, rising by up to 30% as it sells out.
+     * The client works out the price it shows in the shop with the same formula, in client script 2720.
+     */
+    fun getPrice(player: Player, item: String, index: Int, stock: Int): Int {
         val itemId = getRealItem(item)
         var price = EnumDefinitions.get("price_runes").int(itemId)
         if (player["shop_currency", "coins"] == "tokkul" && price != -1 && price > 0) {
@@ -30,29 +33,18 @@ object Price {
         if (def.contains("skill_cape") || def.contains("skill_cape_t")) {
             return 99000
         }
-        val count = player["amount_$index", -1]
-        if (count == -1) {
-            return -1
-        }
-        val max = 130
-        val min = 100
-        var actualAmount = when {
-            count == 0 -> min
-            amount == 0 -> max
-            amount >= count -> min
-            else -> (max - (max - min)) * (amount / count)
-        }
-        if (actualAmount < 0) {
-            actualAmount = 0
-        }
-        actualAmount = max(min, min(max, actualAmount))
-        price = def.cost * (actualAmount / 100)
+        val fullStock = player["amount_$index", 0]
+        val percent = if (stock >= fullStock) 100 else 130 - 30 * stock / fullStock
+        price = def.cost * percent / 100
         if (player["shop_currency", "coins"] == "tokkul") {
             price = 3 * price / 2
         }
         return max(price, 1)
     }
 
+    /**
+     * The most one [item] can cost, no matter how much of it is left
+     */
     fun of(item: String, currency: String = "coins"): Int {
         val itemId = getRealItem(item)
         val koin = KoinPlatformTools.defaultContext().getOrNull()
@@ -70,7 +62,7 @@ object Price {
         if (def.contains("skill_cape") || def.contains("skill_cape_t")) {
             return 99000
         }
-        val price = def.cost
+        val price = def.cost * 130 / 100
         return max(price, 1)
     }
 }
