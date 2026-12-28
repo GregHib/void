@@ -71,9 +71,21 @@ class Stiles : Script {
         objectOperate("Squeeze-through", "mcgrubor_wood_railing") { (target) ->
             climbStile(target, Direction.WEST, "railing_squeeze")
         }
+
+        objectOperate("Squeeze-through", "draynor_manor_broken_railing") { (target) ->
+            if (!has(Skill.Agility, 28)) {
+                obstacle(28)
+                return@objectOperate
+            }
+            climbStile(target, Direction.EAST, "railing_squeeze", startDelay = 15, delay = 90)
+        }
+
+        objectOperate("Squeeze-through", "combat_training_camp_railing") { (target) ->
+            climbStile(target, Direction.EAST, "railing_squeeze", startDelay = 15, delay = 90)
+        }
     }
 
-    suspend fun Player.climbStile(target: GameObject, rotation: Direction, anim: String = "rocks_pile_climb") {
+    suspend fun Player.climbStile(target: GameObject, rotation: Direction, anim: String = "rocks_pile_climb", startDelay: Int = 0, delay: Int = 30) {
         val direction = when (rotation) {
             Direction.NORTH -> if (tile.y > target.tile.y) Direction.SOUTH else Direction.NORTH
             Direction.SOUTH -> if (tile.y < target.tile.y) Direction.NORTH else Direction.SOUTH
@@ -83,10 +95,11 @@ class Stiles : Script {
         }
         val start = if (direction == rotation) target.tile else target.tile.minus(direction)
         walkOverDelay(start)
+        clear("face_entity")
         face(direction)
         delay()
         anim(anim)
         val target = if (direction == rotation) target.tile.add(direction) else target.tile
-        exactMoveDelay(target, 30, direction = direction)
+        exactMoveDelay(target, delay, direction = direction, startDelay = startDelay)
     }
 }

@@ -185,3 +185,11 @@ examine = "A sturdy tree with grapple marks on it."
 [karamja_wooden_log]
 id = 2332
 examine = "A nearly rotten wooden log that crosses the river."
+
+[draynor_manor_broken_railing]
+id = 37703
+examine = "Doesn't anyone fix things around here?"
+
+[combat_training_camp_railing]
+id = 19171
+examine = "Hmmm... I wonder if it's loose enough to get through."
