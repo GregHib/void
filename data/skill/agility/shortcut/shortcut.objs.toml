@@ -181,3 +181,7 @@ examine = "A sturdy tree with grapple marks on it."
 [karamja_crossbow_tree_south_grapple]
 id = 17061
 examine = "A sturdy tree with grapple marks on it."
+
+[karamja_wooden_log]
+id = 2332
+examine = "A nearly rotten wooden log that crosses the river."

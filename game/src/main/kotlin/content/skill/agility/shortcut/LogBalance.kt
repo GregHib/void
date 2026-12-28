@@ -67,28 +67,15 @@ class LogBalance : Script {
                 return@objectOperate
             }
             val direction = if (target.id.removePrefix("ardougne_log_balance_") == "east") Direction.WEST else Direction.EAST
-            message("You attempt to walk across the slippery log.", ChatType.Filter)
-            renderEmote("rope_balance")
-            walkOverDelay(target.tile)
             val middle = target.tile.add(direction)
-            walkOverDelay(middle)
-            if (Level.success(levels.get(Skill.Agility), 90..250)) {
+            if (attemptLog(target, middle)) {
                 walkOverDelay(middle.add(direction.delta.x * 2))
                 message("You make it across the log without any problems.")
                 clearRenderEmote()
                 delay()
                 exp(Skill.Agility, 4.0)
             } else {
-                message("You lose your footing and fall into the water.")
-                anim("fall_off_log_left")
-                sound("stumble_loop", repeat = 10)
-                exactMove(middle.addY(-1), startDelay = 22, delay = 35, direction = direction)
-                delay()
-                renderEmote("swim")
-                areaGfx("big_splash", middle.addY(-2), delay = 3)
-                sound("pool_plop")
-                message("You're being washed down the river.")
-                walkOverDelay(middle.addY(-1))
+                fallOffLog(middle, direction)
                 message("You feel like you're drowning...", ChatType.Filter)
                 walkOverDelay(middle.addY(-6))
                 walkOverDelay(middle.addY(-7).add(direction))
@@ -99,6 +86,51 @@ class LogBalance : Script {
                 exp(Skill.Agility, 2.0)
             }
         }
+
+        // https://runescape.wiki/w/A_wooden_log
+        objectOperate("Cross", "karamja_wooden_log") { (target) ->
+            val direction = if (target.tile.x < 2908) Direction.EAST else Direction.WEST
+            val middle = target.tile.add(direction)
+            val end = middle.add(direction.delta.x * 2)
+            if (attemptLog(target, middle)) {
+                walkOverDelay(end)
+                message("You make it across the log without any problems.")
+                clearRenderEmote()
+                delay()
+                exp(Skill.Agility, 4.0)
+            } else {
+                fallOffLog(middle, direction)
+                message("You feel like you're drowning...", ChatType.Filter)
+                // Players come to shore on the other side, the exact place is a guess
+                walkOverDelay(end.addY(-1).minus(direction))
+                message("You finally come to shore.", ChatType.Filter)
+                clearRenderEmote()
+                walkOverDelay(end.addY(-1))
+                damage(20 + levels.get(Skill.Constitution) / 20)
+                exp(Skill.Agility, 2.0)
+            }
+        }
+    }
+
+    private suspend fun Player.attemptLog(target: GameObject, middle: Tile): Boolean {
+        message("You attempt to walk across the slippery log.", ChatType.Filter)
+        renderEmote("rope_balance")
+        walkOverDelay(target.tile)
+        walkOverDelay(middle)
+        return Level.success(levels.get(Skill.Agility), 90..250)
+    }
+
+    private suspend fun Player.fallOffLog(middle: Tile, direction: Direction) {
+        message("You lose your footing and fall into the water.")
+        anim("fall_off_log_${if (direction == Direction.EAST) "right" else "left"}")
+        sound("stumble_loop", repeat = 10)
+        exactMove(middle.addY(-1), startDelay = 22, delay = 35, direction = direction)
+        delay()
+        renderEmote("swim")
+        areaGfx("big_splash", middle.addY(-2), delay = 3)
+        sound("pool_plop")
+        message("You're being washed down the river.")
+        walkOverDelay(middle.addY(-1))
     }
 
     suspend fun Player.crossLog(target: GameObject) {

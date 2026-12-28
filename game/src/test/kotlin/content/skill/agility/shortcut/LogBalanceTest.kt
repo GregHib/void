@@ -1,14 +1,19 @@
 package content.skill.agility.shortcut
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 
 class LogBalanceTest : WorldTest() {
 
@@ -112,5 +117,51 @@ class LogBalanceTest : WorldTest() {
 
         assertEquals(Tile(2722, 3592), player.tile)
         assertEquals(4.0, player.experience.get(Skill.Agility))
+    }
+
+    @Test
+    fun `Walk east across karamja log`() {
+        setRandom(FakeRandom())
+        val player = createPlayer(Tile(2906, 3049))
+        val log = GameObjects.find(Tile(2907, 3049), "karamja_wooden_log")
+
+        player.objectOption(log, "Cross")
+        tick(7)
+
+        assertEquals(Tile(2910, 3049), player.tile)
+        assertEquals(4.0, player.experience.get(Skill.Agility))
+    }
+
+    @Test
+    fun `Walk west across karamja log`() {
+        setRandom(FakeRandom())
+        val player = createPlayer(Tile(2910, 3049))
+        val log = GameObjects.find(Tile(2909, 3049), "karamja_wooden_log")
+
+        player.objectOption(log, "Cross")
+        tick(7)
+
+        assertEquals(Tile(2906, 3049), player.tile)
+        assertEquals(4.0, player.experience.get(Skill.Agility))
+    }
+
+    @TestFactory
+    fun `Fall off karamja log`() = listOf(
+        Triple(Tile(2906, 3049), Tile(2907, 3049), Tile(2910, 3048)),
+        Triple(Tile(2910, 3049), Tile(2909, 3049), Tile(2906, 3048)),
+    ).map { (start, log, end) ->
+        dynamicTest("Fall off log at $log") {
+            setRandom(object : Random() {
+                override fun nextBits(bitCount: Int): Int = 255
+            })
+            val player = createPlayer(start)
+
+            player.objectOption(GameObjects.find(log, "karamja_wooden_log"), "Cross")
+            tick(12)
+
+            assertEquals(end, player.tile)
+            assertEquals(2.0, player.experience.get(Skill.Agility))
+            assertEquals(75, player.levels.get(Skill.Constitution))
+        }
     }
 }
