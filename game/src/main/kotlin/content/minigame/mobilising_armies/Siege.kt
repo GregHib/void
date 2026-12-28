@@ -16,6 +16,7 @@ import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.replace
 import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Distance
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -291,12 +292,15 @@ internal object Siege : Scenario {
         game["mobilising_armies_rocks_$colour"] = 0
         val side = side(game, tent(game, colour))
         val walls: List<GameObject> = game["mobilising_armies_walls", emptyList()]
-        val wall = walls.filter { side(game, it.tile) == side }.minByOrNull { it.tile.distanceTo(catapult.tile) }
+        val centre = catapult.tile.add(1, 1)
+        // Straight ahead, a turret would hide an impact at the end of the wall
+        val wall = walls.filter { side(game, it.tile) == side }.minByOrNull { Distance.euclidean(it.tile, centre) }
         catapult.anim("mobilising_armies_catapult_fire")
         if (wall != null) {
-            catapult.tile.add(1, 1).shoot("mobilising_armies_catapult_rock", wall.tile, delay = THROW_DELAY, flightTime = ROCK_TIME)
-            // On the wall's own tile the wall would hide it
-            areaGfx("mobilising_armies_catapult_impact_$side", wall.tile.add(Direction.valueOf(side.uppercase())), delay = THROW_DELAY + ROCK_TIME)
+            // On the wall's own tile the wall would hide the impact
+            val target = wall.tile.add(Direction.valueOf(side.uppercase()))
+            centre.shoot("mobilising_armies_catapult_rock", target, delay = THROW_DELAY, flightTime = ROCK_TIME)
+            areaGfx("mobilising_armies_catapult_impact_$side", target, delay = THROW_DELAY + ROCK_TIME, height = IMPACT_HEIGHT)
         }
         damageWall(game, side, amount("catapult_damage"), colour)
         val commander = MobilisingArmiesGame.commander(game, colour) ?: return
@@ -445,4 +449,7 @@ internal object Siege : Scenario {
     // Client cycles the rock is in the air
     private const val ROCK_TIME = 90
     private const val BOLT_TIME = 40
+
+    // Client units, any lower and the battlements hide the impact on the north wall
+    private const val IMPACT_HEIGHT = 200
 }

@@ -36,8 +36,7 @@ end_height = 20
 [mobilising_armies_catapult_rock]
 id = 2063
 height = 60
-end_height = 40
-curve = 40
+curve = 20
 
 [mobilising_armies_catapult_impact_north]
 id = 2064
