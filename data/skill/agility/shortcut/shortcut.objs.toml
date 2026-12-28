@@ -158,6 +158,10 @@ examine = "A sturdy tree with grapple marks on it."
 id = 17076
 examine = "A sturdy tree with grapple marks on it."
 
+[karamja_strong_tree_grapple_south]
+id = 17077
+examine = "A sturdy tree with grapple marks on it."
+
 [karamja_crossbow_tree_north]
 id = 17056
 examine = "A sturdy tree with grapple marks on it."

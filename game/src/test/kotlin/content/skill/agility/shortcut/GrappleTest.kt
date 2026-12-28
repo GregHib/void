@@ -448,7 +448,7 @@ internal class GrappleTest : WorldTest() {
         assertEquals("karamja_strong_tree_grapple", tree(Tile(2873, 3134)))
         assertEquals("grapple_rope", GameObjects.getShape(Tile(2874, 3139), ObjectShape.GROUND_DECOR)?.id)
 
-        tick(30)
+        tick(34)
         assertEquals(Tile(2874, 3127), player.tile)
         assertEquals("karamja_crossbow_tree_north", tree(Tile(2874, 3144)))
         assertEquals("karamja_strong_tree", tree(Tile(2873, 3134)))
@@ -461,6 +461,9 @@ internal class GrappleTest : WorldTest() {
     fun `Grapple north across the karamja river`() {
         val player = grappler(Tile(2874, 3127), agility = 53)
         player.objectOption(GameObjects.find(Tile(2873, 3134), "karamja_strong_tree"), "Grapple")
+
+        tickIf { player.tile.y != 3133 }
+        assertEquals("karamja_strong_tree_grapple_south", tree(Tile(2873, 3134)))
 
         tick(30)
         assertEquals(Tile(2874, 3142), player.tile)
@@ -475,8 +478,9 @@ internal class GrappleTest : WorldTest() {
             val player = grappler(start, agility = 53)
             player.objectOption(GameObjects.find(Tile(2873, 3134), "karamja_strong_tree"), "Grapple")
 
-            tick(20)
+            tick(25)
             assertEquals(end, player.tile)
+            assertEquals("karamja_strong_tree", tree(Tile(2873, 3134)))
         }
     }
 

@@ -188,13 +188,14 @@ class Grapple : Script {
                     return@objectApproach
                 }
                 walkToDelay(start)
-                karamjaCrossing(direction, trees[0], trees[1])
+                karamjaCrossing(direction, trees[0], trees[1], "island")
             }
             val shore = if (direction == Direction.NORTH) 3136 else 3133
             walkToDelay(Tile(2875, tile.y))
             walkToDelay(Tile(2875, shore))
             walkToDelay(Tile(2874, shore))
-            karamjaCrossing(direction, trees[1], trees[2])
+            delay()
+            karamjaCrossing(direction, trees[1], trees[2], "opposite shore")
         }
 
         objectApproach("Grapple", "catherby_rocks") {
@@ -262,17 +263,19 @@ class Grapple : Script {
         }
     }
 
-    private suspend fun Player.karamjaCrossing(direction: Direction, near: String, far: String) {
+    private suspend fun Player.karamjaCrossing(direction: Direction, near: String, far: String, side: String) {
         face(direction)
         delay()
         anim("crossbow_accurate")
         sound("grapple_shoot")
         delay(3)
         karamjaTree(near, "rope")
-        karamjaTree(far, "grapple")
-        for (y in if (tile.y > 3134) 3136..3143 else 3127..3133) {
-            GameObjects.add("grapple_rope", Tile(2874, y), rotation = 1, shape = ObjectShape.GROUND_DECOR, ticks = 12)
+        // The rope has to point back at the player
+        karamjaTree(far, if (far == "karamja_strong_tree" && direction == Direction.NORTH) "grapple_south" else "grapple")
+        for (y in if (tile.y > 3134) 3136..3143 else 3127..3134) {
+            GameObjects.add("grapple_rope", Tile(2874, y), rotation = 1, shape = ObjectShape.GROUND_DECOR, ticks = 14)
         }
+        message("You successfully grapple the tree on the $side.", ChatType.Filter)
         anim("karamja_grapple_swim_${direction.name.lowercase()}")
         areaGfx("big_splash", tile.add(direction), delay = 6)
         sound("grapple_splash", 3)
@@ -285,7 +288,7 @@ class Grapple : Script {
             "karamja_crossbow_tree_south" -> Tile(2873, 3125)
             else -> Tile(2873, 3134)
         }
-        GameObjects.findOrNull(tile, id)?.replace("${id}_$state", ticks = 12)
+        GameObjects.findOrNull(tile, id)?.replace("${id}_$state", ticks = 14)
     }
 
     fun lumbridgeTree(grapple: Boolean) {
