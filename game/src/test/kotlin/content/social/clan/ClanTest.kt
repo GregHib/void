@@ -390,6 +390,37 @@ internal class ClanTest : WorldTest() {
     }
 
     @Test
+    fun `Joining too many channels in a minute blocks joining`() = runTest {
+        val (player, client) = createClient("player")
+
+        repeat(13) {
+            player.instructions.send(ClanChatJoin("non-existent"))
+            tick()
+        }
+
+        verify {
+            client.message("You are temporarily blocked from joining channels - please try again later!", ChatType.ClanChat.id)
+        }
+    }
+
+    @Test
+    fun `Channel join attempts are forgotten after a minute`() = runTest {
+        val (player, client) = createClient("player")
+
+        repeat(3) {
+            repeat(6) {
+                player.instructions.send(ClanChatJoin("non-existent"))
+                tick()
+            }
+            tick(100)
+        }
+
+        verify(exactly = 0) {
+            client.message("You are temporarily blocked from joining channels - please try again later!", ChatType.ClanChat.id)
+        }
+    }
+
+    @Test
     fun `Talk in clan chat`() = runTest {
         val owner = createPlayer(name = "owner")
         val clan = owner.ownClan!!

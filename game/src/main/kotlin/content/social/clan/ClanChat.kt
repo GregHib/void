@@ -173,6 +173,7 @@ class ClanChat(
             }
         } else {
             player.start("join_clan_attempt", TimeUnit.MINUTES.toTicks(1))
+            player["clan_join_attempts"] = 0
         }
 
         player.message("Attempting to join channel...", ChatType.ClanChat)
