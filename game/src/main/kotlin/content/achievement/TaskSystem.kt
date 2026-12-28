@@ -236,8 +236,11 @@ class TaskSystem : Script {
         }
         val before = player["task_progress_current", 0]
         refreshSlots(player)
-        val total = player.inc("task_progress_overall")
-        player.message("You have now completed $total ${"Task".plural(total)} in total.")
+        // Explorer Jack's introduction isn't in any of the task list's areas, so it doesn't count
+        if (area < 8) {
+            val total = player.inc("task_progress_overall")
+            player.message("You have now completed $total ${"Task".plural(total)} in total.")
+        }
         val after = player["task_progress_current", 0]
         val maximum = player["task_progress_total", -1]
         if (before != after && after == maximum) {

@@ -36,6 +36,20 @@ class TaskSystemTest : WorldTest() {
     }
 
     @Test
+    fun `Explorer jack task doesn't count towards the overall total`() {
+        val player = createPlayer(Tile(3221, 3218))
+
+        player["introducing_explorer_jack_task"] = "completed"
+        assertEquals(0, player["task_progress_overall", 0])
+
+        player["master_of_all_i_survey_task"] = true
+        assertEquals(1, player["task_progress_overall", 0])
+
+        Spawn.player(player)
+        assertEquals(1, player["task_progress_overall", 0])
+    }
+
+    @Test
     fun `Logging in outside lumbridge and draynor shows the activities task area`() {
         val player = createPlayer(Tile(2643, 2677))
 
