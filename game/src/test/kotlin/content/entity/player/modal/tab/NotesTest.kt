@@ -53,6 +53,30 @@ class NotesTest : WorldTest() {
         assertEquals(0, player["selected_note", -1])
     }
 
+    @Test
+    fun `Delete bar deletes the selected note`() {
+        val player = createPlayer()
+        player.notes(2, selected = 0)
+
+        player.interfaceOption("notes", "delete_bar", "Delete")
+
+        assertEquals("note 1", player["note_0", ""])
+        assertFalse(player.contains("note_1"))
+    }
+
+    @Test
+    fun `Delete bar deletes all notes`() {
+        val player = createPlayer()
+        player.notes(3, selected = 1)
+
+        player.interfaceOption("notes", "delete_bar", "Delete all")
+
+        for (i in 0 until 3) {
+            assertFalse(player.contains("note_$i"))
+        }
+        assertEquals(-1, player["selected_note", -1])
+    }
+
     private fun Player.notes(count: Int, selected: Int) {
         for (i in 0 until count) {
             set("note_$i", "note $i")
