@@ -1626,7 +1626,7 @@ examine = "One of the runes is blank."
 id = 53954
 examine = "Structurally unstable."
 
-[fixed_door_occult]
+[repaired_door_occult]
 id = 53955
 examine = "This door is closed."
 

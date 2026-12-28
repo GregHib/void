@@ -7,15 +7,20 @@ import content.entity.world.music.playTrack
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.remove
 import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Direction
@@ -59,96 +64,155 @@ class DungeonDoors(val tracks: MusicTracks) : Script {
          */
 
         objectOperate("Force-bar", "barred_door_*") { (target) ->
-            target.replace(target.id.replace("barred_door", "unbarred_door"))
-            message("You pull the plank off of the door.")
+            // The bar is two tiles wide and lifted from whichever end the player is stood at
+            val first = tile.x == target.tile.x || tile.y == target.tile.y
+            val side = if (first == target.rotation < 2) "left" else "right"
+            if (clearDoor(target, "force_barred_door_$side", 8, "barred_door_unlock")) {
+                target.replace(target.id.replace("barred_door", "unbarred_door"))
+                message("You pull the plank off of the door.")
+            }
         }
 
         objectOperate("Imbue-energy", "runed_door_*") { (target) ->
-            anim("bind_runes")
-            gfx("bind_runes")
-            delay(2)
-            target.remove()
+            if (clearDoor(target, "bind_runes", gfx = "bind_runes")) {
+                target.remove()
+            }
         }
 
         objectOperate("Repair", "collapsing_doorframe_*") { (target) ->
-            anim("repair_collapsing_doorframe")
-            delay(2)
-            target.replace(target.id.replace("collapsing_doorframe", "repaired_door"))
-            message("You reforge the key and use it to unlock the door.")
+            if (clearDoor(target, "repair_collapsing_doorframe")) {
+                target.replace(target.id.replace("collapsing_doorframe", "repaired_door"))
+                message("You reforge the key and use it to unlock the door.")
+            }
         }
 
         objectOperate("Disarm", "locked_door_*") { (target) ->
-            anim("disarm_locked_door")
-            delay(2)
-            target.replace(target.id.replace("locked_door", "unlocked_door"))
+            if (clearDoor(target, "disarm_locked_door")) {
+                target.replace(target.id.replace("locked_door", "unlocked_door"))
+            }
         }
 
         objectOperate("Pick-lock", "padlocked_door_*") { (target) ->
-            anim("pick_padlocked_door")
-            delay(2)
-            target.replace(target.id.replace("padlocked_door", "picked_door"))
+            if (clearDoor(target, "pick_padlocked_door")) {
+                target.replace(target.id.replace("padlocked_door", "picked_door"))
+            }
         }
 
         objectOperate("Fix-pulley", "broken_pulley_door_*") { (target) ->
-            anim("disarm_locked_door")
-            delay(2)
-            target.replace(target.id.replace("broken_pulley", "fixed_pulley"))
-            // https://youtu.be/ntOjjRjAh-s?t=495
-            message("You repair the pulley rope, allowing the door to be raised.")
+            if (clearDoor(target, "disarm_locked_door")) {
+                target.replace(target.id.replace("broken_pulley", "fixed_pulley"))
+                // https://youtu.be/ntOjjRjAh-s?t=495
+                message("You repair the pulley rope, allowing the door to be raised.")
+            }
         }
 
         objectOperate("Mine", "pile_of_rocks_*") { (target) ->
-            target.remove()
-            message("You mine the obstruction, clearing the path.")
+            val pickaxe = tool("pickaxe", Skill.Mining) ?: return@objectOperate
+            if (clearDoor(target, "${pickaxe}_smash", 4, "pile_of_rocks_remove")) {
+                target.remove()
+                message("You mine the obstruction, clearing the path.")
+            }
         }
 
         objectOperate("Repair-key", "broken_key_door_*") { (target) ->
-            anim("fix_broken_key_door")
-            delay(2)
-            target.replace(target.id.replace("broken_key_door", "fixed_key_door"))
+            if (clearDoor(target, "fix_broken_key_door")) {
+                target.replace(target.id.replace("broken_key_door", "fixed_key_door"))
+            }
         }
 
         objectOperate("Burn", "flammable_debris_*") { (target) ->
-            target.remove()
             // https://youtu.be/C5G4sXKrVSI?t=141
-            message("You burn the pile of debris, clearing the path.")
+            if (clearDoor(target, "light_fire", 6, "flammable_debris_burn")) {
+                clearAnim()
+                target.remove()
+                message("You burn the pile of debris, clearing the path.")
+            }
         }
 
         objectOperate("Chop-down", "wooden_barricade_*") { (target) ->
-            target.replace(target.id.replace("wooden_barricade", "cleared_barricade_door"))
+            val hatchet = tool("hatchet", Skill.Woodcutting) ?: return@objectOperate
+            if (clearDoor(target, "${hatchet}_barricade", 4, "wooden_barricade_clear")) {
+                target.replace(target.id.replace("wooden_barricade", "cleared_barricade_door"))
+            }
         }
 
         objectOperate("Prune-vines", "vine_covered_door_*") { (target) ->
-            anim("pruning_mid_high")
-            delay(2)
-            target.remove()
-            clearAnim()
+            if (clearDoor(target, "pruning_mid_high")) {
+                target.remove()
+                clearAnim()
+            }
         }
 
         objectOperate("Dismiss", "ramokee_exile_*") { (target) ->
-            anim("superheat_item")
-            delay(2)
-            target.remove()
+            if (clearDoor(target, "superheat_item")) {
+                target.remove()
+            }
         }
 
         objectOperate("Dispel", "magical_barrier_*") { (target) ->
-            anim("lunar_cast")
-            delay(2)
-            // obj anim 13551, 13550
-            target.remove()
+            if (clearDoor(target, "lunar_cast")) {
+                // obj anim 13551, 13550
+                target.remove()
+            }
         }
 
         objectOperate("Exorcise", "dark_spirit_*") { (target) ->
-            anim("altar_pray")
-            delay(2)
-            target.remove() // obj anim 13557/13556
+            if (clearDoor(target, "altar_pray")) {
+                target.remove() // obj anim 13557/13556
+            }
         }
 
         objectOperate("Add-compound", "liquid_lock_door_*") { (target) ->
-            anim("open_liquid_lock_door")
-            delay(2)
-            target.replace(target.id.replace("liquid_lock_door", "exploded_liquid_door"))
+            if (clearDoor(target, "open_liquid_lock_door")) {
+                target.replace(target.id.replace("liquid_lock_door", "exploded_liquid_door"))
+            }
         }
+    }
+
+    /**
+     * Requirements and experience from https://runescape.wiki/w/Dungeoneering/Doors?oldid=3817171
+     * TODO attempts can also fail and deal damage, the chance and amount are unknown
+     * @return if the door was cleared by this player
+     */
+    private suspend fun Player.clearDoor(target: GameObject, anim: String, ticks: Int = 2, objectAnim: String? = null, gfx: String? = null): Boolean {
+        val door = dungeonMap?.room(target.tile)?.doors?.get(target.rotation) as? DungeonDoor.Blocked ?: return false
+        // Prayer and summoning points used up don't stop a door from being cleared
+        val points = door.skill == Skill.Prayer || door.skill == Skill.Summoning
+        if ((if (points) levels.getMax(door.skill) else levels.get(door.skill)) < door.level) {
+            // Wording from https://runescape.wiki/w/Dungeoneering/Doors?oldid=37041084
+            message("You need${door.skill.name.an()} ${door.skill.name} level of ${door.level} to do that.")
+            return false
+        }
+        anim(anim)
+        if (gfx != null) {
+            gfx(gfx)
+        }
+        if (objectAnim != null) {
+            target.anim(objectAnim)
+        }
+        delay(ticks)
+        if (!GameObjects.contains(target)) {
+            // Another party member got there first
+            return false
+        }
+        exp(door.skill, door.level * 5.0)
+        return true
+    }
+
+    /**
+     * The best dungeoneering tool of [type] the player can use, one tier every ten levels
+     * https://runescape.wiki/w/Dungeoneering/Mining?oldid=3431276
+     */
+    private fun Player.tool(type: String, skill: Skill): String? {
+        for ((tier, name) in Tables.stringList("dungeoneering_tiers.melee.names").withIndex().reversed()) {
+            val tool = "${name}_$type"
+            if (levels.get(skill) >= (tier * 10).coerceAtMost(99) && (carriesItem(tool) || carriesItem("${tool}_bound"))) {
+                return tool
+            }
+        }
+        // TODO proper message
+        message("You need a $type which you have the ${skill.name} level to use.")
+        return null
     }
 
     private suspend fun handleDoor(player: Player, interact: PlayerOnObjectInteract) {

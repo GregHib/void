@@ -4,6 +4,21 @@ id = 13798
 [pile_of_rocks_remove]
 id = 13559
 
+[force_barred_door_left]
+id = 13564
+
+[force_barred_door_right]
+id = 13565
+
+[barred_door_unlock]
+id = 13566
+
+[flammable_debris_burn]
+id = 13562
+
+[wooden_barricade_clear]
+id = 13582
+
 [fix_broken_key_door]
 id = 13759
 
