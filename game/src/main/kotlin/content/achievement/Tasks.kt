@@ -30,12 +30,9 @@ object Tasks {
         "nomadness_task", // #1516
         "its_a_slightly_magical_stick_task", // #1535
         "at_least_it_doesnt_need_walking_task", // #1536
-        "double_jointed_task", // #1532
         "gone_fishing_task", // #1530
         "catching_some_rays_task", // #1530
         "a_periodic_table_task", // #1526
-        "they_like_me_they_really_like_me_task", // #1533
-        "thats_not_a_knife_task", // #1533
         "flawless_victory_task", // #1520
         "family_values_task", // #1511
         "child_of_saradomin_task", // #1511
