@@ -25,3 +25,6 @@ id = 1412
 # Bunyip's passive heal graphic, played on the owner as the 15s heal restores life points.
 [bunyip_heal]
 id = 1507
+
+[squirrel_minion_dismiss]
+id = 1180

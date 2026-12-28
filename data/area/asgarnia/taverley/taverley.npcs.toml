@@ -28,7 +28,6 @@ examine = "An old druid."
 [kaqemeex]
 id = 455
 categories = ["human"]
-collision = "indoors"
 examine = "A wise druid."
 
 [thaerisk_cemphier]

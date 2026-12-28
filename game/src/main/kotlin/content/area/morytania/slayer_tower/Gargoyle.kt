@@ -56,7 +56,7 @@ class Gargoyle : Script {
         if (to > 90) {
             return
         }
-        for (attacker in npc.attackers) {
+        for (attacker in npc.attackers.toList()) {
             attacker.mode = EmptyMode
             if (attacker is Player && attacker["killing_blow", false]) {
                 smash(attacker, npc)
