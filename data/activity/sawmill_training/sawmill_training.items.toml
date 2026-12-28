@@ -12,9 +12,11 @@ id = 15290
 
 [plank_2]
 id = 15291
-limit = 10000
+tradeable = false
 weight = 0.8
 examine = "A plank of wood!"
+kept = "Reclaim"
+unbankable = 1
 
 [short_plank]
 id = 15292
@@ -22,6 +24,7 @@ tradeable = false
 weight = 0.8
 examine = "A short plank."
 kept = "Reclaim"
+unbankable = 1
 
 [long_plank]
 id = 15293
@@ -29,6 +32,7 @@ tradeable = false
 weight = 0.8
 examine = "A long plank."
 kept = "Reclaim"
+unbankable = 1
 
 [diagonal_cut_plank]
 id = 15294
@@ -36,6 +40,7 @@ tradeable = false
 weight = 0.8
 examine = "A diagonally-cut plank."
 kept = "Reclaim"
+unbankable = 1
 
 [tooth_plank]
 id = 15295
@@ -43,6 +48,7 @@ tradeable = false
 weight = 0.8
 examine = "A plank with a tooth."
 kept = "Reclaim"
+unbankable = 1
 
 [groove_plank]
 id = 15296
@@ -50,6 +56,7 @@ tradeable = false
 weight = 0.8
 examine = "Groovy!"
 kept = "Reclaim"
+unbankable = 1
 
 [curved_plank]
 id = 15297
@@ -57,3 +64,4 @@ tradeable = false
 weight = 0.8
 examine = "A long plank with a curved end."
 kept = "Reclaim"
+unbankable = 1

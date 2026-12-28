@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -37,6 +38,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.engine.suspend.awaitDialogues
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
 class Woodcutting(val drops: DropTables) : Script {
@@ -96,7 +98,7 @@ class Woodcutting(val drops: DropTables) : Script {
                 break
             }
             if (success(player.levels.get(Skill.Woodcutting) + player.familiarBoost(Skill.Woodcutting), hatchet, log)) {
-                val xp = log.int("xp") / 10.0
+                val xp = log.int("xp") / 10.0 * lumberjackBonus(player)
                 player.exp(Skill.Woodcutting, xp)
                 tryDropNest(player, ivy)
                 if (!addLog(player, log.rowId) || deplete(player, log, target)) {
@@ -201,6 +203,30 @@ class Woodcutting(val drops: DropTables) : Script {
     }
 
     companion object {
+        /**
+         * Experience multiplier for wearing lumberjack clothes, with a little extra for the whole set
+         * https://runescape.wiki/w/Lumberjack_outfit?oldid=3893303
+         */
+        fun lumberjackBonus(player: Player): Double {
+            var percent = 0.0
+            if (player.equipped(EquipSlot.Chest).id == "lumberjack_top") {
+                percent += 0.8
+            }
+            if (player.equipped(EquipSlot.Legs).id == "lumberjack_legs") {
+                percent += 0.6
+            }
+            if (player.equipped(EquipSlot.Hat).id == "lumberjack_hat") {
+                percent += 0.4
+            }
+            if (player.equipped(EquipSlot.Feet).id == "lumberjack_boots") {
+                percent += 0.2
+            }
+            if (percent > 1.9) {
+                percent = 2.5
+            }
+            return 1.0 + percent / 100.0
+        }
+
         fun success(level: Int, hatchet: Item, log: RowDefinition): Boolean {
             val chanceRange = log.intRange("chance")
             val hatchetLowDifference = log.intRange("chance_hatchet_dif_low")

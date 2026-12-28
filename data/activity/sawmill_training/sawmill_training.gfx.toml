@@ -1,0 +1,23 @@
+[plank_straight_cut]
+id = 2157
+
+[plank_straight_cut_loop]
+id = 2158
+
+[plank_diagonal_cut]
+id = 2159
+
+[plank_diagonal_cut_loop]
+id = 2160
+
+[plank_curve_cut]
+id = 2161
+
+[plank_curve_cut_loop]
+id = 2162
+
+[plank_tooth_and_groove_cut]
+id = 2163
+
+[plank_tooth_and_groove_cut_loop]
+id = 2164

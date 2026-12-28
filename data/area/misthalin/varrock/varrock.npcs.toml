@@ -474,6 +474,7 @@ examine = "Despite his name, rarely actually cooks heads."
 
 [overseer]
 id = 8904
+examine = "It's Jill, the Lumber Yard overseer."
 
 [guardian_varrock]
 id = 8906

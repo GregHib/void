@@ -1,0 +1,102 @@
+[sawmill_job_overlay]
+id = 766
+type = "game_screen_overlay"
+
+[sawmill_job_board]
+id = 901
+
+[.close]
+id = 18
+
+[.large_text]
+id = 24
+
+[.large_accept]
+id = 25
+
+[.large_accept_text]
+id = 26
+
+[.large_dim]
+id = 30
+
+[.quick_text]
+id = 33
+
+[.quick_accept]
+id = 34
+
+[.quick_accept_text]
+id = 35
+
+[.quick_dim]
+id = 39
+
+[sawmill_workbench]
+id = 902
+
+[.close]
+id = 54
+
+[.curve]
+id = 19
+
+[.diagonal]
+id = 24
+
+[.tooth_and_groove]
+id = 30
+
+[.straight]
+id = 36
+
+[sawmill_cart]
+id = 903
+
+[.close]
+id = 18
+
+[.curved_amount]
+id = 33
+
+[.curved]
+id = 34
+
+[.groove_amount]
+id = 41
+
+[.groove]
+id = 42
+
+[.tooth_amount]
+id = 49
+
+[.tooth]
+id = 50
+
+[.diagonal_amount]
+id = 57
+
+[.diagonal]
+id = 58
+
+[.long_amount]
+id = 67
+
+[.long]
+id = 68
+
+[.short_amount]
+id = 75
+
+[.short]
+id = 76
+
+[sawmill_cart_side]
+id = 771
+type = "overlay_tab"
+
+[.inventory]
+id = 0
+inventory = "inventory"
+options = { Deposit-1 = 0, Deposit-5 = 1, Deposit-10 = 2, Deposit-X = 3, Deposit-All = 4, Examine = 9 }

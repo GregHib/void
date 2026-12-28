@@ -178,7 +178,7 @@ class Firemaking : Script {
         if (
             GameObjects.getLayer(tile, ObjectLayer.GROUND) != null ||
             doorway(tile) ||
-            Areas.get(tile.zone).any { it.tags.contains("bank") } ||
+            Areas.get(tile.zone).any { it.tags.contains("bank") || it.tags.contains("no_fires") && tile in it.area } ||
             !steps.canFit(tile, collision, size, blockMove)
         ) {
             if (inTutorial) {
