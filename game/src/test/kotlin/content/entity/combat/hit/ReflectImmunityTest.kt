@@ -57,6 +57,8 @@ class ReflectImmunityTest : WorldTest() {
         // Nex can't be hurt before the fight or her mages until she calls on them
         npc["nex_phase"] = "smoke"
         npc["nex_exposed"] = true
+        // Nobody is in her chamber, so she would leave straight away
+        npc.softTimers.clear("nex_fight")
         return npc
     }
 }

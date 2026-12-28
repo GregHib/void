@@ -236,6 +236,9 @@ private fun absorbed(source: Character, target: Character, type: String, damage:
     if (damage <= 200 || type == "instant_kill" || source["insta_kill", false] || !Settings["combat.damageSoak", true]) {
         return 0
     }
+    if (target["nex_siphoning", false]) {
+        return 0 // Heals her by all of it
+    }
     val style = if (Hit.meleeType(type)) "melee" else type
     return floor((damage - 200) * (target["absorb_$style", 10] / 100.0)).toInt()
 }
