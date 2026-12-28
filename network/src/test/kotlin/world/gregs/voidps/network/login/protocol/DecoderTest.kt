@@ -70,7 +70,7 @@ class DecoderTest {
         null, // 69
         null, // 75
         null, // 30
-        null, // 55
+        CameraMoved(300, 1024), // 55
         ExamineNpc(12345), // 68
         InteractNPC(12345, 1), // 63
         InteractNPC(12345, 2), // 29

@@ -109,6 +109,7 @@ class RunescapeGuide : Script {
     fun Player.leaveTutorial() {
         set("tutorial_stage", -1)
         set("tutorial_complete", true)
+        set("unstable_foundations", "completed")
         // Marks the introduction as done so `Introduction` never re-runs character creation
         // or hands out a second starter kit.
         this["creation"] = System.currentTimeMillis()

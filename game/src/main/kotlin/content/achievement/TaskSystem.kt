@@ -1,6 +1,7 @@
 package content.achievement
 
 import content.area.misthalin.tutorial_island.inTutorial
+import content.quest.free.unstable_foundations.inUnstableFoundations
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.quest.questCompleted
@@ -26,7 +27,7 @@ class TaskSystem : Script {
             }
             // Migrate the invalid "incomplete" value this script used to write
             if (this["unstable_foundations", ""] == "incomplete") {
-                set("unstable_foundations", "started")
+                if (!questCompleted("unstable_foundations")) set("unstable_foundations", "started")
             }
             // Not persisted and only set by area events, which don't fire outside lumbridge and draynor on login
             set("task_area", "dnd_activities")
@@ -40,11 +41,11 @@ class TaskSystem : Script {
             if (contains("task_dont_show_again")) {
                 sendVariable("task_dont_show_again")
             }
-            if (!questCompleted("unstable_foundations")) {
+            if (!inUnstableFoundations && get("introducing_explorer_jack_task", "unstarted") != "completed") {
                 set("task_pinned", 3520) // Talk to explorer jack
                 set("task_pin_slot", 1)
                 set("task_slot_selected", 1)
-                set("unstable_foundations", "started")
+                if (!questCompleted("unstable_foundations")) set("unstable_foundations", "started")
             }
         }
 
@@ -129,11 +130,15 @@ class TaskSystem : Script {
             open("world_map")
         }
 
+        variableSet("task_pinned,unstable_foundations") { _, _, _ ->
+            if (inUnstableFoundations) refreshSlots(this)
+        }
+
         variableSet("task_pin_slot,task_area,*_task") { key, _, to ->
             if (key == "task_pin_slot" || key == "task_area") {
                 refreshSlots(this)
             } else if (key.endsWith("_task") && (to == true || to == "completed")) {
-                if (inTutorial) {
+                if (inTutorial || inUnstableFoundations) {
                     // Tasks can't be earned on Tutorial Island; roll it back so it stays available.
                     clear(key)
                     return@variableSet

@@ -181,6 +181,8 @@ abstract class WorldTest : KoinTest {
             )
         }
 
+        // Apply the loaded configuration even if the object store was initialised before Settings.
+        GameObjects.storeUnused = Settings["development.loadAllObjects", false]
         engineLoad()
         Wildcards.load(Settings["storage.wildcards"])
         val scripts = ContentLoader().load()

@@ -3,4 +3,5 @@ id = 281
 persist = true
 format = "map"
 default = "unstarted"
-values = { unstarted = 0, started = 1, completed = 1000 }
+# The intermediate values are the native 634 task script milestones.
+values = { unstarted = 0, started = 1, design = 5, camera = 6, meet = 7, dragon = 9, assist = 10, gear = 15, equip = 20, equip_items = 25, close_equipment = 30, fight = 35, fight_ready = 40, plan = 45, journal = 50, journal_list = 55, map = 60, compass = 62, wall = 65, ramp = 70, climb = 75, bait = 80, sleep = 90, supplies = 93, sabotage = 96, oil = 98, rags = 100, fuses = 105, tinder = 110, light = 115, collapse = 117, return_kit = 125, choose = 128, blockage = 135, practice = 140, clear_exit = 150, passage = 160, advisor = 165, ladder = 170, completed = 1000 }

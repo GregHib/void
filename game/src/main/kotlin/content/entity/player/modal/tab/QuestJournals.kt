@@ -44,6 +44,13 @@ class QuestJournals(
         }
 
         interfaceOption(id = "quest_journals:journals") { (_, itemSlot) ->
+            // Script 2160 creates quest rows using enum 2252, not the quest-definition id.
+            // Native row 147 (struct 510) is Unstable Foundations; definition 131 is not its row.
+            if (itemSlot == 147) {
+                closeInterfaces()
+                InterfaceApi.openQuestJournal(this, "unstable_foundations")
+                return@interfaceOption
+            }
             val quest = questDefinitions.getOrNull(itemSlot)
             if (quest == null) {
                 logger.warn { "Unknown quest $itemSlot" }

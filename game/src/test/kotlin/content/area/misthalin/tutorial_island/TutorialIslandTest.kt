@@ -92,14 +92,20 @@ class TutorialIslandTest : WorldTest() {
 
     @Test
     fun `Talking to the guide advances the first stage`() {
-        val player = createPlayer(Tile(3095, 3107)) { it.startTutorial(0) }
-        val guide = createNPC("runescape_guide", Tile(3094, 3107))
+        val previous = settings.getProperty("world.start.tutorial.skippable", "false")
+        settings.setProperty("world.start.tutorial.skippable", "false")
+        try {
+            val player = createPlayer(Tile(3095, 3107)) { it.startTutorial(0) }
+            val guide = createNPC("runescape_guide", Tile(3094, 3107))
 
-        player.npcOption(guide, "Talk-to")
-        tick(3)
-        player.skipDialogues()
+            player.npcOption(guide, "Talk-to")
+            tick(3)
+            player.skipDialogues()
 
-        assertEquals(1, player.tutorialStage)
+            assertEquals(1, player.tutorialStage)
+        } finally {
+            settings.setProperty("world.start.tutorial.skippable", previous)
+        }
     }
 
     @Test
