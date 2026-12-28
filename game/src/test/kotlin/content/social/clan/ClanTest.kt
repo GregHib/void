@@ -354,6 +354,42 @@ internal class ClanTest : WorldTest() {
     }
 
     @Test
+    fun `Raising the join rank kicks everyone below it`() = runTest {
+        val owner = createPlayer(name = "player")
+        val clan = owner.ownClan!!
+        clan.name = "clan"
+        val members = List(3) { createPlayer(name = "member$it") }
+        for (player in members + owner) {
+            player.instructions.send(ClanChatJoin("player"))
+        }
+        tick()
+        assertEquals(4, clan.members.size)
+
+        owner.interfaceOption("clan_chat", "settings", "Clan Setup")
+        owner.interfaceOption("clan_chat_setup", "enter", "Any friends")
+
+        assertEquals(listOf(owner), clan.members)
+    }
+
+    @Test
+    fun `Raising the loot rank stops members below it sharing loot`() = runTest {
+        val owner = createPlayer(name = "player")
+        owner.ownClan!!.name = "clan"
+        owner["loot_share"] = true
+        val member = createPlayer(name = "member")
+        member["loot_share"] = true
+        member.instructions.send(ClanChatJoin("player"))
+        tick()
+
+        owner.interfaceOption("clan_chat", "settings", "Clan Setup")
+        owner.interfaceOption("clan_chat_setup", "loot", "General+")
+        tick(50)
+
+        assertTrue(owner["loot_share", false])
+        assertFalse(member["loot_share", false])
+    }
+
+    @Test
     fun `Talk in clan chat`() = runTest {
         val owner = createPlayer(name = "owner")
         val clan = owner.ownClan!!

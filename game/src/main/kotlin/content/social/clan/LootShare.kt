@@ -45,7 +45,7 @@ class LootShare : Script {
                 if (clan.hasRank(member, clan.lootRank) || !member["loot_share", false]) {
                     continue
                 }
-                ClanLootShare.update(this, clan, lootShare = false)
+                ClanLootShare.update(member, clan, lootShare = false)
             }
             return@timerTick Timer.CANCEL
         }

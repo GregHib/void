@@ -45,7 +45,7 @@ class ClanSetup : Script {
             clan.joinRank = rank
             set("clan_join_rank", rank.name)
             interfaces.sendText(it.id, it.component, it.option)
-            for (member in clan.members) {
+            for (member in clan.members.toList()) {
                 if (!clan.hasRank(member, rank)) {
                     FriendsList.leaveClan(member, true)
                 }
