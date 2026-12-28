@@ -17,7 +17,7 @@ class DoorSupport : Script {
         }
 
         npcDeath("door_support*") {
-            for (attack in attackers) {
+            for (attack in attackers.toList()) {
                 attack.mode = EmptyMode
             }
             val base = GameObjects.find(tile, "door_support_base")

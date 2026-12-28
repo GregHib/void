@@ -27,7 +27,6 @@ class BotNpcNearbyTest {
 
     private fun spawn(id: String, dx: Int = 0) {
         NPCs.add(id, player.tile.addX(dx))
-        NPCs.run()
     }
 
     @Test
