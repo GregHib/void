@@ -17,3 +17,11 @@ examine = "It's a long way, but who doesn't like a challenge?"
 [kuradal_dungeon_low_wall]
 id = 47233
 examine = "Wow, it's a low wall!"
+
+[kuradal_dungeon_low_wall_east]
+id = 47234
+examine = "Wow, it's a low wall!"
+
+[kuradal_dungeon_low_wall_west]
+id = 47235
+examine = "Wow, it's a low wall!"

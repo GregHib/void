@@ -20,6 +20,10 @@ class KuradalsDungeonShortcutsTest : WorldTest() {
         Shortcut("kuradal_dungeon_gap", "Run-across", Tile(1641, 5267), 90, Tile(1641, 5268), Tile(1641, 5260)),
         Shortcut("kuradal_dungeon_low_wall", "Climb-over", Tile(1633, 5293), 86, Tile(1633, 5292), Tile(1633, 5294)),
         Shortcut("kuradal_dungeon_low_wall", "Climb-over", Tile(1633, 5293), 86, Tile(1633, 5294), Tile(1633, 5292)),
+        Shortcut("kuradal_dungeon_low_wall_east", "Climb-over", Tile(1634, 5293), 86, Tile(1633, 5292), Tile(1633, 5294)),
+        Shortcut("kuradal_dungeon_low_wall_east", "Climb-over", Tile(1634, 5293), 86, Tile(1633, 5294), Tile(1633, 5292)),
+        Shortcut("kuradal_dungeon_low_wall_west", "Climb-over", Tile(1632, 5293), 86, Tile(1633, 5292), Tile(1633, 5294)),
+        Shortcut("kuradal_dungeon_low_wall_west", "Climb-over", Tile(1632, 5293), 86, Tile(1633, 5294), Tile(1633, 5292)),
     )
 
     @TestFactory
@@ -37,6 +41,19 @@ class KuradalsDungeonShortcutsTest : WorldTest() {
     }
 
     @TestFactory
+    fun `Walk up to low wall and climb it`() = listOf("" to 1633, "_east" to 1634, "_west" to 1632).map { (side, x) ->
+        dynamicTest("Walk up to kuradal_dungeon_low_wall$side") {
+            val player = createPlayer(Tile(1633, 5287))
+            player.levels.set(Skill.Agility, 86)
+
+            player.objectOption(GameObjects.find(Tile(x, 5293), "kuradal_dungeon_low_wall$side"), "Climb-over")
+            tick(15)
+
+            assertEquals(Tile(1633, 5294), player.tile)
+        }
+    }
+
+    @TestFactory
     fun `Can't use shortcut without level`() = shortcuts.map { (id, option, tile, level, start) ->
         dynamicTest("Can't $option $id from $start without level $level") {
             val player = createPlayer(start)
@@ -45,7 +62,7 @@ class KuradalsDungeonShortcutsTest : WorldTest() {
             player.objectOption(GameObjects.find(tile, id), option)
             tick(8)
 
-            assertTrue(player.containsMessage("Agility level of $level"))
+            assertTrue(player.containsMessage("You need $level Agility to "))
             assertEquals(start, player.tile)
         }
     }
