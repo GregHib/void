@@ -73,7 +73,7 @@ class KalphiteQueen(val lineOfSight: LineValidator) : Script {
             }
             val target = target
             levels.restore(Skill.Constitution, 2550)
-            for (attacker in attackers) {
+            for (attacker in attackers.toList()) {
                 attacker.mode = EmptyMode
             }
             mode = PauseMode

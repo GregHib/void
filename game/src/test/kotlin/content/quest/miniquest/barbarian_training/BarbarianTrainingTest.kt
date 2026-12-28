@@ -22,6 +22,9 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -292,13 +295,21 @@ internal class BarbarianTrainingTest : WorldTest() {
         val site = GameObjects.find(Tile(2506, 3518), "pyre_site")
 
         player.objectOption(site, "Construct")
-        tick(18)
+        tickIf(limit = 18) { NPCs.none { it.id == "ferocious_barbarian_spirit" } }
 
         assertFalse(player.inventory.contains("mangled_bones"))
         assertEquals(BarbarianTraining.STARTED, player.barbarianTraining("pyre"))
-        val spirit = world.gregs.voidps.engine.entity.character.npc.NPCs.first { it.id == "ferocious_barbarian_spirit" }
+        val spirit = NPCs.first { it.id == "ferocious_barbarian_spirit" }
         // Straight beside the player so the boat can't block it
         assertEquals(1, Distance.manhattan(spirit.tile.x, spirit.tile.y, player.tile.x, player.tile.y))
+
+        // Finishes appearing before it attacks
+        repeat(2) {
+            tick()
+            assertFalse(spirit.mode is CombatMovement || spirit.mode is Interact)
+        }
+        tick()
+        assertTrue(spirit.mode is CombatMovement || spirit.mode is Interact)
 
         tick(8)
         assertTrue(player.levels.get(Skill.Constitution) < 990)

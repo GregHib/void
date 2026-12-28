@@ -25,7 +25,6 @@ class HouseElementalBalance : Script {
             areaSound("poh_sphere_powerup", target.tile, radius = 5)
             val sphere = NPCs.add("poh_elemental_balance_1", target.tile, Direction.SOUTH)
             sphere["balance_id"] = target.id
-            delay(1)
             target.replace("invisible_seat", collision = false)
         }
 

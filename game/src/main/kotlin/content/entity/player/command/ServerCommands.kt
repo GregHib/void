@@ -13,7 +13,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.data.configFiles
 import world.gregs.voidps.engine.entity.World
-import world.gregs.voidps.engine.entity.character.npc.loadNpcSpawns
+import world.gregs.voidps.engine.entity.character.npc.reloadNpcSpawns
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -73,7 +73,7 @@ class ServerCommands(val accountLoader: PlayerAccountLoader, val accountReloader
                 loadItemSpawns(files.list(Settings["spawns.items"]))
             }
             if ("npc_spawns" in reloaded) {
-                loadNpcSpawns()
+                reloadNpcSpawns()
             }
             return
         }

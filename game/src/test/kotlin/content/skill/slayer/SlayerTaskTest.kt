@@ -147,6 +147,7 @@ class SlayerTaskTest : WorldTest() {
         player.slayerTaskRemaining = 1
 
         val banshee = createNPC("banshee", player.tile.addY(1))
+        banshee.levels.set(Skill.Constitution, 1000)
         player.npcOption(banshee, "Attack")
         tick(5)
         player.equipment.set(EquipSlot.Hat.index, "slayer_helmet")
