@@ -39,7 +39,7 @@ class LootShare : Script {
         timerStart("clan_loot_rank_update") { TimeUnit.SECONDS.toTicks(30) }
 
         timerTick("clan_loot_rank_update") {
-            val clan = clan ?: ownClan ?: return@timerTick Timer.CANCEL
+            val clan = ownClan ?: return@timerTick Timer.CANCEL
             clan.lootRank = ClanRank.valueOf(this["clan_loot_rank", "None"])
             for (member in clan.members) {
                 if (clan.hasRank(member, clan.lootRank) || !member["loot_share", false]) {
@@ -53,7 +53,7 @@ class LootShare : Script {
         timerStart("clan_coin_share_update") { TimeUnit.SECONDS.toTicks(30) }
 
         timerTick("clan_coin_share_update") {
-            val clan = clan ?: ownClan ?: return@timerTick Timer.CANCEL
+            val clan = ownClan ?: return@timerTick Timer.CANCEL
             clan.coinShare = this["coin_share_setting", false]
             for (member in clan.members) {
                 member["coin_share"] = clan.coinShare

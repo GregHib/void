@@ -2,25 +2,33 @@ package content.social.clan
 
 import WorldTest
 import interfaceOption
+import io.mockk.clearAllMocks
 import io.mockk.mockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
+import stringEntry
 import world.gregs.voidps.cache.secure.Huffman
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.network.client.instruction.*
+import world.gregs.voidps.network.login.protocol.encode.appendClanChat
 import world.gregs.voidps.network.login.protocol.encode.clanChat
+import world.gregs.voidps.network.login.protocol.encode.interfaceText
 import world.gregs.voidps.network.login.protocol.encode.message
 import kotlin.collections.set
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 internal class ClanTest : WorldTest() {
 
@@ -31,6 +39,7 @@ internal class ClanTest : WorldTest() {
         huffman = get()
         mockkStatic("world.gregs.voidps.network.login.protocol.encode.ChatEncoderKt")
         mockkStatic("world.gregs.voidps.network.login.protocol.encode.ClanEncoderKt")
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
     }
 
     @Test
@@ -234,37 +243,114 @@ internal class ClanTest : WorldTest() {
         }
     }
 
-    @Test
-    fun `Admins can change another clans settings`() = runTest {
-        val owner = createPlayer(name = "player")
-        val clan = owner.ownClan!!
+    @ParameterizedTest
+    @EnumSource(PlayerRights::class, names = ["None", "Admin"])
+    fun `Changing settings in another players channel only affects your own`(rights: PlayerRights) = runTest {
+        val clan = createPlayer(name = "player").ownClan!!
         clan.name = "clan"
-        val admin = createPlayer(name = "admin")
-        admin.rights = PlayerRights.Admin
-        admin.instructions.send(ClanChatJoin("player"))
-        tick()
-
-        owner.interfaceOption("clan_chat", "settings", "Clan Setup")
-        owner.interfaceOption("clan_chat_setup", "talk", "Sergeant+")
-
-        assertEquals(ClanRank.Sergeant, clan.talkRank)
-    }
-
-    @Test
-    fun `Players can't access another clans settings`() = runTest {
-        val owner = createPlayer(name = "player")
-        val clan = owner.ownClan!!
-        clan.name = "clan"
+        val settings = clan.copy(members = mutableListOf())
         val (member, client) = createClient("member")
+        member.rights = rights
+        val ownClan = member.ownClan!!
+        ownClan.name = "own"
         member.instructions.send(ClanChatJoin("player"))
         tick()
 
         member.interfaceOption("clan_chat", "settings", "Clan Setup")
+        member.interfaceOption("clan_chat_setup", "enter", "General+")
         member.interfaceOption("clan_chat_setup", "talk", "Sergeant+")
+        member.interfaceOption("clan_chat_setup", "kick", "Captain+")
+        member.interfaceOption("clan_chat_setup", "loot", "Recruit+")
+        member.interfaceOption("clan_chat_setup", "coin_share", optionIndex = 0)
+        member.interfaceOption("clan_chat_setup", "name", "Set prefix")
+        member.stringEntry("renamed")
+        tick(50)
 
+        assertEquals(settings, clan.copy(members = mutableListOf()))
+        assertEquals(clan, member.clan)
+        assertEquals("renamed", ownClan.name)
+        assertEquals(ClanRank.General, ownClan.joinRank)
+        assertEquals(ClanRank.Sergeant, ownClan.talkRank)
+        assertEquals(ClanRank.Captain, ownClan.kickRank)
+        assertEquals(ClanRank.Recruit, ownClan.lootRank)
+        assertTrue(ownClan.coinShare)
+        val name = InterfaceDefinitions.getComponent("clan_chat_setup", "name")!!.id
         verify {
-            client.message("Only the clan chat owner can do this.", ChatType.ClanChat.id)
+            client.interfaceText(name, "own")
         }
+    }
+
+    @ParameterizedTest
+    @EnumSource(PlayerRights::class, names = ["None", "Admin"])
+    fun `Disabling your channel while in another players only disables your own`(rights: PlayerRights) = runTest {
+        val owner = createPlayer(name = "player")
+        val clan = owner.ownClan!!
+        clan.name = "clan"
+        val member = createPlayer(name = "member")
+        member.rights = rights
+        val ownClan = member.ownClan!!
+        ownClan.name = "own"
+        val visitor = createPlayer(name = "visitor")
+        owner.instructions.send(ClanChatJoin("player"))
+        member.instructions.send(ClanChatJoin("player"))
+        visitor.instructions.send(ClanChatJoin("member"))
+        tick()
+
+        member.interfaceOption("clan_chat", "settings", "Clan Setup")
+        member.interfaceOption("clan_chat_setup", "name", "Disable")
+        tick()
+
+        assertEquals("clan", clan.name)
+        assertEquals(listOf(owner, member), clan.members)
+        assertEquals("", ownClan.name)
+        assertTrue(ownClan.members.isEmpty())
+        assertNull(visitor.clan)
+    }
+
+    @ParameterizedTest
+    @EnumSource(PlayerRights::class, names = ["None", "Admin"])
+    fun `Friend changes in another players channel only affect your own`(rights: PlayerRights) = runTest {
+        val (owner, client) = createClient("player")
+        owner.ownClan!!.name = "clan"
+        val member = createPlayer(name = "member")
+        member.rights = rights
+        member.ownClan!!.name = "own"
+        val visitor = createPlayer(name = "visitor")
+        for (player in listOf(owner, member, visitor)) {
+            player.instructions.send(ClanChatJoin("player"))
+        }
+        tick()
+        clearAllMocks(answers = false)
+
+        member.instructions.send(FriendAdd("visitor"))
+        member.instructions.send(ClanChatRank("visitor", 2))
+        tick()
+        assertEquals(ClanRank.Corporeal, member.friends["visitor"])
+        member.instructions.send(FriendDelete("visitor"))
+        tick()
+
+        verify(exactly = 0) {
+            client.appendClanChat(any())
+        }
+    }
+
+    @Test
+    fun `Deleting a friend from another players channel removes them from your own`() = runTest {
+        createPlayer(name = "player").ownClan!!.name = "clan"
+        val owner = createPlayer(name = "owner")
+        owner.ownClan!!.name = "own"
+        owner.ownClan!!.joinRank = ClanRank.Friend
+        owner.friends["friend"] = ClanRank.Friend
+        val friend = createPlayer(name = "friend")
+        owner.instructions.send(ClanChatJoin("player"))
+        friend.instructions.send(ClanChatJoin("owner"))
+        tick()
+        assertEquals(owner.ownClan, friend.clan)
+
+        owner.instructions.send(FriendDelete("friend"))
+        tick()
+
+        assertNull(friend.clan)
     }
 
     @Test

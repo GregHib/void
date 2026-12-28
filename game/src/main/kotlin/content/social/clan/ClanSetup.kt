@@ -25,7 +25,7 @@ class ClanSetup : Script {
         }
 
         interfaceOpened("clan_chat_setup") { id ->
-            val clan = clan ?: ownClan ?: return@interfaceOpened
+            val clan = ownClan ?: return@interfaceOpened
             interfaces.apply {
                 sendText(id, "name", clan.name.ifBlank { "Chat disabled" })
                 sendText(id, "enter", clan.joinRank.string)
@@ -37,11 +37,7 @@ class ClanSetup : Script {
         }
 
         interfaceOption(id = "clan_chat_setup:enter") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank == ClanRank.None) {
                 return@interfaceOption
@@ -57,11 +53,7 @@ class ClanSetup : Script {
         }
 
         interfaceOption(id = "clan_chat_setup:talk") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank == ClanRank.None) {
                 return@interfaceOption
@@ -72,11 +64,7 @@ class ClanSetup : Script {
         }
 
         interfaceOption(id = "clan_chat_setup:kick") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank.value <= ClanRank.Recruit.value) {
                 return@interfaceOption
@@ -88,11 +76,7 @@ class ClanSetup : Script {
         }
 
         interfaceOption(id = "clan_chat_setup:loot") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank == ClanRank.Anyone || rank == ClanRank.Owner) {
                 return@interfaceOption
@@ -105,22 +89,14 @@ class ClanSetup : Script {
         }
 
         interfaceOption(id = "clan_chat_setup:coin_share") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             toggle("coin_share_setting")
             softTimers.start("clan_coin_share_update")
             message("Changes will take effect on your clan in the next 60 seconds.", ChatType.ClanChat)
         }
 
         interfaceOption("Set prefix", "clan_chat_setup:name") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             val name = stringEntry("Enter chat prefix:")
             if (name.length > 12) {
                 message("Name too long. A channel name cannot be longer than 12 characters.", ChatType.ClanChat)
@@ -141,11 +117,7 @@ class ClanSetup : Script {
         }
 
         interfaceOption("Disable", "clan_chat_setup:name") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = ownClan ?: return@interfaceOption
             clan.name = ""
             set("clan_name", "")
             interfaces.sendText(it.id, it.component, "Chat disabled")

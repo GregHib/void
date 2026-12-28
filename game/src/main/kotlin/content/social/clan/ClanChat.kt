@@ -94,10 +94,7 @@ class ClanChat(
         }
 
         instruction<ClanChatRank> { player ->
-            val clan = player.clan ?: player.ownClan ?: return@instruction
-            if (!clan.hasRank(player, ClanRank.Owner)) {
-                return@instruction
-            }
+            val clan = player.ownClan ?: return@instruction
             val rank = list[rank]
             val account = accountDefinitions.get(name) ?: return@instruction
             if (player.friends[account.accountName] == rank) {
