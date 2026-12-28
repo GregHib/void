@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -105,7 +106,8 @@ internal class FishingTest : WorldTest() {
     @Test
     fun `Agility levels allow two fish to be caught at once`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int): Int = 0
+            // Enormous fish roll out of 1000 or more
+            override fun nextInt(until: Int): Int = if (until >= 1000) 1 else 0
         })
         for ((fish, message) in listOf("raw_tuna" to "two tuna.", "raw_swordfish" to "two swordfish.", "raw_shark" to "two sharks.")) {
             val player = harpoon(fish, agility = Tables.intRange("fishing.$fish.agility").first)
@@ -119,7 +121,8 @@ internal class FishingTest : WorldTest() {
     @Test
     fun `Only one fish is caught without the agility level or space for two`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int): Int = 0
+            // Enormous fish roll out of 1000 or more
+            override fun nextInt(until: Int): Int = if (until >= 1000) 1 else 0
         })
         for (fish in listOf("raw_tuna", "raw_swordfish", "raw_shark")) {
             val lowLevel = harpoon(fish, agility = Tables.intRange("fishing.$fish.agility").first - 1)
@@ -148,7 +151,32 @@ internal class FishingTest : WorldTest() {
         assertEquals(1, player.inventory.count("raw_tuna"))
     }
 
-    private fun harpoon(fish: String, agility: Int, spaces: Int = 27): Player {
+    @Test
+    fun `Enormous fish are caught on members worlds`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = 0
+        })
+        for ((fish, message) in listOf("raw_swordfish" to "swordfish!", "raw_shark" to "shark!")) {
+            val player = harpoon(fish, agility = 1, caught = fish.replace("raw_", "big_"))
+
+            assertFalse(player.inventory.contains(fish), fish)
+            assertTrue(player.containsMessage("You catch an enormous $message"), fish)
+        }
+    }
+
+    @Test
+    fun `Enormous fish aren't caught on free worlds`() {
+        Settings.load(mapOf("world.members" to "false"))
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int): Int = 0
+        })
+
+        val player = harpoon("raw_swordfish", agility = 1)
+
+        assertFalse(player.inventory.contains("big_swordfish"))
+    }
+
+    private fun harpoon(fish: String, agility: Int, spaces: Int = 27, caught: String = fish): Player {
         val player = createPlayer(emptyTile)
         val level = Tables.int("fishing.$fish.level")
         player.experience.set(Skill.Fishing, Level.experience(level))
@@ -160,7 +188,7 @@ internal class FishingTest : WorldTest() {
         player.inventory.add("bucket", 27 - spaces)
 
         player.npcOption(fishingSpot, "Harpoon")
-        tickIf { !player.inventory.contains(fish) }
+        tickIf { !player.inventory.contains(caught) }
         return player
     }
 }

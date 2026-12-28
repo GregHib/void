@@ -189,7 +189,7 @@ class Fishing : Script {
         var message = "You catch some ${fish.toLowerSpaceCase()}."
         if (bigCatch(fish)) {
             fish = fish.replace("raw_", "big_")
-            message = "You catch an enormous ${catch.toLowerSpaceCase()}!"
+            message = "You catch an enormous ${catch.removePrefix("raw_")}!"
         } else if (fish == "raw_shark" && player.jujuActive("juju_fishing") && random.nextInt(100) < JUJU_SHARK_PERCENT) {
             fish = "raw_baron_shark"
             message = "You catch a raw baron shark!"
@@ -222,7 +222,7 @@ class Fishing : Script {
     }
 
     fun bigCatch(catch: String): Boolean = when {
-        World.members -> false
+        !World.members -> false
         catch == "raw_bass" && random.nextInt(1000) == 0 -> true
         catch == "raw_swordfish" && random.nextInt(2500) == 0 -> true
         catch == "raw_shark" && random.nextInt(5000) == 0 -> true
