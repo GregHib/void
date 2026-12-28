@@ -47,6 +47,12 @@ id = 43805
 [mobilising_armies_roster_board]
 id = 43767
 
+[mobilising_armies_map_table]
+id = 43829
+
+[mobilising_armies_map_table_2]
+id = 43830
+
 [mobilising_armies_scoreboard]
 id = 43797
 

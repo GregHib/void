@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import skipDialogues
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.Areas
@@ -95,6 +96,27 @@ class MobilisingArmiesLobbyTest : WorldTest() {
         tick(2)
         assertTrue(player.hasOpen("mobilising_armies_scenario_options"))
         assertEquals("conflict", player["mobilising_armies_scenario", "none"])
+    }
+
+    @Test
+    fun `The map table turns through the islands without starting a game`() {
+        val player = createPlayer(Tile(2412, 2834))
+        for (progress in listOf(0, 38)) {
+            player["mobilising_armies_tutorial"] = progress
+            val table = GameObjects.at(Tile(2409, 2834 + if (progress == 0) 0 else 1)).first { it.def(player).name == "Map table" }
+            player.objectOption(table, "View")
+            tick(5)
+            assertTrue(player.hasOpen("mobilising_armies_scenario_options"))
+            for ((button, island) in listOf("Next" to 2, "Next" to 3, "Next" to 4, "Next" to 1, "Back" to 4)) {
+                player.interfaceOption("mobilising_armies_scenario_options", "${button.lowercase()}_button", button)
+                tick(2)
+                assertEquals(island, player["mobilising_armies_client_scenario", 0])
+                assertTrue(player.hasOpen("mobilising_armies_scenario_options"))
+            }
+            assertFalse(player.contains("mobilising_armies_scenario"))
+            player.close("mobilising_armies_scenario_options")
+            assertFalse(player.contains("mobilising_armies_map"))
+        }
     }
 
     @Test
