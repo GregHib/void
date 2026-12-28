@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Direction
@@ -54,6 +55,23 @@ class KuradalsDungeon : Script {
             }
         }
 
+        // https://runescape.wiki/w/Gap_(Kuradal%27s_Dungeon)
+        // TODO the cache also has an animation for falling, the chance is unknown
+        objectOperate("Run-across", "kuradal_dungeon_gap") { (target) ->
+            if (!has(Skill.Agility, 90, message = true)) {
+                return@objectOperate
+            }
+            val direction = if (target.tile.y == 5261) Direction.NORTH else Direction.SOUTH
+            val start = Tile(1641, if (direction == Direction.NORTH) 5260 else 5268)
+            walkToDelay(start)
+            face(direction)
+            delay()
+            anim("wall_run_${direction.name.lowercase()}")
+            exactMoveDelay(start.addY(direction.delta.y * 8), 120, direction)
+            exp(Skill.Agility, 6.0)
+        }
+
+        // https://runescape.wiki/w/Low_wall_(Kuradal%27s_Dungeon)
         objectOperate("Climb-over", "kuradal_dungeon_low_wall") { (target) ->
             if (!has(Skill.Agility, 86, message = true)) {
                 return@objectOperate
@@ -66,6 +84,7 @@ class KuradalsDungeon : Script {
             delay()
             anim("rocks_pile_climb") // TODO proper anim
             exactMoveDelay(end, 30, direction = direction)
+            exp(Skill.Agility, 6.0)
         }
 
         canAttack("mound_feldip_hills") { target ->

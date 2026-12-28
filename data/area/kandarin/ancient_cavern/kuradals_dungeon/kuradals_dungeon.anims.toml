@@ -6,3 +6,9 @@ id = 2732
 
 [dark_beast_death]
 id = 2733
+
+[wall_run_north]
+id = 2922
+
+[wall_run_south]
+id = 2929
