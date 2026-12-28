@@ -43,8 +43,9 @@ class TaskSystem : Script {
             if (get("introducing_explorer_jack_task", "unstarted") != "completed") {
                 set("task_pinned", 3520) // Talk to explorer jack
                 set("task_pin_slot", 1)
-                set("task_slot_selected", 1)
             }
+            // The client opens the pinned task by itself, without selecting it
+            set("task_slot_selected", get("task_pin_slot", 0))
         }
 
         entered("lumbridge") {

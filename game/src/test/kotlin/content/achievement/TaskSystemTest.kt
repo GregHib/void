@@ -92,6 +92,39 @@ class TaskSystemTest : WorldTest() {
     }
 
     @Test
+    fun `Finished explorer jack task can be dismissed after logging back in`() {
+        val player = createPlayer(Tile(3221, 3218)) {
+            it["introducing_explorer_jack_task"] = "completed"
+            it["task_pinned"] = 3520
+            it["task_pin_slot"] = 1
+        }
+        assertEquals(3520, player["task_slot_1", -1])
+
+        player.interfaceOption("task_system", "ok", "OK")
+
+        assertEquals(-1, player["task_pinned", -1])
+        assertEquals(0, player["task_pin_slot", 0])
+        assertNotEquals(3520, player["task_slot_1", -1])
+    }
+
+    @Test
+    fun `Finished pinned task can be dismissed after logging back in`() {
+        val player = createPlayer(Tile(3221, 3218)) {
+            it["introducing_explorer_jack_task"] = "completed"
+            it["master_of_all_i_survey_task"] = true
+            it["task_pinned"] = 64
+            it["task_pin_slot"] = 5
+        }
+        assertEquals(64, player["task_slot_5", -1])
+
+        player.interfaceOption("task_system", "ok", "OK")
+
+        assertEquals(-1, player["task_pinned", -1])
+        assertEquals(0, player["task_pin_slot", 0])
+        assertNotEquals(64, player["task_slot_5", -1])
+    }
+
+    @Test
     fun `Dismissing unrelated completed task details doesn't remove pinned task`() {
         val player = createPlayer(Tile(3207, 3224, 2))
         player["unstable_foundations"] = "completed"
