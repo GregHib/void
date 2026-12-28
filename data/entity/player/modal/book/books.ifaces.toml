@@ -340,3 +340,9 @@ id = 74
 [.title]
 id = 39
 
+# Lines have hidden pictures which can be shown in their place, these are the ones centred on the second line
+[.picture_left]
+id = 44
+
+[.picture_right]
+id = 62

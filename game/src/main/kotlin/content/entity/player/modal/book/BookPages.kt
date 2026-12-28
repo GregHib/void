@@ -5,6 +5,7 @@ import world.gregs.voidps.engine.client.ui.Interfaces
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.item.Item
 
 class BookPages(val books: Books) : Script {
 
@@ -70,6 +71,15 @@ class BookPages(val books: Books) : Script {
         val page: Int = player["book_page"] ?: return
         val pages = books.get(player, name)
         player.interfaces.display(book, books.title(name), page, pages)
+        player.interfaces.showPicture(book, "picture_left", books.picture(name, page * 2 + 1))
+        player.interfaces.showPicture(book, "picture_right", books.picture(name, page * 2 + 2))
+    }
+
+    private fun Interfaces.showPicture(book: String, component: String, item: String?) {
+        sendVisibility(book, component, item != null)
+        if (item != null) {
+            sendItem(book, component, Item(item))
+        }
     }
 
     fun Interfaces.display(book: String, title: String, pageNumber: Int, pages: List<List<String>>) {
