@@ -1,7 +1,6 @@
 package content.skill.slayer
 
 import WorldTest
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.cache.definition.data.NPCDefinition
 import world.gregs.voidps.engine.client.variable.MapValues
@@ -9,6 +8,8 @@ import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SlayerTargetTest : WorldTest() {
@@ -81,6 +82,16 @@ class SlayerTargetTest : WorldTest() {
         val assigning = masters.filter { master -> Tables.get("${master}_slayer_tasks").rows.any { Rows.get(it).rowId == "elves" } }
 
         assertEquals(listOf("chaeldar", "sumona"), assigning)
+    }
+
+    // https://web.archive.org/web/20110120012425/http://www.runescape.com/kbase/guid/slayer_masters
+    @Test
+    fun `Vannaka assigns cyclopes and not terror dogs`() {
+        val tasks = Tables.get("vannaka_slayer_tasks").rows.map { Rows.get(it).rowId }
+
+        assertTrue("cyclopes" in tasks)
+        assertEquals(60..120, Tables.intRange("vannaka_slayer_tasks.cyclopes.amount"))
+        assertFalse("terror_dogs" in tasks)
     }
 
     private val masters = listOf("turael", "mazchna", "vannaka", "chaeldar", "sumona", "duradel", "kuradal")
