@@ -33,3 +33,9 @@ id = 4468
 
 [human_climbing_down]
 id = 1148
+
+[karamja_grapple_swim_north]
+id = 4464
+
+[karamja_grapple_swim_south]
+id = 4465

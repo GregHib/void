@@ -139,26 +139,6 @@ class Grapple : Script {
             Tasks.step(this, "climbing_the_walls_task", "jump")
         }
 
-        objectApproach("Grapple", "karamja_strong_tree") {
-            if (!hasRequirements(ranged = 42, agility = 53, strength = 21)) {
-                return@objectApproach
-            }
-            steps.clear()
-            // TODO proper animations and rope objects, the crossing swings between the trees on either bank
-            val north = tile.y > 3134
-            val direction = if (north) Direction.SOUTH else Direction.NORTH
-            walkToDelay(if (north) Tile(2874, 3142) else Tile(2873, 3127))
-            face(direction)
-            delay()
-            anim("crossbow_accurate")
-            sound("grapple_shoot")
-            delay(3)
-            anim("water_obelisk_swim")
-            exactMoveDelay(if (north) Tile(2873, 3127) else Tile(2874, 3142), delay = 200, direction = direction)
-            clearAnim()
-            set("quick_as_a_shot_task", true)
-        }
-
         objectApproach("Grapple", "catherby_crossbow_tree") { (target) ->
             if (!hasRequirements(ranged = 39, agility = 36, strength = 22)) {
                 return@objectApproach
@@ -186,8 +166,42 @@ class Grapple : Script {
             anim("water_obelisk_swim")
             areaGfx("big_splash", Tile(2841, 3428), 6)
             sound("grapple_splash", delay = 6)
-            exactMoveDelay(Tile(2841, 3432), delay = 160, direction = Direction.NORTH)
             set("island_hopper_task", true)
+            exactMoveDelay(Tile(2841, 3432), delay = 160, direction = Direction.NORTH)
+        }
+
+        // One click crosses both stretches of water, with a walk around the tree on the island in between
+        // https://youtu.be/qpB53rzYqrA?t=645 (Old School, the 634 cache has the same trees and an animation for each direction)
+        objectApproach("Grapple", "karamja_strong_tree*") { (target) ->
+            steps.clear()
+            if (!hasRequirements(ranged = 42, agility = 53, strength = 21)) {
+                return@objectApproach
+            }
+            // Players who log out half way are left on the island, so only have the second half to go
+            val onIsland = tile.within(target.tile, 2)
+            val north = tile.y > target.tile.y
+            val direction = if (north == onIsland) Direction.NORTH else Direction.SOUTH
+            val trees = if (direction == Direction.NORTH) {
+                listOf("karamja_crossbow_tree_south", "karamja_strong_tree", "karamja_crossbow_tree_north")
+            } else {
+                listOf("karamja_crossbow_tree_north", "karamja_strong_tree", "karamja_crossbow_tree_south")
+            }
+            if (!onIsland) {
+                val start = Tile(2874, if (north) 3142 else 3127)
+                if (tile.distanceTo(start) > 3) {
+                    message("I can't do that from here, get closer.")
+                    return@objectApproach
+                }
+                walkToDelay(start)
+                karamjaCrossing(direction, trees[0], trees[1], "island")
+            }
+            val shore = if (direction == Direction.NORTH) 3136 else 3133
+            walkToDelay(Tile(2875, tile.y))
+            walkToDelay(Tile(2875, shore))
+            walkToDelay(Tile(2874, shore))
+            delay()
+            karamjaCrossing(direction, trees[1], trees[2], "opposite shore")
+            set("quick_as_a_shot_task", true)
         }
 
         objectApproach("Grapple", "catherby_rocks") {
@@ -254,6 +268,34 @@ class Grapple : Script {
             }
             tele(dest.copy(level = 0))
         }
+    }
+
+    private suspend fun Player.karamjaCrossing(direction: Direction, near: String, far: String, side: String) {
+        face(direction)
+        delay()
+        anim("crossbow_accurate")
+        sound("grapple_shoot")
+        delay(3)
+        karamjaTree(near, "rope")
+        // The rope has to point back at the player
+        karamjaTree(far, if (far == "karamja_strong_tree" && direction == Direction.NORTH) "grapple_south" else "grapple")
+        for (y in if (tile.y > 3134) 3136..3143 else 3127..3134) {
+            GameObjects.add("grapple_rope", Tile(2874, y), rotation = 1, shape = ObjectShape.GROUND_DECOR, ticks = 14)
+        }
+        message("You successfully grapple the tree on the $side.", ChatType.Filter)
+        anim("karamja_grapple_swim_${direction.name.lowercase()}")
+        areaGfx("big_splash", tile.add(direction), delay = 6)
+        sound("grapple_splash", 3)
+        exactMoveDelay(tile.addY(direction.delta.y * 6), 200, direction)
+    }
+
+    private fun karamjaTree(id: String, state: String) {
+        val tile = when (id) {
+            "karamja_crossbow_tree_north" -> Tile(2874, 3144)
+            "karamja_crossbow_tree_south" -> Tile(2873, 3125)
+            else -> Tile(2873, 3134)
+        }
+        GameObjects.findOrNull(tile, id)?.replace("${id}_$state", ticks = 14)
     }
 
     fun lumbridgeTree(grapple: Boolean) {

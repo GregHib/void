@@ -15,7 +15,9 @@ import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import java.util.Properties
 import kotlin.test.assertEquals
@@ -80,6 +82,24 @@ class KaramjaTasksTest : WorldTest() {
 
         assertTrue(player.tile.y >= 9600, "Was at ${player.tile}")
         assertTrue(player["back_cran_door_task", false])
+    }
+
+    @Test
+    fun `Grapple across the river south of the volcano`() {
+        val player = createPlayer(Tile(2874, 3143))
+        player.level(Skill.Agility, 53)
+        player.level(Skill.Ranged, 42)
+        player.level(Skill.Strength, 21)
+        player.equipment.set(EquipSlot.Ammo.index, "mithril_grapple")
+        player.equipment.set(EquipSlot.Weapon.index, "bronze_crossbow")
+
+        player.objectOption(GameObjects.find(Tile(2873, 3134), "karamja_strong_tree"), "Grapple")
+        tickIf { player.tile.y != 3136 }
+        assertFalse(player["quick_as_a_shot_task", false])
+        tick(34)
+
+        assertEquals(Tile(2874, 3127), player.tile)
+        assertTrue(player["quick_as_a_shot_task", false])
     }
 
     @Test
