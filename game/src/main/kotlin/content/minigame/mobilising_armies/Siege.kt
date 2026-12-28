@@ -178,7 +178,7 @@ internal object Siege : Scenario {
             if (due in 1..ticks) {
                 game.clear("mobilising_armies_catapult_due_$colour")
                 build(game, colour)
-            } else if (game["mobilising_armies_rocks_$colour", 0] >= amount("rocks")) {
+            } else if (game["mobilising_armies_rocks_$colour", 0] >= amount("rocks") && colour in MobilisingArmiesGame.playing(game)) {
                 fire(game, colour)
             }
         }

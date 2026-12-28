@@ -39,7 +39,7 @@ class SaveQueue(
     }
 
     fun direct(): Job {
-        val online = Players.filter { !it.contains("bot") || saveBots }.map { player ->
+        val online = Players.filter { (!it.contains("bot") || saveBots) && !it.contains("unsaved") }.map { player ->
             player.copy().also { if (player.contains("bot")) bots.add(it.name) }
         }
         val names = online.mapTo(HashSet()) { it.name }
@@ -150,7 +150,7 @@ class SaveQueue(
 
     fun save(player: Player) {
         val bot = player.contains("bot")
-        if ((bot && !saveBots) || Settings["storage.disabled", false]) {
+        if ((bot && !saveBots) || player.contains("unsaved") || Settings["storage.disabled", false]) {
             return
         }
         val save = player.copy()

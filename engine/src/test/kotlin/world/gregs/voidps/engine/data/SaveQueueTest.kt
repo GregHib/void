@@ -58,6 +58,15 @@ internal class SaveQueueTest : KoinMock() {
     }
 
     @Test
+    fun `Players marked as unsaved are never queued`() {
+        val queue = SaveQueue(TestStorage())
+        val player = Player(accountName = "player")
+        player["unsaved"] = true
+        queue.save(player)
+        assertTrue(queue.empty())
+    }
+
+    @Test
     fun `Failed save retries against real storage and doesn't kill the queue`() {
         val attempted = AtomicInteger()
         val saved = CountDownLatch(1)

@@ -112,7 +112,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
         player.inventory.add("serjeant_gloves", 1)
         player.inventory.add("inferior_locator")
         player.inventory.add("quest_kit_basic")
-        player["mobilising_armies_quest_kit_items"] = 63
+        player["mobilising_armies_quest_kit_basic_items"] = 63
 
         player.npcOption(cole, "Rewards-shop")
         tick(2)
@@ -126,7 +126,7 @@ class MobilisingArmiesRewardsTest : WorldTest() {
 
         player.interfaceOption("mobilising_armies_shop_side", "inventory_layer", "Sell 1", item = Item("quest_kit_basic"), slot = 0)
         assertEquals(37_100 + 19_760 + 49_520, player["mobilising_armies_reward_credits", 0])
-        assertEquals(0, player["mobilising_armies_quest_kit_items", 0])
+        assertEquals(0, player["mobilising_armies_quest_kit_basic_items", 0])
 
         // Nothing is paid for an item that isn't carried
         player.interfaceOption("mobilising_armies_shop_side", "inventory_layer", "Sell 1", item = Item("serjeant_top"), slot = 3)
@@ -342,29 +342,74 @@ class MobilisingArmiesRewardsTest : WorldTest() {
         player["mobilising_armies_tutorial"] = 38
         player.inventory.add("quest_kit_basic")
         MobilisingArmiesRewards.refillQuestKit(player)
-        assertEquals(63, player["mobilising_armies_quest_kit_items", 0])
+        assertEquals(63, player["mobilising_armies_quest_kit_basic_items", 0])
 
         player.itemOption("Open", "quest_kit_basic")
         assertTrue(player.hasOpen("mobilising_armies_quest_kit"))
         assertTrue(player.hasOpen("mobilising_armies_quest_kit_side"))
         player.withdraw("rope", 0)
         assertEquals(1, player.inventory.count("rope"))
-        assertEquals(62, player["mobilising_armies_quest_kit_items", 0])
+        assertEquals(62, player["mobilising_armies_quest_kit_basic_items", 0])
         assertFalse(player["mobilising_armies_quest_kit_item_1", false])
         assertTrue(player["mobilising_armies_quest_kit_item_2", false])
 
         player.withdraw("rope", 0)
         assertEquals(1, player.inventory.count("rope"))
         player.withdraw("spade", 1)
-        assertEquals(60, player["mobilising_armies_quest_kit_items", 0])
+        assertEquals(60, player["mobilising_armies_quest_kit_basic_items", 0])
 
         player.interfaceOption("mobilising_armies_quest_kit_side", "side_lay", "Store", item = Item("rope"), slot = player.inventory.indexOf("rope"))
         assertEquals(0, player.inventory.count("rope"))
-        assertEquals(61, player["mobilising_armies_quest_kit_items", 0])
+        assertEquals(61, player["mobilising_armies_quest_kit_basic_items", 0])
 
         MobilisingArmiesRewards.refillQuestKit(player)
-        assertEquals(63, player["mobilising_armies_quest_kit_items", 0])
+        assertEquals(63, player["mobilising_armies_quest_kit_basic_items", 0])
         assertEquals(1, player.inventory.count("spade"))
+    }
+
+    @Test
+    fun `Two quest kits don't share their contents`() {
+        val player = createPlayer(Tile(2412, 2840))
+        player.inventory.add("quest_kit_basic")
+        player.inventory.add("quest_kit_elite")
+        MobilisingArmiesRewards.refillQuestKit(player)
+        val elite = player["mobilising_armies_quest_kit_elite_items", 0]
+        val first = ItemDefinitions.get(EnumDefinitions.get("mobilising_armies_quest_kit_elite").int(0)).stringId
+
+        player.itemOption("Open", "quest_kit_elite")
+        player.withdraw(first, 0)
+        assertEquals(1, player.inventory.count(first))
+        assertEquals(elite - 1, player["mobilising_armies_quest_kit_elite_items", 0])
+        assertEquals(63, player["mobilising_armies_quest_kit_basic_items", 0])
+
+        player.itemOption("Open", "quest_kit_basic")
+        player.withdraw("rope", 0)
+        player.interfaceOption("mobilising_armies_quest_kit_side", "side_lay", "Store", item = Item("rope"), slot = player.inventory.indexOf("rope"))
+        assertEquals(63, player["mobilising_armies_quest_kit_basic_items", 0])
+        assertEquals(elite - 1, player["mobilising_armies_quest_kit_elite_items", 0])
+    }
+
+    @Test
+    fun `Spoils bought after the day changed are the ones that were shown`() {
+        val player = createPlayer(Tile(2412, 2840))
+        player["mobilising_armies_tutorial"] = 38
+        val cole = createNPC("serjeant_cole_camp", Tile(2412, 2841))
+        player["mobilising_armies_reward_credits"] = 10_000
+        player.npcOption(cole, "Rewards-spoils")
+        tick(2)
+        // Any other set than today's stands in for the one of the day before
+        val shown = Tables.stringList("mobilising_armies_officers.serjeant_cole.spoils").map { EnumDefinitions.get(it) }.first { it.id != player["mobilising_armies_shop_enum", 0] }
+        player["mobilising_armies_shop_enum"] = shown.id
+        for (slot in 1..3) {
+            player["mobilising_armies_spoils_amount_$slot"] = slot
+            player.interfaceOption("mobilising_armies_reward_spoils", "radio$slot", "Select")
+        }
+
+        player.interfaceOption("mobilising_armies_reward_spoils", "buy_button", "Buy spoils")
+
+        for (slot in 1..3) {
+            assertTrue(player.inventory.contains(ItemDefinitions.get(shown.int(slot - 1)).stringId))
+        }
     }
 
     private fun Player.withdraw(item: String, slot: Int) {

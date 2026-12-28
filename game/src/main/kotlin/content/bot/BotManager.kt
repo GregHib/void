@@ -47,6 +47,11 @@ class BotManager(
 ) : Runnable {
     internal val slots = ActivitySlots()
     val bots = mutableListOf<Bot>()
+
+    /**
+     * Account names of bots which are still logging in
+     */
+    internal val loading = mutableSetOf<String>()
     private val logger = InlineLogger("BotManager")
 
     val activityNames: Set<String>

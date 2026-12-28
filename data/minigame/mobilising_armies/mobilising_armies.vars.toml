@@ -32,10 +32,26 @@ persist = true
 format = "int"
 persist = true
 
-# One bit per item of the quest kit's contents still inside it
-[mobilising_armies_quest_kit_items]
+# One bit per item of each quest kit's contents still inside it
+[mobilising_armies_quest_kit_basic_items]
 format = "int"
 persist = true
+
+[mobilising_armies_quest_kit_medium_items]
+format = "int"
+persist = true
+
+[mobilising_armies_quest_kit_advanced_items]
+format = "int"
+persist = true
+
+[mobilising_armies_quest_kit_elite_items]
+format = "int"
+persist = true
+
+# The quest kit item being looked in
+[mobilising_armies_quest_kit_open]
+format = "string"
 
 # The controller npc of the battle being commanded
 [mobilising_armies_game]

@@ -289,6 +289,22 @@ class MobilisingArmiesSiegeTest : WorldTest() {
         assertEquals("idle", attacker["mobilising_armies_order", ""])
     }
 
+    @Test
+    fun `An army that breaks in as its last squad falls wins`() {
+        val (player, enemy) = siege()
+        val game = player.game()!!
+        val colour: String = player["mobilising_armies_team", "none"]
+        game["mobilising_armies_breach"] = colour
+        for (squad in Squads.squads(game, colour)) {
+            SquadCombat.hit(game, squad, 99_999, enemy["mobilising_armies_team", "none"])
+        }
+        tick(5)
+
+        assertEquals("won", game["mobilising_armies_status_$colour", ""])
+        assertEquals("YOU WON", player["mobilising_armies_result_title", ""])
+        assertEquals("YOU LOST", enemy["mobilising_armies_result_title", ""])
+    }
+
     /**
      * Brings the four parts home without the walking
      */

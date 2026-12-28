@@ -3,6 +3,7 @@ package content.minigame.mobilising_armies
 import WorldTest
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import dialogueOption
+import intEntry
 import interfaceOption
 import npcOption
 import objectOption
@@ -16,6 +17,7 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
@@ -214,6 +216,37 @@ class MobilisingArmiesLobbyTest : WorldTest() {
         assertEquals(0, player["mobilising_armies_stake", 0])
         assertEquals(5000, player["mobilising_armies_investment_credits", 0])
         assertFalse(player.hasOpen("mobilising_armies_waiting_room"))
+    }
+
+    @Test
+    fun `A huge typed stake doesn't wrap around`() {
+        val player = commander()
+        player["mobilising_armies_investment_credits"] = 5000
+        investment(player)
+        player.interfaceOption("mobilising_armies_scenario_investment", "offercount_10", "Add Investment")
+        player.interfaceOption("mobilising_armies_scenario_investment", "offercount_set", "Add Investment")
+        player.intEntry(Int.MAX_VALUE - 1)
+        assertEquals(10, player["mobilising_armies_stake", 0])
+
+        player["mobilising_armies_stake"] = -100
+        player.interfaceOption("mobilising_armies_scenario_investment", "play_button", "Play")
+        tick(2)
+        assertFalse(player["mobilising_armies_waiting", false])
+        assertEquals(0, player["mobilising_armies_stake", 0])
+    }
+
+    @Test
+    fun `Logging out in a briefing room leads back up to the camp`() {
+        val player = commander()
+        investment(player)
+        player.interfaceOption("mobilising_armies_scenario_investment", "confirm_play", "Play")
+        tick(2)
+        assertTrue(player.tile in Areas["mobilising_armies_conflict_briefing_room"])
+
+        Despawn.player(player)
+
+        assertEquals(MobilisingArmiesGame.CAMP, player.tile)
+        assertFalse(player["mobilising_armies_waiting", false])
     }
 
     private fun commander(): Player {

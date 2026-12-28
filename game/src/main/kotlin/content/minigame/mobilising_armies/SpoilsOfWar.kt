@@ -62,11 +62,10 @@ class SpoilsOfWar(private val exchange: GrandExchange) : Script {
         }
 
         interfaceOption("Examine", "mobilising_armies_reward_spoils:spoils") {
-            val officer: String = get("mobilising_armies_officer") ?: return@interfaceOption
             if (it.itemSlot !in 0 until 5) {
                 return@interfaceOption
             }
-            message(ItemDefinitions.get(unnoted(spoils(officer).int(it.itemSlot))).getOrNull("examine") ?: return@interfaceOption)
+            message(ItemDefinitions.get(unnoted(EnumDefinitions.get(get("mobilising_armies_shop_enum", 0)).int(it.itemSlot))).getOrNull("examine") ?: return@interfaceOption)
         }
 
         interfaceOption("Buy spoils", "mobilising_armies_reward_spoils:buy_button") {
@@ -107,7 +106,8 @@ class SpoilsOfWar(private val exchange: GrandExchange) : Script {
             return
         }
         dec("mobilising_armies_reward_credits", cost)
-        val spoils = spoils(officer)
+        // The set the amounts are for, the day may have changed since the screen opened
+        val spoils = EnumDefinitions.get(get("mobilising_armies_shop_enum", 0))
         for (slot in picked) {
             give(spoils.int(slot), get("mobilising_armies_spoils_amount_${slot + 1}", 1))
             clear("mobilising_armies_spoils_${slot + 1}")

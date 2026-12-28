@@ -30,6 +30,8 @@ import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.ObjectDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -654,6 +656,53 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals(0, red.inventory.count("white_berries") + red.bank.count("white_berries"))
         assertEquals(2, FloorItems.at(red.tile).filter { it.id == "white_berries" }.sumOf { it.amount })
         assertTrue(red.containsMessage("You can't carry the white berries your squads found, it has been left on the floor."))
+    }
+
+    @Test
+    fun `Finds are kept by a commander who logs out as the battle ends`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        red["mobilising_armies_loot"] = mutableMapOf("tin_ore" to 3)
+        for (enemy in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, enemy, 99_999, "red")
+        }
+        while (!red["mobilising_armies_settled", false]) {
+            tick()
+        }
+        assertTrue(red.contains("mobilising_armies_game"))
+
+        Despawn.player(red)
+
+        assertEquals(3, red.inventory.count("tin_ore"))
+    }
+
+    @Test
+    fun `A server restart costs a commander nothing`() {
+        val (red, blue) = battle(stake = 500)
+        red["mobilising_armies_cannon"] = 2
+
+        World.shutdown()
+
+        for (player in listOf(red, blue)) {
+            assertEquals(MobilisingArmiesGame.CAMP, player.tile)
+            assertEquals(5000, player["mobilising_armies_investment_credits", 0])
+            assertEquals(0, player.inventory.items.count { it.id.endsWith("_defeated") })
+        }
+        assertEquals(2, red["mobilising_armies_cannon", 0])
+        assertFalse(World.shuttingDown)
+    }
+
+    @Test
+    fun `Defeating squads of one's own army doesn't count`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+
+        SquadCombat.hit(game, Squads.squads(game, "red").first(), 99_999, "red", "chinchompa")
+
+        assertEquals(0, red["mobilising_armies_squads_defeated", 0])
+        assertEquals(0, game["mobilising_armies_kills_red", 0])
+        assertFalse(red.heard("You defeated a squad."))
+        assertTrue(red.heard("One of your squads has been defeated."))
     }
 
     /**

@@ -107,6 +107,13 @@ class MobilisingArmiesLobby : Script {
             }
         }
 
+        playerDespawn {
+            // Nobody is waiting any more once they log out, so they start again from the top of the stairs
+            if (Tables.get("mobilising_armies_scenarios").rows().any { tile in Areas["mobilising_armies_${it.rowId}_briefing_room"] }) {
+                tele(CAMP)
+            }
+        }
+
         interfaceOption("Back", "mobilising_armies_scenario_options:back_button") {
             select()
         }
@@ -270,7 +277,7 @@ class MobilisingArmiesLobby : Script {
             when {
                 amount <= 0 -> 0
                 amount == Int.MAX_VALUE -> limit
-                stake + amount <= limit -> stake + amount
+                amount <= limit - stake -> stake + amount
                 else -> stake
             },
         )
@@ -284,7 +291,7 @@ class MobilisingArmiesLobby : Script {
         }
         val scenario = Rows.get("mobilising_armies_scenarios.${get("mobilising_armies_scenario", "conflict")}")
         closeMenu()
-        if (get("mobilising_armies_stake", 0) > get("mobilising_armies_investment_credits", 0)) {
+        if (get("mobilising_armies_stake", 0) !in 0..get("mobilising_armies_investment_credits", 0)) {
             message("You don't have enough investment credits.")
             set("mobilising_armies_stake", 0)
             return

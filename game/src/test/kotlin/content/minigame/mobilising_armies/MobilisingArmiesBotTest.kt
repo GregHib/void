@@ -2,6 +2,7 @@ package content.minigame.mobilising_armies
 
 import FakeRandom
 import WorldTest
+import content.bot.BotManager
 import content.bot.isBot
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -68,6 +69,21 @@ class MobilisingArmiesBotTest : WorldTest() {
         assertEquals(listOf(player), Players.toList())
         assertFalse(NPCs.contains(game))
         assertTrue(player.get<List<String>>("mobilising_armies_scores")!!.any { it.startsWith("Squads left: 10/10") })
+    }
+
+    @Test
+    fun `Commanders keep clear of names of bots logging in and are never saved`() {
+        val loading = get<BotManager>().loading
+        Settings.load(mapOf("bots.numberedNames" to "true"))
+        try {
+            loading.add("Bot 1")
+            val bot = MobilisingArmiesBot.fill("conflict", listOf(createPlayer(Tile(4000, 5921)))).single()
+            assertEquals("Bot 2", bot.accountName)
+            assertTrue(bot.contains("unsaved"))
+        } finally {
+            loading.clear()
+            Settings.load(mapOf("bots.numberedNames" to "false"))
+        }
     }
 
     @Test

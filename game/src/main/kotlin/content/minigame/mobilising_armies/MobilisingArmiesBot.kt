@@ -1,12 +1,12 @@
 package content.minigame.mobilising_armies
 
 import content.bot.Bot
+import content.bot.BotManager
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.data.AccountManager
-import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -793,9 +793,10 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
         private fun commander(tile: Tile, rank: Int): Player? {
             val accounts: AccountManager = get()
             val name = name() ?: return null
-            val player = get<SaveQueue>().loadBot(name)?.toPlayer() ?: Player(tile = tile, accountName = name)
-            player.tile = tile
+            val player = Player(tile = tile, accountName = name)
             player["bot"] = Bot(player)
+            // Only here for the battle, a saved bot of this name keeps what it has
+            player["unsaved"] = true
             // As a bot logging in is, without waiting a tick for the login queue
             accounts.setup(player, DummyClient(), 0, viewport = false)
             if (!accounts.index(player)) {
@@ -835,14 +836,15 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
         }
 
         /**
-         * A name from the bots' own list that nobody online has
+         * A name from the bots' own list that nobody online or logging in has
          */
         private fun name(): String? {
+            val loading = get<BotManager>().loading
             if (Settings["bots.numberedNames", false]) {
-                return (1..Short.MAX_VALUE).asSequence().map { "Bot $it" }.firstOrNull { Players.findByAccount(it) == null }
+                return (1..Short.MAX_VALUE).asSequence().map { "Bot $it" }.firstOrNull { Players.findByAccount(it) == null && it !in loading }
             }
             val prefix = Settings["bots.namePrefix", ""].trim('"')
-            return names.shuffled(random).map { "$prefix$it" }.firstOrNull { it.length <= 12 && Players.findByAccount(it) == null }
+            return names.shuffled(random).map { "$prefix$it" }.firstOrNull { it.length <= 12 && Players.findByAccount(it) == null && it !in loading }
         }
     }
 }

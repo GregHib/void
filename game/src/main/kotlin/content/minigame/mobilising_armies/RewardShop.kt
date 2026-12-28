@@ -158,7 +158,7 @@ class RewardShop : Script {
         inc("mobilising_armies_reward_credits", credits)
         message("You sell the item for ${credits.toDigitGroupString()} reward credits.")
         if (type(item) == "quest_kit") {
-            clear("mobilising_armies_quest_kit_items")
+            clear("mobilising_armies_${item}_items")
         }
     }
 }

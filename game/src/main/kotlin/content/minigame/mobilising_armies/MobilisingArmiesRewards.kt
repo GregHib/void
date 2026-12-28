@@ -70,6 +70,7 @@ class MobilisingArmiesRewards : Script {
         }
 
         itemOption("Open", "quest_kit_basic,quest_kit_medium,quest_kit_advanced,quest_kit_elite") {
+            set("mobilising_armies_quest_kit_open", it.item.id)
             open("mobilising_armies_quest_kit")
         }
 
@@ -143,15 +144,14 @@ class MobilisingArmiesRewards : Script {
     }
 
     /**
-     * The contents of the quest kit carried
+     * The quest kit that is open, if it is still carried
      */
-    private fun Player.contents(): EnumDefinition? {
-        val kit = Tables.get("mobilising_armies_quest_kits").rows().firstOrNull { inventory.contains(it.rowId) } ?: return null
-        return EnumDefinitions.get(kit.string("contents"))
-    }
+    private fun Player.kit(): String? = get<String>("mobilising_armies_quest_kit_open")?.takeIf { inventory.contains(it) }
+
+    private fun Player.contents(): EnumDefinition? = EnumDefinitions.get(Tables.string("mobilising_armies_quest_kits.${kit() ?: return null}.contents"))
 
     private fun Player.sendContents() {
-        val items = get("mobilising_armies_quest_kit_items", 0)
+        val items = get("mobilising_armies_${kit()}_items", 0)
         for (slot in 0 until 18) {
             set("mobilising_armies_quest_kit_item_${slot + 1}", items and (1 shl slot) != 0)
             // The client has to be told about an item that is missing from the start as well
@@ -162,7 +162,7 @@ class MobilisingArmiesRewards : Script {
 
     private fun Player.withdraw(slot: Int) {
         val contents = contents() ?: return
-        val items = get("mobilising_armies_quest_kit_items", 0)
+        val items = get("mobilising_armies_${kit()}_items", 0)
         if (slot !in 0 until contents.length) {
             return
         }
@@ -174,13 +174,13 @@ class MobilisingArmiesRewards : Script {
             inventoryFull()
             return
         }
-        set("mobilising_armies_quest_kit_items", items and (1 shl slot).inv())
+        set("mobilising_armies_${kit()}_items", items and (1 shl slot).inv())
         sendContents()
     }
 
     private fun Player.store(item: Item) {
         val contents = contents() ?: return
-        val items = get("mobilising_armies_quest_kit_items", 0)
+        val items = get("mobilising_armies_${kit()}_items", 0)
         val slot = (0 until contents.length).firstOrNull { contents.int(it) == item.def.id && items and (1 shl it) == 0 }
         if (slot == null) {
             message("That item can't go in this quest kit.")
@@ -189,7 +189,7 @@ class MobilisingArmiesRewards : Script {
         if (!inventory.remove(item.id)) {
             return
         }
-        set("mobilising_armies_quest_kit_items", items or (1 shl slot))
+        set("mobilising_armies_${kit()}_items", items or (1 shl slot))
         sendContents()
     }
 
@@ -202,11 +202,14 @@ class MobilisingArmiesRewards : Script {
         }
 
         /**
-         * Puts back every item taken out of the quest kit, for when a game of Mobilising Armies is completed
+         * Puts back every item taken out of a quest kit, for when a game of Mobilising Armies is completed
          */
         fun refillQuestKit(player: Player) {
-            val kit = Tables.get("mobilising_armies_quest_kits").rows().firstOrNull { player.ownsItem(it.rowId) } ?: return
-            player["mobilising_armies_quest_kit_items"] = (1 shl EnumDefinitions.get(kit.string("contents")).length) - 1
+            for (kit in Tables.get("mobilising_armies_quest_kits").rows()) {
+                if (player.ownsItem(kit.rowId)) {
+                    player["mobilising_armies_${kit.rowId}_items"] = (1 shl EnumDefinitions.get(kit.string("contents")).length) - 1
+                }
+            }
         }
     }
 }

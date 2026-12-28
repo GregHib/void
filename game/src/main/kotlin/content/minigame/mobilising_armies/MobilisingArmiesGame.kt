@@ -123,10 +123,18 @@ class MobilisingArmiesGame : Script {
 
         playerDespawn {
             val game = game() ?: return@playerDespawn
-            if (!get("mobilising_armies_settled", false)) {
-                forfeit(game)
-            } else {
-                leave(CAMP)
+            when {
+                get("mobilising_armies_settled", false) -> {
+                    val loot: Map<String, Int> = get("mobilising_armies_loot", emptyMap())
+                    leave(CAMP)
+                    collect(loot)
+                }
+                // A battle the server cuts short costs nobody anything
+                World.shuttingDown -> {
+                    inc("mobilising_armies_investment_credits", get("mobilising_armies_stake", 0))
+                    leave(CAMP)
+                }
+                else -> forfeit(game)
             }
         }
 
@@ -335,6 +343,13 @@ class MobilisingArmiesGame : Script {
      * Knocks out teams with no squads left and ends the battle once it is decided
      */
     private fun judge(game: NPC) {
+        val scenario = scenarios[game["mobilising_armies_scenario", ""]]
+        // Before anyone is knocked out: an army can complete the objective in the round it loses its last squad
+        val objective = scenario?.objective(game)
+        if (objective != null) {
+            finish(game, objective, scenario.objectiveReason)
+            return
+        }
         for (colour in playing(game)) {
             if (Squads.squads(game, colour).isNotEmpty()) {
                 continue
@@ -345,11 +360,8 @@ class MobilisingArmiesGame : Script {
             commander.settle(game, "lost", "All of your units were defeated.")
             commander.depart(game)
         }
-        val scenario = scenarios[game["mobilising_armies_scenario", ""]]
-        val objective = scenario?.objective(game)
         val remaining = playing(game)
         when {
-            objective != null -> finish(game, objective, scenario.objectiveReason)
             remaining.size <= 1 -> finish(game, remaining.firstOrNull(), LAST_ARMY)
             // Nobody is left to command the squads still standing
             remaining.none { game.contains("mobilising_armies_commander_$it") } -> finish(game, null, "")
@@ -567,19 +579,7 @@ class MobilisingArmiesGame : Script {
             // Footage, 2009 and 2010: the room's "Players waiting" overlay isn't there on the way back from a battle
             set("mobilising_armies_debrief", true)
             leave(room)
-            // What the squads found exploring, commanders carry nothing but contracts into a battle
-            // TODO estimate: a find there is no room for goes whole to the bank, or failing that the floor
-            for ((item, amount) in loot) {
-                val name = ItemDefinitions.get(item).name.lowercase()
-                when {
-                    inventory.add(item, amount) -> continue
-                    bank.add(item, amount) -> message("You can't carry the $name your squads found, it has been sent to your bank.") // TODO proper message
-                    else -> {
-                        FloorItems.add(tile, item, amount, revealTicks = 100, disappearTicks = 200, owner = this)
-                        message("You can't carry the $name your squads found, it has been left on the floor.") // TODO proper message
-                    }
-                }
-            }
+            collect(loot)
             val mina = NPCs.at(room.regionLevel).firstOrNull { it.id == "junior_cadet_mina" }
             // Footage, 2010 and 2012: yellow overhead text, the welcome stands over the cadet at the briefing room's table
             if (get("mobilising_armies_winner", false)) {
@@ -589,6 +589,24 @@ class MobilisingArmiesGame : Script {
             }
             delay(SCROLL_TICKS)
             showResults(breakdown = false)
+        }
+    }
+
+    /**
+     * Hands over what the squads found exploring, commanders carry nothing but contracts into a battle
+     * TODO estimate: a find there is no room for goes whole to the bank, or failing that the floor
+     */
+    private fun Player.collect(loot: Map<String, Int>) {
+        for ((item, amount) in loot) {
+            val name = ItemDefinitions.get(item).name.lowercase()
+            when {
+                inventory.add(item, amount) -> continue
+                bank.add(item, amount) -> message("You can't carry the $name your squads found, it has been sent to your bank.") // TODO proper message
+                else -> {
+                    FloorItems.add(tile, item, amount, revealTicks = 100, disappearTicks = 200, owner = this)
+                    message("You can't carry the $name your squads found, it has been left on the floor.") // TODO proper message
+                }
+            }
         }
     }
 
@@ -796,12 +814,15 @@ class MobilisingArmiesGame : Script {
          */
         internal fun defeated(game: NPC, squad: NPC, colour: String, cause: String) {
             scenarios[game["mobilising_armies_scenario", ""]]?.defeated(game, squad, colour, cause)
-            game.inc("mobilising_armies_kills_$colour")
-            val killer = commander(game, colour)
-            if (killer != null) {
-                // "Squads defeated" on the overlay
-                killer.inc("mobilising_armies_squads_defeated")
-                killer.battleMessage("You defeated a squad.")
+            // Cannons and chinchompas strike the squads of their own army too, which is no achievement
+            if (squad["mobilising_armies_team", ""] != colour) {
+                game.inc("mobilising_armies_kills_$colour")
+                val killer = commander(game, colour)
+                if (killer != null) {
+                    // "Squads defeated" on the overlay
+                    killer.inc("mobilising_armies_squads_defeated")
+                    killer.battleMessage("You defeated a squad.")
+                }
             }
             val owner = commander(game, squad["mobilising_armies_team", ""]) ?: return
             owner.battleMessage("One of your squads has been defeated.")
@@ -891,7 +912,7 @@ class MobilisingArmiesGame : Script {
             for (result in results) {
                 clear("mobilising_armies_result_$result")
             }
-            dec("mobilising_armies_investment_credits", get("mobilising_armies_stake", 0))
+            dec("mobilising_armies_investment_credits", get("mobilising_armies_stake", 0).coerceAtLeast(0))
             joinInstance(instance)
             set("instance_offset", offset.id)
             set("instance_logout", true)
