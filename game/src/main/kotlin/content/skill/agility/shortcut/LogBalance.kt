@@ -75,13 +75,13 @@ class LogBalance : Script {
                 delay()
                 exp(Skill.Agility, 4.0)
             } else {
-                fallOffLog(middle, direction)
+                fallOffLog(middle, direction, water = Direction.SOUTH)
                 message("You feel like you're drowning...", ChatType.Filter)
                 walkOverDelay(middle.addY(-6))
                 walkOverDelay(middle.addY(-7).add(direction))
+                walkOverDelay(Tile(if (direction == Direction.EAST) 2603 else 2598, 3329))
                 message("You finally come to shore.", ChatType.Filter)
                 clearRenderEmote()
-                walkOverDelay(middle.addY(-7).add(direction.delta.x * 2))
                 damage(random.nextInt(20, 41))
                 exp(Skill.Agility, 2.0)
             }
@@ -99,13 +99,22 @@ class LogBalance : Script {
                 delay()
                 exp(Skill.Agility, 4.0)
             } else {
-                fallOffLog(middle, direction)
+                // The way down the river is a guess, players come to shore on the other side
+                fallOffLog(middle, direction, water = Direction.NORTH)
+                walkOverDelay(Tile(2908, 3054))
                 message("You feel like you're drowning...", ChatType.Filter)
-                // Players come to shore on the other side, the exact place is a guess
-                walkOverDelay(end.addY(-1).minus(direction))
-                walkOverDelay(end.addY(-1))
+                if (direction == Direction.EAST) {
+                    walkOverDelay(Tile(2909, 3056))
+                    walkOverDelay(Tile(2909, 3059))
+                } else {
+                    walkOverDelay(Tile(2907, 3055))
+                    walkOverDelay(Tile(2905, 3056))
+                }
                 message("You finally come to shore.", ChatType.Filter)
                 clearRenderEmote()
+                if (direction == Direction.WEST) {
+                    walkOverDelay(Tile(2903, 3057))
+                }
                 damage(20 + levels.get(Skill.Constitution) / 20)
                 exp(Skill.Agility, 2.0)
             }
@@ -120,17 +129,21 @@ class LogBalance : Script {
         return Level.success(levels.get(Skill.Agility), 90..250)
     }
 
-    private suspend fun Player.fallOffLog(middle: Tile, direction: Direction) {
+    /**
+     * Falls off a log running east to west into the [water] on its north or south side
+     */
+    private suspend fun Player.fallOffLog(middle: Tile, direction: Direction, water: Direction) {
+        val fall = middle.add(water)
         message("You lose your footing and fall into the water.")
-        anim("fall_off_log_${if (direction == Direction.EAST) "right" else "left"}")
+        anim("fall_off_log_${if ((direction == Direction.EAST) == (water == Direction.SOUTH)) "right" else "left"}")
         sound("stumble_loop", repeat = 10)
-        exactMove(middle.addY(-1), startDelay = 22, delay = 35, direction = direction)
+        exactMove(fall, startDelay = 22, delay = 35, direction = direction)
         delay()
         renderEmote("swim")
-        areaGfx("big_splash", middle.addY(-2), delay = 3)
+        areaGfx("big_splash", fall, delay = 3)
         sound("pool_plop")
         message("You're being washed down the river.")
-        walkOverDelay(middle.addY(-1))
+        walkOverDelay(fall)
     }
 
     suspend fun Player.crossLog(target: GameObject) {

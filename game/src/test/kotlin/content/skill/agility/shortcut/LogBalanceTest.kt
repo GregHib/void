@@ -81,6 +81,27 @@ class LogBalanceTest : WorldTest() {
         assertEquals(4.0, player.experience.get(Skill.Agility))
     }
 
+    @TestFactory
+    fun `Fall off ardougne log and come ashore on the other side`() = listOf(
+        Triple(Tile(2598, 3336), Tile(2599, 3336), "ardougne_log_balance_west") to Tile(2603, 3329),
+        Triple(Tile(2602, 3336), Tile(2601, 3336), "ardougne_log_balance_east") to Tile(2598, 3329),
+    ).map { (from, end) ->
+        val (start, tile, log) = from
+        dynamicTest("Fall off $log") {
+            setRandom(object : Random() {
+                override fun nextBits(bitCount: Int): Int = 255
+            })
+            val player = createPlayer(start)
+            player.levels.set(Skill.Agility, 33)
+
+            player.objectOption(GameObjects.find(tile, log), "Walk-across")
+            tick(22)
+
+            assertEquals(end, player.tile)
+            assertEquals(2.0, player.experience.get(Skill.Agility))
+        }
+    }
+
     @Test
     fun `Can't walk across ardougne log without level`() {
         val player = createPlayer(Tile(2602, 3336))
@@ -147,8 +168,8 @@ class LogBalanceTest : WorldTest() {
 
     @TestFactory
     fun `Fall off karamja log`() = listOf(
-        Triple(Tile(2906, 3049), Tile(2907, 3049), Tile(2910, 3048)),
-        Triple(Tile(2910, 3049), Tile(2909, 3049), Tile(2906, 3048)),
+        Triple(Tile(2906, 3049), Tile(2907, 3049), Tile(2909, 3059)),
+        Triple(Tile(2910, 3049), Tile(2909, 3049), Tile(2903, 3057)),
     ).map { (start, log, end) ->
         dynamicTest("Fall off log at $log") {
             setRandom(object : Random() {
@@ -157,7 +178,7 @@ class LogBalanceTest : WorldTest() {
             val player = createPlayer(start)
 
             player.objectOption(GameObjects.find(log, "karamja_wooden_log"), "Cross")
-            tick(12)
+            tick(22)
 
             assertEquals(end, player.tile)
             assertEquals(2.0, player.experience.get(Skill.Agility))
