@@ -1,6 +1,7 @@
 package content.minigame.mobilising_armies
 
 import content.entity.player.bank.bank
+import content.entity.player.dialogue.type.statement
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.minigame.mobilising_armies.Squads.Companion.selected
@@ -24,6 +25,7 @@ import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
@@ -49,6 +51,7 @@ import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.map.zone.DynamicZones
 import world.gregs.voidps.engine.queue.queue
+import world.gregs.voidps.engine.queue.weakQueue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.client.instruction.MovedCamera
@@ -553,6 +556,8 @@ class MobilisingArmiesGame : Script {
      */
     private fun Player.depart(game: NPC) {
         val room = Rows.get("mobilising_armies_scenarios.${game["mobilising_armies_scenario", "conflict"]}").tile("briefing_room")
+        // An open message box would hold the way back up
+        closeDialogue()
         queue("mobilising_armies_end", END_TICKS) {
             if (!contains("mobilising_armies_game")) {
                 return@queue
@@ -720,6 +725,23 @@ class MobilisingArmiesGame : Script {
          */
         fun Player.battleMessage(text: String) {
             getOrPut("mobilising_armies_chat") { mutableListOf<String>() }.add(text)
+        }
+
+        /**
+         * Shows a commander what they examined in a message box, as the battle chat covers the chat box (footage, August
+         * and September 2010). Not in the tutorial's battle, where Junior Cadet Mal is talking in its place.
+         * @return whether [player] is in such a battle
+         */
+        internal fun examine(player: Player, text: String): Boolean {
+            val game = player.game() ?: return false
+            if (game["mobilising_armies_scenario", ""] == "tutorial" || player["mobilising_armies_settled", false]) {
+                return false
+            }
+            player.closeDialogue()
+            player.weakQueue("mobilising_armies_examine") {
+                statement(text)
+            }
+            return true
         }
 
         /**

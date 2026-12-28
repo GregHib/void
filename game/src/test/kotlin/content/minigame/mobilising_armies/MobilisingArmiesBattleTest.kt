@@ -10,6 +10,7 @@ import interfaceOption
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DynamicTest.dynamicTest
@@ -18,11 +19,13 @@ import org.junit.jupiter.api.TestFactory
 import walk
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.ui.close
+import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.definition.ObjectDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -33,6 +36,7 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.timer.epochSeconds
+import world.gregs.voidps.network.client.instruction.ExamineObject
 import world.gregs.voidps.network.client.instruction.InteractInterfaceTile
 import world.gregs.voidps.network.client.instruction.MovedCamera
 import world.gregs.voidps.type.Direction
@@ -638,6 +642,31 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertEquals("attack", first["mobilising_armies_order", ""])
         assertEquals("idle", second["mobilising_armies_order", "idle"])
         assertEquals(second.index, red["mobilising_armies_selected", -1])
+    }
+
+    @Test
+    fun `Examining in a battle opens a message box that never holds up its end`() {
+        val (red, blue) = battle()
+        val game = red.game()!!
+        val terrain = ObjectDefinitions.get("mobilising_armies_special_terrain").id
+
+        red.instructions.trySend(ExamineObject(terrain))
+        tick(2)
+        assertNotNull(red.dialogue)
+        // The next order puts it away
+        red.npcOption(Squads.squads(game, "red").first(), "Select")
+        tick(2)
+        assertNull(red.dialogue)
+
+        red.instructions.trySend(ExamineObject(terrain))
+        tick(2)
+        assertNotNull(red.dialogue)
+        for (squad in Squads.squads(game, "blue")) {
+            SquadCombat.hit(game, squad, 99_999, "red")
+        }
+        tick(12)
+        assertTrue(red.tile in Areas["mobilising_armies_conflict_briefing_room"])
+        assertTrue(blue.tile in Areas["mobilising_armies_conflict_briefing_room"])
     }
 
     private fun battle(stake: Int = 0, rank: Int = 0): Pair<Player, Player> {
