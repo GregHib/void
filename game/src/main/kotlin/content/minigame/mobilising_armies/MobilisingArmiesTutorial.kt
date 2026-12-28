@@ -20,12 +20,15 @@ import content.quest.openTabs
 import content.quest.setInstanceLogout
 import content.quest.startCutscene
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.Minimap
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHint
+import world.gregs.voidps.engine.client.clearMinimap
 import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.minimap
 import world.gregs.voidps.engine.client.moveCamera
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.turnCamera
@@ -35,6 +38,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.Face
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -72,6 +76,7 @@ class MobilisingArmiesTutorial : Script {
 
         npcOperate("Talk-to", "junior_cadet_mal*") {
             endTour()
+            faceMal()
             when (val progress = get("mobilising_armies_tutorial", 0)) {
                 0 -> crisis()
                 in 1 until TutorialBattle.VICTORY -> returned()
@@ -168,7 +173,21 @@ class MobilisingArmiesTutorial : Script {
     }
 
     private suspend fun Player.mal(text: String, expression: String = "neutral") {
+        faceMal()
         npc("junior_cadet_mal_talk", expression, text)
+    }
+
+    /**
+     * Turns him and the player to each other, also when he speaks up without being clicked on. Two of him stand on the
+     * same tile and the client shows one of them.
+     */
+    private fun Player.faceMal() {
+        for (npc in NPCs.at(tile.regionLevel)) {
+            if (npc.id.startsWith("junior_cadet_mal") && npc.tile.within(tile, TALK_RANGE)) {
+                npc.mode = Face(npc, this, TALK_RANGE)
+                face(npc)
+            }
+        }
     }
 
     private suspend fun Player.crisis() {
@@ -217,9 +236,8 @@ class MobilisingArmiesTutorial : Script {
     }
 
     private suspend fun Player.victory() {
+        faceMal()
         player<Happy>("Victory!")
-        // Footage, July 2009: the view is fixed on the gate from here until the tour of the buildings
-        view(GATE_VIEW)
         mal("You did it! You showed some superb potential. They left the stolen supplies behind; just in time, too, as the other officers have returned. I was hoping you'd let me train you to become an officer and lead more battles!", "happy")
         player<Happy>("Most definitely.")
         set("mobilising_armies_tutorial", TOUR)
@@ -267,19 +285,28 @@ class MobilisingArmiesTutorial : Script {
     }
 
     /**
-     * Fixes the view on one of the [views]
-     * TODO estimate: where the view stands for each, set by eye against footage
+     * Fixes the view on one of the [views]. Footage, July 2009: no map and only the social, options and music tabs
+     * meanwhile, and the view slides from the special unit tent on to the tower.
+     * TODO estimate: where the view stands for each, set by eye against that footage
      */
     private fun Player.view(index: Int) {
+        if (!get("mobilising_armies_tutorial_tour", false)) {
+            set("mobilising_armies_tutorial_tour", true)
+            closeTabs()
+            tab(Tab.FriendsList)
+            minimap(Minimap.HideMap)
+        }
         val (from, to) = views[index]
-        set("mobilising_armies_tutorial_tour", true)
-        moveCamera(from, heights[index])
-        turnCamera(to, LOOK_HEIGHT)
+        val speed = if (index == views.lastIndex) GLIDE else JUMP
+        moveCamera(from, heights[index], speed, speed)
+        turnCamera(to, LOOK_HEIGHT, speed, speed)
     }
 
     private fun Player.endTour() {
         if (remove<Boolean>("mobilising_armies_tutorial_tour") == true) {
             clearCamera()
+            clearMinimap()
+            openTabs()
         }
     }
 
@@ -516,7 +543,7 @@ class MobilisingArmiesTutorial : Script {
         private const val LESSON = 2
         private const val LESSONS_DONE = 38
         private const val LOOK_HEIGHT = 200
-        private const val GATE_VIEW = 4
+        private const val TALK_RANGE = 3
         private const val LESSON_CUTSCENE = "mobilising_armies_lesson"
         private const val FADE = 3
         private const val CAMERA_PITCH = 180
@@ -527,14 +554,13 @@ class MobilisingArmiesTutorial : Script {
         private const val GLIDE = 8
 
         // Where the view stands and what it looks at: recruitment room, briefing room entrance, special unit tent,
-        // officer tower, camp gate
+        // officer tower
         private val views = listOf(
-            Tile(2410, 2836) to Tile(2402, 2826),
-            Tile(2412, 2832) to Tile(2412, 2824),
-            Tile(2424, 2828) to Tile(2424, 2841),
-            Tile(2427, 2828) to Tile(2427, 2841),
-            Tile(2413, 2840) to Tile(2413, 2848),
+            Tile(2410, 2841) to Tile(2404, 2829),
+            Tile(2410, 2835) to Tile(2413, 2825),
+            Tile(2411, 2836) to Tile(2424, 2839),
+            Tile(2411, 2836) to Tile(2424, 2837),
         )
-        private val heights = listOf(2200, 1000, 1100, 1100, 1300)
+        private val heights = listOf(1650, 1000, 1100, 1100)
     }
 }

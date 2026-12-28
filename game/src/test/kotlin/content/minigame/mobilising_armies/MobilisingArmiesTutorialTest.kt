@@ -3,12 +3,14 @@ package content.minigame.mobilising_armies
 import WorldTest
 import content.entity.player.bank.bank
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.game
+import dialogueContinue
 import dialogueOption
 import interfaceOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -20,6 +22,7 @@ import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.character.mode.Face
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -101,6 +104,12 @@ class MobilisingArmiesTutorialTest : WorldTest() {
         player.npcOption(enemy, "Attack-Squad")
         tick()
         assertEquals("idle", own["mobilising_armies_order", ""])
+
+        // Go to squad finds them before one has been selected
+        val first = Squads.squads(game, "red").first { it["mobilising_armies_slot", 0] == 1 }
+        assertNotEquals(first.tile, player.tile)
+        player.interfaceOption("mobilising_armies_side_camera", "goto_text", "Go to Squad")
+        assertEquals(first.tile, player.tile)
 
         // Camera: select a squad
         player.npcOption(own, "Select")
@@ -200,6 +209,35 @@ class MobilisingArmiesTutorialTest : WorldTest() {
         assertEquals(8, returned["mobilising_armies_tutorial", 0])
         assertTrue(returned.hasOpen("mobilising_armies_side_command"))
         assertFalse(returned.hasOpen("mobilising_armies_side_special"))
+    }
+
+    @Test
+    fun `Mal turns to the player he is talking to`() {
+        val player = createPlayer(Tile(2413, 2845))
+        val mal = mal(player)
+        player.npcOption(mal, "Talk-to")
+        tick(2)
+        assertEquals(player, (mal.mode as Face).target)
+    }
+
+    @Test
+    fun `The tour of the camp leaves only the social tabs open`() {
+        val player = createPlayer(Tile(2413, 2845))
+        player["mobilising_armies_tutorial"] = 14
+        player.npcOption(mal(player, "junior_cadet_mal_camp"), "Talk-to")
+        tick(2)
+        assertTrue(player.hasOpen("inventory"))
+        while (!player["mobilising_armies_tutorial_tour", false]) {
+            player.dialogueContinue()
+        }
+        assertFalse(player.hasOpen("inventory"))
+        assertTrue(player.hasOpen("friends_list"))
+
+        // Walking off ends it
+        player.walk(Tile(2413, 2847))
+        tick(2)
+        assertFalse(player["mobilising_armies_tutorial_tour", false])
+        assertTrue(player.hasOpen("inventory"))
     }
 
     @Test

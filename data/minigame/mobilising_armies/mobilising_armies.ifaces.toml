@@ -42,7 +42,7 @@ id = 10
 # Battle status: time, squads, kills and the scenario objective
 [mobilising_armies_status_overlay]
 id = 37
-type = "overlay"
+type = "game_screen_overlay"
 
 [.layer1]
 id = 0

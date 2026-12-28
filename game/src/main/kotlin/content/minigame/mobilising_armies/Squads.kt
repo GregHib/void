@@ -82,15 +82,15 @@ class Squads : Script {
         }
 
         interfaceOption("Go to", "mobilising_armies_side_command:unit_race") {
-            goTo(selected() ?: return@interfaceOption)
+            goTo(selected() ?: squad() ?: return@interfaceOption)
         }
 
         interfaceOption("Go to Squad", "mobilising_armies_side_camera:goto_text") {
-            goTo(selected() ?: return@interfaceOption)
+            goTo(selected() ?: squad() ?: return@interfaceOption)
         }
 
         interfaceOption("Go to Squad", "mobilising_armies_status_overlay:goto_text") {
-            goTo(selected() ?: return@interfaceOption)
+            goTo(selected() ?: squad() ?: return@interfaceOption)
         }
 
         for (slot in 1..10) {
@@ -199,6 +199,11 @@ class Squads : Script {
             inc("mobilising_armies_orders")
         }
     }
+
+    /**
+     * The first of the player's squads, where "Go to squad" leads before one has been selected
+     */
+    private fun Player.squad(): NPC? = squads(game() ?: return null, get("mobilising_armies_team", "none")).minByOrNull { it["mobilising_armies_slot", 0] }
 
     private fun Player.goTo(squad: NPC) {
         tele(squad.tile)
