@@ -16,14 +16,14 @@ class PrayerBonus(val definitions: PrayerDefinitions) :
         prayerStart { prayer ->
             val definition = definitions.getOrNull(prayer) ?: return@prayerStart
             for ((bonus, value) in definition.bonuses) {
-                set("base_${bonus}_bonus", get("base_${bonus}_bonus", 1.0) + value / 100.0)
+                set("base_${bonus}_bonus", get("base_${bonus}_bonus", 0) + value)
             }
         }
 
         prayerStop { prayer ->
             val definition = definitions.getOrNull(prayer) ?: return@prayerStop
             for ((bonus, value) in definition.bonuses) {
-                set("base_${bonus}_bonus", get("base_${bonus}_bonus", 1.0) - value / 100.0)
+                set("base_${bonus}_bonus", get("base_${bonus}_bonus", 0) - value)
             }
         }
 

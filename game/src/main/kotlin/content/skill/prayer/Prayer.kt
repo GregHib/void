@@ -38,7 +38,7 @@ object Prayer {
             is NPC -> 1.0 - ((character.getBaseDrain(skill) + character.getDrain(skill)) / 100.0)
             is Player -> {
                 val style = if (skill == Skill.Ranged) if (accuracy) "_attack" else "_strength" else ""
-                var bonus = character["base_${skill.name.lowercase()}${style}_bonus", 1.0]
+                var bonus = 1.0 + character["base_${skill.name.lowercase()}${style}_bonus", 0] / 100.0
                 if (character.equipped(EquipSlot.Amulet).id == "amulet_of_zealots") {
                     bonus = floor(1.0 + (bonus - 1.0) * 2)
                 }

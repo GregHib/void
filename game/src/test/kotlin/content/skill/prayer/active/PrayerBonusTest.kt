@@ -1,0 +1,82 @@
+package content.skill.prayer.active
+
+import WorldTest
+import content.skill.prayer.Prayer
+import content.skill.prayer.PrayerConfigs.PRAYERS
+import content.skill.prayer.praying
+import interfaceOption
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
+import world.gregs.voidps.engine.data.definition.PrayerDefinitions
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+
+internal class PrayerBonusTest : WorldTest() {
+
+    private val skills = listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Ranged, Skill.Magic)
+
+    @TestFactory
+    fun `Levels return to normal after a prayer is turned off`() = get<PrayerDefinitions>().definitions.filterValues { it.bonuses.isNotEmpty() }.map { (prayer, definition) ->
+        dynamicTest(prayer) {
+            val player = createPlayer(prayer = if (definition.isCurse) "curses" else "normal")
+
+            toggle(player, prayer)
+            assertTrue(player.praying(prayer))
+            toggle(player, prayer)
+            assertFalse(player.praying(prayer))
+
+            for (skill in skills) {
+                assertEquals(99, modified(player, skill), skill.name)
+                assertEquals(99, modified(player, skill, accuracy = true), skill.name)
+            }
+        }
+    }
+
+    @Test
+    fun `Switching prayers only leaves the bonus of the active one`() {
+        val player = createPlayer(prayer = "normal")
+        player.levels.set(Skill.Strength, 110)
+
+        toggle(player, "ultimate_strength")
+        toggle(player, "ultimate_strength")
+        toggle(player, "superhuman_strength")
+
+        assertEquals(121, modified(player, Skill.Strength))
+    }
+
+    @Test
+    fun `Amulet of zealots doesn't remove levels after a prayer is turned off`() {
+        val player = createPlayer(prayer = "normal")
+        player.equipment.set(EquipSlot.Amulet.index, "amulet_of_zealots")
+
+        toggle(player, "ultimate_strength")
+        toggle(player, "ultimate_strength")
+
+        assertEquals(99, modified(player, Skill.Strength))
+    }
+
+    private fun createPlayer(prayer: String): Player {
+        val player = createPlayer()
+        for (skill in skills + Skill.Prayer) {
+            player.experience.set(skill, Level.experience(99))
+            player.levels.set(skill, 99)
+        }
+        player[PRAYERS] = prayer
+        return player
+    }
+
+    private fun toggle(player: Player, prayer: String) {
+        player.interfaceOption("prayer_list", "regular_prayers", optionIndex = 0, slot = get<PrayerDefinitions>().get(prayer).index)
+        tick()
+    }
+
+    private fun modified(player: Player, skill: Skill, accuracy: Boolean = false) = Prayer.effectiveLevelModifier(player, skill, accuracy, player.levels.get(skill))
+}
