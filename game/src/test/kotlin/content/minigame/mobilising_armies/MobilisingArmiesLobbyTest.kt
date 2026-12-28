@@ -169,6 +169,10 @@ class MobilisingArmiesLobbyTest : WorldTest() {
         assertEquals(1000, player["mobilising_armies_stake", 0])
         assertFalse(player["mobilising_armies_waiting", false])
         assertFalse(player.hasOpen("mobilising_armies_waiting_room"))
+        // The battle's own tabs took over from the briefing room's
+        assertFalse(player.hasOpen("inventory"))
+        assertTrue(player.hasOpen("mobilising_armies_side_command"))
+        assertEquals("modern_spellbook", player["spell_book", ""])
         assertEquals(20, Squads.squads(game!!).size)
         assertEquals(10, Squads.squads(game, player["mobilising_armies_team", "none"]).size)
     }
@@ -194,8 +198,16 @@ class MobilisingArmiesLobbyTest : WorldTest() {
         player.interfaceOption("mobilising_armies_scenario_investment", "play_button", "Play")
         tick(2)
 
+        // Only the social, options and music tabs are left in the briefing room
+        assertFalse(player.hasOpen("inventory"))
+        assertFalse(player.hasOpen("modern_spellbook"))
+        assertTrue(player.hasOpen("options"))
+
         player.objectOption(GameObjects.find(Tile(3998, 5922), "mobilising_armies_stairs_up_2"), "Climb-up")
         tick(4)
+
+        assertTrue(player.hasOpen("inventory"))
+        assertTrue(player.hasOpen("modern_spellbook"))
 
         assertEquals(MobilisingArmiesGame.CAMP, player.tile)
         assertFalse(player["mobilising_armies_waiting", false])

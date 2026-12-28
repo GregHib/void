@@ -253,6 +253,8 @@ class MobilisingArmiesCampTest : WorldTest() {
         player.npcOption(recruiter, "Manage")
         tick(2)
         assertTrue(player.hasOpen("mobilising_armies_squad_exchange"))
+        assertFalse(player.hasOpen("inventory"))
+        assertFalse(player.hasOpen("options"))
         player.interfaceOption("mobilising_armies_squad_exchange", "goblin", "Select Goblin")
         player.interfaceOption("mobilising_armies_squad_exchange", "heavy", "Select Heavy")
         player.interfaceOption("mobilising_armies_squad_exchange", "squad_2", "Select")
@@ -272,6 +274,11 @@ class MobilisingArmiesCampTest : WorldTest() {
         player.interfaceOption("mobilising_armies_squad_exchange", "confirm_resupply_all", "Resupply All")
         assertEquals("elf_squad_light", player.inventory[2].id)
         assertEquals(20, player["mobilising_armies_investment_credits", 0])
+
+        player.close("mobilising_armies_squad_exchange")
+        for (tab in listOf("inventory", "options", "modern_spellbook")) {
+            assertTrue(player.hasOpen(tab), tab)
+        }
     }
 
     @Test

@@ -6,6 +6,10 @@ import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.entity.player.modal.Tab
+import content.entity.player.modal.tab
+import content.quest.closeTabs
+import content.quest.openTabs
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -85,6 +89,13 @@ class Recruiters : Script {
         interfaceOpened("mobilising_armies_squad_exchange") {
             resetChanges()
             set("mobilising_armies_squad_selected", 1)
+            // Footage, 2009 and January 2011: only the social and music tabs are left beside it
+            closeTabs(Tab.Options)
+            tab(Tab.FriendsList)
+        }
+
+        interfaceClosed("mobilising_armies_squad_exchange") {
+            openTabs(Tab.Options)
         }
 
         interfaceOption("Select", "mobilising_armies_squad_exchange:squad_*") {

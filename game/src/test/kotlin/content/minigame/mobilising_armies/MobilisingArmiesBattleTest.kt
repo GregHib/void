@@ -339,7 +339,9 @@ class MobilisingArmiesBattleTest : WorldTest() {
         assertFalse(red.appearance.hidden)
         assertFalse(red.contains("mobilising_armies_game"))
         assertFalse(red.contains("remote_interact"))
-        assertTrue(red.hasOpen("inventory"))
+        // Back in the briefing room, which leaves only the social, options and music tabs
+        assertFalse(red.hasOpen("inventory"))
+        assertTrue(red.hasOpen("friends_list"))
         assertFalse(red.hasOpen("mobilising_armies_side_command"))
         assertEquals("none", red["mobilising_armies_team", "none"])
         tick(7)

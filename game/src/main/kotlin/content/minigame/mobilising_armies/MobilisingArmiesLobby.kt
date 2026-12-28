@@ -7,11 +7,18 @@ import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.entity.player.modal.Tab
+import content.entity.player.modal.tab
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.CAMP
 import content.minigame.mobilising_armies.MobilisingArmiesGame.Companion.contracts
+import content.quest.closeTabs
+import content.quest.openTabs
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.Minimap
+import world.gregs.voidps.engine.client.clearMinimap
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.minimap
 import world.gregs.voidps.engine.client.sendInterfaceSettings
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.close
@@ -66,6 +73,10 @@ class MobilisingArmiesLobby : Script {
             }
 
             entered("mobilising_armies_${scenario.rowId}_briefing_room") {
+                // Footage, 2010-2011: no map and only the social, options and music tabs down here
+                closeTabs()
+                tab(Tab.FriendsList)
+                minimap(Minimap.HideMap)
                 // Back from a battle the overlay waits for the results scroll to be put away
                 if (!contains("mobilising_armies_debrief")) {
                     overlay(scenario)
@@ -89,6 +100,8 @@ class MobilisingArmiesLobby : Script {
             }
 
             exited("mobilising_armies_${scenario.rowId}_briefing_room") {
+                openTabs()
+                clearMinimap()
                 close("mobilising_armies_waiting_room")
                 clear("mobilising_armies_waiting")
             }

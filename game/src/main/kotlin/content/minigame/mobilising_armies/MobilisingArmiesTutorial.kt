@@ -15,6 +15,8 @@ import content.minigame.mobilising_armies.MobilisingArmiesLobby.Companion.option
 import content.minigame.mobilising_armies.MobilisingArmiesLobby.Companion.select
 import content.minigame.mobilising_armies.Squads.Companion.showCommands
 import content.quest.Cutscene
+import content.quest.closeTabs
+import content.quest.openTabs
 import content.quest.setInstanceLogout
 import content.quest.startCutscene
 import world.gregs.voidps.engine.Script
@@ -58,6 +60,16 @@ import world.gregs.voidps.type.Tile
 class MobilisingArmiesTutorial : Script {
 
     init {
+        interfaceOpened("mobilising_armies_tutorial_invest") {
+            // Footage, July 2009: only the social, options and music tabs are left beside it
+            closeTabs()
+            tab(Tab.FriendsList)
+        }
+
+        interfaceClosed("mobilising_armies_tutorial_invest") {
+            openTabs()
+        }
+
         npcOperate("Talk-to", "junior_cadet_mal*") {
             endTour()
             when (val progress = get("mobilising_armies_tutorial", 0)) {
