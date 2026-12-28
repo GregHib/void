@@ -124,6 +124,8 @@ class NetTrap : Script {
                 var replaced = trap.replace("${trapId}_failing")
                 delay(1)
                 replaced = replaced.replace("${trapId}_failed")
+                // The despawn handler removes the failed trap, so show it for a tick first
+                delay(1)
                 NPCs.remove(this)
             }
         }

@@ -55,14 +55,14 @@ class Teleports : Script {
                 if (component == "lumbridge_home_teleport") {
                     tele(Areas["lumbridge_teleport"].random())
                     set("click_your_heels_three_times_task", true)
-                    start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+                    startHomeTeleportCooldown()
                 } else if (component == "edgeville_home_teleport") {
                     tele(Areas["edgeville_home_teleport"].random())
                     set("living_on_the_edge_task", true)
-                    start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+                    startHomeTeleportCooldown()
                 } else if (component == "lunar_home_teleport") {
                     tele(Areas["lunar_home_teleport"].random())
-                    start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+                    startHomeTeleportCooldown()
                 } else if (component == "home_teleport") {
                     val map = dungeonMap
                     if (map == null) {
@@ -77,9 +77,26 @@ class Teleports : Script {
         }
 
         // Registered under the book's type ("modern") because takeOff is keyed by type, not spell.
-        teleportTakeOff("modern", ::canTeleportHome)
-        teleportTakeOff("ancient", ::canTeleportHome)
-        teleportTakeOff("lunar", ::canTeleportHome)
+        teleportTakeOff("modern") {
+            if (it != "lumbridge_home_teleport") {
+                return@teleportTakeOff true
+            }
+            canUseHomeTeleport()
+        }
+
+        teleportTakeOff("ancient") {
+            if (it != "edgeville_home_teleport") {
+                return@teleportTakeOff true
+            }
+            canUseHomeTeleport()
+        }
+
+        teleportTakeOff("lunar") {
+            if (it != "lunar_home_teleport") {
+                return@teleportTakeOff true
+            }
+            canUseHomeTeleport()
+        }
 
         itemOption("Read", "*_teleport", handler = ::teleport)
         itemOption("Break", "*_teleport", handler = ::teleport)
@@ -104,19 +121,6 @@ class Teleports : Script {
         teleportRemoveItems("tablet", ::removeItem)
     }
 
-    private fun canTeleportHome(player: Player, spell: String): Boolean {
-        if (!spell.endsWith("home_teleport")) {
-            return true
-        }
-        val seconds = player.remaining("home_teleport_timeout", epochSeconds())
-        if (seconds <= 0) {
-            return !player.hasClock("teleport_delay")
-        }
-        val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
-        player.message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
-        return false
-    }
-
     private fun castSpell(player: Player, spell: String): Boolean {
         if (!player.removeSpellItems(spell)) {
             return false
@@ -127,6 +131,20 @@ class Teleports : Script {
             "ourania_teleport" -> player["ourania_mania_task"] = true
         }
         return true
+    }
+
+    private fun Player.canUseHomeTeleport(): Boolean {
+        val seconds = remaining("home_teleport_timeout", epochSeconds())
+        if (seconds > 0) {
+            val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
+            message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
+            return false
+        }
+        return !hasClock("teleport_delay")
+    }
+
+    private fun Player.startHomeTeleportCooldown() {
+        start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
     }
 
     fun removeItem(player: Player, item: String): Boolean = player.inventory.remove(item)
