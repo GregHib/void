@@ -78,35 +78,30 @@ defeated = "elf_squad_heavy_defeated"
 ticks_per_tile = 2
 
 # Squad descriptions (enum 2386), recruiter is the npc hiring that race
-# beats is the race it has the advantage over; range is how many tiles away it can strike from
-# TODO estimate: range, no footage shows goblins or elves fighting at a distance
+# beats is the race it has the advantage over
 [mobilising_armies_races]
 id = "int"
 name = "string"
 description = "string"
 beats = "string"
-range = "int"
 
 [.dwarf]
 id = 1
 name = "Dwarf"
 description = "Small folk, found in the dark depths. Not averse to getting a tan."
 beats = "goblin"
-range = 1
 
 [.goblin]
 id = 2
 name = "Goblin"
 description = "Green, mean, fighting machines with an unsavoury smell."
 beats = "elf"
-range = 5
 
 [.elf]
 id = 3
 name = "Elf"
 description = "An uncommon sight, mercenary elves are familiar with battle."
 beats = "dwarf"
-range = 5
 
 # Squad contract costs: hire price from clientscript 2561, resupply price from clientscript 2599, ten contracts at most
 [mobilising_armies_costs]

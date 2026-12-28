@@ -321,14 +321,10 @@ class Squads : Script {
         }
 
         /**
-         * Whether [target] is close enough for [squad] to strike: dwarves fight hand to hand, goblins and elves from a distance.
-         * Squads standing on top of each other are within reach.
+         * Whether [target] is close enough for [squad] to strike: next to it, corners included, or on top of it. Goblins and
+         * elves come as close as dwarves do, even to squads that can't move (footage, August 2010 and February 2011).
          */
-        fun inReach(squad: NPC, target: NPC): Boolean {
-            val race = Rows.get("mobilising_armies_squads.${squad["mobilising_armies_type", "dwarf_light"]}").string("race")
-            val gap = (maxOf(kotlin.math.abs(squad.tile.x - target.tile.x), kotlin.math.abs(squad.tile.y - target.tile.y)) - squad.size + 1).coerceAtLeast(0)
-            return squad.tile.level == target.tile.level && gap <= Rows.get("mobilising_armies_races.$race").int("range")
-        }
+        fun inReach(squad: NPC, target: NPC): Boolean = squad.tile.level == target.tile.level && maxOf(kotlin.math.abs(squad.tile.x - target.tile.x), kotlin.math.abs(squad.tile.y - target.tile.y)) <= squad.size
 
         /**
          * Tiles between [squad] and [target], none when they touch or overlap

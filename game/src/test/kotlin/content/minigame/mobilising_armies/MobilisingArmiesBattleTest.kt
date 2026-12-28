@@ -266,6 +266,27 @@ class MobilisingArmiesBattleTest : WorldTest() {
     }
 
     @Test
+    fun `Squads of every race come right up to their target`() {
+        val (red, _) = battle()
+        val game = red.game()!!
+        val offset = red.instanceOffset()
+        for ((index, race) in listOf("dwarf", "goblin", "elf").withIndex()) {
+            val tile = Tile(3992 + index * 8, 5850).add(offset)
+            val squad = Squads.spawn(game, "red", 11, "${race}_light", tile, Direction.NORTH)
+            val target = Squads.spawn(game, "blue", 11, "dwarf_heavy", tile.addY(6), Direction.SOUTH)
+            Squads.attack(squad, target)
+            var ticks = 0
+            while (target["mobilising_armies_order", ""] == "idle" && ticks++ < 20) {
+                tick()
+            }
+            assertEquals(squad, Squads.target(target), race)
+            assertEquals(2, squad.tile.distanceTo(target.tile), race)
+            Squads.stop(squad)
+            Squads.stop(target)
+        }
+    }
+
+    @Test
     fun `Triangle and terrain change damage`() {
         val (red, _) = battle()
         val game = red.game()!!

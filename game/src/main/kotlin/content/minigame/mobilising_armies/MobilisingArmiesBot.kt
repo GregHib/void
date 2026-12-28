@@ -475,8 +475,8 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
     }
 
     /**
-     * Gives each of [squads] the one of [targets] most worth its while. Ranged squads of a bot that knows its terrain
-     * step onto special terrain within reach of their target first.
+     * Gives each of [squads] the one of [targets] most worth its while. The squads of a bot that knows its terrain
+     * step onto special terrain beside their target first.
      */
     private fun fight(field: Field, squads: List<NPC>, targets: List<NPC>) {
         for (squad in squads) {
@@ -527,11 +527,10 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
      * Special terrain close by from which [squad] could strike [target], if it isn't doing so from some already
      */
     private fun perch(field: Field, squad: NPC, target: NPC): Tile? {
-        val range = race(squad).int("range")
-        if (range <= 1 || (SquadCombat.onTerrain(squad) && Squads.inReach(squad, target))) {
+        if (SquadCombat.onTerrain(squad) && Squads.inReach(squad, target)) {
             return null
         }
-        return terrain(field).filter { it.distanceTo(squad.tile) <= PERCH && maxOf(abs(it.x - target.tile.x), abs(it.y - target.tile.y)) - squad.size + 1 <= range }.minByOrNull { it.distanceTo(squad.tile) }
+        return terrain(field).filter { it.distanceTo(squad.tile) <= PERCH && maxOf(abs(it.x - target.tile.x), abs(it.y - target.tile.y)) <= squad.size }.minByOrNull { it.distanceTo(squad.tile) }
     }
 
     /**
