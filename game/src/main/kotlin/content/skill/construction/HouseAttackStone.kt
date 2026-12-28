@@ -50,8 +50,6 @@ class HouseAttackStone : Script {
             val stone = NPCs.add("poh_tbt_limestone_${type}00", target.tile, target.direction().rotate(-2))
             stone["stone_id"] = target.id
             stone["stone_type"] = type
-            // Npcs spawn at the start of the next tick, so the stone stays until then rather than leaving a gap
-            delay(1)
             target.replace("invisible_seat", collision = false)
         }
 

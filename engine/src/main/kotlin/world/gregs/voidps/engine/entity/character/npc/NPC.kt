@@ -105,6 +105,11 @@ data class NPC(
 
     override lateinit var collision: CollisionStrategy
 
+    /**
+     * Tick the npc was added to the world
+     */
+    var spawnTick = -1
+
     var regenCounter = 0
     var huntMode: String? = null
     var huntCounter = 0

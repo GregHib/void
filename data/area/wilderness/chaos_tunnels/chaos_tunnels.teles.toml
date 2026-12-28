@@ -390,6 +390,16 @@ to = { x = 3208, y = 5527 }
 
 [chaos_tunnels_portal]
 option = "Enter"
+tile = { x = 3201, y = 5531 }
+to = { x = 3197, y = 5529 }
+
+[chaos_tunnels_portal]
+option = "Enter"
+tile = { x = 3197, y = 5529 }
+to = { x = 3201, y = 5531 }
+
+[chaos_tunnels_portal]
+option = "Enter"
 tile = { x = 3202, y = 5515 }
 to = { x = 3196, y = 5512 }
 

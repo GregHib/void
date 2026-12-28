@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.LineValidator
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import walk
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.client.instruction.handle.interactOn
@@ -30,6 +31,7 @@ import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.network.client.instruction.InteractInterface
 import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
@@ -110,11 +112,32 @@ internal class CastleWarsBarricadeTest : WorldTest() {
         player.itemOption("Set-up", "barricade_castle_wars")
         // Item options run immediately and visuals are reset at the end of each tick
         assertEquals(AnimationDefinitions.get("castle_wars_barricade_setup").id, player.visuals.animation.force)
-        tickIf(limit = 10) { NPCs.at(tile).none { it.id == "castle_wars_barricade_saradomin" } }
+        assertEquals(1, NPCs.at(tile).count { it.id == "castle_wars_barricade_saradomin" })
+        tick()
 
         assertEquals(tile, player.tile)
         assertEquals(0, player.delay)
         assertEquals(1, NPCs.at(tile).count { it.id == "castle_wars_barricade_saradomin" })
+    }
+
+    @Test
+    fun `Barricades block players and attacks on the tick they're set up`() {
+        for (setUp in listOf(false, true)) {
+            val player = player()
+            val runner = player()
+            runner.tele(tile.addY(1))
+            tick()
+
+            runner.walk(tile.addY(-2))
+            if (setUp) {
+                player.itemOption("Set-up", "barricade_castle_wars")
+            }
+
+            val flags = Collisions[tile.x, tile.y, tile.level]
+            assertEquals(setUp, flags and CollisionFlag.OBJECT_PROJECTILE_BLOCKER != 0)
+            tick()
+            assertEquals(setUp, runner.tile == tile.addY(1))
+        }
     }
 
     @Test

@@ -14,7 +14,7 @@ class CombatDummy : Script {
         npcLevelChanged(Skill.Constitution, "melee_dummy,magic_dummy") { _, _, to ->
             if (to <= 10) {
                 levels.clear()
-                for (attacker in attackers) {
+                for (attacker in attackers.toList()) {
                     attacker.mode = EmptyMode
                 }
             }

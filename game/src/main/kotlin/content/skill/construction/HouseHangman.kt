@@ -44,7 +44,6 @@ class HouseHangman : Script {
             gallows["hangman_object"] = target.id
             set("hangman_npc", gallows)
             begin(gallows)
-            delay(1)
             target.replace("invisible_seat", collision = false)
             offerPrize(game)
         }

@@ -1,0 +1,10 @@
+# Squirrel ears minions
+
+# Charlie takes the follower slot, Fluffy is tied to him
+[squirrel_fluffy_index]
+format = "int"
+persist = false
+
+[squirrel_minion_cooldown]
+format = "int"
+persist = true
