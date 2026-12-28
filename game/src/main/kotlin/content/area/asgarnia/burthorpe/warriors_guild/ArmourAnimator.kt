@@ -41,15 +41,6 @@ class ArmourAnimator : Script {
             shanomiMenu()
         }
 
-        npcSpawn(ARMOUR) {
-            val account = get<String>("owner") ?: return@npcSpawn
-            val player = owner
-            if (player == null || active[account] !== this) {
-                NPCs.remove(this)
-            } else {
-                interactPlayer(player, "Attack")
-            }
-        }
         npcCombatAttack(ARMOUR) { refreshDespawn() }
         npcCombatDamage(ARMOUR) { refreshDespawn() }
         canAttack(ARMOUR) { target ->
@@ -110,6 +101,7 @@ class ArmourAnimator : Script {
         active[accountName] = npc
         npc.say("I'M ALIVE!")
         npc.anim("warriors_guild_armour_rise")
+        npc.interactPlayer(this, "Attack")
     }
 
     private suspend fun Player.shanomiMenu() {
