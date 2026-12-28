@@ -107,38 +107,16 @@ class MobilisingArmiesLobby : Script {
             }
         }
 
-        // TODO estimate: no source says what the table by Junior Cadet Mal showed, here Back and Next turn through the islands
-        objectOperate("View", "mobilising_armies_map_table*") {
-            map(1)
-        }
-
-        interfaceClosed("mobilising_armies_scenario_options") {
-            clear("mobilising_armies_map")
-        }
-
         interfaceOption("Back", "mobilising_armies_scenario_options:back_button") {
-            val island = get("mobilising_armies_map", 0)
-            if (island > 0) {
-                map(if (island == 1) SCENARIOS else island - 1)
-                return@interfaceOption
-            }
             select()
         }
 
         interfaceOption("Next", "mobilising_armies_scenario_options:next_button") {
-            val island = get("mobilising_armies_map", 0)
-            if (island > 0) {
-                map(island % SCENARIOS + 1)
-                return@interfaceOption
-            }
             open("mobilising_armies_scenario_investment")
             interfaces.sendVisibility("mobilising_armies_scenario_investment", "confirm_layer", false)
         }
 
         interfaceOption("Choose formation", "mobilising_armies_scenario_options:formation_button") {
-            if (contains("mobilising_armies_map")) {
-                return@interfaceOption
-            }
             set("mobilising_armies_formation_choice", get("mobilising_armies_formation", 1))
             open("mobilising_armies_formation")
         }
@@ -252,18 +230,6 @@ class MobilisingArmiesLobby : Script {
             npc<Neutral>("You're in the briefing room. You'll be summoned to start a game soon. Each time the 'Next game' counter in the corner of the screen reaches zero, a new game begins.")
             npc<Neutral>("If you're not chosen to be in the next game, you'll be given a higher priority in the next.")
         }
-    }
-
-    /**
-     * Scenario options of the scenario numbered [island] to look at only, without a formation to choose
-     */
-    private suspend fun Player.map(island: Int) {
-        val scenario = Tables.get("mobilising_armies_scenarios").rows().first { it.int("id") == island }
-        options(scenario)
-        for (component in formation) {
-            interfaces.sendVisibility("mobilising_armies_scenario_options", component, false)
-        }
-        set("mobilising_armies_map", island)
     }
 
     /**
@@ -430,7 +396,6 @@ class MobilisingArmiesLobby : Script {
         }
 
         private val headings = Regex("(Winning conditions|Special tasks|Story):")
-        private val formation = listOf("formation_title", "formation_text", "formation_button", "formation_icon")
         private const val SCENARIOS = 4
         private const val FORMATIONS = 9
         private const val TEAMS = 4

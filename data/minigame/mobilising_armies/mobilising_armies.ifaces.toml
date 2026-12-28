@@ -628,9 +628,6 @@ id = 0
 [.options_layer]
 id = 7
 
-[.formation_icon]
-id = 11
-
 [.close_button]
 id = 25
 

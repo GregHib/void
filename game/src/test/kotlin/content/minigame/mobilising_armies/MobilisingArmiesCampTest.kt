@@ -3,6 +3,9 @@ package content.minigame.mobilising_armies
 import WorldTest
 import containsMessage
 import interfaceOption
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import itemOption
 import kotlinx.coroutines.runBlocking
 import npcOption
@@ -24,6 +27,8 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.timer.resetCurrentTime
 import world.gregs.voidps.engine.timer.setCurrentTime
+import world.gregs.voidps.network.login.protocol.encode.clearCamera
+import world.gregs.voidps.network.login.protocol.encode.moveCamera
 import world.gregs.voidps.type.Tile
 import java.util.concurrent.TimeUnit
 
@@ -59,6 +64,23 @@ class MobilisingArmiesCampTest : WorldTest() {
         assertEquals(0, player["mobilising_armies_offer_value", 0])
         assertEquals(95, player.inventory.count("fire_rune"))
         assertEquals(0, player.inventory.count("mithril_dagger_noted"))
+    }
+
+    @Test
+    fun `The map table is viewed from above for a moment`() {
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.CameraEncodersKt")
+        val (player, client) = createClient("viewer", Tile(2412, 2835))
+        for ((views, progress) in listOf(0, 38).withIndex()) {
+            player["mobilising_armies_tutorial"] = progress
+            val table = GameObjects.at(Tile(2409, if (progress == 0) 2834 else 2835)).first { it.def(player).name == "Map table" }
+            player.objectOption(table, "View")
+            tick(3)
+            verify(exactly = views + 1) { client.moveCamera(any(), any(), any(), any(), any()) }
+            verify(exactly = views) { client.clearCamera() }
+            tick(10)
+            verify(exactly = views + 1) { client.clearCamera() }
+        }
+        unmockkStatic("world.gregs.voidps.network.login.protocol.encode.CameraEncodersKt")
     }
 
     @Test
