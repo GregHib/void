@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.equipment
@@ -44,6 +45,19 @@ class OrbOfOculusTest : WorldTest() {
         assertTrue(player.hasOpen("toplevel"))
         assertTrue(player.hasOpen("inventory"))
         assertTrue(player.hasOpen("chat_box"))
+    }
+
+    @Test
+    fun `The world map and character creation aren't closed by the client`() = runBlocking {
+        for (screen in listOf("world_map", "character_creation")) {
+            val player = createPlayer(name = screen)
+            player.open(screen)
+
+            player.instructions.send(InterfaceClosedInstruction)
+            tick()
+
+            assertTrue(player.hasOpen(screen))
+        }
     }
 
     @Test

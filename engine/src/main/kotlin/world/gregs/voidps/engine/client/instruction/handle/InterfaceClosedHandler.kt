@@ -13,9 +13,9 @@ class InterfaceClosedHandler : InstructionHandler<InterfaceClosedInstruction>() 
             player.interfaces.close(id)
             return true
         }
-        // A screen which replaced the game frame has nothing beneath it to return to
-        val screen = player.interfaces.get("full_screen")
-        if (screen != null && screen != player.interfaces.gameFrame) {
+        // The orb's screen replaced the game frame, so has nothing beneath it to return to.
+        // Other full screens leave by themselves, the client only loads the area again if told the world map has closed.
+        if (player.interfaces.contains("orb_of_oculus")) {
             player.open(player.interfaces.gameFrame)
             return true
         }
