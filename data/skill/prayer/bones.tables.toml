@@ -104,6 +104,23 @@ bonemeal = "ourg_bonemeal"
 xp = 1400
 bonemeal = "ourg_bonemeal"
 
+# https://runescape.wiki/w/Dungeoneering/Prayer?oldid=3781331
+[.bones_dungeoneering]
+xp = 45
+bonemeal = "bonemeal_bones"
+
+[.bat_bones_dungeoneering]
+xp = 53
+bonemeal = "bat_bonemeal"
+
+[.big_bones_dungeoneering]
+xp = 150
+bonemeal = "big_bonemeal"
+
+[.dragon_bones_dungeoneering]
+xp = 720
+bonemeal = "dragon_bonemeal"
+
 [.frost_dragon_bones_dungeoneering]
 xp = 1800
 bonemeal = "frost_dragon_bonemeal"
