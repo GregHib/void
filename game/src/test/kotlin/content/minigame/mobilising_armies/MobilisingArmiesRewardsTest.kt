@@ -258,6 +258,30 @@ class MobilisingArmiesRewardsTest : WorldTest() {
     }
 
     @Test
+    fun `Tower door swings both leaves open for whoever goes through`() {
+        val player = createPlayer(Tile(2419, 2834))
+        val tile = Tile(2419, 2832)
+        fun pieces() = listOf(2418, 2419, 2420).flatMap { x -> GameObjects.at(tile.copy(x = x)).map { it.id }.filter { it.startsWith("mobilising_armies_officer_tower_door") } }
+        val closed = listOf("mobilising_armies_officer_tower_door_left_closed", "mobilising_armies_officer_tower_door", "mobilising_armies_officer_tower_door_right_closed")
+        assertEquals(closed, pieces())
+
+        player.objectOption(GameObjects.find(tile, "mobilising_armies_officer_tower_door"), "Enter")
+        tick(5)
+        assertEquals(closed, pieces())
+        assertTrue(player.tile.y >= tile.y)
+
+        player["mobilising_armies_rank"] = 100
+        for (y in listOf(2831, 2832)) {
+            player.objectOption(GameObjects.find(tile, "mobilising_armies_officer_tower_door"), "Enter")
+            tickIf { pieces() == closed }
+            assertEquals(listOf("mobilising_armies_officer_tower_door_left_opened", "mobilising_armies_officer_tower_door_opened", "mobilising_armies_officer_tower_door_right_opened"), pieces())
+            tick(6)
+            assertEquals(Tile(2419, y), player.tile)
+            assertEquals(closed, pieces())
+        }
+    }
+
+    @Test
     fun `Tower stairs need the rank of the floor above`() {
         val player = createPlayer(Tile(2395, 9246))
         player["mobilising_armies_tutorial"] = 38
