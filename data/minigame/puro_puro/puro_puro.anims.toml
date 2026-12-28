@@ -1,0 +1,22 @@
+# TODO not in the packet recordings, picked by their lengths matching the three push speeds
+[puro_puro_push_fast]
+id = 6593
+ticks = 5
+
+[puro_puro_push]
+id = 6594
+ticks = 7
+
+[puro_puro_push_slow]
+id = 6595
+ticks = 9
+
+[ii_wheat_grow]
+id = 6596
+
+[ii_wheat_wilt]
+id = 6599
+
+[ii_player_use_jar_maker]
+id = 6592
+

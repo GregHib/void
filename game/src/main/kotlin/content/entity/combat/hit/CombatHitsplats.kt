@@ -12,7 +12,6 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.network.login.protocol.visual.update.HitSplat
 import kotlin.collections.set
-import kotlin.math.floor
 
 class CombatHitsplats : Script {
 
@@ -22,7 +21,7 @@ class CombatHitsplats : Script {
     }
 
     fun hit(target: Character, it: CombatDamage) {
-        var (source, type, damage, _, spell, _) = it
+        val (source, type, damage, _, spell) = it
         // Everything landing while Nex siphons heals her, even misses are purple
         // https://youtu.be/K4wxNdm3NK8?t=220
         val siphoned = target["nex_siphoning", false]
@@ -45,12 +44,7 @@ class CombatHitsplats : Script {
             if (type == "magic" && Tables.intOrNull("spells.$spell.max_hit") == -1) {
                 return
             }
-            var soak = 0
-            if (type != "instant_kill" && !source["insta_kill", false] && Settings["combat.damageSoak", true] && damage > 200) {
-                val percent = target["absorb_$type", 10] / 100.0
-                soak = floor((damage - 200) * percent).toInt()
-                damage -= soak
-            }
+            var soak = it.soak
             if (Settings["combat.showSoak", true] || soak <= 0) {
                 soak = -1
             }

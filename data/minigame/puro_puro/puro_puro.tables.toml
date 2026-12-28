@@ -1,0 +1,376 @@
+# Sections of Puro-Puro wheat which grow and wilt. Four tiles long, [tile] is the south-west most one.
+# Gates close a gap in a ring of wheat, the rest block the corridor between two rings.
+# TODO the barriers were recorded from one spot so ones at the far edges of the maze may be missing
+
+[puro_puro_walls]
+tile = "tile"
+vertical = "boolean"
+gate = "boolean"
+
+[.wall_2562_4332]
+tile = { x = 2562, y = 4332 }
+vertical = true
+gate = true
+
+[.wall_2565_4309]
+tile = { x = 2565, y = 4309 }
+vertical = true
+gate = true
+
+[.wall_2568_4328]
+tile = { x = 2568, y = 4328 }
+vertical = true
+gate = true
+
+[.wall_2571_4314]
+tile = { x = 2571, y = 4314 }
+vertical = true
+gate = true
+
+[.wall_2574_4309]
+tile = { x = 2574, y = 4309 }
+vertical = true
+gate = true
+
+[.wall_2577_4326]
+tile = { x = 2577, y = 4326 }
+vertical = true
+gate = true
+
+[.wall_2580_4290]
+tile = { x = 2580, y = 4290 }
+vertical = false
+gate = true
+
+[.wall_2580_4324]
+tile = { x = 2580, y = 4324 }
+vertical = true
+gate = true
+
+[.wall_2580_4337]
+tile = { x = 2580, y = 4337 }
+vertical = false
+gate = true
+
+[.wall_2581_4346]
+tile = { x = 2581, y = 4346 }
+vertical = false
+gate = true
+
+[.wall_2582_4296]
+tile = { x = 2582, y = 4296 }
+vertical = false
+gate = true
+
+[.wall_2585_4302]
+tile = { x = 2585, y = 4302 }
+vertical = false
+gate = true
+
+[.wall_2585_4334]
+tile = { x = 2585, y = 4334 }
+vertical = false
+gate = true
+
+[.wall_2589_4299]
+tile = { x = 2589, y = 4299 }
+vertical = false
+gate = true
+
+[.wall_2594_4308]
+tile = { x = 2594, y = 4308 }
+vertical = false
+gate = true
+
+[.wall_2594_4343]
+tile = { x = 2594, y = 4343 }
+vertical = false
+gate = true
+
+[.wall_2595_4331]
+tile = { x = 2595, y = 4331 }
+vertical = false
+gate = true
+
+[.wall_2598_4305]
+tile = { x = 2598, y = 4305 }
+vertical = false
+gate = true
+
+[.wall_2599_4293]
+tile = { x = 2599, y = 4293 }
+vertical = false
+gate = true
+
+[.wall_2600_4340]
+tile = { x = 2600, y = 4340 }
+vertical = false
+gate = true
+
+[.wall_2601_4349]
+tile = { x = 2601, y = 4349 }
+vertical = false
+gate = true
+
+[.wall_2603_4312]
+tile = { x = 2603, y = 4312 }
+vertical = true
+gate = true
+
+[.wall_2606_4327]
+tile = { x = 2606, y = 4327 }
+vertical = true
+gate = true
+
+[.wall_2609_4308]
+tile = { x = 2609, y = 4308 }
+vertical = true
+gate = true
+
+[.wall_2612_4322]
+tile = { x = 2612, y = 4322 }
+vertical = true
+gate = true
+
+[.wall_2615_4313]
+tile = { x = 2615, y = 4313 }
+vertical = true
+gate = true
+
+[.wall_2618_4303]
+tile = { x = 2618, y = 4303 }
+vertical = true
+gate = true
+
+[.wall_2621_4327]
+tile = { x = 2621, y = 4327 }
+vertical = true
+gate = true
+
+[.wall_2576_4337]
+tile = { x = 2576, y = 4337 }
+vertical = true
+gate = false
+
+[.wall_2582_4331]
+tile = { x = 2582, y = 4331 }
+vertical = true
+gate = false
+
+[.wall_2583_4302]
+tile = { x = 2583, y = 4302 }
+vertical = true
+gate = false
+
+[.wall_2584_4334]
+tile = { x = 2584, y = 4334 }
+vertical = true
+gate = false
+
+[.wall_2585_4308]
+tile = { x = 2585, y = 4308 }
+vertical = true
+gate = false
+
+[.wall_2587_4305]
+tile = { x = 2587, y = 4305 }
+vertical = true
+gate = false
+
+[.wall_2594_4328]
+tile = { x = 2594, y = 4328 }
+vertical = true
+gate = false
+
+[.wall_2598_4308]
+tile = { x = 2598, y = 4308 }
+vertical = true
+gate = false
+
+[.wall_2598_4334]
+tile = { x = 2598, y = 4334 }
+vertical = true
+gate = false
+
+[.wall_2601_4331]
+tile = { x = 2601, y = 4331 }
+vertical = true
+gate = false
+
+[.wall_2602_4305]
+tile = { x = 2602, y = 4305 }
+vertical = true
+gate = false
+
+[.wall_2603_4302]
+tile = { x = 2603, y = 4302 }
+vertical = true
+gate = false
+
+[.wall_2604_4337]
+tile = { x = 2604, y = 4337 }
+vertical = true
+gate = false
+
+# Wheat fields in the order the crop circle rotates through them
+[puro_puro_crop_circles]
+tile = "tile"
+hint = "string"
+
+[.dorics_hut]
+tile = { x = 2953, y = 3444 }
+hint = "near Doric's hut"
+
+[.yanille]
+tile = { x = 2583, y = 3104 }
+hint = "near Yanille"
+
+[.draynor_village]
+tile = { x = 3119, y = 3279 }
+hint = "near Draynor Village"
+
+[.rimmington]
+tile = { x = 2978, y = 3216 }
+hint = "near Rimmington"
+
+[.cooks_guild]
+tile = { x = 3141, y = 3461 }
+hint = "north of the Cooks' Guild"
+
+[.harmony_island]
+tile = { x = 3810, y = 2853 }
+hint = "on Harmony Island"
+
+[.catherby]
+tile = { x = 2818, y = 3471 }
+hint = "near Catherby"
+
+[.tree_gnome_stronghold]
+tile = { x = 2435, y = 3472 }
+hint = "in the Tree Gnome Stronghold"
+
+[.brimhaven]
+tile = { x = 2808, y = 3200 }
+hint = "near Brimhaven"
+
+[.mos_leharmless]
+tile = { x = 3696, y = 3025 }
+hint = "on Mos Le'Harmless"
+
+[.lumbridge]
+tile = { x = 3158, y = 3299 }
+hint = "north of Lumbridge"
+
+[.ardougne]
+tile = { x = 2648, y = 3347 }
+hint = "north of Ardougne"
+
+[.varrock]
+tile = { x = 3216, y = 3344 }
+hint = "south of Varrock"
+
+[.miscellania]
+tile = { x = 2543, y = 3845 }
+hint = "on Miscellania"
+
+# Where the roaming implings spawn, by tier
+# https://oldschool.runescape.wiki/w/Impling#Puro-Puro
+[puro_puro_impling_spawns]
+tile = "tile"
+tier = "string"
+
+[.low_1]
+tile = { x = 2570, y = 4332 }
+tier = "low"
+
+[.low_2]
+tile = { x = 2585, y = 4340 }
+tier = "low"
+
+[.low_3]
+tile = { x = 2603, y = 4340 }
+tier = "low"
+
+[.low_4]
+tile = { x = 2615, y = 4333 }
+tier = "low"
+
+[.low_5]
+tile = { x = 2574, y = 4322 }
+tier = "low"
+
+[.low_6]
+tile = { x = 2609, y = 4322 }
+tier = "low"
+
+[.low_7]
+tile = { x = 2578, y = 4299 }
+tier = "low"
+
+[.low_8]
+tile = { x = 2589, y = 4299 }
+tier = "low"
+
+[.low_9]
+tile = { x = 2598, y = 4302 }
+tier = "low"
+
+[.low_10]
+tile = { x = 2614, y = 4308 }
+tier = "low"
+
+[.mid_1]
+tile = { x = 2569, y = 4342 }
+tier = "mid"
+
+[.mid_2]
+tile = { x = 2591, y = 4339 }
+tier = "mid"
+
+[.mid_3]
+tile = { x = 2616, y = 4343 }
+tier = "mid"
+
+[.mid_4]
+tile = { x = 2578, y = 4334 }
+tier = "mid"
+
+[.mid_5]
+tile = { x = 2605, y = 4334 }
+tier = "mid"
+
+[.mid_6]
+tile = { x = 2572, y = 4321 }
+tier = "mid"
+
+[.mid_7]
+tile = { x = 2610, y = 4320 }
+tier = "mid"
+
+[.mid_8]
+tile = { x = 2575, y = 4306 }
+tier = "mid"
+
+[.mid_9]
+tile = { x = 2591, y = 4301 }
+tier = "mid"
+
+[.mid_10]
+tile = { x = 2605, y = 4306 }
+tier = "mid"
+
+[.mid_11]
+tile = { x = 2570, y = 4297 }
+tier = "mid"
+
+[.mid_12]
+tile = { x = 2617, y = 4295 }
+tier = "mid"
+
+[.high_1]
+tile = { x = 2576, y = 4336 }
+tier = "high"
+
+[.high_2]
+tile = { x = 2610, y = 4301 }
+tier = "high"

@@ -2,11 +2,13 @@
 id = 9681
 categories = ["squirrel"]
 examine = "A squirrel wearing weird face paint."
+dialogue = "rodent"
 
 [fluffy_pet_easter_2010]
 id = 9682
 categories = ["squirrel"]
 examine = "A cute, cuddly, little squirrel - with teeth."
+dialogue = "rodent"
 
 [goblin_courier_easter_2010]
 id = 9683
