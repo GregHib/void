@@ -51,12 +51,6 @@ import world.gregs.voidps.type.random
  */
 class BarbarianAssault(val lineOfSight: LineValidator) : Script {
     init {
-        npcSpawn("egg_launcher_barbarian_assault") {
-            if (penanceWave != null) {
-                softTimers.start("penance_wave")
-            }
-        }
-
         npcTimerStart("penance_wave") { 1 }
 
         npcTimerTick("penance_wave") {
@@ -395,6 +389,7 @@ class BarbarianAssault(val lineOfSight: LineValidator) : Script {
                 val launcher = NPCs.add("egg_launcher_barbarian_assault", wave.tile(offset))
                 if (index == 0) {
                     launcher["penance_wave"] = wave
+                    launcher.softTimers.start("penance_wave")
                 }
             }
             World.queue("penance_wave_start_${instance.id}", 1) {
