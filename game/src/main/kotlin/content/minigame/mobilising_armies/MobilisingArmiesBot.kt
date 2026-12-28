@@ -247,8 +247,9 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
             else -> conflict(field)
         }
         withdraw(field)
-        // A squad with its hands full loses what it carries when it is given something else to do
-        field.jobs.keys.removeAll { it.contains("mobilising_armies_tzhaar") || it.contains("mobilising_armies_carrying") || SpecialUnits.distracted(it) }
+        // A squad with its hands full loses what it carries when it is given something else to do. One a distractor stopped
+        // on the way still has it, but won't bring it home unless it is sent again.
+        field.jobs.keys.removeAll { ((it.contains("mobilising_armies_tzhaar") || it.contains("mobilising_armies_carrying")) && it["mobilising_armies_order", "idle"] in hauling) || SpecialUnits.distracted(it) }
         val mind = field.mind
         val special = special(field)
         if (special != null) {
@@ -735,6 +736,10 @@ class MobilisingArmiesBot(private val accounts: AccountManager, private val hand
 
         // Orders of squads busy with a scenario's objective
         private val objectives = setOf("wall", "collect", "gold", "rescue")
+
+        // Orders a squad carries something home on
+        private val hauling = setOf("collect", "rescue", "steal")
+
         private val names: List<String> by lazy { File(Settings["bots.names"]).readLines() }
 
         // TODO estimate: everything below, tuned with MobilisingArmiesBotSimulation

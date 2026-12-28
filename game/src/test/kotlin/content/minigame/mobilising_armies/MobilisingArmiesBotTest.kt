@@ -11,7 +11,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.flag.CollisionFlag
+import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
@@ -22,10 +24,12 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.engine.map.collision.check
+import world.gregs.voidps.network.client.instruction.InteractInterfaceTile
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -153,6 +157,37 @@ class MobilisingArmiesBotTest : WorldTest() {
         tickIf(300) { Squads.squads(conflict).none { it["mobilising_armies_order", ""] == "attack" } }
         tick(100)
         assertTrue(pair.all { it["mobilising_armies_orders", 0] > 0 })
+    }
+
+    @Test
+    fun `Bots send a squad distracted while hauling for the catapult out again`() = distractHauler("siege", "mobilising_armies_carrying", "collect")
+
+    @Test
+    fun `Bots send a squad distracted while carrying TzHaar out again`() = distractHauler("rescue", "mobilising_armies_tzhaar", "rescue")
+
+    /**
+     * Stops the first squad with a [load] with a distractor and waits for its bot to give it an [order] again
+     */
+    private fun distractHauler(scenario: String, load: String, order: String) {
+        setRandom(Random(3))
+        val bots = MobilisingArmiesBot.fill(scenario, emptyList())
+        val game = MobilisingArmiesGame.start(scenario, bots)
+        tickIf(200) { Squads.squads(game).none { it.contains(load) } }
+        val squad = Squads.squads(game).first { it.contains(load) }
+        val enemy = bots.first { it["mobilising_armies_team", ""] != squad["mobilising_armies_team", ""] }
+        enemy["mobilising_armies_distractor"] = 1
+        val button = InterfaceDefinitions.getComponent("mobilising_armies_side_special", "distract")!!
+        get<InstructionHandlers>().handle(enemy, InteractInterfaceTile(squad.tile.x, squad.tile.y, button.id shr 16, button.id and 0xffff, -1, -1))
+        tick(3)
+        assertTrue(SpecialUnits.distracted(squad))
+        assertTrue(squad.contains(load))
+        tickIf(60) { SpecialUnits.distracted(squad) }
+
+        // An empty fissure takes 100 ticks to fill again
+        tickIf(200) { squad["mobilising_armies_order", ""] == "idle" }
+
+        assertTrue(squad["mobilising_armies_life_points", 0] > 0)
+        assertTrue(squad["mobilising_armies_order", ""] == order, squad["mobilising_armies_order", ""])
     }
 
     @Test
