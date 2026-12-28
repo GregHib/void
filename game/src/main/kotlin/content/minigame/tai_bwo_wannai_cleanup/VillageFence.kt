@@ -34,12 +34,15 @@ class VillageFence : Script {
             repair(target)
         }
 
-        itemOnObjectOperate("thatch_spar_*", "village_fence*") { (target) ->
-            repair(target)
+        itemOnObjectOperate("thatch_spar_*", "village_fence*") { (target, item) ->
+            repair(target, item.id)
         }
     }
 
-    private suspend fun Player.repair(target: GameObject) {
+    /**
+     * Uses up the [chosen] spars first, otherwise the densest carried
+     */
+    private suspend fun Player.repair(target: GameObject, chosen: String = "") {
         if (!TaiBwoWannaiCleanup.reached(this, "started")) {
             message("I should probably talk to someone like Murcaily before I start repairing this.")
             return
@@ -50,7 +53,7 @@ class VillageFence : Script {
                 message("You need to be holding a machete to repair this fence.") // TODO proper message
                 break
             }
-            val spar = Tables.get("thatch_spars").rows().lastOrNull { inventory.contains(it.rowId) }?.rowId
+            val spar = if (inventory.contains(chosen)) chosen else Tables.get("thatch_spars").rows().lastOrNull { inventory.contains(it.rowId) }?.rowId
             if (spar == null) {
                 // https://youtu.be/x5clnsQhwtA?t=189
                 message("You need some thatching spars in order to repair this fence.")

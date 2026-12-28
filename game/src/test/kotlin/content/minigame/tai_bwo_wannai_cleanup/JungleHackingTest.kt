@@ -209,6 +209,25 @@ class JungleHackingTest : WorldTest() {
     }
 
     @Test
+    fun `Partly mined gem rock keeps its other gems`() {
+        rolls(event = true, threat = 94)
+        val player = hacker()
+        player.levels.set(Skill.Mining, 99)
+        player.inventory.add("rune_pickaxe")
+        player.objectOption(find("light_jungle_1"), "Hack")
+        tickIf { current() != "gem_rock_tai_bwo_wannai_1" }
+        tick(2)
+        player.objectOption(GameObjects.at(jungle).first(), "Mine")
+        tickIf { current() != "gem_rock_tai_bwo_wannai_2" }
+
+        tick(900)
+        assertEquals("gem_rock_tai_bwo_wannai_2", current())
+        tick(101)
+
+        assertEquals("light_jungle_1", current())
+    }
+
+    @Test
     fun `Everyone digging up a gout tuber gets one`() {
         rolls(event = true, gout = 0)
         val player = hacker()

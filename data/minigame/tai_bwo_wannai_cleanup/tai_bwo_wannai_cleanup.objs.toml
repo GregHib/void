@@ -81,19 +81,14 @@ examine = "A wooden fence."
 # The rock holds three gems and loses one of its colours each time it is mined
 [gem_rock_tai_bwo_wannai_1]
 id = 9030
-depleted = "gem_rock_tai_bwo_wannai_2"
 examine = "A rocky outcrop." # TODO proper examine
 
 [gem_rock_tai_bwo_wannai_2]
 id = 9031
-depleted = "gem_rock_tai_bwo_wannai_3"
 examine = "A rocky outcrop." # TODO proper examine
 
-# Looks like light jungle once cleared, whichever jungle stood there
-# https://runescape.wiki/w/Tai_Bwo_Wannai_Cleanup?oldid=3793145#Trivia
 [gem_rock_tai_bwo_wannai_3]
 id = 9032
-depleted = "light_jungle_cleared"
 examine = "A rocky outcrop." # TODO proper examine
 
 [gout_tuber_plant]

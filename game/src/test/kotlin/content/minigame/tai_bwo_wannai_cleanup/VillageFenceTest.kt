@@ -67,6 +67,19 @@ class VillageFenceTest : WorldTest() {
     }
 
     @Test
+    fun `Spar used on the fence is taken before denser ones`() {
+        val player = worker()
+        player.inventory.add("thatch_spar_light")
+        player.inventory.add("thatch_spar_dense")
+
+        player.itemOnObject(current(), 0)
+        tickIf(20) { current().id == "village_fence_rotten" }
+
+        assertEquals(0, player.inventory.count("thatch_spar_light"))
+        assertEquals(1, player.inventory.count("thatch_spar_dense"))
+    }
+
+    @Test
     fun `Can't repair without a machete`() {
         val player = worker()
         player.equipment.set(EquipSlot.Weapon.index, "")

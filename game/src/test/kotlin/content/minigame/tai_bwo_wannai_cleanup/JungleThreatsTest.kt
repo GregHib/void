@@ -2,6 +2,7 @@ package content.minigame.tai_bwo_wannai_cleanup
 
 import WorldTest
 import containsMessage
+import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import itemOnItem
@@ -150,7 +151,7 @@ class JungleThreatsTest : WorldTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("broodoo_victim_blue,antipoison_3", "broodoo_victim_green,cooked_meat", "broodoo_victim_green,antipoison_mix_2", "broodoo_victim_orange,antipoison_3", "broodoo_victim_blue,beer")
+    @CsvSource("broodoo_victim_blue,antipoison_3", "broodoo_victim_green,cooked_meat", "broodoo_victim_green,antipoison_mix_2", "broodoo_victim_green,antipoison+_unf", "broodoo_victim_green,antipoison++_unf", "broodoo_victim_orange,antipoison_3", "broodoo_victim_blue,beer")
     fun `Broodoo victims ignore anything else`(id: String, item: String) {
         val player = villager()
         val victim = createNPC(id, village.addX(1))
@@ -172,6 +173,15 @@ class JungleThreatsTest : WorldTest() {
         tick(3)
 
         assertEquals(950, victim.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Missing a broodoo victim is still a miss`() {
+        val player = villager()
+        val victim = createNPC("broodoo_victim_green", village.addX(1))
+
+        assertEquals(-1, Target.damageLimitModifiers(player, victim, -1, "magic"))
+        assertEquals(0, Target.damageLimitModifiers(player, victim, 0, "magic"))
     }
 
     @Test

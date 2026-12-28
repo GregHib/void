@@ -72,7 +72,8 @@ class BroodooVictims : Script {
     }
 
     private fun Player.cure(victim: NPC, item: Item, slot: Int) {
-        val potion = Rows.getOrNull("broodoo_cures.${item.id.substringBeforeLast("_")}")
+        // Only doses work, not unfinished potions
+        val potion = if (item.id.last().isDigit()) Rows.getOrNull("broodoo_cures.${item.id.substringBeforeLast("_")}") else null
         if (potion == null || !potion.npcList("victims").contains(victim.id)) {
             noInterest()
             return

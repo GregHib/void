@@ -173,12 +173,27 @@ class JungleHacking : Script {
         }
     }
 
-    private companion object {
-        const val SECTIONS = 4
-        const val MAX_EVENT_CHANCE = 7
-        const val DIG_TICKS = 3 // TODO unsure how long digging takes
+    companion object {
+        private const val SECTIONS = 4
+        private const val GEMS = 3
+        private const val MAX_EVENT_CHANCE = 7
+        private const val DIG_TICKS = 3 // TODO unsure how long digging takes
 
         // https://oldschool.runescape.wiki/w/Gout_tuber#Obtaining
-        const val FIND_TICKS = 1000
+        private const val FIND_TICKS = 1000
+
+        /**
+         * A gem [rock] loses one of its three gems each time it is mined, then leaves cleared ground.
+         * Always looks like light jungle once cleared, whichever jungle stood there
+         * https://runescape.wiki/w/Tai_Bwo_Wannai_Cleanup?oldid=3793145#Trivia
+         */
+        fun depleteGemRock(rock: GameObject) {
+            val stage = rock.id.last().digitToInt()
+            if (stage == GEMS) {
+                GameObjects.replace(rock, "light_jungle_cleared", ticks = Tables.int("jungle.light.respawn_delay"))
+            } else {
+                GameObjects.replace(rock, "gem_rock_tai_bwo_wannai_${stage + 1}", ticks = FIND_TICKS)
+            }
+        }
     }
 }
