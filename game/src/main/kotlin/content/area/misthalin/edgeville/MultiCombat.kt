@@ -5,16 +5,14 @@ import content.area.wilderness.inMultiCombat
 import content.quest.instanceOffset
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.type.Tile
 
 class MultiCombat : Script {
 
     init {
         npcSpawn {
-            for (def in Areas.get(tile.zone)) {
-                if (def.tags.contains("multi_combat")) {
-                    this["in_multi_combat"] = true
-                    break
-                }
+            if (multiCombat(tile)) {
+                this["in_multi_combat"] = true
             }
         }
 
@@ -28,16 +26,18 @@ class MultiCombat : Script {
 
         entered("*") {
             val offset = instanceOffset()
-            if (inDungeoneering || Areas.get(tile.minus(offset).zone).any { it.tags.contains("multi_combat") }) {
+            if (inDungeoneering || multiCombat(tile.minus(offset))) {
                 set("in_multi_combat", true)
             }
         }
 
         exited("*") {
             val offset = instanceOffset()
-            if (inMultiCombat && !inDungeoneering && Areas.get(tile.minus(offset).zone).none { it.tags.contains("multi_combat") }) {
+            if (inMultiCombat && !inDungeoneering && !multiCombat(tile.minus(offset))) {
                 clear("in_multi_combat")
             }
         }
     }
+
+    private fun multiCombat(tile: Tile) = Areas.get(tile.zone).any { tile in it.area && it.tags.contains("multi_combat") }
 }
