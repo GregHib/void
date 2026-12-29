@@ -29,6 +29,11 @@ interface BotWorld {
 
     fun find(player: Player, output: MutableList<Int>, area: String): Boolean
 
+    /**
+     * Find a route to the closest place to [tile] bots know how to reach
+     */
+    fun find(player: Player, output: MutableList<Int>, tile: Tile): Boolean = false
+
     fun findNearest(player: Player, output: MutableList<Int>, tag: String): Boolean
 
     /**
@@ -59,6 +64,8 @@ class BotGameWorld : BotWorld {
     override fun canTravel(x: Int, y: Int, level: Int, deltaX: Int, deltaY: Int) = steps.canTravel(level, x, y, deltaX, deltaY)
 
     override fun find(player: Player, output: MutableList<Int>, area: String) = graph.find(player, output, area) { reachable(player, it) }
+
+    override fun find(player: Player, output: MutableList<Int>, tile: Tile) = graph.find(player, output, tile) { reachable(player, it) }
 
     override fun findNearest(player: Player, output: MutableList<Int>, tag: String) = graph.findNearest(player, output, tag) { reachable(player, it) }
 

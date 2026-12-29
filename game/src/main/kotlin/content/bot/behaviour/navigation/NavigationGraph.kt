@@ -69,6 +69,18 @@ class NavigationGraph(
     }
 
     /**
+     * Find a path to the node closest to [tile].
+     */
+    fun find(player: Player, output: MutableList<Int>, tile: Tile, reachable: (Tile) -> Boolean = { true }): Boolean {
+        val nearest = nearest(tile) ?: return false
+        return find(player, output, startingPoints(player, reachable), nearest)
+    }
+
+    private fun nearest(tile: Tile): Int? = (1 until tiles.size)
+        .filter { Tile(tiles[it]).level == tile.level }
+        .minByOrNull { Tile(tiles[it]).distanceTo(tile) }
+
+    /**
      * Nodes within 10 tiles of [player] which are [reachable] (e.g. not on the other side of a wall), plus any usable shortcuts
      */
     internal fun startingPoints(player: Player, reachable: (Tile) -> Boolean = { true }): Set<Node> = buildSet {
