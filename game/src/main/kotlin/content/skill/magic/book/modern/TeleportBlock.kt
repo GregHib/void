@@ -9,6 +9,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.timer.Timer
+import kotlin.math.ceil
 import kotlin.math.sign
 
 val Character.teleBlocked: Boolean get() = teleBlockCounter > 0
@@ -28,9 +29,15 @@ fun Player.teleBlock(target: Character, ticks: Int) {
         message("This player is already effected by this spell.", ChatType.Filter)
         return
     }
+    if (target.teleBlockImmune) {
+        return
+    }
+    // Counts down once every time the timer ticks
+    target.teleBlockCounter = ceil(ticks / INTERVAL.toDouble()).toInt()
     target.softTimers.start("teleport_block")
-    target.teleBlockCounter = ticks
 }
+
+private const val INTERVAL = 50
 
 fun Character.teleBlockImmunity(minutes: Int) {
     softTimers.start("teleport_block")
@@ -60,13 +67,13 @@ class TeleportBlock : Script {
         if (player.teleBlockImmune) {
             return Timer.CANCEL
         }
-        if (player.protectMagic()) {
-            player.teleBlockCounter /= 2
-        }
         if (!restart) {
+            if (player.protectMagic()) {
+                player.teleBlockCounter = (player.teleBlockCounter / 2).coerceAtLeast(1)
+            }
             player.message("You have been teleblocked.")
         }
-        return 50
+        return INTERVAL
     }
 
     fun tick(player: Player): Int {
