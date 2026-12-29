@@ -205,9 +205,6 @@ class TaskSystem : Script {
         }
         player["task_progress_total"] = total
         player["task_progress_current"] = completed
-        // Setting zero doesn't send it, and the client shows -1 until told otherwise
-        player.sendVariable("task_progress_total")
-        player.sendVariable("task_progress_current")
     }
 
     fun pinned(player: Player, slot: Int): Boolean {

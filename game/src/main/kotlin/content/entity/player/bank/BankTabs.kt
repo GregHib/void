@@ -53,8 +53,6 @@ class BankTabs : Script {
     private fun Player.sendSpacesUsed() {
         set("bank_spaces_used_free", bank.countFreeToPlayItems())
         set("bank_spaces_used_member", bank.count)
-        sendVariable("bank_spaces_used_free")
-        sendVariable("bank_spaces_used_member")
     }
 
     fun Inventory.countFreeToPlayItems(): Int = items.count { it.isNotEmpty() && !it.def.members }

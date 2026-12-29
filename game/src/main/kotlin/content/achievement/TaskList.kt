@@ -141,8 +141,6 @@ class TaskList : Script {
         }
         player["task_progress_current"] = completed
         player["task_progress_total"] = total
-        player.sendVariable("task_progress_current")
-        player.sendVariable("task_progress_total")
     }
 
     /*
