@@ -1,8 +1,6 @@
 package content.minigame.stealing_creation
 
 import content.entity.combat.underAttack
-import content.entity.player.dialogue.Neutral
-import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.runEnergy
@@ -121,33 +119,6 @@ class StealingCreationArena :
                 steps.update(noRun = false)
             }
             Timer.CANCEL
-        }
-
-        npcOperate("Talk-to", "stealing_creation_mystic*") {
-            if (controller(this) == null) {
-                return@npcOperate
-            }
-            // Recordings show life points and run energy restored in full
-            if (levels.get(Skill.Constitution) < levels.getMax(Skill.Constitution)) {
-                npc<Neutral>("You look hurt! Let me restore you.")
-                levels.set(Skill.Constitution, levels.getMax(Skill.Constitution))
-                runEnergy = MAX_RUN_ENERGY
-            }
-            choice {
-                option("Show me the remaining clay.") {
-                    StealingCreation.showClay(this)
-                }
-                option("I want to quit!") {
-                    npc<Neutral>("If you leave the game early you will not score any points for that game, and you will be unable to join a new game for five minutes.")
-                    choice {
-                        option("Yes, I want to leave.") {
-                            StealingCreation.leave(this, deserter = true)
-                        }
-                        option("No, I'll keep playing.")
-                    }
-                }
-                option("Never mind.")
-            }
         }
 
         npcOperate("Show-clay", "stealing_creation_mystic*") {

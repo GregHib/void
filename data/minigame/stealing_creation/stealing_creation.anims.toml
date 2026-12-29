@@ -36,3 +36,6 @@ id = 10589
 
 [stealing_creation_climb_wall]
 id = 10590
+
+[stealing_creation_climb_stile]
+id = 1560

@@ -232,19 +232,24 @@ class StealingCreationBotsTest : WorldTest() {
         val gathered = builder["stealing_creation_gathered", 0]
         // Low class barriers crumble within a few minutes
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
-        hp[index] = 100
+        hp[index] = 10_000
         until(600, bots) { builder["stealing_creation_gathered", 0] == gathered }
         assertEquals(StealingCreation.team(builder), StealingCreation.plotOwner(npc, index))
 
-        hp[index] = 2
+        hp[index] = 100
         max(builder, Skill.Construction)
         builder.inventory.clear()
         builder.inventory.add("barrier_class_5")
         // Bots decide what to do next between tasks
         builder.mode = EmptyMode
-        // Barriers also lose health over time
-        until(300, bots) { hp[index] in 1..2 }
-        assertTrue(hp[index] > 2) { describe(bots) }
+        until(300, bots) {
+            // Kept from crumbling away in the meantime
+            if (hp[index] < 100) {
+                hp[index] = 100
+            }
+            hp[index] == 100
+        }
+        assertTrue(hp[index] > 100) { describe(bots) }
     }
 
     @Test
@@ -419,7 +424,8 @@ class StealingCreationBotsTest : WorldTest() {
         val index = empty.maxBy { StealingCreation.plotTile(npc, it).distanceTo(StealingCreation.plotTile(npc, base)) }
         StealingCreation.setPlotOwner(npc, index, team)
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
-        hp[index] = 100
+        npc.get<IntArray>("stealing_creation_barrier_class")!![index] = 1
+        hp[index] = 10_000
         val origin = StealingCreation.plotTile(npc, index)
         skiller.tele(origin.add(7, 0))
         member(npc, enemy, origin.add(0, 7))
@@ -570,7 +576,9 @@ class StealingCreationBotsTest : WorldTest() {
         tickIf(10) { StealingCreation.plotOwner(npc, index) != enemy }
         assertEquals(enemy, StealingCreation.plotOwner(npc, index))
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
-        val full = hp[index]
+
+        // They also crumble by themselves, ten at a time
+        fun struck() = hp[index] % 10 != 0
         for (fighter in listOf(bot, mate)) {
             fighter.inventory.clear()
             fighter.equipment.set(EquipSlot.Weapon.index, "scimitar_class_1")
@@ -580,7 +588,7 @@ class StealingCreationBotsTest : WorldTest() {
 
         // Left alone while everyone is building up
         tick(20)
-        assertEquals(full, hp[index])
+        assertFalse(struck())
 
         fight(npc)
         val home = StealingCreation.plotTile(npc, StealingCreation.baseIndex(npc, enemy)).add(4, 4)
@@ -592,7 +600,7 @@ class StealingCreationBotsTest : WorldTest() {
             for (fighter in listOf(bot, mate)) {
                 fighter.inventory.clear()
             }
-            hp[index] > full - 3
+            !struck() && StealingCreation.plotOwner(npc, index) == enemy
         }
         assertEquals(index, npc["stealing_creation_raid_$team", -1])
     }
@@ -974,14 +982,16 @@ class StealingCreationBotsTest : WorldTest() {
         }
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
         for (kiln in kilns) {
-            hp[kiln] = 50
+            hp[kiln] = 10_000
         }
         // Clay to process, and nowhere open to do it
         bot.inventory.clear()
         bot.inventory.add("sacred_clay_class_1", 27)
         bot.mode = EmptyMode
 
-        until(300, bots) { kilns.all { hp[it] == 50 } }
+        // They also crumble by themselves, ten at a time
+        until(300, bots) { kilns.all { hp[it] % 10 == 0 } }
+        assertTrue(kilns.any { hp[it] % 10 != 0 }) { describe(bots) }
     }
 
     /**

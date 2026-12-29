@@ -32,7 +32,7 @@ class StealingCreationClans : Script {
     init {
         objectOperate("Climb-over", "stealing_creation_clan_stile") { (target) ->
             if (tile in Areas[AREA]) {
-                StealingCreationLobby.climb(this, target, inside = false, CLIMB)
+                StealingCreationLobby.climb(this, target, inside = false)
                 return@objectOperate
             }
             if (!inventory.isEmpty() || !equipment.isEmpty()) {
@@ -46,7 +46,7 @@ class StealingCreationClans : Script {
                 message("You need to be in a clan chat channel to enter the clan area.") // TODO proper message
                 return@objectOperate
             }
-            StealingCreationLobby.climb(this, target, inside = true, CLIMB)
+            StealingCreationLobby.climb(this, target, inside = true)
         }
 
         entered(AREA) {
@@ -267,7 +267,6 @@ class StealingCreationClans : Script {
         private const val ALLIES = 3
 
         // The climb takes a tick longer than the all-comer stiles'
-        private const val CLIMB = 90
         private const val CHALLENGE_SLOT = 1
         private const val ALLY_SLOT = 3
         private const val TRADE_SLOT = 4

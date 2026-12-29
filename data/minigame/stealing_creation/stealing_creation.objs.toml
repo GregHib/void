@@ -797,15 +797,19 @@ id = 39501
 
 [stealing_creation_enemy_base_door_1]
 id = 39496
+examine = "Only the opposing team can pass through this barrier."
 
 [stealing_creation_enemy_base_door_2]
 id = 39498
+examine = "Only the opposing team can pass through this barrier."
 
 [stealing_creation_enemy_base_door_3]
 id = 39500
+examine = "Only the opposing team can pass through this barrier."
 
 [stealing_creation_enemy_base_door_4]
 id = 39502
+examine = "Only the opposing team can pass through this barrier."
 
 [stealing_creation_altar]
 id = 39547

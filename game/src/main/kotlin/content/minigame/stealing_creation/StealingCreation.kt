@@ -95,24 +95,12 @@ class StealingCreation : Script {
 
     private fun NPC.gameTick(): Int {
         val ticks = inc("stealing_creation_ticks")
-        if (ticks % BARRIER_DECAY_TICKS == 0) {
-            StealingCreationBarriers.decay(this)
-        }
-        when (this["stealing_creation_end_tick", gameTicks] - ticks) {
-            TimeUnit.MINUTES.toTicks(2) -> warn("TWO minutes left")
-            TimeUnit.MINUTES.toTicks(1) -> warn("One minute left")
-        }
+        StealingCreationBarriers.decay(this)
         if (ticks >= this["stealing_creation_end_tick", gameTicks]) {
             endGame(this)
             return Timer.CANCEL
         }
         return Timer.CONTINUE
-    }
-
-    private fun NPC.warn(message: String) {
-        for (player in players(this, "blue") + players(this, "red")) {
-            player.message(message)
-        }
     }
 
     /**
@@ -121,7 +109,8 @@ class StealingCreation : Script {
      * https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Death
      */
     private fun Player.dropAll(npc: NPC) {
-        val killer = creditKill(npc)
+        // Noted now as the death itself clears it
+        val killer = killer as? Player
         // Anyone still set on them finds nobody there once they're back in their base
         for (player in players(npc, "blue") + players(npc, "red")) {
             if (player.target == this) {
@@ -130,14 +119,17 @@ class StealingCreation : Script {
         }
         // A lesson's items are for the lessons after it, the head mystic's pupil keeps them
         if (npc["stealing_creation_tutorial", false]) {
+            creditKill(npc, killer)
             return
         }
-        // What they carried lies where they fell once they have, both are noted now as the death itself clears them
+        set("stealing_creation_falling", true)
+        // The kill counts and what they carried lies where they fell once they have
         val player = this
         val fell = tile
         val protect = praying("protect_item")
         npc.queue("stealing_creation_drop_$index", DEATH_TICKS) {
-            if (controller(player) == npc) {
+            if (controller(player) == npc && player["stealing_creation_falling", false]) {
+                player.creditKill(npc, killer)
                 player.drop(fell, killer, protect)
             }
         }
@@ -152,12 +144,13 @@ class StealingCreation : Script {
         // A minute before anyone but the killer can see what was dropped
         private const val REVEAL_TICKS = 100
 
-        // Counted from when it's revealed, three minutes on the ground in all
-        private const val DISAPPEAR_TICKS = 200
+        // Counted from when it's revealed, two minutes on the ground in all
+        private const val DISAPPEAR_TICKS = 100
         const val PLOT_SIZE = 8
         const val GRID = 8
-        const val START_CLAY = 60
-        private const val BARRIER_DECAY_TICKS = 64
+
+        // Whatever its class, a source gave up one for every clay taken and the fragments ran out after 248 in a recorded game
+        const val START_CLAY = 248
         private const val SMALLEST_GRID = 5
         private const val PLAYERS_PER_GRID_STEP = 10
 
@@ -423,6 +416,7 @@ class StealingCreation : Script {
             npc["stealing_creation_clay"] = IntArray(PLOTS) { if (resourceClass(plots[it]) > 0) START_CLAY else 0 }
             npc["stealing_creation_barrier_class"] = IntArray(PLOTS)
             npc["stealing_creation_barrier_hp"] = IntArray(PLOTS)
+            npc["stealing_creation_barrier_built"] = IntArray(PLOTS)
             npc["stealing_creation_game"] = npc
             placeDoors(origin, "blue")
             return npc
@@ -614,7 +608,10 @@ class StealingCreation : Script {
             player.closeInterfaces()
             // Nobody escapes a fight by quitting: it's lost, and what they carried with it. That's an assumption, only the five minute ban is known
             if (team != null && !tutorial && (player.dead || (player.underAttack && !safe(player)))) {
-                val killer = if (player.dead) player.killer as? Player else player.creditKill(npc)
+                val killer = player.killer as? Player
+                if (!player.dead || player["stealing_creation_falling", false]) {
+                    player.creditKill(npc, killer)
+                }
                 player.drop(player.tile, killer, player.praying("protect_item"))
             }
             // Whatever the player carried appears in their team's base
@@ -639,6 +636,10 @@ class StealingCreation : Script {
             }
             if (deserter) {
                 player.start("stealing_creation_deserter", TimeUnit.MINUTES.toSeconds(DESERTER_MINUTES).toInt(), epochSeconds())
+                player.message("You have quit this game of Stealing Creation.")
+                player.message("You left the game before it ended. You lose all of your points.")
+                player.message("YOUR TOTAL SCORE: 0 points.")
+                player.message("You earn: 0 reward points.")
             }
             if (npc["stealing_creation_ended", false]) {
                 return
@@ -649,10 +650,10 @@ class StealingCreation : Script {
         }
 
         /**
-         * Scores the death for whoever did the most damage, returning them
+         * Scores the death for the [killer], whoever did the most damage
          */
-        private fun Player.creditKill(npc: NPC): Player? {
-            val killer = killer as? Player
+        private fun Player.creditKill(npc: NPC, killer: Player?) {
+            clear("stealing_creation_falling")
             inc("stealing_creation_deaths")
             if (killer != null && controller(killer) == npc) {
                 val kills = killer.inc("stealing_creation_kills")
@@ -660,7 +661,6 @@ class StealingCreation : Script {
                 killer.message("Kills: $kills")
                 message("${killer.name} killed you!")
             }
-            return killer
         }
 
         private fun Player.drop(tile: Tile, killer: Player?, protect: Boolean) {
@@ -697,6 +697,7 @@ class StealingCreation : Script {
             }
             player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_portal"].random()
             player.clear("stealing_creation_death")
+            player.clear("stealing_creation_falling")
             player.appearance.hidden = false
             player.flagAppearance()
             player.attackers.clear()

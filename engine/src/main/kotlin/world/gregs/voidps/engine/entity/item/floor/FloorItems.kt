@@ -240,6 +240,6 @@ object FloorItems : ZoneBatchUpdates.Sender, Runnable {
     const val IMMEDIATE = 0
     const val NEVER = -1
     private const val HIDDEN = ""
-    private const val MAX_TILE_ITEMS = 128
+    const val MAX_TILE_ITEMS = 128
     private const val INITIAL_POOL_CAPACITY = 10
 }

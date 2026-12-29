@@ -100,7 +100,7 @@ class CreationKiln : Script {
         val row = Rows.get("stealing_creation_kiln_products.$product")
         val skill = row.skill("skill")
         if (!has(skill, (clay - 1) * 20)) {
-            message("You do not have the required ${skill.name} level for that quality of clay.")
+            message("You do not have the required level to work with that quality of clay.")
             return
         }
         val item = row.itemList("items")[clay - 1]
@@ -112,10 +112,6 @@ class CreationKiln : Script {
         if (inventory.transaction.error != TransactionError.None) {
             message("You don't have enough inventory space.") // TODO proper message
             return
-        }
-        when (product) {
-            "food" -> message("The sacred clay has transformed into something bland, but edible.")
-            "hatchet" -> message("The sacred clay has become sharp enough to cut through wood.")
         }
         inc("stealing_creation_processed", POINTS_PER_CLASS * clay * amount)
         // Stays open for the next item, moving on to the best clay left when this class runs out

@@ -40,7 +40,20 @@ class BaseTables : Script {
         }
 
         // What's in stock lies on the tables to be picked up
-        taken("*_class_*,*_stealing_creation_*,elemental_rune,catalytic_rune,clay_deposit_scroll") { item ->
+        val stored = "*_class_*,*_stealing_creation_*,elemental_rune,catalytic_rune,clay_deposit_scroll"
+
+        // Nothing can be taken from the other team, by hand or with telekinetic grab
+        takeable(stored) { item, _ ->
+            val npc = controller(this) ?: return@takeable item.id
+            val team = team(this)
+            if (listOf("blue", "red").any { it != team && table(npc, it, item.id) == item.tile }) {
+                message("You can't take items from the other team's table.") // TODO proper message
+                return@takeable null
+            }
+            item.id
+        }
+
+        taken(stored) { item ->
             val npc = controller(this) ?: return@taken
             val team = team(this) ?: return@taken
             if (table(npc, team, item.id) != item.tile) {
@@ -67,7 +80,7 @@ class BaseTables : Script {
         val keep = tools.flatMap { (tool, skill) -> (1..5).filter { levels.get(skill) >= (it - 1) * 20 }.map { "${tool}_class_$it" } }.toSet()
         val items = inventory.items.filter { it.isNotEmpty() }.map { it.id }.distinct().associateWith { inventory.count(it) - if (it in keep) 1 else 0 }.filterValues { it > 0 }
         if (items.keys.none { crate(it) != null }) {
-            message("You have nothing to deposit.") // TODO proper message
+            message("You have no items to deposit.")
             return
         }
         for ((id, amount) in items) {
@@ -93,22 +106,28 @@ class BaseTables : Script {
         val npc = controller(this) ?: return
         val team = team(this) ?: return
         val stock = stock(npc, team)
-        val available = Tables.itemList("stealing_creation_crates.$crate.items").filter { stock.getOrDefault(it, 0) > 0 }
-        if (available.isEmpty()) {
-            message("There's nothing on this table.") // TODO proper message
+        val items = Tables.itemList("stealing_creation_crates.$crate.items")
+        // Everything the table can hold is offered, whether or not there's any of it
+        val kinds = items.map { kind(it) }.distinct()
+        val title = "Take sacred clay ${if (crate == "bow") "ranger equipment" else crate.replace("_", " ")}"
+        val kind = kinds.getOrNull(pick(kinds.map { it.replace("_", " ").replaceFirstChar(Char::uppercase) }, title) ?: return) ?: return
+        val id = tier(kind, items.filter { kind(it) == kind }, stock) ?: return
+        if (stock.getOrDefault(id, 0) <= 0) {
+            message("There are none of that class on the table.")
             return
         }
-        val kinds = available.map { kind(it) }.distinct()
-        val kind = kinds.getOrNull(pick(kinds.map { it.replace("_", " ").replaceFirstChar(Char::uppercase) }) ?: return) ?: return
-        val id = tier(kind, available.filter { kind(it) == kind }) ?: return
         val amount = amount(crate, stock.getValue(id)) ?: return
         val space = if (ItemDefinitions.get(id).stackable == 1) Int.MAX_VALUE else inventory.spaces
-        val taken = amount.coerceAtMost(stock.getOrDefault(id, 0)).coerceAtMost(space)
+        val wanted = amount.coerceAtMost(stock.getOrDefault(id, 0))
+        if (wanted > space) {
+            message("You don't have enough inventory space to take that many.")
+        }
+        val taken = wanted.coerceAtMost(space)
         if (taken <= 0) {
             return
         }
         if (!inventory.add(id, taken)) {
-            message("You don't have enough inventory space.") // TODO proper message
+            message("You don't have enough inventory space to take that many.")
             return
         }
         stock[id] = stock.getValue(id) - taken
@@ -122,7 +141,7 @@ class BaseTables : Script {
     /**
      * Asks which of [labels] is wanted, a page at a time when there are more than a dialogue can list
      */
-    private suspend fun Player.pick(labels: List<String>): Int? {
+    private suspend fun Player.pick(labels: List<String>, title: String): Int? {
         if (labels.size == 1) {
             return 0
         }
@@ -130,7 +149,7 @@ class BaseTables : Script {
         while (true) {
             val paged = labels.size > OPTIONS
             val shown = labels.drop(offset).take(if (paged) OPTIONS - 1 else OPTIONS)
-            val index = choice(if (paged) shown + "More..." else shown)
+            val index = choice(if (paged) shown + "More..." else shown, title)
             if (!paged || index <= shown.size) {
                 return if (index in 1..shown.size) offset + index - 1 else null
             }
@@ -139,16 +158,15 @@ class BaseTables : Script {
     }
 
     /**
-     * Asks which class of [kind] is wanted out of those in [stocked], classes with none left are listed but can't be taken.
+     * Asks which class of [kind] is wanted out of [items], those with none left in [stock] are listed but can't be taken.
      * Things made without a class, such as runes, are just taken.
      */
-    private suspend fun Player.tier(kind: String, stocked: List<String>): String? {
-        if (stocked.none { it.last().isDigit() }) {
-            return stocked.firstOrNull()
+    private suspend fun Player.tier(kind: String, items: List<String>, stock: Map<String, Int>): String? {
+        if (items.none { it.last().isDigit() }) {
+            return items.firstOrNull()
         }
-        val classes = (1..CLASSES).map { tier -> stocked.firstOrNull { it.endsWith("_$tier") } }
-        val index = choice(classes.mapIndexed { tier, id -> if (id == null) "<col=666666>(Class ${tier + 1} not available)" else "Class ${tier + 1}" }, "Select class of ${kind.replace("_", " ")}")
-        return classes.getOrNull(index - 1)
+        val index = choice(items.mapIndexed { tier, id -> if (stock.getOrDefault(id, 0) > 0) "Class ${tier + 1}" else "<col=666666>(Class ${tier + 1} not available)" }, "Select class of ${kind.replace("_", " ")}")
+        return items.getOrNull(index - 1)
     }
 
     /**
@@ -158,7 +176,6 @@ class BaseTables : Script {
         if (stock <= 1) {
             return stock
         }
-        // Only the barrier table's amounts are known, 1, 5 and 10 for the others are an assumption
         val amounts = if (crate == "barrier") listOf(1, 4, 12) else listOf(1, 5, 10)
         return when (val index = choice(amounts.map { it.toString() } + "X" + "All", "Select an Option")) {
             in 1..amounts.size -> amounts[index - 1]
@@ -175,7 +192,6 @@ class BaseTables : Script {
 
     companion object {
         private const val OPTIONS = 5
-        private const val CLASSES = 5
         private val classSuffix = Regex("(_class|_stealing_creation)?_\\d$")
 
         /**
@@ -223,16 +239,28 @@ class BaseTables : Script {
         }
 
         /**
-         * Puts one of [id] on its table while there's any in stock, or the whole pile of anything that stacks
+         * Lays out every [id] in stock on its table, or one pile of anything that stacks
          */
         private fun show(npc: NPC, team: String, id: String) {
             val tile = table(npc, team, id) ?: return
-            for (item in FloorItems.at(tile).filter { it.id == id }) {
+            val amount = stock(npc, team).getOrDefault(id, 0)
+            val shown = FloorItems.at(tile).filter { it.id == id }
+            if (ItemDefinitions.get(id).stackable == 1) {
+                for (item in shown) {
+                    FloorItems.remove(item)
+                }
+                if (amount > 0) {
+                    FloorItems.add(tile, id, amount, revealTicks = FloorItems.IMMEDIATE, disappearTicks = FloorItems.NEVER)
+                }
+                return
+            }
+            for (item in shown.drop(amount)) {
                 FloorItems.remove(item)
             }
-            val amount = stock(npc, team).getOrDefault(id, 0)
-            if (amount > 0) {
-                FloorItems.add(tile, id, if (ItemDefinitions.get(id).stackable == 1) amount else 1, revealTicks = FloorItems.IMMEDIATE, disappearTicks = FloorItems.NEVER)
+            // A full table always has room made for one of each thing on it
+            val space = (FloorItems.MAX_TILE_ITEMS - FloorItems.at(tile).size).coerceAtLeast(if (shown.isEmpty()) 1 else 0)
+            repeat((amount - shown.size).coerceIn(0, space)) {
+                FloorItems.add(tile, id, revealTicks = FloorItems.IMMEDIATE, disappearTicks = FloorItems.NEVER)
             }
         }
 

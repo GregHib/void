@@ -122,7 +122,7 @@ class StealingCreationLobby : Script {
          * Stiles are two tiles deep, climbed from right in front to right beside them; landing on the stile itself left
          * other players' clicks on it without a path. The all-comer enclosures are on the west of theirs, the clan area on the east.
          */
-        suspend fun climb(player: Player, stile: GameObject, inside: Boolean, delay: Int = 60) {
+        suspend fun climb(player: Player, stile: GameObject, inside: Boolean) {
             val west = stile.id != "stealing_creation_clan_stile"
             val outside = Tile(stile.tile.x + if (west) 2 else -1, stile.tile.y)
             val within = Tile(stile.tile.x + if (west) -1 else 2, stile.tile.y)
@@ -134,8 +134,8 @@ class StealingCreationLobby : Script {
             if (StealingCreation.controller(player) != null) {
                 return
             }
-            player.anim("rocks_pile_climb")
-            player.exactMoveDelay(if (inside) within else outside, delay, direction)
+            player.anim("stealing_creation_climb_stile")
+            player.exactMoveDelay(if (inside) within else outside, CLIMB, direction)
         }
 
         /**
@@ -377,6 +377,8 @@ class StealingCreationLobby : Script {
 
         private fun attended() = (waiting("blue") + waiting("red")).any { !it.isBot }
 
+        // Client cycles of 20ms, as recorded
+        private const val CLIMB = 90
         private const val FENCE_X = 3131
         private const val FENCE_TRIES = 20
 

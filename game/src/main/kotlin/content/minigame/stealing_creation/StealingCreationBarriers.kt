@@ -1,5 +1,6 @@
 package content.minigame.stealing_creation
 
+import content.entity.combat.hit.Damage
 import content.entity.effect.frozen
 import content.minigame.stealing_creation.StealingCreation.Companion.PLOTS
 import content.minigame.stealing_creation.StealingCreation.Companion.PLOT_SIZE
@@ -12,6 +13,7 @@ import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import content.minigame.stealing_creation.StealingCreation.Companion.setPlotOwner
 import content.minigame.stealing_creation.StealingCreation.Companion.team
 import content.skill.melee.attackAnimation
+import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -27,6 +29,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 
 /**
  * Barriers built around a plot keep the other team out and become a safe spot and respawn point for the builders.
@@ -86,7 +89,7 @@ class StealingCreationBarriers : Script {
         val corner = plotTile(npc, index).add(1, 1)
         val enemy = if (team == "blue") "red" else "blue"
         if (players(npc, enemy).any { it.tile.x - corner.x in 0 until WALLED_SIZE && it.tile.y - corner.y in 0 until WALLED_SIZE }) {
-            message("You cannot build a barrier while players from the other team are near the pallet.")
+            message("You cannot build a barrier with enemies so close!")
             return
         }
         arriveDelay()
@@ -99,6 +102,7 @@ class StealingCreationBarriers : Script {
         }
         npc.get<IntArray>("stealing_creation_barrier_class")!![index] = tier
         npc.get<IntArray>("stealing_creation_barrier_hp")!![index] = tier * HP_PER_CLASS
+        npc.get<IntArray>("stealing_creation_barrier_built")!![index] = npc["stealing_creation_ticks", 0]
         setPlotOwner(npc, index, team)
         place(npc, index)
     }
@@ -111,8 +115,9 @@ class StealingCreationBarriers : Script {
         }
         val tier = npc.get<IntArray>("stealing_creation_barrier_class")!![index]
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
-        if (hp[index] >= tier * HP_PER_CLASS) {
-            message("This barrier doesn't need any repairing.")
+        // Refused in a recorded game until the walls are seen to be damaged
+        if (stage(hp[index], tier) == 0) {
+            message("That barrier does not need repairing.")
             return
         }
         val plank = (tier..5).firstOrNull { inventory.contains("barrier_class_$it") && has(Skill.Construction, level(it)) }
@@ -176,7 +181,7 @@ class StealingCreationBarriers : Script {
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
         face(target)
         anim(attackAnimation())
-        hp[index]--
+        hp[index] = hp[index] - random.nextInt(Damage.maximum(this, this, "crush", weapon) / 10 + 1).coerceAtLeast(1)
         if (hp[index] <= 0) {
             remove(npc, index)
             return
@@ -190,7 +195,16 @@ class StealingCreationBarriers : Script {
 
         // How long the building animation runs
         private const val BUILD_TICKS = 5
-        private const val HP_PER_CLASS = 4
+
+        /**
+         * Health of a class 1 barrier in a recorded game, where attackers took anywhere from 1 to 35 off it with a swing.
+         * That higher classes have proportionally more is a guess, the mystics only say they last longer
+         */
+        const val HP_PER_CLASS = 250
+
+        // Counted from when each barrier was built, a class 1 barrier left alone lasts a minute
+        private const val DECAY_TICKS = 4
+        private const val DECAY = 10
         private const val ATTACK_DELAY = 4
         private const val STAGES = 4
 
@@ -201,11 +215,13 @@ class StealingCreationBarriers : Script {
          */
         fun decay(npc: NPC) {
             val hp = npc.get<IntArray>("stealing_creation_barrier_hp") ?: return
+            val built = npc.get<IntArray>("stealing_creation_barrier_built") ?: return
+            val ticks = npc["stealing_creation_ticks", 0]
             for (index in 0 until PLOTS) {
-                if (hp[index] <= 0) {
+                if (hp[index] <= 0 || ticks == built[index] || (ticks - built[index]) % DECAY_TICKS != 0) {
                     continue
                 }
-                hp[index]--
+                hp[index] -= DECAY
                 if (hp[index] <= 0) {
                     remove(npc, index)
                 } else {
@@ -304,15 +320,18 @@ class StealingCreationBarriers : Script {
         }
 
         /**
+         * How damaged walls with [hp] left look: whole above three quarters of their health and a stage worse at each quarter below
+         */
+        private fun stage(hp: Int, tier: Int): Int = STAGES - 1 - ((hp - 1) * STAGES / (tier * HP_PER_CLASS)).coerceIn(0, STAGES - 1)
+
+        /**
          * Shows how damaged the barrier walls are
          */
         private fun update(npc: NPC, index: Int) {
             val team = plotOwner(npc, index)
             val tier = npc.get<IntArray>("stealing_creation_barrier_class")!![index]
             val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!![index]
-            val max = tier * HP_PER_CLASS
-            val stage = (STAGES - STAGES * hp / max).coerceIn(0, STAGES - 1)
-            val id = "stealing_creation_barrier_class_${tier}_${team}_$stage"
+            val id = "stealing_creation_barrier_class_${tier}_${team}_${stage(hp, tier)}"
             replace(npc, index) { obj ->
                 if (obj.id.startsWith("stealing_creation_barrier_class_") && !obj.id.contains("gate") && obj.id != id) id else null
             }

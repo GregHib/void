@@ -39,11 +39,11 @@ class HeadMystic : Script {
         objectOperate("Enter", "stealing_creation_entry_portal") {
             if (hasCompletedPortalTraining()) {
                 npc<Neutral>("head_mystic", "No. The other end of the portal is shifting. You would be horribly injured if you entered.")
-                npc<Neutral>("head_mystic", "You should instead wait in the starting enclosure to the south and I will guide you through when it is safe.")
+                npc<Neutral>("head_mystic", "You should instead wait in a starting enclosure to the south and I will guide you through when it is safe.")
                 npc<Neutral>("head_mystic", "If you are with a clan, use the enclosure to the east. Otherwise, use an enclosure to the west.")
             } else {
                 npc<Neutral>("head_mystic", "No. The other end of the portal is shifting. You would be horribly injured if you entered.")
-                npc<Neutral>("head_mystic", "You should instead wait in the starting enclosure to the south and I will guide you through when it is safe.")
+                npc<Neutral>("head_mystic", "You should instead wait in a starting enclosure to the south and I will guide you through when it is safe.")
                 npc<Neutral>("head_mystic", "If you'd like to be trained so you can understand what is happening here, come and speak to me.")
             }
         }
@@ -195,14 +195,14 @@ class HeadMystic : Script {
                 objectiveQuestion()
             }
             option<Quiz>("How do I gather clay?") {
-                npc<Neutral>("Fragments of class 1 can be found lying on the ground. Anyone can pick these up without any tools.")
+                npc<Neutral>("Fragments of class 1 clay can be found lying on the ground. Anyone can pick these up without any tools.")
                 npc<Neutral>("Higher-class clay can be found in four different forms, which require different skills to gather them, and cannot be gathered quickly without tools.")
                 gatherClayQuestion()
             }
             option<Quiz>("How do I use the creation kilns?") {
                 npc<Neutral>("You can use the creation kilns to make items out of sacred clay. If you have some clay in your inventory you can click on the kiln to open the creation menu.")
                 npc<Neutral>("By default, the kiln will use the highest class of clay you are carrying. If you want to use a different class you can select one on the right side of the menu.")
-                npc<Neutral>("There are four categories of objects you can make: weapons, armour, equipment and tools. Select a category on the left side of the menu.")
+                npc<Neutral>("There are four categories of object you can make: weapons, armour, equipment and tools. Select a category on the left side of the menu.")
                 npc<Neutral>("The objects you can make appear in the middle of the menu. Click on one to make it. You can make several items at a time by right-clicking on the item name.")
                 npc<Neutral>("You will need a high enough level in whatever skill is associated with making that type of item: Smithing for metal armour, Cooking for food, and so forth.")
                 simpleQuestionReturn()

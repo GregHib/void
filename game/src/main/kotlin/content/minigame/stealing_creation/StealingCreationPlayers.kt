@@ -38,7 +38,7 @@ class StealingCreationPlayers : Script {
             if (sameTeam(this, target)) {
                 openGive(target)
             } else if (controller(this) != null) {
-                message("You can only give items to players on your team.")
+                message("You can only give items to someone on your team.")
             }
         }
 
@@ -101,7 +101,7 @@ class StealingCreationPlayers : Script {
         itemOnPlayerOperate("*_class_*,*_stealing_creation_*,elemental_rune,catalytic_rune,clay_deposit_scroll") { (target, _, item) ->
             if (!sameTeam(this, target)) {
                 if (controller(this) != null) {
-                    message("You can only give items to players on your team.")
+                    message("You can only give items to someone on your team.")
                 }
                 return@itemOnPlayerOperate
             }
@@ -191,11 +191,12 @@ class StealingCreationPlayers : Script {
         face(target)
         message("You attempt to pick ${target.name}'s pocket.")
         anim("pick_pocket")
+        steal(target)
+        // The item is taken as the thief reaches out, not once they're done
         delay(2)
-        // The target may have reached safety, or the thief been attacked, while reaching for their pocket
-        if (inCombat || target.inCombat || target.hasClock("stealing_creation_kiln_protection") || safe(target) || target["stealing_creation_fog", false] || controller(this) != controller(target)) {
-            return
-        }
+    }
+
+    private fun Player.steal(target: Player) {
         // Easiest against somebody twenty levels below and hardest against somebody twenty above, the rates themselves are a guess
         val gap = (levels.get(Skill.Thieving) - target.levels.get(Skill.Thieving)).coerceIn(-THIEVING_GAP, THIEVING_GAP)
         if (!Level.success(1 + (gap + THIEVING_GAP) * 98 / (THIEVING_GAP * 2), PICKPOCKET_CHANCE)) {

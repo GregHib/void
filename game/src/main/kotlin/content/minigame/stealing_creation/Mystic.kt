@@ -10,8 +10,12 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.entity.player.effect.energy.MAX_RUN_ENERGY
+import content.entity.player.effect.energy.runEnergy
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 
@@ -38,6 +42,53 @@ class Mystic : Script {
             }
             npc<Neutral>("Greetings, adventurer.")
             mainMenu()
+        }
+
+        // The mystic in each team's base
+        npcOperate("Talk-to", "stealing_creation_mystic*") {
+            val npc = StealingCreation.controller(this) ?: return@npcOperate
+            val team = StealingCreation.team(this) ?: return@npcOperate
+            // Recordings show life points and run energy restored in full
+            if (levels.get(Skill.Constitution) < levels.getMax(Skill.Constitution)) {
+                npc<Neutral>("You look hurt! Let me restore you.")
+                levels.set(Skill.Constitution, levels.getMax(Skill.Constitution))
+                runEnergy = MAX_RUN_ENERGY
+            }
+            progress(npc, team)
+            gameMenu()
+        }
+    }
+
+    /**
+     * How the game is going for [team]. A team well ahead was only told so until the last few minutes of a recorded game.
+     */
+    private suspend fun Player.progress(npc: NPC, team: String) {
+        val enemy = if (team == "blue") "red" else "blue"
+        if (StealingCreation.joinable(npc) && StealingCreation.teamScore(npc, team) > StealingCreation.teamScore(npc, enemy)) {
+            npc<Happy>("We've got a head start on the other team! Keep it up! Fill this base with sacred clay!")
+        } else {
+            npc<Neutral>("It's close. It could be anyone's game!") // TODO proper message for a team that's behind
+        }
+    }
+
+    private suspend fun Player.gameMenu() {
+        choice {
+            option("Show me the remaining clay.") {
+                StealingCreation.showClay(this)
+            }
+            option<Neutral>("I have some questions...") {
+                primordialRealmQuestions()
+            }
+            option("I want to quit!") {
+                npc<Quiz>("Are you sure you want to quit? You won't score any points and won't be able to join again for another five minutes.")
+                choice {
+                    option("I'm sure I want to quit") {
+                        StealingCreation.leave(this, deserter = true)
+                    }
+                    option("No, I want to stay.")
+                }
+            }
+            option("Never mind.")
         }
     }
 
@@ -101,14 +152,14 @@ class Mystic : Script {
                 objectiveQuestion()
             }
             option<Quiz>("How do I gather clay?") {
-                npc<Neutral>("Fragments of class 1 can be found lying on the ground. Anyone can pick these up without any tools.")
+                npc<Neutral>("Fragments of class 1 clay can be found lying on the ground. Anyone can pick these up without any tools.")
                 npc<Neutral>("Higher-class clay can be found in four different forms, which require different skills to gather them, and cannot be gathered quickly without tools.")
                 gatherClayQuestion()
             }
             option<Quiz>("How do I use the creation kilns?") {
                 npc<Neutral>("You can use the creation kilns to make items out of sacred clay. If you have some clay in your inventory you can click on the kiln to open the creation menu.")
                 npc<Neutral>("By default, the kiln will use the highest class of clay you are carrying. If you want to use a different class you can select one on the right side of the menu.")
-                npc<Neutral>("There are four categories of objects you can make: weapons, armour, equipment and tools. Select a category on the left side of the menu.")
+                npc<Neutral>("There are four categories of object you can make: weapons, armour, equipment and tools. Select a category on the left side of the menu.")
                 npc<Neutral>("The objects you can make appear in the middle of the menu. Click on one to make it. You can make several items at a time by right-clicking on the item name.")
                 npc<Neutral>("You will need a high enough level in whatever skill is associated with making that type of item: Smithing for metal armour, Cooking for food, and so forth.")
                 simpleQuestionReturn()

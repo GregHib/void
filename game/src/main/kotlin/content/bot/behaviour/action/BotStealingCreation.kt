@@ -13,6 +13,7 @@ import content.entity.combat.inCombat
 import content.entity.combat.target
 import content.entity.combat.underAttack
 import content.minigame.stealing_creation.StealingCreation
+import content.minigame.stealing_creation.StealingCreationBarriers
 import content.minigame.stealing_creation.StealingCreationLobby
 import content.skill.magic.spell.SpellRunes
 import content.skill.prayer.PrayerConfigs
@@ -1079,7 +1080,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     private fun repairable(npc: NPC, team: String, tier: Int): Boolean {
         val tiers = npc.get<IntArray>("stealing_creation_barrier_class") ?: return false
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp") ?: return false
-        return (0 until StealingCreation.PLOTS).any { StealingCreation.plotOwner(npc, it) == team && tiers[it] in 1..tier && hp[it] * 2 <= tiers[it] * BARRIER_HP_PER_CLASS }
+        return (0 until StealingCreation.PLOTS).any { StealingCreation.plotOwner(npc, it) == team && tiers[it] in 1..tier && hp[it] * 2 <= tiers[it] * StealingCreationBarriers.HP_PER_CLASS }
     }
 
     /**
@@ -1093,7 +1094,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         val tiers = npc.get<IntArray>("stealing_creation_barrier_class") ?: return null
         val hp = npc.get<IntArray>("stealing_creation_barrier_hp") ?: return null
         val index = (0 until StealingCreation.PLOTS)
-            .filter { StealingCreation.plotOwner(npc, it) == team && tiers[it] in 1..best && hp[it] * 2 <= tiers[it] * BARRIER_HP_PER_CLASS }
+            .filter { StealingCreation.plotOwner(npc, it) == team && tiers[it] in 1..best && hp[it] * 2 <= tiers[it] * StealingCreationBarriers.HP_PER_CLASS }
             .minByOrNull { StealingCreation.plotTile(npc, it).distanceTo(player.tile) } ?: return null
         val origin = StealingCreation.plotTile(npc, index)
         // Corner pieces can't be reached from inside the barrier
@@ -1377,7 +1378,6 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         private const val LOW_HEALTH_PERCENT = 30
         private const val THREAT_RADIUS = 10
         private const val BARRIER_COST = 4
-        private const val BARRIER_HP_PER_CLASS = 4
         private val BARRIER_INSIDE = 2..5
         private const val STEP = 14
         private const val PEN_FENCE_X = 3131

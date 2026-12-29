@@ -24,7 +24,6 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.suspend.awaitDialogues
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import world.gregs.voidps.type.random
 
 /**
  * Collecting sacred clay from the rocks, trees, pools and swarms around the arena, and class 1 fragments by hand.
@@ -57,7 +56,7 @@ class ClayGathering : Script {
         val row = Rows.get("stealing_creation_resources.$resource")
         val skill = row.skill("skill")
         if (!has(skill, level(clay))) {
-            message("You do not have the required level to work with that quality of clay.")
+            message("You need at least level ${level(clay)} ${skill.name} to collect that clay.")
             return
         }
         val tool = bestTool(row.string("tool"), skill)
@@ -84,7 +83,7 @@ class ClayGathering : Script {
             face(target)
             anim(anim, delay = catchUp)
             catchUp = null
-            pause(GATHER_DELAY)
+            pause(if (npc["stealing_creation_tutorial", false]) TUTORIAL_GATHER_DELAY else GATHER_DELAY)
             if (controller(this) != npc) {
                 break
             }
@@ -95,12 +94,10 @@ class ClayGathering : Script {
                 break
             }
             inc("stealing_creation_gathered", POINTS_PER_CLASS * clay)
-            if (random.nextInt(clay + 1) == 0) {
-                deplete(npc, index, resource, clay)
-                if (remaining(npc, index) <= 0) {
-                    message("You take the last of the clay at this location.")
-                    break
-                }
+            deplete(npc, index, resource, clay)
+            if (remaining(npc, index) <= 0) {
+                message("You take the last of the clay at this location.")
+                break
             }
         }
         stop("stealing_creation_held")
@@ -123,23 +120,28 @@ class ClayGathering : Script {
 
     /**
      * Success chance per attempt, one attempt every [GATHER_DELAY] ticks.
-     * Calibrated to clay gathered per minute with a tool of the same class or better (2010 guide statistics):
-     * class 2-3 at 99: 35, class 4 at 99: 32-33, class 5 at 99: 26 and at 80: 22.
-     * A tool below the clay's class is slower; how much slower is guessed, the wiki only says two or more classes below is very slow.
+     * Calibrated to clay gathered per minute with a tool of the same class or better (2010 guide statistics), out of 33 attempts:
+     * class 2-3 at 99: all of them, class 4 at 99: 32, class 5 at 99: 26 and at 80: 22.
      * https://www.youtube.com/watch?v=1mlpFOF2Fqk&t=3047
+     *
+     * How much slower a lesser tool is comes from a recorded game, all at level 99: a class 4 harpoon took class 5 clay on
+     * 16 of 86 attempts, a class 1 pickaxe class 3 on 15 of 103, a class 1 net class 4 on 2 of 46 and bare hands class 5 on 1 of 62.
      */
     private fun chance(clay: Int, tool: Int): IntRange {
         val base = when (clay) {
-            // Fragments come away every time: five of five in a recording of the training game, two ticks apart
+            // Fragments come away every time
             1 -> return 255..255
-            2, 3 -> 39..178
-            4 -> 36..165
-            else -> 29..132
+            2, 3 -> 58..255
+            4 -> 54..247
+            else -> 39..199
         }
         val slower = when (clay - tool) {
             in Int.MIN_VALUE..0 -> 1
-            1 -> 2
-            else -> 4
+            1 -> 4
+            2 -> 7
+            3 -> 20
+            4 -> 35
+            else -> 50
         }
         return base.first / slower..base.last / slower
     }
@@ -176,7 +178,11 @@ class ClayGathering : Script {
     }
 
     companion object {
-        private const val GATHER_DELAY = 2
+        // Every swing in a recorded game, by hand or with a tool, was three ticks after the last
+        private const val GATHER_DELAY = 3
+
+        // Fragments came away two ticks apart in a recording of the training game
+        private const val TUTORIAL_GATHER_DELAY = 2
         private const val REACH = 2
 
         // Client cycles of 20ms, a full tick's worth
