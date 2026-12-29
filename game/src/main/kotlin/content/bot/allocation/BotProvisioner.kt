@@ -13,6 +13,7 @@ import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
 import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -60,6 +61,7 @@ class BotProvisioner(private val activity: (String) -> BotActivity?) {
         if (role.combatStyle != null) {
             player["combat_style"] = role.combatStyle
         }
+        setAttackStyles(player, role.combatStyle)
 
         player.inventory.transaction { clear() }
         player.equipment.transaction { clear() }
@@ -76,6 +78,22 @@ class BotProvisioner(private val activity: (String) -> BotActivity?) {
         }
         if (loadout != null) {
             carrySwaps(player, loadout)
+        }
+    }
+
+    /**
+     * Wielding a weapon picks the attack style last used with its type, so [style] is set for every type which has it.
+     * Ranged weapons are used on rapid otherwise, for bots which switch to one.
+     */
+    private fun setAttackStyles(player: Player, style: String?) {
+        for (weapon in Tables.getOrNull("weapon_styles")?.rows().orEmpty()) {
+            val styles = weapon.stringList("attack_styles")
+            val index = if (style in styles) styles.indexOf(style) else styles.indexOf("rapid")
+            if (index > 0) {
+                player["attack_style_${weapon.rowId}"] = index
+            } else {
+                player.clear("attack_style_${weapon.rowId}")
+            }
         }
     }
 

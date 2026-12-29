@@ -8,6 +8,7 @@ import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.Condition
 import content.bot.weightedRandom
 import content.entity.combat.Target
+import content.entity.effect.frozen
 import content.skill.melee.weapon.fightStyle
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
@@ -44,6 +45,10 @@ data class BotFightPlayer(
      * Leaves players alone for a while when there's no way to get to them
      */
     val giveUp: Boolean = false,
+    /**
+     * Steps away from frozen targets when fighting with ranged or magic
+     */
+    val kite: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Chasing comes before success, as there are no enemies nearby once a target has changed floor
@@ -74,12 +79,21 @@ data class BotFightPlayer(
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
         // activity even at low HP — otherwise eat() spins forever when food is exhausted.
         success?.check(bot.player) == true -> BehaviourState.Success
+        kite && kited(bot, world) -> BehaviourState.Running
         bot.mode is PlayerOnPlayerInteract -> handleEngaged(bot, world)
         // Once an attack has started the interaction is replaced by combat movement
         bot.mode is CombatMovement && (priority != null || bot.quarry != null) -> switchToPriority(bot, world)
         bot.mode is PlayerOnFloorItemInteract -> BehaviourState.Running
         bot.mode is EmptyMode -> search(bot, world)
         else -> null
+    }
+
+    private fun kited(bot: Bot, world: BotWorld): Boolean {
+        val player = bot.player
+        val target = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player ?: return false
+        BotKite.anchor(bot, target)
+        if (player.fightStyle == "melee" || player.frozen) return false
+        return BotKite.stepAway(bot, world, target, area)
     }
 
     private fun handleEngaged(bot: Bot, world: BotWorld): BehaviourState {

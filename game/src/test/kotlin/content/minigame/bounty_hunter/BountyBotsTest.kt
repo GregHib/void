@@ -13,6 +13,7 @@ import content.bot.allocation.BotWeightedSpawn
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotGameWorld
+import content.bot.behaviour.action.BotSpecAttack
 import content.bot.behaviour.action.BotSwitchLoadout
 import content.bot.behaviour.action.BotTravel
 import content.bot.behaviour.action.ensureAutocast
@@ -40,6 +41,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
@@ -146,8 +148,9 @@ class BountyBotsTest : WorldTest() {
 
     @Test
     fun `Bots of a similar level fight each other`() {
-        val first = bot("bounty_melee_80", low)
-        val second = bot("bounty_ranged_80", low.addX(4))
+        val tile = Tile(3104, 3600)
+        val first = bot("bounty_melee_80", tile)
+        val second = bot("bounty_ranged_80", tile.addX(4))
         tick(10)
         assertTrue(first.levels.get(Skill.Constitution) < first.levels.getMax(Skill.Constitution) || second.levels.get(Skill.Constitution) < second.levels.getMax(Skill.Constitution) || first.mode is CombatMovement)
     }
@@ -362,6 +365,8 @@ class BountyBotsTest : WorldTest() {
         assertEquals("magic", style())
         assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
         enemy.freeze(30)
+        assertEquals("magic", style()) { "Would walk back up to a frozen melee fighter" }
+        enemy["autocast_spell"] = "ice_barrage"
         assertEquals("melee", style())
         enemy.addVarbit(enemy.getActivePrayerVarKey(), "protect_from_melee")
         assertEquals("ranged", style())
@@ -379,8 +384,10 @@ class BountyBotsTest : WorldTest() {
 
     @Test
     fun `Frozen hybrids give up on a special attack which can't reach`() {
-        val bot = bot("bounty_hybrid_100", low)
+        val bot = bot("bounty_hybrid_120", low)
         val enemy = hunted(low.addX(5), "enemy", bot)
+        enemy.equipment.set(EquipSlot.Weapon.index, "ancient_staff")
+        enemy["autocast_spell"] = "ice_barrage"
         enemy.freeze(30)
         val switch = BotSwitchLoadout(exploitTarget = true, cooldown = 0, swapsPerTick = 5)
         fun switch(): String {
@@ -397,6 +404,129 @@ class BountyBotsTest : WorldTest() {
         assertFalse(bot.specialAttack)
         assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
         assertEquals("ice_barrage", bot["autocast_spell", ""]) { "Would hit them with the staff" }
+    }
+
+    @Test
+    fun `Hybrids only switch to a spell they can cast`() {
+        val bot = bot("bounty_hybrid_120", low)
+        val enemy = hunted(low.addX(5), "enemy", bot)
+        val switch = BotSwitchLoadout(exploitTarget = true, cooldown = 0, swapsPerTick = 5)
+        fun switch(magic: Int): String {
+            bot.levels.set(Skill.Magic, magic)
+            bot.mode = CombatMovement(bot, enemy)
+            bot.target = enemy
+            bot["last_loadout_swap_tick"] = -100
+            bot["current_loadout"] = "bounty_hybrid"
+            switch.update(bot.bot, BotGameWorld(), bot.bot.frames.first())
+            return bot["current_loadout", ""]
+        }
+        assertEquals("bounty_hybrid_magic", switch(94))
+        assertEquals("ice_barrage", bot["autocast_spell", ""])
+        // Saradomin brews lower magic
+        assertEquals("bounty_hybrid_magic", switch(85))
+        assertEquals("ice_blitz", bot["autocast_spell", ""])
+        assertEquals("bounty_hybrid", switch(50))
+        assertEquals("abyssal_whip", bot.equipped(EquipSlot.Weapon).id)
+    }
+
+    @Test
+    fun `Hybrids attack robes with ranged and metal armour with magic`() {
+        val bot = bot("bounty_tribrid_120", low)
+        val enemy = hunted(low.addX(1), "enemy", bot)
+        enemy.addVarbit(enemy.getActivePrayerVarKey(), "protect_from_melee")
+        val switch = BotSwitchLoadout(exploitTarget = true, cooldown = 0, swapsPerTick = 5)
+        fun style(): String {
+            bot.mode = CombatMovement(bot, enemy)
+            bot.target = enemy
+            bot["last_loadout_swap_tick"] = -100
+            switch.update(bot.bot, BotGameWorld(), bot.bot.frames.first())
+            return bot["current_loadout", ""]
+        }
+        assertEquals("bounty_tribrid_magic", style())
+        enemy["autocast_spell"] = "ice_barrage"
+        assertEquals("bounty_tribrid_ranged", style())
+    }
+
+    @Test
+    fun `Melee bots switch to a bow against mages`() {
+        val bot = bot("bounty_melee_90", low)
+        val enemy = bot("bounty_magic_80", low.addX(4))
+        bot["bounty_target"] = enemy.accountName
+        enemy["bounty_target"] = bot.accountName
+        tickIf(40) { bot["current_loadout", ""] != "bounty_melee_high_ranged" }
+        assertEquals("bounty_melee_high_ranged", bot["current_loadout", ""])
+        tick(3)
+        assertEquals("rapid", bot["attack_type", ""])
+    }
+
+    @Test
+    fun `Rangers step away from someone they froze`() {
+        val bot = bot("bounty_ranged_100", low)
+        val enemy = hunted(low.addX(1), "enemy", bot)
+        bot.mode = CombatMovement(bot, enemy)
+        bot.target = enemy
+        enemy.freeze(30)
+        tickIf(10) { bot.tile.distanceTo(enemy.tile) < 3 }
+        assertTrue(bot.tile.distanceTo(enemy.tile) >= 3)
+    }
+
+    @Test
+    fun `Finishing with melee waits while frozen out of reach`() {
+        val bot = bot("bounty_ranged_100", low)
+        val enemy = hunted(low.addX(5), "enemy", bot)
+        enemy.levels.set(Skill.Constitution, 100)
+        bot.mode = CombatMovement(bot, enemy)
+        bot.target = enemy
+        val special = BotSpecAttack(weapon = "dragon_claws")
+        bot.freeze(30)
+        special.update(bot.bot, BotGameWorld(), bot.bot.frames.first())
+        assertFalse(bot.specialAttack)
+        bot.stop("frozen")
+        special.update(bot.bot, BotGameWorld(), bot.bot.frames.first())
+        assertTrue(bot.specialAttack)
+        assertEquals("dragon_claws", bot.equipped(EquipSlot.Weapon).id)
+    }
+
+    @Test
+    fun `Mages finish with claws and go back to casting`() {
+        val bot = bot("bounty_magic_100", Tile(3104, 3600))
+        bot.equipment.set(EquipSlot.Weapon.index, "ancient_staff")
+        bot.equipment.set(EquipSlot.Shield.index, "mages_book")
+        bot.inventory.remove("shark", 5)
+        val enemy = hunted(Tile(3104, 3601), "enemy", bot)
+        enemy.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 990))
+        tickIf(80) {
+            enemy.levels.set(Skill.Constitution, 440)
+            bot.specialAttackEnergy > 0
+        }
+        assertEquals(0, bot.specialAttackEnergy)
+        repeat(5) {
+            enemy.levels.set(Skill.Constitution, 990)
+            tick()
+        }
+        assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
+        assertEquals("mages_book", bot.equipped(EquipSlot.Shield).id)
+        assertTrue(bot["autocast", 0] != 0) { "Would hit them with the staff" }
+    }
+
+    @Test
+    fun `Mages keep casting without room for a finishing weapon`() {
+        val bot = bot("bounty_magic_100", Tile(3104, 3600))
+        bot.equipment.set(EquipSlot.Weapon.index, "ancient_staff")
+        bot.equipment.set(EquipSlot.Shield.index, "mages_book")
+        while (bot.inventory.spaces > 0) {
+            bot.inventory.add("shark")
+        }
+        val enemy = hunted(Tile(3104, 3601), "enemy", bot)
+        enemy.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 990))
+        repeat(15) {
+            bot.levels.set(Skill.Constitution, 990)
+            enemy.levels.set(Skill.Constitution, 440)
+            tick()
+        }
+        assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
+        assertFalse(bot.specialAttack)
+        assertTrue(bot["autocast", 0] != 0) { "Would hit them with the staff" }
     }
 
     @Test

@@ -387,13 +387,6 @@ items = [
     "mystic_robe_bottom_blue",
 ]
 
-[bounty_magic_modern_weapons]
-items = [
-    "staff_of_light",
-    "mystic_fire_staff",
-    "staff_of_fire",
-]
-
 [bounty_magic_high_weapons]
 items = [
     "staff_of_light",
@@ -474,4 +467,46 @@ items = [
     "steel_titan_pouch",
     "iron_titan_pouch",
     "bunyip_pouch",
+]
+
+[bounty_ranged_elite_weapons]
+items = [
+    "chaotic_crossbow",
+    "rune_crossbow",
+]
+
+[bounty_ranged_bolts]
+items = [
+    "diamond_bolts_e",
+]
+
+[bounty_ranged_shields]
+items = [
+    "dragonfire_shield_charged",
+    "toktz_ket_xil",
+]
+
+[bounty_ranged_rings]
+items = [
+    "archers_ring",
+    "ring_of_life",
+]
+
+[bounty_ranged_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_glory_4",
+    "amulet_of_power",
+]
+
+[bounty_ranged_tank_legs]
+items = [
+    "veracs_plateskirt",
+    "torags_platelegs",
+]
+
+[bounty_pure_hybrid_weapons]
+items = [
+    "abyssal_whip",
+    "dragon_scimitar",
 ]

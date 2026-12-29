@@ -12,6 +12,7 @@ import content.bot.behaviour.condition.Condition
 import content.entity.combat.target
 import content.entity.effect.frozen
 import content.entity.effect.frozenImmune
+import content.entity.player.combat.special.specialAttack
 import content.skill.magic.book.modern.teleBlockImmune
 import content.skill.magic.book.modern.teleBlocked
 import content.skill.magic.spell.SpellRunes
@@ -20,7 +21,6 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
-import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
@@ -33,9 +33,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.client.instruction.InteractPlayer
-import world.gregs.voidps.network.client.instruction.Walk
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import world.gregs.voidps.type.Tile
 
 /**
  * Fights players with magic. Bots with the runes for ice rush autocast ancient spells, otherwise the best
@@ -86,6 +84,7 @@ data class BotCastSpell(
             bot.player.mode = EmptyMode
             return if (success == null) BehaviourState.Success else BehaviourState.Running
         }
+        if (bot.player.specialAttack) return BehaviourState.Running
         if (priority != null) {
             val preferred = if (priority.check(currentTarget)) currentTarget else pickTarget(bot, priority)
             if (preferred != null && (preferred !== currentTarget || needsFreezing(bot, preferred))) {
@@ -97,10 +96,12 @@ data class BotCastSpell(
             return BehaviourState.Running
         }
 
-        anchorIfNeeded(bot, currentTarget)
+        BotKite.anchor(bot, currentTarget)
         ensureAutocast(bot.player, chooseSpell(bot, currentTarget), spellbook(bot))
         if (!BotArenaCenter.maybeRecenter(bot, world, area)) {
-            maybeKite(bot, world, currentTarget)
+            if (kite) {
+                BotKite.stepAway(bot, world, currentTarget, area)
+            }
         }
 
         return if (success == null) BehaviourState.Success else BehaviourState.Running
@@ -112,28 +113,6 @@ data class BotCastSpell(
     private fun targetGone(bot: Bot, target: Player): Boolean {
         if (target.tile.level != bot.player.tile.level) return true
         return bot.player.tile.distanceTo(target.tile) > radius * 2
-    }
-
-    private fun maybeKite(bot: Bot, world: BotWorld, target: Player) {
-        if (!kite || !target.frozen) return
-        if (bot.tile.distanceTo(target.tile) > 2) return
-        val dx = (bot.tile.x - target.tile.x).coerceIn(-1, 1)
-        val dy = (bot.tile.y - target.tile.y).coerceIn(-1, 1)
-        if (dx == 0 && dy == 0) return
-        val kx = bot.tile.x + dx * 2
-        val ky = bot.tile.y + dy * 2
-        val dest = Tile(kx, ky, bot.tile.level)
-        val anchor = bot.player.get<Tile>("bot_kite_anchor")
-        if (anchor != null && dest.distanceTo(anchor) > 5) return
-        if (area != null && dest !in Areas[area]) return
-        world.execute(bot.player, Walk(kx, ky))
-    }
-
-    private fun anchorIfNeeded(bot: Bot, target: Player) {
-        val current = bot.player.get<Int>("bot_kite_anchor_target")
-        if (current == target.index) return
-        bot.player["bot_kite_anchor"] = bot.tile
-        bot.player["bot_kite_anchor_target"] = target.index
     }
 
     private fun search(bot: Bot, world: BotWorld): BehaviourState {
@@ -161,12 +140,15 @@ data class BotCastSpell(
      */
     private fun engage(bot: Bot, world: BotWorld, target: Player): Boolean {
         val player = bot.player
-        anchorIfNeeded(bot, target)
-        val spell = controlSpell(bot, target)
-        if (spell != null && castOn(player, world, target, spell)) {
-            return true
+        BotKite.anchor(bot, target)
+        // Casting would waste the weapon they switched to
+        if (!player.specialAttack) {
+            val spell = controlSpell(bot, target)
+            if (spell != null && castOn(player, world, target, spell)) {
+                return true
+            }
+            ensureAutocast(player, chooseSpell(bot, target), spellbook(bot))
         }
-        ensureAutocast(player, chooseSpell(bot, target), spellbook(bot))
         val attackOption = player.options.indexOf("Attack")
         if (attackOption == -1) return false
         return world.execute(player, InteractPlayer(target.index, attackOption))
@@ -250,15 +232,13 @@ data class BotCastSpell(
         val player = bot.player
         val maxHp = bot.levels.getMax(Skill.Constitution)
         val hpFraction = if (maxHp > 0) bot.levels.get(Skill.Constitution).toDouble() / maxHp else 1.0
-        // Re-evaluate only when target identity, frozen state, or HP bucket changes; otherwise reuse last spell.
+        val magic = bot.levels.get(Skill.Magic)
+        // Re-evaluate only when target identity, frozen state, magic level or HP bucket changes; otherwise reuse last spell.
         val hpBucket = (hpFraction * 4).toInt().coerceIn(0, 4)
-        val targetKey = (target.index shl 3) or (hpBucket shl 1) or (if (target.frozen) 1 else 0)
+        val targetKey = (target.index shl 11) or (magic.coerceIn(0, 127) shl 4) or (hpBucket shl 1) or (if (target.frozen) 1 else 0)
         if (player["autocast_choice_key", Int.MIN_VALUE] == targetKey) {
             return player["autocast_choice_spell"]
         }
-        val magic = bot.levels.get(Skill.Magic)
-        // Multi-target spells only matter in multi-combat zones; skip the spiral scan otherwise.
-        val multi = bot.player.inMultiCombat
         val freeze = priority != null && !target.frozen && priority.check(target)
         val fam = when {
             freeze -> "ice"
@@ -266,20 +246,15 @@ data class BotCastSpell(
             !target.frozen && magic >= 58 -> "ice"
             else -> family
         }
-        val tier = when {
-            multi && magic >= 94 -> "barrage"
-            multi && magic >= 70 -> "burst"
-            magic >= 84 -> "blitz"
-            magic >= 58 -> "rush"
-            else -> null
-        } ?: return null
-        val spell = "${fam}_$tier"
+        // The strongest they can cast, though hitting everyone around is worth more than some damage
+        val tiers = if (player.inMultiCombat) listOf("barrage", "burst", "blitz", "rush") else listOf("barrage", "blitz", "burst", "rush")
+        val spell = tiers.map { "${fam}_$it" }.firstOrNull { castable(player, ANCIENT_SPELLBOOK, it) } ?: return null
         player["autocast_choice_key"] = targetKey
         player["autocast_choice_spell"] = spell
         return spell
     }
 
-    private companion object {
+    companion object {
         private const val ICE_RUSH_LEVEL = 58
         private const val TELE_BLOCK = "teleport_block"
         private const val TELE_BLOCK_CLOCK = "bot_tele_block"
