@@ -2,7 +2,9 @@ package content.minigame.bounty_hunter
 
 import content.area.wilderness.inWilderness
 import content.area.wilderness.wildernessLevel
+import content.bot.BotTeam.Companion.teamedWith
 import content.bot.isBot
+import content.entity.combat.underAttack
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
@@ -45,7 +47,7 @@ class BountyTargets : Script {
 
     init {
         playerSpawn {
-            if (!bountyWorld || isBot) {
+            if (!bountyHunter) {
                 return@playerSpawn
             }
             resume()
@@ -199,9 +201,10 @@ class BountyTargets : Script {
         if (random.nextInt(half) > get("bounty_bullseye", 0) - half) {
             return
         }
-        val target = Players
-            .filter { it != this && available(it) && abs(it.combatLevel - combatLevel) <= 5 }
-            .minByOrNull { abs(it.combatLevel - combatLevel) }
+        val target = closest { available(it) && it.isBot == isBot }
+            // Bots make up for a lack of players, giving up on each other for one
+            ?: closest { !isBot && it.isBot && available(it) }
+            ?: closest { !isBot && it.isBot && huntsBot(it) }?.also { bot -> target(bot)?.let(::abandoned) }
             ?: return
         pair(this, target)
         pair(target, this)
@@ -209,7 +212,13 @@ class BountyTargets : Script {
         point(target, this)
     }
 
-    private fun available(player: Player) = !player.isBot && player.inWilderness && !player.dead && !player.contains("bounty_target") && player["bounty_bullseye", 0] >= half
+    private fun Player.closest(predicate: (Player) -> Boolean): Player? = Players
+        .filter { it != this && !teamedWith(it) && abs(it.combatLevel - combatLevel) <= 5 && predicate(it) }
+        .minByOrNull { abs(it.combatLevel - combatLevel) }
+
+    private fun huntsBot(player: Player) = player.inWilderness && !player.dead && !player.underAttack && target(player)?.isBot == true
+
+    private fun available(player: Player) = player.bountyHunter && player.inWilderness && !player.dead && !player.contains("bounty_target") && player["bounty_bullseye", 0] >= half
 
     private fun pair(player: Player, target: Player) {
         player["bounty_target"] = target.accountName
@@ -222,6 +231,9 @@ class BountyTargets : Script {
      * Point an arrow over the head of a nearby target or towards one out of sight
      */
     private fun point(player: Player, target: Player) {
+        if (player.isBot) {
+            return
+        }
         val visible = player.tile.within(target.tile, 14)
         if (visible && player["bounty_target_visible", false]) {
             return

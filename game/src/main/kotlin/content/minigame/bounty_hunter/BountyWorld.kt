@@ -1,5 +1,6 @@
 package content.minigame.bounty_hunter
 
+import content.bot.bot
 import content.bot.isBot
 import content.entity.combat.attacking
 import content.entity.combat.target
@@ -37,6 +38,18 @@ val bountyWorld: Boolean
  */
 val Player.restrictedToBountyWorld: Boolean
     get() = bountyWorld && !isBot && !isAdmin()
+
+/**
+ * Whether [this] can hunt and be hunted by other players, of all bots only those made for it do
+ */
+val Player.bountyHunter: Boolean
+    get() = bountyWorld && (!isBot || bountyBot)
+
+/**
+ * Whether [this] is a bot which fights in bounty worlds
+ */
+val Player.bountyBot: Boolean
+    get() = isBot && bot.allocation == "bounty_world"
 
 /**
  * Limits a bounty world to Edgeville, the Grand Exchange, the Monastery and the Wilderness
@@ -89,7 +102,7 @@ class BountyWorld : Script {
         }
 
         teleportDestination { destination ->
-            if (!restrictedToBountyWorld || !outOfBounds(destination)) {
+            if ((!restrictedToBountyWorld && !(bountyWorld && bountyBot)) || !outOfBounds(destination)) {
                 return@teleportDestination destination
             }
             // Teleporting home has already placed them in their house
@@ -104,7 +117,7 @@ class BountyWorld : Script {
         }
 
         variableSet("in_wilderness") { _, _, to ->
-            if (!bountyWorld || isBot) {
+            if (!bountyHunter) {
                 return@variableSet
             }
             if (to == true) {
@@ -147,7 +160,7 @@ class BountyWorld : Script {
     private fun outOfBounds(tile: Tile) = bounds.none { tile in it.area }
 
     private fun Player.markSkull() {
-        if (bountyWorld && !isBot && !skulled) {
+        if (bountyHunter && !skulled) {
             skull()
         }
     }

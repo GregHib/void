@@ -6,6 +6,7 @@ import content.entity.combat.killer
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.type.random
@@ -20,12 +21,16 @@ class BountyDrops(private val dropTables: DropTables) : Script {
 
     init {
         playerDeath {
-            if (!bountyWorld || isBot) {
+            if (!bountyHunter) {
                 return@playerDeath
+            }
+            if (isBot) {
+                // Their equipment is free, so handing it over would flood the economy
+                it.dropItems = false
             }
             // Damage dealt before logging out and back in belongs to a player who is no longer in the world
             val killer = (killer as? Player)?.let { dealer -> Players.findByAccount(dealer.accountName) } ?: return@playerDeath
-            if (killer == this || killer.isBot || killer.contains("logged_out") || (!inFullPvp && !finishingFight(killer))) {
+            if (killer == this || !killer.bountyHunter || killer.contains("logged_out") || (!inFullPvp && !finishingFight(killer))) {
                 return@playerDeath
             }
             val target = killer.hunts(this)
@@ -38,6 +43,12 @@ class BountyDrops(private val dropTables: DropTables) : Script {
             } else {
                 killer.inc("bounty_rogue_kills")
             }
+            if (isBot) {
+                it.loot.add(Item("bones"))
+            }
+            if (killer.isBot) {
+                return@playerDeath
+            }
             val risk = risk()
             val risked = killer.risksEnough() && risk >= 1.0
             val potential = if (target) killer.earningPotential + 50 else killer.earningPotential
@@ -49,6 +60,9 @@ class BountyDrops(private val dropTables: DropTables) : Script {
             // Kills which cost nobody anything would be free supplies
             if (target || risked) {
                 it.loot.addAll(loot(killer, potential, target))
+            }
+            if (isBot) {
+                it.loot.addAll(generated(killer, if (risked) potential else 0))
             }
         }
     }
@@ -69,6 +83,24 @@ class BountyDrops(private val dropTables: DropTables) : Script {
         }
         if (random.nextInt(100) < potential) {
             roll(loot, "bounty_equipment", killer)
+        }
+        return loot
+    }
+
+    /**
+     * Stands in for the items of a bot, how much depends on the potential used and how good on their level.
+     * Based on what kills gave in footage from 2009 and 2010, when all loot was generated. The amounts and rates are a guess.
+     */
+    private fun Player.generated(killer: Player, potential: Int): List<Item> {
+        val loot = mutableListOf<Item>()
+        val tier = when {
+            combatLevel < 60 -> "low"
+            combatLevel < 100 -> "mid"
+            else -> "high"
+        }
+        roll(loot, "bounty_generated_food_$tier", killer)
+        repeat(potential.coerceAtMost(MAX_EARNING_POTENTIAL) / 25) {
+            roll(loot, "bounty_generated_$tier", killer)
         }
         return loot
     }

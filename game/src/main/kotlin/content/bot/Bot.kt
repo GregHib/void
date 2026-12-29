@@ -8,6 +8,7 @@ import content.bot.behaviour.action.BotAction
 import content.bot.behaviour.action.BotChase
 import content.bot.behaviour.action.BotGoTo
 import content.bot.behaviour.action.BotGoToNearest
+import content.bot.behaviour.action.BotTravel
 import content.bot.behaviour.activity.BotActivity
 import content.bot.behaviour.perception.BotCombatContext
 import world.gregs.voidps.engine.data.definition.AreaDefinition
@@ -30,6 +31,13 @@ data class Bot(val player: Player) : Character by player {
     var evaluate = mutableSetOf<String>()
     var combatContext: BotCombatContext? = null
     var chase: BotChase? = null
+    var travel: BotTravel? = null
+
+    /**
+     * The player this bot would rather fight than anyone else in range
+     */
+    var quarry: Player? = null
+    var team: BotTeam? = null
 
     /**
      * Forces the manager to always (re)assign this activity id instead of picking from [available] or [previous].
@@ -98,6 +106,8 @@ data class Bot(val player: Player) : Character by player {
     internal fun reset() {
         frames.clear()
         chase = null
+        travel = null
+        quarry = null
     }
 
     internal fun queue(frame: BehaviourFrame) {

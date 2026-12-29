@@ -1,0 +1,101 @@
+# One activity per gear tier, the hot spots get deeper with the level
+
+[bounty_melee_low]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "superhuman_strength", eat = 45, loadout = "bounty_melee_low", skill = "strength" }
+
+[bounty_melee_mid]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_mid", weapon = "dragon_scimitar" }
+
+[bounty_melee_high]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_high", weapon = "abyssal_whip" }
+
+[bounty_melee_elite]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_melee_elite", weapon = "chaotic_rapier" }
+
+[bounty_ranged_low]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "sharp_eye", eat = 45, loadout = "bounty_ranged_low", skill = "ranged" }
+
+[bounty_ranged_mid]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_mid", skill = "ranged" }
+
+[bounty_ranged_high]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_high", skill = "ranged" }
+
+[bounty_ranged_elite]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "leech_ranged", eat = 55, loadout = "bounty_ranged_high", skill = "ranged" }
+
+[bounty_magic_low]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "mystic_will", eat = 45, loadout = "bounty_magic_low" }
+
+[bounty_magic_mid]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_mid" }
+
+[bounty_magic_high]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_high" }
+
+[bounty_magic_elite]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "leech_magic", eat = 55, loadout = "bounty_magic_high" }
+
+[bounty_melee_pure_low]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_pure", weapon = "dragon_scimitar" }
+
+[bounty_melee_pure]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_pure", weapon = "dragon_scimitar" }
+
+[bounty_ranged_pure]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_pure", skill = "ranged" }
+
+[bounty_hybrid]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_hybrid" }
+
+[bounty_godsword]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_godsword", skill = "strength" }
+
+[bounty_melee_mid_team]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_multi", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_mid", weapon = "dragon_scimitar" }
+
+[bounty_ranged_high_team]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_multi", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_high", skill = "ranged" }
+
+[bounty_melee_elite_team]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_multi", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_melee_elite", weapon = "chaotic_rapier" }

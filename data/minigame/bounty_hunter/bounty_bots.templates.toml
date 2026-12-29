@@ -1,0 +1,118 @@
+# Bounty world bots: hunt for a target, fight it and get out once they're losing. Being back at the bank restocks them.
+# Special attacks are saved for a target weak enough to be finished off.
+
+[bounty_melee]
+actions = [
+    { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { flee = { area = "edgeville_bank", if = { losing = { } } } },
+    { restart = { success = { skill = { id = "constitution", min = 200 } } } },
+]
+reactive = [
+    { eat = { heal_percent = "$eat" } },
+    # Prayers follow the attacker's style a tick late, as people do
+    { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
+    { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
+    { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
+    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    # Food and then a brew on the same tick heals the most
+    { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
+    { drink_potion = { item = "super_restore_*", skill = "strength", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
+    { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_attack_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_defence_*", skill = "defence", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "strength_potion_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "attack_potion_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
+    { spec_attack = { weapon = "dragon_dagger_p++", fallback = "$weapon", min_energy = 250, if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
+    { cast_vengeance = { } },
+    { summon_familiar = { if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+]
+setup = [
+    { loadout = { id = "$loadout" } },
+]
+
+[bounty_wielded]
+actions = [
+    { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { flee = { area = "edgeville_bank", if = { losing = { } } } },
+    { restart = { success = { skill = { id = "constitution", min = 200 } } } },
+]
+reactive = [
+    { eat = { heal_percent = "$eat" } },
+    # Prayers follow the attacker's style a tick late, as people do
+    { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
+    { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
+    { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
+    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    # Food and then a brew on the same tick heals the most
+    { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
+    { drink_potion = { item = "super_restore_*", skill = "$skill", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
+    { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_attack_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_defence_*", skill = "defence", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "strength_potion_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "attack_potion_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_ranging_potion_*", skill = "ranged", if = { clock = { id = "fight_starting" } } } },
+    { spec_attack = { if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
+    { cast_vengeance = { } },
+    { summon_familiar = { if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+]
+setup = [
+    { loadout = { id = "$loadout" } },
+]
+
+[bounty_magic]
+actions = [
+    { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
+    { cast_spell = { family = "ice", radius = 10, delay = 1, kite = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { flee = { area = "edgeville_bank", if = { losing = { } } } },
+    { restart = { success = { skill = { id = "constitution", min = 200 } } } },
+]
+reactive = [
+    { eat = { heal_percent = "$eat" } },
+    # Prayers follow the attacker's style a tick late, as people do
+    { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
+    { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
+    { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
+    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    # Food and then a brew on the same tick heals the most
+    { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
+    { drink_potion = { item = "super_restore_*", skill = "magic", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
+    { drink_potion = { item = "super_magic_potion_*", skill = "magic", if = { clock = { id = "fight_starting" } } } },
+]
+setup = [
+    { loadout = { id = "$loadout" } },
+]
+
+[bounty_hybrid]
+actions = [
+    { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { flee = { area = "edgeville_bank", if = { losing = { } } } },
+    { restart = { success = { skill = { id = "constitution", min = 200 } } } },
+]
+reactive = [
+    { eat = { heal_percent = "$eat" } },
+    # Prayers follow the attacker's style a tick late, as people do
+    { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
+    { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
+    { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
+    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
+    # Food and then a brew on the same tick heals the most
+    { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
+    { drink_potion = { item = "super_restore_*", skill = "strength", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
+    { switch_loadout = { counter_attacker = true, cooldown = 3, swaps_per_tick = 4 } },
+    { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
+]
+setup = [
+    { loadout = { id = "$loadout" } },
+]

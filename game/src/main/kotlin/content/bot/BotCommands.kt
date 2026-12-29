@@ -413,6 +413,9 @@ class BotCommands(
             // Allocate before suspending so bots spawned together are counted
             val role = forced ?: allocation.allocate(members(allocation.id))
             bot.role = role?.id
+            if (role != null && role.teamSize > 1) {
+                joinTeam(bot, role)
+            }
             if (role != null) {
                 player.tile = tile
             }
@@ -446,6 +449,12 @@ class BotCommands(
                 loading.remove(name)
             }
         }
+    }
+
+    private fun joinTeam(bot: Bot, role: BotRole) {
+        val team = members(bot.allocation!!).firstNotNullOfOrNull { other -> other.team?.takeIf { other.role == role.id && it.members.size < it.size } } ?: BotTeam(role.teamSize)
+        team.members.add(bot)
+        bot.team = team
     }
 
     /**

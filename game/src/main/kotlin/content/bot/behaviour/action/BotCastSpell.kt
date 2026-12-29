@@ -180,6 +180,9 @@ data class BotCastSpell(
         if (bot.combatContext?.hasEnemy(filter) == false) {
             return null
         }
+        if (filter == null) {
+            BotFightPlayer.quarry(bot, radius)?.let { return it }
+        }
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
             val enemies = BotFightPlayer.enemiesAt(bot, tile)
             val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }

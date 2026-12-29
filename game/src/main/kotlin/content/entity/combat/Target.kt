@@ -5,6 +5,7 @@ import content.area.wilderness.Wilderness
 import content.area.wilderness.inPvp
 import content.area.wilderness.inSingleCombat
 import content.area.wilderness.inWilderness
+import content.bot.BotTeam.Companion.teamedWith
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
@@ -113,6 +114,9 @@ object Target {
             }
             if (!Settings["combat.pvp", true]) {
                 if (message) source.message("Player-vs-player has been disabled in this world.")
+                return false
+            }
+            if (source.teamedWith(target)) {
                 return false
             }
             val finishing = source.finishingFight(target)

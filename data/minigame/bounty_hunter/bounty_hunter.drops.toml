@@ -87,3 +87,98 @@ drops = [
     { id = "brawling_gloves_fishing", charges = 442, members = true },
     { id = "brawling_gloves_cooking", charges = 1202, members = true },
 ]
+
+# Stand in for what a bot would have dropped, going by the loot in footage from 2009 and 2010. The rates and amounts are guesses
+[bounty_generated_food_low]
+roll = 8
+drops = [
+    { id = "lobster", min = 2, max = 5, chance = 4 },
+    { id = "swordfish", min = 2, max = 4, chance = 2 },
+    { id = "meat_pizza_half", min = 1, max = 3 },
+    { id = "strength_potion_4" },
+]
+
+[bounty_generated_food_mid]
+roll = 12
+drops = [
+    { id = "swordfish", min = 2, max = 6, chance = 3 },
+    { id = "monkfish", min = 2, max = 5, chance = 2, members = true },
+    { id = "shark", min = 1, max = 4, chance = 2, members = true },
+    { id = "prayer_potion_3", chance = 2, members = true },
+    { id = "super_strength_3", members = true },
+    { id = "super_attack_3", members = true },
+    { id = "wild_pie", min = 1, max = 2, members = true },
+]
+
+[bounty_generated_food_high]
+roll = 14
+drops = [
+    { id = "shark", min = 3, max = 8, chance = 5, members = true },
+    { id = "super_restore_3", min = 1, max = 2, chance = 2, members = true },
+    { id = "saradomin_brew_3", min = 1, max = 2, chance = 2, members = true },
+    { id = "super_strength_4", members = true },
+    { id = "super_attack_4", members = true },
+    { id = "super_defence_4", members = true },
+    { id = "summer_pie", min = 1, max = 3, members = true },
+    { id = "potato_with_cheese", min = 2, max = 4, members = true },
+]
+
+[bounty_generated_low]
+roll = 23
+drops = [
+    { id = "steel_arrow", min = 20, max = 80, chance = 3 },
+    { id = "mithril_arrow", min = 15, max = 50, chance = 2 },
+    { id = "chaos_rune", min = 10, max = 40, chance = 2 },
+    { id = "mithril_scimitar", chance = 3 },
+    { id = "mithril_platebody", chance = 2 },
+    { id = "mithril_full_helm", chance = 2 },
+    { id = "adamant_scimitar", chance = 2 },
+    { id = "adamant_platelegs" },
+    { id = "adamant_kiteshield" },
+    { id = "amulet_of_strength", chance = 2 },
+    { id = "amulet_of_power" },
+    { id = "willow_shortbow", members = true },
+    { id = "green_dragonhide_vambraces" },
+]
+
+[bounty_generated_mid]
+roll = 30
+drops = [
+    { id = "mithril_arrow", min = 30, max = 100, chance = 3 },
+    { id = "adamant_arrow", min = 20, max = 60, chance = 2 },
+    { id = "death_rune", min = 15, max = 50, chance = 3 },
+    { id = "chaos_rune", min = 30, max = 80, chance = 2 },
+    { id = "adamant_platebody", chance = 3 },
+    { id = "adamant_warhammer", chance = 2 },
+    { id = "rune_longsword", chance = 2 },
+    { id = "rune_mace", chance = 2 },
+    { id = "rune_scimitar" },
+    { id = "rune_full_helm" },
+    { id = "green_dragonhide_chaps", chance = 3 },
+    { id = "green_dragonhide_vambraces", chance = 2 },
+    { id = "magic_shortbow", members = true },
+    { id = "dragon_dagger", members = true },
+    { id = "amulet_of_glory_4", members = true },
+    { id = "combat_bracelet_4", members = true },
+]
+
+[bounty_generated_high]
+roll = 48
+drops = [
+    { id = "rune_platebody", chance = 4 },
+    { id = "rune_platelegs", chance = 4 },
+    { id = "rune_plateskirt", chance = 2 },
+    { id = "rune_2h_sword", chance = 3 },
+    { id = "black_dragonhide_body", chance = 3, members = true },
+    { id = "magic_shortbow", chance = 3, members = true },
+    { id = "dragon_dagger", chance = 4, members = true },
+    { id = "amulet_of_glory_4", chance = 3, members = true },
+    { id = "combat_bracelet_4", chance = 3, members = true },
+    { id = "helm_of_neitiznot", chance = 3, members = true },
+    { id = "toktz_ket_xil", chance = 2, members = true },
+    { id = "ruby_bolts", min = 20, max = 60, chance = 3, members = true },
+    { id = "astral_rune", min = 30, max = 100, chance = 3, members = true },
+    { id = "death_rune", min = 50, max = 150, chance = 4 },
+    { id = "adamant_arrow", min = 50, max = 150, chance = 3 },
+    { id = "dragon_boots", members = true },
+]

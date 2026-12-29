@@ -1,0 +1,21 @@
+# What bounty world bots say to other players, chance is out of 100
+[bounty_bot_chat]
+row_id = "string"
+chance = "int"
+lines = "list<string>"
+
+[.fight]
+chance = 15
+lines = ["gl", "gl hf", "fight", "1v1", "come here", "sit", "you're mine", "nice gear", "here we go"]
+
+[.kill]
+chance = 40
+lines = ["gf", "gf m8", "good fight", "sit", "too easy", "ez", "ty for the loot", "close one", "unlucky"]
+
+[.death]
+chance = 40
+lines = ["gf", "wow", "nice hits", "lucky", "omg", "lag", "one hit off", "rematch?"]
+
+[.flee]
+chance = 25
+lines = ["brb", "outta food", "not today", "no thanks", "cya", "bbl"]

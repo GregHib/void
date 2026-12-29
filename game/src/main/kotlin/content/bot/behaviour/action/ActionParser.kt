@@ -223,6 +223,18 @@ sealed class ActionParser {
         }
     }
 
+    object HuntParser : ActionParser() {
+        override val required = setOf("spots", "target", "success")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotHunt(map["spots"] as String, map["target"] as String, requirement(map, "success").single())
+    }
+
+    object FleeParser : ActionParser() {
+        override val required = setOf("area", "if")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotFlee(map["area"] as String, requirement(map, "if").single())
+    }
+
     object InterfaceParser : ActionParser() {
         override val required = setOf("option", "id")
         override val optional = setOf("success", "if")
@@ -483,6 +495,8 @@ sealed class ActionParser {
             "switch_loadout" to SwitchLoadoutParser,
             "equip_loadout" to EquipLoadoutParser,
             "retreat" to RetreatParser,
+            "hunt" to HuntParser,
+            "flee" to FleeParser,
             "interface_close" to CloseInterfaceParser,
             "continue" to DialogueParser,
             "enter" to EnterParser,

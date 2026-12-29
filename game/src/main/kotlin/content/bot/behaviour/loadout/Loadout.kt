@@ -5,6 +5,7 @@ import content.bot.behaviour.condition.BotItem
 import content.entity.player.bank.bank
 import content.entity.player.bank.ownsItem
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -141,19 +142,24 @@ data class Loadout(
         val selected = best(player)
         val worn = player.equipment.transaction {
             for ((slot, item) in selected) {
-                val id = item.primaryId ?: continue
+                val id = item.primaryId?.takeIf(::available) ?: continue
                 set(slot.index, botItem(id, item.min ?: 1))
             }
         }
         val items = bestInventory(player)
         val carried = player.inventory.transaction {
             for (item in items) {
-                val id = item.primaryId ?: continue
+                val id = item.primaryId?.takeIf(::available) ?: continue
                 addBotItem(id, item.min ?: 1)
             }
         }
         return worn && carried
     }
+
+    /**
+     * Free worlds have no members items, those without a free alternative are left out
+     */
+    private fun available(id: String) = World.members || !ItemDefinitions.get(id).members
 
     /**
      * Add the best item [player] can equip for every slot and the loadout's inventory to their inventory,

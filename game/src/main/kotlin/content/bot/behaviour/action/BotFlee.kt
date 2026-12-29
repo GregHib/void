@@ -1,0 +1,123 @@
+package content.bot.behaviour.action
+
+import content.area.wilderness.inWilderness
+import content.area.wilderness.wildernessLevel
+import content.bot.Bot
+import content.bot.behaviour.BehaviourFrame
+import content.bot.behaviour.BehaviourState
+import content.bot.behaviour.BotWorld
+import content.bot.behaviour.Reason
+import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
+import content.bot.behaviour.condition.Condition
+import content.entity.effect.frozen
+import content.entity.effect.frozenImmune
+import content.skill.magic.book.modern.teleBlocked
+import content.skill.magic.jewellery.jewelleryTeleport
+import content.skill.magic.spell.spell
+import world.gregs.voidps.engine.GameLoop
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.move.running
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.collision.random
+import world.gregs.voidps.network.client.instruction.InteractInterface
+import world.gregs.voidps.network.client.instruction.InteractPlayer
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+
+/**
+ * Gets away from a fight and all the way back to [area] if [condition] holds, teleporting if it's possible or running if not.
+ * Unlike [BotRetreat] being attacked doesn't stop it, only being frozen makes a bot turn around and fight.
+ */
+data class BotFlee(val area: String, val condition: Condition) : BotAction {
+    override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
+        if (!condition.check(bot.player)) {
+            return BehaviourState.Success
+        }
+        bot.travel = null
+        bot.player.running = true
+        // Lets others know, e.g. for something to say
+        bot.player["bot_fled"] = GameLoop.tick
+        return BehaviourState.Running
+    }
+
+    override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
+        val player = bot.player
+        if (player.dead || player.queue.contains("teleport")) {
+            return BehaviourState.Running
+        }
+        val area = Areas.getOrNull(area)?.area ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$area'."))
+        if (player.tile in area) {
+            bot.travel = null
+            return BehaviourState.Success
+        }
+        if (player.inWilderness) {
+            if (teleport(player, world)) {
+                return BehaviourState.Running
+            }
+            if (player.frozen || canFreeze(bot)) {
+                return fightBack(bot, world)
+            }
+        }
+        if (bot.travel == null) {
+            bot.travel = area.random(player)?.let { BotTravel.to(bot, world, it) }
+        }
+        val state = bot.travel?.update(bot, world, frame)
+        if (state != BehaviourState.Running) {
+            bot.travel = null
+        }
+        return BehaviourState.Running
+    }
+
+    private fun teleport(player: Player, world: BotWorld): Boolean {
+        val level = player.wildernessLevel
+        if (player.teleBlocked || player.delayed || level > JEWELLERY_LEVEL) {
+            return false
+        }
+        val amulet = player.equipped(EquipSlot.Amulet).id
+        if (amulet.startsWith("amulet_of_glory_") && amulet.last().isDigit()) {
+            player.mode = EmptyMode
+            return jewelleryTeleport(player, "equipment", EquipSlot.Amulet.index, Areas["edgeville_teleport"])
+        }
+        if (level > TABLET_LEVEL) {
+            return false
+        }
+        val index = player.inventory.items.indexOfFirst { it.id == TABLET }
+        if (index == -1) {
+            return false
+        }
+        player.mode = EmptyMode
+        val item = player.inventory[index].def
+        return world.execute(player, InteractInterface(149, 0, item.id, index, item.options.indexOf("Break")))
+    }
+
+    /**
+     * Whether a spell can stop the pursuer without losing any ground
+     */
+    private fun canFreeze(bot: Bot): Boolean {
+        val player = bot.player
+        if (!player.spell.startsWith("ice_") || player.hasClock("action_delay")) {
+            return false
+        }
+        val pursuer = BotFightPlayer.nearestEnemy(bot, SPELL_RANGE) ?: return false
+        return !pursuer.frozen && !pursuer.frozenImmune
+    }
+
+    private fun fightBack(bot: Bot, world: BotWorld): BehaviourState {
+        bot.travel = null
+        if (bot.player.combatTarget() == null) {
+            val pursuer = BotFightPlayer.nearestEnemy(bot, SPELL_RANGE) ?: return BehaviourState.Running
+            world.execute(bot.player, InteractPlayer(pursuer.index, bot.player.options.indexOf("Attack")))
+        }
+        return BehaviourState.Running
+    }
+
+    private companion object {
+        private const val JEWELLERY_LEVEL = 30
+        private const val TABLET_LEVEL = 20
+        private const val TABLET = "varrock_teleport"
+        private const val SPELL_RANGE = 10
+    }
+}

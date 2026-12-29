@@ -70,7 +70,7 @@ data class BotFightPlayer(
         success?.check(bot.player) == true -> BehaviourState.Success
         bot.mode is PlayerOnPlayerInteract -> handleEngaged(bot, world)
         // Once an attack has started the interaction is replaced by combat movement
-        bot.mode is CombatMovement && priority != null -> switchToPriority(bot, world)
+        bot.mode is CombatMovement && (priority != null || bot.quarry != null) -> switchToPriority(bot, world)
         bot.mode is PlayerOnFloorItemInteract -> BehaviourState.Running
         bot.mode is EmptyMode -> search(bot, world)
         else -> null
@@ -83,8 +83,8 @@ data class BotFightPlayer(
             // sign of a teleport-out). Clear the stale interact so search() picks a new target
             // when the activity loops back via restart.
             bot.player.mode = EmptyMode
-        } else if (priority != null && !priority.check(mode.target)) {
-            val preferred = pickTarget(bot, priority)
+        } else {
+            val preferred = preferred(bot, mode.target)
             if (preferred != null) {
                 val option = bot.player.options.indexOf("Attack")
                 if (option != -1 && world.execute(bot.player, InteractPlayer(preferred.index, option))) {
@@ -97,20 +97,30 @@ data class BotFightPlayer(
     }
 
     /**
-     * Swaps the current target for a [priority] enemy in range when it isn't one already
+     * Swaps the current target for the one [preferred] in range
      */
     private fun switchToPriority(bot: Bot, world: BotWorld): BehaviourState? {
-        val priority = priority ?: return null
         val target = (bot.mode as? CombatMovement)?.target as? Player ?: return null
-        if (priority.check(target)) {
-            return null
-        }
-        val preferred = pickTarget(bot, priority) ?: return null
+        val preferred = preferred(bot, target) ?: return null
         val option = bot.player.options.indexOf("Attack")
         if (option == -1 || !world.execute(bot.player, InteractPlayer(preferred.index, option))) {
             return null
         }
         return BehaviourState.Running
+    }
+
+    /**
+     * The bot's quarry or a [priority] enemy in range when [target] isn't one already
+     */
+    private fun preferred(bot: Bot, target: Player): Player? {
+        if (target == bot.quarry) {
+            return null
+        }
+        val quarry = quarry(bot, radius)
+        if (quarry != null || priority == null || priority.check(target)) {
+            return quarry
+        }
+        return pickTarget(bot, priority)
     }
 
     /**
@@ -210,6 +220,9 @@ data class BotFightPlayer(
             if (bot.combatContext?.hasEnemy(filter) == false) {
                 return null
             }
+            if (filter == null) {
+                quarry(bot, radius)?.let { return it }
+            }
             // Weighted towards the closest few matches so a group of bots doesn't all pile onto the same target
             val candidates = ArrayList<Player>(CANDIDATES)
             for (tile in Spiral.spiral(bot.player.tile, radius)) {
@@ -222,6 +235,14 @@ data class BotFightPlayer(
             }
             if (candidates.size <= 1) return candidates.firstOrNull()
             return candidates.mapIndexed { index, player -> player to (CANDIDATES - index) * (CANDIDATES - index) }.weightedRandom()
+        }
+
+        /**
+         * [Bot.quarry] when they're within [radius] and can be attacked
+         */
+        fun quarry(bot: Bot, radius: Int): Player? {
+            val quarry = bot.quarry ?: return null
+            return quarry.takeIf { bot.player.tile.within(it.tile, radius) && it in enemiesAt(bot, it.tile) }
         }
 
         private const val CANDIDATES = 4
