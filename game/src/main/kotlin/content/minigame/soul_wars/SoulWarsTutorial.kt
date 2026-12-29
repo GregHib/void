@@ -390,9 +390,9 @@ class SoulWarsTutorial : Script {
      * Read from a much smaller recording than the rest, so the wording is less certain: https://youtu.be/yZYNSQVFfxA
      */
     private suspend fun Player.returned() {
-        npc<Neutral>("nomad_soul_wars_2", "Here we are. Just head south to the waiting rooms if you want to join a battle.")
+        npc<Neutral>(SoulWarsNomad.host(this), "Here we are. Just head south to the waiting rooms if you want to join a battle.")
         player<Quiz>("That's all well and good, but what do I get out of all of this?")
-        npc<Neutral>("nomad_soul_wars_2", "I can offer you experience in various skills, and items I have found on my travels.")
+        npc<Neutral>(SoulWarsNomad.host(this), "I can offer you experience in various skills, and items I have found on my travels.")
         SoulWarsNomad.offerGuide(this)
     }
 
