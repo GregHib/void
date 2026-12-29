@@ -45,9 +45,11 @@ class DarkBow : Script {
         npcCombatDamage(style = "range", handler = ::damage)
 
         combatSwing("dark_bow*", "range") { target ->
+            val required = Ammo.requiredAmount(weapon, specialAttack)
             if (specialAttack && SpecialAttack.drain(this)) {
                 val id: String = weapon.def.getOrNull("special") ?: return@combatSwing
                 CombatApi.special(this, target, id)
+                Ammo.remove(this, target, ammo, required)
                 return@combatSwing
             }
             anim("bow_accurate")
@@ -57,6 +59,7 @@ class DarkBow : Script {
             val time2 = shoot(ammo, target, false)
             hit(target, delay = time1)
             hit(target, delay = time2)
+            Ammo.remove(this, target, this.ammo, required)
         }
     }
 
