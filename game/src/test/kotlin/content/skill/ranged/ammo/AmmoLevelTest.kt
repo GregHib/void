@@ -34,10 +34,13 @@ class AmmoLevelTest : WorldTest() {
         "mithril_crossbow, black_bolts, adamant_bolts",
         "steel_crossbow, steel_bolts_p, black_bolts",
         "zaniks_crossbow, adamant_bolts, runite_bolts",
+        "zaniks_crossbow, diamond_bolts, diamond_bolts_e",
+        "ogre_bow, ogre_arrow, bronze_brutal",
         "comp_ogre_bow, rune_brutal, rune_arrow",
+        "comp_ogre_bow, ogre_arrow, bronze_arrow",
         "seeping_elm_shortbow, bathus_arrows, marmaros_arrows",
     )
-    fun `Weapons can't fire ammo of a higher level`(weapon: String, usable: String, unusable: String) {
+    fun `Weapons can't fire ammo which is too strong or not meant for them`(weapon: String, usable: String, unusable: String) {
         val player = archer(99)
         assertTrue(fires(player, weapon, usable)) { "$weapon should fire $usable" }
         assertEquals(false, fires(player, weapon, unusable)) { "$weapon shouldn't fire $unusable" }

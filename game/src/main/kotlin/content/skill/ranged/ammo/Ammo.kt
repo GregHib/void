@@ -109,6 +109,15 @@ class Ammo : Script {
         if (weapon.id == "chaotic_crossbow" && ammo.id.contains("_bolts")) {
             return true
         }
+        // Brutal arrows need the composite bow
+        // https://runescape.wiki/w/Brutal_arrow?oldid=3586733
+        if (weapon.id == "ogre_bow" && ammo.id != "ogre_arrow") {
+            return false
+        }
+        // https://runescape.wiki/w/Zanik%27s_crossbow?oldid=3800553
+        if (weapon.id == "zaniks_crossbow" && ammo.id.endsWith("_bolts_e")) {
+            return false
+        }
         if (weapon.id.startsWith("bow_class_") && ammo.id != weapon.id.replace("bow_", "arrows_")) {
             return false
         }
