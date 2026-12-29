@@ -1,5 +1,5 @@
 # PvP loadouts worn by Clan Wars bots, one per pvp_* template in minigame_combat.templates.toml.
-# The inventory holds food, potions, spec weapons, ammo, runes and the games necklace used to retreat.
+# The inventory holds food, potions, spec weapons, ammo and runes.
 
 [pvp_zerker]
 weapon = { id = "abyssal_whip" }
@@ -170,7 +170,6 @@ inventory = [
     { id = "astral_rune", min = 400 },
     { id = "earth_rune", min = 400 },
     { id = "dragon_dagger_p++", min = 1, equippable = true },
-    { id = "games_necklace_6", min = 1, equippable = true },
 ]
 
 [pvp_dangerous_ranged]
@@ -188,7 +187,6 @@ inventory = [
     { id = "super_restore_4", min = 1 },
     { id = "super_ranging_potion_4", min = 2 },
     { id = "rune_arrow", min = 10000 },
-    { id = "games_necklace_6", min = 1, equippable = true },
 ]
 
 # Worn on spawn, swaps to the magic kit carried in the inventory to counter melee attackers
@@ -206,7 +204,6 @@ inventory = [
     { id = "shark", min = 5 },
     { id = "super_restore_4", min = 2 },
     { id = "saradomin_brew_4", min = 2 },
-    { id = "games_necklace_6", min = 1, equippable = true },
 ]
 
 [pvp_dangerous_hybrid_magic]
@@ -242,5 +239,4 @@ inventory = [
     { id = "water_rune", min = 10000 },
     { id = "chaos_rune", min = 2500 },
     { id = "air_rune", min = 10000 },
-    { id = "games_necklace_6", min = 1, equippable = true },
 ]

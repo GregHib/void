@@ -248,7 +248,8 @@ internal class BarbarianTrainingTest : WorldTest() {
         player.npcOption(spot, "Harpoon")
         tickIf { player.inventory.isEmpty() }
 
-        assertTrue(player.inventory.contains("raw_swordfish") || player.inventory.contains("raw_tuna"))
+        // Always succeeding also makes the fish enormous
+        assertTrue(player.inventory.contains("big_swordfish"))
         assertTrue(player.experience.get(Skill.Strength) > 0)
         assertEquals(BarbarianTraining.DONE, player.barbarianTraining("barehand"))
     }

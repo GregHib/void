@@ -11,6 +11,7 @@ import world.gregs.voidps.cache.Cache
 import world.gregs.voidps.network.client.ConnectionTracker
 import world.gregs.voidps.network.login.protocol.finish
 import world.gregs.voidps.network.login.registration.RegistrationResponse
+import java.nio.channels.ClosedChannelException
 import java.util.*
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -52,7 +53,15 @@ class GameServer(
                 supervisorScope {
                     logger.info { "Listening for requests on port $port..." }
                     while (isActive) {
-                        val socket = server.accept()
+                        val socket = try {
+                            server.accept()
+                        } catch (e: ClosedChannelException) {
+                            // stop() closes the socket right after cancelling, which can land between the isActive check and accept()
+                            if (isActive) {
+                                throw e
+                            }
+                            break
+                        }
                         if (open.incrementAndGet() > maxConnections) {
                             open.decrementAndGet()
                             logger.warn { "Connection limit of $maxConnections reached, rejecting ${socket.remoteAddress}" }

@@ -19,7 +19,6 @@ import world.gregs.voidps.engine.data.config.VariableDefinition.Companion.persis
 import world.gregs.voidps.engine.data.definition.*
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
-import world.gregs.voidps.engine.entity.character.player.rights
 import kotlin.math.max
 
 class MetaCommands(
@@ -200,7 +199,7 @@ class MetaCommands(
         )
         val commands = Commands.commands.values
             .filter {
-                player.rights.ordinal >= it.rights.ordinal &&
+                Commands.allowed(player, it) &&
                     (
                         filter == null ||
                             it.name.contains(filter, ignoreCase = true) ||

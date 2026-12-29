@@ -5,6 +5,12 @@ xp = "int"
 chance = "range"
 bait = "item"
 bait_default = "empty_box_fish"
+# Agility level needed to catch two at once and the level the chance stops rising at
+# https://web.archive.org/web/20110119192334/http://www.runescape.com/kbase/guid/fishing_extra_features
+agility = "range"
+# Guess, the best source is sharks caught per hour rising 4-9% with the levels to catch two
+# https://runescape.wiki/w/Raw_shark?oldid=3649256
+double_chance = "range"
 
 [.casket]
 level = 16
@@ -201,6 +207,8 @@ chance = [3, 30]
 level = 76
 xp = 110
 chance = [3, 40]
+agility = [76, 99]
+double_chance = [1, 24]
 
 [.raw_short_finned_eel]
 level = 40
@@ -216,6 +224,8 @@ chance = [48, 256]
 level = 50
 xp = 100
 chance = [4, 48]
+agility = [50, 80]
+double_chance = [1, 24]
 
 [.raw_trout]
 level = 20
@@ -227,6 +237,8 @@ bait = "feather"
 level = 35
 xp = 80
 chance = [8, 64]
+agility = [35, 70]
+double_chance = [1, 24]
 
 [.raw_vile_fish]
 level = 1

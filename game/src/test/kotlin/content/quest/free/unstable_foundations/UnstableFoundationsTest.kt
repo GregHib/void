@@ -71,6 +71,23 @@ class UnstableFoundationsTest : WorldTest() {
     }
 
     @Test
+    fun `Active tutorial spawn and task tab preserve quest phase and native pinned task`() {
+        for ((stage, task) in listOf("camera" to 3522, "supplies" to 3511, "ladder" to 3519)) {
+            val player = tutorial(stage, "relogin_$stage")
+            assertTrue(player.inUnstableFoundations)
+            assertEquals(stage, player.quest(quest))
+            assertEquals("unstable_foundations", player.get("task_area", ""))
+            assertEquals(task, player.get("task_pinned", -1))
+            player.open("task_system")
+            tick()
+            assertEquals(stage, player.quest(quest))
+            assertEquals(task, player.get("task_pinned", -1))
+            assertEquals(task, player.get("task_slot_1", -1))
+            assertEquals(1, player.get("task_slot_selected", -1))
+        }
+    }
+
+    @Test
     fun `Cellar is private and uses the stock quest terrain`() {
         val first = tutorial("camera", "first")
         val second = tutorial("camera", "second")
