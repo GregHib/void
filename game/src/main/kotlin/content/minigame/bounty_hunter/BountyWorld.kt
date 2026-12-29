@@ -4,6 +4,8 @@ import content.bot.isBot
 import content.entity.player.combat.CombatLevel
 import content.entity.player.effect.skull
 import content.entity.world.music.unlockTrack
+import content.quest.instanceOffset
+import content.skill.construction.House.Companion.leaveHouse
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
@@ -57,19 +59,24 @@ class BountyWorld : Script {
         }
 
         moved {
-            if (!restricted(this) || contains("random_event") || !outOfBounds(tile) || queue.contains("bounty_world_bounds")) {
+            if (!restricted(this) || contains("random_event") || !outOfBounds(original()) || queue.contains("bounty_world_bounds")) {
                 return@moved
             }
             // Moving again while the other movement handlers are still running would leave them with the wrong tile
             strongQueue("bounty_world_bounds") {
-                if (outOfBounds(tile)) {
+                if (outOfBounds(original())) {
                     tele(southOfWall)
                 }
             }
         }
 
         teleportDestination { destination ->
-            if (restricted(this) && outOfBounds(destination)) Areas["edgeville_teleport"].random() else destination
+            if (!restricted(this) || !outOfBounds(destination)) {
+                return@teleportDestination destination
+            }
+            // Teleporting home has already placed them in their house
+            leaveHouse(teleport = false)
+            Areas["edgeville_teleport"].random()
         }
 
         playerDeath {
@@ -100,6 +107,11 @@ class BountyWorld : Script {
     }
 
     private fun restricted(player: Player) = bountyWorld && !player.isBot && !player.isAdmin()
+
+    /**
+     * Where the player would be outside of an instance
+     */
+    private fun Player.original() = tile.minus(instanceOffset())
 
     private fun outOfBounds(tile: Tile) = bounds.none { tile in it.area }
 

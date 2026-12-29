@@ -124,7 +124,7 @@ object Target {
                 if (message) source.message("That player is not in the wilderness.")
                 return false
             }
-            if (target.inWilderness) {
+            if (target.inWilderness && !finishing) {
                 val range = Wilderness.combatRange(source)
                 if (target.combatLevel !in range) {
                     if (message) {

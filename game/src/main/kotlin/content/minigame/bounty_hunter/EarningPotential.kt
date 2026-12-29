@@ -57,12 +57,21 @@ class EarningPotential : Script {
             Timer.CONTINUE
         }
 
-        // Escaping a fight by teleporting costs a fifth
+        // Escaping a fight by teleporting costs a fifth, once it's certain to succeed
         teleportTakeOff("*") { item ->
             if (bountyWorld && inWilderness && underAttack && attacker is Player && item != "ring_of_life") {
-                earningPotential -= earningPotential / 5
+                set("bounty_escaping", true)
+            } else {
+                clear("bounty_escaping")
             }
             true
+        }
+
+        teleportLand("*") {
+            if (contains("bounty_escaping")) {
+                clear("bounty_escaping")
+                earningPotential -= earningPotential / 5
+            }
         }
     }
 

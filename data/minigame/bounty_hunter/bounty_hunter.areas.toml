@@ -35,11 +35,47 @@ y = [4672, 4735]
 tags = ["bounty_world"]
 
 [bounty_world_corporeal_beast_lair]
-x = [2944, 3007]
+x = [2880, 3007]
 y = [4352, 4415]
 tags = ["bounty_world"]
 
 [bounty_world_mage_arena_bank]
 x = [2496, 2559]
 y = [4672, 4735]
+tags = ["bounty_world"]
+
+[bounty_world_bork_lair]
+x = [3072, 3135]
+y = [5504, 5567]
+tags = ["bounty_world"]
+
+[bounty_world_chaos_altar]
+x = [2240, 2303]
+y = [4800, 4863]
+tags = ["bounty_world"]
+
+[bounty_world_fist_of_guthix]
+x = [1664, 1727]
+y = [5568, 5631]
+tags = ["bounty_world"]
+
+# Resource dungeons entered from the Edgeville dungeon and the chaos tunnels
+[bounty_world_edgeville_hill_giants_resource_dungeon]
+x = [1088, 1151]
+y = [4544, 4607]
+tags = ["bounty_world"]
+
+[bounty_world_edgeville_east_resource_dungeon]
+x = [1280, 1343]
+y = [4544, 4607]
+tags = ["bounty_world"]
+
+[bounty_world_edgeville_wilderness_resource_dungeon]
+x = [960, 1023]
+y = [4544, 4607]
+tags = ["bounty_world"]
+
+[bounty_world_chaos_tunnels_resource_dungeon]
+x = [1216, 1279]
+y = [4480, 4543]
 tags = ["bounty_world"]

@@ -49,7 +49,7 @@ class BountyTargets : Script {
         playerDespawn {
             val target = target(this) ?: return@playerDespawn
             target.start("bounty_target_away", TimeUnit.MINUTES.toTicks(10))
-            target.clearHint(HintType.TILE)
+            clearArrow(target)
             target.message("Your target has logged out. You will lose them if they don't return within 10 minutes.") // TODO proper message
         }
 
@@ -71,9 +71,7 @@ class BountyTargets : Script {
         variableSet("bounty_target") { _, _, _ ->
             interfaces.sendText("bounty_hunter_target", "name", targetName())
             interfaces.sendText("wilderness_skull", "target_name", targetName())
-            clear("bounty_target_visible")
-            clearHint(HintType.PLAYER)
-            clearHint(HintType.TILE)
+            clearArrow(this)
         }
 
         moved {
@@ -111,6 +109,8 @@ class BountyTargets : Script {
         if (target != null && target.hunts(this)) {
             target.stop("bounty_target_away")
             target.message("Your target has returned.") // TODO proper message
+            point(this, target)
+            point(target, this)
         } else if (contains("bounty_target")) {
             clear("bounty_target")
             clear("bounty_bullseye")
@@ -157,6 +157,12 @@ class BountyTargets : Script {
             player.clearHint(HintType.PLAYER)
             player.markHint(target.tile)
         }
+    }
+
+    private fun clearArrow(player: Player) {
+        player.clear("bounty_target_visible")
+        player.clearHint(HintType.PLAYER)
+        player.clearHint(HintType.TILE)
     }
 
     private fun Player.targetName(): String {

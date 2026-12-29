@@ -32,15 +32,14 @@ class BountyDrops(private val dropTables: DropTables) : Script {
                 killer.inc("bounty_rogue_kills")
             }
             val risked = killer.risksEnough() && risksEnough()
-            val potential = when {
-                target -> killer.earningPotential + 50
-                risked -> killer.earningPotential
-                else -> 0
-            }
+            val potential = if (target) killer.earningPotential + 50 else killer.earningPotential
             if (risked) {
                 killer.earningPotential /= 2
             }
-            it.loot.addAll(loot(killer, potential, target))
+            // Kills which cost nobody anything would be free supplies
+            if (target || risked) {
+                it.loot.addAll(loot(killer, potential, target))
+            }
         }
     }
 

@@ -2,6 +2,7 @@ package content.minigame.bounty_hunter
 
 import content.area.wilderness.inWilderness
 import content.entity.combat.attackers
+import content.entity.combat.target
 import content.entity.combat.underAttack
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -9,6 +10,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
 import java.util.concurrent.TimeUnit
@@ -46,7 +48,7 @@ class SafeCountdown : Script {
                 return@variableSet
             }
             softTimers.stop("bounty_countdown")
-            val pursuers = attackers.filterIsInstance<Player>().toSet()
+            val pursuers = pursuers()
             if (to != true && !dead && underAttack && pursuers.isNotEmpty()) {
                 set("bounty_pursuers", pursuers)
                 softTimers.start("bounty_countdown")
@@ -66,11 +68,24 @@ class SafeCountdown : Script {
         timerStop("bounty_countdown") { logout ->
             stop("bounty_fleeing")
             clear("bounty_pursuers")
-            if (!logout) {
+            // Timers are stopped as if logging out on death too
+            if (!logout || dead) {
                 set("bounty_countdown_active", false)
                 updateIcons()
             }
         }
+    }
+
+    /**
+     * Bounty targets who interrupted a single combat fight aren't tracked as attackers
+     */
+    private fun Player.pursuers(): Set<Player> {
+        val pursuers = attackers.filterIsInstance<Player>().toMutableSet()
+        val hunter = get<String>("bounty_target")?.let { Players.findByAccount(it) }
+        if (hunter != null && hunter.target == this) {
+            pursuers.add(hunter)
+        }
+        return pursuers
     }
 
     private fun Player.updateIcons() {

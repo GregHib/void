@@ -7,7 +7,12 @@ import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.player.effect.skulled
 import content.entity.player.kept.ItemsKeptOnDeath
+import content.quest.instance
+import content.skill.construction.HouseGrid.START_ROOM
+import content.skill.construction.HouseHotspots.addHouseFurniture
+import content.skill.construction.HouseRooms.addHouseRoom
 import dialogueOption
+import itemOption
 import npcOption
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -20,6 +25,7 @@ import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.drop.DropTables
@@ -205,7 +211,8 @@ class BountyWorldTest : WorldTest() {
         val victim = fighter(wilderness.addX(1), "rogue_victim")
         val tile = victim.tile
         kill(victim, killer)
-        assertTrue(loot(tile).none { it in artefacts() })
+        // The coins are what their untradeable manual is worth
+        assertEquals(listOf("bones", "coins"), loot(tile))
         assertEquals(100, killer.earningPotential)
     }
 
@@ -263,6 +270,102 @@ class BountyWorldTest : WorldTest() {
         assertFalse(Target.attackable(other, player, message = false))
         tick(18)
         assertFalse(Target.attackable(attacker, player, message = false))
+    }
+
+    @Test
+    fun `Dying while fleeing drops items for the killer`() {
+        val player = fighter(Tile(3087, 3530), "flee_victim")
+        val attacker = fighter(Tile(3088, 3530), "flee_killer")
+        player.inventory.add("rune_scimitar")
+        player.start("under_attack", 50)
+        player.attackers = mutableListOf(attacker)
+        val edge = Tile(3087, 3518)
+        player.tele(edge)
+        tick(15)
+        kill(player, attacker)
+        val item = FloorItems.at(edge).first { it.id == "rune_scimitar" }
+        assertEquals(attacker.name, item.owner)
+        assertFalse(player["bounty_countdown_active", false])
+        assertFalse(player.fleeing)
+    }
+
+    @Test
+    fun `Fleeing players can fight back at any level`() {
+        val player = fighter(Tile(3087, 3530), "flee_low")
+        val attacker = fighter(Tile(3088, 3530), "flee_high", level = 63)
+        player.start("under_attack", 50)
+        player.attacker = attacker
+        player.attackers = mutableListOf(attacker)
+        player.tele(Tile(3087, 3518))
+        tick()
+        assertTrue(Target.attackable(player, attacker, message = false))
+    }
+
+    @Test
+    fun `Fleeing from an interrupted fight isn't safe from the hunter`() {
+        val player = fighter(Tile(3087, 3530), "flee_target")
+        val rogue = fighter(Tile(3088, 3530), "flee_rogue")
+        val hunter = fighter(Tile(3089, 3530), "flee_hunter")
+        player["bounty_target"] = hunter.accountName
+        hunter["bounty_target"] = player.accountName
+        player.start("under_attack", 50)
+        player.attackers = mutableListOf(rogue)
+        hunter["target"] = player
+        player.tele(Tile(3087, 3518))
+        assertTrue(Target.attackable(hunter, player, message = false))
+    }
+
+    @Test
+    fun `Teleporting home doesn't leave the player in their house`() {
+        val player = fighter(edgeville.random(), "home_owner")
+        player["house_location"] = "rimmington"
+        player.addHouseRoom("garden", START_ROOM)
+        player.addHouseFurniture(START_ROOM, "garden_centrepiece_space", "exit_portal")
+        player.inventory.add("teleport_to_house")
+        player.itemOption("Break", "teleport_to_house")
+        tick(12)
+        assertTrue(player.tile in edgeville)
+        assertNull(player.instance())
+        assertFalse(player.contains("house_owner"))
+        assertFalse(player.hasOpen("house_loading"))
+    }
+
+    @Test
+    fun `Places entered from the wilderness are in bounds`() {
+        val player = fighter(wilderness, "explorer")
+        for (tile in listOf(Tile(2885, 4372, 2), Tile(3115, 5528), Tile(2275, 4847, 3), Tile(1675, 5599), Tile(991, 4585), Tile(1135, 4589), Tile(1312, 4590), Tile(1238, 4524))) {
+            player.tele(tile)
+            tick(3)
+            assertEquals(tile, player.tile)
+        }
+    }
+
+    @Test
+    fun `Failing to teleport doesn't lose earning potential`() {
+        val player = fighter(wilderness, "runeless")
+        val attacker = fighter(wilderness.addX(1), "runeless_attacker")
+        player.earningPotential = 100
+        player.start("under_attack", 20)
+        player.attacker = attacker
+        Teleport.teleport(player, "varrock_teleport", "modern", spell = "varrock_teleport")
+        tick(8)
+        assertEquals(wilderness, player.tile)
+        assertEquals(100, player.earningPotential)
+    }
+
+    @Test
+    fun `Arrow is pointed again when a target returns`() {
+        val one = createPlayer(wilderness, "arrow_leaver")
+        val two = createPlayer(wilderness, "arrow_stayer")
+        one["bounty_target"] = two.accountName
+        two["bounty_target"] = one.accountName
+        one.tele(wilderness.addX(1))
+        tick()
+        assertEquals(one.index, two.viewport!!.hints[7])
+        Despawn.player(one)
+        assertEquals(0, two.viewport!!.hints[7])
+        Spawn.player(one)
+        assertEquals(one.index, two.viewport!!.hints[7])
     }
 
     @Test
