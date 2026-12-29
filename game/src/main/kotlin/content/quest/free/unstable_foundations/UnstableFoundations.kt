@@ -1087,6 +1087,7 @@ class UnstableFoundations : Script {
                 170 -> 3519
                 else -> 3522
             }
+            val taskChanged = get("task_pinned", 4091) != task
             set("task_pinned", task)
             set("task_pin_slot", 1)
             clearHints()
@@ -1157,6 +1158,12 @@ class UnstableFoundations : Script {
                 val visible = unlockedTab(this, component)
                 interfaces.sendVisibility(interfaces.gameFrame, GameFrame.tabComponent(component), visible)
                 if (visible && !hasOpen(component) && !(component == "inventory" && hasOpen("equipment_bonuses"))) open(component)
+            }
+            // Stock CS2 3977 redraws the selected task description from its index.
+            // Updating pinned varbits alone leaves an already-open description stale.
+            if (taskChanged && hasOpen("task_system")) {
+                set("task_slot_selected", 1)
+                sendScript("task_summary_refresh", task)
             }
             set("tab_flash", when (phase) {
                 "gear" -> "Inventory"

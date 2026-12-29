@@ -562,6 +562,29 @@ class UnstableFoundationsTest : WorldTest() {
     }
 
     @Test
+    fun `Camera rotation immediately refreshes the open native task description`() {
+        io.mockk.mockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt")
+        try {
+            val player = tutorial("camera", "task_description")
+            val client: world.gregs.voidps.network.client.Client = io.mockk.mockk(relaxed = true)
+            player.client = client
+            player.interfaceOption(player.interfaces.gameFrame, "task_system", "Task System")
+            tick()
+            assertEquals(3522, player.get("task_pinned", -1))
+            assertTrue(player.interfaces.contains("task_system"))
+            get<InstructionHandlers>().handle(player, CameraMoved(100, 200))
+            assertEquals("meet", player.quest(quest))
+            assertEquals(3500, player.get("task_pinned", -1))
+            assertEquals(3500, player.get("task_slot_1", -1))
+            io.mockk.verify(exactly = 1) { client.sendScript(3977, listOf(3500)) }
+            get<InstructionHandlers>().handle(player, CameraMoved(100, 300))
+            io.mockk.verify(exactly = 1) { client.sendScript(3977, listOf(3500)) }
+        } finally {
+            io.mockk.unmockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt")
+        }
+    }
+
+    @Test
     fun `The opening task tab receives the native yellow arrow until acknowledged`() {
         io.mockk.mockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt")
         try {
