@@ -7,7 +7,7 @@ import world.gregs.voidps.engine.entity.character.mode.Rest
 class Resting : Script {
 
     init {
-        interfaceOption("Rest", id = "energy_orb:*") {
+        interfaceOption("Rest", id = "energy_orb:*,options:run") {
             if (get("movement", "walk") == "rest") {
                 message("You are already resting.")
             } else {

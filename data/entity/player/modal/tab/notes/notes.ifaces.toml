@@ -12,6 +12,9 @@ id = 8
 id = 9
 options = { Select = 0, Edit = 1, Colour = 2, Delete = 3, Option5 = 18, Option6 = 20 }
 
+[.delete_bar]
+id = 11
+
 [.colours]
 id = 16
 
