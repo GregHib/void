@@ -1,0 +1,23 @@
+[bounty_world_introduction]
+format = "boolean"
+persist = true
+
+[bounty_target]
+format = "string"
+persist = true
+
+[bounty_target_kills]
+format = "int"
+persist = true
+
+[bounty_rogue_kills]
+format = "int"
+persist = true
+
+[earning_potential]
+format = "int"
+persist = true
+
+[earning_potential_minutes]
+format = "int"
+persist = true

@@ -97,6 +97,11 @@ class PlayerDeath : Script {
                     val tile = if (instance() != null) instanceLogout() ?: tile else tile
                     dropItems(this, killer, tile)
                 }
+                if (killer is Player) {
+                    for (item in onDeath.loot) {
+                        FloorItems.add(tile, item.id, item.amount, revealTicks = 180, disappearTicks = 240, owner = killer)
+                    }
+                }
                 levels.clear()
                 runEnergy = MAX_RUN_ENERGY
                 specialAttackEnergy = MAX_SPECIAL_ATTACK
