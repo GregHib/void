@@ -261,6 +261,13 @@ class UnstableFoundations : Script {
             if (inUnstableFoundations && phase in setOf("wall", "ramp")) render()
         }
 
+        interfaceOption("Task System", "toplevel*:task_system") {
+            if (inUnstableFoundations && phase in setOf("camera", "meet")) {
+                set("unstable_foundations_task_hint_seen", true)
+                clearInterfaceArrow()
+            }
+        }
+
         interfaceOption("Worn Equipment", "toplevel*:worn_equipment") {
             if (inUnstableFoundations && phase in equipPhases) {
                 if (phase == "equip") advance("equip_items")
@@ -620,6 +627,11 @@ class UnstableFoundations : Script {
 
     private fun Player.dragonScene() {
         advance("dragon")
+        // Dialogue can leave the knight watching the player. Return his attention to the dragon.
+        actor("unstable_sir_vant_door")?.let { knight ->
+            knight.clearWatch()
+            knight.face(Direction.NORTH)
+        }
         // Frame the knight, squire and dragon together before the attack begins.
         moveCamera(at(3680, 4938), 1000, speed = 100, acceleration = 100)
         turnCamera(at(3679, 4946), 120, speed = 100, acceleration = 100)
@@ -656,7 +668,11 @@ class UnstableFoundations : Script {
             World.queue("unstable_dragon_impact_$index", 3) {
                 if (!inUnstableFoundations || phase != "dragon" || get("logged_out", false)) return@queue
                 squire?.gfx("unstable_squire_burn")
-                actor("unstable_sir_vant_door")?.anim("unstable_vant_react")
+                actor("unstable_sir_vant_door")?.let { knight ->
+                    knight.clearWatch()
+                    knight.face(Direction.NORTH)
+                    knight.anim("unstable_vant_react")
+                }
                 World.queue("unstable_dragon_end_$index", 4) {
                     if (!inUnstableFoundations || phase != "dragon" || get("logged_out", false)) return@queue
                     NPCs.remove(squire)
@@ -1160,6 +1176,7 @@ class UnstableFoundations : Script {
                     interfaces.sendSprite("equipment_bonuses", "close_icon", 832)
                     interfaces.sendText("equipment_bonuses", "close", "Equipment Bonuses - click X to close")
                 }
+                "camera", "meet" -> if (get("unstable_foundations_task_hint_seen", false)) clearInterfaceArrow() else pointAtTaskSystem()
                 "map" -> if (hasOpen("quest_scroll")) clearInterfaceArrow() else pointAtMap()
                 "compass" -> if (hasOpen("world_map")) clearInterfaceArrow() else pointAtCompass()
                 else -> {
@@ -1181,6 +1198,7 @@ class UnstableFoundations : Script {
         }
 
         // Native script 736 takes resizable first, fixed second (see stock script 2756).
+        private fun Player.pointAtTaskSystem() = sendScript("arrow_set", (746 shl 16) or 36, -1, (548 shl 16) or 129, -1)
         private fun Player.pointAtMap() = sendScript("arrow_set", (746 shl 16) or 178, -1, (548 shl 16) or 179, -1)
         private fun Player.pointAtCompass() = sendScript("arrow_set", (746 shl 16) or 170, -1, (548 shl 16) or 177, -1)
 

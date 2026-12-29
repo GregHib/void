@@ -97,12 +97,22 @@ class UnstableFoundationsTest : WorldTest() {
         dragon.face(world.gregs.voidps.type.Direction.NORTH)
         player.npcOption(vant, "Talk-to")
         tick(10)
+        vant.watch(player)
         player.skipDialogues()
         assertEquals("dragon", player.quest(quest))
+        assertFalse(vant.watching(player))
+        assertEquals(world.gregs.voidps.type.Direction.NORTH, vant.direction)
         assertTrue(dragon.watching(squire), "The dragon must track the squire before launching its breath.")
         tick(2)
         assertTrue(dragon.watching(squire), "The dragon must still face the squire when the projectile launches.")
         assertEquals(dragonTile, dragon.tile)
+        // A stale watch or incorrect heading must not redirect the sword swing toward the squire.
+        vant.watch(player)
+        // Observe the impact while the cutscene is active; queued ticks may begin on the next engine update.
+        tickIf(12) { player.quest(quest) == "dragon" && vant.watching(player) }
+        assertEquals("dragon", player.quest(quest))
+        assertFalse(vant.watching(player))
+        assertEquals(world.gregs.voidps.type.Direction.NORTH, vant.direction, "Sir Vant must face north at the breath impact.")
         tickIf { player.quest(quest) == "dragon" }
         assertFalse(dragon.watching(squire))
         assertEquals("assist", player.quest(quest))
@@ -549,6 +559,29 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals("plan", player.quest(quest))
         assertTrue(player.levels.getMax(Skill.Strength) <= 3)
         assertEquals(100, player.levels.getMax(Skill.Constitution))
+    }
+
+    @Test
+    fun `The opening task tab receives the native yellow arrow until acknowledged`() {
+        io.mockk.mockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt")
+        try {
+            for (mode in 1..3) {
+                val player = tutorial("camera", "task_hint_$mode")
+                if (player.interfaces.displayMode != mode) assertTrue(player.interfaces.setDisplayMode(mode))
+                val client: world.gregs.voidps.network.client.Client = io.mockk.mockk(relaxed = true)
+                player.client = client
+                get<InstructionHandlers>().handle(player, CameraMoved(100, 200))
+                assertEquals("meet", player.quest(quest))
+                io.mockk.verify { client.sendScript(736, listOf((746 shl 16) or 36, -1, (548 shl 16) or 129, -1)) }
+                player.interfaceOption(player.interfaces.gameFrame, "task_system", "Task System")
+                tick()
+                assertTrue(player.get("unstable_foundations_task_hint_seen", false))
+                assertEquals("meet", player.quest(quest))
+                io.mockk.verify { client.sendScript(736, listOf(-1, -1, -1, -1)) }
+            }
+        } finally {
+            io.mockk.unmockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt")
+        }
     }
 
     @Test
