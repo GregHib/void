@@ -25,8 +25,8 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.mode.move.Movement
-import world.gregs.voidps.engine.entity.character.mode.move.travelling
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Tile
@@ -152,7 +152,9 @@ class BotManager(
         if (bot.delayed || bot.player.hasClock("movement_delay")) {
             return
         }
-        if (!bot.player.travelling || bot.steps.isEmpty() || bot.steps.blockedTicks <= Movement.BLOCKED_TICKS) {
+        val mode = bot.mode
+        val travelling = mode.javaClass == Movement::class.java || (mode is Interact && !mode.launched)
+        if (!travelling || bot.steps.isEmpty() || bot.steps.blockedTicks <= Movement.BLOCKED_TICKS) {
             return
         }
         bot.steps.clear()

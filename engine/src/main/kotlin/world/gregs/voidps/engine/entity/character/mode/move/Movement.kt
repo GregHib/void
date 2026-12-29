@@ -10,7 +10,6 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Mode
-import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -257,7 +256,7 @@ open class Movement(
     companion object {
 
         /**
-         * Ticks in a row a [travelling] bot or npc can be blocked for before giving up
+         * Ticks in a row a walking npc, or a bot walking or approaching a target, can be blocked for before giving up
          */
         const val BLOCKED_TICKS = 10
 
@@ -338,9 +337,3 @@ open class Movement(
         }
     }
 }
-
-/**
- * Walking somewhere or approaching a target; not combat, following or wandering
- */
-val Character.travelling: Boolean
-    get() = mode.javaClass == Movement::class.java || (mode as? Interact)?.launched == false

@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
+import world.gregs.voidps.engine.entity.character.mode.interact.NPCOnPlayerInteract
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.Collisions
@@ -57,6 +59,20 @@ class BlockedMovementTest : WorldTest() {
         tick(10)
 
         assertEquals(Tile(12, 6), npc.tile)
+    }
+
+    @Test
+    fun `Blocked npc interaction is kept`() {
+        // Out of attack range, so the npc has to walk closer
+        val player = createPlayer(Tile(22, 10))
+        val npc = createNPC("man", Tile(4, 10))
+        wall(add = true)
+        npc.interactPlayer(player, "Attack")
+
+        tick(30)
+
+        assertTrue(npc.mode is NPCOnPlayerInteract)
+        assertTrue(npc.steps.blockedTicks > 20)
     }
 
     @Test
