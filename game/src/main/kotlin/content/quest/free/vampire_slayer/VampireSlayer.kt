@@ -22,7 +22,20 @@ class VampireSlayer : Script {
                 }
                 add("<navy>Garlic from Morgan's upstairs drawers will weaken him.")
             }
-            "started" -> listOf("<navy>Morgan asked me to defeat the vampyre in <maroon>Draynor Manor<navy>.", "<navy>I should speak to <maroon>Dr Harlow<navy> in the <maroon>Blue Moon Inn<navy> in Varrock.", "<navy>He may be more helpful after a <maroon>beer<navy>.")
+            "started" -> listOf(
+                // https://youtu.be/a7cswRncFAo?t=79
+                "", // TODO
+                "<str>locals are being attacked by a terrifying vampire.",
+
+                "<navy>I need to speak to <maroon>Dr Harlow<navy>, who can normally be found in",
+                "<navy>the <maroon>Blue Moon inn<navy> in <maroon>Varrock<navy>.",
+                "",
+                "<navy>Morgan said I could reach the <maroon>Blue Moon in<navy>by leaving",
+                "<navy>Draynor Village and heading towards Lumbridge. I need to",
+                "<navy>cross the River Lum and head north to Varrock.",
+                "<navy>If I enter Varrock from the south, the <maroon>Blue Moon inn<navy> will be",
+                "<navy>on my right.",
+            )
             else -> listOf("<navy>I can start this quest by speaking to <maroon>Morgan<navy> in", "<navy>his house in <maroon>Draynor Village<navy>.", "<navy>I will need to defeat a level 28 enemy.")
         }
         questJournal("Vampire Slayer", lines)
