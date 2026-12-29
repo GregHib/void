@@ -30,9 +30,12 @@ drops = [
     { id = "shark", min = 3, max = 8, members = true },
     { id = "prayer_potion_4", min = 1, max = 2, members = true },
     { id = "saradomin_brew_4", min = 1, max = 2, members = true },
+    { id = "tuna", min = 3, max = 8, members = false },
+    { id = "meat_pizza", min = 3, max = 8, members = false },
+    { id = "anchovy_pizza", min = 3, max = 8, members = false },
 ]
 
-# Members only, actual rates unknown
+# Actual rates unknown, footage from 2009 shows corrupt dragon equipment on free worlds
 [bounty_equipment]
 roll = 1000
 drops = [
@@ -54,22 +57,33 @@ drops = [
     { id = "morrigans_javelin", min = 10, max = 50, chance = 2, members = true },
     { id = "morrigans_throwing_axe", min = 10, max = 50, chance = 2, members = true },
     { table = "bounty_brawling_gloves", chance = 26 },
+    { id = "corrupt_dragon_chainbody", chance = 3 },
+    { id = "corrupt_dragon_helm", chance = 3 },
+    { id = "corrupt_dragon_platelegs", chance = 3 },
+    { id = "corrupt_dragon_plateskirt", chance = 3 },
+    { id = "corrupt_dragon_sq_shield", chance = 3 },
+    { id = "corrupt_dragon_battleaxe", chance = 3 },
+    { id = "corrupt_dragon_dagger", chance = 3 },
+    { id = "corrupt_dragon_scimitar", chance = 3 },
+    { id = "corrupt_dragon_longsword", chance = 3 },
+    { id = "corrupt_dragon_mace", chance = 3 },
+    { id = "corrupt_dragon_spear", chance = 3 },
 ]
 
 [bounty_brawling_gloves]
 roll = 13
 drops = [
-    { id = "brawling_gloves_melee", members = true },
-    { id = "brawling_gloves_ranged", members = true },
-    { id = "brawling_gloves_magic", members = true },
-    { id = "brawling_gloves_prayer", members = true },
-    { id = "brawling_gloves_agility", members = true },
-    { id = "brawling_gloves_wc", members = true },
-    { id = "brawling_gloves_fm", members = true },
-    { id = "brawling_gloves_mining", members = true },
-    { id = "brawling_gloves_hunter", members = true },
-    { id = "brawling_gloves_thieving", members = true },
-    { id = "brawling_gloves_smithing", members = true },
-    { id = "brawling_gloves_fishing", members = true },
-    { id = "brawling_gloves_cooking", members = true },
+    { id = "brawling_gloves_melee", charges = 3188, members = true },
+    { id = "brawling_gloves_ranged", charges = 797, members = true },
+    { id = "brawling_gloves_magic", charges = 797, members = true },
+    { id = "brawling_gloves_prayer", charges = 1274, members = true },
+    { id = "brawling_gloves_agility", charges = 439, members = true },
+    { id = "brawling_gloves_wc", charges = 832, members = true },
+    { id = "brawling_gloves_fm", charges = 1202, members = true },
+    { id = "brawling_gloves_mining", charges = 678, members = true },
+    { id = "brawling_gloves_hunter", charges = 336, members = true },
+    { id = "brawling_gloves_thieving", charges = 555, members = true },
+    { id = "brawling_gloves_smithing", charges = 434, members = true },
+    { id = "brawling_gloves_fishing", charges = 442, members = true },
+    { id = "brawling_gloves_cooking", charges = 1202, members = true },
 ]

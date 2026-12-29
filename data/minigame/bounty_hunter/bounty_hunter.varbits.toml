@@ -1,4 +1,4 @@
-# Minutes in the Wilderness since the last target, fills in the bullseye
+# Minutes in the Wilderness since the last target was killed or lost, fills in the bullseye
 [bounty_bullseye]
 id = 6101
 format = "int"

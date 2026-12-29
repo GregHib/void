@@ -3,6 +3,7 @@ package content.area.wilderness
 import content.entity.obj.ObjectTeleports
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.minigame.bounty_hunter.restrictedToBountyWorld
 import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -32,6 +33,10 @@ class WildernessLevers(val teleports: ObjectTeleports) : Script {
     init {
         objTeleportTakeOff("Pull", "lever_*") { target, option ->
             if (leverTeleportBlocked()) {
+                return@objTeleportTakeOff Teleport.CANCEL
+            }
+            if (restrictedToBountyWorld && target.def(this).stringId == "lever_deserted_keep") {
+                message("You can't leave the Wilderness that way on a Bounty World.") // TODO proper message
                 return@objTeleportTakeOff Teleport.CANCEL
             }
             if (target.def(this).stringId == "lever_ardougne_edgeville" && get("wilderness_lever_warning", true)) {

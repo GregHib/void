@@ -58,7 +58,8 @@ class Mandrith(dropTables: DropTables) : Script {
     private suspend fun Player.sell() {
         val items: List<Item> = inventory.items.filter { it.id in artefacts }
         val coins = items.sumOf { it.def.cost.toLong() }
-        if (coins > Int.MAX_VALUE) {
+        if (inventory.count("coins") + coins > Int.MAX_VALUE) {
+            npc<Neutral>("You couldn't carry that many coins. Come back once you've banked some.") // TODO proper message
             return
         }
         val sold = inventory.transaction {
@@ -78,6 +79,13 @@ class Mandrith(dropTables: DropTables) : Script {
         choice {
             option<Quiz>("Who are you?") {
                 introduce()
+            }
+            option<Quiz>("Can you explain Bounty Worlds?") {
+                if (ownsItem("wilderness_manual_bounty_worlds")) {
+                    npc<Neutral>("The manual you were given explains it all.") // TODO proper message
+                } else {
+                    npc<Neutral>("Hunt your target north of the wall before they hunt you, and bring me any artefacts they drop.") // TODO proper message
+                }
             }
             if (!ownsItem("wilderness_manual_bounty_worlds")) {
                 option<Neutral>("I've lost my manual.") {

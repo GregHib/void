@@ -1,22 +1,27 @@
 package content.minigame.bounty_hunter
 
 import content.bot.isBot
+import content.entity.combat.attacking
+import content.entity.combat.target
 import content.entity.player.combat.CombatLevel
 import content.entity.player.effect.skull
+import content.entity.player.effect.skulled
 import content.entity.world.music.unlockTrack
 import content.quest.instanceOffset
 import content.skill.construction.House.Companion.leaveHouse
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.isAdmin
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.strongQueue
-import world.gregs.voidps.engine.timer.Timer
+import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.LoginRefusal
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
@@ -28,8 +33,15 @@ val bountyWorld: Boolean
     get() = Settings["world.bounty", false]
 
 /**
+ * Whether [this] can't leave the parts of the map open in a bounty world
+ */
+val Player.restrictedToBountyWorld: Boolean
+    get() = bountyWorld && !isBot && !isAdmin()
+
+/**
  * Limits a bounty world to Edgeville, the Grand Exchange, the Monastery and the Wilderness
  * https://runescape.wiki/w/Bounty_Hunter_world?oldid=3825708
+ * https://web.archive.org/web/20090819003739/http://www.runescape.com/kbase/guid/pvp_worlds
  */
 class BountyWorld : Script {
 
@@ -38,11 +50,14 @@ class BountyWorld : Script {
 
     init {
         playerLogin {
-            if (!restricted(this)) {
+            if (!restrictedToBountyWorld) {
                 return@playerLogin null
             }
             if (CombatLevel.calculateCombatLevel(levels) < 20) {
                 return@playerLogin LoginRefusal.COMBAT_LEVEL
+            }
+            if (carryingLoan()) {
+                return@playerLogin LoginRefusal.LENT_ITEMS
             }
             if (outOfBounds(tile)) {
                 tile = Areas["edgeville_teleport"].random()
@@ -53,13 +68,16 @@ class BountyWorld : Script {
 
         playerSpawn {
             set("bounty_world", bountyWorld)
-            if (restricted(this) && !get("bounty_world_introduction", false)) {
+            markSkull()
+            if (restrictedToBountyWorld && !get("bounty_world_introduction", false)) {
                 introduce()
             }
         }
 
         moved {
-            if (!restricted(this) || contains("random_event") || !outOfBounds(original()) || queue.contains("bounty_world_bounds")) {
+            // Dying clears it
+            markSkull()
+            if (!restrictedToBountyWorld || inEventArea() || !outOfBounds(original()) || queue.contains("bounty_world_bounds")) {
                 return@moved
             }
             // Moving again while the other movement handlers are still running would leave them with the wrong tile
@@ -71,7 +89,7 @@ class BountyWorld : Script {
         }
 
         teleportDestination { destination ->
-            if (!restricted(this) || !outOfBounds(destination)) {
+            if (!restrictedToBountyWorld || !outOfBounds(destination)) {
                 return@teleportDestination destination
             }
             // Teleporting home has already placed them in their house
@@ -90,7 +108,6 @@ class BountyWorld : Script {
                 return@variableSet
             }
             if (to == true) {
-                markSkull()
                 softTimers.start("bounty_minute")
             } else {
                 softTimers.stop("bounty_minute")
@@ -100,23 +117,37 @@ class BountyWorld : Script {
         // Runs while in the Wilderness so only full minutes there count
         timerStart("bounty_minute") { 100 }
 
-        timerTick("bounty_minute") {
-            markSkull()
-            Timer.CONTINUE
+        // Stops players from risking less once a fight goes badly
+        droppable { item ->
+            val fighting = attackedByPlayer || (attacking && target is Player)
+            if (!bountyWorld || !fighting || item.def.cost.toLong() * item.amount <= 1000) {
+                return@droppable true
+            }
+            message("You can't drop anything that valuable while fighting another player.") // TODO proper message
+            false
         }
     }
-
-    private fun restricted(player: Player) = bountyWorld && !player.isBot && !player.isAdmin()
 
     /**
      * Where the player would be outside of an instance
      */
     private fun Player.original() = tile.minus(instanceOffset())
 
+    private fun Player.inEventArea() = contains("random_event") && !contains("random_event_in_place")
+
+    /**
+     * Borrowed items have to be banked first, those which have expired are returned after logging in
+     * https://runescape.wiki/w/PvP_world?oldid=3809701
+     */
+    private fun Player.carryingLoan(): Boolean {
+        val item: String = get("borrowed_item") ?: return false
+        return remaining("borrow_timeout", epochSeconds()) > 0 && (inventory.contains(item) || equipment.contains(item))
+    }
+
     private fun outOfBounds(tile: Tile) = bounds.none { tile in it.area }
 
     private fun Player.markSkull() {
-        if (!Settings["world.bounty.keepItem", false]) {
+        if (bountyWorld && !isBot && !skulled) {
             skull()
         }
     }

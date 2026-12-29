@@ -25,7 +25,10 @@ class WildernessIcons : Script {
                 options.set(1, "Attack")
                 open("wilderness_skull")
             } else if (to == null) {
-                options.remove("Attack")
+                // Bounty worlds only take it away once any fight they left with is over
+                if (!bountyWorld) {
+                    options.remove("Attack")
+                }
                 close("wilderness_skull")
             }
         }

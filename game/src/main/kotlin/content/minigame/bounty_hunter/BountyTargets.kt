@@ -1,15 +1,19 @@
 package content.minigame.bounty_hunter
 
 import content.area.wilderness.inWilderness
+import content.area.wilderness.wildernessLevel
 import content.bot.isBot
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -18,6 +22,7 @@ import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.login.protocol.encode.HintType
+import world.gregs.voidps.type.random
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
@@ -28,12 +33,15 @@ fun Character.hunts(other: Character): Boolean = bountyWorld && this is Player &
 
 /**
  * Pairs up players who spend time in the Wilderness to hunt each other
- * https://runescape.wiki/w/Bounty_Hunter_world?oldid=3825708#Targets
+ * https://web.archive.org/web/20090819003739/http://www.runescape.com/kbase/guid/pvp_worlds
  */
 class BountyTargets : Script {
 
     private val full = 60
     private val half = 30
+
+    // Time spent in safe areas is counted every ten ticks
+    private val safeLimit = 100
 
     init {
         playerSpawn {
@@ -41,15 +49,15 @@ class BountyTargets : Script {
                 return@playerSpawn
             }
             resume()
-            if (!inWilderness) {
-                open("bounty_hunter_target")
-            }
+            showPanel()
+            timeSafety()
         }
 
         playerDespawn {
             val target = target(this) ?: return@playerDespawn
-            target.start("bounty_target_away", TimeUnit.MINUTES.toTicks(10))
+            target.start("bounty_target_away", target["bounty_target_patience", TimeUnit.MINUTES.toTicks(10)])
             clearArrow(target)
+            showTarget(target)
             target.message("Your target has logged out. You will lose them if they don't return within 10 minutes.") // TODO proper message
         }
 
@@ -62,15 +70,31 @@ class BountyTargets : Script {
             interfaces.sendText(id, "target_name", targetName())
         }
 
-        interfaceClosed("wilderness_skull") {
-            if (bountyWorld && !isBot && !inWilderness && !contains("logged_out")) {
-                open("bounty_hunter_target")
+        // Every overlay takes the place of the panel
+        interfaceClosed("*") { id ->
+            if (bountyWorld && id != "bounty_hunter_target" && InterfaceDefinitions.getOrNull(id)?.type == "overlay") {
+                showPanel()
             }
         }
 
+        // Fading in is left open once finished
+        interfaceOpened("fade_in") {
+            if (bountyWorld) {
+                softTimers.start("bounty_panel")
+            }
+        }
+
+        timerStart("bounty_panel") { 3 }
+
+        timerTick("bounty_panel") {
+            if (interfaces.contains("fade_in")) {
+                showPanel()
+            }
+            Timer.CANCEL
+        }
+
         variableSet("bounty_target") { _, _, _ ->
-            interfaces.sendText("bounty_hunter_target", "name", targetName())
-            interfaces.sendText("wilderness_skull", "target_name", targetName())
+            showTarget(this)
             clearArrow(this)
         }
 
@@ -80,17 +104,65 @@ class BountyTargets : Script {
             point(target, this)
         }
 
+        variableSet("in_wilderness") { _, _, _ ->
+            timeSafety()
+        }
+
+        timerStart("bounty_safe") { 10 }
+
+        // Leaving and coming back doesn't start the ten minutes over
+        timerTick("bounty_safe") {
+            if (!contains("bounty_target")) {
+                return@timerTick Timer.CANCEL
+            }
+            val spent = inc("bounty_safe_time")
+            if (spent >= safeLimit) {
+                target(this)?.let { abandoned(it) }
+                clear("bounty_target")
+                clear("bounty_bullseye")
+                message("You spent too long in safe areas and have lost your target.") // TODO proper message
+                return@timerTick Timer.CANCEL
+            }
+            if (spent % 10 == 0) {
+                val minutes = (safeLimit - spent) / 10
+                message("You will lose your target after another $minutes ${"minute".plural(minutes)} in safe areas.") // TODO proper message
+            }
+            Timer.CONTINUE
+        }
+
         timerTick("bounty_minute") {
             if (contains("bounty_target") && target(this) == null && !hasClock("bounty_target_away")) {
-                message("Your target didn't return, you will be given a new one soon.") // TODO proper message
-                clear("bounty_target")
-                set("bounty_bullseye", full)
+                abandoned(this)
             }
-            if (!contains("bounty_target")) {
+            if (wildernessLevel > 0) {
+                // Footage from 2010 shows it filling up further while hunting a target
                 inc("bounty_bullseye", max = full)
                 findTarget()
             }
             Timer.CONTINUE
+        }
+    }
+
+    /**
+     * Not at fault for losing their target so they'll be given another as soon as there is one
+     */
+    private fun abandoned(player: Player) {
+        player.message("Your target is no longer hunting you, you will be given a new one soon.") // TODO proper message
+        player.clear("bounty_target")
+        player["bounty_bullseye"] = full
+    }
+
+    private fun Player.timeSafety() {
+        if (inWilderness) {
+            softTimers.stop("bounty_safe")
+        } else if (bountyWorld && contains("bounty_target")) {
+            softTimers.startIfAbsent("bounty_safe")
+        }
+    }
+
+    private fun Player.showPanel() {
+        if (!isBot && !inWilderness && !contains("logged_out")) {
+            open("bounty_hunter_target")
         }
     }
 
@@ -107,8 +179,10 @@ class BountyTargets : Script {
     private fun Player.resume() {
         val target = target(this)
         if (target != null && target.hunts(this)) {
+            target["bounty_target_patience"] = target.remaining("bounty_target_away").coerceAtLeast(0)
             target.stop("bounty_target_away")
             target.message("Your target has returned.") // TODO proper message
+            showTarget(target)
             point(this, target)
             point(target, this)
         } else if (contains("bounty_target")) {
@@ -121,10 +195,12 @@ class BountyTargets : Script {
         if (!available(this)) {
             return
         }
-        // How far apart levels could be isn't known, only that a full bullseye searched wider
-        val difference = if (get("bounty_bullseye", 0) >= full) 20 else 10
+        // Takes anything from a few minutes up to an hour in total, more likely the fuller the bullseye
+        if (random.nextInt(half) > get("bounty_bullseye", 0) - half) {
+            return
+        }
         val target = Players
-            .filter { it != this && available(it) && abs(it.combatLevel - combatLevel) <= difference }
+            .filter { it != this && available(it) && abs(it.combatLevel - combatLevel) <= 5 }
             .minByOrNull { abs(it.combatLevel - combatLevel) }
             ?: return
         pair(this, target)
@@ -137,7 +213,8 @@ class BountyTargets : Script {
 
     private fun pair(player: Player, target: Player) {
         player["bounty_target"] = target.accountName
-        player.clear("bounty_bullseye")
+        player.clear("bounty_safe_time")
+        player.clear("bounty_target_patience")
         player.message("You've been given a target: ${target.name}.") // TODO proper message
     }
 
@@ -165,8 +242,15 @@ class BountyTargets : Script {
         player.clearHint(HintType.TILE)
     }
 
+    private fun showTarget(player: Player) {
+        player.interfaces.sendText("bounty_hunter_target", "name", player.targetName())
+        player.interfaces.sendText("wilderness_skull", "target_name", player.targetName())
+    }
+
     private fun Player.targetName(): String {
-        val account: String = get("bounty_target") ?: return "None"
-        return Players.findByAccount(account)?.name ?: "Offline"
+        if (!contains("bounty_target")) {
+            return "None"
+        }
+        return target(this)?.name ?: "(Is Away)"
     }
 }

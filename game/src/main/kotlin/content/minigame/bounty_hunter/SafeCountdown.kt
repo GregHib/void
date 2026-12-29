@@ -1,6 +1,7 @@
 package content.minigame.bounty_hunter
 
 import content.area.wilderness.inWilderness
+import content.entity.combat.attacker
 import content.entity.combat.attackers
 import content.entity.combat.target
 import content.entity.combat.underAttack
@@ -25,6 +26,12 @@ val Character.fleeing: Boolean
  * Whether [this] and [other] can carry on their fight outside the Wilderness
  */
 fun Character.finishingFight(other: Character): Boolean = fledFrom(other) || other.fledFrom(this)
+
+/**
+ * Whether [this] was just attacked by another player, only single combat areas keep track of one attacker
+ */
+val Player.attackedByPlayer: Boolean
+    get() = underAttack && (attacker is Player || attackers.any { it is Player })
 
 private fun Character.fledFrom(other: Character) = fleeing && get<Set<Character>>("bounty_pursuers")?.contains(other) == true
 
@@ -52,8 +59,10 @@ class SafeCountdown : Script {
             if (to != true && !dead && underAttack && pursuers.isNotEmpty()) {
                 set("bounty_pursuers", pursuers)
                 softTimers.start("bounty_countdown")
+                pursuers.forEach { it.updateAttackOption() }
             }
             updateIcons()
+            updateAttackOption()
         }
 
         timerStart("bounty_countdown") {
@@ -66,8 +75,11 @@ class SafeCountdown : Script {
         timerTick("bounty_countdown") { Timer.CANCEL }
 
         timerStop("bounty_countdown") { logout ->
+            val pursuers: Set<Player> = remove("bounty_pursuers") ?: emptySet()
             stop("bounty_fleeing")
-            clear("bounty_pursuers")
+            for (player in pursuers + this) {
+                player.updateAttackOption()
+            }
             // Timers are stopped as if logging out on death too
             if (!logout || dead) {
                 set("bounty_countdown_active", false)
@@ -86,6 +98,14 @@ class SafeCountdown : Script {
             pursuers.add(hunter)
         }
         return pursuers
+    }
+
+    private fun Player.updateAttackOption() {
+        if (inWilderness || Players.any { finishingFight(it) }) {
+            options.set(1, "Attack")
+        } else {
+            options.remove("Attack")
+        }
     }
 
     private fun Player.updateIcons() {

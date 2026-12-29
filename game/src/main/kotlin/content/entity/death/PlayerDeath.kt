@@ -17,6 +17,7 @@ import content.entity.player.inv.item.tradeable
 import content.entity.player.kept.ItemsKeptOnDeath
 import content.entity.player.logEvent
 import content.entity.proj.shoot
+import content.minigame.bounty_hunter.finishingFight
 import content.quest.instance
 import content.quest.instanceLogout
 import content.skill.prayer.getActivePrayerVarKey
@@ -65,7 +66,7 @@ class PlayerDeath : Script {
             dead = true
             val onDeath = Death.killed(this@levelChanged)
             // Decided now as stopping the timers below also ends the countdown for fleeing the wilderness
-            val pvpDrop = inFullPvp
+            val pvpDrop = inFullPvp || killer?.let { finishingFight(it) } == true
             strongQueue("death") {
                 steps.clear()
                 val dealer = damageDealers.maxByOrNull { it.value }
@@ -101,7 +102,11 @@ class PlayerDeath : Script {
                 }
                 if (killer is Player) {
                     for (item in onDeath.loot) {
-                        FloorItems.add(tile, item.id, item.amount, revealTicks = 180, disappearTicks = 240, owner = killer)
+                        // A pile of unstackable items would be lost if picked up without space for all of them
+                        val piles = if (item.def.stackable == 0) item.amount else 1
+                        repeat(piles) {
+                            FloorItems.add(tile, item.id, item.amount / piles, charges = charges(item) ?: 0, revealTicks = 180, disappearTicks = 240, owner = killer)
+                        }
                     }
                 }
                 levels.clear()

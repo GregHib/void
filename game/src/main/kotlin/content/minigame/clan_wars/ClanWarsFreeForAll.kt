@@ -1,5 +1,6 @@
 package content.minigame.clan_wars
 
+import content.minigame.bounty_hunter.restrictedToBountyWorld
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -19,6 +20,10 @@ class ClanWarsFreeForAll : Script {
     init {
         // Entry portals - varbit 5279 selects safe (0) or dangerous (1) so the client shows the correct text
         objectOperate("Enter", "clan_wars_portal_ffa_safe") {
+            if (restrictedToBountyWorld) {
+                message("You can't enter this portal on a Bounty World.") // TODO proper message
+                return@objectOperate
+            }
             if (combatLevel < 30) {
                 message("You need a combat level of at least 30 to enter this portal.")
                 return@objectOperate
@@ -32,6 +37,10 @@ class ClanWarsFreeForAll : Script {
         }
 
         objectOperate("Enter", "clan_wars_portal_ffa_dangerous") {
+            if (restrictedToBountyWorld) {
+                message("You can't enter this portal on a Bounty World.") // TODO proper message
+                return@objectOperate
+            }
             if (combatLevel < 30) {
                 message("You need a combat level of at least 30 to enter this portal.")
                 return@objectOperate
