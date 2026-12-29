@@ -19,7 +19,7 @@ names = [
 [.magic]
 names = [
     "salve_",
-    "wildecress_",
+    "wildercress_",
     "blightleaf_",
     "roseblood_",
     "bryll_",
@@ -43,7 +43,7 @@ names = [
     "stegoleather",
     "megaleather",
     "tyrannoleather",
-    "saggittarian",
+    "sagittarian",
 ]
 
 [.woodcutting]
