@@ -331,6 +331,18 @@ cooked = "cooked_karambwan"
 burnt_message = "You accidentally burn the karambwan."
 burnt = "burnt_karambwan"
 
+[.raw_karambwanji]
+level = 1
+xp = 100
+chance_fire = [200, 400]
+chance_range = [200, 400]
+chance_cook_o_matic = [200, 400]
+chance_gauntlet = [200, 400]
+cooked = "karambwanji"
+cooked_message = "You successfully cook the karambwanji." # TODO proper message
+burnt = "ashes"
+burnt_message = "You accidentally burn the karambwanji to ashes."
+
 [.raw_lava_eel]
 level = 53
 xp = 300
