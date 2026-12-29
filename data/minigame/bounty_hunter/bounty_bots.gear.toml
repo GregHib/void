@@ -159,6 +159,8 @@ items = [
 [bounty_godswords]
 items = [
     "armadyl_godsword",
+    "saradomin_godsword",
+    "zamorak_godsword",
     "rune_2h_sword",
 ]
 
@@ -257,6 +259,7 @@ items = [
 [bounty_ranged_mid_weapons]
 items = [
     "magic_shortbow",
+    "magic_longbow",
     "yew_shortbow",
     "maple_shortbow",
 ]
@@ -288,7 +291,8 @@ items = [
 
 [bounty_ranged_high_weapons]
 items = [
-    "rune_crossbow",
+    "magic_shortbow",
+    "magic_longbow",
     "maple_shortbow",
 ]
 
@@ -306,12 +310,6 @@ items = [
     "karils_skirt",
     "black_dragonhide_chaps",
     "green_dragonhide_chaps",
-]
-
-[bounty_ranged_high_shields]
-items = [
-    "dragonfire_shield_charged",
-    "rune_kiteshield",
 ]
 
 [bounty_magic_low_hats]
@@ -394,6 +392,40 @@ items = [
     "staff_of_light",
     "ahrims_staff",
     "ancient_staff",
+]
+
+[bounty_hybrid_low_weapons]
+items = [
+    "dragon_scimitar",
+    "rune_scimitar",
+]
+
+[bounty_hybrid_bodies]
+items = [
+    "bandos_chestplate",
+    "fighter_torso",
+    "rune_platebody",
+]
+
+[bounty_hybrid_legs]
+items = [
+    "bandos_tassets",
+    "dragon_platelegs",
+    "rune_platelegs",
+]
+
+[bounty_hybrid_robe_tops]
+items = [
+    "ahrims_robe_top",
+    "mystic_robe_top_blue",
+    "zamorak_robe_top",
+]
+
+[bounty_hybrid_robe_bottoms]
+items = [
+    "ahrims_robe_skirt",
+    "mystic_robe_bottom_blue",
+    "zamorak_robe_bottom",
 ]
 
 [bounty_magic_capes]

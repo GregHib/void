@@ -13,16 +13,22 @@ import content.bot.allocation.BotWeightedSpawn
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotGameWorld
+import content.bot.behaviour.action.BotSwitchLoadout
 import content.bot.behaviour.action.BotTravel
 import content.bot.behaviour.condition.BotLosing
+import content.bot.behaviour.loadout.LoadoutDefinitions
 import content.bot.bot
 import content.entity.combat.Target
 import content.entity.combat.damageDealers
 import content.entity.combat.hit.directHit
 import content.entity.combat.target
 import content.entity.effect.freeze
+import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
+import content.entity.player.combat.special.specialAttack
+import content.entity.player.combat.special.specialAttackEnergy
 import content.entity.player.effect.skulled
 import content.skill.magic.book.modern.teleBlock
+import content.skill.prayer.getActivePrayerVarKey
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -32,11 +38,13 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
@@ -87,7 +95,7 @@ class BountyBotsTest : WorldTest() {
                 provisioner.provision(player.bot, role, allocation.config.starterItems)
                 assertTrue(player.combatLevel in lowest..highest) { "${role.id} is level ${player.combatLevel}" }
                 val food = player.inventory.items.count { it.isNotEmpty() && it.def.options.contains("Eat") }
-                val expected = manager.activity(role.activity)!!.loadout!!.options.single().first.inventory.sumOf { if (it.candidates.first() in setOf("lobster", "swordfish", "shark")) it.min!! else 0 }
+                val expected = LoadoutDefinitions.get(player.bot.loadout!!).inventory.sumOf { if (it.candidates.first() in setOf("lobster", "swordfish", "shark")) it.min!! else 0 }
                 assertEquals(expected, food, role.id)
                 for (slot in listOf(EquipSlot.Weapon, EquipSlot.Chest, EquipSlot.Legs, EquipSlot.Feet)) {
                     assertTrue(player.equipped(slot).isNotEmpty()) { "${role.id} has no $slot" }
@@ -100,7 +108,7 @@ class BountyBotsTest : WorldTest() {
     fun `Bots of every ten combat levels are spawned before any repeat`() {
         val counts = allocation.roles.associate { it.id to 0 }.toMutableMap()
         val levels = mutableSetOf<String>()
-        repeat(15) {
+        repeat(19) {
             val role = allocation.allocate(counts)!!
             counts[role.id] = counts.getValue(role.id) + 1
             levels.add(role.builds.single().first.id.substringAfterLast("_"))
@@ -109,8 +117,8 @@ class BountyBotsTest : WorldTest() {
     }
 
     @Test
-    fun `Bots walk from the bank into the wilderness`() {
-        val bot = bot("bounty_melee_20", Areas["edgeville_bank"].random())
+    fun `Bots walk from Edgeville into the wilderness`() {
+        val bot = bot("bounty_melee_20", Areas["edgeville_teleport"].random())
         tickIf(300) { !bot.inWilderness }
         assertTrue(bot.inWilderness)
     }
@@ -274,6 +282,86 @@ class BountyBotsTest : WorldTest() {
         assertTrue(losing.check(bot))
         enemy.levels.set(Skill.Constitution, enemy.levels.getMax(Skill.Constitution) / 5)
         assertFalse(losing.check(bot)) { "Should finish off a dying player" }
+    }
+
+    @Test
+    fun `Hybrids are half of the highest levels and none of the lowest`() {
+        val counts = allocation.roles.associate { it.id to 0 }.toMutableMap()
+        repeat(60) {
+            val role = allocation.allocate(counts)!!
+            counts[role.id] = counts.getValue(role.id) + 1
+        }
+        fun share(levels: IntRange): Int {
+            val bots = counts.filterKeys { Regex("\\d+").find(it)!!.value.toInt() in levels }
+            return bots.filterKeys { "brid" in it }.values.sum() * 100 / bots.values.sum()
+        }
+        assertEquals(0, share(20..69))
+        assertTrue(share(70..99) in 12..22) { "${share(70..99)}%" }
+        assertTrue(share(100..119) in 28..38) { "${share(100..119)}%" }
+        assertEquals(50, share(120..138))
+        assertEquals(3, counts["bounty_melee_50_team"])
+    }
+
+    @Test
+    fun `Bots finish weak targets with a special attack whatever weapon they wear`() {
+        for (weapon in listOf("abyssal_whip", "rune_scimitar")) {
+            val bot = bot("bounty_melee_90", low)
+            bot.equipment.transaction { set(EquipSlot.Weapon.index, Item(weapon)) }
+            val enemy = hunted(low.addX(1), "enemy_$weapon", bot)
+            // Weak for their level but with enough left to survive any hit
+            enemy.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 990))
+            tickIf(80) {
+                enemy.levels.set(Skill.Constitution, 420)
+                bot.specialAttackEnergy == MAX_SPECIAL_ATTACK
+            }
+            assertTrue(bot.specialAttackEnergy < MAX_SPECIAL_ATTACK) { weapon }
+            repeat(12) {
+                enemy.levels.set(Skill.Constitution, 990)
+                tick()
+            }
+            assertEquals(weapon, bot.equipped(EquipSlot.Weapon).id)
+            manager.remove(bot.bot)
+            Players.remove(bot)
+            Players.remove(enemy)
+        }
+    }
+
+    @Test
+    fun `Hybrids freeze a target and then attack with what they aren't praying against`() {
+        val bot = bot("bounty_tribrid_120", low)
+        val enemy = hunted(low.addX(5), "enemy", bot)
+        val switch = BotSwitchLoadout(exploitTarget = true, cooldown = 0, swapsPerTick = 5)
+        fun style(): String {
+            // Changing weapon interrupts the fight for a moment
+            bot.mode = CombatMovement(bot, enemy)
+            bot.target = enemy
+            switch.update(bot.bot, BotGameWorld(), bot.bot.frames.first())
+            bot["last_loadout_swap_tick"] = -100
+            return bot["current_loadout", ""].substringAfter("bounty_tribrid").removePrefix("_").ifEmpty { "melee" }
+        }
+        assertEquals("magic", style())
+        assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
+        enemy.freeze(30)
+        assertEquals("melee", style())
+        enemy.addVarbit(enemy.getActivePrayerVarKey(), "protect_from_melee")
+        assertEquals("ranged", style())
+        assertEquals("rune_crossbow", bot.equipped(EquipSlot.Weapon).id)
+        assertEquals("runite_bolts", bot.equipped(EquipSlot.Ammo).id)
+        enemy.addVarbit(enemy.getActivePrayerVarKey(), "protect_from_missiles")
+        assertEquals("magic", style())
+        enemy.removeVarbit(enemy.getActivePrayerVarKey(), "protect_from_melee")
+        bot.freeze(30)
+        assertEquals("magic", style()) { "Can't walk up to them while frozen" }
+        bot.specialAttack = true
+        enemy.addVarbit(enemy.getActivePrayerVarKey(), "protect_from_magic")
+        assertEquals("magic", style()) { "Would waste the special attack" }
+    }
+
+    private fun hunted(tile: Tile, name: String, bot: Player): Player {
+        val enemy = fighter(tile, name)
+        enemy["bounty_target"] = bot.accountName
+        bot["bounty_target"] = enemy.accountName
+        return enemy
     }
 
     @Test

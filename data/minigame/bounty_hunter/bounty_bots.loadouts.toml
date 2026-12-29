@@ -179,10 +179,9 @@ weapon = { gear = "bounty_ranged_high_weapons" }
 hat = { gear = "bounty_ranged_hats" }
 chest = { gear = "bounty_ranged_high_bodies" }
 legs = { gear = "bounty_ranged_high_legs" }
-shield = { gear = "bounty_ranged_high_shields" }
 hands = { gear = "bounty_ranged_hands" }
 feet = { gear = "bounty_ranged_feet" }
-ammo = { id = "runite_bolts", min = 500 }
+ammo = { id = "rune_arrow", min = 500 }
 amulet = { gear = "bounty_amulets", optional = true }
 cape = { gear = "bounty_ranged_capes", optional = true }
 ring = { gear = "bounty_rings", optional = true }
@@ -257,33 +256,140 @@ inventory = [
     { id = "shark", min = 11 },
 ]
 
-[bounty_hybrid]
+[bounty_hybrid_70]
 style = "melee"
-swaps = ["bounty_hybrid_magic"]
-weapon = { id = "abyssal_whip" }
+swaps = ["bounty_hybrid_70_magic"]
+weapon = { gear = "bounty_hybrid_low_weapons" }
 hat = { id = "helm_of_neitiznot" }
-chest = { id = "fighter_torso" }
-legs = { id = "rune_platelegs" }
-shield = { id = "dragon_defender" }
+chest = { gear = "bounty_hybrid_bodies" }
+legs = { gear = "bounty_hybrid_legs" }
+shield = { gear = "bounty_melee_mid_shields" }
 feet = { id = "dragon_boots" }
 amulet = { id = "amulet_of_glory_4" }
 cape = { id = "obsidian_cape" }
-hands = { id = "culinaromancers_gloves_10" }
+hands = { gear = "bounty_melee_hands", optional = true }
+ring = { gear = "bounty_rings", optional = true }
+inventory = [
+    { id = "super_strength_4", min = 1 },
+    { id = "super_restore_4", min = 3 },
+    { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { id = "shark", min = 14 },
+]
+
+[bounty_hybrid_70_magic]
+style = "magic"
+autocast = "ice_burst"
+weapon = { id = "ancient_staff" }
+chest = { gear = "bounty_hybrid_robe_tops" }
+legs = { gear = "bounty_hybrid_robe_bottoms" }
+inventory = [
+    { id = "chaos_rune", min = 1000 },
+    { id = "death_rune", min = 1000 },
+    { id = "water_rune", min = 3000 },
+]
+
+[bounty_hybrid_80]
+style = "melee"
+swaps = ["bounty_hybrid_80_magic"]
+weapon = { gear = "bounty_melee_high_weapons" }
+hat = { id = "helm_of_neitiznot" }
+chest = { gear = "bounty_hybrid_bodies" }
+legs = { gear = "bounty_hybrid_legs" }
+shield = { gear = "bounty_melee_high_shields" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_glory_4" }
+cape = { id = "obsidian_cape" }
+hands = { gear = "bounty_melee_hands", optional = true }
+ring = { gear = "bounty_rings", optional = true }
+inventory = [
+    { id = "super_strength_4", min = 1 },
+    { id = "super_restore_4", min = 3 },
+    { id = "saradomin_brew_4", min = 2 },
+    { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { id = "shark", min = 12 },
+]
+
+[bounty_hybrid_80_magic]
+style = "magic"
+autocast = "ice_blitz"
+weapon = { id = "ancient_staff" }
+chest = { gear = "bounty_hybrid_robe_tops" }
+legs = { gear = "bounty_hybrid_robe_bottoms" }
+inventory = [
+    { id = "blood_rune", min = 1000 },
+    { id = "death_rune", min = 1000 },
+    { id = "water_rune", min = 3000 },
+]
+
+[bounty_hybrid]
+style = "melee"
+swaps = ["bounty_hybrid_magic"]
+weapon = { gear = "bounty_melee_high_weapons" }
+hat = { id = "helm_of_neitiznot" }
+chest = { gear = "bounty_hybrid_bodies" }
+legs = { gear = "bounty_hybrid_legs" }
+shield = { gear = "bounty_melee_high_shields" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_glory_4" }
+cape = { id = "obsidian_cape" }
+hands = { gear = "bounty_melee_hands", optional = true }
+ring = { gear = "bounty_rings", optional = true }
 inventory = [
     { id = "super_strength_4", min = 1 },
     { id = "super_restore_4", min = 3 },
     { id = "saradomin_brew_4", min = 3 },
-    { id = "shark", min = 10 },
+    { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { id = "shark", min = 11 },
 ]
 
 [bounty_hybrid_magic]
 style = "magic"
 autocast = "ice_barrage"
 weapon = { id = "ancient_staff" }
-chest = { id = "mystic_robe_top_blue" }
-legs = { id = "mystic_robe_bottom_blue" }
+chest = { gear = "bounty_hybrid_robe_tops" }
+legs = { gear = "bounty_hybrid_robe_bottoms" }
 inventory = [
     { id = "blood_rune", min = 1000 },
     { id = "death_rune", min = 1000 },
     { id = "water_rune", min = 3000 },
 ]
+
+[bounty_tribrid]
+style = "melee"
+swaps = ["bounty_tribrid_magic", "bounty_tribrid_ranged"]
+weapon = { gear = "bounty_melee_high_weapons" }
+hat = { id = "helm_of_neitiznot" }
+chest = { gear = "bounty_hybrid_bodies" }
+legs = { gear = "bounty_hybrid_legs" }
+shield = { gear = "bounty_melee_high_shields" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_glory_4" }
+cape = { id = "obsidian_cape" }
+hands = { gear = "bounty_melee_hands", optional = true }
+ring = { gear = "bounty_rings", optional = true }
+inventory = [
+    { id = "super_strength_4", min = 1 },
+    { id = "super_restore_4", min = 3 },
+    { id = "saradomin_brew_4", min = 3 },
+    { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { id = "shark", min = 8 },
+]
+ammo = { id = "runite_bolts", min = 500 }
+
+[bounty_tribrid_magic]
+style = "magic"
+autocast = "ice_barrage"
+weapon = { id = "ancient_staff" }
+chest = { gear = "bounty_hybrid_robe_tops" }
+legs = { gear = "bounty_hybrid_robe_bottoms" }
+inventory = [
+    { id = "blood_rune", min = 1000 },
+    { id = "death_rune", min = 1000 },
+    { id = "water_rune", min = 3000 },
+]
+
+[bounty_tribrid_ranged]
+style = "ranged"
+weapon = { id = "rune_crossbow" }
+chest = { id = "karils_top" }
+legs = { id = "karils_skirt" }

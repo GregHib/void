@@ -476,7 +476,8 @@ weight = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
-# Bounty world bots, bands of about ten combat levels with an equal share each so everyone has others in range to fight.
+# Bounty world bots in bands of about ten combat levels so everyone has others in range to fight.
+# The weights add up to 60, the default count, as the shares are only exact then. Hybrids get more common with the level.
 # Bots from the same team role stick together in multi combat areas.
 [.bounty_melee_20]
 activity = "bounty_melee_low"
@@ -658,29 +659,9 @@ activity = "bounty_magic_elite"
 builds = [["bot_builds.bounty_magic_127", 1]]
 combat_style = "accurate"
 
-[.bounty_pure_30]
-activity = "bounty_melee_pure_low"
-builds = [["bot_builds.bounty_pure_30", 1]]
-combat_style = "slash"
-
 [.bounty_pure_40]
 activity = "bounty_melee_pure_low"
 builds = [["bot_builds.bounty_pure_40", 1]]
-combat_style = "slash"
-
-[.bounty_pure_50]
-activity = "bounty_melee_pure_low"
-builds = [["bot_builds.bounty_pure_50", 1]]
-combat_style = "slash"
-
-[.bounty_pure_60]
-activity = "bounty_melee_pure"
-builds = [["bot_builds.bounty_pure_60", 1]]
-combat_style = "slash"
-
-[.bounty_pure_70]
-activity = "bounty_melee_pure"
-builds = [["bot_builds.bounty_pure_70", 1]]
 combat_style = "slash"
 
 [.bounty_pure_80]
@@ -688,54 +669,58 @@ activity = "bounty_melee_pure"
 builds = [["bot_builds.bounty_pure_80", 1]]
 combat_style = "slash"
 
-[.bounty_rpure_40]
-activity = "bounty_ranged_pure"
-builds = [["bot_builds.bounty_rpure_40", 1]]
-combat_style = "rapid"
-
-[.bounty_rpure_50]
-activity = "bounty_ranged_pure"
-builds = [["bot_builds.bounty_rpure_50", 1]]
-combat_style = "rapid"
-
 [.bounty_rpure_60]
 activity = "bounty_ranged_pure"
 builds = [["bot_builds.bounty_rpure_60", 1]]
 combat_style = "rapid"
 
-[.bounty_rpure_70]
-activity = "bounty_ranged_pure"
-builds = [["bot_builds.bounty_rpure_70", 1]]
-combat_style = "rapid"
+[.bounty_hybrid_70]
+activity = "bounty_hybrid_70"
+builds = [["bot_builds.bounty_hybrid_70", 1]]
+combat_style = "slash"
+
+[.bounty_hybrid_80]
+activity = "bounty_hybrid_80"
+builds = [["bot_builds.bounty_hybrid_80", 1]]
+combat_style = "slash"
+
+[.bounty_hybrid_90]
+activity = "bounty_hybrid_90"
+builds = [["bot_builds.bounty_hybrid_90", 1]]
+combat_style = "slash"
+
+[.bounty_hybrid_100]
+activity = "bounty_hybrid"
+weight = 2
+builds = [["bot_builds.bounty_hybrid_100", 1]]
+combat_style = "slash"
 
 [.bounty_hybrid_110]
 activity = "bounty_hybrid"
+weight = 2
 builds = [["bot_builds.bounty_hybrid_110", 1]]
 combat_style = "slash"
 
 [.bounty_hybrid_120]
 activity = "bounty_hybrid"
+weight = 2
 builds = [["bot_builds.bounty_hybrid_120", 1]]
+combat_style = "slash"
+
+[.bounty_tribrid_120]
+activity = "bounty_tribrid"
+builds = [["bot_builds.bounty_tribrid_120", 1]]
 combat_style = "slash"
 
 [.bounty_hybrid_127]
 activity = "bounty_hybrid"
+weight = 2
 builds = [["bot_builds.bounty_hybrid_127", 1]]
 combat_style = "slash"
 
-[.bounty_godsword_110]
-activity = "bounty_godsword"
-builds = [["bot_builds.bounty_godsword_110", 1]]
-combat_style = "slash"
-
-[.bounty_godsword_120]
-activity = "bounty_godsword"
-builds = [["bot_builds.bounty_godsword_120", 1]]
-combat_style = "slash"
-
-[.bounty_godsword_127]
-activity = "bounty_godsword"
-builds = [["bot_builds.bounty_godsword_127", 1]]
+[.bounty_tribrid_127]
+activity = "bounty_tribrid"
+builds = [["bot_builds.bounty_tribrid_127", 1]]
 combat_style = "slash"
 
 [.bounty_melee_50_team]
@@ -747,7 +732,7 @@ combat_style = "slash"
 
 [.bounty_ranged_80_team]
 activity = "bounty_ranged_high_team"
-weight = 3
+weight = 2
 team_size = 2
 builds = [["bot_builds.bounty_ranged_80", 1]]
 combat_style = "rapid"
@@ -755,7 +740,7 @@ combat_style = "rapid"
 [.bounty_melee_110_team]
 activity = "bounty_melee_elite_team"
 weight = 3
-team_size = 4
+team_size = 3
 builds = [["bot_builds.bounty_melee_110", 1]]
 combat_style = "slash"
 
@@ -1001,10 +986,10 @@ constitution = [49, 55]
 prayer = [43, 47]
 
 [.bounty_melee_70]
-attack = [58, 64]
-strength = [61, 67]
-defence = [54, 60]
-constitution = [58, 64]
+attack = [60, 62]
+strength = [59, 65]
+defence = [52, 58]
+constitution = [56, 62]
 prayer = [43, 47]
 
 [.bounty_melee_80]
@@ -1216,35 +1201,11 @@ prayer = [99, 99]
 magic = [99, 99]
 summoning = [76, 99]
 
-[.bounty_pure_30]
-attack = [29, 35]
-strength = [34, 40]
-constitution = [29, 35]
-prayer = [28, 34]
-
 [.bounty_pure_40]
 attack = [41, 47]
 strength = [48, 54]
 constitution = [41, 47]
 prayer = [28, 34]
-
-[.bounty_pure_50]
-attack = [48, 54]
-strength = [56, 62]
-constitution = [48, 54]
-prayer = [43, 47]
-
-[.bounty_pure_60]
-attack = [57, 63]
-strength = [69, 75]
-constitution = [60, 66]
-prayer = [43, 47]
-
-[.bounty_pure_70]
-attack = [57, 63]
-strength = [87, 93]
-constitution = [76, 82]
-prayer = [43, 47]
 
 [.bounty_pure_80]
 attack = [58, 62]
@@ -1252,72 +1213,83 @@ strength = [99, 99]
 constitution = [95, 99]
 prayer = [43, 46]
 
-[.bounty_rpure_40]
-constitution = [50, 56]
-ranged = [55, 61]
-prayer = [28, 34]
-
-[.bounty_rpure_50]
-constitution = [60, 66]
-ranged = [66, 72]
-prayer = [43, 47]
-
 [.bounty_rpure_60]
 constitution = [72, 78]
 ranged = [80, 86]
 prayer = [43, 47]
 
-[.bounty_rpure_70]
-constitution = [86, 92]
-ranged = [94, 99]
+[.bounty_hybrid_70]
+attack = [60, 64]
+strength = [60, 66]
+defence = [51, 57]
+constitution = [58, 64]
 prayer = [43, 47]
+magic = [70, 75]
+
+[.bounty_hybrid_80]
+attack = [70, 72]
+strength = [69, 75]
+defence = [60, 66]
+constitution = [66, 72]
+prayer = [43, 47]
+magic = [82, 87]
+
+[.bounty_hybrid_90]
+attack = [75, 81]
+strength = [78, 84]
+defence = [67, 73]
+constitution = [75, 81]
+prayer = [44, 50]
+magic = [94, 98]
+
+[.bounty_hybrid_100]
+attack = [78, 84]
+strength = [82, 88]
+defence = [70, 76]
+constitution = [78, 84]
+prayer = [95, 98]
+magic = [94, 98]
 
 [.bounty_hybrid_110]
-attack = [88, 94]
-strength = [88, 94]
-defence = [79, 85]
-constitution = [88, 94]
+attack = [87, 93]
+strength = [91, 97]
+defence = [78, 84]
+constitution = [87, 93]
 prayer = [95, 98]
-magic = [94, 97]
+magic = [94, 98]
 
 [.bounty_hybrid_120]
-attack = [97, 99]
-strength = [97, 99]
-defence = [87, 93]
-constitution = [97, 99]
+attack = [96, 99]
+strength = [99, 99]
+defence = [86, 92]
+constitution = [96, 99]
 prayer = [95, 98]
-magic = [97, 99]
+magic = [96, 99]
+
+[.bounty_tribrid_120]
+attack = [96, 99]
+strength = [99, 99]
+defence = [86, 92]
+constitution = [96, 99]
+ranged = [90, 99]
+prayer = [95, 98]
+magic = [96, 99]
 
 [.bounty_hybrid_127]
 attack = [96, 99]
-strength = [96, 99]
+strength = [99, 99]
 defence = [86, 99]
 constitution = [96, 99]
 prayer = [99, 99]
 magic = [96, 99]
-summoning = [80, 99]
+summoning = [72, 99]
 
-[.bounty_godsword_110]
-attack = [88, 94]
-strength = [91, 97]
-defence = [80, 86]
-constitution = [88, 94]
-prayer = [95, 98]
-magic = [94, 98]
-
-[.bounty_godsword_120]
+[.bounty_tribrid_127]
 attack = [96, 99]
 strength = [99, 99]
-defence = [89, 95]
+defence = [86, 99]
 constitution = [96, 99]
-prayer = [95, 98]
-magic = [94, 98]
-
-[.bounty_godsword_127]
-attack = [96, 99]
-strength = [99, 99]
-defence = [88, 99]
-constitution = [96, 99]
+ranged = [90, 99]
 prayer = [99, 99]
-magic = [94, 99]
-summoning = [68, 99]
+magic = [96, 99]
+summoning = [72, 99]

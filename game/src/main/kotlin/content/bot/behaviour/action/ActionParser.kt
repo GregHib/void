@@ -109,7 +109,7 @@ sealed class ActionParser {
         override fun parse(map: Map<String, Any>): BotAction {
             val weapon = map["weapon"] as? String ?: ""
             val fallback = map["fallback"] as? String ?: ""
-            require(weapon.isEmpty() == fallback.isEmpty()) { "spec_attack needs both 'weapon' and 'fallback', or neither for the wielded weapon, in $map." }
+            require(fallback.isEmpty() || weapon.isNotEmpty()) { "spec_attack 'fallback' needs a 'weapon' to swap back from in $map." }
             val minEnergy = map["min_energy"] as? Int ?: 250
             val condition = requirement(map, "if").singleOrNull()
             return BotSpecAttack(weapon, fallback, minEnergy, condition, map["chance"] as? Int ?: 100)
@@ -198,16 +198,17 @@ sealed class ActionParser {
     }
 
     object SwitchLoadoutParser : ActionParser() {
-        override val optional = setOf("to", "counter_attacker", "if", "cooldown", "swaps_per_tick")
+        override val optional = setOf("to", "counter_attacker", "exploit_target", "if", "cooldown", "swaps_per_tick")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val to = map["to"] as? String
             val counterAttacker = map["counter_attacker"] as? Boolean ?: false
-            require(to != null || counterAttacker) { "switch_loadout: must set 'to' or 'counter_attacker' in $map" }
+            val exploitTarget = map["exploit_target"] as? Boolean ?: false
+            require(to != null || counterAttacker || exploitTarget) { "switch_loadout: must set 'to', 'counter_attacker' or 'exploit_target' in $map" }
             val condition = requirement(map, "if").singleOrNull()
             val cooldown = map["cooldown"] as? Int ?: 3
             val swapsPerTick = map["swaps_per_tick"] as? Int ?: 1
-            return BotSwitchLoadout(to, counterAttacker, condition, cooldown, swapsPerTick)
+            return BotSwitchLoadout(to, counterAttacker, condition, cooldown, swapsPerTick, exploitTarget)
         }
     }
 

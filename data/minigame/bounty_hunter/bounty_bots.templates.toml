@@ -25,7 +25,8 @@ reactive = [
     { drink_potion = { item = "super_defence_*", skill = "defence", if = { clock = { id = "fight_starting" } } } },
     { drink_potion = { item = "strength_potion_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
     { drink_potion = { item = "attack_potion_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
-    { spec_attack = { weapon = "dragon_dagger_p++", fallback = "$weapon", min_energy = 250, if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
+    { spec_attack = { weapon = "dragon_dagger_p++", min_energy = 250, if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
+    { spec_attack = { if = { all = [{ target = { skill_percent = { id = "constitution", max_percent = 45 } } }, { equipment = { weapon = { id = "armadyl_godsword,saradomin_godsword,zamorak_godsword" } } }] } } },
     { cast_vengeance = { } },
     { summon_familiar = { if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
 ]
@@ -110,7 +111,9 @@ reactive = [
     # Food and then a brew on the same tick heals the most
     { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
     { drink_potion = { item = "super_restore_*", skill = "strength", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
-    { switch_loadout = { counter_attacker = true, cooldown = 3, swaps_per_tick = 4 } },
+    { spec_attack = { weapon = "dragon_dagger_p++", min_energy = 250, if = { all = [{ target = { skill_percent = { id = "constitution", max_percent = 45 } } }, { variable = { id = "current_loadout", equals = "$loadout", default = "" } }] } } },
+    # Attacks with whatever the target isn't ready for, a few ticks apart as that many clicks take a moment
+    { switch_loadout = { exploit_target = true, cooldown = 6, swaps_per_tick = 4 } },
     { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
 ]
 setup = [

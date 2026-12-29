@@ -5,10 +5,17 @@ import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.activity.BotActivity
+import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.condition.Condition
 import content.bot.behaviour.loadout.Loadout
 import content.bot.behaviour.loadout.LoadoutDefinitions
+import content.entity.combat.underAttack
+import content.entity.effect.frozen
+import content.entity.effect.frozenImmune
+import content.entity.player.combat.special.specialAttack
+import content.skill.prayer.praying
 import world.gregs.voidps.engine.GameLoop
+import world.gregs.voidps.engine.entity.character.player.Player
 
 /**
  * Reactive action for hybrid PvP bots: swap the worn kit between the activity's bound [Loadout]
@@ -22,6 +29,8 @@ import world.gregs.voidps.engine.GameLoop
  *   [Loadout.style] counters it from the OSRS combat triangle (melee→magic, ranged→melee, magic→ranged).
  *   If there's no loadout for the counter style (e.g. a melee/magic-only hybrid hit by magic looks
  *   for "ranged"), falls back to the "melee" loadout so the bot still moves to a defensive kit.
+ * - Exploit: `exploit_target = true` attacks with whatever the target isn't ready for, magic to freeze them
+ *   whenever that's possible and otherwise the first style they aren't praying against.
  *
  * Once the rails clear, delegates to [BotSwitchSetup] for the per-slot equip (up to
  * [swapsPerTick] slots committed per tick). When the target loadout declares an
@@ -33,6 +42,7 @@ data class BotSwitchLoadout(
     val condition: Condition? = null,
     val cooldown: Int = 3,
     val swapsPerTick: Int = 1,
+    val exploitTarget: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         val player = bot.player
@@ -43,7 +53,11 @@ data class BotSwitchLoadout(
         if (bound.swaps.isEmpty()) return BehaviourState.Success
         val options = listOf(bound) + bound.swaps.map(LoadoutDefinitions::get)
 
-        val target = if (counterAttacker) {
+        val target = if (exploitTarget) {
+            // Would put away the weapon a special attack was queued for
+            if (player.specialAttack) return BehaviourState.Success
+            exploit(player, bound, options) ?: return BehaviourState.Success
+        } else if (counterAttacker) {
             val style = bot.combatContext?.incomingAttackStyle ?: return BehaviourState.Success
             val counter = COUNTERS[style] ?: return BehaviourState.Success
             options.firstOrNull { it.style == counter } ?: options.firstOrNull { it.style == COUNTER_FALLBACK } ?: return BehaviourState.Success
@@ -68,7 +82,34 @@ data class BotSwitchLoadout(
         return BotSwitchSetup(target.equipment.items, condition = null, maxPerTick = swapsPerTick).update(bot, world, frame)
     }
 
+    private fun exploit(player: Player, bound: Loadout, options: List<Loadout>): Loadout? {
+        // Running away is safest in the armour they set out with
+        val target = player.combatTarget() ?: return if (player.underAttack) bound else null
+        val magic = options.firstOrNull { it.style == "magic" }
+        if (magic != null && !target.frozen && !target.frozenImmune && !protected(target, "magic")) {
+            // Robes don't protect much so freezing is only tried for a while at a time
+            val ticks = GameLoop.tick - player["last_loadout_swap_tick", -10_000]
+            if (if (player["current_loadout", bound.id] == magic.id) ticks <= FREEZE_TICKS else ticks > FREEZE_INTERVAL) {
+                return magic
+            }
+        }
+        // Can't get next to them while frozen
+        val stuck = player.frozen && player.tile.distanceTo(target.tile) > 1
+        return STYLES.firstNotNullOfOrNull { style ->
+            if (protected(target, style) || (stuck && style == "melee")) null else options.firstOrNull { it.style == style }
+        }
+    }
+
+    private fun protected(target: Player, style: String): Boolean {
+        val type = if (style == "ranged") "missiles" else style
+        return target.praying("protect_from_$type") || target.praying("deflect_$type")
+    }
+
     companion object {
+        private val STYLES = listOf("melee", "ranged", "magic")
+        private const val FREEZE_TICKS = 10
+        private const val FREEZE_INTERVAL = 15
+
         // Combat triangle: each style is countered by the one that beats it.
         // melee > ranged > magic > melee (cycle). Bot picks counter to attacker's style.
         private val COUNTERS = mapOf(

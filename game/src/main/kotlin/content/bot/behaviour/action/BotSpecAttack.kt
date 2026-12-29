@@ -18,7 +18,8 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.random
 
 /**
- * Queues the special attack of the weapon being worn, swapping to [weapon] first and back to [fallback] after if they're set.
+ * Queues the special attack of the weapon being worn, swapping to [weapon] first if it's set and back to [fallback] after,
+ * or without one to whatever was worn before.
  * With no [weapon] any wielded weapon with a special attack is used once the bot has the energy for it and is fighting,
  * on a [chance] out of 100 each time it's checked so bots don't all fire the instant they can.
  */
@@ -37,9 +38,10 @@ data class BotSpecAttack(
         val worn = player.equipped(EquipSlot.Weapon).id
         val queued = player.specialAttack
         val sameWeapon = weapon == fallback
+        val main = fallback.ifEmpty { player["spec_attack_main_weapon", ""] }
 
         if (!sameWeapon && worn == weapon && !queued) {
-            equipFromInventory(bot, world, fallback)
+            equipFromInventory(bot, world, main)
             return BehaviourState.Success
         }
 
@@ -49,8 +51,9 @@ data class BotSpecAttack(
 
         if (worn == weapon) {
             player.specialAttack = true
-        } else if (worn == fallback) {
+        } else if (fallback.isEmpty() || worn == fallback) {
             if (equipFromInventory(bot, world, weapon)) {
+                player["spec_attack_main_weapon"] = worn
                 player.specialAttack = true
             }
         }
