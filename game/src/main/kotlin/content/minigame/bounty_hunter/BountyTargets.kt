@@ -99,6 +99,8 @@ class BountyTargets : Script {
         }
 
         moved {
+            // Dying stops the timer without always leaving the Wilderness
+            timeSafety()
             val target = target(this) ?: return@moved
             point(this, target)
             point(target, this)
