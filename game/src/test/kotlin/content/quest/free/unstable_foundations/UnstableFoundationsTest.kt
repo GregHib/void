@@ -38,6 +38,7 @@ import world.gregs.voidps.network.client.instruction.FinishRegionLoad
 import world.gregs.voidps.network.login.protocol.encode.sendScript
 import world.gregs.voidps.network.login.protocol.encode.arrowHint
 import world.gregs.voidps.network.login.protocol.encode.playSpeech
+import world.gregs.voidps.network.login.protocol.encode.stopSpeech
 import world.gregs.voidps.type.Tile
 
 class UnstableFoundationsTest : WorldTest() {
@@ -700,6 +701,15 @@ class UnstableFoundationsTest : WorldTest() {
                 player.skipDialogues()
                 for (id in listOf(1102, 1085, 1068)) {
                     io.mockk.verify(exactly = 1) { client.playSpeech(id, 0, 255, 1) }
+                }
+                io.mockk.verifyOrder {
+                    client.stopSpeech()
+                    client.playSpeech(1102, 0, 255, 1)
+                    client.stopSpeech()
+                    client.playSpeech(1085, 0, 255, 1)
+                    client.stopSpeech()
+                    client.playSpeech(1068, 0, 255, 1)
+                    client.stopSpeech()
                 }
                 player.dialogueOption(if (wood) 2 else 1)
                 tick(5)

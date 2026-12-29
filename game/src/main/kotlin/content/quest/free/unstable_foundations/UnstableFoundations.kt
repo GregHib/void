@@ -33,6 +33,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.speech
+import world.gregs.voidps.engine.entity.character.stopSpeech
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -115,9 +116,17 @@ class UnstableFoundations : Script {
                         }
                     }
                     speech(if (body.male) "unstable_voice_player_hello_male" else "unstable_voice_player_hello_female")
-                    player<Neutral>("Hello!")
+                    try {
+                        player<Neutral>("Hello!")
+                    } finally {
+                        stopSpeech()
+                    }
                     speech("unstable_voice_dragon_coming")
-                    npc<Shock>("Wait a moment - there's a dragon coming!")
+                    try {
+                        npc<Shock>("Wait a moment - there's a dragon coming!")
+                    } finally {
+                        stopSpeech()
+                    }
                     dragonScene()
                 }
                 "assist" -> {
@@ -851,7 +860,12 @@ class UnstableFoundations : Script {
     // A single native voice packet per explicitly opened dialogue.
     private suspend fun Player.voiced(clip: String, text: String) {
         speech("unstable_voice_$clip")
-        npc<Neutral>(text)
+        try {
+            npc<Neutral>(text)
+        } finally {
+            // Continuing or dismissing a chatbox cancels only its voice.
+            stopSpeech()
+        }
     }
 
     private fun Player.chooseRoute(wood: Boolean) {

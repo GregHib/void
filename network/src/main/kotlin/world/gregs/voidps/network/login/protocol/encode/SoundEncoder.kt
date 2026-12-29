@@ -6,6 +6,7 @@ import world.gregs.voidps.network.login.Protocol.MIDI_SOUND
 import world.gregs.voidps.network.login.Protocol.PLAY_MUSIC
 import world.gregs.voidps.network.login.Protocol.SOUND_EFFECT
 import world.gregs.voidps.network.login.Protocol.SPEECH_SOUND
+import world.gregs.voidps.network.login.Protocol.STOP_SPEECH
 import world.gregs.voidps.network.login.protocol.*
 
 fun Client.playMusicTrack(
@@ -58,6 +59,9 @@ fun Client.playSpeech(
     writeShort(delay)
     writeByte(volume)
 }
+
+/** The stock 634 RESET_SOUNDS packet stops only the voice-over channel. */
+fun Client.stopSpeech() = send(STOP_SPEECH) {}
 
 fun Client.playJingle(
     effect: Int,

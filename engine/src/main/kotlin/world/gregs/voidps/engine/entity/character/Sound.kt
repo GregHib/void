@@ -10,6 +10,7 @@ import world.gregs.voidps.network.login.protocol.encode.playJingle
 import world.gregs.voidps.network.login.protocol.encode.playMIDI
 import world.gregs.voidps.network.login.protocol.encode.playSoundEffect
 import world.gregs.voidps.network.login.protocol.encode.playSpeech
+import world.gregs.voidps.network.login.protocol.encode.stopSpeech
 import world.gregs.voidps.network.login.protocol.encode.zone.MidiAddition
 import world.gregs.voidps.network.login.protocol.encode.zone.SoundAddition
 import world.gregs.voidps.type.Tile
@@ -71,7 +72,14 @@ fun Player.midi(
 }
 
 fun Player.speech(id: String, delay: Int = 0, volume: Int = 255, repeat: Int = 1) {
-    client?.playSpeech(get<MidiDefinitions>().getOrNull(id)?.id ?: return, delay, volume, repeat)
+    val connection = client ?: return
+    val definition = get<MidiDefinitions>().getOrNull(id) ?: return
+    connection.stopSpeech()
+    connection.playSpeech(definition.id, delay, volume, repeat)
+}
+
+fun Player.stopSpeech() {
+    client?.stopSpeech()
 }
 
 fun Player.midiGlobal(
