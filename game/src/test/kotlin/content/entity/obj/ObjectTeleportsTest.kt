@@ -67,5 +67,4 @@ class ObjectTeleportsTest : WorldTest() {
 
         assertEquals(to, player.tile)
     }
-
 }
