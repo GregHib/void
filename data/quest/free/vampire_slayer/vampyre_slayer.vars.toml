@@ -1,3 +1,7 @@
 # Transient reference to the player-owned Count; cleared on death or logout.
 [vampire_slayer_count]
 persist = false
+
+# The Count is dead but Morgan hasn't been told yet
+[vampire_slayer_slain]
+persist = true

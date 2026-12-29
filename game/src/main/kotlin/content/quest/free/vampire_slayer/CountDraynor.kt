@@ -1,18 +1,20 @@
 package content.quest.free.vampire_slayer
 
 import content.entity.combat.killer
+import content.entity.player.dialogue.Neutral
+import content.entity.player.dialogue.type.player
 import content.quest.quest
-import content.quest.questComplete
+import content.quest.refreshQuestJournal
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.Death.OnDeath
-import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -39,16 +41,30 @@ class CountDraynor : Script {
     }
 
     private fun NPC.regenerate(): Int {
+        // Leave a dying Count for the death handler to remove
+        if (dead) {
+            return Timer.CANCEL
+        }
         val owner = Players.findByAccount(get("owner", ""))
         if (owner == null || owner.dead || owner.quest("vampire_slayer") != "armed" || owner.tile.level != tile.level || owner.tile.distanceTo(tile) > 16) {
             NPCs.remove(this)
             return Timer.CANCEL
         }
-        // Garlic suppresses regeneration; the existing rate is unchanged by this refactor.
+        owner.remindGarlic()
+        // Fast regeneration which garlic reduces: https://runescape.wiki/w/Count_Draynor?oldid=3825112
+        // Chance and amounts are guessed
         if (random.nextInt(7) == 0) {
-            levels.set(Skill.Constitution, (levels.get(Skill.Constitution) + if (owner.carriesItem("garlic")) 10 else 100).coerceAtMost(350))
+            levels.restore(Skill.Constitution, if (owner.carriesItem("garlic")) 10 else 100)
         }
         return Timer.CONTINUE
+    }
+
+    // Repeats every 60 seconds
+    private fun Player.remindGarlic() {
+        if (carriesItem("garlic") && !hasClock("vampire_slayer_garlic")) {
+            start("vampire_slayer_garlic", 100)
+            message("The garlic in your pack weakens the vampire.")
+        }
     }
 
     private fun NPC.canDie(): Boolean {
@@ -56,7 +72,8 @@ class CountDraynor : Script {
         if (owner != null && owner.quest("vampire_slayer") == "armed" && owner.hasVampireTools()) {
             return true
         }
-        levels.set(Skill.Constitution, 350)
+        levels.clear(Skill.Constitution)
+        // TODO proper message
         owner?.message("The vampyre regenerates. You need a stake and hammer to finish him off.")
         return false
     }
@@ -68,22 +85,21 @@ class CountDraynor : Script {
         if (player.accountName != get<String>("owner") || player.quest("vampire_slayer") != "armed" || !player.hasVampireTools()) {
             return
         }
-        player.reward()
+        player.slay()
     }
 
-    private fun Player.reward() {
+    // https://runescape.wiki/w/Transcript:Vampyre_Slayer#Upon_defeating_Count_Draynor
+    private fun Player.slay() {
         if (!consumeStake()) {
             return
         }
-        set("vampire_slayer", "completed")
-        inc("quest_points", 3)
-        exp(Skill.Attack, 4825.0)
+        set("vampire_slayer_slain", true)
         clear("vampire_slayer_count")
-        message("You drive the stake through Count Draynor's heart.")
-        message("Congratulations, you've completed a quest: <col=081190>Vampire Slayer</col>.")
-        queue("vampire_slayer_reward", 8) {
-            jingle("quest_complete_1")
-            questComplete("Vampire Slayer", "3 Quest Points", "4,825 Attack XP.", item = "stake")
+        refreshQuestJournal()
+        message("You have slain the vampire.")
+        // Wait for the death animation
+        queue("vampire_slayer_slain", 20) {
+            player<Neutral>("I should tell Morgan that I've killed the vampire!")
         }
     }
 

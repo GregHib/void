@@ -1,6 +1,6 @@
 package content.area.misthalin.varrock.blue_moon_inn
 
-import content.entity.player.bank.bank
+import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Drunk
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -12,7 +12,6 @@ import content.quest.quest
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.add
-import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 
@@ -44,6 +43,7 @@ class DrHarlow : Script {
         }
     }
 
+    // TODO proper dialogue
     private suspend fun Player.harlowVampireSlayer(): Boolean {
         when (quest("vampire_slayer")) {
             "started" -> {
@@ -66,6 +66,9 @@ class DrHarlow : Script {
                 npc<Neutral>("Garlic will weaken him too. Look in the drawers upstairs in Morgan's house.")
             }
             "armed" -> {
+                if (get("vampire_slayer_slain", false)) {
+                    return false
+                }
                 val tools = missingVampireTools()
                 if (inventory.spaces < tools.size) {
                     npc<Neutral>("Make room in your inventory and I'll replace your missing tools.")
@@ -82,5 +85,5 @@ class DrHarlow : Script {
         return true
     }
 
-    private fun Player.missingVampireTools(): List<String> = listOf("stake", "stake_hammer").filterNot { carriesItem(it) || bank.contains(it) }
+    private fun Player.missingVampireTools(): List<String> = listOf("stake", "stake_hammer").filterNot { ownsItem(it) }
 }

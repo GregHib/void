@@ -14,13 +14,17 @@ class VampireSlayer : Script {
     private fun Player.journal() {
         val lines = when (quest("vampire_slayer")) {
             "completed" -> listOf("<str>I defeated Count Draynor and saved Draynor Village.", "", "<red>QUEST COMPLETE!")
-            "armed" -> buildList {
-                add("<navy>I must defeat <maroon>Count Draynor<navy> in the cellar of <maroon>Draynor Manor<navy>.")
-                add("<navy>I need a <maroon>stake<navy> and <maroon>hammer<navy> to finish him off.")
-                if (!hasVampireTools()) {
-                    add("<navy>Dr Harlow can replace my missing stake or stake hammer.")
+            "armed" -> if (get("vampire_slayer_slain", false)) {
+                listOf("<navy>I have killed <maroon>Count Draynor<navy>.", "<navy>I should tell <maroon>Morgan<navy> in <maroon>Draynor Village<navy>.")
+            } else {
+                buildList {
+                    add("<navy>I must defeat <maroon>Count Draynor<navy> in the cellar of <maroon>Draynor Manor<navy>.")
+                    add("<navy>I need a <maroon>stake<navy> and <maroon>hammer<navy> to finish him off.")
+                    if (!hasVampireTools()) {
+                        add("<navy>Dr Harlow can replace my missing stake or stake hammer.")
+                    }
+                    add("<navy>Garlic from Morgan's upstairs drawers will weaken him.")
                 }
-                add("<navy>Garlic from Morgan's upstairs drawers will weaken him.")
             }
             "started" -> listOf(
                 // https://youtu.be/a7cswRncFAo?t=79

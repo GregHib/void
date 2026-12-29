@@ -1,6 +1,30 @@
 # NPC 9356 uses BAS 1669 (idle 3330, walk 3333), not the generic vampyre skeleton.
-[count_draynor_attack]
+# Coffin object animations
+[vampire_coffin_being_slid_off]
+id = 3112
+
+[vampire_stabbed_and_pushes_player]
+id = 3322
+
+# Shows the coffin without the Count inside
+[vampire_coffin_empty]
+id = 3323
+
+# Player being pushed back. Guessed from its length matching 3322
+[vampire_slayer_player_pushed]
+id = 3325
+
+# Count animations
+[vampire_spinning_cape]
+id = 3328
+
+[vampire_attack]
 id = 3331
 
-[count_draynor_death]
+[vampire_defend]
 id = 3332
+
+# Includes its own sound
+[vampire_is_killed]
+id = 12604
+ticks = 20

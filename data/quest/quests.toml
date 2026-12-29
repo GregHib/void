@@ -3974,7 +3974,7 @@ xp = "3,000 Agility XP<br>3,000 Attack XP"
 
 [vampire_slayer]
 id = 16
-variables = ["vampire_slayer"]
+variables = ["vampire_slayer", "vampire_slayer_slain"]
 items = [
   "stake",
   "stake_hammer",

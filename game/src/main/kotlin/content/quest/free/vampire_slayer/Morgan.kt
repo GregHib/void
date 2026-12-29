@@ -1,13 +1,21 @@
 package content.quest.free.vampire_slayer
 
+import content.entity.player.AdventurersLogs
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.ChoiceOption
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.quest.quest
+import content.quest.questComplete
+import content.quest.refreshQuestJournal
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.inv.inventory
 
 class Morgan : Script {
@@ -55,6 +63,10 @@ class Morgan : Script {
                 }
             }
             "armed" -> {
+                if (get("vampire_slayer_slain", false)) {
+                    report()
+                    return
+                }
                 // https://youtu.be/a7cswRncFAo?t=175
                 npc<Quiz>("How can I help, brave adventurer?")
                 player<Neutral>("I found out what equipment I need from Dr Harlow.")
@@ -111,4 +123,25 @@ class Morgan : Script {
         }
     }
 
+    // https://runescape.wiki/w/Transcript:Vampyre_Slayer#Returning_to_Morgan
+    private suspend fun Player.report() {
+        player<Happy>("I've killed the vampire!")
+        npc<Happy>("Praise Saradomin! Bless you! We are all saved, the vampire is slain!")
+        complete()
+    }
+
+    // Reward: https://runescape.wiki/w/Vampyre_Slayer?oldid=3746973
+    private fun Player.complete() {
+        AuditLog.event(this, "quest_completed", "vampire_slayer")
+        AdventurersLogs.questCompleted(this, "vampire_slayer", points = 3)
+        set("vampire_slayer", "completed")
+        clear("vampire_slayer_slain")
+        inc("quest_points", 3)
+        exp(Skill.Attack, 4825.0)
+        refreshQuestJournal()
+        // TODO proper message
+        message("Congratulations, you've completed a quest: <col=081190>Vampire Slayer</col>.")
+        jingle("quest_complete_1")
+        questComplete("Vampire Slayer", "3 Quest Points", "4,825 Attack XP.", item = "stake")
+    }
 }

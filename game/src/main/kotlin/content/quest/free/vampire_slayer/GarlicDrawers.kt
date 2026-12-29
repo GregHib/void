@@ -12,6 +12,7 @@ class GarlicDrawers : Script {
         objectOperate("Open", "morgan_garlic_drawers") { search() }
     }
 
+    // TODO proper messages
     private suspend fun Player.search() {
         if (!inventory.add("garlic")) {
             message("You don't have enough inventory space to take the garlic.")

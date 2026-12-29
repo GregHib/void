@@ -1,9 +1,10 @@
+# Attack range, style and max hit are guessed
 [count_draynor_normal]
-death_anim = "count_draynor_death"
-death_sound = "vampyre_death"
+death_anim = "vampire_is_killed"
+defend_anim = "vampire_defend"
 
 [count_draynor_normal.melee]
 range = 1
-anim = "count_draynor_attack"
+anim = "vampire_attack"
 target_sound = "vampyre_attack"
 target_hit = { offense = "crush", max = 30 }
