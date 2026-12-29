@@ -274,6 +274,21 @@ class BountyWorldTest : WorldTest() {
     }
 
     @Test
+    fun `Dying in a safe area doesn't stop the time spent there from counting`() {
+        val player = fighter(Tile(3093, 3493), "victim")
+        val hunter = fighter(wilderness, "hunter")
+        hunter["bounty_target"] = player.accountName
+        player["bounty_target"] = hunter.accountName
+        player.levels.set(Skill.Constitution, 0)
+        tick(8)
+        assertFalse(player.dead)
+        assertTrue(player.contains("bounty_target"))
+        tick(1005)
+        assertFalse(player.contains("bounty_target"))
+        assertFalse(hunter.contains("bounty_target"))
+    }
+
+    @Test
     fun `Logging out makes the target wait`() {
         val one = fighter(wilderness, "leaver")
         val two = fighter(wilderness, "stayer")

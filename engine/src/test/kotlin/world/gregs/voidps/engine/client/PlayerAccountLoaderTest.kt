@@ -329,4 +329,30 @@ internal class PlayerAccountLoaderTest : KoinMock() {
             client.disconnect(Response.WORLD_FULL)
         }
     }
+
+    @Test
+    fun `Names of new accounts are free again when they can't log in`() = runTest {
+        val client: Client = mockk(relaxed = true)
+        val player = Player(accountName = "newbie", passwordHash = "hash", variables = mutableMapOf("display_name" to "newbie"))
+        player["new_player"] = true
+        definitions.add(player)
+        every { accounts.index(player) } returns false
+
+        loader.connect(player, client, 2)
+
+        assertNull(definitions.getByAccount("newbie"))
+        assertNull(definitions.get("newbie"))
+    }
+
+    @Test
+    fun `Names of saved accounts stay in use when they can't log in`() = runTest {
+        val client: Client = mockk(relaxed = true)
+        val player = Player(accountName = "regular", passwordHash = "hash", variables = mutableMapOf("display_name" to "regular"))
+        definitions.add(player)
+        every { accounts.index(player) } returns false
+
+        loader.connect(player, client, 2)
+
+        assertEquals("hash", loader.password("regular"))
+    }
 }
