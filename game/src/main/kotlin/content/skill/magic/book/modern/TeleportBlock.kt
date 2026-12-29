@@ -59,8 +59,23 @@ class TeleportBlock : Script {
             }
         }
 
+        playerSpawn {
+            if (teleBlocked) {
+                // Accounts saved while the counter was still in ticks would be blocked for hours
+                teleBlockCounter = teleBlockCounter.coerceAtMost(MAX_COUNT)
+                softTimers.restart("teleport_block")
+            }
+        }
+
         timerStart("teleport_block", ::block)
         timerTick("teleport_block", ::tick)
+
+        timerStop("teleport_block") { logout ->
+            // Timers are stopped as if logging out on death too
+            if (!logout || dead) {
+                clear("teleport_block")
+            }
+        }
     }
 
     fun block(player: Player, restart: Boolean): Int {
@@ -92,5 +107,10 @@ class TeleportBlock : Script {
             1 -> player.message("Your teleblock is about to wear off.")
         }
         return Timer.CONTINUE
+    }
+
+    private companion object {
+        // Tele Block lasts at most five minutes, counted down every 50 ticks
+        private const val MAX_COUNT = 10
     }
 }
