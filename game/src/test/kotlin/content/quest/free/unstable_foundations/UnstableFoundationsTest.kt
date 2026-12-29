@@ -1,27 +1,27 @@
 package content.quest.free.unstable_foundations
 
 import WorldTest
-import content.entity.combat.damageDealers
 import content.area.misthalin.tutorial_island.inTutorial
+import content.entity.combat.damageDealers
 import content.quest.instance
 import content.quest.instanceOffset
 import content.quest.quest
 import content.quest.questStage
 import dialogueOption
 import floorItemOption
-import itemOnItem
-import itemOnObject
-import itemOnNpc
-import itemOption
 import interfaceOption
-import world.gregs.voidps.engine.client.ui.close
+import itemOnItem
+import itemOnNpc
+import itemOnObject
+import itemOption
+import kotlinx.coroutines.test.runTest
 import npcOption
 import objectOption
-import skipDialogues
-import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import skipDialogues
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
+import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -31,14 +31,14 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
-import world.gregs.voidps.engine.inv.*
 import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.*
 import world.gregs.voidps.network.client.instruction.CameraMoved
 import world.gregs.voidps.network.client.instruction.FinishRegionLoad
-import world.gregs.voidps.network.login.protocol.encode.sendScript
 import world.gregs.voidps.network.login.protocol.encode.arrowHint
 import world.gregs.voidps.network.login.protocol.encode.interfaceItem
 import world.gregs.voidps.network.login.protocol.encode.playSpeech
+import world.gregs.voidps.network.login.protocol.encode.sendScript
 import world.gregs.voidps.network.login.protocol.encode.stopSpeech
 import world.gregs.voidps.type.Tile
 
@@ -189,7 +189,10 @@ class UnstableFoundationsTest : WorldTest() {
             assertEquals("practice", player.quest(quest))
             val resource = if (wood) GameObjects.find(player.at(3677, 4973), "unstable_root_1") else GameObjects.find(player.at(3665, 4966), "unstable_rock_1")
             player.tele(resource.tile.addX(1))
-            repeat(2) { player.objectOption(resource, if (wood) "Chop" else "Mine"); observeSwing() }
+            repeat(2) {
+                player.objectOption(resource, if (wood) "Chop" else "Mine")
+                observeSwing()
+            }
             assertEquals(2, player.levels.getMax(skill))
             assertEquals("clear_exit", player.quest(quest))
             player.tele(blockage.tile.addX(1))
@@ -266,7 +269,10 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals("gear", player.quest(quest))
         val gear = listOf("bronze_sword", "bronze_sq_shield", "bronze_platebody")
         gear.forEach { player.inventory.add(it) }
-        gear.forEach { player.inventory.remove(it); player.equipment.add(it) }
+        gear.forEach {
+            player.inventory.remove(it)
+            player.equipment.add(it)
+        }
         assertEquals("fight", player.quest(quest))
         val goblin = NPCs.findOrNull(player.tile.regionLevel, "goblin_level_2_23")!!
         goblin.damageDealers[player] = 50
@@ -437,7 +443,10 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals(-1, dragon.index, "The same sleeping dragon is removed when the roof collapses.")
         assertEquals(5, player["unstable_foundations_pillar_left", 0])
         get<InstructionHandlers>().handle(player, FinishRegionLoad)
-        gear.forEach { player.equipment.remove(it); player.inventory.add(it) }
+        gear.forEach {
+            player.equipment.remove(it)
+            player.inventory.add(it)
+        }
         player.tele(knight.tile.addX(1))
         for (id in gear + listOf("sir_vants_oil_can", "tinderbox")) {
             player.itemOnNpc(knight, player.inventory.indexOf(id))
@@ -458,7 +467,10 @@ class UnstableFoundationsTest : WorldTest() {
         tick(5)
         val practice = GameObjects.find(player.at(3665, 4966), "unstable_rock_1")
         player.tele(practice.tile.addX(1))
-        repeat(2) { player.objectOption(practice, "Mine"); tick(5) }
+        repeat(2) {
+            player.objectOption(practice, "Mine")
+            tick(5)
+        }
         player.tele(rock.tile.addX(1))
         player.objectOption(rock, "Mine")
         tick(5)
@@ -500,7 +512,6 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals(points, player["quest_points", 0])
         assertEquals(UnstableFoundations.EXIT, player.tile)
     }
-
 
     @Test
     fun `Equipment stats and combat tabs acknowledge the actual interface interactions`() {
@@ -669,7 +680,9 @@ class UnstableFoundationsTest : WorldTest() {
                 player.objectOption(wall, "Climb-over")
                 tick(5)
                 assertTrue(player.tile.minus(player.instanceOffset()).y < 4944)
-            } else player.tele(wall.tile.addY(-1))
+            } else {
+                player.tele(wall.tile.addY(-1))
+            }
             assertFalse(player.inventory.contains("drugged_meat"))
             player.objectOption(wall, "Climb-over")
             tick(5)
@@ -754,7 +767,6 @@ class UnstableFoundationsTest : WorldTest() {
         }
     }
 
-
     @Test
     fun `Native voice packets match tutorial speakers and both skill routes`() {
         io.mockk.mockkStatic("world.gregs.voidps.network.login.protocol.encode.SoundEncoderKt")
@@ -796,7 +808,10 @@ class UnstableFoundationsTest : WorldTest() {
                 player.tele(resource.tile.addX(1))
                 get<InstructionHandlers>().handle(player, FinishRegionLoad)
                 tick()
-                repeat(3) { player.objectOption(resource, if (wood) "Chop" else "Mine"); tick(5) }
+                repeat(3) {
+                    player.objectOption(resource, if (wood) "Chop" else "Mine")
+                    tick(5)
+                }
                 assertEquals("clear_exit", player.quest(quest))
                 io.mockk.verify(exactly = 1) { client.playSpeech(if (wood) 1142 else 1074, 0, 255, 1) }
                 player.tele(blockage.tile.addX(1))

@@ -3,49 +3,48 @@ package content.quest.free.unstable_foundations
 import content.entity.combat.killer
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
-import content.entity.proj.shoot
-import world.gregs.voidps.engine.map.zone.DynamicZones
-import world.gregs.voidps.engine.get
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Shock
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
-import content.entity.player.dialogue.type.statement
 import content.entity.player.modal.GameFrame
 import content.entity.player.starterKit
+import content.entity.proj.shoot
 import content.quest.*
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.clearHints
 import world.gregs.voidps.engine.client.clearMinimap
-import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.instruction.instruction
-import world.gregs.voidps.network.client.instruction.CameraMoved
+import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.moveCamera
-import world.gregs.voidps.engine.client.turnCamera
-import world.gregs.voidps.engine.client.shakeCamera
 import world.gregs.voidps.engine.client.sendScript
+import world.gregs.voidps.engine.client.shakeCamera
+import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.World
-import world.gregs.voidps.engine.entity.character.move.tele
-import world.gregs.voidps.engine.entity.character.speech
-import world.gregs.voidps.engine.entity.character.stopSpeech
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.character.speech
+import world.gregs.voidps.engine.entity.character.stopSpeech
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
-import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.replace
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.*
+import world.gregs.voidps.engine.map.zone.DynamicZones
+import world.gregs.voidps.network.client.instruction.CameraMoved
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
@@ -223,13 +222,19 @@ class UnstableFoundations : Script {
                     voiced("roddeck_mine_wall", "Use your pickaxe to mine through the rocks in the damaged wall.")
                 }
                 "practice" -> {
-                    if (woodcutting) voiced("roddeck_keep_chopping", "Keep chopping those roots until your level reaches 2.")
-                    else voiced("roddeck_keep_mining", "Keep mining those rocks until your level reaches 2.")
+                    if (woodcutting) {
+                        voiced("roddeck_keep_chopping", "Keep chopping those roots until your level reaches 2.")
+                    } else {
+                        voiced("roddeck_keep_mining", "Keep mining those rocks until your level reaches 2.")
+                    }
                     supply(routeTool)
                 }
                 "clear_exit" -> {
-                    if (woodcutting) voiced("roddeck_chop_clear", "You should now be able to chop through the roots blocking the right-hand doorway.")
-                    else voiced("roddeck_mine_clear", "You should now be able to mine through the rubble blocking the left-hand doorway.")
+                    if (woodcutting) {
+                        voiced("roddeck_chop_clear", "You should now be able to chop through the roots blocking the right-hand doorway.")
+                    } else {
+                        voiced("roddeck_mine_clear", "You should now be able to mine through the rubble blocking the left-hand doorway.")
+                    }
                     supply(routeTool)
                 }
                 "advisor" -> {
@@ -341,10 +346,13 @@ class UnstableFoundations : Script {
 
         questJournalOpen(QUEST) {
             val readingTutorial = inUnstableFoundations && phase in setOf("journal", "journal_list")
-            questJournal("Unstable Foundations", listOf(
-                if (questCompleted(QUEST)) "<str>I helped Sir Vant defeat a dragon beneath Lumbridge." else "<navy>Help Sir Vant and Roddeck escape the cellar.",
-                if (questCompleted(QUEST)) "<red>QUEST COMPLETE!" else "<navy>${hintText(if (readingTutorial) "map" else phase)}",
-            ))
+            questJournal(
+                "Unstable Foundations",
+                listOf(
+                    if (questCompleted(QUEST)) "<str>I helped Sir Vant defeat a dragon beneath Lumbridge." else "<navy>Help Sir Vant and Roddeck escape the cellar.",
+                    if (questCompleted(QUEST)) "<red>QUEST COMPLETE!" else "<navy>${hintText(if (readingTutorial) "map" else phase)}",
+                ),
+            )
             if (readingTutorial) advance("map")
         }
 
@@ -411,8 +419,11 @@ class UnstableFoundations : Script {
                     return@objectOperate
                 }
                 tele(at(3683, if (original.y <= 4944) 4946 else 4942))
-                if (phase == "climb") advance("bait")
-                else if (phase == "bait") render()
+                if (phase == "climb") {
+                    advance("bait")
+                } else if (phase == "bait") {
+                    render()
+                }
             }
         }
 
@@ -582,7 +593,13 @@ class UnstableFoundations : Script {
 
     private fun Player.spawnActors() {
         val stage = questStage(QUEST)
-        val vant = if (stage < 93) at(3680, 4944) else if (stage < 125) at(3673, 4961) else at(3675, 4966)
+        val vant = if (stage < 93) {
+            at(3680, 4944)
+        } else if (stage < 125) {
+            at(3673, 4961)
+        } else {
+            at(3675, 4966)
+        }
         val knight = NPCs.add(if (stage < 93) "unstable_sir_vant_door" else "sir_vant_falador_2", vant, Direction.NORTH)
         if (stage in 10..92) knight.transform("sir_vant_falador_2", collision = false)
         if (stage < 9) NPCs.add("unstable_squire", at(3681, 4943), Direction.NORTH)
@@ -969,8 +986,11 @@ class UnstableFoundations : Script {
             interfaces.sendVisibility(interfaces.gameFrame, GameFrame.tabComponent(name), true)
             if (!hasOpen(name)) open(name)
         }
-        if (!skipped) questComplete("Unstable Foundations", "1 Quest Point", "Level 4 ${skill.name}", item = routeTool)
-        else message("Welcome to Lumbridge.")
+        if (!skipped) {
+            questComplete("Unstable Foundations", "1 Quest Point", "Level 4 ${skill.name}", item = routeTool)
+        } else {
+            message("Welcome to Lumbridge.")
+        }
     }
 
     private fun Player.replenishGear() {
@@ -1030,8 +1050,10 @@ class UnstableFoundations : Script {
             val dry = inventory.count("rag") + if (owns("cloth_unstable_foundations")) 2 else 0
             val available = oily + dry + if (owns("oily_cloth")) 2 else 0
             return when (phase) {
-                "sabotage", "oil", "rags" -> remaining > available ||
-                    remaining > oily + (if (owns("oily_cloth")) 2 else 0) && !owns("sir_vants_oil_can")
+                "sabotage", "oil", "rags" ->
+                    remaining > available ||
+                        remaining > oily + (if (owns("oily_cloth")) 2 else 0) &&
+                        !owns("sir_vants_oil_can")
                 "fuses" -> inventory.count("fuse") + inventory.count("fuse_2") < listOf(LEFT, RIGHT).count { get(it, 0) < 2 }
                 "tinder" -> inventory.count("tinderbox") < 2
                 "light" -> inventory.count("tinderbox") < 1
@@ -1039,9 +1061,10 @@ class UnstableFoundations : Script {
             }
         }
 
-        private fun Player.awaitingSupplyInstructions(): Boolean =
-            quest(QUEST) == "sabotage" && owns("cloth_unstable_foundations") && !needsSupplies("sabotage") &&
-                !get("unstable_foundations_supplies_explained", false)
+        private fun Player.awaitingSupplyInstructions(): Boolean = quest(QUEST) == "sabotage" &&
+            owns("cloth_unstable_foundations") &&
+            !needsSupplies("sabotage") &&
+            !get("unstable_foundations_supplies_explained", false)
 
         private fun Player.pillarHint(state: Int) = at(3672, if (get(LEFT, 0) < state) 4959 else 4967)
         private val Player.woodcutting: Boolean get() = get("unstable_foundations_route", 0) >= 2
@@ -1138,8 +1161,9 @@ class UnstableFoundations : Script {
                 "choose", "advisor" -> NPCs.findOrNull(tile.regionLevel) { !it.hide && it.id == "unstable_roddeck" }
                 else -> null
             }
-            if (npcTarget != null) markHint(npcTarget)
-            else if (hint != null) {
+            if (npcTarget != null) {
+                markHint(npcTarget)
+            } else if (hint != null) {
                 val height = when {
                     hint == at(3683, 4941) || hint == at(3675, 4957) -> 125
                     hint == at(3672, 4959) || hint == at(3672, 4967) -> 150
@@ -1165,14 +1189,17 @@ class UnstableFoundations : Script {
                 set("task_slot_selected", 1)
                 sendScript("task_summary_refresh", task)
             }
-            set("tab_flash", when (phase) {
-                "gear" -> "Inventory"
-                "equip" -> "WornEquipment"
-                "fight" -> "CombatStyles"
-                "journal" -> "QuestJournals"
-                "practice" -> "Stats"
-                else -> "None"
-            })
+            set(
+                "tab_flash",
+                when (phase) {
+                    "gear" -> "Inventory"
+                    "equip" -> "WornEquipment"
+                    "fight" -> "CombatStyles"
+                    "journal" -> "QuestJournals"
+                    "practice" -> "Stats"
+                    else -> "None"
+                },
+            )
             // CS2 736 positions arrows in the top-level frame. Subinterface coordinates
             // lack the hosting frame offset, so highlight the actual native widgets instead.
             when (phase) {

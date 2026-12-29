@@ -14,6 +14,7 @@ class Experience(
 
     lateinit var player: Player
     private var limits: MutableMap<Skill, Int>? = null
+
     /** Temporary activity-specific ceiling, applied before any XP or level event. */
     fun limit(skill: Skill, maximum: Double) {
         val cap = (maximum * 10.0).toInt()
@@ -21,7 +22,9 @@ class Experience(
         limits[skill] = cap
         if (direct(skill) > cap) set(skill, cap)
     }
-    fun clearLimits() { limits = null }
+    fun clearLimits() {
+        limits = null
+    }
 
     /**
      * Per-player experience multiplier applied on top of the "world.experienceRate" setting.
