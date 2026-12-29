@@ -3,6 +3,7 @@ package content.area.wilderness
 import WorldTest
 import content.bot.behaviour.NavigationGraphLoader
 import content.bot.behaviour.action.BotWalkTo
+import content.bot.behaviour.navigation.NavigationGraph.Node
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.PathFinder
@@ -67,5 +68,22 @@ class WildernessNavigationTest : WorldTest() {
             assertTrue(nodes.size > 900)
             assertTrue(nodes.all { it in reached }) { "Can't get to ${nodes.filter { it !in reached }.map { graph.tile(it) }}" }
         }
+    }
+
+    @Test
+    fun `Routes between places south of the wall don't cut through the wilderness`() {
+        val graph = NavigationGraphLoader.graph
+        val player = createPlayer(Tile(3093, 3493))
+        val south = (1 until graph.nodeCount).filter { graph.tile(it).run { level == 0 && x in 2944..3391 && y in 3380..3520 } }
+        val shortcuts = mutableListOf<String>()
+        val route = mutableListOf<Int>()
+        for (start in south) {
+            for (end in south) {
+                if (start != end && graph.find(player, route, Node(start, 0), end) && route.any { graph.endTile(it).run { level == 0 && y in 3521..3967 } }) {
+                    shortcuts.add("${graph.tile(start)} to ${graph.tile(end)}")
+                }
+            }
+        }
+        assertTrue(shortcuts.isEmpty()) { "${shortcuts.size} of ${south.size} squared: ${shortcuts.take(10)}" }
     }
 }
