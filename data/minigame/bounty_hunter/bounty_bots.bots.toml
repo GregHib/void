@@ -43,22 +43,27 @@ fields = { spots = "bounty_spot_high", protect = "deflect", boost = "leech_range
 [bounty_magic_low]
 template = "bounty_magic"
 timeout = 3000
-fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "mystic_will", eat = 45, loadout = "bounty_magic_low" }
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "mystic_will", eat = 45, loadout = "bounty_magic_low", family = "ice" }
 
 [bounty_magic_mid]
 template = "bounty_magic"
 timeout = 3000
-fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_mid" }
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_mid", family = "ice" }
 
-[bounty_magic_high]
+[bounty_magic_high_modern]
 template = "bounty_magic"
 timeout = 3000
-fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_high" }
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_modern", family = "modern" }
 
 [bounty_magic_elite]
 template = "bounty_magic"
 timeout = 3000
-fields = { spots = "bounty_spot_high", protect = "deflect", boost = "leech_magic", eat = 55, loadout = "bounty_magic_high" }
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "leech_magic", eat = 55, loadout = "bounty_magic_high", family = "ice" }
+
+[bounty_magic_elite_modern]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "leech_magic", eat = 55, loadout = "bounty_magic_modern", family = "modern" }
 
 [bounty_melee_pure_low]
 template = "bounty_melee"

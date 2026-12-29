@@ -226,6 +226,7 @@ inventory = [
     { id = "blood_rune", min = 1000 },
     { id = "death_rune", min = 1000 },
     { id = "chaos_rune", min = 1000 },
+    { id = "nature_rune", min = 200 },
     { id = "air_rune", min = 2000 },
     { id = "water_rune", min = 2000 },
     { id = "earth_rune", min = 2000 },
@@ -254,6 +255,33 @@ inventory = [
     { id = "chaos_rune", min = 1000 },
     { id = "air_rune", min = 2000 },
     { id = "shark", min = 11 },
+]
+
+[bounty_magic_modern]
+variance = 2
+weapon = { gear = "bounty_magic_modern_weapons" }
+shield = { gear = "bounty_magic_shields", optional = true }
+hat = { gear = "bounty_magic_high_hats" }
+chest = { gear = "bounty_magic_high_bodies" }
+legs = { gear = "bounty_magic_high_legs" }
+hands = { gear = "bounty_magic_hands", optional = true }
+feet = { gear = "bounty_magic_feet", optional = true }
+amulet = { gear = "bounty_amulets", optional = true }
+cape = { gear = "bounty_magic_capes", optional = true }
+inventory = [
+    { id = "super_magic_potion_4", min = 1 },
+    { id = "super_restore_4", min = 3 },
+    { id = "saradomin_brew_4", min = 3 },
+    { id = "law_rune", min = 100 },
+    { id = "nature_rune", min = 400 },
+    { id = "blood_rune", min = 1000 },
+    { id = "death_rune", min = 1000 },
+    { id = "chaos_rune", min = 1000 },
+    { id = "air_rune", min = 5000 },
+    { id = "water_rune", min = 1000 },
+    { id = "earth_rune", min = 1000 },
+    { id = "fire_rune", min = 5000 },
+    { id = "shark", min = 9 },
 ]
 
 [bounty_hybrid_70]

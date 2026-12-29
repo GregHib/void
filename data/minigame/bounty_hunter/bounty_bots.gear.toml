@@ -387,6 +387,13 @@ items = [
     "mystic_robe_bottom_blue",
 ]
 
+[bounty_magic_modern_weapons]
+items = [
+    "staff_of_light",
+    "mystic_fire_staff",
+    "staff_of_fire",
+]
+
 [bounty_magic_high_weapons]
 items = [
     "staff_of_light",

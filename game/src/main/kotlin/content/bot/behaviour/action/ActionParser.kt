@@ -161,7 +161,7 @@ sealed class ActionParser {
     }
 
     object CastSpellParser : ActionParser() {
-        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority", "give_up")
+        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority", "give_up", "control")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val delay = map["delay"] as? Int ?: 0
@@ -172,7 +172,7 @@ sealed class ActionParser {
             val kite = map["kite"] as? Boolean ?: true
             val area = map["area"] as? String
             val priority = requirement(map, "priority").singleOrNull()
-            return BotCastSpell(delay, success, radius, family, kite, area, priority, map["give_up"] as? Boolean ?: false)
+            return BotCastSpell(delay, success, radius, family, kite, area, priority, map["give_up"] as? Boolean ?: false, map["control"] as? Boolean ?: false)
         }
     }
 

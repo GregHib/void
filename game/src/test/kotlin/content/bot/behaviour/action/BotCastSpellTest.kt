@@ -10,6 +10,7 @@ import content.bot.behaviour.Reason
 import content.bot.behaviour.activity.BotActivity
 import content.bot.behaviour.condition.BotHasClock
 import content.entity.effect.frozen
+import content.skill.magic.book.modern.teleBlocked
 import content.skill.magic.spell.spellBook
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -228,6 +229,44 @@ class BotCastSpellTest : WorldTest() {
         val frozen = run(bot, priority(), ticks = 60) { target.frozen }
 
         assertTrue(frozen, "Target wasn't frozen by entangle")
+        assertEquals("modern_spellbook", bot.player.spellBook)
+    }
+
+    @Test
+    fun `Controlling bots freeze targets who are running away`() {
+        val bot = mage(20, modernRunes())
+        val target = victim(spot.add(3, 0))
+
+        val frozen = run(bot, BotCastSpell(radius = 8, kite = false, control = true), ticks = 90) {
+            // Back and forth to stay in range
+            if (target.steps.isEmpty()) {
+                target.walkTo(if (target.tile.x > spot.x + 4) spot.add(2, 0) else spot.add(7, 0))
+            }
+            target.frozen
+        }
+
+        assertTrue(frozen, "Target wasn't frozen by bind")
+    }
+
+    @Test
+    fun `Controlling bots don't waste time freezing somebody who stays`() {
+        val bot = mage(20, modernRunes())
+        val target = victim(spot.add(3, 0))
+
+        val frozen = run(bot, BotCastSpell(radius = 8, kite = false, control = true), ticks = 60) { target.frozen }
+
+        assertFalse(frozen)
+        assertTrue(target.levels.get(Skill.Constitution) < 990)
+    }
+
+    @Test
+    fun `Controlling bots teleblock and then attack with modern spells`() {
+        val bot = mage(99, ancientRunes() + mapOf("law_rune" to 100))
+        val target = victim(spot.add(3, 0))
+        val action = BotCastSpell(radius = 8, kite = false, family = "modern", control = true)
+
+        assertTrue(run(bot, action, ticks = 90) { target.teleBlocked }, "Target wasn't teleblocked")
+        assertTrue(run(bot, action, ticks = 40) { bot.player["autocast_spell", ""] == "fire_surge" }, "Never went back to attacking")
         assertEquals("modern_spellbook", bot.player.spellBook)
     }
 

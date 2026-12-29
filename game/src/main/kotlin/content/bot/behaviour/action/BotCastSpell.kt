@@ -1,18 +1,24 @@
 package content.bot.behaviour.action
 
 import content.area.wilderness.inMultiCombat
+import content.area.wilderness.inWilderness
 import content.bot.Bot
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
+import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.condition.Condition
 import content.entity.combat.target
 import content.entity.effect.frozen
 import content.entity.effect.frozenImmune
+import content.skill.magic.book.modern.teleBlockImmune
+import content.skill.magic.book.modern.teleBlocked
 import content.skill.magic.spell.SpellRunes
 import content.skill.magic.spell.spellBook
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -48,6 +54,11 @@ data class BotCastSpell(
     val area: String? = null,
     val priority: Condition? = null,
     val giveUp: Boolean = false,
+    /**
+     * Casts Tele Block on anyone in the Wilderness and freezes those who are running away.
+     * Freezing somebody who stays to fight costs more damage than it's worth.
+     */
+    val control: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
@@ -82,6 +93,8 @@ data class BotCastSpell(
                     return BehaviourState.Running
                 }
             }
+        } else if (controlSpell(bot, currentTarget) != null && engage(bot, world, currentTarget)) {
+            return BehaviourState.Running
         }
 
         anchorIfNeeded(bot, currentTarget)
@@ -149,11 +162,9 @@ data class BotCastSpell(
     private fun engage(bot: Bot, world: BotWorld, target: Player): Boolean {
         val player = bot.player
         anchorIfNeeded(bot, target)
-        if (needsFreezing(bot, target)) {
-            val spell = freezingSpell(bot)
-            if (spell != null && castOn(player, world, target, spell)) {
-                return true
-            }
+        val spell = controlSpell(bot, target)
+        if (spell != null && castOn(player, world, target, spell)) {
+            return true
         }
         ensureAutocast(player, chooseSpell(bot, target), spellbook(bot))
         val attackOption = player.options.indexOf("Attack")
@@ -162,13 +173,34 @@ data class BotCastSpell(
     }
 
     /**
+     * The spell which has to be cast by hand to keep [target] from getting away, if any
+     */
+    private fun controlSpell(bot: Bot, target: Player): String? {
+        val blockable = control && !target.teleBlocked && !target.teleBlockImmune && target.inWilderness
+        if (blockable && spellbook(bot) == MODERN_SPELLBOOK && castable(bot.player, MODERN_SPELLBOOK, TELE_BLOCK) && blocking(bot.player)) {
+            return TELE_BLOCK
+        }
+        return if (needsFreezing(bot, target)) freezingSpell(bot) else null
+    }
+
+    /**
+     * Tele Block splashes a lot, so it's only tried for part of a fight
+     */
+    private fun blocking(player: Player): Boolean {
+        if (!player.hasClock(TELE_BLOCK_CLOCK)) {
+            player.start(TELE_BLOCK_CLOCK, TELE_BLOCK_INTERVAL)
+        }
+        return player.remaining(TELE_BLOCK_CLOCK) > TELE_BLOCK_INTERVAL - TELE_BLOCK_TICKS
+    }
+
+    /**
      * Modern freezing spells have to be cast by hand, ancient ice spells are autocast by [chooseSpell]
      */
-    private fun needsFreezing(bot: Bot, target: Player): Boolean = priority != null &&
+    private fun needsFreezing(bot: Bot, target: Player): Boolean = (control || priority != null) &&
         spellbook(bot) == MODERN_SPELLBOOK &&
         !target.frozen &&
         !target.frozenImmune &&
-        priority.check(target)
+        (priority?.check(target) == true || (control && target.combatTarget() == null && target.steps.isNotEmpty()))
 
     private fun freezingSpell(bot: Bot): String? = MODERN_FREEZES.firstOrNull { castable(bot.player, MODERN_SPELLBOOK, it) }
 
@@ -207,7 +239,7 @@ data class BotCastSpell(
      */
     private fun spellbook(bot: Bot): String {
         val player = bot.player
-        if (bot.levels.get(Skill.Magic) < ICE_RUSH_LEVEL) return MODERN_SPELLBOOK
+        if (family == "modern" || bot.levels.get(Skill.Magic) < ICE_RUSH_LEVEL) return MODERN_SPELLBOOK
         return if (castable(player, ANCIENT_SPELLBOOK, "ice_rush")) ANCIENT_SPELLBOOK else MODERN_SPELLBOOK
     }
 
@@ -249,11 +281,16 @@ data class BotCastSpell(
 
     private companion object {
         private const val ICE_RUSH_LEVEL = 58
+        private const val TELE_BLOCK = "teleport_block"
+        private const val TELE_BLOCK_CLOCK = "bot_tele_block"
+        private const val TELE_BLOCK_INTERVAL = 30
+        private const val TELE_BLOCK_TICKS = 12
 
         /**
          * Autocast attacks, best first
          */
         private val MODERN_ATTACKS = listOf(
+            "fire_surge", "fire_wave",
             "fire_blast", "earth_blast", "water_blast", "wind_blast",
             "fire_bolt", "earth_bolt", "water_bolt", "wind_bolt",
             "fire_strike", "earth_strike", "water_strike", "wind_strike",

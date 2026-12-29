@@ -630,12 +630,12 @@ builds = [["bot_builds.bounty_magic_70", 1]]
 combat_style = "accurate"
 
 [.bounty_magic_80]
-activity = "bounty_magic_high"
+activity = "bounty_magic_high_modern"
 builds = [["bot_builds.bounty_magic_80", 1]]
 combat_style = "accurate"
 
 [.bounty_magic_90]
-activity = "bounty_magic_high"
+activity = "bounty_magic_high_modern"
 builds = [["bot_builds.bounty_magic_90", 1]]
 combat_style = "accurate"
 
@@ -650,7 +650,7 @@ builds = [["bot_builds.bounty_magic_110", 1]]
 combat_style = "accurate"
 
 [.bounty_magic_120]
-activity = "bounty_magic_elite"
+activity = "bounty_magic_elite_modern"
 builds = [["bot_builds.bounty_magic_120", 1]]
 combat_style = "accurate"
 
@@ -1158,9 +1158,9 @@ magic = [72, 78]
 [.bounty_magic_80]
 attack = [50, 60]
 defence = [60, 66]
-constitution = [81, 87]
-prayer = [47, 53]
-magic = [84, 90]
+constitution = [82, 88]
+prayer = [48, 54]
+magic = [85, 90]
 
 [.bounty_magic_90]
 attack = [50, 60]

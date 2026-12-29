@@ -1,5 +1,6 @@
 # Bounty world bots: hunt for a target, fight it and get out once they're losing. Being back at the bank restocks them.
-# Special attacks are saved for a target weak enough to be finished off.
+# Special attacks are saved for a target weak enough to be finished off. Of the health tried 45% gives the most kills,
+# waiting for one who isn't praying against them gives less.
 
 [bounty_melee]
 actions = [
@@ -20,11 +21,11 @@ reactive = [
     # Food and then a brew on the same tick heals the most
     { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
     { drink_potion = { item = "super_restore_*", skill = "strength", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
-    { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "super_attack_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "super_defence_*", skill = "defence", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "strength_potion_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "attack_potion_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_strength_*", skill = "strength", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "strength", min_percent = 100 } }] } } },
+    { drink_potion = { item = "super_attack_*", skill = "attack", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "attack", min_percent = 100 } }] } } },
+    { drink_potion = { item = "super_defence_*", skill = "defence", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "defence", min_percent = 100 } }] } } },
+    { drink_potion = { item = "strength_potion_*", skill = "strength", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "strength", min_percent = 100 } }] } } },
+    { drink_potion = { item = "attack_potion_*", skill = "attack", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "attack", min_percent = 100 } }] } } },
     { spec_attack = { weapon = "dragon_dagger_p++", min_energy = 250, if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
     { spec_attack = { if = { all = [{ target = { skill_percent = { id = "constitution", max_percent = 45 } } }, { equipment = { weapon = { id = "armadyl_godsword,saradomin_godsword,zamorak_godsword" } } }] } } },
     { cast_vengeance = { } },
@@ -53,12 +54,12 @@ reactive = [
     # Food and then a brew on the same tick heals the most
     { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
     { drink_potion = { item = "super_restore_*", skill = "$skill", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
-    { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "super_attack_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "super_defence_*", skill = "defence", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "strength_potion_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "attack_potion_*", skill = "attack", if = { clock = { id = "fight_starting" } } } },
-    { drink_potion = { item = "super_ranging_potion_*", skill = "ranged", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_strength_*", skill = "strength", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "strength", min_percent = 100 } }] } } },
+    { drink_potion = { item = "super_attack_*", skill = "attack", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "attack", min_percent = 100 } }] } } },
+    { drink_potion = { item = "super_defence_*", skill = "defence", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "defence", min_percent = 100 } }] } } },
+    { drink_potion = { item = "strength_potion_*", skill = "strength", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "strength", min_percent = 100 } }] } } },
+    { drink_potion = { item = "attack_potion_*", skill = "attack", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "attack", min_percent = 100 } }] } } },
+    { drink_potion = { item = "super_ranging_potion_*", skill = "ranged", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "ranged", min_percent = 100 } }] } } },
     { spec_attack = { if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
     { cast_vengeance = { } },
     { summon_familiar = { if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
@@ -70,7 +71,7 @@ setup = [
 [bounty_magic]
 actions = [
     { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
-    { cast_spell = { family = "ice", radius = 10, delay = 1, kite = true, give_up = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { cast_spell = { family = "$family", control = true, radius = 10, delay = 1, kite = true, give_up = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
     { flee = { area = "edgeville_bank", if = { losing = { } } } },
     { restart = { success = { skill = { id = "constitution", min = 200 } } } },
 ]
@@ -86,7 +87,7 @@ reactive = [
     # Food and then a brew on the same tick heals the most
     { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
     { drink_potion = { item = "super_restore_*", skill = "magic", if = { variable = { id = "brew_doses_since_restore", default = 0, min = 3 } } } },
-    { drink_potion = { item = "super_magic_potion_*", skill = "magic", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_magic_potion_*", skill = "magic", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "magic", min_percent = 100 } }] } } },
 ]
 setup = [
     { loadout = { id = "$loadout" } },
@@ -114,7 +115,7 @@ reactive = [
     { spec_attack = { weapon = "dragon_dagger_p++", min_energy = 250, if = { all = [{ target = { skill_percent = { id = "constitution", max_percent = 45 } } }, { variable = { id = "current_loadout", equals = "$loadout", default = "" } }] } } },
     # Attacks with whatever the target isn't ready for, a few ticks apart as that many clicks take a moment
     { switch_loadout = { exploit_target = true, cooldown = 6, swaps_per_tick = 4 } },
-    { drink_potion = { item = "super_strength_*", skill = "strength", if = { clock = { id = "fight_starting" } } } },
+    { drink_potion = { item = "super_strength_*", skill = "strength", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "strength", min_percent = 100 } }] } } },
 ]
 setup = [
     { loadout = { id = "$loadout" } },
