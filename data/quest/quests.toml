@@ -3974,7 +3974,7 @@ xp = "3,000 Agility XP<br>3,000 Attack XP"
 
 [vampire_slayer]
 id = 16
-variables = ["vampyre_slayer"]
+variables = ["vampire_slayer"]
 name = "Vampire Slayer"
 difficulty = 0
 length = 1
