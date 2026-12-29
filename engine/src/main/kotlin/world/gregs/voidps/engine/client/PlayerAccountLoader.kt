@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.copy
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -157,6 +158,11 @@ class PlayerAccountLoader(
                 logger.warn { "Logging out stale session for ${player.accountName} before login." }
                 accounts.logout(existing, safely = false)
                 client.disconnect(Response.ACCOUNT_ONLINE)
+                return@withContext
+            }
+            val refusal = Spawn.login(player)
+            if (refusal != null) {
+                client.disconnect(Response.DISALLOWED, refusal)
                 return@withContext
             }
             if (!accounts.index(player)) {
