@@ -24,9 +24,18 @@ class Steps(
     var last = 0
 
     /**
+     * Movement ticks in a row where a step was wanted but couldn't be taken.
+     * Reset by taking a step, [clear] or starting a new [Movement], but not by queueing steps,
+     * as movement re-queues them while still blocked.
+     */
+    var blockedTicks = 0
+        internal set
+
+    /**
      * Whether the last attempted step couldn't be taken
      */
-    var blocked = false
+    val blocked: Boolean
+        get() = blockedTicks > 0
 
     override val size: Int
         get() = count
@@ -108,6 +117,7 @@ class Steps(
     fun clear() {
         clearSteps()
         clearDestination()
+        blockedTicks = 0
     }
 
     companion object {

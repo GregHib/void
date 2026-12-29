@@ -46,9 +46,10 @@ object DungeonStartingItems {
         if (member.contains("dungeoneering_bound_ammo_id")) {
             val id = member["dungeoneering_bound_ammo_id", ""]
             member.inventory.add(id, member["dungeoneering_bound_ammo_count", 0])
-            if (id.endsWith("arrows")) {
-                val slot = member.inventory.indexOf(id)
-                Equipping.equip(member, member.inventory[slot], slot)
+            val slot = member.inventory.indexOf(id)
+            val ammo = member.inventory[slot]
+            if (ammo.slot == EquipSlot.Ammo) {
+                Equipping.equip(member, ammo, slot)
             }
         }
     }

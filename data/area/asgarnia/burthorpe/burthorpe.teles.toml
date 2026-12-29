@@ -41,16 +41,6 @@ option = "Climb-down"
 tile = { x = 2914, y = 3540, level = 1 }
 delta = { y = -4, level = -1 }
 
-[51128]
-option = "Climb-up"
-tile = { x = 3097, y = 4959 }
-to = { x = 2931, y = 3540 }
-
-[51127]
-option = "Climb-down"
-tile = { x = 2931, y = 3539 }
-to = { x = 3098, y = 4959 }
-
 [1750]
 option = "Climb-up"
 tile = { x = 2929, y = 3544 }

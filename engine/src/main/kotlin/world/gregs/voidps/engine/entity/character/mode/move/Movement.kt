@@ -39,6 +39,10 @@ open class Movement(
     private val pathFinder: PathFinder = get()
     private var needsCalculation = true
 
+    override fun start() {
+        character.steps.blockedTicks = 0
+    }
+
     internal fun calculate() {
         if (!needsCalculation || strategy == null) {
             return
@@ -134,8 +138,8 @@ open class Movement(
         if (runStep && target.noRun) {
             return false
         }
-        val direction = nextDirection(target) ?: return blocked()
-        character.steps.blocked = false
+        val direction = nextDirection(target) ?: return blocked(target, runStep)
+        character.steps.blockedTicks = 0
         setMovementType(runStep, end = false)
         if (runStep) {
             character.visuals.runStep = clockwise(direction)
@@ -151,8 +155,11 @@ open class Movement(
     /**
      * Steps are kept so movement carries on if whatever is in the way goes, unless the target has moved
      */
-    private fun blocked(): Boolean {
-        character.steps.blocked = true
+    private fun blocked(target: Step, runStep: Boolean): Boolean {
+        // A run step failing after a walk step, or a step onto the current tile, isn't being stuck
+        if (!runStep && !character.tile.equals(target.x, target.y)) {
+            character.steps.blockedTicks++
+        }
         recalculate()
         return false
     }
@@ -247,6 +254,11 @@ open class Movement(
     }
 
     companion object {
+
+        /**
+         * Ticks in a row a walking npc, or a bot walking or approaching a target, can be blocked for before giving up
+         */
+        const val BLOCKED_TICKS = 10
 
         /**
          * Alternative comparator as an updated Step with no collision won't match a regular tile if using Tile.equals()

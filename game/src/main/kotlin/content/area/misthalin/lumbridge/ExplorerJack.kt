@@ -104,7 +104,6 @@ class ExplorerJack : Script {
         npc<Neutral>("You'll see up to six Tasks in your side bar if you click on the glowing Task List icon. You can click on one for more information about it, hints, waypoint arrows, that sort of thing.")
         npc<Neutral>("Every Task you do will earn you something of value which you can claim from me. It'll be money, mostly, but the Rewards tab for a Task will tell you more.<br>Good luck!")
         set("introducing_explorer_jack_task", "completed")
-        set("unstable_foundations", "completed")
         sendScript("task_list_button_hide", 0)
         interfaces.sendVisibility("task_system", "ok", true)
     }

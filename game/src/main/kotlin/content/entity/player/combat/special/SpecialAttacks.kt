@@ -5,6 +5,7 @@ import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatApi
 import world.gregs.voidps.engine.entity.character.sound
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class SpecialAttacks : Script {
 
@@ -16,6 +17,15 @@ class SpecialAttacks : Script {
                     specialAttack = false
                 }
             }
+        }
+
+        // https://github.com/LostCityRS/Content/blob/a922d4220611f13384058fed2843c512cd06cca1/scripts/player/scripts/equip.rs2
+        slotChanged("worn_equipment", EquipSlot.Weapon) {
+            // Using up thrown weapons or degrading isn't a change of weapon
+            if (it.item.id == it.fromItem.id || it.item.id == it.fromItem.def.getOrNull("degrade")) {
+                return@slotChanged
+            }
+            specialAttack = false
         }
 
         specialAttackPrepare("*") {

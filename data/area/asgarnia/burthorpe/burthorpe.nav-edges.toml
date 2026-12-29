@@ -59,5 +59,5 @@ edges = [
     { from = { x = 2901, y = 3511 }, to = { x = 2903, y = 3511 }, actions = [{ object = { option = "Open", id = "door_75_closed", x = 2902, y = 3511, radius = 0, success = { tile = { x = 2902, y = 3511, level = 0 } } } }, { tile = { x = 2903, y = 3511, radius = 1 } }], cost = 1 },
 
     { from = { x = 2892, y = 3508 }, to = { x = 2893, y = 9907 }, actions = [{ object = { option = "Climb-down", id = "ladder_cellar", x = 2892, y = 3507, radius = 0, success = { tile = { x = 2892, y = 9908, level = 0 } } } }, { tile = { x = 2893, y = 9907, radius = 1 } }], cost = 5 },
-    { from = { x = 2893, y = 9907 }, to = { x = 2892, y = 3508 }, actions = [{ object = { option = "Climb-up", id = "tithe_roof_g", x = 2892, y = 9907, radius = 0, success = { tile = { x = 2892, y = 3508, level = 0 } } } }, { tile = { x = 2892, y = 3508, radius = 1 } }], cost = 3 },
+    { from = { x = 2893, y = 9907 }, to = { x = 2892, y = 3508 }, actions = [{ object = { option = "Climb-up", id = "ladder_from_cellar_directional", x = 2892, y = 9907, radius = 0, success = { tile = { x = 2893, y = 3507, level = 0 } } } }, { tile = { x = 2892, y = 3508, radius = 1 } }], cost = 3 },
 ]
