@@ -5,6 +5,7 @@ import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -30,7 +31,10 @@ class Thormac : Script {
     init {
         npcOperate("Talk-to", "thormac_sorcerers_tower") {
             if (!questCompleted("scorpion_catcher")) {
-                npc<Neutral>("Hello, hello. How may I help you?") // TODO proper message, Scorpion Catcher
+                npc<Neutral>("Hello I am Thormac the sorcerer.")
+                player<Quiz>("Do you need anything?")
+                npc<Neutral>("Not right now, but thank you for offering.")
+                // TODO scorpion catcher quest.
                 return@npcOperate
             }
             npc<Happy>("Thank you for rescuing my scorpions.")
