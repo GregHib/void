@@ -8,9 +8,9 @@ import world.gregs.voidps.engine.map.zone.DynamicZones
 import world.gregs.voidps.engine.get
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Shock
-import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import content.entity.player.modal.GameFrame
 import content.entity.player.starterKit
@@ -32,7 +32,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.move.tele
-import world.gregs.voidps.engine.entity.character.midi
+import world.gregs.voidps.engine.entity.character.speech
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -113,22 +113,32 @@ class UnstableFoundations : Script {
                             return@npcOperate
                         }
                     }
-                    midi("unstable_voice_dragon_coming", speed = 256)
+                    speech(if (body.male) "unstable_voice_player_hello_male" else "unstable_voice_player_hello_female")
+                    player<Neutral>("Hello!")
+                    speech("unstable_voice_dragon_coming")
                     npc<Shock>("Wait a moment - there's a dragon coming!")
                     dragonScene()
                 }
                 "assist" -> {
-                    midi("unstable_voice_squire", speed = 256)
-                    npc<Neutral>("The dragon has killed my squire. Take his equipment and stop the goblin from stealing my supplies.")
+                    voiced("squire", "Thank goodness you're here! My squire is dead, and a goblin is rummaging through my bag!")
+                    voiced("vant_need_help", "I can't turn away from this dragon. Take my squire's equipment and deal with the goblin!")
                     advance("gear")
                     replenishGear()
                 }
                 "gear", "equip", "equip_items", "close_equipment", "fight", "fight_ready" -> {
-                    npc<Neutral>("Collect the squire's sword, armour and shield. Equip them to fight the goblin.")
+                    when (phase) {
+                        "gear" -> voiced("vant_gear", "My squire dropped his sword and armour. Pick them up and defend my bag from the goblin.")
+                        "equip", "equip_items", "close_equipment" -> voiced("vant_equip", "When you've equipped the rest of my squire's kit, you'll be ready to deal with the goblin.")
+                        "fight" -> voiced("vant_ready", "Excellent! You're ready to fight the goblin.")
+                        else -> voiced("vant_finish_goblin", "Go on, finish off the goblin. It's too weak to be a threat.")
+                    }
                     replenishGear()
                 }
                 "plan" -> {
-                    npc<Neutral>("We can put the dragon to sleep. First, have a look at your quest journal.")
+                    voiced("vant_plan", "This dragon is tougher than I expected, but I know how we can defeat it.")
+                    voiced("vant_ceiling", "Wooden pillars hold up one corner of the ceiling. We'll lure the dragon there and bring down the roof.")
+                    voiced("vant_bait", "I've prepared meat with a sleeping potion. Put it in the food bowl by the pillars to make the dragon fall asleep.")
+                    voiced("vant_distraction", "I'll distract the dragon. Once you have the meat, climb over the wall next to me.")
                     advance("journal")
                 }
                 "journal", "journal_list", "map", "compass" -> npc<Neutral>(hintText(phase))
@@ -141,22 +151,42 @@ class UnstableFoundations : Script {
                         }
                         return@npcOperate
                     }
-                    npc<Neutral>("Take the plank to make a ramp over the low wall. Put the drugged meat in the dragon's bowl.")
+                    when {
+                        !owns("drugged_meat") -> voiced("vant_bait", "There's meat laced with sleeping potion in my bag. Put it in the bowl by the pillars.")
+                        owns("plank_unstable_foundations") -> voiced("vant_ramp", "Use that plank against the wall to build a ramp.")
+                        else -> voiced("vant_put_meat", "Put the drugged meat in the food bowl by the wooden pillars, please.")
+                    }
+                    message("Take the plank to make a ramp over the low wall if needed.")
                     supply("drugged_meat")
                     render()
                 }
                 "supplies" -> {
-                    npc<Neutral>("The dragon is asleep. Search my bag for the cloth, oil, fuses and tinderboxes.")
+                    voiced("vant_pillars", "We need to destroy the pillars and collapse the ceiling on the dragon.")
+                    voiced("vant_bag", "Could you get the rest of the supplies from my bag, please?")
                     advance("sabotage")
                 }
-                "sabotage", "oil", "rags", "fuses" -> npc<Neutral>(hintText(phase))
-                "tinder" -> npc<Neutral>("Give me a tinderbox. Then light the pillar furthest away from me.")
-                "light" -> npc<Neutral>("Light the far pillar while I light the other one. Get clear of the roof!")
+                "sabotage", "oil", "rags", "fuses" -> {
+                    when {
+                        needsSupplies(phase) -> voiced("vant_bag", "Could you fetch the remaining supplies from my bag?")
+                        phase in setOf("sabotage", "oil") -> voiced("vant_rags", "Rip the cloth in half and soak the pieces in oil. We'll wrap the pillars in oily rags.")
+                        else -> voiced("vant_fuses", "Wrap the oily rags around the pillars, then attach a fuse to each.")
+                    }
+                    message(hintText(phase))
+                }
+                "tinder" -> voiced("vant_tinder", "Give me a tinderbox first so that I can light my pillar at the same time as you.")
+                "light" -> voiced("vant_light", "When you're ready, light the other pillar. I'll light this one at the same time.")
                 "return_kit" -> {
-                    npc<Neutral>("Please return the squire's armour and my supplies.")
+                    if (gear.any { equipment.contains(it) }) {
+                        voiced("vant_return_worn", "Take off my squire's kit and hand it back to me. I'd like my tinderbox and oil can too.")
+                    } else {
+                        voiced("vant_return_kit", "Could I have my squire's kit back? I should return it to his family. I'd like my tinderbox and oil can too.")
+                    }
                     if (kitReturned()) advance("choose")
                 }
-                "choose", "blockage", "practice", "clear_exit", "passage", "advisor", "ladder" -> npc<Neutral>("Roddeck will help you find a way out.")
+                "choose" -> voiced("vant_roddeck", "I'm sure Roddeck can teach you how to clear the rocks or roots.")
+                "blockage", "practice", "clear_exit" -> voiced("vant_watch", "See if you can dig us out of the cellar. Roddeck will advise you.")
+                "passage" -> voiced("vant_hole", "Well done! Climb through the hole so we can get out.")
+                "advisor", "ladder" -> voiced("vant_reward", "Thank you for your help with the dragon. You'll receive a reward once you get outside.")
             }
         }
 
@@ -164,22 +194,38 @@ class UnstableFoundations : Script {
             if (!inUnstableFoundations) return@npcOperate
             when (phase) {
                 "choose" -> {
-                    npc<Neutral>("The collapse cracked the walls. Would you prefer to mine through the rocks or chop the roots?")
+                    voiced("roddeck_thanks", "Thank you both! My dragon had me trapped in the cupboard for ages. I'd lost control of it.")
+                    voiced("roddeck_wall", "We need you to clear the rocks or tree roots from one of the damaged walls.")
+                    voiced("roddeck_choice", "Would you prefer to mine through the rocks or chop through the roots?")
                     choice {
                         option("Mine through the rocks.") { chooseRoute(false) }
                         option("Chop through the roots.") { chooseRoute(true) }
                     }
                 }
-                "blockage" -> npc<Neutral>("Try using your tool on the damaged wall.")
-                "practice", "clear_exit" -> {
-                    npc<Neutral>("Practise with the smaller rocks or roots until you reach level 2, then remove the blockage.")
+                "blockage" -> if (woodcutting) {
+                    voiced("roddeck_chop_wall", "Use your hatchet to chop through the roots in the damaged wall.")
+                } else {
+                    voiced("roddeck_mine_wall", "Use your pickaxe to mine through the rocks in the damaged wall.")
+                }
+                "practice" -> {
+                    if (woodcutting) voiced("roddeck_keep_chopping", "Keep chopping those roots until your level reaches 2.")
+                    else voiced("roddeck_keep_mining", "Keep mining those rocks until your level reaches 2.")
+                    supply(routeTool)
+                }
+                "clear_exit" -> {
+                    if (woodcutting) voiced("roddeck_chop_clear", "You should now be able to chop through the roots blocking the right-hand doorway.")
+                    else voiced("roddeck_mine_clear", "You should now be able to mine through the rubble blocking the left-hand doorway.")
                     supply(routeTool)
                 }
                 "advisor" -> {
-                    npc<Happy>("Well done! The ladder will take you back to Lumbridge.")
+                    voiced("roddeck_farewell", "Thank you again for your assistance.")
+                    message("The ladder will take you back to Lumbridge.")
                     advance("ladder")
                 }
-                "ladder" -> npc<Neutral>("Climb the ladder to get outside.")
+                "ladder" -> {
+                    voiced("roddeck_farewell", "Thank you again for your assistance.")
+                    message("Climb the ladder to get outside.")
+                }
                 else -> npc<Neutral>("Help Sir Vant first.")
             }
         }
@@ -391,7 +437,7 @@ class UnstableFoundations : Script {
         itemOnNPCOperate("tinderbox", "sir_vant_falador_2,unstable_sir_vant_door") {
             if (inUnstableFoundations && phase == "tinder" && bothPillars(2) && inventory.count("tinderbox") >= 2 && inventory.remove("tinderbox")) {
                 advance("light")
-                npc<Neutral>("Light the other pillar and then run to safety!")
+                voiced("vant_light", "When you are ready, light the other pillar. I will light this one at the same time.")
             }
         }
 
@@ -426,7 +472,10 @@ class UnstableFoundations : Script {
             }
         }
         objectOperate("Climb", "unstable_ladder") {
-            if (inUnstableFoundations && phase == "ladder") finish(skipped = false)
+            if (inUnstableFoundations && phase == "ladder") {
+                speech("unstable_voice_vant_reward")
+                finish(skipped = false)
+            }
         }
 
         objectOperate("Search", "crate_361") {
@@ -548,6 +597,8 @@ class UnstableFoundations : Script {
                 // Native NPC target tracking turns the model towards the squire's centre
                 // before the projectile starts, even if it previously faced elsewhere.
                 dragon.watch(squire)
+                squire.say("Uh-oh!")
+                speech("unstable_voice_squire_uh_oh")
             }
             dragon.anim("unstable_dragon_roar")
         }
@@ -558,7 +609,16 @@ class UnstableFoundations : Script {
             if (dragon != null && squire != null) {
                 dragon.watch(squire)
                 squire.anim("unstable_squire_defend")
+                squire.say("Help!")
+                speech("unstable_voice_squire_help")
                 dragon.shoot("unstable_dragon_breath", squire, delay = 0, flightTime = 70, height = 60, endHeight = 30)
+            }
+            World.queue("unstable_squire_shout_$index", 2) {
+                if (!inUnstableFoundations || phase != "dragon" || get("logged_out", false)) return@queue
+                squire?.let {
+                    it.say("Aaargh!")
+                    speech("unstable_voice_squire_scream")
+                }
             }
             World.queue("unstable_dragon_impact_$index", 3) {
                 if (!inUnstableFoundations || phase != "dragon" || get("logged_out", false)) return@queue
@@ -578,6 +638,12 @@ class UnstableFoundations : Script {
                         knight.transform("sir_vant_falador_2", collision = false)
                     }
                     NPCs.add(GOBLIN, at(3681, 4941), ticks = -1, owner = this)
+                    World.queue("unstable_goblin_voice_$index", 1) {
+                        if (inUnstableFoundations && phase == "assist" && !get("logged_out", false)) {
+                            actor(GOBLIN)?.say("Ooh, shiny!")
+                            speech("unstable_voice_goblin_shiny")
+                        }
+                    }
                     clearCamera()
                     advance("assist")
                     message("The dragon has struck down the squire. A goblin approaches the knight's bag.")
@@ -589,6 +655,8 @@ class UnstableFoundations : Script {
     private fun Player.sleepScene() {
         val dragon = actor("unstable_dragon") ?: return
         advance("sleep")
+        speech("unstable_voice_vant_hide")
+        message("Sir Vant: It's smelled the meat! Hide!")
         // Native 634 dragon (size 5) follows the open corridor north, then west to
         // the resting platform. Forced cutscene movement avoids decorative collision
         // and player obstruction without teleporting or changing world collision rules.
@@ -609,32 +677,46 @@ class UnstableFoundations : Script {
         fun nextWaypoint(leg: Int) {
             if (!active()) return
             if (leg >= waypoints.size) {
+                val bowl = at(3665, 4963)
+                // The five-tile dragon's centre is aligned with the bowl. Send the exact
+                // bowl coordinate, rather than a direction relative to its south-west tile.
+                // Let the final walking step and client turn settle before the eating BAS.
                 dragon.mode = EmptyMode
-                dragon.face(Direction.WEST)
-                turnCamera(at(3665, 4963), 120, speed = 100, acceleration = 100)
-                // Cache BAS 1619 plays native eating loop 12253; 1620 is asleep.
-                dragon.transform("unstable_dragon_eating", collision = false)
-                World.queue("unstable_eat_$index", 3) {
+                dragon.steps.clear()
+                dragon.clear("face_entity")
+                dragon.clearWatch()
+                dragon.face(bowl)
+                turnCamera(bowl, 120, speed = 100, acceleration = 100)
+                World.queue("unstable_face_bowl_$index", 2) {
                     if (!active()) return@queue
-                    set("unstable_foundations_bowl", 0)
-                    dragon.anim("unstable_dragon_fall_asleep")
-                    World.queue("unstable_sleep_$index", 7) {
+                    dragon.face(bowl)
+                    // Cache BAS 1619 plays native eating loop 12253; 1620 is asleep.
+                    dragon.transform("unstable_dragon_eating", collision = false)
+                    World.queue("unstable_eat_$index", 3) {
                         if (!active()) return@queue
-                        // Same actor, same position: no despawn or teleport.
-                        dragon.clearAnim()
-                        dragon.transform("unstable_dragon_sleeping", collision = false)
-                        restoreSleepingRoom()
-                        NPCs.remove(actor("unstable_sir_vant_door"))
-                        NPCs.add("sir_vant_falador_2", at(3673, 4961))
-                        // NPC registration is queued until the next world tick.
-                        // Wait for the new knight before resolving his entity hint.
-                        World.queue("unstable_vant_hint_$index", 1) {
+                        dragon.face(bowl)
+                        set("unstable_foundations_bowl", 0)
+                        dragon.anim("unstable_dragon_fall_asleep")
+                        World.queue("unstable_sleep_$index", 7) {
                             if (!active()) return@queue
-                            clearCamera()
-                            delay = 0
-                            advance("supplies")
-                            refreshActorHint("supplies", "sir_vant_falador_2")
-                            message("The dragon has eaten the bait and fallen asleep.")
+                            // Same actor, same position: no despawn or teleport.
+                            dragon.clearAnim()
+                            dragon.face(bowl)
+                            dragon.transform("unstable_dragon_sleeping", collision = false)
+                            restoreSleepingRoom()
+                            NPCs.remove(actor("unstable_sir_vant_door"))
+                            NPCs.add("sir_vant_falador_2", at(3673, 4961))
+                            // NPC registration is queued until the next world tick.
+                            // Wait for the new knight before resolving his entity hint.
+                            World.queue("unstable_vant_hint_$index", 1) {
+                                if (!active()) return@queue
+                                clearCamera()
+                                delay = 0
+                                advance("supplies")
+                                refreshActorHint("supplies", "sir_vant_falador_2")
+                                speech("unstable_voice_vant_sleep_done")
+                                message("The dragon has eaten the bait and fallen asleep.")
+                            }
                         }
                     }
                 }
@@ -677,7 +759,7 @@ class UnstableFoundations : Script {
         advance("collapse")
         set(LEFT, 3)
         set(RIGHT, 3)
-        midi("unstable_voice_run", speed = 256)
+        speech("unstable_voice_run")
         val safe = at(3678, 4954)
         walkTo(safe)
         // The historical ceiling waits until the adventurer actually retreats. Do
@@ -715,7 +797,7 @@ class UnstableFoundations : Script {
                 if (!inUnstableFoundations || phase != "collapse" || get("logged_out", false)) return@queue
                 set(LEFT, 5)
                 set(RIGHT, 5)
-                midi("unstable_voice_wow", speed = 256)
+                speech("unstable_voice_wow")
                 NPCs.remove(dragon)
                 restoreCollapsedRoom()
                 World.queue("unstable_collapse_reveal_$index", 4) {
@@ -729,10 +811,17 @@ class UnstableFoundations : Script {
         }
     }
 
+    // A single native voice packet per explicitly opened dialogue.
+    private suspend fun Player.voiced(clip: String, text: String) {
+        speech("unstable_voice_$clip")
+        npc<Neutral>(text)
+    }
+
     private fun Player.chooseRoute(wood: Boolean) {
         set("unstable_foundations_route", if (wood) 2 else 0)
         supply(routeTool)
         advance("blockage")
+        speech(if (wood) "unstable_voice_roddeck_chop_wall" else "unstable_voice_roddeck_mine_wall")
     }
 
     private fun Player.breakWall(target: GameObject, wood: Boolean) {
@@ -743,7 +832,9 @@ class UnstableFoundations : Script {
         }
         if (levels.getMax(routeSkill) < 2) {
             set("unstable_foundations_route", if (wood) 3 else 1)
+            val firstAttempt = phase == "blockage"
             advance("practice")
+            if (firstAttempt) speech(if (wood) "unstable_voice_roddeck_practice_chop" else "unstable_voice_roddeck_practice_mine")
             message("You need level 2 to clear this blockage. Practise nearby first.")
             return
         }
@@ -751,6 +842,7 @@ class UnstableFoundations : Script {
             target.anim(if (wood) "unstable_break_roots" else "unstable_break_rock")
             target.replace(if (wood) "unstable_blockage_roots_open" else "unstable_blockage_rock_open")
             advance("passage")
+            speech("unstable_voice_roddeck_hole")
         }
     }
 
@@ -760,7 +852,11 @@ class UnstableFoundations : Script {
             // Tutorial experience is fixed, not affected by world XP multipliers.
             val xp = (experience.get(routeSkill) + 42.0).coerceAtMost(Level.experience(routeSkill, 3))
             experience.set(routeSkill, xp)
-            if (levels.getMax(routeSkill) >= 2) advance("clear_exit")
+            if (levels.getMax(routeSkill) >= 2) {
+                val justReachedLevel = phase == "practice"
+                advance("clear_exit")
+                if (justReachedLevel) speech(if (wood) "unstable_voice_roddeck_level_chop" else "unstable_voice_roddeck_level_mine")
+            }
         } else {
             message("You have learnt enough to clear the blockage.")
         }

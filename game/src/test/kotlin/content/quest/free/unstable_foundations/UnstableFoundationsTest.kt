@@ -37,6 +37,7 @@ import world.gregs.voidps.network.client.instruction.CameraMoved
 import world.gregs.voidps.network.client.instruction.FinishRegionLoad
 import world.gregs.voidps.network.login.protocol.encode.sendScript
 import world.gregs.voidps.network.login.protocol.encode.arrowHint
+import world.gregs.voidps.network.login.protocol.encode.playSpeech
 import world.gregs.voidps.type.Tile
 
 class UnstableFoundationsTest : WorldTest() {
@@ -319,6 +320,8 @@ class UnstableFoundationsTest : WorldTest() {
                 if (dragon.transformId == "unstable_dragon_eating") {
                     eating = true
                     assertEquals(player.at(3666, 4961), dragon.tile)
+                    assertEquals(bowl.tile.x, dragon.visuals.face.targetX, "The eating dragon must face the actual bowl.")
+                    assertEquals(bowl.tile.y, dragon.visuals.face.targetY)
                 }
             }
         }
@@ -326,6 +329,8 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals("supplies", player.quest(quest))
         assertEquals(dragonIndex, dragon.index)
         assertEquals("unstable_dragon_sleeping", dragon.transformId)
+        assertEquals(bowl.tile.x, dragon.visuals.face.targetX)
+        assertEquals(bowl.tile.y, dragon.visuals.face.targetY)
         assertEquals(player.at(3666, 4961), dragon.tile)
         assertEquals(0, player["unstable_foundations_bowl", 0])
         assertEquals(0, player.delay)
@@ -647,6 +652,75 @@ class UnstableFoundationsTest : WorldTest() {
             verifyHint(player, client, 3672, 4967, 150)
         } finally {
             io.mockk.unmockkStatic("world.gregs.voidps.network.login.protocol.encode.HintEncoderKt")
+        }
+    }
+
+
+    @Test
+    fun `Native voice packets match tutorial speakers and both skill routes`() {
+        io.mockk.mockkStatic("world.gregs.voidps.network.login.protocol.encode.SoundEncoderKt")
+        try {
+            for (wood in listOf(false, true)) {
+                val player = tutorial("choose", "voice_route_$wood")
+                val client: world.gregs.voidps.network.client.Client = io.mockk.mockk(relaxed = true)
+                player.client = client
+                val roddeck = NPCs.findOrNull(player.tile.regionLevel, "unstable_roddeck")!!
+                player.tele(roddeck.tile.addX(1))
+                player.npcOption(roddeck, "Talk-to")
+                tick(5)
+                player.skipDialogues()
+                for (id in listOf(1102, 1085, 1068)) {
+                    io.mockk.verify(exactly = 1) { client.playSpeech(id, 0, 255, 1) }
+                }
+                player.dialogueOption(if (wood) 2 else 1)
+                tick(5)
+                assertEquals("blockage", player.quest(quest))
+                io.mockk.verify(exactly = 1) { client.playSpeech(if (wood) 1031 else 1037, 0, 255, 1) }
+                val blockage = GameObjects.find(player.at(3662, if (wood) 4966 else 4963), if (wood) "unstable_blockage_roots" else "unstable_blockage_rock")
+                player.tele(blockage.tile.addX(1))
+                get<InstructionHandlers>().handle(player, FinishRegionLoad)
+                tick()
+                player.objectOption(blockage, if (wood) "Chop" else "Mine")
+                tick(5)
+                assertEquals("practice", player.quest(quest))
+                io.mockk.verify(exactly = 1) { client.playSpeech(if (wood) 1101 else 1067, 0, 255, 1) }
+                val resource = if (wood) GameObjects.find(player.at(3677, 4973), "unstable_root_1") else GameObjects.find(player.at(3665, 4966), "unstable_rock_1")
+                player.tele(resource.tile.addX(1))
+                get<InstructionHandlers>().handle(player, FinishRegionLoad)
+                tick()
+                repeat(3) { player.objectOption(resource, if (wood) "Chop" else "Mine"); tick(5) }
+                assertEquals("clear_exit", player.quest(quest))
+                io.mockk.verify(exactly = 1) { client.playSpeech(if (wood) 1142 else 1074, 0, 255, 1) }
+                player.tele(blockage.tile.addX(1))
+                get<InstructionHandlers>().handle(player, FinishRegionLoad)
+                tick()
+                player.objectOption(blockage, if (wood) "Chop" else "Mine")
+                tick(5)
+                assertEquals("passage", player.quest(quest))
+                io.mockk.verify(exactly = 1) { client.playSpeech(1065, 0, 255, 1) }
+            }
+            for (male in listOf(false, true)) {
+                val player = tutorial("meet", "voice_intro_$male") { it.body.male = male }
+                val client: world.gregs.voidps.network.client.Client = io.mockk.mockk(relaxed = true)
+                player.client = client
+                val knight = NPCs.findOrNull(player.tile.regionLevel, "unstable_sir_vant_door")!!
+                player.tele(knight.tile.addY(-1))
+                get<InstructionHandlers>().handle(player, FinishRegionLoad)
+                tick()
+                player.npcOption(knight, "Talk-to")
+                tick(10)
+                player.skipDialogues()
+                io.mockk.verify(exactly = 1) { client.playSpeech(if (male) 1850 else 373, 0, 255, 1) }
+                io.mockk.verify(exactly = 1) { client.playSpeech(770, 0, 255, 1) }
+                tickIf { player.quest(quest) == "dragon" }
+                tick(3)
+                assertEquals("assist", player.quest(quest))
+                for (id in listOf(1319, 1284, 1292, 1215)) {
+                    io.mockk.verify(exactly = 1) { client.playSpeech(id, 0, 255, 1) }
+                }
+            }
+        } finally {
+            io.mockk.unmockkStatic("world.gregs.voidps.network.login.protocol.encode.SoundEncoderKt")
         }
     }
 

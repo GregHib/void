@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
+import org.junit.jupiter.api.Test
 import world.gregs.voidps.buffer.write.ArrayWriter
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.network.client.Client
@@ -141,6 +142,16 @@ class EncodersTest {
             }
             assertContentEquals(expected, actual)
         }
+    }
+
+    @Test
+    fun `Native speech uses opcode 11 and a six byte payload`() = runTest {
+        val channel = ByteChannel(autoFlush = true)
+        val client = Client(channel, IsaacCipher(IntArray(4)), null, "")
+        client.playSpeech(1215, 0, 255, 1)
+        val buffer = ByteArray(channel.availableForRead)
+        channel.readAvailable(buffer)
+        assertContentEquals(byteArrayOf(11, 4, -65, 1, 0, 0, -1), buffer)
     }
 
     private fun assertContentEquals(expected: ByteArray, actual: ByteArray) {

@@ -10,3 +10,141 @@ id = 881
 
 [unstable_voice_wow]
 id = 782
+
+[unstable_voice_vant_gear]
+id = 811
+
+[unstable_voice_vant_equip]
+id = 788
+
+[unstable_voice_vant_ready]
+id = 978
+
+[unstable_voice_vant_finish_goblin]
+id = 729
+
+[unstable_voice_vant_need_help]
+id = 807
+
+[unstable_voice_vant_plan]
+id = 732
+
+[unstable_voice_vant_ceiling]
+id = 943
+
+[unstable_voice_vant_bait]
+id = 806
+
+[unstable_voice_vant_distraction]
+id = 726
+
+[unstable_voice_vant_put_meat]
+id = 773
+
+[unstable_voice_vant_ramp]
+id = 859
+
+[unstable_voice_vant_hide]
+id = 715
+
+[unstable_voice_vant_sleep_done]
+id = 958
+
+[unstable_voice_vant_pillars]
+id = 911
+
+[unstable_voice_vant_bag]
+id = 993
+
+[unstable_voice_vant_rags]
+id = 876
+
+[unstable_voice_vant_fuses]
+id = 844
+
+[unstable_voice_vant_tinder]
+id = 913
+
+[unstable_voice_vant_light]
+id = 893
+
+[unstable_voice_vant_return_kit]
+id = 705
+
+[unstable_voice_vant_return_worn]
+id = 3169
+
+[unstable_voice_vant_roddeck]
+id = 837
+
+[unstable_voice_vant_watch]
+id = 745
+
+[unstable_voice_vant_hole]
+id = 947
+
+[unstable_voice_vant_reward]
+id = 704
+
+[unstable_voice_roddeck_thanks]
+id = 1102
+
+[unstable_voice_roddeck_wall]
+id = 1085
+
+[unstable_voice_roddeck_choice]
+id = 1068
+
+[unstable_voice_roddeck_mine_wall]
+id = 1037
+
+[unstable_voice_roddeck_chop_wall]
+id = 1031
+
+[unstable_voice_roddeck_practice_mine]
+id = 1067
+
+[unstable_voice_roddeck_practice_chop]
+id = 1101
+
+[unstable_voice_roddeck_keep_mining]
+id = 1028
+
+[unstable_voice_roddeck_keep_chopping]
+id = 1148
+
+[unstable_voice_roddeck_level_mine]
+id = 1074
+
+[unstable_voice_roddeck_level_chop]
+id = 1142
+
+[unstable_voice_roddeck_mine_clear]
+id = 3179
+
+[unstable_voice_roddeck_chop_clear]
+id = 3175
+
+[unstable_voice_roddeck_hole]
+id = 1065
+
+[unstable_voice_roddeck_farewell]
+id = 3170
+
+[unstable_voice_player_hello_male]
+id = 1850
+
+[unstable_voice_player_hello_female]
+id = 373
+
+[unstable_voice_squire_uh_oh]
+id = 1319
+
+[unstable_voice_squire_help]
+id = 1284
+
+[unstable_voice_goblin_shiny]
+id = 1215
+
+[unstable_voice_squire_scream]
+id = 1292
