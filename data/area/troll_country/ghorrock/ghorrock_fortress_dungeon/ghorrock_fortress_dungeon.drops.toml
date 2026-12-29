@@ -2,4 +2,14 @@
 type = "all"
 drops = [
     { id = "frostenhorn" },
+    { table = "ice_demon_charms", members = true },
+]
+
+[ice_demon_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 31 },
+    { id = "green_charm", chance = 15 },
+    { id = "crimson_charm", chance = 246 },
+    { id = "blue_charm", chance = 6 },
 ]

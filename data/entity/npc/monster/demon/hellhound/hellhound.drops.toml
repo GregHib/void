@@ -3,4 +3,14 @@ type = "all"
 drops = [
     { id = "ashes" },
     { table = "hard_clue_scroll", roll = 64 },
+    { table = "hellhound_charms", members = true },
+]
+
+[hellhound_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 698 },
+    { id = "green_charm", chance = 50 },
+    { id = "crimson_charm", chance = 50 },
+    { id = "blue_charm", chance = 10 },
 ]
