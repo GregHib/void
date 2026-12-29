@@ -58,6 +58,7 @@ class UnstableFoundations : Script {
     init {
         // These actors are staged, not ambient wandering NPCs.
         npcDefaultMode("unstable_dragon,unstable_dragon_sleeping,unstable_squire") { EmptyMode }
+        npcDefaultMode(GOBLIN) { if (get("owner", "").isNotEmpty()) EmptyMode else null }
 
         playerSpawn {
             if (!inUnstableFoundations) return@playerSpawn
@@ -144,8 +145,7 @@ class UnstableFoundations : Script {
                 "journal", "journal_list", "map", "compass" -> npc<Neutral>(hintText(phase))
                 "wall", "ramp", "climb", "bait" -> {
                     if (phase == "bait" && baitPlaced) {
-                        npc<Neutral>("Have you put the meat in the dragon's bowl?")
-                        choice {
+                        choice("Have you put the meat in the dragon's bowl?") {
                             option("Yes, the meat is in the bowl.") { sleepScene() }
                             option("Not yet.") { render() }
                         }
@@ -293,7 +293,17 @@ class UnstableFoundations : Script {
         }
 
         combatPrepare { target ->
-            !inUnstableFoundations || (phase in fightPhases && gear.all { equipment.contains(it) } && target is NPC && target.id == GOBLIN && target.tile.region == instance())
+            if (!inUnstableFoundations) {
+                true
+            } else if (phase in fightPhases && gear.all { equipment.contains(it) } && target is NPC && target.id == GOBLIN && target.tile.region == instance()) {
+                if (target.get("unstable_goblin_rummaging", false)) {
+                    target.clear("unstable_goblin_rummaging")
+                    target.clearAnim()
+                }
+                true
+            } else {
+                false
+            }
         }
 
         interfaceOption("Quest Journals", "toplevel*:quest_journals") {
@@ -555,8 +565,16 @@ class UnstableFoundations : Script {
         if (stage in 10..92) knight.transform("sir_vant_falador_2", collision = false)
         if (stage < 9) NPCs.add("unstable_squire", at(3681, 4943), Direction.NORTH)
         if (stage < 125) NPCs.add(if (stage >= 90) "unstable_dragon_sleeping" else "unstable_dragon", if (stage >= 90) at(3666, 4961) else at(3678, 4949), if (stage >= 90) Direction.WEST else Direction.SOUTH)
-        if (stage in 10..40) NPCs.add(GOBLIN, at(3681, 4941), ticks = -1, owner = this)
+        if (stage in 10..40) spawnBagGoblin()
         if (stage >= 125) NPCs.add("unstable_roddeck", if (stage >= 165) at(3658, 4970) else at(3674, 4961))
+    }
+
+    private fun Player.spawnBagGoblin() {
+        // The original rummaging tile is immediately west of Sir Vant's bag.
+        val goblin = NPCs.add(GOBLIN, at(3682, 4941), Direction.EAST, ticks = -1, owner = this)
+        goblin.face(at(3683, 4941))
+        goblin["unstable_goblin_rummaging"] = true
+        goblin.anim("unstable_goblin_rummage")
     }
 
     private fun Player.actor(id: String): NPC? = NPCs.findOrNull(tile.regionLevel) { it.id == id || it.transformId == id }
@@ -637,10 +655,13 @@ class UnstableFoundations : Script {
                         // Leave the combat pose and use the native standing knight.
                         knight.transform("sir_vant_falador_2", collision = false)
                     }
-                    NPCs.add(GOBLIN, at(3681, 4941), ticks = -1, owner = this)
+                    spawnBagGoblin()
                     World.queue("unstable_goblin_voice_$index", 1) {
                         if (inUnstableFoundations && phase == "assist" && !get("logged_out", false)) {
-                            actor(GOBLIN)?.say("Ooh, shiny!")
+                            actor(GOBLIN)?.let {
+                                it.face(at(3683, 4941))
+                                it.say("Ooh, shiny!")
+                            }
                             speech("unstable_voice_goblin_shiny")
                         }
                     }
@@ -680,7 +701,7 @@ class UnstableFoundations : Script {
                 val bowl = at(3665, 4963)
                 // The five-tile dragon's centre is aligned with the bowl. Send the exact
                 // bowl coordinate, rather than a direction relative to its south-west tile.
-                // Let the final walking step and client turn settle before the eating BAS.
+                // Let the final walking step and client turn settle before the feeding pause.
                 dragon.mode = EmptyMode
                 dragon.steps.clear()
                 dragon.clear("face_entity")
@@ -690,13 +711,14 @@ class UnstableFoundations : Script {
                 World.queue("unstable_face_bowl_$index", 2) {
                     if (!active()) return@queue
                     dragon.face(bowl)
-                    // Cache BAS 1619 plays native eating loop 12253; 1620 is asleep.
-                    dragon.transform("unstable_dragon_eating", collision = false)
-                    World.queue("unstable_eat_$index", 3) {
+                    // Keep the standing dragon facing the bowl during its feeding pause.
+                    // The historical sequence starts the body's turn as the bait disappears,
+                    // not through a separate eating-model transform before the bait is eaten.
+                    World.queue("unstable_eat_$index", 4) {
                         if (!active()) return@queue
                         dragon.face(bowl)
                         set("unstable_foundations_bowl", 0)
-                        dragon.anim("unstable_dragon_fall_asleep")
+                        dragon.anim("unstable_dragon_fall_asleep", override = true)
                         World.queue("unstable_sleep_$index", 7) {
                             if (!active()) return@queue
                             // Same actor, same position: no despawn or teleport.
@@ -783,29 +805,38 @@ class UnstableFoundations : Script {
             if (!inUnstableFoundations || phase != "collapse" || get("logged_out", false)) return@queue
             val dragon = actor("unstable_dragon_sleeping")
             val centre = dragon?.let { it.tile.add(it.size / 2, it.size / 2) } ?: at(3668, 4963)
-            // Frame the actual five-tile dragon, not the pillars outside its footprint.
-            moveCamera(at(3675, 4956), 1150, speed = 100, acceleration = 100)
+            // Native pillar multilocs 45564/45565: 3 is the lit fuse (12242), 4 the
+            // full burning model (12243). Let both burn visibly after retreat, before impact.
+            set(LEFT, 4)
+            set(RIGHT, 4)
+            moveCamera(at(3679, 4963), 1450, speed = 100, acceleration = 100)
             turnCamera(centre, 180, speed = 100, acceleration = 100)
-            areaGfx("unstable_falling_rocks", centre.add(-1, -1))
-            areaGfx("unstable_falling_boulders", centre, delay = 10)
-            areaGfx("unstable_falling_boulders", centre.add(1, 1), delay = 30)
-            areaGfx("unstable_falling_rocks", centre.add(-1, 1), delay = 20)
-            shakeCamera(intensity = 5, cycle = 4, movement = 2, speed = 5)
-            // Stock falling graphics last 75 client cycles: swap the native rubble
-            // while the impacts are still visible, then hold the shot on the rubble.
-            World.queue("unstable_collapse_end_$index", 3) {
+            World.queue("unstable_burning_$index", 11) {
                 if (!inUnstableFoundations || phase != "collapse" || get("logged_out", false)) return@queue
-                set(LEFT, 5)
-                set(RIGHT, 5)
-                speech("unstable_voice_wow")
-                NPCs.remove(dragon)
-                restoreCollapsedRoom()
-                World.queue("unstable_collapse_reveal_$index", 4) {
+                // Frame the actual five-tile dragon, not the pillars outside its footprint.
+                moveCamera(at(3675, 4956), 1150, speed = 100, acceleration = 100)
+                turnCamera(centre, 180, speed = 100, acceleration = 100)
+                areaGfx("unstable_falling_rocks", centre.add(-1, -1))
+                areaGfx("unstable_falling_boulders", centre, delay = 10)
+                areaGfx("unstable_falling_boulders", centre.add(1, 1), delay = 30)
+                areaGfx("unstable_falling_rocks", centre.add(-1, 1), delay = 20)
+                shakeCamera(intensity = 5, cycle = 4, movement = 2, speed = 5)
+                // Stock falling graphics last 75 client cycles: swap the native rubble
+                // while the impacts are still visible, then hold the shot on the rubble.
+                World.queue("unstable_collapse_end_$index", 3) {
                     if (!inUnstableFoundations || phase != "collapse" || get("logged_out", false)) return@queue
-                    NPCs.add("unstable_roddeck", at(3674, 4961))
-                    clearCamera()
-                    advance("return_kit")
-                    message("The pillars have collapsed. Roddeck has emerged from the cupboard.")
+                    set(LEFT, 5)
+                    set(RIGHT, 5)
+                    speech("unstable_voice_wow")
+                    NPCs.remove(dragon)
+                    restoreCollapsedRoom()
+                    World.queue("unstable_collapse_reveal_$index", 4) {
+                        if (!inUnstableFoundations || phase != "collapse" || get("logged_out", false)) return@queue
+                        NPCs.add("unstable_roddeck", at(3674, 4961))
+                        clearCamera()
+                        advance("return_kit")
+                        message("The pillars have collapsed. Roddeck has emerged from the cupboard.")
+                    }
                 }
             }
         }
@@ -824,12 +855,14 @@ class UnstableFoundations : Script {
         speech(if (wood) "unstable_voice_roddeck_chop_wall" else "unstable_voice_roddeck_mine_wall")
     }
 
-    private fun Player.breakWall(target: GameObject, wood: Boolean) {
+    private suspend fun Player.breakWall(target: GameObject, wood: Boolean) {
         if (!inUnstableFoundations || wood != woodcutting || phase !in setOf("blockage", "practice", "clear_exit")) return
         if (!owns(routeTool)) {
             message("You'll need the tool Roddeck gave you.")
             return
         }
+        swingTutorialTool(wood, 2)
+        if (!inUnstableFoundations || wood != woodcutting || phase !in setOf("blockage", "practice", "clear_exit") || !owns(routeTool)) return
         if (levels.getMax(routeSkill) < 2) {
             set("unstable_foundations_route", if (wood) 3 else 1)
             val firstAttempt = phase == "blockage"
@@ -846,9 +879,11 @@ class UnstableFoundations : Script {
         }
     }
 
-    private fun Player.practice(wood: Boolean) {
+    private suspend fun Player.practice(wood: Boolean) {
         if (!inUnstableFoundations || wood != woodcutting || phase !in setOf("practice", "clear_exit") || !owns(routeTool)) return
         if (levels.getMax(routeSkill) < 3) {
+            swingTutorialTool(wood, 3)
+            if (!inUnstableFoundations || wood != woodcutting || phase !in setOf("practice", "clear_exit") || !owns(routeTool)) return
             // Tutorial experience is fixed, not affected by world XP multipliers.
             val xp = (experience.get(routeSkill) + 42.0).coerceAtMost(Level.experience(routeSkill, 3))
             experience.set(routeSkill, xp)
@@ -860,6 +895,12 @@ class UnstableFoundations : Script {
         } else {
             message("You have learnt enough to clear the blockage.")
         }
+    }
+
+    private suspend fun Player.swingTutorialTool(wood: Boolean, ticks: Int) {
+        anim(if (wood) "bronze_hatchet_chop" else "bronze_pickaxe_swing_low", override = true)
+        delay(ticks)
+        clearAnim()
     }
 
     private fun Player.finish(skipped: Boolean) {

@@ -108,6 +108,11 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals("sir_vant_falador_2", vant.transformId)
         tick()
         assertNull(NPCs.findOrNull(player.tile.regionLevel, "unstable_squire"))
+        val goblin = NPCs.findOrNull(player.tile.regionLevel, "goblin_level_2_23")!!
+        assertEquals(player.at(3682, 4941), goblin.tile)
+        assertEquals(player.at(3683, 4941).x, goblin.visuals.face.targetX)
+        assertEquals(player.at(3683, 4941).y, goblin.visuals.face.targetY)
+        assertTrue(goblin.get("unstable_goblin_rummaging", false))
         player.npcOption(vant, "Talk-to")
         tick(10)
         player.skipDialogues()
@@ -156,20 +161,28 @@ class UnstableFoundationsTest : WorldTest() {
                 it["unstable_foundations_route"] = if (wood) 2 else 0
             }
             val skill = if (wood) Skill.Woodcutting else Skill.Mining
+            fun observeSwing() {
+                val frames = mutableListOf<Int>()
+                repeat(8) {
+                    tick()
+                    frames.add(player.visuals.animation.force)
+                }
+                assertTrue(frames.contains(if (wood) 879 else 625), "Both practice and blockage must use native animation: $frames, phase=${player.quest(quest)}, wood=$wood, xp=${player.experience.get(skill)}.")
+            }
             player.inventory.add(if (wood) "bronze_hatchet" else "bronze_pickaxe")
             val blockage = GameObjects.find(player.at(3662, if (wood) 4966 else 4963), if (wood) "unstable_blockage_roots" else "unstable_blockage_rock")
             player.tele(blockage.tile.addX(1))
             player.objectOption(blockage, if (wood) "Chop" else "Mine")
-            tick(5)
+            observeSwing()
             assertEquals("practice", player.quest(quest))
             val resource = if (wood) GameObjects.find(player.at(3677, 4973), "unstable_root_1") else GameObjects.find(player.at(3665, 4966), "unstable_rock_1")
             player.tele(resource.tile.addX(1))
-            repeat(2) { player.objectOption(resource, if (wood) "Chop" else "Mine"); tick(5) }
+            repeat(2) { player.objectOption(resource, if (wood) "Chop" else "Mine"); observeSwing() }
             assertEquals(2, player.levels.getMax(skill))
             assertEquals("clear_exit", player.quest(quest))
             player.tele(blockage.tile.addX(1))
             player.objectOption(blockage, if (wood) "Chop" else "Mine")
-            tick(5)
+            observeSwing()
             assertEquals("passage", player.quest(quest))
             val opening = GameObjects.find(blockage.tile, if (wood) "unstable_blockage_roots_open" else "unstable_blockage_rock_open")
             player.objectOption(opening, "Climb-through")
@@ -308,7 +321,7 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals("sleep", player.quest(quest))
         assertEquals(player.at(3676, 4954), player.tile)
         var previous = dragon.tile
-        var eating = false
+        var feedingTicks = 0
         repeat(100) {
             if (player.quest(quest) == "sleep") {
                 tick()
@@ -317,15 +330,13 @@ class UnstableFoundationsTest : WorldTest() {
                 assertTrue(player.viewport!!.npcs.contains(dragonIndex), "The dragon must remain in the actual encoded local NPC set during feeding and sleeping.")
                 assertTrue(kotlin.math.abs(dragon.tile.x - previous.x) <= 1 && kotlin.math.abs(dragon.tile.y - previous.y) <= 1, "The dragon must walk, not teleport.")
                 previous = dragon.tile
-                if (dragon.transformId == "unstable_dragon_eating") {
-                    eating = true
-                    assertEquals(player.at(3666, 4961), dragon.tile)
-                    assertEquals(bowl.tile.x, dragon.visuals.face.targetX, "The eating dragon must face the actual bowl.")
-                    assertEquals(bowl.tile.y, dragon.visuals.face.targetY)
+                if (dragon.tile == player.at(3666, 4961) && player["unstable_foundations_bowl", 0] == 1) {
+                    assertFalse(dragon.transformed, "The dragon must keep its standing pose before the bait disappears.")
+                    if (dragon.visuals.face.targetX == bowl.tile.x && dragon.visuals.face.targetY == bowl.tile.y) feedingTicks++
                 }
             }
         }
-        assertTrue(eating, "The stock eating render animation must occur before sleeping.")
+        assertTrue(feedingTicks >= 4, "The standing dragon must hold its bowl-facing pose before the bait disappears.")
         assertEquals("supplies", player.quest(quest))
         assertEquals(dragonIndex, dragon.index)
         assertEquals("unstable_dragon_sleeping", dragon.transformId)
@@ -383,14 +394,21 @@ class UnstableFoundationsTest : WorldTest() {
         assertEquals("collapse", player.quest(quest))
         assertEquals(dragonIndex, dragon.index, "The roof must not fall before the player retreats.")
         var reachedSafety = false
+        var burningTicks = 0
         repeat(100) {
             if (player.quest(quest) == "collapse") {
                 tick()
                 if (player.tile.within(player.at(3678, 4954), 1)) reachedSafety = true
+                if (player["unstable_foundations_pillar_left", 0] == 4 && player["unstable_foundations_pillar_right", 0] == 4) {
+                    assertTrue(reachedSafety, "Full flames begin after the player retreats.")
+                    assertEquals(dragonIndex, dragon.index, "Both pillars burn before the dragon is crushed.")
+                    burningTicks++
+                }
                 if (dragon.index == -1) assertTrue(reachedSafety, "The dragon was crushed before the player reached safety.")
             }
         }
         assertTrue(reachedSafety, "Player failed to retreat: tile=${player.tile.minus(player.instanceOffset())}, target=${player.at(3678, 4954)}, delay=${player.delay}, mode=${player.mode}")
+        assertTrue(burningTicks >= 10, "Both original burning models must remain visible before the roof collapses.")
         assertEquals("return_kit", player.quest(quest))
         assertEquals(-1, dragon.index, "The same sleeping dragon is removed when the roof collapses.")
         assertEquals(5, player["unstable_foundations_pillar_left", 0])
