@@ -34,19 +34,12 @@ class Patrol(
             return
         }
 
-        val blocked = nextDirection(character.steps.peek()) == null
-        if (blocked) {
-            character.inc("patrol_delay")
-        } else {
-            character.clear("patrol_delay")
-        }
-
         // Wait if waypoint has a delay
-        if (character.tile == waypoint && character["patrol_delay", 0] < delay) {
+        if (character.tile == waypoint && character.inc("patrol_delay") < delay) {
             return
         }
         // Teleport if blocked for too long
-        if (character.tile != waypoint && character["patrol_delay", 0] > MAX_DELAY) {
+        if (character.tile != waypoint && character.steps.blockedTicks > MAX_DELAY) {
             character.tele(waypoint, clearMode = false)
             return
         }

@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
+import world.gregs.voidps.engine.entity.character.mode.Patrol
 import world.gregs.voidps.engine.entity.character.mode.interact.NPCOnPlayerInteract
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.inventory
@@ -91,6 +92,32 @@ class BlockedMovementTest : WorldTest() {
         tick(5)
 
         assertEquals(Tile(2, 8), npc.tile)
+    }
+
+    @Test
+    fun `Blocked patrol teleports to its next waypoint`() {
+        val npc = createNPC("man", Tile(4, 14))
+        wall(add = true)
+        npc.mode = Patrol(npc, listOf(Tile(12, 14) to 0), loop = false)
+
+        tick(25)
+        assertEquals(Tile(7, 14), npc.tile)
+        tick(15)
+
+        assertEquals(Tile(12, 14), npc.tile)
+        assertEquals(EmptyMode, npc.mode)
+    }
+
+    @Test
+    fun `Patrol pauses at a waypoint before moving on`() {
+        val npc = createNPC("man", Tile(4, 16))
+        npc.mode = Patrol(npc, listOf(Tile(4, 16) to 5, Tile(6, 16) to 0), loop = false)
+
+        tick(4)
+        assertEquals(Tile(4, 16), npc.tile)
+        tick(10)
+
+        assertEquals(Tile(6, 16), npc.tile)
     }
 
     @Test
