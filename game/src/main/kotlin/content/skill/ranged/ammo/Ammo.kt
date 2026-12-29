@@ -97,23 +97,9 @@ class Ammo : Script {
         if (weapon.def["dungeoneering", 0] != ammo.def["dungeoneering", 0]) {
             return false
         }
-        var weaponLevel = 1
-        var ammoLevel = 1
-        for (i in 1..6) {
-            var index: Int = weapon.def.getOrNull("equip_skill_$i") ?: break
-            var skill = Skill.all[index]
-            if (skill == Skill.Ranged) {
-                weaponLevel = weapon.def.getOrNull("equip_level_$i") ?: break
-                break
-            }
-            index = ammo.def.getOrNull("equip_skill_$i") ?: break
-            skill = Skill.all[index]
-            if (skill == Skill.Ranged) {
-                ammoLevel = ammo.def.getOrNull("equip_level_$i") ?: break
-                break
-            }
-        }
-        if (ammoLevel > weaponLevel) {
+        // Any bow can fire broad arrows whatever their level
+        // https://runescape.wiki/w/Broad_arrow?oldid=3722434
+        if (ammo.id != "broad_arrow" && rangedLevel(ammo) > rangedLevel(weapon)) {
             return false
         }
         if (ammo.id == "bone_bolts" && (weapon.id == "dorgeshuun_crossbow" || weapon.id == "zaniks_crossbow")) {
@@ -127,5 +113,19 @@ class Ammo : Script {
             return false
         }
         return group != null && group.itemList("items").contains(ammo.id)
+    }
+
+    /**
+     * The level needed to wear [item] or to use it, as some only have one or the other
+     */
+    private fun rangedLevel(item: Item): Int {
+        val use: Int = item.def["secondary_use_level", 1]
+        for (i in 1..6) {
+            val skill: Int = item.def.getOrNull("equip_skill_$i") ?: break
+            if (Skill.all[skill] == Skill.Ranged) {
+                return maxOf(use, item.def["equip_level_$i", 1])
+            }
+        }
+        return use
     }
 }
