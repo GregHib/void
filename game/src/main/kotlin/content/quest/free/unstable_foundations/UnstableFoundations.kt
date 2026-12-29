@@ -166,12 +166,18 @@ class UnstableFoundations : Script {
                     advance("sabotage")
                 }
                 "sabotage", "oil", "rags", "fuses" -> {
+                    val explainSupplies = awaitingSupplyInstructions()
                     when {
                         needsSupplies(phase) -> voiced("vant_bag", "Could you fetch the remaining supplies from my bag?")
                         phase in setOf("sabotage", "oil") -> voiced("vant_rags", "Rip the cloth in half and soak the pieces in oil. We'll wrap the pillars in oily rags.")
                         else -> voiced("vant_fuses", "Wrap the oily rags around the pillars, then attach a fuse to each.")
                     }
-                    message(hintText(phase))
+                    if (explainSupplies) {
+                        set("unstable_foundations_supplies_explained", true)
+                        render()
+                    } else {
+                        message(hintText(phase))
+                    }
                 }
                 "tinder" -> voiced("vant_tinder", "Give me a tinderbox first so that I can light my pillar at the same time as you.")
                 "light" -> voiced("vant_light", "When you're ready, light the other pillar. I'll light this one at the same time.")
@@ -1003,6 +1009,10 @@ class UnstableFoundations : Script {
             }
         }
 
+        private fun Player.awaitingSupplyInstructions(): Boolean =
+            quest(QUEST) == "sabotage" && owns("cloth_unstable_foundations") && !needsSupplies("sabotage") &&
+                !get("unstable_foundations_supplies_explained", false)
+
         private fun Player.pillarHint(state: Int) = at(3672, if (get(LEFT, 0) < state) 4959 else 4967)
         private val Player.woodcutting: Boolean get() = get("unstable_foundations_route", 0) >= 2
 
@@ -1068,7 +1078,12 @@ class UnstableFoundations : Script {
                     else -> at(3683, 4941)
                 }
                 "supplies" -> at(3673, 4961)
-                "sabotage", "oil", "rags" -> if (needsSupplies(phase)) at(3675, 4957) else if (owns("oily_rag")) pillarHint(1) else null
+                "sabotage", "oil", "rags" -> when {
+                    needsSupplies(phase) -> at(3675, 4957)
+                    awaitingSupplyInstructions() -> at(3673, 4961)
+                    owns("oily_rag") -> pillarHint(1)
+                    else -> null
+                }
                 "fuses" -> if (needsSupplies(phase)) at(3675, 4957) else pillarHint(2)
                 "tinder" -> if (needsSupplies(phase)) at(3675, 4957) else at(3673, 4961)
                 "light" -> if (needsSupplies(phase)) at(3675, 4957) else at(3672, 4967)
@@ -1086,6 +1101,7 @@ class UnstableFoundations : Script {
                     NPCs.findOrNull(tile.regionLevel) { !it.hide && (it.id == "unstable_sir_vant_door" || it.id == "sir_vant_falador_2") }
                 }
                 "bait" -> if (baitPlaced && tile.minus(instanceOffset()).y <= 4944) NPCs.findOrNull(tile.regionLevel, "unstable_sir_vant_door") else null
+                "sabotage" -> if (awaitingSupplyInstructions()) NPCs.findOrNull(tile.regionLevel, "sir_vant_falador_2") else null
                 "tinder" -> if (!needsSupplies(phase)) NPCs.findOrNull(tile.regionLevel, "sir_vant_falador_2") else null
                 in fightPhases -> NPCs.findOrNull(tile.regionLevel, GOBLIN)
                 "choose", "advisor" -> NPCs.findOrNull(tile.regionLevel) { !it.hide && it.id == "unstable_roddeck" }
@@ -1096,7 +1112,7 @@ class UnstableFoundations : Script {
                 val height = when {
                     hint == at(3683, 4941) || hint == at(3675, 4957) -> 125
                     hint == at(3672, 4959) || hint == at(3672, 4967) -> 150
-                    phase in setOf("camera", "meet", "assist", "plan", "supplies", "return_kit", "choose", "advisor") -> 150
+                    phase in setOf("camera", "meet", "assist", "plan", "supplies", "return_kit", "choose", "advisor") || awaitingSupplyInstructions() -> 150
                     else -> 0
                 }
                 markHint(hint, radius = 2, height = height)
@@ -1187,6 +1203,7 @@ class UnstableFoundations : Script {
             "supplies" -> "Speak to Sir Vant beside the sleeping dragon."
             "sabotage", "oil", "rags" -> when {
                 needsSupplies(phase) -> "Search Sir Vant's bag for the cloth, oil, fuses and tinderboxes."
+                awaitingSupplyInstructions() -> "Speak to Sir Vant again to learn how to use the supplies."
                 owns("oily_cloth") -> "Right-click the oiled cloth and choose Rip to make two oily rags."
                 owns("cloth_unstable_foundations") -> "Use Sir Vant's oil can on the cloth, or rip the cloth into two rags first."
                 owns("rag") && inventory.count("oily_rag") < listOf(LEFT, RIGHT).count { get(it, 0) < 1 } -> "Use the oil can on each dry rag to soak it in oil."

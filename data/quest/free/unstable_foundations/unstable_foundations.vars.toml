@@ -3,6 +3,10 @@
 format = "boolean"
 persist = true
 
+[unstable_foundations_supplies_explained]
+format = "boolean"
+persist = true
+
 [unstable_foundations_cabbage]
 format = "boolean"
 persist = true
