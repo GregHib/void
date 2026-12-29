@@ -181,7 +181,7 @@ chest = { gear = "bounty_ranged_high_bodies" }
 legs = { gear = "bounty_ranged_high_legs" }
 hands = { gear = "bounty_ranged_hands" }
 feet = { gear = "bounty_ranged_feet" }
-ammo = { id = "rune_arrow", min = 500 }
+ammo = { gear = "bounty_ranged_mid_arrows", min = 500 }
 amulet = { gear = "bounty_amulets", optional = true }
 cape = { gear = "bounty_ranged_capes", optional = true }
 ring = { gear = "bounty_rings", optional = true }
