@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test
 import playerOption
 import set
 import skipDialogues
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
@@ -868,6 +869,15 @@ class BountyWorldTest : WorldTest() {
         player.objectOption(GameObjects.find(Tile(3090, 3474), "lever_ardougne_edgeville"), "Pull")
         tick(10)
         assertEquals(Tile(3154, 3924), player.tile)
+    }
+
+    @Test
+    fun `The target panels are next to the minimap in resizable mode`() {
+        for (id in listOf("bounty_hunter_target", "wilderness_skull")) {
+            val definition = InterfaceDefinitions.get(id)
+            assertEquals(InterfaceDefinition.pack(746, 6), definition.parent(resizable = true))
+            assertEquals(InterfaceDefinition.pack(548, 7), definition.parent(resizable = false))
+        }
     }
 
     @Test

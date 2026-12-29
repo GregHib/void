@@ -50,4 +50,25 @@ internal class InterfacesTest : InterfaceTest() {
         InterfaceDefinitions.clear()
         assertFalse(interfaces.open(name))
     }
+
+    @Test
+    fun `Interfaces of the same type replace each other across different parts of the screen`() {
+        val frame = InterfaceDefinition(id = 0, stringId = "frame", type = "root", fixed = -1, resizable = -1)
+        val slotOne = InterfaceDefinition.pack(0, 6)
+        val slotTwo = InterfaceDefinition.pack(0, 7)
+        val one = InterfaceDefinition(id = 1, stringId = "one", type = "overlay", fixed = slotTwo, resizable = slotOne)
+        val two = InterfaceDefinition(id = 2, stringId = "two", type = "overlay", fixed = slotTwo, resizable = slotTwo)
+        InterfaceDefinitions.set(arrayOf(frame, one, two), mapOf("frame" to 0, "one" to 1, "two" to 2), emptyMap())
+        interfaces.resizable = true
+        interfaces.open("frame")
+        interfaces.open("one")
+        interfaces.open("two")
+        assertTrue(interfaces.contains("two"))
+        assertFalse(interfaces.contains("one"))
+        verify(exactly = 1) { client.closeInterface(slotOne) }
+        interfaces.resizable = false
+        interfaces.open("one")
+        // Opening in the same place already replaces it on the client
+        verify(exactly = 0) { client.closeInterface(slotTwo) }
+    }
 }

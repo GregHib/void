@@ -1,6 +1,7 @@
 [bounty_hunter_target]
 id = 591
 type = "overlay"
+resizeIndex = 6 # Next to the minimap instead of behind it
 
 [.name]
 id = 8
