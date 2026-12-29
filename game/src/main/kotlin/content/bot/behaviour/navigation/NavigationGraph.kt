@@ -69,11 +69,12 @@ class NavigationGraph(
     }
 
     /**
-     * Find a path to the node closest to [tile].
+     * Find a path to the node closest to [tile], without any teleports as those may not be meant to leave from there.
      */
     fun find(player: Player, output: MutableList<Int>, tile: Tile, reachable: (Tile) -> Boolean = { true }): Boolean {
         val nearest = nearest(tile) ?: return false
-        return find(player, output, startingPoints(player, reachable), nearest)
+        val start = startingPoints(player, reachable).filterTo(mutableSetOf()) { it.index != 0 }
+        return find(player, output, start, nearest)
     }
 
     private fun nearest(tile: Tile): Int? = (1 until tiles.size)
