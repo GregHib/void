@@ -108,14 +108,14 @@ fields = { spots = "bounty_spot_high", protect = "deflect", boost = "turmoil", e
 [bounty_melee_mid_team]
 template = "bounty_melee"
 timeout = 3000
-fields = { spots = "bounty_spot_multi", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_mid" }
+fields = { spots = "bounty_spot_multi_mid", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_mid" }
 
 [bounty_ranged_high_team]
 template = "bounty_wielded"
 timeout = 3000
-fields = { spots = "bounty_spot_multi", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_high", skill = "ranged" }
+fields = { spots = "bounty_spot_multi_high", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_high", skill = "ranged" }
 
 [bounty_melee_elite_team]
 template = "bounty_melee"
 timeout = 3000
-fields = { spots = "bounty_spot_multi", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_melee_elite,bounty_godsword" }
+fields = { spots = "bounty_spot_multi_high", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_melee_elite,bounty_godsword" }

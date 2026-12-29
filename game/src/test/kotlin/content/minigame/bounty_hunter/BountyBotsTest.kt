@@ -164,11 +164,15 @@ class BountyBotsTest : WorldTest() {
 
     @Test
     fun `Team areas are all multi combat`() {
-        for (area in Areas.tagged("bounty_spot_multi")) {
-            val player = createPlayer(area.area.random())
-            assertTrue(player.inMultiCombat) { area.name }
+        for (tag in listOf("bounty_spot_multi_mid", "bounty_spot_multi_high")) {
+            val spots = Areas.tagged(tag)
+            assertTrue(spots.size > 5)
+            for (area in spots) {
+                val player = createPlayer(area.area.random())
+                assertTrue(player.inMultiCombat) { area.name }
+                assertTrue(area.tags.any { it == "bounty_spot_mid" || it == "bounty_spot_high" || it == "bounty_spot_low" }) { "Nobody to fight in ${area.name}" }
+            }
         }
-        assertTrue(Areas.tagged("bounty_spot_multi").size > 2)
     }
 
     @Test
