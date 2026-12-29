@@ -8,6 +8,7 @@ import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.Condition
 import content.bot.weightedRandom
 import content.entity.combat.Target
+import content.skill.melee.weapon.fightStyle
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
@@ -24,6 +25,7 @@ import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.network.client.instruction.InteractFloorItem
 import world.gregs.voidps.network.client.instruction.InteractPlayer
 import world.gregs.voidps.type.Tile
+import kotlin.math.abs
 
 data class BotFightPlayer(
     val delay: Int = 0,
@@ -38,6 +40,10 @@ data class BotFightPlayer(
      * switching to it mid-fight if one comes into range.
      */
     val priority: Condition? = null,
+    /**
+     * Leaves players alone for a while when there's no way to get to them
+     */
+    val giveUp: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Chasing comes before success, as there are no enemies nearby once a target has changed floor
@@ -146,6 +152,10 @@ data class BotFightPlayer(
             return handleNoTarget()
         }
         val target = (if (priority != null) pickTarget(bot, priority) else null) ?: pickTarget(bot)
+        if (target != null && giveUp && unreachable(world, player, target)) {
+            bot.ignore(target)
+            return BehaviourState.Running
+        }
         if (target != null) {
             val valid = world.execute(bot.player, InteractPlayer(target.index, attackOption))
             if (!valid) {
@@ -235,6 +245,17 @@ data class BotFightPlayer(
             }
             if (candidates.size <= 1) return candidates.firstOrNull()
             return candidates.mapIndexed { index, player -> player to (CANDIDATES - index) * (CANDIDATES - index) }.weightedRandom()
+        }
+
+        /**
+         * Whether there's no way for [player] to attack [target], including when all that's between them is a fence
+         */
+        fun unreachable(world: BotWorld, player: Player, target: Player): Boolean {
+            val beside = abs(player.tile.x - target.tile.x) + abs(player.tile.y - target.tile.y) == 1
+            if (!beside && world.canReach(player, target)) {
+                return false
+            }
+            return (!beside && player.fightStyle == "melee") || !world.canSee(player, target)
         }
 
         /**

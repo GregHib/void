@@ -93,7 +93,7 @@ class BotCombatContext(
             }
             val team = Target.alliedTeam(player)
             Players.forEachInRadius(player.tile, radius) { other ->
-                if (other === player || other.dead) {
+                if (other === player || other.dead || player.get<Bot>("bot")?.ignores(other) == true) {
                     return@forEachInRadius
                 }
                 if (team != null && CastleWars.playingTeam(other) == team) {

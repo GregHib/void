@@ -34,7 +34,7 @@ data class BotHunt(val spots: String, val target: String, val success: Condition
             return BehaviourState.Running
         }
         val leader = bot.team?.leader?.takeIf { it != bot }
-        bot.quarry = leader?.player?.combatTarget() ?: quarry(player)
+        bot.quarry = (leader?.player?.combatTarget() ?: quarry(player))?.takeIf { !bot.ignores(it) }
         if (success.check(player)) {
             bot.travel = null
             // Nothing is attacked while still walking

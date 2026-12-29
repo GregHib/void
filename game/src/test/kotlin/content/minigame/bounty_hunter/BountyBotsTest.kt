@@ -139,6 +139,17 @@ class BountyBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots walk away from players they can't reach`() {
+        // Behind the fence by the graveyard, being shot at from here would be free otherwise
+        val enemy = fighter(Tile(3237, 3722), "enemy", level = 80)
+        val bot = bot("bounty_melee_90", Tile(3237, 3723))
+        bot["bounty_target"] = enemy.accountName
+        tick(40)
+        assertTrue(bot.tile.distanceTo(enemy.tile) > 10) { bot.tile.toString() }
+        assertFalse(bot.mode is CombatMovement)
+    }
+
+    @Test
     fun `Team areas are all multi combat`() {
         for (area in Areas.tagged("bounty_spot_multi")) {
             val player = createPlayer(area.area.random())

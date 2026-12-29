@@ -4,7 +4,7 @@
 [bounty_melee]
 actions = [
     { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
-    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", give_up = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
     { flee = { area = "edgeville_bank", if = { losing = { } } } },
     { restart = { success = { skill = { id = "constitution", min = 200 } } } },
 ]
@@ -36,7 +36,7 @@ setup = [
 [bounty_wielded]
 actions = [
     { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
-    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", give_up = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
     { flee = { area = "edgeville_bank", if = { losing = { } } } },
     { restart = { success = { skill = { id = "constitution", min = 200 } } } },
 ]
@@ -69,7 +69,7 @@ setup = [
 [bounty_magic]
 actions = [
     { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
-    { cast_spell = { family = "ice", radius = 10, delay = 1, kite = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { cast_spell = { family = "ice", radius = 10, delay = 1, kite = true, give_up = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
     { flee = { area = "edgeville_bank", if = { losing = { } } } },
     { restart = { success = { skill = { id = "constitution", min = 200 } } } },
 ]
@@ -94,7 +94,7 @@ setup = [
 [bounty_hybrid]
 actions = [
     { hunt = { spots = "$spots", target = "bounty_target", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
-    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", give_up = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
     { flee = { area = "edgeville_bank", if = { losing = { } } } },
     { restart = { success = { skill = { id = "constitution", min = 200 } } } },
 ]

@@ -47,6 +47,7 @@ data class BotCastSpell(
     val kite: Boolean = true,
     val area: String? = null,
     val priority: Condition? = null,
+    val giveUp: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
@@ -128,6 +129,10 @@ data class BotCastSpell(
         val target = (if (priority != null) pickTarget(bot, priority) else null) ?: pickTarget(bot) ?: run {
             if (BotArenaCenter.maybeRecenter(bot, world, area)) return BehaviourState.Running
             return handleNoTarget()
+        }
+        if (giveUp && BotFightPlayer.unreachable(world, player, target)) {
+            bot.ignore(target)
+            return BehaviourState.Running
         }
         if (!engage(bot, world, target)) {
             return BehaviourState.Failed(Reason.Invalid("Invalid player interaction: ${target.index}"))
