@@ -969,7 +969,7 @@ class UnstableFoundations : Script {
             interfaces.sendVisibility(interfaces.gameFrame, GameFrame.tabComponent(name), true)
             if (!hasOpen(name)) open(name)
         }
-        if (!skipped) questComplete("Unstable Foundations", "1 Quest Point", "Level 4 ${skill.name}")
+        if (!skipped) questComplete("Unstable Foundations", "1 Quest Point", "Level 4 ${skill.name}", item = routeTool)
         else message("Welcome to Lumbridge.")
     }
 

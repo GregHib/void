@@ -37,6 +37,7 @@ import world.gregs.voidps.network.client.instruction.CameraMoved
 import world.gregs.voidps.network.client.instruction.FinishRegionLoad
 import world.gregs.voidps.network.login.protocol.encode.sendScript
 import world.gregs.voidps.network.login.protocol.encode.arrowHint
+import world.gregs.voidps.network.login.protocol.encode.interfaceItem
 import world.gregs.voidps.network.login.protocol.encode.playSpeech
 import world.gregs.voidps.network.login.protocol.encode.stopSpeech
 import world.gregs.voidps.type.Tile
@@ -205,18 +206,30 @@ class UnstableFoundationsTest : WorldTest() {
 
     @Test
     fun `Completion awards exactly one quest point and releases the client gate`() {
-        val player = tutorial("ladder") { it["unstable_foundations_route"] = 3 }
-        val points = player["quest_points", 0]
-        val ladder = GameObjects.find(player.at(3654, 4973), "unstable_ladder")
-        player.tele(ladder.tile.addX(1))
-        player.objectOption(ladder, "Climb")
-        tick(5)
-        assertFalse(player.inUnstableFoundations)
-        assertEquals(1000, player.questStage(quest))
-        assertEquals(points + 1, player["quest_points", 0])
-        assertEquals(4, player.levels.getMax(Skill.Woodcutting))
-        assertEquals(UnstableFoundations.EXIT, player.tile)
-        assertNull(player.instance())
+        io.mockk.mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        try {
+            for (wood in listOf(false, true)) {
+                val player = tutorial("ladder", "finish_$wood") { it["unstable_foundations_route"] = if (wood) 3 else 1 }
+                val client: world.gregs.voidps.network.client.Client = io.mockk.mockk(relaxed = true)
+                player.client = client
+                val points = player["quest_points", 0]
+                val ladder = GameObjects.find(player.at(3654, 4973), "unstable_ladder")
+                player.tele(ladder.tile.addX(1))
+                get<InstructionHandlers>().handle(player, FinishRegionLoad)
+                tick()
+                player.objectOption(ladder, "Climb")
+                tick(5)
+                assertFalse(player.inUnstableFoundations)
+                assertEquals(1000, player.questStage(quest))
+                assertEquals(points + 1, player["quest_points", 0])
+                assertEquals(4, player.levels.getMax(if (wood) Skill.Woodcutting else Skill.Mining))
+                assertEquals(UnstableFoundations.EXIT, player.tile)
+                assertNull(player.instance())
+                io.mockk.verify(exactly = 1) { client.interfaceItem((277 shl 16) or 5, if (wood) 1351 else 1265, 1) }
+            }
+        } finally {
+            io.mockk.unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        }
     }
 
     @Test
