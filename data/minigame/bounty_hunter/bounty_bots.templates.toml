@@ -15,7 +15,8 @@ reactive = [
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
     { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
-    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    # Kept on while eating or switching, which lose the target for a moment
+    { pray = { id = "$boost", cooldown = 12, if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     # Food and then a brew on the same tick heals the most
@@ -48,7 +49,8 @@ reactive = [
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
     { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
-    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    # Kept on while eating or switching, which lose the target for a moment
+    { pray = { id = "$boost", cooldown = 12, if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     # Food and then a brew on the same tick heals the most
@@ -81,7 +83,8 @@ reactive = [
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
     { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
-    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    # Kept on while eating or switching, which lose the target for a moment
+    { pray = { id = "$boost", cooldown = 12, if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     # Food and then a brew on the same tick heals the most
@@ -106,7 +109,8 @@ reactive = [
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
     { pray = { id = "${protect}_magic", if = { attacker_style = { equals = "magic", delay = true } } } },
-    { pray = { id = "$boost", if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
+    # Kept on while eating or switching, which lose the target for a moment
+    { pray = { id = "$boost", cooldown = 12, if = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } } },
     { drink_potion = { item = "super_restore_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     { drink_potion = { item = "prayer_potion_*", skill = "prayer", if = { skill_percent = { id = "prayer", max_percent = 25 } } } },
     # Food and then a brew on the same tick heals the most

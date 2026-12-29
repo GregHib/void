@@ -31,6 +31,7 @@ import content.entity.player.combat.special.specialAttackEnergy
 import content.entity.player.effect.skulled
 import content.skill.magic.book.modern.teleBlock
 import content.skill.prayer.getActivePrayerVarKey
+import content.skill.prayer.praying
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -390,6 +392,24 @@ class BountyBotsTest : WorldTest() {
         assertFalse(bot.specialAttack)
         assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
         assertEquals("ice_barrage", bot["autocast_spell", ""]) { "Would hit them with the staff" }
+    }
+
+    @Test
+    fun `Bots keep their boost on while they eat`() {
+        val bot = bot("bounty_melee_127", low)
+        val enemy = hunted(low.addX(1), "enemy", bot)
+        for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence)) {
+            enemy.levels.set(skill, 99)
+            enemy.experience.set(skill, Level.experience(skill, 99))
+        }
+        tickIf(20) { !bot.praying("turmoil") }
+        repeat(5) {
+            bot.mode = EmptyMode
+            enemy.levels.set(Skill.Constitution, 500)
+            bot.levels.set(Skill.Constitution, 400)
+            tick()
+            assertTrue(bot.praying("turmoil"))
+        }
     }
 
     private fun hunted(tile: Tile, name: String, bot: Player): Player {
