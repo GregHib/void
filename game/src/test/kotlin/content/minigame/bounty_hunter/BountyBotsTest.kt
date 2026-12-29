@@ -388,6 +388,8 @@ class BountyBotsTest : WorldTest() {
         bot.freeze(30)
         assertEquals("bounty_hybrid_magic", switch())
         assertFalse(bot.specialAttack)
+        assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
+        assertEquals("ice_barrage", bot["autocast_spell", ""]) { "Would hit them with the staff" }
     }
 
     private fun hunted(tile: Tile, name: String, bot: Player): Player {

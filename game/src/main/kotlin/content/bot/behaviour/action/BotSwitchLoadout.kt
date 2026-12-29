@@ -68,8 +68,7 @@ data class BotSwitchLoadout(
 
         val current = player["current_loadout", bound.id]
         if (current == resolved) {
-            ensureAutocast(player, target.autocast)
-            return BotSwitchSetup(target.equipment.items, condition = null, maxPerTick = swapsPerTick).update(bot, world, frame)
+            return equip(bot, world, frame, target)
         }
 
         val last = player["last_loadout_swap_tick", -10_000]
@@ -80,9 +79,14 @@ data class BotSwitchLoadout(
         }
         player["current_loadout"] = resolved
         player["last_loadout_swap_tick"] = GameLoop.tick
-        ensureAutocast(player, target.autocast)
+        return equip(bot, world, frame, target)
+    }
 
-        return BotSwitchSetup(target.equipment.items, condition = null, maxPerTick = swapsPerTick).update(bot, world, frame)
+    private fun equip(bot: Bot, world: BotWorld, frame: BehaviourFrame, target: Loadout): BehaviourState {
+        val state = BotSwitchSetup(target.equipment.items, condition = null, maxPerTick = swapsPerTick).update(bot, world, frame)
+        // Changing weapon clears the spell, they'd hit with the staff first if it wasn't chosen afterwards
+        ensureAutocast(bot.player, target.autocast)
+        return state
     }
 
     private fun exploit(player: Player, bound: Loadout, options: List<Loadout>): Loadout? {
