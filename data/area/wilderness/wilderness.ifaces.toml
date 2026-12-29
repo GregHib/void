@@ -1,6 +1,7 @@
 [wilderness_skull]
 id = 381
 type = "overlay"
+resizeIndex = 6 # Next to the minimap instead of behind it
 
 [.right_skull]
 id = 0

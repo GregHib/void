@@ -15,9 +15,8 @@ class WildernessIcons : Script {
 
         interfaceRefresh("wilderness_skull") { id ->
             // The target panel takes up the right side in bounty worlds
-            val left = interfaces.resizable || bountyWorld
-            interfaces.sendVisibility(id, "right_side", !left)
-            interfaces.sendVisibility(id, "left_side", left)
+            interfaces.sendVisibility(id, "right_side", !bountyWorld)
+            interfaces.sendVisibility(id, "left_side", bountyWorld)
         }
 
         variableSet("in_wilderness") { _, _, to ->
