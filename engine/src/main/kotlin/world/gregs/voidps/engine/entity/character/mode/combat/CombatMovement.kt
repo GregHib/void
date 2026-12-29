@@ -36,6 +36,7 @@ class CombatMovement(
     private var unreachableTicks = 0
 
     override fun start() {
+        super.start()
         if (character is NPC) {
             character.steps.clear()
         }
