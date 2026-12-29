@@ -1024,7 +1024,7 @@ weapon_type = "javelin"
 slot = "Weapon"
 examine = "A vicious javelin."
 
-[c_morrigans_javelin_p]
+[corrupt_morrigans_javelin_p]
 id = 13954
 limit = 100
 attack_range = 5
@@ -1032,7 +1032,7 @@ weapon_type = "javelin"
 slot = "Weapon"
 examine = "A vicious javelin."
 
-[c_morrigans_javelin_p+]
+[corrupt_morrigans_javelin_p+]
 id = 13955
 limit = 100
 attack_range = 5
@@ -1040,7 +1040,7 @@ weapon_type = "javelin"
 slot = "Weapon"
 examine = "A vicious javelin."
 
-[c_morrigans_javelin_p++]
+[corrupt_morrigans_javelin_p++]
 id = 13956
 limit = 100
 attack_range = 5

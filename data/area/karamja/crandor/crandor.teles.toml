@@ -9,12 +9,12 @@ option = "Enter"
 tile = { x = 2833, y = 3255 }
 to = { x = 2833, y = 9658 }
 
-[272]
+[wilderness_ship_ladder_up]
 option = "Climb-up"
 tile = { x = 2847, y = 3235 }
 delta = { level = 1 }
 
-[273]
+[wilderness_ship_ladder_down]
 option = "Climb-down"
 tile = { x = 2847, y = 3235, level = 1 }
 delta = { level = -1 }

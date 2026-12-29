@@ -30,7 +30,7 @@ npc = 8737
 limit = 10000
 food = "Fish food"
 slot = "Weapon"
-examine = "An empty fishbowl."
+examine = "A fishbowl with a Tiny Bluefish in it."
 
 [fishbowl_green]
 id = 6671
@@ -38,7 +38,7 @@ npc = 8738
 limit = 10000
 food = "Fish food"
 slot = "Weapon"
-examine = "An empty fishbowl."
+examine = "A fishbowl with a Tiny Greenfish in it."
 
 [fishbowl_red]
 id = 6672
@@ -46,7 +46,7 @@ npc = 8739
 limit = 10000
 food = "Fish food"
 slot = "Weapon"
-examine = "An empty fishbowl."
+examine = "A fishbowl with a Tiny Spinefish in it."
 
 [fishbowl_and_net]
 id = 6673

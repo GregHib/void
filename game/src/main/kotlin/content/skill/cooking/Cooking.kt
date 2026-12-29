@@ -28,6 +28,9 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.engine.inv.transact.TransactionError
+import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
+import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.queue.weakQueue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
@@ -113,6 +116,11 @@ class Cooking : Script {
             softTimers.stop("cooking")
             return
         }
+        if (row.bool("fire_only") && !obj.id.startsWith("fire")) {
+            noInterest()
+            softTimers.stop("cooking")
+            return
+        }
         face(obj)
         anim("cook_${if (obj.id.startsWith("fire_")) "fire" else "range"}")
         weakQueue("cooking", offset ?: 4) {
@@ -140,7 +148,7 @@ class Cooking : Script {
     suspend fun Player.failedToReplace(row: RowDefinition, item: Item, cooked: Boolean): Boolean {
         val id = row.item(if (cooked) "cooked" else "burnt")
         val itemId = id.ifEmpty { item.id.replace("raw", if (cooked) "cooked" else "burnt") }
-        if (!inventory.replace(item.id, itemId)) {
+        if (!replaceOne(item.id, itemId)) {
             return true
         }
         sound("cook")
@@ -154,5 +162,22 @@ class Cooking : Script {
             message(message, ChatType.Filter)
         }
         return false
+    }
+
+    /**
+     * Replacing a stack would cook all of it at once
+     */
+    private fun Player.replaceOne(raw: String, cooked: String): Boolean {
+        if (!inventory.stackable(raw)) {
+            return inventory.replace(raw, cooked)
+        }
+        inventory.transaction {
+            remove(raw)
+            add(cooked)
+        }
+        if (inventory.transaction.error is TransactionError.Full) {
+            inventoryFull()
+        }
+        return inventory.transaction.error == TransactionError.None
     }
 }

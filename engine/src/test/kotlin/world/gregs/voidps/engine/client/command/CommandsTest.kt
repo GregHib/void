@@ -10,9 +10,11 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import world.gregs.voidps.cache.definition.data.FontDefinition
 import world.gregs.voidps.engine.containsMessage
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.FontDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
+import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.messages
 
 class CommandsTest {
@@ -34,6 +36,7 @@ class CommandsTest {
     @AfterEach
     fun shutdown() {
         stopKoin()
+        Settings.clear()
     }
 
     @Test
@@ -82,6 +85,38 @@ class CommandsTest {
         commands.alias("name", "thing")
         commands.call(player, "thing")
         assertEquals(0, calls)
+    }
+
+    @Test
+    fun `Everyone can use commands opened to players`() = runTest {
+        Settings.load(mapOf("development.playerCommands" to "other, name"))
+        register("name", rights = PlayerRights.Admin)
+        register("names", rights = PlayerRights.Admin)
+        commands.alias("name", "thing")
+
+        commands.call(player, "name")
+        commands.call(player, "thing")
+        assertEquals(2, calls)
+        commands.call(player, "names")
+        assertEquals(2, calls)
+        assertTrue(player.containsMessage("Unauthorized command: names"))
+    }
+
+    @Test
+    fun `Commands opened to players can't be used on others`() = runTest {
+        Settings.load(mapOf("development.playerCommands" to "name"))
+        val signature = CommandSignature(listOf(stringArg("type"), stringArg("player-name", optional = true))) { _, _ -> calls++ }
+        commands.register("name", listOf(signature), PlayerRights.Admin)
+
+        commands.call(player, "name type")
+        assertEquals(1, calls)
+        commands.call(player, "name type someone")
+        assertEquals(1, calls)
+        assertTrue(player.containsMessage("You can only use 'name' on yourself."))
+
+        player.rights = PlayerRights.Admin
+        commands.call(player, "name type someone")
+        assertEquals(2, calls)
     }
 
     @Test
