@@ -5,6 +5,9 @@ import containsMessage
 import dialogueOption
 import intEntry
 import interfaceOption
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import itemOnItem
 import npcOption
 import objectOption
@@ -17,6 +20,7 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -27,6 +31,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.encode.interfaceText
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -232,6 +237,29 @@ internal class SawmillTrainingTest : WorldTest() {
         tick(4)
         assertTrue(player.containsMessage("You already have a job!"))
         assertTrue(player["sawmill_large_job", false])
+    }
+
+    @Test
+    fun `The job not taken shows its offer instead of placeholder text`() {
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        try {
+            val (player, client) = createClient("sawmill-other-job")
+            for ((index, type) in types.withIndex()) {
+                player["sawmill_large_$type"] = index + 1
+            }
+            player["sawmill_offers"] = true
+            player["sawmill_job"] = true
+            player.interfaces.open("sawmill_job_board")
+            val offer = "10 x Short Plank<br>15 x Long Plank<br>20 x Diagonal Plank<br>25 x Tooth Plank<br>30 x Groove Plank<br>35 x Curved Plank"
+            verify { client.interfaceText(InterfaceDefinitions.getComponent("sawmill_job_board", "large_text")!!.id, offer) }
+
+            player.interfaces.close("sawmill_job_board")
+            player["sawmill_large_job"] = true
+            player.interfaces.open("sawmill_job_board")
+            verify { client.interfaceText(InterfaceDefinitions.getComponent("sawmill_job_board", "quick_text")!!.id, "") }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        }
     }
 
     @Test

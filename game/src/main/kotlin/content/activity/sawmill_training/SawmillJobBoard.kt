@@ -86,6 +86,8 @@ class SawmillJobBoard : Script {
             interfaces.sendVisibility("sawmill_job_board", component, false)
         }
         interfaces.sendVisibility("sawmill_job_board", "${other}_dim", true)
+        // The quick offer is overwritten by the targets of a large job
+        interfaces.sendText("sawmill_job_board", "${other}_text", if (other == "large") offer("sawmill_large") else "")
         val progress = Tables.get("sawmill_planks").rows().joinToString("<br>") {
             "${SawmillCart.count(this, it)}/${SawmillCart.target(this, it)} ${it.string("type").replaceFirstChar(Char::uppercase)} plank"
         }
