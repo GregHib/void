@@ -23,6 +23,7 @@ class Retreat(
     private var stuckCounter = 0
 
     override fun start() {
+        super.start()
         if (target is Character) {
             npc.watch(target)
         }
