@@ -4,6 +4,7 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.choice
 import content.minigame.soul_wars.SoulWars.Companion.leave
+import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
@@ -12,8 +13,10 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObject
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.removeToLimit
+import world.gregs.voidps.engine.map.collision.canFit
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
@@ -81,8 +84,9 @@ class SoulWarsDeath : Script {
         val team = SoulWars.team(this) ?: return
         onDeath.dropItems = false
         val graveyard = respawn(team)
+        val steps = get<StepValidator>()
         // Somewhere other than where they died, or they wouldn't have moved
-        onDeath.teleport = graveyard.filter { it != tile }.random(random)
+        onDeath.teleport = graveyard.filter { it != tile && steps.canFit(it, collision, size, blockMove) }.random(random)
         dropSupplies()
         set("soul_wars_ghost", true)
         // "Dying raises the bar by 50%" https://runescape.wiki/w/Soul_Wars/Guide?oldid=4194845

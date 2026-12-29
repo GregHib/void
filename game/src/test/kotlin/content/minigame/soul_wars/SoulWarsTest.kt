@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.ui.dialogue
@@ -46,6 +47,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.map.collision.canFit
 import world.gregs.voidps.network.client.instruction.InteractInterfacePlayer
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
@@ -79,6 +81,46 @@ internal class SoulWarsTest : WorldTest() {
         assertTrue(player.tile in Areas["soul_wars_blue_waiting_room"])
         assertEquals("blue_cape_2", player.equipped(EquipSlot.Cape).id)
         assertEquals(listOf(player), SoulWars.waiting("blue"))
+    }
+
+    @Test
+    fun `Players are never put on top of a fence or gravestone`() {
+        val player = createPlayer(SoulWars.LOBBY)
+        setRandom(Random(1))
+
+        for (area in listOf("blue_waiting_room", "red_waiting_room", "blue_lobby_graveyard", "red_lobby_graveyard", "blue_base_graveyard", "red_base_graveyard")) {
+            repeat(200) {
+                player.tele(Areas["soul_wars_$area"])
+                assertTrue(standable(player), "$area ${player.tile}")
+            }
+        }
+    }
+
+    @Test
+    fun `A ghost never comes back on top of a gravestone`() {
+        val (_, red) = startGame(1)
+        val player = red.first()
+        player.tele(1943, 3239)
+        tick()
+        // The last tile of red's graveyard is a gravestone
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+
+        player.directHit(player.levels.get(Skill.Constitution))
+        tickIf { player.tile !in Areas["soul_wars_red_base_graveyard"] }
+
+        assertTrue(standable(player), "${player.tile}")
+    }
+
+    @Test
+    fun `The whole red waiting room can be walked around in`() {
+        val player = join("red")
+
+        player.walkTo(Tile(1905, 3157))
+        tickIf { player.tile != Tile(1905, 3157) }
+
+        assertEquals(listOf(player), SoulWars.waiting("red"))
     }
 
     @Test
@@ -582,6 +624,8 @@ internal class SoulWarsTest : WorldTest() {
     } else {
         GameObjects.findOrNull(Tile(1900, 3162), "soul_wars_red_barrier") ?: createObject("soul_wars_red_barrier", Tile(1900, 3162), ObjectShape.WALL_STRAIGHT, 0)
     }
+
+    private fun standable(player: Player) = get<StepValidator>().canFit(player.tile, player.collision, player.size, player.blockMove)
 
     private fun join(team: String, setup: (Player) -> Unit = {}): Player {
         val player = createPlayer(if (team == "blue") Tile(1881, 3162) else Tile(1898, 3162), setup = setup)
