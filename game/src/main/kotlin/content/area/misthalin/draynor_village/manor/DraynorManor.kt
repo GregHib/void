@@ -1,13 +1,10 @@
 package content.area.misthalin.draynor_village.manor
 
 import content.entity.obj.door.enterDoor
-import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Quiz
-import content.entity.player.dialogue.Scared
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
-import content.entity.player.dialogue.type.warning
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
