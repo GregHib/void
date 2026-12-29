@@ -11,7 +11,9 @@ import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
 import world.gregs.voidps.engine.entity.character.mode.Patrol
+import world.gregs.voidps.engine.entity.character.mode.Retreat
 import world.gregs.voidps.engine.entity.character.mode.interact.NPCOnPlayerInteract
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.Collisions
@@ -118,6 +120,69 @@ class BlockedMovementTest : WorldTest() {
         tick(10)
 
         assertEquals(Tile(6, 16), npc.tile)
+    }
+
+    /**
+     * The only tiles a npc at 7, 18 can flee to from a player directly west of it
+     */
+    private fun corner(add: Boolean) {
+        for (tile in listOf(Tile(8, 17), Tile(8, 18), Tile(7, 17))) {
+            if (add) {
+                Collisions.add(tile.x, tile.y, 0, CollisionFlag.FLOOR)
+            } else {
+                Collisions.remove(tile.x, tile.y, 0, CollisionFlag.FLOOR)
+            }
+        }
+    }
+
+    @Test
+    fun `Blocked retreat is given up`() {
+        val player = createPlayer(Tile(5, 18))
+        val npc = createNPC("man", Tile(7, 18))
+        corner(add = true)
+        npc.mode = Retreat(npc, player)
+
+        tick(4)
+        assertTrue(npc.mode is Retreat)
+        tick(2)
+
+        assertEquals(EmptyMode, npc.mode)
+        corner(add = false)
+    }
+
+    @Test
+    fun `Retreat only gives up when blocked for consecutive ticks`() {
+        val player = createPlayer(Tile(5, 18))
+        val npc = createNPC("man", Tile(7, 18))
+        corner(add = true)
+        npc.mode = Retreat(npc, player)
+        tick(4)
+
+        corner(add = false)
+        tick(1)
+        assertEquals(Tile(8, 17), npc.tile)
+        Collisions.add(9, 16, 0, CollisionFlag.FLOOR)
+        Collisions.add(9, 17, 0, CollisionFlag.FLOOR)
+        Collisions.add(8, 16, 0, CollisionFlag.FLOOR)
+        tick(4)
+
+        assertTrue(npc.mode is Retreat)
+        Collisions.remove(9, 16, 0, CollisionFlag.FLOOR)
+        Collisions.remove(9, 17, 0, CollisionFlag.FLOOR)
+        Collisions.remove(8, 16, 0, CollisionFlag.FLOOR)
+    }
+
+    @Test
+    fun `Retreat carries on when cornered at max range`() {
+        val player = createPlayer(Tile(9, 9))
+        val npc = createNPC("man", Tile(4, 4))
+        npc.tele(Tile(11, 11))
+        npc.mode = Retreat(npc, player)
+
+        tick(20)
+
+        assertTrue(npc.mode is Retreat)
+        assertEquals(Tile(11, 11), npc.tile)
     }
 
     @Test
