@@ -21,12 +21,12 @@ class BountyDrops(private val dropTables: DropTables) : Script {
 
     init {
         playerDeath {
+            if (bountyBot) {
+                // Their equipment is free on any world, so handing it over would flood the economy
+                it.dropItems = false
+            }
             if (!bountyHunter) {
                 return@playerDeath
-            }
-            if (isBot) {
-                // Their equipment is free, so handing it over would flood the economy
-                it.dropItems = false
             }
             // Damage dealt before logging out and back in belongs to a player who is no longer in the world
             val killer = (killer as? Player)?.let { dealer -> Players.findByAccount(dealer.accountName) } ?: return@playerDeath

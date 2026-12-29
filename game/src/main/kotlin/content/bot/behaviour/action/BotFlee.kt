@@ -9,6 +9,7 @@ import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.condition.Condition
+import content.entity.combat.attackers
 import content.entity.effect.frozen
 import content.entity.effect.frozenImmune
 import content.skill.magic.book.modern.teleBlocked
@@ -22,6 +23,7 @@ import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.Spiral
 import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.network.client.instruction.InteractInterface
 import world.gregs.voidps.network.client.instruction.InteractPlayer
@@ -57,8 +59,9 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
             if (teleport(player, world)) {
                 return BehaviourState.Running
             }
-            if (player.frozen || canFreeze(bot)) {
-                return fightBack(bot, world)
+            val pursuer = pursuer(bot, world)
+            if (player.frozen || (pursuer != null && canFreeze(player, pursuer))) {
+                return fightBack(bot, world, pursuer)
             }
         }
         if (bot.travel == null) {
@@ -94,21 +97,28 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
     }
 
     /**
-     * Whether a spell can stop the pursuer without losing any ground
+     * The closest player chasing [bot] who can be attacked back
      */
-    private fun canFreeze(bot: Bot): Boolean {
-        val player = bot.player
-        if (!player.spell.startsWith("ice_") || player.hasClock("action_delay")) {
-            return false
+    private fun pursuer(bot: Bot, world: BotWorld): Player? {
+        for (tile in Spiral.spiral(bot.player.tile, SPELL_RANGE)) {
+            for (enemy in BotFightPlayer.enemiesAt(bot, tile)) {
+                // Those casting spells by hand stop between them
+                if ((enemy.combatTarget() == bot.player || enemy in bot.player.attackers) && !BotFightPlayer.unreachable(world, bot.player, enemy)) {
+                    return enemy
+                }
+            }
         }
-        val pursuer = BotFightPlayer.nearestEnemy(bot, SPELL_RANGE) ?: return false
-        return !pursuer.frozen && !pursuer.frozenImmune
+        return null
     }
 
-    private fun fightBack(bot: Bot, world: BotWorld): BehaviourState {
+    /**
+     * Whether a spell can stop [pursuer] without losing any ground
+     */
+    private fun canFreeze(player: Player, pursuer: Player) = player.spell.startsWith("ice_") && !player.hasClock("action_delay") && !pursuer.frozen && !pursuer.frozenImmune
+
+    private fun fightBack(bot: Bot, world: BotWorld, pursuer: Player?): BehaviourState {
         bot.travel = null
-        if (bot.player.combatTarget() == null) {
-            val pursuer = BotFightPlayer.nearestEnemy(bot, SPELL_RANGE) ?: return BehaviourState.Running
+        if (pursuer != null && bot.player.combatTarget() != pursuer) {
             world.execute(bot.player, InteractPlayer(pursuer.index, bot.player.options.indexOf("Attack")))
         }
         return BehaviourState.Running

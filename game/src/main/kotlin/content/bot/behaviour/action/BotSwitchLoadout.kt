@@ -54,8 +54,8 @@ data class BotSwitchLoadout(
         val options = listOf(bound) + bound.swaps.map(LoadoutDefinitions::get)
 
         val target = if (exploitTarget) {
-            // Would put away the weapon a special attack was queued for
-            if (player.specialAttack) return BehaviourState.Success
+            // Would put away the weapon a special attack was queued for, which is only worth it if it can't reach
+            if (player.specialAttack && !stuck(player)) return BehaviourState.Success
             exploit(player, bound, options) ?: return BehaviourState.Success
         } else if (counterAttacker) {
             val style = bot.combatContext?.incomingAttackStyle ?: return BehaviourState.Success
@@ -75,6 +75,9 @@ data class BotSwitchLoadout(
         val last = player["last_loadout_swap_tick", -10_000]
         if (GameLoop.tick - last <= cooldown) return BehaviourState.Success
 
+        if (exploitTarget) {
+            player.specialAttack = false
+        }
         player["current_loadout"] = resolved
         player["last_loadout_swap_tick"] = GameLoop.tick
         ensureAutocast(player, target.autocast)
@@ -93,11 +96,18 @@ data class BotSwitchLoadout(
                 return magic
             }
         }
-        // Can't get next to them while frozen
-        val stuck = player.frozen && player.tile.distanceTo(target.tile) > 1
+        val stuck = stuck(player)
         return STYLES.firstNotNullOfOrNull { style ->
             if (protected(target, style) || (stuck && style == "melee")) null else options.firstOrNull { it.style == style }
         }
+    }
+
+    /**
+     * Whether [player] is frozen where they can't get next to the player they're fighting
+     */
+    private fun stuck(player: Player): Boolean {
+        val target = player.combatTarget() ?: return false
+        return player.frozen && player.tile.distanceTo(target.tile) > 1
     }
 
     private fun protected(target: Player, style: String): Boolean {

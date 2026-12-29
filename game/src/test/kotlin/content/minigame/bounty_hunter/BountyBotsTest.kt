@@ -15,7 +15,9 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotGameWorld
 import content.bot.behaviour.action.BotSwitchLoadout
 import content.bot.behaviour.action.BotTravel
+import content.bot.behaviour.action.ensureAutocast
 import content.bot.behaviour.condition.BotLosing
+import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.loadout.LoadoutDefinitions
 import content.bot.bot
 import content.entity.combat.Target
@@ -35,6 +37,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import playerOption
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -241,6 +244,16 @@ class BountyBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Bots don't drop their items outside of bounty worlds either`() {
+        val killer = fighter(low, "killer")
+        val bot = bot("bounty_melee_90", low.addX(1), start = false)
+        settings["world.bounty"] = "false"
+        kill(bot, killer)
+        assertTrue(FloorItems.at(low.addX(1)).isEmpty())
+        assertTrue(bot.equipped(EquipSlot.Weapon).isNotEmpty())
+    }
+
+    @Test
     fun `Killing a bot without risking anything only gives bones and food`() {
         val killer = fighter(low, "killer")
         killer.earningPotential = 100
@@ -357,6 +370,26 @@ class BountyBotsTest : WorldTest() {
         assertEquals("magic", style()) { "Would waste the special attack" }
     }
 
+    @Test
+    fun `Frozen hybrids give up on a special attack which can't reach`() {
+        val bot = bot("bounty_hybrid_100", low)
+        val enemy = hunted(low.addX(5), "enemy", bot)
+        enemy.freeze(30)
+        val switch = BotSwitchLoadout(exploitTarget = true, cooldown = 0, swapsPerTick = 5)
+        fun switch(): String {
+            bot.mode = CombatMovement(bot, enemy)
+            bot.target = enemy
+            switch.update(bot.bot, BotGameWorld(), bot.bot.frames.first())
+            return bot["current_loadout", ""]
+        }
+        bot.specialAttack = true
+        assertEquals("bounty_hybrid", switch())
+        assertTrue(bot.specialAttack)
+        bot.freeze(30)
+        assertEquals("bounty_hybrid_magic", switch())
+        assertFalse(bot.specialAttack)
+    }
+
     private fun hunted(tile: Tile, name: String, bot: Player): Player {
         val enemy = fighter(tile, name)
         enemy["bounty_target"] = bot.accountName
@@ -395,6 +428,32 @@ class BountyBotsTest : WorldTest() {
     }
 
     @Test
+    fun `Fleeing ice casters don't stop for bystanders`() {
+        val bot = bot("bounty_magic_100", Tile(3104, 3560))
+        val enemy = fighter(Tile(3104, 3556), "bystander", level = 99)
+        enemy.teleBlock(bot, 500)
+        ensureAutocast(bot, "ice_rush")
+        bot.inventory.remove("shark", bot.inventory.count("shark"))
+        bot.levels.set(Skill.Constitution, 300)
+        tickIf(40) { bot.inWilderness }
+        assertFalse(bot.inWilderness) { "Only got to ${bot.tile}" }
+        assertEquals(500, enemy.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Fleeing ice casters freeze whoever is chasing them`() {
+        val bot = bot("bounty_magic_100", Tile(3104, 3560))
+        val enemy = fighter(Tile(3104, 3564), "pursuer", level = 99)
+        enemy.teleBlock(bot, 500)
+        ensureAutocast(bot, "ice_rush")
+        bot.inventory.remove("shark", bot.inventory.count("shark"))
+        bot.levels.set(Skill.Constitution, 300)
+        enemy.playerOption(bot, "Attack")
+        tickIf(20) { bot.combatTarget() == null }
+        assertEquals(enemy, bot.combatTarget())
+    }
+
+    @Test
     fun `Frozen bots fight back`() {
         val bot = bot("bounty_melee_90", Tile(3104, 3560))
         val enemy = fighter(Tile(3104, 3561), "enemy", level = 90)
@@ -403,6 +462,7 @@ class BountyBotsTest : WorldTest() {
         bot.levels.set(Skill.Constitution, 300)
         bot.freeze(20)
         val tile = bot.tile
+        enemy.playerOption(bot, "Attack")
         tick(8)
         assertEquals(tile, bot.tile)
         assertTrue(enemy.levels.get(Skill.Constitution) < enemy.levels.getMax(Skill.Constitution) || (bot.mode as? CombatMovement)?.target == enemy)
