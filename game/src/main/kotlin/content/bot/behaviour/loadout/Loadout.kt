@@ -231,8 +231,11 @@ data class Loadout(
 
     /**
      * Whether [weapon] is strong enough to fire [ammo], see [content.skill.ranged.ammo.Ammo]
+     * Weapons which don't fire anything are worn by bots which switch to a bow later on
      */
-    private fun fires(weapon: GearItem?, ammo: GearItem) = weapon == null || rangedLevel(ammo) <= rangedLevel(weapon)
+    private fun fires(weapon: GearItem?, ammo: GearItem) = weapon == null ||
+        ItemDefinitions.getOrNull(weapon.id)?.contains("ammo_group") != true ||
+        rangedLevel(ammo) <= rangedLevel(weapon)
 
     private fun rangedLevel(item: GearItem) = item.requirements.firstOrNull { it.first == Skill.Ranged }?.second ?: 1
 
