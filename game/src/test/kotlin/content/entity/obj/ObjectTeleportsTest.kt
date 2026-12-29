@@ -16,7 +16,7 @@ class ObjectTeleportsTest : WorldTest() {
         // Parsed one file at a time as teleports sharing an option and tile overwrite each other
         val stale = configFiles.list(Settings["map.teleports"]).flatMap { path ->
             ObjectTeleports().parse(listOf(path)).values.flatMap { it.values }
-                .filterNot { it.id in awaitingFix || matchable(it.id) }
+                .filterNot { matchable(it.id) }
                 .map { "${it.id} at ${it.tile} in $path" }
         }
 
@@ -68,8 +68,4 @@ class ObjectTeleportsTest : WorldTest() {
         assertEquals(to, player.tile)
     }
 
-    private companion object {
-        // TODO remove once GregHib/void#1577 replaces the Heroes' Guild basement ladder
-        private val awaitingFix = setOf("tithe_roof_g")
-    }
 }
