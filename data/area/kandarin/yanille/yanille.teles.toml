@@ -73,6 +73,11 @@ option = "Climb-down"
 tile = { x = 2594, y = 3085 }
 delta = { y = 6400 }
 
+[ladder_from_cellar_directional]
+option = "Climb-up"
+tile = { x = 2594, y = 9485 }
+to = { x = 2594, y = 3086 }
+
 [gate_42_closed]
 option = "Open"
 tile = { x = 2593, y = 9488 }
