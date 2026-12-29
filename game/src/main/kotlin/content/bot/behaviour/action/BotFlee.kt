@@ -47,7 +47,8 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
 
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         val player = bot.player
-        if (player.dead || player.queue.contains("teleport")) {
+        // The way back is a different one from wherever a teleport lands them, so it isn't planned until then
+        if (player.dead || player.delayed || player.queue.contains("teleport")) {
             return BehaviourState.Running
         }
         val area = Areas.getOrNull(area)?.area ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$area'."))
@@ -57,6 +58,7 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
         }
         if (player.inWilderness) {
             if (teleport(player, world)) {
+                bot.travel = null
                 return BehaviourState.Running
             }
             val pursuer = pursuer(bot, world)
@@ -82,7 +84,7 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
         val amulet = player.equipped(EquipSlot.Amulet).id
         if (amulet.startsWith("amulet_of_glory_") && amulet.last().isDigit()) {
             player.mode = EmptyMode
-            return jewelleryTeleport(player, "equipment", EquipSlot.Amulet.index, Areas["edgeville_teleport"])
+            return jewelleryTeleport(player, "worn_equipment", EquipSlot.Amulet.index, Areas["edgeville_teleport"])
         }
         if (level > TABLET_LEVEL) {
             return false

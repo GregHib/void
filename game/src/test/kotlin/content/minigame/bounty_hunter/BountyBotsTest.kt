@@ -35,6 +35,7 @@ import content.skill.prayer.praying
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -433,6 +434,21 @@ class BountyBotsTest : WorldTest() {
         // Restocked in the bank
         tickIf(100) { bot.inventory.count("lobster") == 0 }
         assertEquals(16, bot.inventory.count("lobster"))
+    }
+
+    @Test
+    fun `Losing bots teleport with a glory from deeper in the wilderness`() {
+        val bot = bot("bounty_hybrid_120", Tile(3104, 3700))
+        assertEquals("amulet_of_glory_4", bot.equipped(EquipSlot.Amulet).id)
+        bot.inventory.remove("shark", bot.inventory.count("shark"))
+        tickIf(20) { !bot.delayed }
+        while (bot.inWilderness && bot.delayed) {
+            assertNull(bot.bot.travel) { "The way from the wilderness is useless after teleporting" }
+            tick()
+        }
+        assertFalse(bot.inWilderness)
+        tickIf(100) { bot.inventory.count("shark") == 0 }
+        assertTrue(bot.inventory.count("shark") > 0)
     }
 
     @Test
