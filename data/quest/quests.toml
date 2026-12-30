@@ -1210,6 +1210,7 @@ reward = "Family gauntlets (chaos gauntlets, cooking gauntlets, smelting gauntle
 
 [the_feud]
 id = 45
+variables = ["the_feud_blackjacking"]
 name = "The Feud"
 difficulty = 1
 length = 3

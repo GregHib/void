@@ -209,3 +209,28 @@ chance = [15, 160]
 damage = [30, 30]
 table = "watchman"
 multiple = true
+
+[blackjacking]
+xp = "int"
+damage = "int"
+chance = "range"
+
+[.villager]
+xp = 100 # Unknown
+damage = 20 # Unknown
+chance = [80, 240] # Unknown
+
+[.bearded_bandit]
+xp = 100 # Unknown
+damage = 30 # Unknown
+chance = [80, 240] # Unknown
+
+[.bandit]
+xp = 100 # Unknown
+damage = 30 # Unknown
+chance = [80, 240] # Unknown
+
+[.thug]
+xp = 100
+damage = 40
+chance = [80, 240] # Unknown

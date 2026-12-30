@@ -2,6 +2,7 @@ package content.skill.thieving
 
 import com.github.michaelbull.logging.InlineLogger
 import content.area.misthalin.ham_hideout.HamHideout
+import content.entity.combat.attacking
 import content.entity.effect.stun
 import content.skill.slayer.categories
 import content.skill.summoning.familiarBoost
@@ -59,7 +60,19 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
             message("You can't pickpocket during combat.")
             return
         }
-        val type = Tables.stringOrNull("pickpocket.${target.id}.type") ?: return
+        val def = target.def(this)
+        val type = Tables.stringOrNull("pickpocket.${def.stringId}.type") ?: return
+        val name = def.name
+        // A blackjacking victim that has turned on someone can't be pickpocketed
+        if (target.attacking && Rows.getOrNull("blackjacking.$type") != null) {
+            message("You can't pickpocket during combat.")
+            return
+        }
+        val knockedOut = target.softTimers.contains("blackjack_knocked_out") && target["blackjack_pickpockets", 0] > 0
+        if (type == "villager" && !knockedOut && def.options.contains("Knock-Out")) {
+            message("You need to knock the $name out first.") // Unknown message
+            return
+        }
         val pickpocket = Rows.getOrNull("thieving_types.$type") ?: return
         val level = pickpocket.int("level")
         if (!has(Skill.Thieving, level)) {
@@ -69,14 +82,15 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
         if (equipped(EquipSlot.Hands).id == "gloves_of_silence" && equipment.discharge(this, EquipSlot.Hands.index)) {
             chances = (chances.first + (chances.first / 20)).coerceAtMost(255)..(chances.last + (chances.last / 20)).coerceAtMost(255)
         }
-        val success = pickpocketSuccess(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), chances)
+        val success = knockedOut || pickpocketSuccess(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), chances)
         val table = pickpocket.string("table")
-        val multiplier = lootMultiplier(pickpocket, level)
+        val multiplier = if (knockedOut) 1 else lootMultiplier(pickpocket, level)
         val drops = getLoot(target, table, multiplier) ?: emptyList()
         if (success && !canLoot(this, drops)) {
             return
         }
-        val name = target.def.name
+        // A knocked out victim comes round after their pocket has been picked twice
+        val wake = knockedOut && target.dec("blackjack_pickpockets") <= 0
         message("You attempt to pick the $name's pocket.", ChatType.Filter)
         anim(
             when (multiplier) {
@@ -107,10 +121,13 @@ class Pickpocketing(val combatDefinitions: CombatDefinitions, val dropTables: Dr
             )
             val xp = pickpocket.int("xp") / 10.0
             exp(Skill.Thieving, xp)
+            if (wake) {
+                target.softTimers.stop("blackjack_knocked_out")
+            }
         } else {
             target.face(this)
             target.say("What do you think you're doing?")
-            val combat = combatDefinitions.get(target.transformDef["combat_def", target.id])
+            val combat = combatDefinitions.get(def["combat_def", target.id])
             target.anim(combat.attacks.values.first().anim)
             anim(combatDefinitions.get("human").defendAnim)
             if (HamHideout.isHamMember(target)) {
