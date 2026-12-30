@@ -82,8 +82,8 @@ class AccountDefinitions(
             for (def in definitions.values) {
                 displayNames[def.accountName.lowercase()] = def.displayName
             }
-            for ((name, definition) in storage.clans()) {
-                clans[name.lowercase()] = definition
+            for (clan in storage.clans().values) {
+                clans[clan.ownerDisplayName.lowercase()] = clan
             }
             definitions.size
         }
@@ -120,17 +120,19 @@ class AccountDefinitions(
                 existing.displayName = definition.displayName
                 existing.previousName = definition.previousName
                 existing.passwordHash = definition.passwordHash
+                clans.remove(displayName)?.let { clans[definition.displayName.lowercase()] = it }
             }
             displayNames[definition.accountName.lowercase()] = definition.displayName
             count++
         }
-        for ((name, clan) in clanUpdates) {
+        for (clan in clanUpdates.values) {
             if (skip(clan.owner)) {
                 continue
             }
-            val existing = clans[name.lowercase()]
+            val name = clan.ownerDisplayName.lowercase()
+            val existing = clans[name]
             if (existing == null) {
-                clans[name.lowercase()] = clan
+                clans[name] = clan
             } else {
                 existing.ownerDisplayName = clan.ownerDisplayName
                 existing.name = clan.name

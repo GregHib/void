@@ -69,10 +69,7 @@ class FriendsList(
                 friendsName.updateFriend(player, online = true)
             }
             player.updateFriend(account)
-            val clan = player.clan ?: player.ownClan ?: return@instruction
-            if (!clan.hasRank(player, ClanRank.Owner)) {
-                return@instruction
-            }
+            val clan = player.ownClan ?: return@instruction
             val accountDefinition = accountDefinitions.get(friendsName) ?: return@instruction
             if (clan.members.any { it.accountName == accountDefinition.accountName }) {
                 val target = Players.find(friendsName) ?: return@instruction
@@ -93,10 +90,7 @@ class FriendsList(
             if (player.privateStatus == "friends") {
                 friendsName.updateFriend(player, online = false)
             }
-            val clan = player.clan ?: player.ownClan ?: return@instruction
-            if (!clan.hasRank(player, ClanRank.Owner)) {
-                return@instruction
-            }
+            val clan = player.ownClan ?: return@instruction
             val accountDefinition = accountDefinitions.get(friendsName) ?: return@instruction
             if (clan.members.any { it.accountName == accountDefinition.accountName }) {
                 val target = Players.find(friendsName) ?: return@instruction

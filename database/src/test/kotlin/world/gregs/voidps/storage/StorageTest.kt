@@ -261,6 +261,18 @@ abstract class StorageTest {
     }
 
     @Test
+    fun `Load clan of account without any variables`() {
+        storage.save(listOf(save.copy(variables = emptyMap())))
+
+        val clan = storage.clans()[save.name]
+
+        assertNotNull(clan)
+        assertEquals(save.name, clan.ownerDisplayName)
+        assertEquals("", clan.name)
+        assertEquals(save.friends, clan.friends)
+    }
+
+    @Test
     fun `Load clan default values`() {
         storage.save(listOf(save.copy(variables = mapOf("display_name" to save.name))))
 
