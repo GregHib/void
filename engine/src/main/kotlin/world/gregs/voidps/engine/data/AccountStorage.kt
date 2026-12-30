@@ -29,23 +29,14 @@ class AccountStorage(
      */
     suspend fun edit(accountName: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
         val name = definitions.getByAccount(accountName)?.accountName ?: return false
-        var lobby: Player? = null
-        val live = withContext(gameContext) {
-            editLive(name, online, offline).also {
-                if (!it) {
-                    lobby = Lobby.findByAccount(name)
-                    lobby?.let { player -> online(player) }
-                }
-            }
-        }
-        if (live) {
+        if (withContext(gameContext) { editLive(name, online, offline) }) {
             return true
         }
         val save = withContext(io) { storage.edit(name, offline) } ?: return false
         withContext(gameContext) {
             // Logged in or out while the save was being written so their copy will overwrite it
             if (!editLive(name, online, offline)) {
-                Lobby.findByAccount(name)?.takeIf { it !== lobby }?.let { online(it) }
+                Lobby.findByAccount(name)?.let { online(it) }
                 update(save)
             }
         }
