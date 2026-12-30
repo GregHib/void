@@ -37,10 +37,13 @@ interface Worlds {
      */
     fun world(account: String): Int?
 
-    suspend fun claim(account: String): Claim
+    /**
+     * @param edit only to change the account while nobody is using it, someone still leaving this world carries on doing so
+     */
+    suspend fun claim(account: String, edit: Boolean = false): Claim
 
     /**
-     * [account] has logged out but still has to be saved before it can be used elsewhere
+     * [account] is logging out but still has to be saved before it can be used elsewhere
      */
     fun leaving(account: String)
 
@@ -52,7 +55,7 @@ interface Worlds {
     fun send(type: String, vararg args: String, world: Int = 0)
 
     /**
-     * Handles messages of a [type] from other worlds on the game thread, or [RECONNECTED] when some could have been missed
+     * Handles messages of a [type] from other worlds on the game thread, or [MISSED] when there could have been some before
      */
     fun receive(type: String, handler: (args: List<String>) -> Unit)
 
@@ -73,10 +76,15 @@ interface Worlds {
 
     /**
      * Keeps display [name] for [account], so nobody on another world can take it before both worlds know.
-     * Continues on the game thread.
+     * Continues on the game thread, even if it fails.
      * @return false if another account has it
      */
     suspend fun reserveName(name: String, account: String): Boolean
+
+    /**
+     * Gives up a [name] kept with [reserveName] which [account] wasn't given after all
+     */
+    suspend fun releaseName(name: String, account: String)
 
     fun loginAttempts(): LoginAttempts
 
@@ -100,7 +108,7 @@ interface Worlds {
     }
 
     companion object {
-        const val RECONNECTED = "reconnected"
+        const val MISSED = "missed"
         private const val BOT_PREFIX = "shared_bot_"
 
         /**
@@ -127,7 +135,7 @@ interface Worlds {
 
         override fun world(account: String): Int? = null
 
-        override suspend fun claim(account: String) = Claim.Granted
+        override suspend fun claim(account: String, edit: Boolean) = Claim.Granted
 
         override fun leaving(account: String) {
         }
@@ -150,6 +158,9 @@ interface Worlds {
         override fun botAccount(name: String) = name
 
         override suspend fun reserveName(name: String, account: String) = true
+
+        override suspend fun releaseName(name: String, account: String) {
+        }
 
         override fun loginAttempts() = LoginAttempts()
 

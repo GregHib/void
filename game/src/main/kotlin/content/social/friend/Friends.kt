@@ -1,24 +1,37 @@
 package content.social.friend
 
+import content.bot.isBot
 import content.social.chat.privateStatus
 import content.social.ignore.ignores
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.AccountDefinition
+import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.RemotePlayers
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.isAdmin
+import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.network.login.protocol.encode.Friend
 import world.gregs.voidps.network.login.protocol.encode.sendFriendsList
 
 fun Player.friend(other: Player) = this != other && friends.contains(other.accountName)
 
 /**
- * Finds a player by display name in the world, the lobby or on another world
+ * Finds a player by display name in the world, the lobby or on another world, or a bot if nobody has the name
  */
-fun findOnline(name: String): Player? = Players.find(name) ?: Lobby.find(name) ?: RemotePlayers.find(name)
+fun findOnline(name: String): Player? {
+    val player = Players.find(name)
+    if (player != null && !player.isBot) {
+        return player
+    }
+    return Lobby.find(name) ?: RemotePlayers.find(name) ?: player?.takeIf {
+        val account = get<AccountDefinitions>().get(it.name)
+        account == null || account.accountName == it.accountName
+    }
+}
 
 /**
  * World shown to others

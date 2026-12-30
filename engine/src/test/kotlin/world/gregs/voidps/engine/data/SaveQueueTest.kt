@@ -2,7 +2,6 @@ package world.gregs.voidps.engine.data
 
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.config.AccountDefinition
@@ -318,7 +317,6 @@ internal class SaveQueueTest : KoinMock() {
             queue.empty()
         }
 
-        verify { worlds.leaving("player") }
         assertEquals(listOf(2), written.toList())
     }
 

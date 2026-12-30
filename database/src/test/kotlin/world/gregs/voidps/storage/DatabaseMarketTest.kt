@@ -274,7 +274,7 @@ class DatabaseMarketTest : DatabaseTest {
             worlds.start()
             this@DatabaseMarketTest.worlds.add(this)
             runBlocking {
-                eventually { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") { it.next() && it.getInt(1) >= this@DatabaseMarketTest.worlds.size } }!! }
+                eventually { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE application_name LIKE 'world % messages' AND query NOT LIKE '%advisory%'") { it.next() && it.getInt(1) >= this@DatabaseMarketTest.worlds.size } }!! }
             }
         }
 

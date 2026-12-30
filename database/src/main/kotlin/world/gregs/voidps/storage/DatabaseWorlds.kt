@@ -1,10 +1,12 @@
 package world.gregs.voidps.storage
 
 import com.github.michaelbull.logging.InlineLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -160,7 +162,7 @@ class DatabaseWorlds(
 
     override fun world(account: String): Int? = sessions[account.lowercase()]
 
-    override suspend fun claim(account: String): Claim = withContext(ordered) {
+    override suspend fun claim(account: String, edit: Boolean): Claim = withContext(ordered) {
         val name = account.lowercase()
         val claim = locking {
             val now = now()
@@ -172,7 +174,7 @@ class DatabaseWorlds(
                     it[world] = worldId
                     it[since] = now
                 }
-                holder == worldId && !row[SessionsTable.leaving] -> return@locking Claim.Held
+                holder == worldId && (edit || !row[SessionsTable.leaving]) -> return@locking Claim.Held
                 holder == worldId || expired(holder!!, now) -> SessionsTable.update({ SessionsTable.account eq name }) {
                     it[world] = worldId
                     it[leaving] = false
@@ -259,31 +261,53 @@ class DatabaseWorlds(
     override suspend fun reserveName(name: String, account: String): Boolean {
         val display = name.lowercase()
         val owner = account.lowercase()
-        val reserved = withContext(Dispatchers.IO) {
-            locking {
-                val now = now()
-                NamesTable.deleteWhere { since less now - NAME_EXPIRY_MS }
-                NamesTable.insertIgnore {
-                    it[NamesTable.name] = display
-                    it[NamesTable.account] = owner
-                    it[since] = now
-                }
-                val holder = NamesTable.selectAll().where { NamesTable.name eq display }.forUpdate().single()[NamesTable.account]
-                if (holder != owner) {
-                    return@locking false
-                }
-                val free = !nameUsed(display, owner)
-                if (free) {
-                    // Only the last one asked for is kept
-                    NamesTable.deleteWhere { (NamesTable.account eq owner) and (NamesTable.name neq display) }
-                } else {
-                    NamesTable.deleteWhere { NamesTable.name eq display }
-                }
-                free
+        try {
+            while (true) {
+                // Again if whoever had it gave it up just now
+                return withContext(Dispatchers.IO) { reserve(display, owner) } ?: continue
             }
+        } finally {
+            withContext(NonCancellable + game) {}
         }
-        withContext(game) {}
-        return reserved
+    }
+
+    /**
+     * @return null if it was reserved by someone who has since given it up
+     */
+    private fun reserve(display: String, owner: String): Boolean? = locking {
+        val now = now()
+        NamesTable.deleteWhere { since less now - NAME_EXPIRY_MS }
+        NamesTable.insertIgnore {
+            it[name] = display
+            it[account] = owner
+            it[since] = now
+        }
+        val holder = NamesTable.selectAll().where { NamesTable.name eq display }.forUpdate().singleOrNull()?.get(NamesTable.account) ?: return@locking null
+        if (holder != owner) {
+            return@locking false
+        }
+        val free = !nameUsed(display, owner)
+        if (free) {
+            // Only the last one asked for is kept
+            NamesTable.deleteWhere { (account eq owner) and (name neq display) }
+        } else {
+            NamesTable.deleteWhere { name eq display }
+        }
+        free
+    }
+
+    override suspend fun releaseName(name: String, account: String) {
+        try {
+            withContext(Dispatchers.IO) {
+                locking {
+                    NamesTable.deleteWhere { (NamesTable.name eq name.lowercase()) and (NamesTable.account eq account.lowercase()) }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.error(e) { "Unable to give up the name '$name' of $account." }
+        }
     }
 
     /**
@@ -418,6 +442,7 @@ class DatabaseWorlds(
         val properties = Properties().apply {
             this["user"] = username
             this["password"] = password
+            this["ApplicationName"] = "world $worldId messages"
         }
         return DriverManager.getConnection(url, properties).also { listener = it }
     }
@@ -426,19 +451,22 @@ class DatabaseWorlds(
         var next: Connection? = first
         while (scope.isActive) {
             try {
-                val reconnected = next == null
                 (next ?: connect().also { locked = false }).use { connection ->
                     next = null
                     connection.createStatement().use { it.execute("LISTEN $CHANNEL") }
-                    if (reconnected) {
-                        withContext(game) { handlers[Worlds.RECONNECTED]?.invoke(emptyList()) }
-                    }
+                    withContext(game) { handlers[Worlds.MISSED]?.invoke(emptyList()) }
                     val notifications = connection.unwrap(PGConnection::class.java)
                     while (scope.isActive) {
                         if (!locked) {
                             locked = lock(connection)
                         }
-                        for (notification in notifications.getNotifications(LISTEN_MS) ?: continue) {
+                        val received = notifications.getNotifications(LISTEN_MS)
+                        if (received.isNullOrEmpty()) {
+                            // Waiting for messages doesn't fail when the database is gone without closing the connection
+                            check(connection.isValid(VALID_SECONDS)) { "Connection for messages from other worlds was lost." }
+                            continue
+                        }
+                        for (notification in received) {
                             received(notification.parameter)
                         }
                     }
@@ -500,6 +528,7 @@ class DatabaseWorlds(
         private const val HEARTBEAT_MS = 10_000L
         private const val LISTEN_MS = 1_000
         private const val RECONNECT_MS = 1_000L
+        private const val VALID_SECONDS = 5
         private const val CHANNEL = "worlds"
         private const val LOCK = 0x766f6964
         private const val LOCK_MS = 2_000L

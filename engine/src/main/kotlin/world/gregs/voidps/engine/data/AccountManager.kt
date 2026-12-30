@@ -148,6 +148,10 @@ class AccountManager(
             return
         }
         player["logged_out"] = true
+        if (!player.contains("bot")) {
+            // Now rather than once they're removed next tick, as they could be logging in to another world already
+            worlds.leaving(player.accountName)
+        }
         player.client?.logout(toLobby)
         if (safely) {
             player.strongQueue("logout") {

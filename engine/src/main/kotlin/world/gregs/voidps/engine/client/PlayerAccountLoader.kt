@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import world.gregs.voidps.engine.client.ui.Interfaces
@@ -63,6 +65,9 @@ class PlayerAccountLoader(
 ) : AccountLoader,
     AccountCreator {
     private val logger = InlineLogger()
+
+    // Shared by accounts with the same remainder, one for each account would never be cleaned up
+    private val refreshing = Array(64) { Mutex() }
 
     var update: Boolean = false
 
@@ -224,6 +229,7 @@ class PlayerAccountLoader(
         player.client = client
         player.interfaces = Interfaces(player)
         client.onDisconnecting {
+            worlds.leaving(player.accountName)
             withContext(gameContext) {
                 if (player in Lobby) {
                     // While still in the lobby as others are told where they left from
@@ -324,11 +330,14 @@ class PlayerAccountLoader(
         if (!worlds.shared) {
             return
         }
-        // Other worlds' messages arrive on the game thread, which can't wait for the database
-        val definition = withContext(Dispatchers.IO) { storage.name(username) } ?: return
-        withContext(gameContext) {
-            accountDefinitions.merge(mapOf(username to definition), emptyMap()) { account ->
-                saveQueue.saving(account) || Players.findByAccount(account) != null || Lobby.any { it.accountName == account }
+        // One at a time for each account, otherwise what was read first could be merged last
+        refreshing[username.lowercase().hashCode().mod(refreshing.size)].withLock {
+            // Other worlds' messages arrive on the game thread, which can't wait for the database
+            val definition = withContext(Dispatchers.IO) { storage.name(username) } ?: return
+            withContext(gameContext) {
+                accountDefinitions.merge(mapOf(username to definition), emptyMap()) { account ->
+                    saveQueue.saving(account) || Players.findByAccount(account) != null || Lobby.any { it.accountName == account }
+                }
             }
         }
     }
@@ -404,22 +413,25 @@ class PlayerAccountLoader(
                 return RegistrationResponse.EMAIL_IN_USE
             }
             if (!storage.create(player.copy())) {
-                withContext(gameContext) {
-                    accountDefinitions.remove(name)
-                }
+                discard(player)
+                // Made by another world without this one knowing
+                refresh(name)
                 return RegistrationResponse.EMAIL_IN_USE
             }
         } catch (e: Exception) {
             logger.error(e) { "Failed to create account for $name." }
-            withContext(gameContext) {
-                accountDefinitions.remove(name)
-            }
+            discard(player)
             return RegistrationResponse.UNAVAILABLE
         }
         worlds.send("account", name)
         AuditLog.info("registered $name from $hostname")
         logger.info { "Account registered for $name." }
         return RegistrationResponse.SUCCESS
+    }
+
+    private suspend fun discard(player: Player) {
+        withContext(gameContext) { accountDefinitions.remove(player.accountName) }
+        worlds.releaseName(player.name, player.accountName)
     }
 
     /**

@@ -2,6 +2,7 @@ package content.social.report
 
 import WorldTest
 import containsMessage
+import content.bot.Bot
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -146,6 +147,19 @@ internal class PunishmentsTest : WorldTest() {
 
         assertFalse(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
         assertTrue(moderator.containsMessage("The world 'offender' is on didn't answer."))
+    }
+
+    @Test
+    fun `Player is punished instead of a bot with their name`() = runTest {
+        createAccount("offender")
+        val bot = createPlayer(name = "shared_bot_1:offender")
+        bot["bot"] = Bot(bot)
+        bot["display_name"] = "offender"
+
+        assertEquals(0, punishments(worlds()).punish(moderator, "offender", Punishment.Ban))
+
+        assertFalse(bot.isBanned)
+        assertEquals(1, punishments(worlds()).punish(moderator, "offender", Punishment.Ban))
     }
 
     @Test

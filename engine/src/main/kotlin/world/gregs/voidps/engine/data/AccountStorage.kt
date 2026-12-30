@@ -70,7 +70,7 @@ class AccountStorage(
      */
     private suspend fun claim(name: String): Boolean {
         repeat(CLAIM_ATTEMPTS) { attempt ->
-            when (worlds.claim(name)) {
+            when (worlds.claim(name, edit = true)) {
                 Worlds.Claim.Granted -> return true
                 Worlds.Claim.Held -> return false
                 Worlds.Claim.Online -> if (attempt == 0) {

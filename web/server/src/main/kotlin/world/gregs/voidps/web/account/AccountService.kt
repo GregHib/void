@@ -120,19 +120,26 @@ class AccountService(
         if (definitions.taken(display, except = accountName) || !worlds.reserveName(display, accountName)) {
             throw nameTaken()
         }
-        val edited = storage.edit(
-            accountName,
-            online = { player ->
-                protect(player)
-                if (player.name != display) {
-                    player.rename(display)
-                }
-            },
-            offline = { save ->
-                protect(save)
-                save.rename(display)
-            },
-        )
+        var edited = false
+        try {
+            edited = storage.edit(
+                accountName,
+                online = { player ->
+                    protect(player)
+                    if (player.name != display) {
+                        player.rename(display)
+                    }
+                },
+                offline = { save ->
+                    protect(save)
+                    save.rename(display)
+                },
+            )
+        } finally {
+            if (!edited) {
+                worlds.releaseName(display, accountName)
+            }
+        }
         if (!edited) {
             throw ApiException.NotFound("account", name)
         }

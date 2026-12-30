@@ -25,7 +25,7 @@ class SharedWorlds(
             Script.launch { loader.refresh(account) }
         }
 
-        worlds.receive(Worlds.RECONNECTED) {
+        worlds.receive(Worlds.MISSED) {
             reloader.reload()
         }
 

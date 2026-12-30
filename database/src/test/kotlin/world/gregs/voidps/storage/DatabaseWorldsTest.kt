@@ -20,6 +20,7 @@ import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
 import world.gregs.voidps.type.Tile
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -255,16 +256,60 @@ class DatabaseWorldsTest : DatabaseTest {
     }
 
     @Test
+    fun `Name which was given up can be used by someone else`() = runBlocking<Unit> {
+        val first = world(1)
+        val second = world(2)
+        assertTrue(first.reserveName("Max", "bob"))
+
+        second.releaseName("Max", "jim")
+        assertFalse(second.reserveName("Max", "jim"))
+
+        first.releaseName("max", "Bob")
+        assertTrue(second.reserveName("Max", "jim"))
+    }
+
+    @Test
+    fun `Names can be asked for and given up at the same time`() = runBlocking<Unit> {
+        val worlds = listOf(world(1), world(2))
+        val asked = List(4) { i ->
+            async(Dispatchers.Default) {
+                repeat(25) {
+                    if (worlds[i % 2].reserveName("Max", "account$i")) {
+                        worlds[i % 2].releaseName("Max", "account$i")
+                    }
+                }
+            }
+        }
+        asked.awaitAll()
+    }
+
+    @Test
+    fun `Editing an account which is leaving doesn't keep or give up its session`() = runBlocking {
+        val first = world(1)
+        val second = world(2)
+        first.claim("bob")
+        first.leaving("bob")
+        eventually { second.claim("bob").takeIf { it == Claim.Leaving } }
+
+        assertEquals(Claim.Held, first.claim("bob", edit = true))
+        assertEquals(Claim.Leaving, second.claim("bob"))
+
+        assertEquals(Claim.Granted, first.claim("bob"))
+        assertEquals(Claim.Online, second.claim("bob"))
+    }
+
+    @Test
     fun `Told when messages could have been missed`() = runBlocking {
-        val world = world(1)
-        var reconnected = 0
-        world.receive(Worlds.RECONNECTED) { reconnected++ }
-        listening(1)
-        assertEquals(0, reconnected)
+        val missed = AtomicInteger()
+        val world = create(1)
+        world.receive(Worlds.MISSED) { missed.incrementAndGet() }
+        start(world)
+        // Accounts could have changed between loading them and listening
+        eventually { Unit.takeIf { missed.get() == 1 } }
 
-        transaction { exec("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") {} }
+        transaction { exec("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name LIKE 'world % messages'") {} }
 
-        eventually { Unit.takeIf { reconnected == 1 } }
+        eventually { Unit.takeIf { missed.get() == 2 } }
     }
 
     @Test
@@ -285,7 +330,17 @@ class DatabaseWorldsTest : DatabaseTest {
         assertTrue(second.blocked("jim", "1.1.1.1"))
     }
 
-    private fun world(id: Int, settings: Map<String, String> = mapOf("rate" to "1.0", "keys" to "a"), changed: (String, SharedPlayer?) -> Unit = { _, _ -> }) = DatabaseWorlds(
+    private fun world(id: Int, settings: Map<String, String> = mapOf("rate" to "1.0", "keys" to "a"), changed: (String, SharedPlayer?) -> Unit = { _, _ -> }) = create(id, settings).also {
+        it.changed(changed)
+        start(it)
+    }
+
+    private fun start(world: DatabaseWorlds) {
+        world.start()
+        worlds.add(world)
+    }
+
+    private fun create(id: Int, settings: Map<String, String> = mapOf("rate" to "1.0", "keys" to "a")) = DatabaseWorlds(
         worldId = id,
         settings = settings,
         url = DatabaseTest.url,
@@ -295,18 +350,14 @@ class DatabaseWorldsTest : DatabaseTest {
         listing = { WorldListing(id, 0) },
         present = { present[id] ?: emptySet() },
         saving = { it in saving },
-    ).also {
-        it.changed(changed)
-        it.start()
-        worlds.add(it)
-    }
+    )
 
     private fun silence(id: Int) = transaction {
         WorldsTable.update({ WorldsTable.id eq id }) { it[heartbeat] = 0 }
     }
 
     private suspend fun listening(count: Int) = eventually {
-        Unit.takeIf { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") { it.next() && it.getInt(1) >= count } }!! }
+        Unit.takeIf { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE application_name LIKE 'world % messages' AND query NOT LIKE '%advisory%'") { it.next() && it.getInt(1) >= count } }!! }
     }
 
     /**

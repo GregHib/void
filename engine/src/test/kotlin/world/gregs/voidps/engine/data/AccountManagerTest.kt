@@ -1,6 +1,7 @@
 package world.gregs.voidps.engine.data
 
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.verify
@@ -214,6 +215,26 @@ class AccountManagerTest : KoinMock() {
         manager.logout(player, true, toLobby = true)
         GameLoop.tick += 2
         World.run()
+    }
+
+    @Test
+    fun `Other worlds know a player is leaving before they can log in there`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        val client: Client = mockk(relaxed = true)
+        manager = AccountManager(accountDefinitions, saveQueue, connectionQueue, AppearanceOverrides(), worlds)
+        val player = Player(accountName = "name")
+        player.client = client
+        val bot = Player(accountName = "robot")
+        bot["bot"] = true
+
+        manager.logout(player, safely = true)
+        manager.logout(bot, safely = true)
+
+        coVerifyOrder {
+            worlds.leaving("name")
+            client.disconnect()
+        }
+        verify(exactly = 0) { worlds.leaving("robot") }
     }
 
     @Test

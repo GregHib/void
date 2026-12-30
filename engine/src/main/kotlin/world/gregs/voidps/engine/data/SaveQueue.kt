@@ -178,7 +178,6 @@ class SaveQueue(
         if (!bot && player["logged_out", false]) {
             // After it's pending so an earlier save finishing now can't release it before this one is written
             leaving.add(player.accountName)
-            worlds.leaving(player.accountName)
         }
     }
 

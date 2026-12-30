@@ -124,7 +124,7 @@ internal class AccountStorageTest : KoinMock() {
     @Test
     fun `Account is logged out of another world before it's edited`() = runTest {
         val worlds: Worlds = mockk(relaxed = true)
-        coEvery { worlds.claim("bob") } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Online, Worlds.Claim.Leaving, Worlds.Claim.Granted)
+        coEvery { worlds.claim("bob", edit = true) } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Online, Worlds.Claim.Leaving, Worlds.Claim.Granted)
         saveQueue = SaveQueue(files, worlds = worlds)
         storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
 
@@ -133,7 +133,7 @@ internal class AccountStorageTest : KoinMock() {
         assertEquals("new", saved["bob"]?.password)
         coVerifyOrder {
             worlds.send("kick", "bob")
-            worlds.claim("bob")
+            worlds.claim("bob", edit = true)
             worlds.release("bob")
             worlds.send("account", "bob")
         }
@@ -143,7 +143,7 @@ internal class AccountStorageTest : KoinMock() {
     @Test
     fun `Account in the lobby stays claimed after it's edited`() = runTest {
         val worlds: Worlds = mockk(relaxed = true)
-        coEvery { worlds.claim("bob") } returns Worlds.Claim.Held
+        coEvery { worlds.claim("bob", edit = true) } returns Worlds.Claim.Held
         storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
 
         assertTrue(storage.edit("bob", none, password))

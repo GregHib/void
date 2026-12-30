@@ -63,9 +63,14 @@ class AccountDefinitions(
      * Removes an account added with [add] which failed to persist
      */
     fun remove(accountName: String) {
-        val displayName = displayNames.remove(accountName.lowercase()) ?: return
-        definitions.remove(displayName.lowercase())
-        clans.remove(displayName.lowercase())
+        val displayName = displayNames.remove(accountName.lowercase())?.lowercase() ?: return
+        // Another world could have given the name to someone else in the meantime
+        if (definitions[displayName]?.accountName.equals(accountName, ignoreCase = true)) {
+            definitions.remove(displayName)
+        }
+        if (clans[displayName]?.owner.equals(accountName, ignoreCase = true)) {
+            clans.remove(displayName)
+        }
     }
 
     fun clan(displayName: String) = clans[displayName.lowercase()]

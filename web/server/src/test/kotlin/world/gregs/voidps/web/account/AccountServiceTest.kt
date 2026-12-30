@@ -24,6 +24,7 @@ import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.config.VariableDefinition
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
@@ -54,6 +55,7 @@ internal class AccountServiceTest {
     private lateinit var loader: PlayerAccountLoader
     private lateinit var accounts: AccountManager
     private lateinit var saveQueue: SaveQueue
+    private lateinit var storage: AccountStorage
     private lateinit var service: AccountService
     private val saved = mutableMapOf<String, PlayerSave>()
     private var online: Player? = null
@@ -117,7 +119,7 @@ internal class AccountServiceTest {
         }
         saveQueue = SaveQueue(files)
         val dispatcher = UnconfinedTestDispatcher()
-        val storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, dispatcher, dispatcher)
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, dispatcher, dispatcher)
         service = AccountService(loader, storage, accounts, definitions, RegistrationLimiter(2, 60_000L) { 0L })
     }
 
@@ -320,6 +322,21 @@ internal class AccountServiceTest {
         assertEquals("hash", saved["Mod Bob"]?.password)
         assertEquals("Mod Bob", saved["Mod Bob"]?.variables?.get("display_name"))
         assertEquals("Mod Bob", definitions.get("Mod Bob")?.accountName)
+    }
+
+    @Test
+    fun `Name is given up when an account couldn't be renamed`() = runTest {
+        account("Mod Bob", "Mod Bob", "rights" to "mod")
+        account("Jim", "Jim")
+        val worlds: Worlds = mockk(relaxed = true)
+        coEvery { worlds.reserveName(any(), any()) } returns true
+        service = AccountService(loader, storage, accounts, definitions, RegistrationLimiter(2, 60_000L) { 0L }, worlds)
+
+        assertThrows<ApiException.Forbidden> { service.rename("Mod Bob", "Max") }
+        coVerify(exactly = 1) { worlds.releaseName("Max", "Mod Bob") }
+
+        service.rename("Jim", "Max")
+        coVerify(exactly = 0) { worlds.releaseName(any(), "Jim") }
     }
 
     @Test

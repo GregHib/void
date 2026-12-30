@@ -1,9 +1,12 @@
 package world.gregs.voidps.engine.client
 
 import io.mockk.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -33,6 +36,7 @@ import world.gregs.voidps.network.login.protocol.encode.login
 import world.gregs.voidps.network.login.registration.RegistrationResponse
 import world.gregs.voidps.type.Tile
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -420,6 +424,41 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     }
 
     @Test
+    fun `Name is given up when an account couldn't be created`() = runTest {
+        val worlds = shareAccounts()
+        createResult = false
+        assertEquals(RegistrationResponse.EMAIL_IN_USE, loader.create("jim@example.com", "hash", displayName = "Max", hostname = "localhost"))
+        createException = IOException("Connection lost")
+        assertEquals(RegistrationResponse.UNAVAILABLE, loader.create("jim@example.com", "hash", displayName = "Max", hostname = "localhost"))
+
+        coVerify(exactly = 2) { worlds.releaseName("Max", "jim@example.com") }
+        assertNull(definitions.get("Max"))
+    }
+
+    @Test
+    fun `Account another world is changing repeatedly ends up with the last change`() = runBlocking {
+        val reads = AtomicInteger()
+        val reading = AtomicInteger()
+        var overlapped = false
+        storage = object : Storage by storage {
+            override fun name(accountName: String): AccountDefinition {
+                overlapped = overlapped || reading.incrementAndGet() > 1
+                val read = reads.incrementAndGet()
+                // Earlier reads take longer
+                Thread.sleep(20L * (5 - read))
+                reading.decrementAndGet()
+                return AccountDefinition("jim", "Name$read", "", "hash$read")
+            }
+        }
+        shareAccounts()
+
+        List(4) { launch(Dispatchers.Default) { loader.refresh("jim") } }.joinAll()
+
+        assertFalse(overlapped)
+        assertEquals("Name4", definitions.getByAccount("jim")?.displayName)
+    }
+
+    @Test
     fun `Slow claim is still used`() = runTest {
         playerSave = save()
         val client: Client = mockk(relaxed = true)
@@ -465,6 +504,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
 
         val left = launch { leave.captured() }
         delay(500)
+        // Known to the world they might be logging in to while they're saved
+        verify(exactly = 1) { worlds.leaving("name") }
         verify(exactly = 0) { worlds.release(any()) }
 
         locks.unlock("name")

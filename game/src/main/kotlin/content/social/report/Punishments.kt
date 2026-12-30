@@ -1,6 +1,7 @@
 package content.social.report
 
 import com.github.michaelbull.logging.InlineLogger
+import content.social.friend.findOnline
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
@@ -124,7 +125,7 @@ class Punishments(
 
     private fun account(displayName: String): String? {
         val name = displayName.replace('_', ' ')
-        return (Players.find(name)?.accountName ?: accounts.get(name)?.accountName ?: accounts.getByAccount(displayName)?.accountName)
+        return findOnline(name)?.accountName ?: accounts.get(name)?.accountName ?: accounts.getByAccount(displayName)?.accountName
     }
 
     private suspend fun punish(player: Player, type: Punishment, hours: Int, rule: Rule?): Int {

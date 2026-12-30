@@ -1,5 +1,7 @@
 package world.gregs.voidps.engine.entity.character.player
 
+import java.util.concurrent.CopyOnWriteArrayList
+
 /**
  * Players logged in to the lobby, who can use friends, private messages and friends chat without being in the world.
  * They're never in [Players], and should only be accessed from the game thread.
@@ -9,7 +11,8 @@ object Lobby : Iterable<Player> {
     const val WORLD_ID = 1100
     const val WORLD_NAME = "Lobby"
 
-    private val players = mutableListOf<Player>()
+    // Also read by the thread stopping the server
+    private val players = CopyOnWriteArrayList<Player>()
 
     /**
      * Players are compared by index so everyone outside of the world needs one no world player has; -1 is the default.

@@ -1,6 +1,7 @@
 package content.social
 
 import WorldTest
+import content.bot.Bot
 import content.social.clan.clan
 import content.social.clan.ownClan
 import io.mockk.*
@@ -71,6 +72,35 @@ internal class SharedPlayersTest : WorldTest() {
             verify { client.sendFriendsList(match { it.single().name == name && it.single().world == 0 }) }
         }
         verify { client.sendFriendsList(match { it.single().name == "lobby" && it.single().worldName == "Lobby" }) }
+    }
+
+    @Test
+    fun `Bots don't get what's meant for the player with their name`() {
+        val (bot, botClient) = createClient("shared_bot_1:Bob")
+        bot["bot"] = Bot(bot)
+        bot["display_name"] = "Bob"
+        val (player, client) = createClient("player")
+
+        player.instructions.trySend(ChatPrivate("Bob", "hello"))
+        tick()
+        verify(exactly = 1) { botClient.privateChatFrom("player", 0, any()) }
+
+        get<AccountDefinitions>().merge(mapOf("bob" to AccountDefinition("bob", "Bob", "", "")), emptyMap()) { false }
+        player.instructions.trySend(ChatPrivate("Bob", "hello"))
+        player.instructions.trySend(FriendAdd("Bob"))
+        tick()
+        verify(exactly = 1) {
+            client.message("Unable to send message - player unavailable.", any(), any(), any(), any())
+            client.sendFriendsList(match { it.single().name == "Bob" && it.single().world == 0 })
+        }
+
+        val (_, remote) = remote("bob", variables = mapOf("display_name" to "Bob"))
+        player.instructions.trySend(ChatPrivate("Bob", "hello"))
+        tick()
+        verify(exactly = 1) {
+            remote.privateChatFrom("player", 0, any())
+            botClient.privateChatFrom("player", 0, any())
+        }
     }
 
     @Test

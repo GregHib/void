@@ -1,5 +1,7 @@
 package world.gregs.voidps.engine.entity.character.player
 
+import com.github.michaelbull.logging.InlineLogger
+import kotlinx.coroutines.CancellationException
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
@@ -11,6 +13,8 @@ import world.gregs.voidps.network.login.protocol.encode.sendFriendsList
 import world.gregs.voidps.network.login.protocol.visual.VisualMask
 import world.gregs.voidps.network.login.protocol.visual.update.player.Appearance
 import world.gregs.voidps.network.login.protocol.visual.update.player.MoveType
+
+private val logger = InlineLogger("PlayerVisuals")
 
 fun Player.flagMovementType() = visuals.flag(VisualMask.MOVEMENT_TYPE_MASK)
 
@@ -99,7 +103,26 @@ fun Player.nameTaken(name: String): Boolean = get<AccountDefinitions>().taken(na
 /**
  * Whether [name] can be given to this player, keeping it for them if it can. Continues on the game thread.
  */
-suspend fun Player.claimName(name: String): Boolean = !nameTaken(name) && get<Worlds>().reserveName(name, accountName)
+suspend fun Player.claimName(name: String): Boolean {
+    if (nameTaken(name)) {
+        return false
+    }
+    val worlds: Worlds = get()
+    val reserved = try {
+        worlds.reserveName(name, accountName)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logger.error(e) { "Unable to reserve the name '$name' for $accountName." }
+        return false
+    }
+    if (reserved && this["logged_out", false]) {
+        // Already saved, a name given now would be lost
+        worlds.releaseName(name, accountName)
+        return false
+    }
+    return reserved
+}
 
 /**
  * Changes the display name and notifies online friends of the new name

@@ -65,6 +65,19 @@ class AccountDefinitionsTest {
     }
 
     @Test
+    fun `Remove leaves an account which has been given the same name`() {
+        definitions.merge(mapOf("one" to definition("one", "Max", hash = "one_hash")), mapOf("one" to clan("one", "Max"))) { false }
+        definitions.merge(mapOf("two" to definition("two", "Max", hash = "two_hash")), mapOf("two" to clan("two", "Max"))) { false }
+
+        definitions.remove("one")
+
+        assertEquals("two", definitions.get("Max")?.accountName)
+        assertEquals("two_hash", definitions.getByAccount("two")?.passwordHash)
+        assertEquals("two", definitions.clan("Max")?.owner)
+        assertNull(definitions.getByAccount("one"))
+    }
+
+    @Test
     fun `Remove unknown account is ignored`() {
         definitions.remove("missing")
 
