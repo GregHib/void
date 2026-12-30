@@ -244,6 +244,7 @@ class WiseOldMan : Script {
         option<Happy>("Could you check my items for junk, please?") {
             choice {
                 option<Happy>("Could you check my bank for junk, please?") {
+                    set("klept_old_man_ia_task", true)
                     checkJunk(bank, "bank")
                 }
                 option<Happy>("Could you check my inventory for junk, please?") {

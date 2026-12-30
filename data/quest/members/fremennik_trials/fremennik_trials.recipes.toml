@@ -1,0 +1,20 @@
+# https://runescape.wiki/w/Transcript:The_Fremennik_Trials
+[unstrung_lyre]
+skill = "crafting"
+level = 40
+xp = 1.0
+ticks = 2
+requires = ["knife"]
+remove = ["branch"]
+add = ["unstrung_lyre"]
+message = "You craft an unstrung lyre out of the branch."
+animation = "fletching_log"
+
+[lyre]
+skill = "fletching"
+level = 25
+xp = 1.0
+ticks = 2
+remove = ["unstrung_lyre", "golden_wool"]
+add = ["lyre"]
+message = "You attach the golden strings to the lyre."

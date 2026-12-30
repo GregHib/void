@@ -86,6 +86,9 @@ class Weaving : Script {
                 is TransactionError.None -> {
                     val xp = row.int("xp") / 10.0
                     exp(Skill.Crafting, xp)
+                    if (obj.id == "loom_falador_farm" && product == "basket") {
+                        set("fruit_of_the_loom_task", true)
+                    }
                     weave(obj, row, amount - 1)
                 }
                 else -> logger.warn { "Error making $row" }

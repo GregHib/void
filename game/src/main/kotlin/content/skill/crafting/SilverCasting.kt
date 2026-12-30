@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -102,6 +103,9 @@ class SilverCasting : Script {
                 inventory.replace("silver_bar", product)
             }
             exp(Skill.Crafting, exp / 10.0)
+            if (product == "unstrung_symbol" && tile in Areas["lumbridge_furnace"]) {
+                set("made_to_order_task", true)
+            }
             make(item, amount - 1)
         }
     }

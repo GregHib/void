@@ -20,12 +20,14 @@ kept = "Reclaim"
 
 [enchanted_lyre]
 id = 3690
+tradeable = false
 slot = "Weapon"
 examine = "A musical instrument that I can magically play."
 weight = 1.814
 
 [enchanted_lyre_1]
 id = 3691
+tradeable = false
 weight = 1.814
 charges = 1
 degrade = "enchanted_lyre"

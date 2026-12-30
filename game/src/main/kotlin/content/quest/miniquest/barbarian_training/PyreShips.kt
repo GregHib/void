@@ -105,6 +105,10 @@ class PyreShips(val drops: DropTables, val stepValidator: StepValidator) : Scrip
             }
             exp(Skill.Crafting, log.int("crafting_xp") / 10.0)
             exp(Skill.Firemaking, log.int("firemaking_xp") / 10.0)
+            when (log.rowId) {
+                "arctic_pine_logs" -> set("pyre_at_will_task", true)
+                "magic_logs" -> set("no_smoke_without_pyre_task", true)
+            }
             if (bones == "chewed_bones") {
                 // Removed once it has ascended
                 val npc = NPCs.add("peaceful_barbarian_spirit", target.tile, ticks = 7)

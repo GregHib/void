@@ -1,5 +1,6 @@
 package content.area.misthalin.draynor_village
 
+import content.achievement.tasks
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
 import content.quest.quest
@@ -22,14 +23,13 @@ class Ned : Script {
             choice {
                 otherThings(this@npcOperate)
                 rope()
+                tasks("lumbridge_draynor_medium", "lumbridge_draynor_hard")
                 option<Neutral>("No thanks, Ned. I don't need any.") {
                     npc<Neutral>("Well, old Neddy is always here if you do. Tell your friends. I can always be using the business.")
                 }
             }
         }
     }
-
-    // TODO add achievement dialogue
 
     fun ChoiceOption.wig() {
         option<Quiz>("How about some sort of wig?") {

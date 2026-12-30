@@ -1,5 +1,7 @@
 package content.skill.crafting
 
+import content.achievement.Tasks
+import content.achievement.taskRewardWorn
 import content.entity.player.dialogue.type.makeAmount
 import content.entity.player.dialogue.type.makeAmountIndex
 import content.quest.quest
@@ -9,6 +11,7 @@ import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -20,13 +23,14 @@ import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.engine.queue.weakQueue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 class SpinningWheel : Script {
 
     val fibres = listOf(
         Item("wool"),
         Item("black_wool"),
-        Item("golden_wool"),
+        Item("golden_fleece"),
         Item("flax"),
         Item("sinew"),
         Item("tree_roots"),
@@ -43,7 +47,7 @@ class SpinningWheel : Script {
     init {
         objectOperate("Spin", "spinning_wheel*", arrive = false) { (target) ->
             val availableFibres = fibres.filter { fibre ->
-                (fibre.id != "black_wool" || quest("sheep_shearer_miniquest") == "started") && (fibre.id != "golden_wool" || questStarted("fremennik_trials"))
+                (fibre.id != "black_wool" || quest("sheep_shearer_miniquest") == "started") && (fibre.id != "golden_fleece" || questStarted("fremennik_trials"))
             }
             val strings = availableFibres.map {
                 if (it.id == "tree_roots") "crossbow_string" else Tables.item("spinning.${it.id}.product")
@@ -115,13 +119,25 @@ class SpinningWheel : Script {
         obj.anim("spinning_wheel")
         anim("spinning")
         sound("spinning")
-        weakQueue("spin", 3) {
+        // Source: "Seer's headband 3" page of the RuneScape Wiki, January 2011
+        val fast = tile in Areas["seers_village_spinning_wheel"] && taskRewardWorn("seers_headband", EquipSlot.Hat) >= 2
+        weakQueue("spin", if (fast) 2 else 3) {
             if (!inventory.replace(id, item)) {
                 message("You need some ${id.toLowerSpaceCase()} in order to make a ${item.toLowerSpaceCase()}.")
                 return@weakQueue
             }
             val xp = row.int("xp") / 10.0
             exp(Skill.Crafting, xp)
+            if (item == "bowstring" && tile in Areas["seers_village_spinning_wheel"]) {
+                Tasks.count(this, "another_string_to_your_bow_task", 5)
+                Tasks.step(this, "the_long_of_it_task", item)
+            }
+            if (item == "crossbow_string" && (tile in Areas["yanille"] || tile in Areas["witchaven"])) {
+                Tasks.step(this, "almost_made_in_ardougne_task", item)
+            }
+            if (item == "ball_of_wool" && tile in Areas["lumbridge"]) {
+                Tasks.step(this, "building_up_strength_task", item)
+            }
             spin(obj, row, amount - 1)
         }
     }

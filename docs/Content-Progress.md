@@ -123,7 +123,13 @@ Ongoing list of game content added to keep people aware of what exists and what 
 
 ## Achievement Diary's
 
-- Lumbridge Easy
+- Lumbridge & Draynor
+- Varrock
+- Falador
+- Seers' Village
+- Ardougne
+- Karamja
+- Fremennik
 
 ## Players
 

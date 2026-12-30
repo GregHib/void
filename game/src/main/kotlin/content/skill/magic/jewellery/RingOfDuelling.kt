@@ -18,7 +18,9 @@ class RingOfDuelling : Script {
                     jewelleryTeleport(this, it.inventory, it.slot, Areas["duel_arena_teleport"])
                 }
                 option("Castle Wars Arena.") {
-                    jewelleryTeleport(this, it.inventory, it.slot, Areas["castle_wars_teleport"])
+                    if (jewelleryTeleport(this, it.inventory, it.slot, Areas["castle_wars_teleport"])) {
+                        set("no_time_to_lose_task", true)
+                    }
                 }
                 option("Mobilising Armies Command Centre.") {
                     jewelleryTeleport(this, it.inventory, it.slot, Areas["mobilising_armies_teleport"])
@@ -47,6 +49,8 @@ class RingOfDuelling : Script {
             "Fist of Guthix" -> "fist_of_guthix_teleport"
             else -> return
         }
-        jewelleryTeleport(player, option.inventory, option.slot, Areas[area])
+        if (jewelleryTeleport(player, option.inventory, option.slot, Areas[area]) && area == "castle_wars_teleport") {
+            player["no_time_to_lose_task"] = true
+        }
     }
 }

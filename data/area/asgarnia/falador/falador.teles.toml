@@ -25,7 +25,7 @@ option = "Climb-down"
 tile = { x = 2915, y = 3323, level = 1 }
 delta = { level = -1 }
 
-[11888]
+[dark_wizards_tower_staircase_up]
 option = "Climb-up"
 tile = { x = 2907, y = 3334 }
 to = { x = 2908, y = 3336, level = 1 }
@@ -122,7 +122,7 @@ option = "Climb-down"
 tile = { x = 2971, y = 3371, level = 1 }
 delta = { y = -4, level = -1 }
 
-[11729]
+[falador_castle_staircase_up]
 option = "Climb-up"
 tile = { x = 2954, y = 3338 }
 to = { x = 2956, y = 3338, level = 1 }
@@ -132,7 +132,7 @@ option = "Climb-down"
 tile = { x = 2955, y = 3338, level = 1 }
 to = { x = 2955, y = 3337 }
 
-[11729]
+[falador_castle_staircase_up]
 option = "Climb-up"
 tile = { x = 2960, y = 3338, level = 1 }
 to = { x = 2959, y = 3339, level = 2 }
@@ -142,7 +142,7 @@ option = "Climb-down"
 tile = { x = 2960, y = 3339, level = 2 }
 to = { x = 2960, y = 3340, level = 1 }
 
-[11729]
+[falador_castle_staircase_up]
 option = "Climb-up"
 tile = { x = 2957, y = 3338, level = 2 }
 to = { x = 2959, y = 3338, level = 3 }
@@ -344,7 +344,7 @@ option = "Climb-down"
 tile = { x = 3019, y = 3343, level = 1 }
 delta = { x = -4, level = -1 }
 
-[11729]
+[falador_castle_staircase_up]
 option = "Climb-up"
 tile = { x = 3011, y = 3338 }
 to = { x = 3011, y = 3337, level = 1 }

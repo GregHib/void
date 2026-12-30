@@ -145,3 +145,55 @@ id = 9336
 
 [paterdomus_railing_north]
 id = 9337
+
+[karamja_strong_tree]
+id = 17074
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_strong_tree_rope]
+id = 17075
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_strong_tree_grapple]
+id = 17076
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_strong_tree_grapple_south]
+id = 17077
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_crossbow_tree_north]
+id = 17056
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_crossbow_tree_north_rope]
+id = 17057
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_crossbow_tree_north_grapple]
+id = 17058
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_crossbow_tree_south]
+id = 17059
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_crossbow_tree_south_rope]
+id = 17060
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_crossbow_tree_south_grapple]
+id = 17061
+examine = "A sturdy tree with grapple marks on it."
+
+[karamja_wooden_log]
+id = 2332
+examine = "A nearly rotten wooden log that crosses the river."
+
+[draynor_manor_broken_railing]
+id = 37703
+examine = "Doesn't anyone fix things around here?"
+
+[combat_training_camp_railing]
+id = 19171
+examine = "Hmmm... I wonder if it's loose enough to get through."

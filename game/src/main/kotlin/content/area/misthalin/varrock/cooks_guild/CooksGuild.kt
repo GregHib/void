@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.cooks_guild
 
+import content.achievement.hasTaskReward
 import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -27,7 +28,7 @@ class CooksGuild : Script {
         }
 
         objectOperate("Open", "door_cooks_guild_achievement_closed") { (target) ->
-            if (levels.get(Skill.Cooking) < 99) {
+            if (levels.get(Skill.Cooking) < 99 && !hasTaskReward("varrock_hard")) {
                 statement("You must have completed the Varrock Achievement Diary Hard tasks or master the Cooking skill to gain entry.")
                 return@objectOperate
             }

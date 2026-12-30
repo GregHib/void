@@ -43,6 +43,9 @@ class FertileSoil : Script {
             addVarbit("patch_super_compost", target.id)
             message("You treat the ${target.patchName()} with supercompost.")
             exp(Skill.Magic, Tables.int("spells.fertile_soil.xp") / 10.0)
+            if (target.id.contains("catherby") || target.id == "farming_hops_patch_seers_village") {
+                set("moon_raker_task", true)
+            }
         }
     }
 }

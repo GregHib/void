@@ -266,6 +266,9 @@ class CastleWarsCatapult : Script {
         set("castle_wars_catapult_landing", GameLoop.tick + flight)
         set("castle_wars_catapult_firing", true)
         message("The catapult fires and...")
+        if (questCompleted("catapult_construction")) {
+            set("artillery_strike_task", true)
+        }
         catapult.anim("castle_wars_catapult_release")
         World.queue("castle_wars_catapult_ready_${catapult.tile.id}", RELEASE_TICKS) {
             catapult.anim("castle_wars_catapult_ready")

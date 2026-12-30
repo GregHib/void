@@ -1,5 +1,6 @@
 package content.skill.slayer.master
 
+import content.achievement.tasks
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
@@ -109,6 +110,9 @@ internal suspend fun Player.slayerMasterChat(master: String) {
             option<Quiz>("What is that cape you're wearing?") {
                 skillcapeMasterDialogue(Skill.Slayer, "an incredible student")
             }
+        }
+        if (master == "vannaka") {
+            tasks("varrock_hard", "varrock_elite")
         }
         option<Neutral>("Er...nothing... ")
     }

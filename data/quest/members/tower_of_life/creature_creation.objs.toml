@@ -1,0 +1,7 @@
+[symbol_of_life]
+id = 21893
+examine = "A symbol used to create life."
+
+[creature_creation_ladder]
+id = 17974
+examine = "It leads out of the basement."

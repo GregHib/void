@@ -15,15 +15,23 @@ class Hydra : Script {
     init {
         // Regrowth - the hydra regrows a felled tree from its stump. Object-target special through
         // the scroll + points gate, so it only charges on a real regrow. Farming-patch trees are
-        // player-side variables rather than world stumps, so they're beyond the hydra's power.
+        // player-side variables rather than world stumps.
         FamiliarSpecialMoves.obj("hydra_familiar") { stump ->
-            if (!stump.id.endsWith("_stump") || stump.id.startsWith("farming_")) {
+            val patch: String? = if (stump.id.startsWith("farming_")) get<String>(stump.id) else null
+            if (patch?.endsWith("_stump") == false || patch == null && !stump.id.endsWith("_stump")) {
                 message("Your familiar can only regrow the stumps of felled trees.")
                 return@obj false
             }
             val hydra = follower ?: return@obj false
             hydra.anim("regrowth")
             hydra.gfx("regrowth")
+            if (patch != null) {
+                set(stump.id, patch.replace("_stump", "_life1"))
+                if (stump.id == "farming_tree_patch_falador") {
+                    set("ive_changed_my_mind_task", true)
+                }
+                return@obj true
+            }
             // Fire the stump's pending regrow timer to bring the tree back at once; a stump with no
             // timer is itself a replacement, so removing it restores the original tree.
             if (!GameObjects.timers.execute(stump)) {

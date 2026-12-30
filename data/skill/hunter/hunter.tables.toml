@@ -153,6 +153,17 @@ fail_anim = "ferret_fail"
 loot = ["ferret"]
 chance = [41, 255]
 
+# Source: "Monkey (pet)" page of the RuneScape Wiki, January 2011
+[.monkey_brown]
+trap = "box_trap"
+caught_obj = "box_trap_monkey_brown"
+level = 27
+xp = 1000
+bait = "banana"
+catch_anim = "ferret_catch" # TODO animations are unknown
+fail_anim = "ferret_fail"
+chance = [41, 255] # TODO unknown, same as a ferret
+
 [.chinchompa]
 trap = "box_trap"
 caught_obj = "box_trap_chinchompa"

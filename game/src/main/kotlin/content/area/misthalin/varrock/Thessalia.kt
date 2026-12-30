@@ -129,6 +129,7 @@ class Thessalia : Script {
             npc<Neutral>("You're not able to try on my clothes with all that armour. Take it off and then speak to me again.")
             return
         }
+        set("strike_a_pose_task", true)
         openDressingRoom("thessalias_makeovers")
     }
 

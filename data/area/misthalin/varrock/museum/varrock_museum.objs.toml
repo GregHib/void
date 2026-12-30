@@ -479,3 +479,7 @@ examine = "A table for cleaning specimens."
 [vm_rocks]
 id = 24557
 examine = "Looks like a pile of rocks."
+
+[vm_workmens_gate]
+id = 24536
+examine = "Only for the workmen."

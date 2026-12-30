@@ -1,3 +1,9 @@
 [jatizso_fishing_area]
 x = [2401, 2424]
 y = [3778, 3791]
+
+# Source: https://oldschool.runescape.wiki/w/Enchanted_lyre TODO confirm the tile for 2011
+[jatizso_lyre_teleport]
+x = [2409, 2409]
+y = [3809, 3809]
+tags = ["teleport"]

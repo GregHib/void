@@ -2,8 +2,10 @@ package content.area.misthalin.lumbridge.castle
 
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
+import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.*
 import content.quest.quest
+import content.quest.questCompleted
 import content.quest.questStarted
 import content.quest.refreshQuestJournal
 import world.gregs.voidps.engine.Script
@@ -76,11 +78,16 @@ class DukeHoracio : Script {
     }
 
     fun ChoiceOption.antiDragonShield(player: Player) {
-        if (!player.questStarted("dragon_slayer") || player.ownsItem("anti_dragon_shield")) {
+        if (!player.questStarted("dragon_slayer")) {
             return
         }
         option<Quiz>("I seek a shield that will protect me from dragonbreath.") {
-            if (quest("dragon_slayer") == "completed") {
+            set("always_be_prepared_task", true)
+            if (ownsItem("anti_dragon_shield")) {
+                npc<Neutral>("You already have a shield that will protect you from a dragon's fiery breath.") // TODO proper message
+                return@option
+            }
+            if (questCompleted("dragon_slayer")) {
                 npc<Quiz>("A knight going on a dragon quest, hmm? What dragon do you intend to slay?")
                 player<Idle>("Oh, no dragon in particular. I just feel like killing a dragon.")
                 npc<Idle>("Of course. Now you've slain Elvarg, you've earned the right to call the shield your own!")

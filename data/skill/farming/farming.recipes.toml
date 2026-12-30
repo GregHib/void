@@ -2,3 +2,15 @@
 requires = ["knife"]
 remove = ["evil_turnip"]
 add = ["carved_evil_turnip"]
+
+# Source: "Scarecrow" page of the RuneScape Wiki, January 2011
+[hay_sack_spear]
+remove = ["hay_sack", "bronze_spear"]
+add = ["hay_sack_spear"]
+
+[scarecrow]
+skill = "farming"
+level = 23
+xp = 25.0
+remove = ["hay_sack_spear", "watermelon"]
+add = ["scarecrow"]

@@ -3,10 +3,12 @@ package content.skill.agility.course
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.clearRenderEmote
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.renderEmote
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 
@@ -98,6 +100,9 @@ class BarbarianAdvanced : Script {
             if (agilityStage == 7) {
                 agilityStage = 0
                 inc("barbarian_course_advanced_laps")
+                if (equipped(EquipSlot.Chest).id == "agile_top") {
+                    set("limber_lumber_jumper_task", true)
+                }
                 exp(Skill.Agility, 615.0)
             }
         }

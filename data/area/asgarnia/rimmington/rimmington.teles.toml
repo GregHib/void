@@ -1,5 +1,5 @@
 # 11570 rimmington
-[25213]
+[crandor_climbing_rope]
 option = "Climb"
 tile = { x = 2833, y = 9657 }
 to = { x = 2834, y = 3258 }

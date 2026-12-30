@@ -45,6 +45,9 @@ class Fishing : Script {
         npcOperate("Bait", "fishing_spot_*") { (target) ->
             fish(this, target, "Bait")
         }
+        npcOperate("Fish", "fishing_spot_karamja_karambwan_*") { (target) ->
+            fish(this, target, "Bait")
+        }
         npcOperate("Cage", "fishing_spot_*") { (target) ->
             fish(this, target, "Cage")
         }
@@ -165,6 +168,7 @@ class Fishing : Script {
                         player.anim("barehand_${item.removePrefix("raw_")}")
                         player.barbarianTaskDone("barehand")
                     }
+                    completeTasks(player, target, item, tackle)
                     addCatch(player, item)
                     caught = true
                     break
@@ -181,6 +185,20 @@ class Fishing : Script {
         target.get<MutableSet<String>>("fishers")?.remove(player.name)
         player.softTimers.stop("fishing")
         player.clearAnim()
+    }
+
+    private fun completeTasks(player: Player, spot: NPC, fish: String, tackle: String) {
+        val barehand = tackle == BAREHAND
+        when {
+            spot.id == "fishing_spot_fishing_platform" -> player["fearless_fishing_task"] = true
+            spot.id.startsWith("fishing_spot_musa_point") -> player["fruity_catch_task"] = true
+            // The other two are along the river to the south
+            spot.id.startsWith("fishing_spot_rellekka") && !spot.id.endsWith("_4") && !spot.id.endsWith("_5") && fish != "raw_lobster" -> player["peer_off_the_pier_task"] = true
+            spot.id == "fishing_spot_jatizso_big_net" && fish == "raw_shark" && barehand -> player["jaws_breaker_task"] = true
+        }
+        if (fish == "raw_tuna" && barehand) {
+            player["fish_fingers_task"] = true
+        }
     }
 
     fun addCatch(player: Player, catch: String) {

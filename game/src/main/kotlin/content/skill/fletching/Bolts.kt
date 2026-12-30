@@ -1,7 +1,9 @@
 package content.skill.fletching
 
+import content.achievement.Tasks
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -51,6 +53,10 @@ class Bolts : Script {
             val totalExperience = (bolt.int("xp") / 10.0) * actualAmount
             exp(Skill.Fletching, totalExperience)
             message("You fletch $actualAmount bolts.", ChatType.Game)
+            when (createdBolt) {
+                "runite_bolts" if actualAmount == 10 && tile in Areas["tasks_varrock"] -> Tasks.step(this, "a_bolt_from_the_blue_task", createdBolt)
+                "adamant_bolts" if tile in Areas["tasks_seers_village"] -> Tasks.step(this, "make_a_bolt_for_it_task", createdBolt)
+            }
         }
     }
 }

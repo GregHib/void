@@ -1,0 +1,49 @@
+# Source: "Creature Creation" page of the RuneScape Wiki, January 2011
+[creature_creation]
+first = "item"
+second = "item"
+x = "int"
+y = "int"
+scroll = "string"
+
+[.newtroost]
+first = "feather"
+second = "eye_of_newt"
+x = 3058
+y = 4410
+scroll = "Feather of chicken and eye of newt"
+
+[.unicow]
+first = "cowhide"
+second = "unicorn_horn"
+x = 3018
+y = 4410
+scroll = "Horn of unicorn and hide of cow"
+
+[.spidine]
+first = "red_spiders_eggs"
+second = "raw_sardine"
+x = 3043
+y = 4361
+scroll = "Red spiders' eggs and a sardine raw"
+
+[.swordchick]
+first = "raw_swordfish"
+second = "raw_chicken"
+x = 3034
+y = 4361
+scroll = "Swordfish raw and chicken uncooked"
+
+[.jubster]
+first = "raw_jubbly"
+second = "raw_lobster"
+x = 3066
+y = 4380
+scroll = "Raw meat of jubbly bird and a lobster raw"
+
+[.frogeel]
+first = "giant_frog_legs"
+second = "raw_cave_eel"
+x = 3012
+y = 4380
+scroll = "Legs of giant frog and a cave eel uncooked"

@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.palace
 
+import content.achievement.tasks
 import content.area.misthalin.draynor_village.wise_old_man.OldMansMessage
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Idle
@@ -30,6 +31,7 @@ class Reldo : Script {
                 if (stage == "started" || stage == "find_thurgo") {
                     aboutImcandoDwarves()
                 }
+                tasks("varrock_medium")
             }
         }
     }

@@ -6,9 +6,7 @@ import itemOnObject
 import objectOption
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.inv.add
-import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -171,10 +169,10 @@ class CoalTrucksTest : WorldTest() {
     }
 
     @Test
-    fun `Coal truck requires seers headband 1 for 140 coal`() {
+    fun `Coal truck requires the seers easy task reward for 140 coal`() {
         val player = createPlayer(emptyTile)
         val truck = createObject("coal_truck", emptyTile.addY(1))
-        player.equipment.set(EquipSlot.Hat.index, "seers_headband_1")
+        player.addVarbit("task_rewards_claimed", "seers_village_easy")
         player["coal_truck_coal_count"] = 139
         player.inventory.add("coal")
 
@@ -188,10 +186,10 @@ class CoalTrucksTest : WorldTest() {
     }
 
     @Test
-    fun `Coal truck requires seers headband 2 for 168 coal`() {
+    fun `Coal truck requires the seers medium task reward for 168 coal`() {
         val player = createPlayer(emptyTile)
         val truck = createObject("coal_truck", emptyTile.addY(1))
-        player.equipment.set(EquipSlot.Hat.index, "seers_headband_2")
+        player.addVarbit("task_rewards_claimed", "seers_village_medium")
         player["coal_truck_coal_count"] = 167
         player.inventory.add("coal")
 
@@ -205,10 +203,10 @@ class CoalTrucksTest : WorldTest() {
     }
 
     @Test
-    fun `Coal truck requires seers headband 3 for 196 coal`() {
+    fun `Coal truck requires the seers hard task reward for 196 coal`() {
         val player = createPlayer(emptyTile)
         val truck = createObject("coal_truck", emptyTile.addY(1))
-        player.equipment.set(EquipSlot.Hat.index, "seers_headband_3")
+        player.addVarbit("task_rewards_claimed", "seers_village_hard")
         player["coal_truck_coal_count"] = 195
         player.inventory.add("coal")
 

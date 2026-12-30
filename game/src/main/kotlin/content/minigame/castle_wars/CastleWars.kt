@@ -128,10 +128,12 @@ class CastleWars : Script {
         }
 
         entered("castle_wars_saradomin_waiting_room") {
+            set("playing_the_waiting_game_task", true)
             enterWaitingRoom()
         }
 
         entered("castle_wars_zamorak_waiting_room") {
+            set("playing_the_waiting_game_task", true)
             enterWaitingRoom()
         }
 

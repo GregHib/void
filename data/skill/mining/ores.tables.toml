@@ -20,6 +20,13 @@ gems = true
 life = 42
 chance = [30, 375]
 
+# Source: "Rubium" page of the RuneScape Wiki, January 2011
+[.rubium]
+level = 46
+xp = 175
+life = 100 # TODO should come back when leaving and entering the room
+chance = [30, 250] # TODO unknown
+
 [.magical_stone]
 level = 20
 xp = 0

@@ -1,0 +1,8 @@
+[lyre_destination]
+format = "string"
+persist = true
+default = "rellekka"
+
+[lyre_free_teleport_day]
+format = "int"
+persist = true

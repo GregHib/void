@@ -5,12 +5,15 @@ import content.area.wilderness.wildernessLevel
 import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.discharge
 import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 
@@ -46,7 +49,8 @@ class RingOfLife : Script {
         if (!player.equipment.discharge(player, EquipSlot.Ring.index)) {
             return
         }
-        val destination = player["respawn_tile", Tile(Settings["world.home.x", 0], Settings["world.home.y", 0])]
+        val ardougne = if (player["ring_of_life_toggled", false]) Areas[Tables.string("task_toggles.ring_of_life.area")].random(player) else null
+        val destination = ardougne ?: player["respawn_tile", Tile(Settings["world.home.x", 0], Settings["world.home.y", 0])]
         Teleport.teleport(player, destination, "jewellery")
     }
 }

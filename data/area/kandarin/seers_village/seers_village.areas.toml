@@ -61,3 +61,17 @@ y = [3492, 3495]
 level = 0
 tags = ["smithing_anvils"]
 bot_capacity = 2
+
+[seers_village_courthouse]
+x = [2731, 2740]
+y = [3464, 3471]
+level = 0
+
+[elemental_workshop]
+x = [2688, 2751]
+y = [9856, 9919]
+
+[foresters_arms]
+x = [2689, 2700]
+y = [3488, 3498]
+level = 0

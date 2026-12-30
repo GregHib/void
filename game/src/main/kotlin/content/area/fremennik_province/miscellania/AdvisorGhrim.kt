@@ -1,5 +1,6 @@
 package content.area.fremennik_province.miscellania
 
+import content.achievement.tasks
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -42,6 +43,7 @@ class AdvisorGhrim : Script {
                     npc<Neutral>("Ruling the kingdom, Your Royal Highness.")
                     npc<Neutral>("And making sure that the king doesn't cause any more trouble.")
                 }
+                tasks("fremennik_hard", "fremennik_elite")
             }
         }
     }

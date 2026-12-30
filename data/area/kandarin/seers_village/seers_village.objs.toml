@@ -17,3 +17,11 @@ examine = "I can climb up this."
 [25939]
 id = 25939
 examine = "I can climb down this."
+
+[barrel_of_flour_sinclair_mansion]
+id = 26122
+examine = "This barrel is full of finely sifted flour."
+
+[seers_village_tower_ladder_up]
+id = 26118
+examine = "It leads up."

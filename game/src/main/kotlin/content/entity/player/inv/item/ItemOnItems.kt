@@ -189,6 +189,9 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
         for (item in def.remove) {
             remove(item.id, item.amount)
             if (failed) {
+                if (def.requires.isEmpty() && def.requiresMessage.isNotEmpty()) {
+                    return def.requiresMessage // Nothing else is required so it's about the ingredients
+                }
                 return "You don't have enough ${item.def.name.lowercase().plural(item.amount)} to ${def.type} this."
             }
         }

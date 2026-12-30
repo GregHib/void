@@ -1,5 +1,6 @@
 package content.minigame.castle_wars
 
+import content.achievement.hasTaskReward
 import content.entity.effect.transform
 import content.entity.player.dialogue.type.statement
 import content.minigame.castle_wars.CastleWars.Companion.joinWaitingRoom
@@ -12,6 +13,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
@@ -65,6 +67,10 @@ class CastleWarsEntry : Script {
         }
         // Offered a game before the sheep dialogue as nothing after it runs if it's closed
         joinWaitingRoom(team)
+        if (hasTaskReward("ardougne_easy")) {
+            levels.boost(Skill.Prayer, multiplier = 0.1)
+            message("Your hard work around Ardougne pays off. You feel ${team.toTitleCase()} smiling upon you.")
+        }
         // Guthix takes offence at followers of the other gods, whichever team they're put on
         val enemyGods = if (portal == "guthix") setOf("saradomin", "zamorak") else setOf(opposite, "guthix")
         if (equipment.items.none { it.isNotEmpty() && it.def["god", ""] in enemyGods }) {

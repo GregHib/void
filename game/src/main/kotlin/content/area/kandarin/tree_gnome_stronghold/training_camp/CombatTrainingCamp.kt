@@ -22,6 +22,7 @@ class CombatTrainingCamp : Script {
                 return@objectOperate
             }
             if (entering) {
+                set("boot_camp_task", true)
                 npc<Neutral>("guard_combat_training_camp", "The king has granted you access to this training area. Make good use of it, soon all your strength will be needed.")
             }
             enterDoor(target)

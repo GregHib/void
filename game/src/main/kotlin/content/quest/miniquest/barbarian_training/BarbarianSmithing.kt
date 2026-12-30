@@ -4,6 +4,7 @@ import content.entity.player.dialogue.type.makeAmount
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -96,6 +97,9 @@ class BarbarianSmithing : Script {
                 return
             }
             exp(Skill.Smithing, row.int("xp") / 10.0)
+            if (spear == "rune_hasta" && tile in Areas["barbarian_outpost_anvil"]) {
+                set("this_hasta_work_task", true)
+            }
             // TODO proper message
             message("You make a ${if (spear.endsWith("hasta")) "hasta" else "spear"}.", ChatType.Filter)
             barbarianTaskDone(if (spear.endsWith("hasta")) "hasta" else "spear")

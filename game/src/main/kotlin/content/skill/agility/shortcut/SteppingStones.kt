@@ -121,6 +121,7 @@ class SteppingStones : Script {
             face(direction)
             sound("jump", delay = 15)
             exactMoveDelay(target.tile.addY(direction.delta.y * 3), startDelay = 30, delay = 45, direction = direction) // startDelta = Delta(0, -2), endDelta = Delta(0, 0)
+            set("tread_carefully_task", true)
         }
     }
 

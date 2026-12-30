@@ -1,7 +1,9 @@
 package content.entity.obj
 
+import content.achievement.Tasks
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.character.sound
@@ -29,6 +31,10 @@ class Picking : Script {
                 target.remove(TimeUnit.SECONDS.toTicks(respawnDelay))
             }
             message(pickable.string("message"))
+            if (item == "flax" && tile in Areas["flax_field"]) {
+                Tasks.count(this, "reflax_actions_task", 5)
+                Tasks.step(this, "the_long_of_it_task", item)
+            }
         }
     }
 }

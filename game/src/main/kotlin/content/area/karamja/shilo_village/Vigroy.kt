@@ -72,6 +72,7 @@ class Vigroy : Script {
             }
             player.open("fade_out")
             player.delay(3)
+            player["horseless_carriage_task"] = true
             player.stealRum()
             player.tele(tile)
             player.open("fade_in")
@@ -86,6 +87,7 @@ class Vigroy : Script {
             player.statement("You hop into the cart and the driver urges the horses on. You take a taxing journey through the jungle to $location.", clickToContinue = false)
             player.open("fade_out")
             player.delay(3)
+            player["horseless_carriage_task"] = true
             player.stealRum()
             player.tele(tile)
             player.open("fade_in")

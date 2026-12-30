@@ -101,3 +101,46 @@ examine = "Fungal growth."
 [falador_mushroom_2]
 id = 1168
 examine = "Poisonous no doubt."
+
+[prayer_altar_falador_castle]
+id = 35400
+
+[treadmill_falador]
+id = 11677
+examine = "Ridgeley's getting some exercise."
+
+[hay_bales]
+id = 298
+examine = "A stack of hay bales."
+
+[haystack]
+id = 300
+examine = "A pile of hay."
+
+[hay_bale]
+id = 304
+examine = "A bale of hay."
+
+[hay_bale_2]
+id = 8713
+examine = "A bale of hay."
+
+[haystack_2]
+id = 8714
+examine = "A pile of hay."
+
+[hay_bale_3]
+id = 36892
+examine = "A bale of hay."
+
+[hay_bales_2]
+id = 36894
+examine = "A stack of hay bales."
+
+[falador_castle_staircase_up]
+id = 11729
+examine = "It leads up."
+
+[dark_wizards_tower_staircase_up]
+id = 11888
+examine = "It leads up."

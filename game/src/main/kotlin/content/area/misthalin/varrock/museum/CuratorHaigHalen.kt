@@ -30,6 +30,9 @@ class CuratorHaigHalen : Script {
             val hasSeenUnderground = get("golem_seen_underground", false)
 
             npc<Neutral>("Welcome to the museum of Varrock.")
+            if (kudos >= 50) {
+                set("it_belongs_in_a_museum_task", true)
+            }
             choice {
                 anyNews()
                 findAnyTreasure()

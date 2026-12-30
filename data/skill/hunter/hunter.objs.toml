@@ -636,3 +636,7 @@ examine = "A small fern-like plant."
 [kebbit_tracks_plant_35]
 id = 19355
 examine = "A small fern-like plant."
+
+[box_trap_monkey_brown]
+id = 19189 # TODO exact object is unknown
+examine = "There's something inside."

@@ -10,8 +10,11 @@ import content.entity.player.dialogue.type.npc
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.chat.plural
+import world.gregs.voidps.engine.client.ui.dialogue.talkWith
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItemLimit.removeToLimit
@@ -19,6 +22,11 @@ import world.gregs.voidps.type.random
 
 class RomilyWeaklax : Script {
     init {
+        itemOnNPCOperate("wild_pie", "romily_weaklax") { (target) ->
+            talkWith(target)
+            giveWildPie()
+        }
+
         npcOperate("Talk-to", "romily_weaklax") { (target) ->
             npc<Neutral>("Hello and welcome to my pie shop, how can I help you?")
             choice {
@@ -64,6 +72,14 @@ class RomilyWeaklax : Script {
                 option<Neutral>("I'm good thanks.")
             }
         }
+    }
+
+    private suspend fun Player.giveWildPie() {
+        if (!inventory.remove("wild_pie")) {
+            return
+        }
+        set("who_ate_all_the_pie_task", true)
+        npc<Happy>("Is that a wild pie? For me? Thank you very much!") // TODO proper message
     }
 
     private fun reward(pie: String) = when (pie) {

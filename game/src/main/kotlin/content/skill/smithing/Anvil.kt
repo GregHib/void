@@ -1,9 +1,11 @@
 package content.skill.smithing
 
 import com.github.michaelbull.logging.InlineLogger
+import content.achievement.taskRewardWorn
 import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.statement
+import content.entity.player.inv.item.addOrDrop
 import content.quest.questCompleted
 import net.pearx.kasechange.toSentenceCase
 import net.pearx.kasechange.toTitleCase
@@ -15,6 +17,7 @@ import world.gregs.voidps.engine.client.ui.chat.an
 import world.gregs.voidps.engine.client.ui.closeMenu
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
@@ -28,6 +31,8 @@ import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.queue.weakQueue
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.random
 
 class Anvil : Script {
 
@@ -184,7 +189,18 @@ class Anvil : Script {
         val bar = "${metal}_bar"
         anim("smith_item")
         areaGfx("anvil_sparks", get("smithing_anvil_tile") ?: tile)
-        weakQueue("smithing", if (first) 0 else 5) {
+        // TODO chance of working faster in the second Varrock armour is unknown
+        val fast = taskRewardWorn("varrock_armour", EquipSlot.Chest) >= 2 && random.nextInt(10) == 0
+        weakQueue(
+            "smithing",
+            if (first) {
+                0
+            } else if (fast) {
+                4
+            } else {
+                5
+            },
+        ) {
             inventory.transaction {
                 remove(bar, bars)
                 add(row.rowId, quantity)
@@ -193,6 +209,10 @@ class Anvil : Script {
                 is TransactionError.Deficient -> message("You do not have enough bars to smith this item.")
                 TransactionError.None -> {
                     exp(Skill.Smithing, row.int("xp") / 10.0)
+                    // TODO chance of making a second in the fourth Ardougne cloak is unknown
+                    if (row.rowId == "rune_limbs" && tile in Areas["yanille"] && taskRewardWorn("ardougne_cloak", EquipSlot.Cape) == 4 && random.nextInt(10) == 0) {
+                        addOrDrop("rune_limbs")
+                    }
                     smith(metal, bars, quantity, type, row, count - 1, false)
                     val name = type.removeSuffix("_unf").replace("_", " ")
                     message("You hammer the $metal and make${name.an()} $name.")

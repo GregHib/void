@@ -28,6 +28,7 @@ class BrimhavenShotcuts : Script {
             anim("rope_swing")
             target.anim("swing_rope")
             exactMoveDelay(Tile(2704, 3209), startDelay = 45, delay = 70, direction = Direction.WEST)
+            set("im_lichen_this_task", true)
             exp(Skill.Agility, 3.0)
             message("You skillfully swing across.", ChatType.Filter)
         }
@@ -59,6 +60,7 @@ class BrimhavenShotcuts : Script {
                 face(direction)
                 delay()
             }
+            set("hotfooting_it_task", true)
             exp(Skill.Agility, 7.5)
             message("... You safely cross to the other side.", ChatType.Filter)
         }
@@ -73,6 +75,7 @@ class BrimhavenShotcuts : Script {
                 face(direction)
                 delay()
             }
+            set("hotfooting_it_task", true)
             exp(Skill.Agility, 7.5)
             message("... You safely cross to the other side.", ChatType.Filter)
         }

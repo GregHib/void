@@ -4,3 +4,33 @@ persist = true
 format = "map"
 default = "unstarted"
 values = { unstarted = 0, completed = 200 }
+
+[balloon_entrana]
+id = 2867
+persist = true
+format = "int"
+
+[balloon_taverley]
+id = 2868
+persist = true
+format = "int"
+
+[balloon_crafting_guild]
+id = 2871
+persist = true
+format = "int"
+
+[balloon_varrock]
+id = 2872
+persist = true
+format = "int"
+
+[balloon_castle_wars]
+id = 2869
+persist = true
+format = "int"
+
+[balloon_grand_tree]
+id = 2870
+persist = true
+format = "int"

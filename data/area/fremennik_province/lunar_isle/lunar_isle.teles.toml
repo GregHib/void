@@ -17,3 +17,13 @@ to = { x = 2128, y = 3893, level = 2 }
 option = "Climb"
 tile = { x = 2127, y = 3893, level = 2 }
 to = { x = 2126, y = 3893, level = 1 }
+
+[lunar_isle_mine_ladder]
+option = "Climb-down"
+tile = { x = 2142, y = 3944 }
+to = { x = 2330, y = 10352, level = 2 }
+
+[lunar_isle_mine_ladder_top]
+option = "Climb-up"
+tile = { x = 2330, y = 10353, level = 2 }
+to = { x = 2141, y = 3944 }

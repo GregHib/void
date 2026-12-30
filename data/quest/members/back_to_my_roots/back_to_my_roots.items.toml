@@ -51,6 +51,10 @@ kept = "Wilderness"
 
 [jade_vine_seed]
 id = 11778
+farming_level = 53
+farming_crop = "jade_vine"
+farming_xp = 50.0
+farming_patch = "jade_vine"
 tradeable = false
 weight = 0.001
 destroy = "You can get another seed from Horacio, at Handelmort Mansion."

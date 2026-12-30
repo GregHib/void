@@ -1,0 +1,116 @@
+[jade_vine_patch_weeded]
+id = 27022
+examine = "You can grow a jade vine in this Farming patch."
+
+[jade_vine_patch_weeds_1]
+id = 27023
+examine = "You can grow a jade vine in this Farming patch."
+
+[jade_vine_patch_weeds_2]
+id = 27024
+examine = "You can grow a jade vine in this Farming patch."
+
+[jade_vine_patch_weeds_3]
+id = 27025
+examine = "You can grow a jade vine in this Farming patch."
+
+[jade_vine_seedling]
+id = 27026
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_1]
+id = 27027
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_2]
+id = 27028
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_3]
+id = 27029
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_4]
+id = 27030
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_5]
+id = 27031
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_grown]
+id = 27032
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_claim_xp]
+id = 27033
+farming_xp = 1500.0
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_branches_1]
+id = 27034
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_branches_2]
+id = 27035
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_branches_3]
+id = 27036
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_branches_4]
+id = 27037
+examine = "A jade vine is growing in this patch."
+
+[jade_vine_branches_5]
+id = 27038
+examine = "A jade vine is growing in this patch."
+
+[wild_jade_vine_patch]
+id = 27039
+examine = "This vine has grown wild."
+
+[jade_vine_1_diseased]
+id = 27040
+examine = "This jade vine has become diseased."
+
+[jade_vine_2_diseased]
+id = 27041
+examine = "This jade vine has become diseased."
+
+[jade_vine_3_diseased]
+id = 27042
+examine = "This jade vine has become diseased."
+
+[jade_vine_4_diseased]
+id = 27043
+examine = "This jade vine has become diseased."
+
+[jade_vine_5_diseased]
+id = 27044
+examine = "This jade vine has become diseased."
+
+[jade_vine_1_dead]
+id = 27045
+examine = "This jade vine has died."
+
+[jade_vine_2_dead]
+id = 27046
+examine = "This jade vine has died."
+
+[jade_vine_3_dead]
+id = 27047
+examine = "This jade vine has died."
+
+[jade_vine_4_dead]
+id = 27048
+examine = "This jade vine has died."
+
+[jade_vine_5_dead]
+id = 27049
+examine = "This jade vine has died."
+
+[farming_jade_vine_patch_ardougne]
+id = 27197
+examine = "You can grow a jade vine in this Farming patch."

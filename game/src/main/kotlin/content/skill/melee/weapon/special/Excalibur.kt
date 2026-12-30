@@ -1,5 +1,6 @@
 package content.skill.melee.weapon.special
 
+import content.achievement.hasTaskReward
 import content.entity.player.combat.special.SpecialAttack
 import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.Script
@@ -25,7 +26,7 @@ class Excalibur : Script {
             say("For Camelot!")
             if (weapon.id.startsWith("enhanced")) {
                 levels.boost(Skill.Defence, multiplier = 0.15)
-                set(id, TimeUnit.SECONDS.toTicks(if (seersVillageEliteTasks(this)) 24 else 12) / 4)
+                set(id, TimeUnit.SECONDS.toTicks(if (hasTaskReward("seers_village_elite")) 24 else 12) / 4)
                 softTimers.start(id)
             } else {
                 levels.boost(Skill.Defence, amount = 8)
@@ -43,6 +44,4 @@ class Excalibur : Script {
         player.levels.restore(Skill.Constitution, 40)
         return Timer.CONTINUE
     }
-
-    fun seersVillageEliteTasks(player: Player) = false
 }

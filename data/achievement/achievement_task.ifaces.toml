@@ -125,3 +125,18 @@ id = 81
 [.pin]
 id = 88
 
+[item_select]
+id = 12
+
+[.title]
+id = 11
+
+[.close]
+id = 12
+
+[.items]
+id = 13
+inventory = "inventory"
+width = 7
+height = 4
+options = { Select = 0 }

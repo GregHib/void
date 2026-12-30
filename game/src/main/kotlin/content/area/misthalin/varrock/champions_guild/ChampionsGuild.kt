@@ -18,6 +18,7 @@ class ChampionsGuild : Script {
             val entered = tile.y >= 3363
             enterDoor(target)
             if (entered) {
+                set("champion_task", true)
                 npc<Neutral>("guildmaster", "Greetings bold adventurer. Welcome to the guild of Champions.")
             }
         }

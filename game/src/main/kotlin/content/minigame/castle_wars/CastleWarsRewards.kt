@@ -106,6 +106,9 @@ class CastleWarsRewards : Script {
                 bank.add("castle_wars_ticket_gold", tickets)
                 message("Your Castle Wars tickets have been sent to your bank.") // TODO proper message
             }
+            if (winner == team) {
+                set("youre_the_dirty_rascal_task", true)
+            }
             val games = inc("castle_wars_games_played")
             inc("castle_wars_total_tickets", tickets)
             unlockCapes(games, summary)

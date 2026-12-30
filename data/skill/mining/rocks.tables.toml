@@ -833,6 +833,9 @@ ores = ["mithril_ore"]
 [.rune_essence_rocks]
 ores = ["pure_essence", "rune_essence"]
 
+[.rune_essence_rocks_lunar_isle]
+ores = ["pure_essence", "rune_essence"]
+
 [.runite_rocks_black_1]
 ores = ["runite_ore"]
 
@@ -1099,3 +1102,6 @@ ores = ["coal"]
 
 [.mineral_deposit_gold]
 ores = ["gold_ore"]
+
+[.rubium_vein]
+ores = ["rubium"]

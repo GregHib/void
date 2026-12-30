@@ -1,6 +1,7 @@
 package content.area.misthalin.lumbridge
 
 import WorldTest
+import content.achievement.Tasks
 import dialogueContinue
 import dialogueOption
 import npcOption
@@ -111,5 +112,24 @@ class ExplorerJackTest : WorldTest() {
 
         assertEquals(0, player.inventory.count("coins"))
         assertEquals(0, player["task_progress_rewarded", 0]) // still owed
+    }
+
+    @Test
+    fun `Finishing the beginner set gives the ring, lamp and emote`() {
+        val (player, jack) = setup("ej_beginner")
+        Tasks.forEach(1) {
+            if (definition["task_sprite_offset", -1] == 1 && definition["task_difficulty", 0] == 1) {
+                player[definition.stringId] = true
+            }
+            null
+        }
+
+        player.npcOption(jack, "Talk-to")
+        tick(2)
+        player.skipDialogues()
+
+        assertEquals(1, player.inventory.count("explorers_ring_1"))
+        assertEquals(1, player.inventory.count("antique_lamp_beginner_lumbridge_tasks"))
+        assertTrue(player["unlocked_emote_explore", false])
     }
 }

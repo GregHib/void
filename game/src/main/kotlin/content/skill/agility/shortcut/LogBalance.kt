@@ -55,6 +55,7 @@ class LogBalance : Script {
             clearRenderEmote()
             exp(Skill.Agility, 4.0)
             message("... and make it safely to the other side.", ChatType.Filter)
+            set("fleeing_the_scene_task", true)
         }
 
         objectOperate("Cross", "isafdar_log_balance,isafdar_log_balance_2,arandar_log_balance") { (target) ->
@@ -75,6 +76,7 @@ class LogBalance : Script {
             if (Level.success(levels.get(Skill.Agility), 90..250)) {
                 walkOverDelay(middle.add(direction.delta.x * 2))
                 message("You make it across the log without any problems.")
+                set("water_logged_task", true)
                 clearRenderEmote()
                 delay()
                 exp(Skill.Agility, 4.0)

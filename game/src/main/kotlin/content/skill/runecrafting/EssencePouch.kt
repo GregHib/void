@@ -4,6 +4,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.entity.item.Item
@@ -89,6 +90,9 @@ class EssencePouch : Script {
                 return@itemOption
             }
             set("${id}_essence", essence - added)
+            if (id == "giant_pouch" && pure && tile in Areas["ourania_altar"]) {
+                set("honestly_its_not_a_purse_task", true)
+            }
         }
 
         itemOnItem("pure_essence", pouches.joinToString(","), bidirectional = false) { fromItem, toItem, fromSlot, toSlot ->

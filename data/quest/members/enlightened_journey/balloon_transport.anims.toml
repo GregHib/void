@@ -1,0 +1,89 @@
+[balloon_entrana_to_taverley]
+id = 5110
+
+[balloon_taverley_to_entrana]
+id = 5111
+
+[balloon_entrana_to_crafting_guild]
+id = 5112
+
+[balloon_crafting_guild_to_entrana]
+id = 5113
+
+[balloon_entrana_to_varrock]
+id = 5114
+
+[balloon_varrock_to_entrana]
+id = 5115
+
+[balloon_entrana_to_grand_tree]
+id = 5116
+
+[balloon_grand_tree_to_entrana]
+id = 5117
+
+[balloon_entrana_to_castle_wars]
+id = 5118
+
+[balloon_castle_wars_to_entrana]
+id = 5119
+
+[balloon_varrock_to_crafting_guild]
+id = 5120
+
+[balloon_crafting_guild_to_varrock]
+id = 5121
+
+[balloon_varrock_to_taverley]
+id = 5122
+
+[balloon_taverley_to_varrock]
+id = 5123
+
+[balloon_taverley_to_crafting_guild]
+id = 5124
+
+[balloon_crafting_guild_to_taverley]
+id = 5125
+
+[balloon_taverley_to_castle_wars]
+id = 5126
+
+[balloon_castle_wars_to_taverley]
+id = 5127
+
+[balloon_crafting_guild_to_castle_wars]
+id = 5128
+
+[balloon_castle_wars_to_crafting_guild]
+id = 5129
+
+[balloon_varrock_to_castle_wars]
+id = 5130
+
+[balloon_castle_wars_to_varrock]
+id = 5131
+
+[balloon_grand_tree_to_castle_wars]
+id = 5132
+
+[balloon_castle_wars_to_grand_tree]
+id = 5133
+
+[balloon_grand_tree_to_crafting_guild]
+id = 5134
+
+[balloon_crafting_guild_to_grand_tree]
+id = 5135
+
+[balloon_taverley_to_grand_tree]
+id = 5136
+
+[balloon_grand_tree_to_taverley]
+id = 5137
+
+[balloon_varrock_to_grand_tree]
+id = 5138
+
+[balloon_grand_tree_to_varrock]
+id = 5139

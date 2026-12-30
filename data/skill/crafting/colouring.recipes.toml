@@ -106,3 +106,10 @@ ticks = 2
 remove = [{ id = "coif" }, { id = "yellow_feather", amount = 20 }]
 add = ["feather_headdress_yellow"]
 message = "You add the feathers to the coif to make a feathered headdress."
+
+[pink_cape]
+skill = "crafting"
+xp = 2.5
+one = ["cape_black", "cape_blue", "cape_yellow", "cape_green", "cape_orange", "cape_purple", "cape_red"]
+remove = ["pink_dye"]
+add = ["cape_pink"]

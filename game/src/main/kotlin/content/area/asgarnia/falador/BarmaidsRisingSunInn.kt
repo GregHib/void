@@ -104,7 +104,7 @@ class BarmaidsRisingSunInn : Script {
 
     suspend fun Player.buyBeer(beer: String) {
         inventory.transaction {
-            remove("coin", 3)
+            remove("coins", 3)
             add(beer)
         }
         when (inventory.transaction.error) {
@@ -114,6 +114,7 @@ class BarmaidsRisingSunInn : Script {
             }
             is TransactionError.Full -> inventoryFull()
             TransactionError.None -> {
+                set("the_good_stuff_task", true)
                 message("You buy a ${ItemDefinitions.get(beer).name}.")
                 player<Neutral>("Thanks, Emily.")
             }

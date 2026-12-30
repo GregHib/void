@@ -503,3 +503,9 @@ remove = ["bowl", "cooked_sweetcorn"]
 add = ["sweetcorn_bowl"]
 ticks = 2
 message = "You put the cooked sweetcorn into the bowl."
+
+# Source: "Cooked oomlie wrap" page of the RuneScape Wiki, January 2011
+[wrapped_oomlie]
+remove = ["raw_oomlie", "palm_leaf"]
+add = ["wrapped_oomlie"]
+message = "You wrap the raw oomlie in the palm leaf."

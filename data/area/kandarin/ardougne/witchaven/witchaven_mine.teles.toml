@@ -1,0 +1,70 @@
+# TODO which doors are connected is worked out from the quest guide
+[witchaven_mine_wooden_door]
+option = "Open"
+tile = { x = 2628, y = 4888 }
+to = { x = 2350, y = 5099 }
+
+[witchaven_mine_metal_door]
+option = "Open"
+tile = { x = 2637, y = 4892 }
+to = { x = 2660, y = 4902 }
+
+[witchaven_mine_metal_door_2]
+option = "Open"
+tile = { x = 2659, y = 4902 }
+to = { x = 2636, y = 4892 }
+
+[witchaven_mine_wooden_door_2]
+option = "Open"
+tile = { x = 2637, y = 4888 }
+to = { x = 2629, y = 4923 }
+
+[witchaven_mine_wooden_door]
+option = "Open"
+tile = { x = 2628, y = 4923 }
+to = { x = 2636, y = 4888 }
+
+[witchaven_mine_metal_door]
+option = "Open"
+tile = { x = 2682, y = 4896 }
+to = { x = 2629, y = 4887, level = 1 }
+
+[witchaven_mine_wooden_door]
+option = "Open"
+tile = { x = 2628, y = 4887, level = 1 }
+to = { x = 2681, y = 4896 }
+
+[witchaven_mine_metal_door]
+option = "Open"
+tile = { x = 2637, y = 4888, level = 1 }
+to = { x = 2629, y = 4923, level = 1 }
+
+[witchaven_mine_wooden_door]
+option = "Open"
+tile = { x = 2628, y = 4923, level = 1 }
+to = { x = 2636, y = 4888, level = 1 }
+
+[witchaven_mine_metal_door]
+option = "Open"
+tile = { x = 2645, y = 4911, level = 1 }
+to = { x = 2629, y = 4923, level = 2 }
+
+[witchaven_mine_wooden_door]
+option = "Open"
+tile = { x = 2628, y = 4923, level = 2 }
+to = { x = 2644, y = 4911, level = 1 }
+
+[witchaven_mine_metal_door]
+option = "Open"
+tile = { x = 2645, y = 4917, level = 2 }
+to = { x = 2629, y = 4891, level = 2 }
+
+[witchaven_mine_wooden_door]
+option = "Open"
+tile = { x = 2628, y = 4891, level = 2 }
+to = { x = 2644, y = 4917, level = 2 }
+
+[witchaven_dungeon_passage]
+option = "Enter"
+tile = { x = 2322, y = 5104 }
+to = { x = 2700, y = 9688 }

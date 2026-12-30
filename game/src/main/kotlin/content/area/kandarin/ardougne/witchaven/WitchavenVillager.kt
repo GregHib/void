@@ -4,7 +4,9 @@ import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.type.random
 import kotlin.random.nextInt
@@ -14,10 +16,26 @@ class WitchavenVillager : Script {
     init {
         // https://runescape.wiki/w/Transcript:Witchaven_villager (Between The Slug Menace and Salt in the Wound)
         npcOperate("Talk-to", "witchaven_villager_witchaven_4_2,witchaven_villager_witchaven_5_2,witchaven_villager_witchaven_6_2") {
+            if (tile.y > 5000) {
+                enterMine()
+                return@npcOperate
+            }
             player<Neutral>("Hello there.")
             statement("Their eyes are staring vacantly into space.")
             randomChat()
         }
+    }
+
+    /**
+     * Source: "Kennith's Concerns" page of the RuneScape Wiki, January 2011
+     */
+    private suspend fun Player.enterMine() {
+        if (!questCompleted("kenniths_concerns")) {
+            npc<Neutral>("We're working on a surprise. You can't come in.") // TODO Kennith's Concerns
+            return
+        }
+        npc<Neutral>("The mine is open to you.") // TODO proper message
+        tele(2629, 4888)
     }
 
     private suspend fun Player.randomChat() {

@@ -14,7 +14,9 @@ class DigSitePendant : Script {
                 return@itemOption
             }
             message("You rub the pendant...", ChatType.Filter)
-            jewelleryTeleport(this, it.inventory, it.slot, Areas["dig_site_teleport"])
+            if (jewelleryTeleport(this, it.inventory, it.slot, Areas["dig_site_teleport"])) {
+                set("return_to_senntisten_task", true)
+            }
         }
     }
 }

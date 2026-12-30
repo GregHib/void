@@ -1,5 +1,6 @@
 package content.entity.npc
 
+import content.achievement.Tasks
 import content.entity.effect.transform
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.player
@@ -8,6 +9,7 @@ import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.mode.Retreat
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -92,6 +94,9 @@ class Sheep : Script {
         delay(2)
         val item = if (colour == "black") "black_wool" else "wool"
         message("You get some ${item.toLowerSpaceCase()}.")
+        if (item == "wool" && tile in Areas["lumbridge"]) {
+            Tasks.step(this, "building_up_strength_task", item)
+        }
         if (!inventory.add(item)) {
             FloorItems.add(tile, item, revealTicks = 100, disappearTicks = 200, owner = this)
         }

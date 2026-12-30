@@ -75,6 +75,7 @@ class Benny : Script {
                     }
 
                     TransactionError.None -> {
+                        set("read_all_about_it_task", true)
                         npc<Happy>("There you go. Pleasure doing business with you!")
                     }
 

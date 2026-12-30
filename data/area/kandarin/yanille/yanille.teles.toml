@@ -150,3 +150,28 @@ delta = { level = 1  }
 option = "Climb-down"
 tile = { x = 2549, y = 3111, level = 2 }
 delta = { level = -1  }
+
+[yanille_magic_portal]
+option = "Enter"
+tile = { x = 2596, y = 3087, level = 2 }
+to = { x = 3109, y = 3164 }
+
+[yanille_magic_portal_2]
+option = "Enter"
+tile = { x = 2590, y = 3081, level = 2 }
+to = { x = 2906, y = 3334 }
+
+[yanille_magic_portal_2]
+option = "Enter"
+tile = { x = 2590, y = 3082, level = 2 }
+to = { x = 2906, y = 3334 }
+
+[yanille_magic_portal_3]
+option = "Enter"
+tile = { x = 2584, y = 3087, level = 2 }
+to = { x = 2702, y = 3403 }
+
+[yanille_magic_portal_3]
+option = "Enter"
+tile = { x = 2585, y = 3087, level = 2 }
+to = { x = 2702, y = 3403 }

@@ -30,6 +30,7 @@ class OttoGodblessed : Script {
                 introduction()
                 return@npcOperate
             }
+            set("oxymoron_incarnate_task", true)
             if (giveBooks()) {
                 return@npcOperate
             }
@@ -65,6 +66,7 @@ class OttoGodblessed : Script {
                 npc<Neutral>("Your perception is creditable. I can eventually teach of more advanced firemaking techniques, and the rod fishing skills are but a preliminary to our special potions and brews.")
                 npc<Neutral>("These secrets must, however, wait until you have learned of the more basic skills.")
                 set("barbarian_training_started", true)
+                set("oxymoron_incarnate_task", true)
                 topics()
             }
             option<Quiz>("Who are you?") {

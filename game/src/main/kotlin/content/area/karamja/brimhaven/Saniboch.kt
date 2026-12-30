@@ -1,5 +1,6 @@
 package content.area.karamja.brimhaven
 
+import content.achievement.hasTaskReward
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -86,7 +87,7 @@ class Saniboch : Script {
         }
 
         objTeleportTakeOff("Enter", "brimhaven_dungeon_entrance") { _, _ ->
-            if (!get("temporary_saniboch_access", false)) {
+            if (!get("temporary_saniboch_access", false) && !hasTaskReward("karamja_hard")) {
                 statement("You can't go in there without paying!")
                 return@objTeleportTakeOff Teleport.CANCEL
             }

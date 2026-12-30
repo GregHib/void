@@ -1,5 +1,6 @@
 package content.skill.thieving
 
+import content.achievement.ardougneCloakChances
 import content.entity.combat.underAttack
 import content.skill.summoning.familiarBoost
 import world.gregs.voidps.engine.Script
@@ -7,6 +8,7 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.toIntRange
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
@@ -51,13 +53,16 @@ class Stalls(val drops: DropTables) : Script {
             inventoryFull()
             return
         }
+        if (target.tile in Areas["ardougne"]) {
+            set("yoink_task", true)
+        }
         start("thieving", 2)
         set("stall_level", level)
         anim("take")
         delay(2)
         val chance: String? = def.getOrNull("chance")
         if (chance != null) {
-            val range = chance.toIntRange(inclusive = true)
+            val range = ardougneCloakChances(chance.toIntRange(inclusive = true), level = 1)
             if (!Level.success(levels.get(Skill.Thieving) + familiarBoost(Skill.Thieving), range)) {
                 message("You attempt to steal from the stall but you miss your chance...")
                 return
@@ -81,6 +86,9 @@ class Stalls(val drops: DropTables) : Script {
                 }
                 TransactionError.None -> for (item in drops) {
                     Stole.stole(this, target, item)
+                    if (target.id == "fish_stall" && item.id != "raw_lobster") {
+                        set("grand_theft_fish_task", true)
+                    }
                 }
                 else -> {}
             }

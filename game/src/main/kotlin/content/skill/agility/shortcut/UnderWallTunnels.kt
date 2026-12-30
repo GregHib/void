@@ -39,6 +39,7 @@ class UnderWallTunnels : Script {
                 start = Tile(3138, 3516),
                 end = Tile(3143, 3514),
                 direction = Direction.EAST,
+                task = "for_fast_transactions_task",
             )
         }
 
@@ -49,6 +50,7 @@ class UnderWallTunnels : Script {
                 start = Tile(3144, 3514),
                 end = Tile(3139, 3516),
                 direction = Direction.WEST,
+                task = "for_fast_transactions_task",
             )
         }
 
@@ -59,6 +61,7 @@ class UnderWallTunnels : Script {
                 start = Tile(2948, 3313),
                 end = Tile(2948, 3310),
                 direction = Direction.SOUTH,
+                task = "is_it_so_hard_to_walk_round_task",
             )
         }
 
@@ -69,11 +72,12 @@ class UnderWallTunnels : Script {
                 start = Tile(2948, 3309),
                 end = Tile(2948, 3312),
                 direction = Direction.NORTH,
+                task = "is_it_so_hard_to_walk_round_task",
             )
         }
     }
 
-    suspend fun Player.tunnel(target: GameObject, level: Int, start: Tile, end: Tile, direction: Direction) {
+    suspend fun Player.tunnel(target: GameObject, level: Int, start: Tile, end: Tile, direction: Direction, task: String? = null) {
         if (!has(Skill.Agility, level)) {
             message("You need an Agility level of $level to negotiate this tunnel.")
             return
@@ -89,5 +93,8 @@ class UnderWallTunnels : Script {
         delay()
         anim("climb_out_of_tunnel")
         exactMoveDelay(end.add(direction), startDelay = 15, delay = 33, direction = direction)
+        if (task != null) {
+            set(task, true)
+        }
     }
 }

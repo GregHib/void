@@ -1,0 +1,56 @@
+# Source: "Balloon transport system" page of the RuneScape Wiki, January 2011
+[balloon_destinations]
+name = "string"
+x = "int"
+y = "int"
+log = "item"
+first = "int" # Logs needed for the first trip
+level = "int" # Firemaking
+
+[.entrana]
+name = "Entrana"
+x = 2809
+y = 3356
+log = "logs"
+first = 1
+level = 20
+
+[.taverley]
+name = "Taverley"
+x = 2940
+y = 3420
+log = "logs"
+first = 10
+level = 20
+
+[.crafting_guild]
+name = "the Crafting Guild"
+x = 2924
+y = 3303
+log = "oak_logs"
+first = 10
+level = 30
+
+[.varrock]
+name = "Varrock"
+x = 3298
+y = 3481
+log = "willow_logs"
+first = 10
+level = 40
+
+[.castle_wars]
+name = "Castle Wars"
+x = 2462
+y = 3108
+log = "yew_logs"
+first = 10
+level = 50
+
+[.grand_tree]
+name = "the Grand Tree"
+x = 2480
+y = 3458
+log = "magic_logs"
+first = 3
+level = 60

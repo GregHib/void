@@ -956,3 +956,52 @@ examine = "Broken parts of an old temple."
 [varrock_target]
 id = 829
 examine = "For private use only!"
+
+[varrock_statue_saradomin]
+id = 23096
+
+[varrock_statue_saradomin_open]
+id = 23058
+examine = "There's a hole beneath it."
+
+[tunnel_of_chaos_stairs]
+id = 23074
+examine = "They lead back up to the surface."
+
+[tunnel_of_chaos_portal]
+id = 23095
+examine = "It leads to the Chaos Altar."
+
+[white_tree_patch]
+id = 9209
+
+[tolna_rift]
+id = 13968
+
+[tolna_rift_empty]
+id = 13969
+examine = "It looks like a long way down."
+
+[tolna_rift_rope]
+id = 13970
+examine = "A rope leads down into the rift."
+
+[tolna_rope]
+id = 13999
+examine = "It leads back up to the surface."
+
+[white_tree_patch_fruit_1]
+id = 9219
+examine = "The only White Tree in Misthalin."
+
+[white_tree_patch_fruit_2]
+id = 9220
+examine = "The only White Tree in Misthalin."
+
+[white_tree_patch_fruit_3]
+id = 9221
+examine = "The only White Tree in Misthalin."
+
+[white_tree_patch_fruit_4]
+id = 9222
+examine = "The only White Tree in Misthalin."
