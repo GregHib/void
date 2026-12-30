@@ -10,6 +10,9 @@ import objectOption
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNull
+import world.gregs.voidps.engine.client.variable.MapValues
+import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -123,5 +126,15 @@ class BarrowsTest : WorldTest() {
         tick(5)
         assertFalse(player.contains("dharok_spawn"))
         assertNull(NPCs.findOrNull(Region(14231).toLevel(3), "dharok_the_wretched"))
+    }
+
+    @Test
+    fun `Every brother has a head for the crypts and tunnels`() {
+        val heads = (VariableDefinitions.get("barrows_brother_head")!!.values as MapValues).values
+
+        for (brother in Tables.get("barrows_brothers").rows()) {
+            assertTrue(heads.containsKey(brother.rowId), "${brother.rowId} has no crypt head")
+            assertTrue(heads.containsKey("${brother.rowId}_tunnels"), "${brother.rowId} has no tunnel head")
+        }
     }
 }

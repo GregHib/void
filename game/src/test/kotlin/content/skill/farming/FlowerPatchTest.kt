@@ -61,7 +61,7 @@ class FlowerPatchTest : WorldTest() {
         Triple(Item("woad_seed"), "woad", 4),
         Triple(Item("limpwurt_seed"), "limpwurt", 4),
         Triple(Item("scarecrow"), "scarecrow", 3),
-        Triple(Item("white_lily_seed"), "lilly", 3),
+        Triple(Item("white_lily_seed"), "lilly", 4),
     ).map { (seed, id, count) ->
         dynamicTest("Grow $id patch for $count stages") {
             val tile = Tile(3054, 3306)
@@ -94,7 +94,7 @@ class FlowerPatchTest : WorldTest() {
             "woad" to 4,
             "limpwurt" to 4,
             "scarecrow" to 3,
-            "lilly" to 3,
+            "lilly" to 4,
         )
         val variable = "farming_flower_patch_falador"
         val patch = GameObjects.find(Tile(3054, 3307), variable)
@@ -217,7 +217,7 @@ class FlowerPatchTest : WorldTest() {
         Triple("nasturtium", Item("nasturtiums"), 4),
         Triple("woad", Item("woad_leaf"), 4),
         Triple("limpwurt", Item("limpwurt_root"), 4),
-        Triple("lilly", Item("ashes"), 3),
+        Triple("lilly", Item("ashes"), 4),
     ).map { (id, item, count) ->
         dynamicTest("Pick $id patch") {
             val tile = Tile(3054, 3306)
@@ -233,6 +233,30 @@ class FlowerPatchTest : WorldTest() {
             assertEquals(item.amount, player.inventory.count(item.id))
             assertTrue(player.experience.get(Skill.Farming) > 0)
             assertEquals("weeds_0", player["farming_flower_patch_falador", "empty"])
+        }
+    }
+
+    @TestFactory
+    fun `Patches which can't be watered`() = listOf(
+        "marigold_diseased_2" to "Water isn't going to cure that!",
+        "marigold_dead_2" to "Water isn't going to cure that!",
+        "limpwurt_dead_4" to "Water isn't going to cure that!",
+        "lilly_0" to "This patch doesn't need watering.",
+        "scarecrow_0" to "This patch doesn't need watering.",
+    ).map { (value, message) ->
+        dynamicTest("Water $value") {
+            val tile = Tile(3054, 3306)
+            val player = createPlayer(tile)
+            player.inventory.add("watering_can_8")
+            player["farming_flower_patch_falador"] = value
+            val patch = GameObjects.find(tile.addY(1), "farming_flower_patch_falador")
+
+            player.itemOnObject(patch, 0)
+            tick(3)
+
+            assertTrue(player.containsMessage(message))
+            assertEquals(1, player.inventory.count("watering_can_8"))
+            assertEquals(value, player["farming_flower_patch_falador", "empty"])
         }
     }
 }
