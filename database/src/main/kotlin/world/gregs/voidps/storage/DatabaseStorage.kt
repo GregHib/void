@@ -109,9 +109,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         val query = (ActiveOffersTable innerJoin AccountsTable).selectAll()
         if (days > 0) {
             val time = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(days.toLong())
-            query.where { (ActiveOffersTable.id eq AccountsTable.id) and (ActiveOffersTable.lastActive greaterEq time) }
-        } else {
-            query.where { ActiveOffersTable.id eq AccountsTable.id }
+            query.where { ActiveOffersTable.lastActive greaterEq time }
         }
         for (row in query) {
             val id = row[ActiveOffersTable.id]
@@ -359,7 +357,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
 
     private fun saveOffers(accounts: List<PlayerSave>, playerIds: Map<String, Int>) {
         OffersTable.deleteWhere { playerId inList playerIds.values }
-        val offerData = accounts.flatMap { save -> save.offers.filter { !it.isEmpty() }.withIndex().map { (index, offer) -> Triple(save.name, index, offer) } }
+        val offerData = accounts.flatMap { save -> save.offers.withIndex().filter { !it.value.isEmpty() }.map { (index, offer) -> Triple(save.name, index, offer) } }
         OffersTable.batchUpsert(offerData, OffersTable.playerId, OffersTable.index, OffersTable.id) { (id, index, offer) ->
             this[OffersTable.playerId] = playerIds.getValue(id.lowercase())
             this[OffersTable.id] = offer.id
