@@ -2,12 +2,18 @@ package content.social.clan
 
 import content.entity.player.dialogue.type.stringEntry
 import content.social.friend.FriendsList
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.hasMenuOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.AccountStorage
 import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.RemotePlayers
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -15,7 +21,10 @@ import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.leaveClanChat
 import world.gregs.voidps.network.login.protocol.encode.updateClanChat
 
-class ClanSetup(val worlds: Worlds) : Script {
+class ClanSetup(val accounts: AccountStorage, val worlds: Worlds) : Script {
+
+    // Offline accounts are loaded, changed and saved again so changes made at the same time would overwrite each other
+    private val saving = Mutex()
 
     init {
         interfaceOption("Clan Setup", "clan_chat:settings") {
@@ -27,7 +36,7 @@ class ClanSetup(val worlds: Worlds) : Script {
         }
 
         interfaceOpened("clan_chat_setup") { id ->
-            val clan = clan ?: ownClan ?: return@interfaceOpened
+            val clan = setupClan ?: return@interfaceOpened
             interfaces.apply {
                 sendText(id, "name", clan.name.ifBlank { "Chat disabled" })
                 sendText(id, "enter", clan.joinRank.string)
@@ -35,21 +44,17 @@ class ClanSetup(val worlds: Worlds) : Script {
                 sendText(id, "kick", clan.kickRank.string)
                 sendText(id, "loot", clan.lootRank.string)
             }
-            sendVariable("coin_share_setting")
+            sendCoinShare(coinShare(clan))
         }
 
         interfaceOption(id = "clan_chat_setup:enter") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = setupClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank == ClanRank.None) {
                 return@interfaceOption
             }
             clan.joinRank = rank
-            set("clan_join_rank", rank.name)
+            save(clan, "clan_join_rank", rank.name)
             interfaces.sendText(it.id, it.component, it.option)
             for (member in clan.members.toList()) {
                 if (!clan.hasRank(member, rank)) {
@@ -59,70 +64,54 @@ class ClanSetup(val worlds: Worlds) : Script {
         }
 
         interfaceOption(id = "clan_chat_setup:talk") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = setupClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank == ClanRank.None) {
                 return@interfaceOption
             }
             clan.talkRank = rank
-            set("clan_talk_rank", rank.name)
+            save(clan, "clan_talk_rank", rank.name)
             interfaces.sendText(it.id, it.component, it.option)
         }
 
         interfaceOption(id = "clan_chat_setup:kick") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = setupClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank.value <= ClanRank.Recruit.value) {
                 return@interfaceOption
             }
             clan.kickRank = rank
-            set("clan_kick_rank", rank.name)
+            save(clan, "clan_kick_rank", rank.name)
             interfaces.sendText(it.id, it.component, it.option)
             updateUI(clan)
         }
 
         interfaceOption(id = "clan_chat_setup:loot") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = setupClan ?: return@interfaceOption
             val rank = ClanRank.from(it.option)
             if (rank == ClanRank.Anyone || rank == ClanRank.Owner) {
                 return@interfaceOption
             }
             clan.lootRank = rank
-            set("clan_loot_rank", rank.name)
+            save(clan, "clan_loot_rank", rank.name)
             interfaces.sendText(it.id, it.component, it.option)
+            getOrPut("clan_loot_rank_changes") { mutableListOf<Clan>() }.add(clan)
             softTimers.start("clan_loot_rank_update")
             message("Changes will take effect on your clan in the next 60 seconds.", ChatType.ClanChat)
         }
 
         interfaceOption(id = "clan_chat_setup:coin_share") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
-            toggle("coin_share_setting")
+            val clan = setupClan ?: return@interfaceOption
+            val coinShare = !coinShare(clan)
+            save(clan, "coin_share_setting", coinShare)
+            sendCoinShare(coinShare)
+            getOrPut("clan_coin_share_changes") { mutableListOf<Pair<Clan, Boolean>>() }.add(clan to coinShare)
             softTimers.start("clan_coin_share_update")
             message("Changes will take effect on your clan in the next 60 seconds.", ChatType.ClanChat)
         }
 
         interfaceOption("Set prefix", "clan_chat_setup:name") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = setupClan ?: return@interfaceOption
             val name = stringEntry("Enter chat prefix:")
             if (name.length > 12) {
                 message("Name too long. A channel name cannot be longer than 12 characters.", ChatType.ClanChat)
@@ -133,7 +122,7 @@ class ClanSetup(val worlds: Worlds) : Script {
                 return@interfaceOption
             }
             clan.name = name
-            set("clan_name", name)
+            save(clan, "clan_name", name)
             interfaces.sendText(it.id, it.component, name)
             updateUI(clan)
         }
@@ -143,13 +132,9 @@ class ClanSetup(val worlds: Worlds) : Script {
         }
 
         interfaceOption("Disable", "clan_chat_setup:name") {
-            val clan = clan ?: ownClan ?: return@interfaceOption
-            if (!clan.hasRank(this, ClanRank.Owner)) {
-                message("Only the clan chat owner can do this.", ChatType.ClanChat)
-                return@interfaceOption
-            }
+            val clan = setupClan ?: return@interfaceOption
             clan.name = ""
-            set("clan_name", "")
+            save(clan, "clan_name", "")
             interfaces.sendText(it.id, it.component, "Chat disabled")
             for (member in clan.members) {
                 member.remove<Clan>("clan")
@@ -162,6 +147,42 @@ class ClanSetup(val worlds: Worlds) : Script {
             }
             clan.members.clear()
         }
+    }
+
+    /**
+     * Settings belong to the owner of the [clan], who might be offline when an admin changes them
+     */
+    private fun save(clan: Clan, variable: String, value: Any) {
+        val owner = Players.findByAccount(clan.owner)
+        if (owner != null) {
+            owner[variable] = value
+            return
+        }
+        Script.launch {
+            saving.withLock {
+                accounts.edit(
+                    clan.owner,
+                    online = { it[variable] = value },
+                    offline = { it.copy(variables = it.variables + (variable to value)) },
+                )
+            }
+        }
+    }
+
+    /**
+     * The coin share setting of the [clan], including a change which hasn't taken effect yet
+     */
+    private fun Player.coinShare(clan: Clan): Boolean {
+        val owner = Players.findByAccount(clan.owner)
+        if (owner != null) {
+            return owner["coin_share_setting", false]
+        }
+        val changes: List<Pair<Clan, Boolean>> = get("clan_coin_share_changes") ?: emptyList()
+        return changes.lastOrNull { it.first === clan }?.second ?: clan.coinShare
+    }
+
+    private fun Player.sendCoinShare(coinShare: Boolean) {
+        VariableDefinitions.get("coin_share_setting")?.send(client ?: return, coinShare)
     }
 
     fun updateUI(clan: Clan) {

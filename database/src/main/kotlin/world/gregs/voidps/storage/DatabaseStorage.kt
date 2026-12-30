@@ -82,9 +82,9 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         val names = CustomFunction<List<String>>("ARRAY_AGG", ArrayColumnType(VarCharColumnType()), VariablesTable.name).alias("variable_names")
         val strings = CustomFunction<List<String>>("ARRAY_AGG", ArrayColumnType(VarCharColumnType()), VariablesTable.string).alias("string_values")
         val booleans = CustomFunction<List<Boolean>>("ARRAY_AGG", ArrayColumnType(VarCharColumnType()), VariablesTable.boolean).alias("bool_values")
-        (AccountsTable innerJoin VariablesTable)
+        AccountsTable
+            .leftJoin(VariablesTable) { (AccountsTable.id eq VariablesTable.playerId) and (VariablesTable.name inList variableNames) }
             .select(AccountsTable.id, AccountsTable.name, AccountsTable.friends, AccountsTable.ignores, AccountsTable.ranks, names, strings, booleans)
-            .where { (AccountsTable.id eq VariablesTable.playerId) and (VariablesTable.name inList variableNames) }
             .groupBy(AccountsTable.id)
             .associate { row ->
                 val variables: Map<String, Any> = row[names].mapIndexed { index, s -> s to if (s == "coin_share_setting") row[booleans][index] else row[strings][index] }.toMap()

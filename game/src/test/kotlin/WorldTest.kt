@@ -228,6 +228,8 @@ abstract class WorldTest : KoinTest {
         FloorItems.clear()
         GameObjects.reset()
         World.clear()
+        // Players are equal by index, so a logout finishing late would remove whoever has the same index in the next test
+        get<ConnectionQueue>().clear()
         Settings.clear()
         Instances.reset()
     }

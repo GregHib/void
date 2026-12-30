@@ -15,7 +15,7 @@ class UnderWallTunnelsTest : WorldTest() {
     @Test
     fun `Climb south under yanille wall`() {
         val player = createPlayer(Tile(2575, 3112))
-        player.levels.set(Skill.Agility, 15)
+        player.levels.set(Skill.Agility, 16)
         val wall = GameObjects.find(Tile(2575, 3111), "yanille_underwall_tunnel_hole")
 
         player.objectOption(wall, "Climb-into")
@@ -28,7 +28,7 @@ class UnderWallTunnelsTest : WorldTest() {
     @Test
     fun `Climb north under yanille wall`() {
         val player = createPlayer(Tile(2575, 3107))
-        player.levels.set(Skill.Agility, 15)
+        player.levels.set(Skill.Agility, 16)
         val wall = GameObjects.find(Tile(2575, 3108), "yanille_underwall_tunnel_castle_wall")
 
         player.objectOption(wall, "Climb-under")
@@ -46,7 +46,7 @@ class UnderWallTunnelsTest : WorldTest() {
         player.objectOption(wall, "Climb-under")
         tick(2)
 
-        assertTrue(player.containsMessage("You need an Agility level of 15"))
+        assertTrue(player.containsMessage("You need an Agility level of 16"))
     }
 
     @Test

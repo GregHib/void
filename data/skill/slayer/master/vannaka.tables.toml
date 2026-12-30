@@ -43,6 +43,12 @@ amount = [30, 60]
 weight = 10
 tip = "Crocodiles are large reptiles which live near water. You'll want to have a stabbing weapon handy for puncturing their thick scaly hides."
 
+# Weight is a guess
+[.cyclopes]
+amount = [60, 120]
+weight = 10
+tip = "Large one eyed creatures who normally wield a large mallet."
+
 [.dust_devils]
 amount = [60, 120]
 weight = 25
@@ -52,11 +58,6 @@ tip = "Dust Devils use clouds of dust, sand, ash, and whatever else they can inh
 amount = [30, 60]
 weight = 15
 tip = "An Earth warrior is a monster made of earth which fights using melee."
-
-[.elves]
-amount = [30, 60]
-weight = 10
-tip = "Elves are agile creatures."
 
 [.ghouls]
 amount = [60, 120]
@@ -155,10 +156,6 @@ tip = "Shades are undead so magic is your best bet against them. You can find Sh
 amount = [60, 120]
 weight = 10
 tip = "Shadow Warriors are dark and mysterious. They wear spectral plate armour, so crush weapons and magic will give them trouble."
-
-[.terror_dogs]
-amount = [60, 120]
-weight = 10
 
 [.turoth]
 amount = [60, 120]
