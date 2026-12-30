@@ -125,7 +125,6 @@ class BankOpen(val accounts: AccountDefinitions) : Script {
 
     private fun Player.armBankSearch() {
         set("bank_search_reset", 1)
-        sendVariable("bank_search_reset")
         sendScript("bank_search_arm")
     }
 }

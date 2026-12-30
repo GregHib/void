@@ -3,6 +3,8 @@ package content.skill.farming
 import content.entity.player.inv.item.addOrDrop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.MapValues
+import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnObjectInteract
 import world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -73,7 +75,17 @@ class FarmingPatchTreat : Script {
             return
         }
         val value = player[target.id, "weeds_life3"]
-        if (value.startsWith("weeds") || value.contains("watered") || value.contains("diseased") || value.contains("dead")) {
+        if (value.startsWith("weeds") || value.contains("watered")) {
+            player.message("This patch doesn't need watering.")
+            return
+        }
+        if (value.contains("_diseased") || value.contains("_dead")) {
+            player.message("Water isn't going to cure that!")
+            return
+        }
+        val watered = "${value.substringBeforeLast("_")}_watered_${value.substringAfterLast("_")}"
+        // White lilies and scarecrows can't be watered
+        if ((VariableDefinitions.get(target.id)?.values as? MapValues)?.values?.containsKey(watered) != true) {
             player.message("This patch doesn't need watering.")
             return
         }
@@ -83,7 +95,7 @@ class FarmingPatchTreat : Script {
         player.anim("farming_watering")
         player.sound("farming_watering")
         player.delay(2)
-        player[target.id] = "${value.substringBeforeLast("_")}_watered_${value.substringAfterLast("_")}"
+        player[target.id] = watered
     }
 
     private fun rake(player: Player, interact: PlayerOnObjectInteract) = rake(player, interact.target)

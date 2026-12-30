@@ -53,7 +53,7 @@ class Notes : Script {
             delete(slot)
         }
 
-        interfaceOption("Delete", "notes:delete") {
+        interfaceOption("Delete", "notes:delete,notes:delete_bar") {
             val selected = get("selected_note", -1)
             if (selected == -1) {
                 // https://youtu.be/zQwLVkwLgaI?t=12
@@ -63,7 +63,7 @@ class Notes : Script {
             delete(selected)
         }
 
-        interfaceOption("Delete all", "notes:delete") {
+        interfaceOption("Delete all", "notes:delete,notes:delete_bar") {
             for (i in 0 until 30) {
                 clear("note_$i")
                 clear("note_colour_$i")
@@ -106,8 +106,8 @@ class Notes : Script {
             if (next == null) {
                 clear("note_${i - 1}")
                 clear("note_colour_${i - 1}")
-                if (i - 1 == slot) {
-                    dec("selected_note")
+                if (get("selected_note", -1) == i - 1) {
+                    set("selected_note", i - 2)
                 }
                 break
             }

@@ -21,6 +21,9 @@ network.port=43594
 ```properties
 # The admin username (always sets administrative privileges on login)
 development.admin.name=Greg
+
+# Commands everyone can use on themselves without the rights they normally need, for test servers e.g. item, tele, level
+development.playerCommands=
 ```
 
 ## Home spawn

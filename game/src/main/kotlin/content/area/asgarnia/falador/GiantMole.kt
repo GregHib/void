@@ -104,7 +104,7 @@ class GiantMole : Script {
     }
 
     fun giantMoleBurrow(mole: NPC) {
-        for (attacker in mole.attackers) {
+        for (attacker in mole.attackers.toList()) {
             attacker.mode = EmptyMode
         }
         mole.attackers.clear()

@@ -231,7 +231,7 @@ class VinePatchTest : WorldTest() {
 
             assertEquals(value, player[flower, "empty"])
             assertEquals(1, player.inventory.count("watering_can_8"))
-            assertTrue(player.containsMessage("doesn't need watering"))
+            assertTrue(player.containsMessage("Water isn't going to cure that!"))
         }
     }
 

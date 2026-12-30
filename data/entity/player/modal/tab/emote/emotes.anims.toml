@@ -274,6 +274,18 @@ ticks = 6
 walk = false
 run = false
 
+[emote_snowsplosion_start]
+id = 12913
+ticks = 7
+walk = false
+run = false
+
+[emote_snowsplosion_return]
+id = 15105
+ticks = 2
+walk = false
+run = false
+
 [emote_air_guitar]
 id = 2414
 ticks = 7
@@ -675,6 +687,14 @@ id = 15150
 ticks = 4
 walk = false
 run = false
+
+[golden_cracker_pull]
+id = 15152
+ticks = 4
+
+[golden_cracker_pull_target]
+id = 15153
+ticks = 4
 
 [emote_10th_anniversary_cake]
 id = 6292

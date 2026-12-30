@@ -17,8 +17,3 @@ delta = { level = 1 }
 option = "Climb-down"
 tile = { x = 2857, y = 3346, level = 1 }
 delta = { level = -1 }
-
-[2408]
-option = "Climb-down"
-tile = { x = 2820, y = 3374}
-to = { x= 2822, y = 9774 }

@@ -122,7 +122,6 @@ class BotFightNpcTest {
             mapOf("cow" to 0),
         )
         NPCs.add("cow", player.tile)
-        NPCs.run()
 
         var called = false
         val world = FakeWorld(
