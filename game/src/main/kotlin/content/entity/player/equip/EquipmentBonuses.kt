@@ -222,8 +222,5 @@ class EquipmentBonuses : Script {
         player["equipment_titles"] = titles.toString()
         player["equipment_names"] = types.toString()
         player["equipment_stats"] = stats.toString()
-        player.sendVariable("equipment_titles")
-        player.sendVariable("equipment_names")
-        player.sendVariable("equipment_stats")
     }
 }

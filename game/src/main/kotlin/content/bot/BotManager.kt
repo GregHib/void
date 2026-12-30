@@ -19,10 +19,14 @@ import content.bot.behaviour.loadBehaviours
 import content.bot.behaviour.perception.BotCombatContext
 import content.bot.behaviour.setup.DynamicResolvers
 import content.bot.behaviour.setup.Resolver
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.ConfigFiles
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.interact.Interact
+import world.gregs.voidps.engine.entity.character.mode.move.Movement
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Tile
@@ -129,12 +133,32 @@ class BotManager(
                 assignNext(bot)
                 return
             }
+            stopBlockedMovement(bot)
             updateCombatContext(bot)
             runReactive(bot)
             execute(bot)
         } catch (exception: Exception) {
             logger.error(exception) { "Error in bot '${bot.player.accountName}' tick ${bot.frames.map { it.behaviour.id }}." }
         }
+    }
+
+    /**
+     * Blocked steps stay queued in case the way clears, so a bot would never go idle and be noticed as stuck.
+     * Stops a walk or interaction which has been blocked for more than [Movement.BLOCKED_TICKS] ticks in a row.
+     * Combat and following are left alone.
+     */
+    private fun stopBlockedMovement(bot: Bot) {
+        // Not attempting to move, so can't tell whether the way is still blocked
+        if (bot.delayed || bot.player.hasClock("movement_delay")) {
+            return
+        }
+        val mode = bot.mode
+        val travelling = mode.javaClass == Movement::class.java || (mode is Interact && !mode.launched)
+        if (!travelling || bot.steps.isEmpty() || bot.steps.blockedTicks <= Movement.BLOCKED_TICKS) {
+            return
+        }
+        bot.steps.clear()
+        bot.mode = EmptyMode
     }
 
     private fun runReactive(bot: Bot) {

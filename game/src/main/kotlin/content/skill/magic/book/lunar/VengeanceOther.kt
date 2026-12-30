@@ -23,7 +23,7 @@ class VengeanceOther(
 ) : Script {
 
     init {
-        onPlayerApproach("lunar_spellbook:vengeance_other") { (target) ->
+        onPlayerApproach("lunar_spellbook:vengeance_other,dungeoneering_spellbook:vengeance_other") { (target) ->
             approachRange(2)
             if (target.contains("vengeance")) {
                 message("This player already has vengeance cast.")
@@ -33,7 +33,7 @@ class VengeanceOther(
                 message("You can only cast vengeance spells once every 30 seconds.")
                 return@onPlayerApproach
             }
-            if (!get("accept_aid", true)) {
+            if (!target["accept_aid", true]) {
                 noAid()
                 return@onPlayerApproach
             }

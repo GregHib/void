@@ -18,10 +18,6 @@ default = 30
 id = 6861
 default = 30
 
-[turmoil]
-id = 6839
-format = "boolean"
-
 [turmoil_attack_bonus]
 id = 6844
 format = "int"

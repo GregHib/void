@@ -7,6 +7,7 @@ import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.mode.DefaultMode
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.Follow
+import world.gregs.voidps.engine.entity.character.mode.move.Movement
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -55,8 +56,24 @@ class NPCTask(
         if (!NPCs.contains(character)) {
             return
         }
+        stopBlockedWalk(character)
         character.mode.tick()
         checkTileFacing(character)
+    }
+
+    /**
+     * Blocked steps stay queued in case the way clears, so an npc walking somewhere wouldn't return to its default mode.
+     * Interactions, following and combat are left to keep trying.
+     */
+    private fun stopBlockedWalk(npc: NPC) {
+        if (npc.delayed || npc.hasClock("movement_delay")) {
+            return
+        }
+        if (npc.mode.javaClass != Movement::class.java || npc.steps.isEmpty() || npc.steps.blockedTicks <= Movement.BLOCKED_TICKS) {
+            return
+        }
+        npc.steps.clear()
+        npc.mode = EmptyMode
     }
 
     private fun lifecycle(npc: NPC) {

@@ -76,9 +76,8 @@ class RunescapeGuide : Script {
 
     fun Player.finishTutorial() {
         completeTutorial()
-        // Skipping also skips Explorer Jack's introduction to the task system, which finishes Unstable Foundations.
+        // Skipping also skips Explorer Jack's introduction to the task system.
         set("introducing_explorer_jack_task", "completed")
-        set("unstable_foundations", "completed")
         sendScript("task_list_button_hide", 0)
         Teleport.teleport(this, exitTile(), "modern")
         // Teleporting is a strong queue, so this has to wait its turn rather than run inline - an
@@ -109,6 +108,7 @@ class RunescapeGuide : Script {
     fun Player.leaveTutorial() {
         set("tutorial_stage", -1)
         set("tutorial_complete", true)
+        set("unstable_foundations", "completed")
         // Marks the introduction as done so `Introduction` never re-runs character creation
         // or hands out a second starter kit.
         this["creation"] = System.currentTimeMillis()

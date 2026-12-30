@@ -158,6 +158,10 @@ object Damage {
 
         damage = Equipment.shieldDamageReductionModifiers(source, target, type, damage)
 
+        if (type == "magic" && baseMaxHit < 0) {
+            damage = baseMaxHit // Flat bonuses and protection prayers can't turn a splash into a hit
+        }
+
         damage = Target.damageLimitModifiers(source, target, damage, type, weapon, spell)
 
         if (source["debug", false]) {
