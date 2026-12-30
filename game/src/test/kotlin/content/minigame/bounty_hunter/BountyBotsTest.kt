@@ -764,6 +764,22 @@ class BountyBotsTest : WorldTest() {
         tickIf(10) { bot in Players }
     }
 
+    @Test
+    fun `Hybrids keep changing into robes which have been worn in a fight`() {
+        val bot = bot("bounty_mage_bank_tribrid_127", low, start = false)
+        val frame = BehaviourFrame(manager.activity("bounty_mage_bank_tribrid")!!.copy(boundLoadout = "bounty_mage_bank_tribrid"))
+        fun switch(loadout: String) = BotSwitchLoadout(to = loadout, cooldown = -1, swapsPerTick = 4).update(bot.bot, BotGameWorld(), frame)
+        repeat(2) {
+            for ((loadout, chest) in listOf("bounty_tribrid_magic" to "ahrims_robe_top", "bounty_tribrid_ranged" to "karils_top", "bounty_mage_bank_tribrid" to "bandos_chestplate")) {
+                switch(loadout)
+                assertTrue(bot.equipped(EquipSlot.Chest).id.startsWith(chest)) { "Wearing ${bot.equipped(EquipSlot.Chest).id} for $loadout" }
+                bot.start("under_attack", 10)
+                tick(3)
+            }
+        }
+        assertEquals("ahrims_robe_top_100", bot.inventory.items.first { it.id.startsWith("ahrims_robe_top") }.id)
+    }
+
     private fun blocked(): Player {
         val bot = bot("bounty_mage_bank_hybrid_120", Tile(3121, 3953), start = false)
         bot.inventory.remove("shark", bot.inventory.count("shark"))
