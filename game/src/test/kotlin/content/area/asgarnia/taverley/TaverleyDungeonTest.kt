@@ -49,28 +49,28 @@ class TaverleyDungeonTest : WorldTest() {
     }
 
     @Test
-    fun `Jump west over taverley dungeon strange floor`() {
-        val player = createPlayer(Tile(2880, 9813))
+    fun `Jump south-west over taverley dungeon strange floor`() {
+        val player = createPlayer(Tile(2880, 9814))
         player.levels.set(Skill.Agility, 80)
         val floor = GameObjects.find(Tile(2879, 9813), "taverley_dungeon_strange_floor")
 
         player.objectOption(floor, "Jump-over")
         tick(5)
 
-        assertEquals(Tile(2878, 9813), player.tile)
+        assertEquals(Tile(2878, 9812), player.tile)
         assertEquals(12.5, player.experience.get(Skill.Agility))
     }
 
     @Test
-    fun `Jump east over taverley dungeon strange floor`() {
-        val player = createPlayer(Tile(2878, 9813))
+    fun `Jump north-east over taverley dungeon strange floor`() {
+        val player = createPlayer(Tile(2878, 9812))
         player.levels.set(Skill.Agility, 80)
         val floor = GameObjects.find(Tile(2879, 9813), "taverley_dungeon_strange_floor")
 
         player.objectOption(floor, "Jump-over")
         tick(5)
 
-        assertEquals(Tile(2880, 9813), player.tile)
+        assertEquals(Tile(2880, 9814), player.tile)
     }
 
     @Test

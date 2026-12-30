@@ -56,17 +56,22 @@ class TaverleyDungeon : Script {
             exp(Skill.Agility, 10.0)
         }
 
-        objectOperate("Jump-over", "taverley_dungeon_strange_floor") { (target) ->
+        objectApproach("Jump-over", "taverley_dungeon_strange_floor") { (target) ->
+            // Jumps start diagonal to the floor, so operating would step off the start tile and back
+            approachRange(2)
             if (!has(Skill.Agility, 80)) {
                 message("You need an Agility level of 80 to jump over the strange floor.")
-                return@objectOperate
+                return@objectApproach
             }
-            val direction = if (tile.x > target.tile.x) Direction.WEST else Direction.EAST
+            // The floor is crossed diagonally, from north-east to south-west
+            val direction = if (tile.x - target.tile.x + tile.y - target.tile.y > 0) Direction.SOUTH_WEST else Direction.NORTH_EAST
             walkToDelay(target.tile.add(direction.inverse()))
             clear("face_entity")
             face(direction)
-            anim("stepping_stone_jump")
-            exactMoveDelay(target.tile.add(direction), startDelay = 15, delay = 30, direction = direction)
+            message("You make the jump easily.")
+            anim("human_jump_hurdle")
+            // The client can only turn to cardinal directions during an exact move, so keep the diagonal facing
+            exactMoveDelay(target.tile.add(direction), startDelay = 8, delay = 50)
             exp(Skill.Agility, 12.5)
         }
     }
