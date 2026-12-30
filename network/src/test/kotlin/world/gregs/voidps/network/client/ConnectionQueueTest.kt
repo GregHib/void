@@ -5,6 +5,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -68,6 +69,24 @@ internal class ConnectionQueueTest {
         queue.run()
         assertEquals(2, coroutines.count { it.isCompleted })
         coroutines.forEach { it.cancelAndJoin() }
+    }
+
+    @Test
+    fun `Clear drops waiting connections and disconnections`() = runTest {
+        var called = false
+        queue.disconnect {
+            called = true
+        }
+        val job = launch(Dispatchers.Unconfined) {
+            queue.await()
+            called = true
+        }
+
+        queue.clear()
+        queue.run()
+
+        assertFalse(called)
+        assertTrue(job.isCancelled)
     }
 
     @Test

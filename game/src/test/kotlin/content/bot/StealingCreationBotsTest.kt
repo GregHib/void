@@ -485,8 +485,6 @@ class StealingCreationBotsTest : WorldTest() {
             val total = if (won) (scores.getValue(bot) * 1.1).toInt() else scores.getValue(bot)
             assertEquals(StealingCreation.rewardPoints(total), bot["stealing_creation_reward_points", 0])
         }
-        // Let the bots finish logging out, or they take the next test's players with them
-        tick(5)
     }
 
     @Test

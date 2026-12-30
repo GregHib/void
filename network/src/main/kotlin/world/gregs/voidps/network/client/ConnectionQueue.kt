@@ -43,6 +43,19 @@ class ConnectionQueue(
         }
     }
 
+    /**
+     * Drops everyone still waiting to connect or disconnect
+     */
+    fun clear() {
+        disconnect.clear()
+        val iterator = waiting.iterator()
+        while (iterator.hasNext()) {
+            val next = iterator.next()
+            iterator.remove()
+            next.cancel()
+        }
+    }
+
     companion object {
         private val logger = InlineLogger()
     }
