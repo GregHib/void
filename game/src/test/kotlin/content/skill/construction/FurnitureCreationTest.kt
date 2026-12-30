@@ -77,6 +77,13 @@ class FurnitureCreationTest : WorldTest() {
         interfaceOption("furniture_creation", "items", "Build", item = Item(furniture), slot = slot)
     }
 
+    private fun Player.upgrade(current: String, furniture: String) {
+        objectOption(objects(current).first(), "Upgrade")
+        tickIf { !hasOpen("furniture_creation") }
+        val slot = inventories.inventory("poh_furniture_menu_inv").indexOf(furniture)
+        interfaceOption("furniture_creation", "items", "Build", item = Item(furniture), slot = slot)
+    }
+
     @Test
     fun `Build furniture on a hotspot`() {
         val player = createBuilder()
@@ -808,6 +815,29 @@ class FurnitureCreationTest : WorldTest() {
         player.build("menagerie_pet_house_space", "oak_pet_house")
         tick()
         assertEquals("oak_pet_house", player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
+    }
+
+    @Test
+    fun `The best pet houses replace one another`() {
+        val player = createBuilder("menagerie")
+        player.levels.set(Skill.Construction, 99)
+        player.inventory.add("mahogany_plank", 8)
+        player.inventory.add("magic_stone", 2)
+        player.addHouseFurniture(START_ROOM, "menagerie_pet_feeder_space", "mahogany_pet_feeder")
+        player.addHouseFurniture(START_ROOM, "menagerie_pet_house_space", "consecrated_pet_house")
+        player.enterPortal(2)
+
+        player.upgrade("consecrated_pet_house", "natural_pet_house")
+        tick()
+        assertEquals("natural_pet_house", player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
+
+        player.upgrade("natural_pet_house", "consecrated_pet_house")
+        tick()
+        assertEquals("consecrated_pet_house", player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
+
+        player.upgrade("consecrated_pet_house", "mahogany_pet_house")
+        tick()
+        assertEquals("consecrated_pet_house", player.houseFurniture(START_ROOM, "menagerie_pet_house_space"))
     }
 
     @ParameterizedTest

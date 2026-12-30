@@ -125,7 +125,7 @@ class FurnitureCreation : Script {
             val current = houseFurniture(position, hotspot) ?: return@objectOperate
             val furniture = Tables.itemList("house_hotspots.${original.id}.furniture")
             set("house_hotspot", target)
-            openMenu(furniture.drop(furniture.indexOf(current) + 1))
+            openMenu(furniture.filterIndexed { index, id -> index > furniture.indexOf(current) || alternative(current, id) })
         }
 
         objectOperate("Work-at", "wooden_workbench,oak_workbench,steel_framed_bench,bench_with_vice,bench_with_lathe") { (target) ->
@@ -427,7 +427,8 @@ class FurnitureCreation : Script {
     private fun Player.canUpgrade(position: Int, hotspot: String, row: RowDefinition): Boolean {
         val current = houseFurniture(position, hotspot)
         val required = row.itemOrNull("upgrade")
-        if (required != null && current != required) {
+        val alternative = current != null && alternative(current, row.rowId)
+        if (required != null && current != required && !alternative) {
             // https://youtu.be/7VRYU4UqbYo?t=87
             message("That can only be built by upgrading the previous piece of furniture.")
             return false
@@ -442,7 +443,16 @@ class FurnitureCreation : Script {
             return true
         }
         val furniture = Tables.get("house_hotspots").rows().firstOrNull { (it.stringOrNull("group") ?: it.rowId) == hotspot }?.itemList("furniture") ?: return false
-        return furniture.indexOf(row.rowId) > furniture.indexOf(current)
+        return alternative || furniture.indexOf(row.rowId) > furniture.indexOf(current)
+    }
+
+    /**
+     * Whether [furniture] upgrades the same piece as [current], like the three best pet houses
+     */
+    private fun alternative(current: String, furniture: String): Boolean {
+        // TODO unconfirmed whether these could replace one another
+        val base = Tables.itemOrNull("house_furniture.$current.upgrade")
+        return base != null && current != furniture && Tables.itemOrNull("house_furniture.$furniture.upgrade") == base
     }
 
     private fun Player.missingFurniture(furniture: String) {
