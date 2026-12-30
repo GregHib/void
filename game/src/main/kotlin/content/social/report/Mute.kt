@@ -58,21 +58,14 @@ class Mute(val accounts: AccountDefinitions, val punishments: Punishments) : Scr
         modCommand("mute", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), desc = "Temporarily mute a player so they can't chat") { args ->
             val hours = args.getOrNull(1)?.toIntOrNull() ?: 48
             val target = findOnline(args[0]) ?: args[0]
-            if (punishments.punish(args[0], Punishment.Mute, hours) == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
+            punishments.punish(this, args[0], Punishment.Mute, hours) ?: return@modCommand
             message("${args[0]} has been muted for $hours hours.")
             AuditLog.event(this, "muted", target, hours)
         }
 
         modCommand("perm_mute", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Permanently mute a player so they can't chat") { args ->
             val target = findOnline(args[0]) ?: args[0]
-            val marks = punishments.punish(args[0], Punishment.PermMute)
-            if (marks == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
+            val marks = punishments.punish(this, args[0], Punishment.PermMute) ?: return@modCommand
             if (marks < BLACK_MARK_LIMIT) {
                 message("${args[0]} has $marks black marks; $BLACK_MARK_LIMIT are required for a permanent mute.")
                 return@modCommand
@@ -83,10 +76,7 @@ class Mute(val accounts: AccountDefinitions, val punishments: Punishments) : Scr
 
         modCommand("unmute", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Remove a player's mute") { args ->
             val target = findOnline(args[0]) ?: args[0]
-            if (punishments.punish(args[0], Punishment.Unmute) == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
+            punishments.punish(this, args[0], Punishment.Unmute) ?: return@modCommand
             message("${args[0]} has been unmuted.")
             AuditLog.event(this, "unmuted", target)
         }

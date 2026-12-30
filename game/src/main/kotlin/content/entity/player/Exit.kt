@@ -43,7 +43,7 @@ class Exit(val accounts: AccountManager, val worlds: Worlds) : Script {
     private suspend fun Player.leaveDungeon(): Boolean {
         var leave = false
         // TODO proper message
-        choice("You can only return to this dungeon on ${Settings.worldName}. Log out?") {
+        choice("Log out? You can only return on ${Settings.worldName}.") {
             option("Yes.") { leave = true }
             option("No.")
         }

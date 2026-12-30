@@ -1,6 +1,8 @@
 package content.social.report
 
 import WorldTest
+import containsMessage
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -8,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.koin.test.get
 import world.gregs.voidps.engine.client.PlayerAccountLoader
+import world.gregs.voidps.engine.data.AccountStorage
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.Worlds
@@ -84,7 +87,7 @@ internal class PunishmentsTest : WorldTest() {
         val player = createPlayer(name = "offender")
         val saveQueue = SaveQueue(mockk(relaxed = true))
 
-        Punishments(get(), get(), get(), Worlds.Single, saveQueue).punish("offender", Punishment.Mute)
+        Punishments(get(), get(), get(), Worlds.Single, saveQueue).punish(moderator, "offender", Punishment.Mute)
 
         assertTrue(player.isMuted)
         assertTrue(saveQueue.saving("offender"))
@@ -114,7 +117,7 @@ internal class PunishmentsTest : WorldTest() {
             received.getValue("punished").invoke(listOf("1", "4"))
         }
 
-        assertEquals(4, punishments(worlds).punish("offender", Punishment.Mute, 5, Rule.Scamming))
+        assertEquals(4, punishments(worlds).punish(moderator, "offender", Punishment.Mute, 5, Rule.Scamming))
 
         verify(exactly = 1) { worlds.send("punish", "16", "1", "offender", "Mute", "5", "${Rule.Scamming.id}", world = 2) }
         assertNull(get<Storage>().load("offender")!!.variables["muted_until"])
@@ -127,13 +130,13 @@ internal class PunishmentsTest : WorldTest() {
         every { worlds.world("offender") } returns 2
         val punishments = punishments(worlds)
 
-        assertEquals(0, punishments.punish("offender", Punishment.Mute))
+        assertEquals(0, punishments.punish(moderator, "offender", Punishment.Mute))
         assertTrue(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
 
         every { worlds.send("punish", *anyVararg(), world = 2) } answers {
             received.getValue("punished").invoke(listOf("2", "-1"))
         }
-        assertEquals(1, punishments.punish("offender", Punishment.Unmute))
+        assertEquals(1, punishments.punish(moderator, "offender", Punishment.Unmute))
         assertFalse(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
     }
 
@@ -143,7 +146,7 @@ internal class PunishmentsTest : WorldTest() {
         createAccount("offender")
         every { worlds.world("offender") } returns 3
 
-        assertEquals(0, punishments(worlds).punish("offender", Punishment.Ban))
+        assertEquals(0, punishments(worlds).punish(moderator, "offender", Punishment.Ban))
 
         verify(exactly = 0) { worlds.send(any(), *anyVararg(), world = any()) }
     }
@@ -167,6 +170,20 @@ internal class PunishmentsTest : WorldTest() {
         verify { worlds.send("punished", "9", "-1", world = 2) }
     }
 
+    @Test
+    fun `Moderator is told when a player's world can't be reached`() = runTest {
+        val storage: AccountStorage = mockk()
+        coEvery { storage.edit("offender", any(), any()) } throws IllegalStateException("Account offender is in use on another world.")
+        createAccount("offender")
+
+        assertNull(Punishments(storage, get(), get(), Worlds.Single, get()).punish(moderator, "offender", Punishment.Mute))
+        assertTrue(moderator.containsMessage("Unable to reach the world 'offender' is on."))
+
+        assertNull(punishments(worlds()).punish(moderator, "nobody", Punishment.Mute))
+        assertTrue(moderator.containsMessage("Unable to find player 'nobody'."))
+    }
+
+    private val moderator by lazy { createPlayer(name = "moderator") }
     private val received = mutableMapOf<String, (List<String>) -> Unit>()
 
     private fun worlds(): Worlds {

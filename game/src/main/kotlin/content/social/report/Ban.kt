@@ -33,21 +33,14 @@ class Ban(val accounts: AccountDefinitions, val punishments: Punishments) : Scri
         modCommand("ban", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), desc = "Temporarily ban a player from logging in") { args ->
             val hours = args.getOrNull(1)?.toIntOrNull() ?: 48
             val target = findOnline(args[0]) ?: args[0]
-            if (punishments.punish(args[0], Punishment.Ban, hours) == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
+            punishments.punish(this, args[0], Punishment.Ban, hours) ?: return@modCommand
             AuditLog.event(this, "banned", target, hours)
             message("${args[0]} has been banned for $hours hours.")
         }
 
         modCommand("perm_ban", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Permanently ban a player from logging in") { args ->
             val target = findOnline(args[0]) ?: args[0]
-            val marks = punishments.punish(args[0], Punishment.PermBan)
-            if (marks == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
+            val marks = punishments.punish(this, args[0], Punishment.PermBan) ?: return@modCommand
             if (marks < BLACK_MARK_LIMIT) {
                 message("${args[0]} has $marks black marks; $BLACK_MARK_LIMIT are required for a permanent ban.")
                 return@modCommand
@@ -57,10 +50,7 @@ class Ban(val accounts: AccountDefinitions, val punishments: Punishments) : Scri
         }
 
         modCommand("unban", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Remove a player's ban") { args ->
-            if (punishments.punish(args[0], Punishment.Unban) == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
+            punishments.punish(this, args[0], Punishment.Unban) ?: return@modCommand
             AuditLog.event(this, "unbanned", args[0])
             message("${args[0]} has been unbanned.")
         }

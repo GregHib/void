@@ -1,10 +1,12 @@
 package content.social.report
 
+import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.AccountStorage
 import world.gregs.voidps.engine.data.SaveQueue
@@ -35,6 +37,7 @@ class Punishments(
     private val worlds: Worlds,
     private val saveQueue: SaveQueue,
 ) {
+    private val logger = InlineLogger()
     private val replies = mutableMapOf<Int, CompletableDeferred<Int>>()
     private var requests = 0
 
@@ -56,12 +59,22 @@ class Punishments(
      * Permanent punishments are only given to accounts with at least [BLACK_MARK_LIMIT] active black marks
      * @param hours length of a temporary punishment
      * @param rule broken, recorded with the black mark of a temporary punishment
-     * @return the number of active black marks the account already had, or null if there's no account called [displayName]
+     * @return the number of active black marks the account already had, or null after telling the [moderator] why it failed
      */
-    suspend fun punish(displayName: String, type: Punishment, hours: Int = 48, rule: Rule? = null): Int? {
-        val name = account(displayName) ?: return null
+    suspend fun punish(moderator: Player, displayName: String, type: Punishment, hours: Int = 48, rule: Rule? = null): Int? {
+        val name = account(displayName)
+        if (name == null) {
+            moderator.message("Unable to find player '$displayName'.")
+            return null
+        }
         // Another world which doesn't answer has their player logged out by editing the account instead
-        return ask(name, type, hours, rule) ?: apply(name, type, hours, rule)
+        try {
+            return ask(name, type, hours, rule) ?: apply(name, type, hours, rule)
+        } catch (e: IllegalStateException) {
+            logger.warn(e) { "Unable to punish $name." }
+            moderator.message("Unable to reach the world '$displayName' is on. Please try again in a minute.")
+            return null
+        }
     }
 
     /**

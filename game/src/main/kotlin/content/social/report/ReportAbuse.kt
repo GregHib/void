@@ -94,7 +94,7 @@ class ReportAbuse(val reports: Reports, val accounts: AccountDefinitions, val pu
             AuditLog.event(player, "report_abuse", target ?: name, rule.name, muted)
             if (muted) {
                 Script.launch {
-                    punishments.punish(name, Punishment.Mute, rule = rule)
+                    punishments.punish(player, name, Punishment.Mute, rule = rule)
                 }
             }
             for (mod in Players) {
