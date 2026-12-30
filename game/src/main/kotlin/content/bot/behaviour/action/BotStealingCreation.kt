@@ -142,6 +142,10 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             player.mode = EmptyMode
             player.steps.clear()
         }
+        // A barrier is attacked until it falls, which is reconsidered between swings
+        if (player.hasClock("stealing_creation_barrier_attack")) {
+            player.mode = EmptyMode
+        }
         if (bot.mode !is EmptyMode) {
             // Whoever was clicked on has been reached
             player.clear("stealing_creation_bot_target")

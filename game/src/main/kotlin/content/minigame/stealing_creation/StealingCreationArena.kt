@@ -111,11 +111,14 @@ class StealingCreationArena :
         val inFog = index != -1 && plotType(npc, index) == "fog" && fogged(tile)
         if (inFog != get("stealing_creation_fog", false)) {
             set("stealing_creation_fog", inFog)
-            // The fog can only be walked through, and whoever leaves it is disoriented and walks for a moment longer
+            // The fog can only be walked around in, and whoever leaves it is disoriented and walks for a moment longer
             if (inFog) {
                 // Nothing can be summoned from hiding
                 set("no_summoning_message", "You can't summon a familiar while you are hidden.") // TODO proper message
                 start("walk_only", -1)
+                // Everyone stops where they step in, wherever they were going or whatever they were on their way to
+                steps.clear()
+                mode = EmptyMode
                 // Whoever was following loses sight of them
                 for (other in StealingCreation.players(npc, "blue") + StealingCreation.players(npc, "red")) {
                     if ((other.mode as? Follow)?.target == this) {
@@ -126,9 +129,9 @@ class StealingCreationArena :
                 clear("no_summoning_message")
                 start("walk_only", DISORIENTED_TICKS)
                 softTimers.start("stealing_creation_disoriented")
+                // Not just for where they go next, the rest of the way they were already going is walked too
+                steps.update(noRun = true)
             }
-            // Not just for where they go next, the rest of the way they were already going is walked too
-            steps.update(noRun = true)
             softTimers.start("stealing_creation_fog")
         }
     }

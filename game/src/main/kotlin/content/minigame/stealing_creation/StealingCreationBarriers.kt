@@ -12,11 +12,10 @@ import content.minigame.stealing_creation.StealingCreation.Companion.plotTile
 import content.minigame.stealing_creation.StealingCreation.Companion.plotType
 import content.minigame.stealing_creation.StealingCreation.Companion.setPlotOwner
 import content.minigame.stealing_creation.StealingCreation.Companion.team
-import content.skill.melee.attackAnimation
 import content.skill.melee.weapon.weapon
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -158,7 +157,12 @@ class StealingCreationBarriers : Script {
         // The click's own path runs on to the wall's tile
         steps.clear()
         val stand = attackTile(this, plotTile(npc, index), target)
+        val hidden = get("stealing_creation_fog", false)
         walkUnlessFrozen(stand)
+        // Stepping into fog stops them for good
+        if (!hidden && get("stealing_creation_fog", false)) {
+            return
+        }
         // With the plot next door in the way there's only the wall's own tile to stand on
         if (tile != stand) {
             walkUnlessFrozen(target.tile)
@@ -168,25 +172,28 @@ class StealingCreationBarriers : Script {
             message(if (frozen) "A magical force stops you from moving." else "I can't reach that.")
             return
         }
-        // One swing a click, timed by a clock so the attacker is never held still while hits on them queue up
-        if (hasClock("stealing_creation_barrier_attack")) {
-            return
-        }
         arriveDelay()
-        // It can crumble or be rebuilt by their own team while they walk to it
-        if (controller(this) != npc || plotOwner(npc, index) == "none" || plotOwner(npc, index) == team) {
-            return
+        val from = tile
+        // It can crumble or be rebuilt by their own team at any time, a repair doesn't stop anyone
+        while (tile == from && controller(this) == npc && plotOwner(npc, index) != "none" && plotOwner(npc, index) != team) {
+            // Timed by a clock so clicking again is no faster, and paused so they can walk off and hits on them don't queue up
+            val wait = remaining("stealing_creation_barrier_attack")
+            if (wait > 0) {
+                pause(wait)
+                continue
+            }
+            start("stealing_creation_barrier_attack", ATTACK_DELAY)
+            face(target)
+            // Kicked in every recorded attack, even by someone wielding a butterfly net
+            anim("unarmed_kick")
+            val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+            hp[index] = hp[index] - random.nextInt(Damage.maximum(this, this, "crush", weapon) / 10 + 1).coerceAtLeast(1)
+            if (hp[index] <= 0) {
+                remove(npc, index)
+                return
+            }
+            update(npc, index)
         }
-        start("stealing_creation_barrier_attack", ATTACK_DELAY)
-        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
-        face(target)
-        anim(attackAnimation())
-        hp[index] = hp[index] - random.nextInt(Damage.maximum(this, this, "crush", weapon) / 10 + 1).coerceAtLeast(1)
-        if (hp[index] <= 0) {
-            remove(npc, index)
-            return
-        }
-        update(npc, index)
     }
 
     /**

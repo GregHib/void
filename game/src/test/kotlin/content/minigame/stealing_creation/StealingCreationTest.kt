@@ -732,6 +732,49 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `Stepping into fog stops players wherever they were going`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 2.coerceAtMost(until - 1)
+        })
+        val (blue, _) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val index = (0 until StealingCreation.PLOTS).first { StealingCreation.plotType(npc, it) == "fog" }
+        val origin = StealingCreation.plotTile(npc, index)
+        val tiles = (0 until StealingCreation.PLOT_SIZE).flatMap { x -> (0 until StealingCreation.PLOT_SIZE).map { y -> origin.add(x, y) } }
+        val fog = tiles.firstNotNullOf { tile -> GameObjects.at(tile).firstOrNull { it.id == "stealing_creation_fog" } }
+        val outside = fog.tile.add(-1, 1)
+        val beyond = fog.tile.add(fog.width, 1)
+        val target = createNPC("mystic", beyond)
+        blue.running = true
+
+        val journeys = listOf<() -> Unit>(
+            { blue.walk(beyond) },
+            { blue.npcOption(target, "Talk-to") },
+        )
+        for (journey in journeys) {
+            blue.tele(outside)
+            tick(8)
+            assertFalse(blue["stealing_creation_fog", false])
+
+            journey()
+            tick(6)
+
+            // On the first tile of it, not a run further in
+            assertEquals(fog.tile.add(0, 1), blue.tile)
+            assertTrue(blue["stealing_creation_fog", false])
+            assertTrue(blue.steps.isEmpty())
+            assertFalse(blue.containsMessage("I can't reach that."))
+        }
+
+        // Free to move about inside, only at a walk
+        blue.walk(fog.tile.add(3, 1))
+        tick(1)
+        assertEquals(fog.tile.add(1, 1), blue.tile)
+        tick(3)
+        assertEquals(fog.tile.add(3, 1), blue.tile)
+    }
+
+    @Test
     fun `Can't rest while hidden in fog`() {
         val (blue, _) = start()
         blue["stealing_creation_fog"] = true
@@ -1095,6 +1138,58 @@ internal class StealingCreationTest : WorldTest() {
         red.objectOption(GameObjects.at(origin.add(6, 6)).first { it.id.contains("barrier") }, "Attack")
         tick(8)
         assertEquals(origin.add(6, 7), red.tile)
+    }
+
+    @Test
+    fun `A barrier is kicked every four ticks until the attacker does something else`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val (index, origin) = barrier(npc, blue, "barrier_class_5")
+        val hp = npc.get<IntArray>("stealing_creation_barrier_hp")!!
+        val kick = AnimationDefinitions.get("unarmed_kick").id
+        red.tele(origin.add(7, 4))
+        tick(2)
+
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        val swings = mutableListOf<Int>()
+        repeat(21) { step ->
+            red.clearAnim()
+            tick()
+            if (red.visuals.animation.force == kick) {
+                swings.add(step)
+            }
+            // Hits on them land rather than waiting for the wall to fall
+            assertFalse(red.delayed)
+            // Nor does the team repairing it stop them
+            if (step == 10) {
+                hp[index] = 5 * StealingCreationBarriers.HP_PER_CLASS
+            }
+        }
+        assertTrue(swings.size >= 5) { "Only swung on $swings" }
+        assertTrue(swings.zipWithNext().all { (last, next) -> next - last == 4 }) { "Swung on $swings" }
+        assertEquals(origin.add(7, 4), red.tile)
+
+        // Walking away stops them
+        red.walk(origin.add(7, 1))
+        tick(5)
+        assertEquals(origin.add(7, 1), red.tile)
+        red.clearAnim()
+        repeat(6) {
+            tick()
+            assertNotEquals(kick, red.visuals.animation.force)
+        }
+
+        // As does the wall falling
+        red.objectOption(GameObjects.at(origin.add(6, 4)).first { it.id.contains("barrier") }, "Attack")
+        tick(6)
+        hp[index] = 1
+        tick(5)
+        assertEquals("none", StealingCreation.plotOwner(npc, index))
+        red.clearAnim()
+        repeat(6) {
+            tick()
+            assertNotEquals(kick, red.visuals.animation.force)
+        }
     }
 
     @Test
