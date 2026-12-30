@@ -157,7 +157,8 @@ internal class PrayerTest : WorldTest() {
 
         val impact = GraphicDefinitions.get("ice_burst_impact").id
         var shown = false
-        attacker.hit(defender, offensiveType = "magic", spell = "fire_strike", damage = 200, delay = 0)
+        // Not enough to kill the defender, as players are processed in a random order and the dead can't strike back
+        attacker.hit(defender, offensiveType = "magic", spell = "fire_strike", damage = 100, delay = 0)
         repeat(3) {
             tick()
             shown = shown || attacker.visuals.primaryGraphic.id == impact || attacker.visuals.secondaryGraphic.id == impact

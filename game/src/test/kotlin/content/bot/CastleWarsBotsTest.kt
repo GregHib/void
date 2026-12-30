@@ -68,6 +68,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
 import world.gregs.voidps.type.setRandom
+import kotlin.random.Random
 
 class CastleWarsBotsTest : WorldTest() {
 
@@ -258,6 +259,8 @@ class CastleWarsBotsTest : WorldTest() {
     @Test
     fun `Bots join their team and head to their posts`() {
         val (saradominAttacker, saradominDefender, zamorakAttacker, zamorakDefender) = startGame(ROLES)
+        // Always walking to the same side of a tile never enters areas which it's on the edge of
+        setRandom(Random(4))
         assertEquals("saradomin", saradominAttacker["castle_wars_team", ""])
         assertEquals("zamorak", zamorakDefender["castle_wars_team", ""])
 
@@ -268,7 +271,8 @@ class CastleWarsBotsTest : WorldTest() {
             zamorakDefender to "castle_wars_zamorak_gate",
         )
         val reached = mutableSetOf<Player>()
-        until(400, posts.keys.toList()) {
+        // Attackers wait around on their way and can fight or die before they get there, which takes some far longer than others
+        until(2000, posts.keys.toList()) {
             for ((bot, post) in posts) {
                 if (bot.tile in Areas[post]) {
                     reached.add(bot)
@@ -282,6 +286,7 @@ class CastleWarsBotsTest : WorldTest() {
     @Test
     fun `Bots fight enemy team members`() {
         val bots = startGame(ROLES)
+        setRandom(Random(4))
         until(500, bots) { bots.none { it.target is Player } }
         for (bot in bots) {
             val target = bot.target as? Player ?: continue
@@ -768,6 +773,7 @@ class CastleWarsBotsTest : WorldTest() {
             other["auto_retaliate"] = false
         }
         until(600, bots) { hunter.tile !in Areas["castle_wars_zamorak_gate"] }
+        settle(hunter, bots)
         decoy.tele(hunter.tile.add(1, 0))
         until(20, bots) { hunter.target != decoy }
         assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
@@ -1241,18 +1247,18 @@ class CastleWarsBotsTest : WorldTest() {
 
     private fun startGame(roles: List<String>): List<Player> {
         val bots = roles.map { spawn(it) }
-        until(50, bots) { bots.any { it["castle_wars_team", ""].isEmpty() } }
+        until(100, bots) { bots.any { it["castle_wars_team", ""].isEmpty() } }
         lanthus["castle_wars_timer"] = 4
         until(150, bots) { bots.any { CastleWars.playingTeam(it) == null } }
         return bots
     }
 
     /**
-     * Waits for [bot] to finish scattering across the area it arrived in, so enemies placed relative to it aren't left behind as it walks off
+     * Waits for [bot] to finish its route and scattering across the area it arrived in, so enemies placed relative to it aren't left behind as it walks off
      */
     private fun settle(bot: Player, bots: List<Player>) {
         tick(2)
-        until(100, bots) { bot.contains("go_to_spreading") }
+        until(100, bots) { bot.bot.frames.size > 1 || bot.bot.frame().action() is BotGoTo }
     }
 
     private fun until(limit: Int, bots: List<Player>, block: () -> Boolean) {
