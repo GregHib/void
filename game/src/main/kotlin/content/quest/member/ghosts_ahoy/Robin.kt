@@ -12,6 +12,7 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
@@ -19,6 +20,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.queue.longQueue
+import world.gregs.voidps.type.random
 
 class Robin : Script {
     init {
@@ -41,9 +43,9 @@ class Robin : Script {
                         inventory.add("signed_oak_bow")
                         item(item = "signed_oak_bow", text = "Robin signs another oak longbow for you.")
                     } else {
-                        player<Neutral>("So, still here then?")
+                        player<Neutral>("So, still here then.")
                         npc<Neutral>("Do you want another game of Runedraw?")
-                        player<Angry>("No!")
+                        player<Neutral>("You have a serious gambling problem, you know.")
                     }
                 }
                 else -> runedrawResult()
@@ -51,17 +53,17 @@ class Robin : Script {
         }
 
         interfaceOption("Draw", "ahoy_runedraw:runedraw_btn_draw") {
-            playerTurn()
+            if (get("ahoy_runedraw_outcome", "") == "") {
+                playerTurn()
+            }
         }
 
         interfaceOption("Hold", "ahoy_runedraw:runedraw_btn_hold") {
-            set("ahoy_runedraw_held", 1)
-            set("ahoy_player_runedraw_turn", get("ahoy_player_runedraw_turn", 0) + 1)
-            interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "HELD")
-            interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "Thinking...")
-            interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", false)
-            interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", false)
-            robinTurn()
+            if (get("ahoy_runedraw_outcome", "") == "") {
+                interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "HELD")
+                sendButtons(false)
+                robinTurn(held = true)
+            }
         }
     }
 
@@ -100,7 +102,7 @@ class Robin : Script {
         } else {
             npc<Neutral>("Hey you, why don't you have a game of Runedraw with me? If you've got 25 gold pieces I've got a bag of runes we can use.")
         }
-        runedrawOptions(withDebt = false)
+        runedrawOptions()
     }
 
     private suspend fun Player.askAnotherGame() {
@@ -110,10 +112,10 @@ class Robin : Script {
         } else {
             npc<Neutral>("Err ... how about another game? We can settle up after we've finished playing.")
         }
-        runedrawOptions(withDebt = false)
+        runedrawOptions()
     }
 
-    private suspend fun Player.runedrawOptions(withDebt: Boolean) {
+    private suspend fun Player.runedrawOptions() {
         choice {
             option("Yes, I'll give you a game.") {
                 if (!inventory.contains("coins", 25)) {
@@ -133,10 +135,10 @@ class Robin : Script {
                 npc<Neutral>("If a player draws the Death rune then the game is over, and they have lost.")
                 npc<Neutral>("A player can choose to hold if they wish and not draw any more runes, but this runs the risk of the other player drawing more runes until they have a greater points total and win.")
             }
-            if (withDebt) {
+            if (get("ahoy_subquest_bow", 0) > 2) {
                 option<Angry>("No, you didn't pay up the last time you lost.")
             } else {
-                option<Neutral>("No, that doesn't sound fun.")
+                option<Neutral>("No, I don't approve of gambling.")
             }
         }
     }
@@ -157,66 +159,60 @@ class Robin : Script {
     }
 
     private suspend fun Player.playerTurn() {
-        val turn = get("ahoy_player_runedraw_turn", 0)
-        val roll = if (turn == 9) 9 else (0..9).random()
-        if (roll != 9) {
-            set("ahoy_player_runedraw_sum", get("ahoy_player_runedraw_sum", 0) + roll + 1)
-        }
-        val slot = "player_slot_${turn + 1}"
-        interfaces.sendItem("ahoy_runedraw", slot, Item(RUNEDRAW_RUNES[roll], 80))
-        interfaces.sendVisibility("ahoy_runedraw", slot, true)
-        set("ahoy_player_runedraw_turn", turn + 1)
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", false)
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", false)
-        if (roll == 9) {
+        sendButtons(false)
+        if (draw("player", "runedraw_score_r") == "death_rune") {
             sendLoss()
             return
         }
-        interfaces.sendText("ahoy_runedraw", "runedraw_score_r", "${get("ahoy_player_runedraw_sum", 0)}")
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "")
-        interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "Thinking...")
-        robinTurn()
+        robinTurn(held = false)
     }
 
-    private suspend fun Player.robinTurn() {
-        delay(4)
-        val turn = get("ahoy_robin_runedraw_turn", 0)
-        val roll = if (get("ahoy_player_runedraw_turn", 0) == 9) 9 else (0..9).random()
-        if (roll != 9) {
-            set("ahoy_robin_runedraw_sum", get("ahoy_robin_runedraw_sum", 0) + roll + 1)
-        }
-        val slot = "robin_slot_${turn + 1}"
-        interfaces.sendItem("ahoy_runedraw", slot, Item(RUNEDRAW_RUNES[roll], 80))
-        interfaces.sendVisibility("ahoy_runedraw", slot, true)
-        set("ahoy_robin_runedraw_turn", turn + 1)
-        interfaces.sendText("ahoy_runedraw", "runedraw_score_l", "${get("ahoy_robin_runedraw_sum", 0)}")
+    private suspend fun Player.robinTurn(held: Boolean) {
+        do {
+            if (held && get("ahoy_robin_runedraw_sum", 0) > get("ahoy_player_runedraw_sum", 0)) {
+                sendLoss()
+                return
+            }
+            interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "Thinking...")
+            delay(4)
+            if (!hasOpen("ahoy_runedraw")) {
+                return
+            }
+            if (draw("robin", "runedraw_score_l") == "death_rune") {
+                sendWin()
+                return
+            }
+        } while (held)
+        sendButtons(true)
+        interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "")
+        interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "Your turn")
+    }
 
-        val playerSum = get("ahoy_player_runedraw_sum", 0)
-        val robinSum = get("ahoy_robin_runedraw_sum", 0)
-        val held = get("ahoy_runedraw_held", 0) == 1
-        when {
-            turn + 1 == 10 -> if (playerSum > robinSum) sendWin() else sendLoss()
-            roll == 9 -> sendWin()
-            held && playerSum < robinSum -> sendLoss()
-            held -> {
-                set("ahoy_player_runedraw_turn", get("ahoy_player_runedraw_turn", 0) + 1)
-                robinTurn()
-            }
-            else -> {
-                interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", true)
-                interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", true)
-                interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "")
-                interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "Your turn")
-            }
+    /**
+     * Takes the next rune out of the bag both sides share and adds its value to the [side]'s score.
+     */
+    private fun Player.draw(side: String, score: String): String {
+        val bag: List<String> = get("ahoy_runedraw_bag", emptyList())
+        val rune = bag[get("ahoy_player_runedraw_turn", 0) + get("ahoy_robin_runedraw_turn", 0)]
+        val slot = "${side}_slot_${inc("ahoy_${side}_runedraw_turn")}"
+        interfaces.sendItem("ahoy_runedraw", slot, Item(rune))
+        interfaces.sendVisibility("ahoy_runedraw", slot, true)
+        if (rune != "death_rune") {
+            interfaces.sendText("ahoy_runedraw", score, "${inc("ahoy_${side}_runedraw_sum", RUNEDRAW_RUNES.indexOf(rune) + 1)}")
         }
+        return rune
+    }
+
+    private fun Player.sendButtons(visible: Boolean) {
+        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", visible)
+        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", visible)
     }
 
     private fun Player.sendWin() {
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "")
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "You win!")
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", false)
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", false)
-        set("ahoy_subquest_bow", get("ahoy_subquest_bow", 0) + 1)
+        inc("ahoy_subquest_bow")
         set("ahoy_runedraw_outcome", "win")
         message("You've won the game of Runedraw!")
     }
@@ -224,8 +220,6 @@ class Robin : Script {
     private fun Player.sendLoss() {
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "")
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "You lose!")
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", false)
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", false)
         set("ahoy_runedraw_outcome", "loss")
         message("You've lost the game of Runedraw.")
     }
@@ -242,45 +236,46 @@ class Robin : Script {
             return
         }
 
-        when (outcome) {
-            "" -> {
-                set("ahoy_runedraw_outcome", "loss")
-                message("Your resignation from the game of Runedraw has been treated as a loss.")
-                player<Neutral>("Oh, I give up.")
-                npc<Neutral>("How about another game?")
-                runedrawOptions(stage > 2)
+        if (stage <= 2 || outcome == "loss") {
+            val text = if (stage <= 2) {
+                "Well done, you beat me."
+            } else {
+                "Well done, you beat me. But you still owe me ${(stage - 2) * 25} gold pieces."
             }
-
-            "loss" -> {
-                val text = if (stage <= 2) {
-                    "Well done, you beat me."
-                } else {
-                    "Well done, you beat me. But you still owe me ${(stage - 2) * 25} gold pieces."
-                }
-                player<Neutral>(text)
-                askAnotherGame()
-            }
-
-            "win" -> {
-                player<Quiz>("So are you going to pay up then? You owe me ${(stage - 2) * 25} gold coins!")
-                npc<Neutral>("How about another game? I'll pay you back with the winnings.")
-                player<Quiz>("What if you lose again?")
-                npc<Neutral>("Er ... we'll deal with that when we come to it.")
-                runedrawOptions(stage > 2)
-            }
+            player<Neutral>(text)
+            askAnotherGame()
+            return
         }
+        player<Quiz>("So are you going to pay up then? You owe me ${(stage - 2) * 25} gold coins!")
+        npc<Neutral>("How about another game? I'll pay you back with the winnings.")
+        player<Quiz>("What if you lose again?")
+        npc<Neutral>("Er ... we'll deal with that when we come to it.")
+        runedrawOptions()
     }
 
-    fun Player.start() {
+    private suspend fun Player.resign() {
+        set("ahoy_runedraw_outcome", "loss")
+        message("Your resignation from the game of Runedraw has been treated as a loss.")
+        player<Neutral>("Oh, I give up.")
+        npc<Neutral>("How about another game?")
+        runedrawOptions()
+    }
+
+    private fun Player.start() {
         longQueue("Runedraw result") {
-            runedrawResult()
+            if (get("ahoy_runedraw_outcome", "") == "") {
+                resign()
+            } else {
+                runedrawResult()
+            }
         }
-        set("ahoy_runedraw_held", 0)
+        set("ahoy_runedraw_bag", RUNEDRAW_RUNES.shuffled(random))
         set("ahoy_player_runedraw_turn", 0)
         set("ahoy_player_runedraw_sum", 0)
         set("ahoy_robin_runedraw_turn", 0)
         set("ahoy_robin_runedraw_sum", 0)
         set("ahoy_runedraw_outcome", "")
+        open("ahoy_runedraw")
         for (i in 1..10) {
             interfaces.sendVisibility("ahoy_runedraw", "player_slot_$i", false)
             interfaces.sendVisibility("ahoy_runedraw", "robin_slot_$i", false)
@@ -289,9 +284,7 @@ class Robin : Script {
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_r", "Your turn")
         interfaces.sendText("ahoy_runedraw", "runedraw_score_l", "")
         interfaces.sendText("ahoy_runedraw", "runedraw_totalscore_l", "")
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_draw", true)
-        interfaces.sendVisibility("ahoy_runedraw", "runedraw_btn_hold", true)
-        open("ahoy_runedraw")
+        sendButtons(true)
     }
 
     companion object {
