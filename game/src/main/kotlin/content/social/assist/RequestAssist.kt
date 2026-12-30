@@ -24,7 +24,6 @@ import world.gregs.voidps.engine.entity.character.player.req.hasRequest
 import world.gregs.voidps.engine.entity.character.player.req.request
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
-import world.gregs.voidps.engine.timer.TICKS
 import world.gregs.voidps.engine.timer.epochSeconds
 import java.util.concurrent.TimeUnit
 import kotlin.math.min
@@ -101,13 +100,13 @@ class RequestAssist : Script {
      */
 
     fun requestingTooQuickly(player: Player): Boolean {
-        if (player.hasClock("recent_assist_request")) {
-            val time = TICKS.toSeconds(player.remaining("recent_assist_request"))
+        if (player.hasClock("recent_assist_request", epochSeconds())) {
+            val time = player.remaining("recent_assist_request", epochSeconds())
             player.message("You have only just made an assistance request", ChatType.Assist)
             player.message("You have to wait $time ${"second".plural(time)} before making a new request.", ChatType.Assist)
             return true
         }
-        player.start("recent_assist_request", 16)
+        player.start("recent_assist_request", 10, epochSeconds())
         return false
     }
 

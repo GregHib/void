@@ -1,0 +1,234 @@
+package world.gregs.voidps.storage
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.update
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import world.gregs.voidps.engine.data.PlayerSave
+import world.gregs.voidps.engine.data.Worlds.Claim
+import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
+import world.gregs.voidps.network.login.protocol.encode.WorldListing
+import world.gregs.voidps.type.Tile
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DatabaseWorldsTest : DatabaseTest {
+
+    private val worlds = mutableListOf<DatabaseWorlds>()
+    private val present = mutableMapOf<Int, Set<String>>()
+    private val saving = mutableSetOf<String>()
+
+    @AfterEach
+    fun stop() {
+        worlds.forEach { it.stop() }
+    }
+
+    @Test
+    fun `Only one world can use an account`() = runBlocking {
+        val first = world(1)
+        val second = world(2)
+
+        assertEquals(Claim.Granted, first.claim("Bob"))
+        assertEquals(Claim.Online, second.claim("bob"))
+        assertEquals(Claim.Held, first.claim("bob"))
+
+        first.release("bob")
+
+        assertEquals(Claim.Granted, second.claim("bob"))
+        assertEquals(Claim.Online, first.claim("bob"))
+    }
+
+    @Test
+    fun `Only one of many claims at once succeeds`() = runBlocking {
+        val first = world(1)
+        val second = world(2)
+
+        for (i in 0 until 20) {
+            val claims = listOf(first, second).map { async(Dispatchers.Default) { it.claim("player$i") } }.awaitAll()
+            assertEquals(1, claims.count { it == Claim.Granted }, "$claims")
+        }
+    }
+
+    @Test
+    fun `Account can't be loaded elsewhere until it's saved`() = runBlocking {
+        val first = world(1)
+        val second = world(2)
+        first.claim("bob")
+        DatabaseStorage(1).save(listOf(save("bob", Tile(1, 1))))
+
+        first.leaving("bob")
+        assertEquals(Claim.Leaving, eventually { second.claim("bob").takeIf { it != Claim.Online } })
+
+        DatabaseStorage(1).save(listOf(save("bob", Tile(2, 2))))
+        first.release("bob")
+        assertEquals(Claim.Granted, eventually { second.claim("bob").takeIf { it != Claim.Leaving } })
+        assertEquals(Tile(2, 2), DatabaseStorage(2).load("bob")!!.tile)
+    }
+
+    @Test
+    fun `World which stopped responding loses its accounts and can't save them`() = runBlocking<Unit> {
+        val first = world(1)
+        val second = world(2)
+        val kicked = CopyOnWriteArrayList<String>()
+        first.receive("kick") { kicked.addAll(it) }
+        first.claim("bob")
+        first.claim("jim")
+        present[1] = setOf("bob", "jim")
+        DatabaseStorage(1).save(listOf(save("bob", Tile(1, 1)), save("jim", Tile(1, 1))))
+        silence(1)
+
+        assertEquals(Claim.Granted, second.claim("bob"))
+        DatabaseStorage(2).save(listOf(save("bob", Tile(2, 2))))
+        DatabaseStorage(1).save(listOf(save("bob", Tile(3, 3)), save("jim", Tile(3, 3))))
+
+        assertEquals(Tile(2, 2), DatabaseStorage(1).load("bob")!!.tile)
+        assertEquals(Tile(3, 3), DatabaseStorage(1).load("jim")!!.tile)
+
+        second.release("bob")
+        eventually { Unit.takeIf { transaction { SessionsTable.selectAll().count() } == 1L } }
+        DatabaseStorage(1).save(listOf(save("bob", Tile(3, 3))))
+        assertEquals(Tile(2, 2), DatabaseStorage(1).load("bob")!!.tile)
+
+        first.heartbeat()
+        assertEquals(listOf("bob"), kicked.toList())
+    }
+
+    @Test
+    fun `Bots are saved without being claimed`() {
+        val name = world(1).botAccount("Bob")
+        DatabaseStorage(1).save(listOf(save(name), save("shared_bot_2:Bob")))
+
+        assertEquals(name, DatabaseStorage(1).load(name)?.name)
+        assertNull(DatabaseStorage(1).load("shared_bot_2:Bob"))
+    }
+
+    @Test
+    fun `World with different settings can't join`() {
+        world(1)
+        val error = assertThrows<IllegalStateException> { world(2, mapOf("rate" to "2.0", "keys" to "a")) }
+        assertTrue("rate" in error.message!!)
+        assertFalse("keys" in error.message!!)
+
+        silence(1)
+        world(2, mapOf("rate" to "2.0", "keys" to "a"))
+    }
+
+    @Test
+    fun `Restarted world gives up its old sessions`() = runBlocking {
+        world(1).claim("bob")
+        val second = world(2)
+        assertEquals(Claim.Online, second.claim("bob"))
+
+        world(1)
+
+        assertEquals(Claim.Granted, second.claim("bob"))
+    }
+
+    @Test
+    fun `Sessions nobody is using are given up`() = runBlocking {
+        val world = world(1)
+        world.claim("bob")
+        world.claim("jim")
+        world.claim("sam")
+        present[1] = setOf("jim")
+        saving.add("sam")
+        world.heartbeat()
+        assertEquals(1, world.world("bob"))
+
+        transaction { SessionsTable.update { it[since] = 0 } }
+        world.heartbeat()
+
+        assertNull(world.world("bob"))
+        assertEquals(1, world.world("jim"))
+        assertEquals(1, world.world("sam"))
+    }
+
+    @Test
+    fun `Worlds list each other`() = runBlocking {
+        val first = world(1)
+        world(2)
+        first.heartbeat()
+        assertEquals(listOf(1, 2), first.list().map { it.id }.sorted())
+
+        silence(2)
+        first.heartbeat()
+        assertEquals(listOf(1), first.list().map { it.id })
+    }
+
+    @Test
+    fun `Messages reach the worlds they're for`() = runBlocking {
+        val received = (1..3).associateWith { CopyOnWriteArrayList<List<String>>() }
+        val worlds = (1..3).map { id -> world(id).also { it.receive("test") { args -> received.getValue(id).add(args) } } }
+        eventually { Unit.takeIf { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") { it.next() && it.getInt(1) >= 3 } }!! } }
+
+        worlds[0].send("test", "it's", "everyone")
+        worlds[0].send("test", "only 3", world = 3)
+
+        eventually { Unit.takeIf { received.getValue(3).size == 2 } }
+        assertEquals(listOf(listOf("it's", "everyone"), listOf("only 3")), received.getValue(3).toList())
+        assertEquals(listOf(listOf("it's", "everyone")), received.getValue(2).toList())
+        assertTrue(received.getValue(1).isEmpty())
+    }
+
+    @Test
+    fun `Failed logins on every world count together`() {
+        val first = world(1).loginAttempts()
+        val second = world(2).loginAttempts()
+        repeat(2) { first.failed("bob", "1.1.1.1") }
+        repeat(2) { second.failed("Bob", "1.1.1.1") }
+        assertFalse(first.blocked("bob", "2.2.2.2"))
+
+        first.failed("bob", "1.1.1.1")
+        assertTrue(second.blocked("bob", "2.2.2.2"))
+        assertFalse(second.blocked("jim", "1.1.1.1"))
+
+        second.succeeded("bob")
+        assertFalse(first.blocked("bob", "2.2.2.2"))
+        repeat(15) { first.failed("name$it", "1.1.1.1") }
+        assertTrue(second.blocked("jim", "1.1.1.1"))
+    }
+
+    private fun world(id: Int, settings: Map<String, String> = mapOf("rate" to "1.0", "keys" to "a")) = DatabaseWorlds(
+        worldId = id,
+        settings = settings,
+        url = DatabaseTest.url,
+        username = DatabaseTest.username,
+        password = DatabaseTest.PASSWORD,
+        game = Dispatchers.Default,
+        listing = { WorldListing(id, 0) },
+        present = { present[id] ?: emptySet() },
+        saving = { it in saving },
+    ).also {
+        it.start()
+        worlds.add(it)
+    }
+
+    private fun silence(id: Int) = transaction {
+        WorldsTable.update({ WorldsTable.id eq id }) { it[heartbeat] = 0 }
+    }
+
+    /**
+     * Sessions are released and messages delivered in the background
+     */
+    private suspend fun <T : Any> eventually(block: suspend () -> T?): T = withTimeout(5_000) {
+        var value = block()
+        while (value == null) {
+            delay(20)
+            value = block()
+        }
+        value
+    }
+
+    private fun save(name: String, tile: Tile = Tile.EMPTY) = PlayerSave(name, "hash", tile, IntArray(25), emptyList(), IntArray(25) { 1 }, true, IntArray(7), IntArray(5), emptyMap(), emptyMap(), emptyMap<String, ClanRank>(), emptyList(), emptyArray(), emptyList(), emptyMap(), emptyMap(), emptyList())
+}

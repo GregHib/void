@@ -105,10 +105,19 @@ object Main {
             AuditLog.info("web online")
         }
 
+        val worlds: Worlds = get()
+        try {
+            worlds.start()
+        } catch (ex: Exception) {
+            logger.error(ex) { "Error joining other worlds." }
+            server.stop()
+            exitProcess(1)
+        }
+
         // Login server
         val decoders = decoders(get<Huffman>())
         val accountLoader: PlayerAccountLoader = get()
-        val loginServer = LoginServer.load(settings, decoders, accountLoader)
+        val loginServer = LoginServer.load(settings, decoders, accountLoader, worlds.loginAttempts())
         val registrationServer = RegistrationServer.load(settings, accountLoader)
 
         // Game world
@@ -234,7 +243,7 @@ object Main {
         val accounts = apiKey?.let { accountService() }
         val webPort = Settings["web.server.port"].toInt()
         val address = "localhost"
-        val webServer = WebServer(webclient, webPort, address, port, get<Storage>(), get<QuestDefinitions>(), cache, apiKey, accounts)
+        val webServer = WebServer(webclient, webPort, address, port, get<Storage>(), get<QuestDefinitions>(), cache, apiKey, accounts, get())
         webServer.start(wait = false)
         logger.info { "Webserver online. Play at http://$address:$webPort/play" }
         return webServer
@@ -243,6 +252,6 @@ object Main {
     private fun accountService(): AccountService {
         val limit = Settings["web.api.registration.maxPerIP", 3]
         val minutes = Settings["web.api.registration.windowMinutes", 60L]
-        return AccountService(get(), get(), get(), get(), RegistrationLimiter(limit, minutes * 60_000L))
+        return AccountService(get(), get(), get(), get(), RegistrationLimiter(limit, minutes * 60_000L), get())
     }
 }

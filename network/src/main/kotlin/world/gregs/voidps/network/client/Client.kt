@@ -44,6 +44,18 @@ open class Client(
         disconnect()
     }
 
+    /**
+     * @param detail extra byte expected by the client for this [reason]
+     */
+    suspend fun disconnect(reason: Int, detail: Int) {
+        if (disconnected) {
+            return
+        }
+        write.writeByte(reason)
+        write.writeByte(detail)
+        disconnect()
+    }
+
     suspend fun disconnect() {
         if (disconnected) {
             return

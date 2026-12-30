@@ -8,7 +8,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.equipment
-import world.gregs.voidps.engine.timer.toTicks
+import world.gregs.voidps.engine.timer.epochSeconds
 import java.util.concurrent.TimeUnit
 
 class GodwarsAltars : Script {
@@ -19,7 +19,7 @@ class GodwarsAltars : Script {
                 message("You already have full Prayer points.")
                 return@objectOperate
             }
-            if (hasClock("godwars_altar_recharge")) {
+            if (hasClock("godwars_altar_recharge", epochSeconds())) {
                 message("You must wait a total of 10 minutes before being able to recharge your prayer points.")
                 return@objectOperate
             }
@@ -33,7 +33,7 @@ class GodwarsAltars : Script {
             levels.set(Skill.Prayer, levels.getMax(Skill.Prayer) + bonus)
             anim("altar_pray")
             message("Your prayer points feel rejuvenated.")
-            start("godwars_altar_recharge", TimeUnit.MINUTES.toTicks(10))
+            start("godwars_altar_recharge", TimeUnit.MINUTES.toSeconds(10).toInt(), epochSeconds())
         }
 
         objectOperate("Teleport", "prayer_*_altar_godwars") { (target) ->

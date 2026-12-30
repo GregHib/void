@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit
  * Tracks failed login attempts per account and per ip address, blocking further attempts
  * once a limit is reached until [window] has passed since the first failure
  */
-class LoginAttempts(
+open class LoginAttempts(
     private val accountLimit: Int = 5,
     private val addressLimit: Int = 20,
     private val window: Long = TimeUnit.MINUTES.toMillis(5),
@@ -18,14 +18,14 @@ class LoginAttempts(
     private val accounts = ConcurrentHashMap<String, Attempts>()
     private val addresses = ConcurrentHashMap<String, Attempts>()
 
-    fun blocked(account: String, address: String): Boolean = exceeded(accounts, account.lowercase(), accountLimit) || exceeded(addresses, address, addressLimit)
+    open fun blocked(account: String, address: String): Boolean = exceeded(accounts, account.lowercase(), accountLimit) || exceeded(addresses, address, addressLimit)
 
-    fun failed(account: String, address: String) {
+    open fun failed(account: String, address: String) {
         increment(accounts, account.lowercase())
         increment(addresses, address)
     }
 
-    fun succeeded(account: String) {
+    open fun succeeded(account: String) {
         accounts.remove(account.lowercase())
     }
 

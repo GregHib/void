@@ -15,6 +15,12 @@ interface AccountLoader {
 
     fun password(username: String): String?
 
+    /**
+     * Updates what's known about an account in case it was changed by another world
+     */
+    suspend fun refresh(username: String) {
+    }
+
     suspend fun load(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>?
 
     /**

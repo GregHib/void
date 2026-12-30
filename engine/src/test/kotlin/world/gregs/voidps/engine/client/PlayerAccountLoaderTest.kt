@@ -305,7 +305,64 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         assertNull(loader.load(client, "name", "pass", 2))
         assertNull(loader.loadLobby(client, "name", "pass"))
 
+        coVerify(exactly = 2) { client.disconnect(Response.TRANSFERRING_PROFILE, any()) }
+    }
+
+    @Test
+    fun `Account isn't loaded while another world is using it`() = runTest {
+        playerSave = save()
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Online
+
+        assertNull(loader.load(client, "name", "pass", 2))
+        assertNull(loader.loadLobby(client, "name", "pass"))
+
         coVerify(exactly = 2) { client.disconnect(Response.ACCOUNT_ONLINE) }
+        verify(exactly = 0) { worlds.release(any()) }
+    }
+
+    @Test
+    fun `Login waits for another world to save the account`() = runTest {
+        playerSave = save()
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Leaving, Worlds.Claim.Leaving, Worlds.Claim.Granted)
+
+        assertNotNull(loader.loadLobby(client, "name", "pass"))
+    }
+
+    @Test
+    fun `Client is told to try again when another world is slow to save the account`() = runTest {
+        playerSave = save()
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Leaving
+
+        assertNull(loader.load(client, "name", "pass", 2))
+
+        coVerify { client.disconnect(Response.TRANSFERRING_PROFILE, 0) }
+    }
+
+    @Test
+    fun `Account is released when it can't be used`() = runTest {
+        playerSave = save(mapOf("banned_until" to Int.MAX_VALUE))
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
+
+        assertNull(loader.load(client, "name", "pass", 2))
+        assertNull(loader.loadLobby(client, "name", "pass"))
+
+        verify(exactly = 2) { worlds.release("name") }
+    }
+
+    private fun shareAccounts(): Worlds {
+        val worlds: Worlds = mockk(relaxed = true)
+        every { worlds.shared } returns true
+        every { worlds.list() } returns worldList()
+        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(), lobbyStorage, worlds)
+        return worlds
     }
 
     @Test

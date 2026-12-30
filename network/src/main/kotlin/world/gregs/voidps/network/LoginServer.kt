@@ -175,6 +175,7 @@ class LoginServer(
             write.finish(Response.LOGIN_ATTEMPTS_EXCEEDED)
             return false
         }
+        accounts.refresh(username)
         val response = passwordManager.validate(username, password)
         if (response == Response.INVALID_CREDENTIALS) {
             attempts.failed(username, hostname)
@@ -244,12 +245,12 @@ class LoginServer(
 
         private const val IDLE_TIMEOUT_MS = 60_000L
 
-        fun load(properties: Properties, protocol: Array<Decoder?>, loader: AccountLoader): LoginServer {
+        fun load(properties: Properties, protocol: Array<Decoder?>, loader: AccountLoader, attempts: LoginAttempts = LoginAttempts()): LoginServer {
             val gameModulus = BigInteger(properties.getProperty("security.game.modulus"), 16)
             val gamePrivate = BigInteger(properties.getProperty("security.game.private"), 16)
             val revision = properties.getProperty("server.revision").toInt()
             val maxPlayers = properties.getProperty("world.players.max").toInt()
-            return LoginServer(protocol, revision, maxPlayers, gameModulus, gamePrivate, loader)
+            return LoginServer(protocol, revision, maxPlayers, gameModulus, gamePrivate, loader, attempts = attempts)
         }
     }
 }

@@ -1,5 +1,8 @@
 package world.gregs.voidps.engine.data
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.config.AccountDefinition
@@ -283,6 +286,40 @@ internal class SaveQueueTest : KoinMock() {
         runBlocking { queue.direct().join() }
 
         assertTrue(written.contains("logged_out_player"), "Shutdown dropped a save left pending by a logout")
+    }
+
+    @Test
+    fun `Account is only released once its last save is written`() {
+        val writes = AtomicInteger()
+        val started = CountDownLatch(1)
+        val finish = CountDownLatch(1)
+        val storage = object : TestStorage() {
+            override fun save(accounts: List<PlayerSave>) {
+                started.countDown()
+                finish.await(5, TimeUnit.SECONDS)
+                writes.incrementAndGet()
+            }
+        }
+        val written = CopyOnWriteArrayList<Int>()
+        val worlds: Worlds = mockk(relaxed = true)
+        every { worlds.release("player") } answers { written.add(writes.get()) }
+        val queue = SaveQueue(storage, worlds = worlds)
+        val player = Player(accountName = "player")
+        queue.save(player)
+        queue.run()
+        started.await(5, TimeUnit.SECONDS)
+
+        // Logs out while the auto save is still being written
+        player["logged_out"] = true
+        queue.save(player)
+        finish.countDown()
+        waitFor("saves to finish") {
+            queue.run()
+            queue.empty()
+        }
+
+        verify { worlds.leaving("player") }
+        assertEquals(listOf(2), written.toList())
     }
 
     @Test

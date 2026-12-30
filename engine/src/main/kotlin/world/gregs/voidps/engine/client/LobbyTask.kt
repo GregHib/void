@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.instruction.InstructionTask
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.LobbyStorage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.network.client.Instruction
@@ -19,6 +20,7 @@ import world.gregs.voidps.network.login.protocol.encode.sendWorldList
 class LobbyTask(
     private val handlers: InstructionHandlers,
     private val storage: LobbyStorage,
+    private val worlds: Worlds = Worlds.Single,
 ) : Runnable {
     private val logger = InlineLogger()
 
@@ -44,7 +46,7 @@ class LobbyTask(
 
     private fun handle(player: Player, instruction: Instruction) {
         when (instruction) {
-            is LobbyWorldListRefresh -> player.client?.sendWorldList(worldList(), instruction.checksum)
+            is LobbyWorldListRefresh -> player.client?.sendWorldList(worlds.list(), instruction.checksum)
             is FriendAdd, is FriendDelete, is IgnoreAdd, is IgnoreDelete, is LobbyOnlineStatus, is ClanChatJoin -> {
                 handlers.handle(player, instruction)
                 storage.save(player)

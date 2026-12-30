@@ -1,5 +1,9 @@
 package world.gregs.voidps.engine.data
 
+import io.mockk.coEvery
+import io.mockk.coVerifyOrder
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -42,6 +46,7 @@ internal class AccountStorageTest : KoinMock() {
 
     private lateinit var storage: AccountStorage
     private lateinit var saveQueue: SaveQueue
+    private lateinit var files: Storage
     private val saved = mutableMapOf<String, PlayerSave>()
     private var writes = 0
     private var onSave: (() -> Unit)? = null
@@ -58,7 +63,7 @@ internal class AccountStorageTest : KoinMock() {
         Settings.load(mapOf("storage.disabled" to "false"))
         VariableDefinitions.set(mapOf("display_name" to VariableDefinition.CustomVariableDefinition(StringValues, null, persistent = true)))
         val dispatcher = UnconfinedTestDispatcher()
-        val files = object : Storage {
+        files = object : Storage {
             override fun names(): Map<String, AccountDefinition> = emptyMap()
 
             override fun clans(): Map<String, Clan> = emptyMap()
@@ -108,6 +113,35 @@ internal class AccountStorageTest : KoinMock() {
     fun teardown() {
         Players.clear()
         online = null
+    }
+
+    @Test
+    fun `Account is logged out of another world before it's edited`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        coEvery { worlds.claim("bob") } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Online, Worlds.Claim.Leaving, Worlds.Claim.Granted)
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
+
+        assertTrue(storage.edit("bob", none, password))
+
+        assertEquals("new", saved["bob"]?.password)
+        coVerifyOrder {
+            worlds.send("kick", "bob")
+            worlds.claim("bob")
+            worlds.release("bob")
+            worlds.send("account", "bob")
+        }
+        verify(exactly = 1) { worlds.send("kick", "bob") }
+    }
+
+    @Test
+    fun `Account in the lobby stays claimed after it's edited`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        coEvery { worlds.claim("bob") } returns Worlds.Claim.Held
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
+
+        assertTrue(storage.edit("bob", none, password))
+
+        verify(exactly = 0) { worlds.release(any()) }
     }
 
     @Test

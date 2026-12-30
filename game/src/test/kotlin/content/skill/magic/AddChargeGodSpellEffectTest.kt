@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 internal class AddChargeGodSpellEffectTest : CombatFormulaTest() {
@@ -39,7 +40,7 @@ internal class AddChargeGodSpellEffectTest : CombatFormulaTest() {
         val target = createPlayer(Skill.Constitution to 990)
 
         player.interfaceOption("modern_spellbook", "charge", "Cast")
-        assertTrue(player.hasClock("charge"))
+        assertTrue(player.hasClock("charge", epochSeconds()))
         player.hit(target, offensiveType = "magic", spell = "saradomin_strike", damage = 100)
         tick(3)
 
@@ -57,7 +58,7 @@ internal class AddChargeGodSpellEffectTest : CombatFormulaTest() {
         val target = createPlayer(Skill.Constitution to 990)
 
         player.interfaceOption("modern_spellbook", "charge", "Cast")
-        assertTrue(player.hasClock("charge"))
+        assertTrue(player.hasClock("charge", epochSeconds()))
         player.hit(target, offensiveType = "magic", spell = "saradomin_strike", damage = 100)
         tick(3)
 

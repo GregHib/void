@@ -217,3 +217,40 @@ internal object RecentEventsTable : Table("recent_events") {
         index(true, playerId, index)
     }
 }
+
+/**
+ * Worlds sharing accounts through this database
+ */
+internal object WorldsTable : Table("shared_worlds") {
+    val id = integer("id")
+    val flags = integer("flags")
+    val activity = text("activity")
+    val address = text("address")
+    val players = integer("players")
+    val country = integer("country")
+    val location = text("location")
+    val heartbeat = long("heartbeat")
+    val settings = text("settings")
+
+    override val primaryKey = PrimaryKey(id, name = "pk_shared_world_id")
+}
+
+/**
+ * Which world each account in use is on
+ */
+internal object SessionsTable : Table("shared_world_sessions") {
+    val account = varchar("account", 254)
+    val world = integer("world")
+    val leaving = bool("leaving").default(false)
+    val since = long("since")
+
+    override val primaryKey = PrimaryKey(account, name = "pk_shared_world_session")
+}
+
+internal object LoginAttemptsTable : Table("shared_world_login_attempts") {
+    val key = varchar("key", 300)
+    val count = integer("count")
+    val start = long("start")
+
+    override val primaryKey = PrimaryKey(key, name = "pk_shared_world_login_attempt")
+}

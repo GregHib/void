@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.copy
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.Despawn
@@ -51,6 +52,7 @@ class PlayerAccountLoader(
     private val accountDefinitions: AccountDefinitions,
     private val gameContext: CoroutineDispatcher,
     private val lobbyStorage: LobbyStorage,
+    private val worlds: Worlds = Worlds.Single,
 ) : AccountLoader,
     AccountCreator {
     private val logger = InlineLogger()
@@ -68,32 +70,18 @@ class PlayerAccountLoader(
      */
     override suspend fun load(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
         try {
-            lobbyStorage.await(username)
-            if (!awaitDeparture(username) && saveQueue.saving(username)) {
-                client.disconnect(Response.ACCOUNT_ONLINE)
-                return null
-            }
             if (update) {
                 client.disconnect(Response.GAME_UPDATE)
                 return null
             }
-            val save = storage.load(username)
-            if (save != null && banned(save.variables)) {
-                client.disconnect(Response.ACCOUNT_DISABLED)
+            if (!claim(client, username, toLobby = false)) {
                 return null
             }
-            var player = save?.toPlayer()
-            if (player == null) {
-                if (!Settings["development.accountCreation", false]) {
-                    client.disconnect(Response.INVALID_CREDENTIALS)
-                    return null
-                }
-                player = accounts.create(username, passwordHash)
+            val instructions = loadWorld(client, username, passwordHash, displayMode)
+            if (instructions == null) {
+                worlds.release(username)
             }
-            updateLastLogin(player, client)
-            logger.info { "Player $username loaded and queued for login." }
-            connect(player, client, displayMode)
-            return player.instructions
+            return instructions
         } catch (e: IllegalStateException) {
             logger.trace(e) { "Error loading player account" }
             client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
@@ -101,16 +89,45 @@ class PlayerAccountLoader(
         }
     }
 
+    private suspend fun loadWorld(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
+        val save = storage.load(username)
+        if (save != null && banned(save.variables)) {
+            client.disconnect(Response.ACCOUNT_DISABLED)
+            return null
+        }
+        var player = save?.toPlayer()
+        if (player == null) {
+            if (!Settings["development.accountCreation", false]) {
+                client.disconnect(Response.INVALID_CREDENTIALS)
+                return null
+            }
+            player = accounts.create(username, passwordHash)
+        }
+        if (worlds.shared) {
+            withContext(gameContext) { accountDefinitions.refreshClan(player) }
+        }
+        updateLastLogin(player, client)
+        logger.info { "Player $username loaded and queued for login." }
+        connect(player, client, displayMode)
+        return player.instructions
+    }
+
     override suspend fun loadLobby(client: Client, username: String, passwordHash: String): SendChannel<Instruction>? {
         if (update) {
             client.disconnect(Response.GAME_UPDATE)
             return null
         }
-        lobbyStorage.await(username)
-        if (!awaitDeparture(username)) {
-            client.disconnect(Response.ACCOUNT_ONLINE)
+        if (!claim(client, username, toLobby = true)) {
             return null
         }
+        val instructions = joinLobby(client, username, passwordHash)
+        if (instructions == null) {
+            worlds.release(username)
+        }
+        return instructions
+    }
+
+    private suspend fun joinLobby(client: Client, username: String, passwordHash: String): SendChannel<Instruction>? {
         var save = storage.load(username)
         if (save == null) {
             if (!Settings["development.accountCreation", false]) {
@@ -129,6 +146,9 @@ class PlayerAccountLoader(
             return null
         }
         val player = save.toPlayer()
+        if (worlds.shared) {
+            withContext(gameContext) { accountDefinitions.refreshClan(player) }
+        }
         connectLobby(player, client)
         return player.instructions
     }
@@ -142,6 +162,8 @@ class PlayerAccountLoader(
                     Despawn.lobby(player)
                 }
             }
+            lobbyStorage.await(player.accountName)
+            worlds.release(player.accountName)
         }
         withContext(gameContext) {
             client.loginLobby(
@@ -158,7 +180,7 @@ class PlayerAccountLoader(
             updateLastLogin(player, client)
             Lobby.add(player)
             player.start("lobby_timeout", TimeUnit.HOURS.toTicks(1))
-            client.sendWorldList(worldList())
+            client.sendWorldList(worlds.list())
             Spawn.lobby(player)
             client.flush()
             lobbyStorage.save(player)
@@ -168,16 +190,60 @@ class PlayerAccountLoader(
     }
 
     /**
-     * Players switching between the world and lobby reconnect before they've finished leaving, so wait for them to be
+     * Players switching between worlds and the lobby reconnect before they've finished leaving, so wait for them to be
      * removed and saved otherwise their account would be loaded without their latest changes.
-     * The client starts a new connection if it hasn't had a response after 5 seconds.
+     * @return false if the [client] was turned away
      */
-    private suspend fun awaitDeparture(username: String): Boolean = withTimeoutOrNull(4_000L) {
-        while (saveQueue.saving(username) || withContext(gameContext) { Players.findByAccount(username) != null }) {
-            delay(50)
+    private suspend fun claim(client: Client, username: String, toLobby: Boolean): Boolean {
+        lobbyStorage.await(username)
+        val departed = withTimeoutOrNull(DEPART_MS) {
+            while (saveQueue.saving(username) || withContext(gameContext) { Players.findByAccount(username) != null }) {
+                delay(WAIT_MS)
+            }
+            true
+        } ?: false
+        if (!departed && saveQueue.saving(username)) {
+            transferring(client)
+            return false
         }
-        true
-    } ?: false
+        if (!departed && toLobby) {
+            client.disconnect(Response.ACCOUNT_ONLINE)
+            return false
+        }
+        val claim = withTimeoutOrNull(CLAIM_MS) {
+            var claim = worlds.claim(username)
+            var waited = 0L
+            while (claim == Worlds.Claim.Leaving || claim == Worlds.Claim.Online && waited < NOTICE_MS) {
+                delay(WAIT_MS)
+                waited += WAIT_MS
+                claim = worlds.claim(username)
+            }
+            claim
+        }
+        when (claim) {
+            Worlds.Claim.Granted, Worlds.Claim.Held -> return true
+            Worlds.Claim.Online -> client.disconnect(Response.ACCOUNT_ONLINE)
+            else -> transferring(client)
+        }
+        return false
+    }
+
+    /**
+     * The client counts down before trying again, in units of 1.2 seconds with 3 added
+     */
+    private suspend fun transferring(client: Client) = client.disconnect(Response.TRANSFERRING_PROFILE, 0)
+
+    override suspend fun refresh(username: String) {
+        if (!worlds.shared) {
+            return
+        }
+        val definition = storage.name(username) ?: return
+        withContext(gameContext) {
+            accountDefinitions.merge(mapOf(username to definition), emptyMap()) { account ->
+                saveQueue.saving(account) || Players.findByAccount(account) != null || Lobby.any { it.accountName == account }
+            }
+        }
+    }
 
     private fun updateLastLogin(player: Player, client: Client) {
         // The client counts days from 27 February 2002
@@ -244,6 +310,7 @@ class PlayerAccountLoader(
             }
             return RegistrationResponse.UNAVAILABLE
         }
+        worlds.send("account", name)
         AuditLog.info("registered $name from $hostname")
         logger.info { "Account registered for $name." }
         return RegistrationResponse.SUCCESS
@@ -267,6 +334,7 @@ class PlayerAccountLoader(
             }
             if (!accounts.index(player)) {
                 logger.warn { "Error setting up account" }
+                worlds.release(player.accountName)
                 client.disconnect(Response.WORLD_FULL)
                 return@withContext
             }
@@ -275,5 +343,16 @@ class PlayerAccountLoader(
             accounts.spawn(player, client)
             AuditLog.event(player, "connected", player.tile)
         }
+    }
+
+    private companion object {
+        private const val WAIT_MS = 50L
+
+        // The client starts a new connection if it hasn't had a response after 5 seconds
+        private const val DEPART_MS = 3_000L
+        private const val CLAIM_MS = 1_500L
+
+        /** Long enough for another world to say an account is leaving */
+        private const val NOTICE_MS = 500L
     }
 }

@@ -1,0 +1,310 @@
+package world.gregs.voidps.storage
+
+import com.github.michaelbull.logging.InlineLogger
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.sql.*
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
+import org.jetbrains.exposed.sql.statements.UpdateBuilder
+import org.jetbrains.exposed.sql.transactions.transaction
+import org.postgresql.PGConnection
+import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.Worlds.Claim
+import world.gregs.voidps.network.login.LoginAttempts
+import world.gregs.voidps.network.login.protocol.encode.WorldListing
+import java.sql.DriverManager
+import java.util.Properties
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Shares accounts between worlds using the same database.
+ *
+ * Each world proves it's still running with a heartbeat. A world which hasn't been heard from for [EXPIRY_MS] is treated
+ * as stopped, so its accounts can be claimed by others; if it's still running it finds out on its next heartbeat and
+ * they're kicked. [DatabaseStorage] refuses saves for accounts the world no longer holds.
+ *
+ * @param settings values which have to be the same for every world sharing accounts
+ * @param listing how this world is described to the others
+ * @param present lowercase names of the accounts using this world, including the lobby
+ * @param saving whether an account still has to be saved
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class DatabaseWorlds(
+    private val worldId: Int,
+    private val settings: Map<String, String>,
+    private val url: String,
+    private val username: String,
+    private val password: String,
+    private val game: CoroutineDispatcher,
+    private val listing: () -> WorldListing,
+    private val present: () -> Set<String>,
+    private val saving: (String) -> Boolean,
+) : Worlds {
+    private val logger = InlineLogger()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // One at a time so a session isn't claimed again before it was released
+    private val ordered = Dispatchers.IO.limitedParallelism(1)
+    private val handlers = ConcurrentHashMap<String, (List<String>) -> Unit>()
+
+    @Volatile
+    private var others: List<WorldListing> = emptyList()
+
+    @Volatile
+    private var sessions: Map<String, Int> = emptyMap()
+
+    override val shared = true
+
+    override fun start() {
+        val own = listing()
+        transaction {
+            val now = now()
+            for (row in WorldsTable.selectAll().where { WorldsTable.id neq worldId }) {
+                if (now - row[WorldsTable.heartbeat] < EXPIRY_MS) {
+                    val theirs = row[WorldsTable.settings].lines().associate { it.substringBefore('=') to it.substringAfter('=') }
+                    val different = (settings.keys + theirs.keys).filter { settings[it] != theirs[it] }
+                    check(different.isEmpty()) { "Can't share accounts with world ${row[WorldsTable.id]} as it has different values for: ${different.joinToString()}." }
+                }
+            }
+            WorldsTable.upsert { write(it, own, now) }
+            SessionsTable.deleteWhere { world eq worldId }
+        }
+        runBlocking { refresh() }
+        scope.launch { heartbeats() }
+        scope.launch { listen() }
+        logger.info { "Sharing accounts with ${others.size} other worlds." }
+    }
+
+    override fun stop() {
+        scope.cancel()
+        runBlocking(ordered) {
+            transaction {
+                SessionsTable.deleteWhere { world eq worldId }
+                WorldsTable.deleteWhere { WorldsTable.id eq worldId }
+            }
+        }
+    }
+
+    override fun list(): List<WorldListing> = others + listing()
+
+    override fun world(account: String): Int? = sessions[account.lowercase()]
+
+    override suspend fun claim(account: String): Claim = withContext(ordered) {
+        val name = account.lowercase()
+        val claim = transaction {
+            val now = now()
+            val row = SessionsTable.selectAll().where { SessionsTable.account eq name }.forUpdate().singleOrNull()
+            val holder = row?.get(SessionsTable.world)
+            when {
+                row == null -> SessionsTable.insert {
+                    it[SessionsTable.account] = name
+                    it[world] = worldId
+                    it[since] = now
+                }
+                holder == worldId && !row[SessionsTable.leaving] -> return@transaction Claim.Held
+                holder == worldId || expired(holder!!, now) -> SessionsTable.update({ SessionsTable.account eq name }) {
+                    it[world] = worldId
+                    it[leaving] = false
+                    it[since] = now
+                }
+                row[SessionsTable.leaving] -> return@transaction Claim.Leaving
+                else -> return@transaction Claim.Online
+            }
+            Claim.Granted
+        }
+        if (claim == Claim.Granted) {
+            sessions = sessions + (name to worldId)
+        }
+        claim
+    }
+
+    override fun leaving(account: String) = change(account) { name ->
+        SessionsTable.update({ (SessionsTable.account eq name) and (SessionsTable.world eq worldId) }) {
+            it[leaving] = true
+        }
+    }
+
+    override fun release(account: String) = change(account) { name ->
+        SessionsTable.deleteWhere { (SessionsTable.account eq name) and (world eq worldId) }
+        sessions = sessions - name
+    }
+
+    private fun change(account: String, block: (String) -> Unit) {
+        scope.launch(ordered) {
+            try {
+                transaction { block(account.lowercase()) }
+            } catch (e: Exception) {
+                // Heartbeats clear up sessions nobody is using
+                logger.error(e) { "Error updating the session of $account." }
+            }
+        }
+    }
+
+    override fun send(type: String, vararg args: String, world: Int) {
+        val payload = (listOf(world.toString(), worldId.toString(), type) + args).joinToString(SEPARATOR)
+        scope.launch(ordered) {
+            try {
+                transaction {
+                    exec("SELECT pg_notify('$CHANNEL', ?)", listOf(TextColumnType() to payload)) {}
+                }
+            } catch (e: Exception) {
+                logger.error(e) { "Error sending $type to other worlds." }
+            }
+        }
+    }
+
+    override fun receive(type: String, handler: (args: List<String>) -> Unit) {
+        handlers[type] = handler
+    }
+
+    override fun botAccount(name: String) = "${botPrefix(worldId)}$name"
+
+    override fun loginAttempts(): LoginAttempts = DatabaseLoginAttempts()
+
+    private suspend fun heartbeats() {
+        while (scope.isActive) {
+            delay(HEARTBEAT_MS)
+            try {
+                heartbeat()
+            } catch (e: Exception) {
+                logger.error(e) { "World heartbeat failed." }
+            }
+        }
+    }
+
+    internal suspend fun heartbeat() {
+        // Before reading sessions, otherwise anyone who logged in since would look like they'd lost theirs
+        val (own, present) = withContext(game) { listing() to present() }
+        withContext(ordered) {
+            transaction {
+                val now = now()
+                WorldsTable.upsert { write(it, own, now) }
+                val unused = SessionsTable
+                    .select(SessionsTable.account)
+                    .where { (SessionsTable.world eq worldId) and (SessionsTable.since less now - EXPIRY_MS) }
+                    .map { it[SessionsTable.account] }
+                    .filter { it !in present && !saving(it) }
+                SessionsTable.deleteWhere { (world eq worldId) and (account inList unused) }
+            }
+            refresh()
+        }
+        val missing = present.filter { sessions[it] != worldId }
+        if (missing.isNotEmpty()) {
+            withContext(game) {
+                for (account in missing) {
+                    logger.warn { "Session of $account was claimed by another world." }
+                    handlers["kick"]?.invoke(listOf(account))
+                }
+            }
+        }
+    }
+
+    private fun refresh() = transaction {
+        val now = now()
+        others = WorldsTable.selectAll()
+            .where { (WorldsTable.id neq worldId) and (WorldsTable.heartbeat greater now - EXPIRY_MS) }
+            .map {
+                WorldListing(
+                    id = it[WorldsTable.id],
+                    flags = it[WorldsTable.flags],
+                    activity = it[WorldsTable.activity],
+                    address = it[WorldsTable.address],
+                    players = it[WorldsTable.players],
+                    country = it[WorldsTable.country],
+                    location = it[WorldsTable.location],
+                )
+            }
+        sessions = SessionsTable.selectAll().associate { it[SessionsTable.account] to it[SessionsTable.world] }
+    }
+
+    private suspend fun listen() {
+        while (scope.isActive) {
+            try {
+                val properties = Properties().apply {
+                    this["user"] = username
+                    this["password"] = password
+                }
+                DriverManager.getConnection(url, properties).use { connection ->
+                    connection.createStatement().use { it.execute("LISTEN $CHANNEL") }
+                    val notifications = connection.unwrap(PGConnection::class.java)
+                    while (scope.isActive) {
+                        for (notification in notifications.getNotifications(LISTEN_MS) ?: continue) {
+                            received(notification.parameter)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (scope.isActive) {
+                    logger.error(e) { "Lost messages from other worlds, reconnecting." }
+                    delay(RECONNECT_MS)
+                }
+            }
+        }
+    }
+
+    private suspend fun received(payload: String) {
+        val parts = payload.split(SEPARATOR)
+        val target = parts[0].toInt()
+        val from = parts[1].toInt()
+        if (from == worldId || target != 0 && target != worldId) {
+            return
+        }
+        val handler = handlers[parts[2]] ?: return
+        withContext(game) {
+            try {
+                handler(parts.drop(3))
+            } catch (e: Exception) {
+                logger.error(e) { "Error handling ${parts[2]} from world $from." }
+            }
+        }
+    }
+
+    private fun WorldsTable.write(statement: UpdateBuilder<*>, world: WorldListing, now: Long) {
+        statement[id] = world.id
+        statement[flags] = world.flags
+        statement[activity] = world.activity
+        statement[address] = world.address
+        statement[players] = world.players
+        statement[country] = world.country
+        statement[location] = world.location
+        statement[heartbeat] = now
+        statement[settings] = this@DatabaseWorlds.settings.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" }
+    }
+
+    private fun expired(world: Int, now: Long): Boolean {
+        val heartbeat = WorldsTable.select(WorldsTable.heartbeat).where { WorldsTable.id eq world }.singleOrNull()?.get(WorldsTable.heartbeat) ?: return true
+        return now - heartbeat >= EXPIRY_MS
+    }
+
+    companion object {
+        internal const val EXPIRY_MS = 60_000L
+        private const val HEARTBEAT_MS = 10_000L
+        private const val LISTEN_MS = 1_000
+        private const val RECONNECT_MS = 1_000L
+        private const val CHANNEL = "worlds"
+        private const val SEPARATOR = "\u001F"
+
+        /**
+         * Longer than any username a player could log in with
+         */
+        internal fun botPrefix(world: Int) = "shared_bot_$world:"
+
+        /**
+         * The database's clock, as worlds could be on machines with different ones
+         */
+        internal fun Transaction.now(): Long = exec("SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT") {
+            it.next()
+            it.getLong(1)
+        }!!
+    }
+}

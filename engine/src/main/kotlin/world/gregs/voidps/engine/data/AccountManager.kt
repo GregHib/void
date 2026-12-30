@@ -6,7 +6,6 @@ import world.gregs.voidps.engine.client.ui.Interfaces
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.update.view.Viewport
 import world.gregs.voidps.engine.client.variable.PlayerVariables
-import world.gregs.voidps.engine.client.worldList
 import world.gregs.voidps.engine.data.definition.*
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
@@ -39,6 +38,7 @@ class AccountManager(
     private val saveQueue: SaveQueue,
     private val connectionQueue: ConnectionQueue,
     private val overrides: AppearanceOverrides,
+    private val worlds: Worlds = Worlds.Single,
 ) {
     private val validItems = ValidItemRestriction()
     private val homeTile: Tile
@@ -111,7 +111,7 @@ class AccountManager(
             logout(player, false)
         }
         loadCallback.invoke(player)
-        client?.sendWorldList(worldList())
+        client?.sendWorldList(worlds.list())
         player.open(player.interfaces.gameFrame)
         player.variables.sendAll()
         Spawn.player(player)

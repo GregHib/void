@@ -23,19 +23,26 @@ class AccountDefinitions(
     fun add(player: Player) {
         displayNames[player.accountName.lowercase()] = player.name
         definitions[player.name.lowercase()] = AccountDefinition(player.accountName, player.name, player.previousName, player.passwordHash)
-        clans[player.name.lowercase()] = Clan(
-            owner = player.accountName,
-            ownerDisplayName = player.name,
-            name = player["clan_name", ""],
-            friends = player.friends,
-            ignores = player.ignores,
-            joinRank = ClanRank.valueOf(player["clan_join_rank", "Anyone"]),
-            talkRank = ClanRank.valueOf(player["clan_talk_rank", "Anyone"]),
-            kickRank = ClanRank.valueOf(player["clan_kick_rank", "Corporeal"]),
-            lootRank = ClanRank.valueOf(player["clan_loot_rank", "None"]),
-            coinShare = player["coin_share_setting", false],
-        )
+        clans[player.name.lowercase()] = clan(player)
     }
+
+    /**
+     * Adds or updates the friends chat of an account which may have been made or changed by another world
+     */
+    fun refreshClan(player: Player) = merge(emptyMap(), mapOf(player.name to clan(player))) { false }
+
+    private fun clan(player: Player) = Clan(
+        owner = player.accountName,
+        ownerDisplayName = player.name,
+        name = player["clan_name", ""],
+        friends = player.friends,
+        ignores = player.ignores,
+        joinRank = ClanRank.valueOf(player["clan_join_rank", "Anyone"]),
+        talkRank = ClanRank.valueOf(player["clan_talk_rank", "Anyone"]),
+        kickRank = ClanRank.valueOf(player["clan_kick_rank", "Corporeal"]),
+        lootRank = ClanRank.valueOf(player["clan_loot_rank", "None"]),
+        coinShare = player["coin_share_setting", false],
+    )
 
     fun update(accountName: String, newName: String, previousDisplayName: String) {
         val definition = definitions.remove(previousDisplayName.lowercase()) ?: return

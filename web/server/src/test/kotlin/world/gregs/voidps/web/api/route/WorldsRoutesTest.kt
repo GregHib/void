@@ -7,14 +7,20 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.network.login.protocol.encode.WorldFlag
+import world.gregs.voidps.network.login.protocol.encode.WorldListing
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.web.api.model.PlayerLocation
 import world.gregs.voidps.web.api.model.ServerInfo
+import world.gregs.voidps.web.api.model.WorldPlayers
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -46,6 +52,22 @@ class WorldsRoutesTest {
         assertEquals(100, info.capacity)
         assertEquals(1.5, info.xpRate)
         assertEquals(2.0, info.dropRate)
+    }
+
+    @Test
+    fun `Worlds lists every world sharing accounts`() = testApplication {
+        val worlds: Worlds = mockk()
+        every { worlds.list() } returns listOf(WorldListing(id = 2, flags = 0, players = 7), WorldListing(id = 1, flags = WorldFlag.MEMBERS, activity = "Trade", address = "one", players = 3))
+        application {
+            apiPlugins()
+            routing { route(API_PATH) { worldsRoutes(worlds) } }
+        }
+
+        val response = client.get("$API_PATH/worlds")
+
+        assertEquals("*", response.headers[HttpHeaders.AccessControlAllowOrigin])
+        val expected = listOf(WorldPlayers(1, "one", "Trade", true, 3), WorldPlayers(2, "", "", false, 7))
+        assertEquals(expected, apiJson.decodeFromString<List<WorldPlayers>>(response.bodyAsText()))
     }
 
     @Test

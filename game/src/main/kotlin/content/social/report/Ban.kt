@@ -6,7 +6,7 @@ import world.gregs.voidps.engine.client.command.modCommand
 import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.AccountManager
-import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.AccountStorage
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -29,7 +29,7 @@ fun Player.unban() {
     clear("banned_until")
 }
 
-class Ban(val accounts: AccountDefinitions, val manager: AccountManager, val storage: Storage) : Script {
+class Ban(val accounts: AccountDefinitions, val manager: AccountManager, val storage: AccountStorage) : Script {
 
     init {
         modCommand("ban", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), desc = "Temporarily ban a player from logging in") { args ->
@@ -60,17 +60,21 @@ class Ban(val accounts: AccountDefinitions, val manager: AccountManager, val sto
                 AuditLog.event(this, "perm_banned", target)
                 manager.logout(target, false)
             } else {
-                val save = storage.load(offlineAccount(args[0]))
-                if (save == null) {
+                var marks = 0
+                val found = editOffline(args[0]) { variables ->
+                    marks = blackMarks(variables).size
+                    if (marks >= BLACK_MARK_LIMIT) {
+                        variables["banned_until"] = PERMANENT
+                    }
+                }
+                if (!found) {
                     message("Unable to find player '${args[0]}'.")
                     return@modCommand
                 }
-                val marks = activeBlackMarks((save.variables["black_marks"] as? List<*>)?.filterIsInstance<String>() ?: emptyList())
-                if (marks.size < BLACK_MARK_LIMIT) {
-                    message("${args[0]} has ${marks.size} black marks; $BLACK_MARK_LIMIT are required for a permanent ban.")
+                if (marks < BLACK_MARK_LIMIT) {
+                    message("${args[0]} has $marks black marks; $BLACK_MARK_LIMIT are required for a permanent ban.")
                     return@modCommand
                 }
-                setOfflineVariable(args[0], "banned_until", PERMANENT)
                 AuditLog.event(this, "perm_banned", args[0])
             }
             message("${args[0]} has been permanently banned.")
@@ -80,7 +84,7 @@ class Ban(val accounts: AccountDefinitions, val manager: AccountManager, val sto
             val target = Players.find(args[0])
             if (target != null) {
                 target.unban()
-            } else if (!setOfflineVariable(args[0], "banned_until", null)) {
+            } else if (!editOffline(args[0]) { it.remove("banned_until") }) {
                 message("Unable to find player '${args[0]}'.")
                 return@modCommand
             }
@@ -98,28 +102,19 @@ class Ban(val accounts: AccountDefinitions, val manager: AccountManager, val sto
     /**
      * Bans an offline player's saved account and adds a black mark
      */
-    private fun banOffline(displayName: String, until: Int): Boolean {
-        val save = storage.load(offlineAccount(displayName)) ?: return false
-        val variables = save.variables.toMutableMap()
+    private suspend fun banOffline(displayName: String, until: Int): Boolean = editOffline(displayName) { variables ->
         variables["banned_until"] = until
-        val marks = activeBlackMarks((variables["black_marks"] as? List<*>)?.filterIsInstance<String>() ?: emptyList())
-        variables["black_marks"] = marks + blackMark()
-        storage.save(listOf(save.copy(variables = variables)))
-        return true
+        variables["black_marks"] = blackMarks(variables) + blackMark()
     }
 
+    private fun blackMarks(variables: Map<String, Any>) = activeBlackMarks((variables["black_marks"] as? List<*>)?.filterIsInstance<String>() ?: emptyList())
+
     /**
-     * Updates a variable on an offline player's saved account
+     * Changes the variables saved for a player who isn't on this world, logging them out if they're on another
      */
-    private fun setOfflineVariable(displayName: String, key: String, value: Any?): Boolean {
-        val save = storage.load(offlineAccount(displayName)) ?: return false
+    private suspend fun editOffline(displayName: String, change: (MutableMap<String, Any>) -> Unit): Boolean = storage.edit(offlineAccount(displayName), online = {}) { save ->
         val variables = save.variables.toMutableMap()
-        if (value == null) {
-            variables.remove(key)
-        } else {
-            variables[key] = value
-        }
-        storage.save(listOf(save.copy(variables = variables)))
-        return true
+        change(variables)
+        save.copy(variables = variables)
     }
 }

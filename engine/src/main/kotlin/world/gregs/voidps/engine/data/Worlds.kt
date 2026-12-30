@@ -1,0 +1,113 @@
+package world.gregs.voidps.engine.data
+
+import world.gregs.voidps.engine.client.worldList
+import world.gregs.voidps.network.login.LoginAttempts
+import world.gregs.voidps.network.login.protocol.encode.WorldListing
+
+/**
+ * The worlds which share accounts with this one.
+ * An account can only be used by the world holding its session, which it has to claim before loading the account and
+ * keeps until the account has been saved for the last time.
+ */
+interface Worlds {
+
+    /**
+     * Whether accounts can be used by other worlds
+     */
+    val shared: Boolean
+
+    /**
+     * Joins the other worlds
+     */
+    fun start()
+
+    /**
+     * Gives up every session and leaves, call once everything has been saved
+     */
+    fun stop()
+
+    /**
+     * Worlds which can be picked from the lobby
+     */
+    fun list(): List<WorldListing>
+
+    /**
+     * Id of the world [account] was last known to be using
+     */
+    fun world(account: String): Int?
+
+    suspend fun claim(account: String): Claim
+
+    /**
+     * [account] has logged out but still has to be saved before it can be used elsewhere
+     */
+    fun leaving(account: String)
+
+    fun release(account: String)
+
+    /**
+     * Sends a message to every other world, or only [world]
+     */
+    fun send(type: String, vararg args: String, world: Int = 0)
+
+    /**
+     * Handles messages of a [type] from other worlds on the game thread
+     */
+    fun receive(type: String, handler: (args: List<String>) -> Unit)
+
+    /**
+     * Account name for a bot called [name], every world has its own bots so they can't share accounts
+     */
+    fun botAccount(name: String): String
+
+    fun loginAttempts(): LoginAttempts
+
+    enum class Claim {
+        /** Session is now held by this world */
+        Granted,
+
+        /** Session was already held by this world */
+        Held,
+
+        /** Another world hasn't finished saving the account */
+        Leaving,
+
+        /** Account is in use on another world */
+        Online,
+    }
+
+    /**
+     * A world on its own
+     */
+    object Single : Worlds {
+        override val shared = false
+
+        override fun start() {
+        }
+
+        override fun stop() {
+        }
+
+        override fun list() = worldList()
+
+        override fun world(account: String): Int? = null
+
+        override suspend fun claim(account: String) = Claim.Granted
+
+        override fun leaving(account: String) {
+        }
+
+        override fun release(account: String) {
+        }
+
+        override fun send(type: String, vararg args: String, world: Int) {
+        }
+
+        override fun receive(type: String, handler: (args: List<String>) -> Unit) {
+        }
+
+        override fun botAccount(name: String) = name
+
+        override fun loginAttempts() = LoginAttempts()
+    }
+}

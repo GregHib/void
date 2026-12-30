@@ -24,6 +24,7 @@ import kotlinx.serialization.json.Json
 import world.gregs.voidps.cache.Cache
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.QuestDefinitions
 import world.gregs.voidps.web.account.AccountService
 import world.gregs.voidps.web.api.ApiException
@@ -133,7 +134,7 @@ private val AllowAnyOrigin = createRouteScopedPlugin("AllowAnyOrigin") {
  * wrap themselves in the authentication providers registered by [apiPlugins].
  * @param accounts enables the shared key protected [accountRoutes], null to disable
  */
-fun Routing.api(storage: Storage, questDefinitions: QuestDefinitions, cache: Cache, accounts: AccountService? = null) {
+fun Routing.api(storage: Storage, questDefinitions: QuestDefinitions, cache: Cache, accounts: AccountService? = null, worlds: Worlds = Worlds.Single) {
     val hiscores = HiscoresService(storage, questDefinitions)
     val exchange = ExchangeService(storage)
 //    val dev = DevService(storage, hiscores)
@@ -149,7 +150,7 @@ fun Routing.api(storage: Storage, questDefinitions: QuestDefinitions, cache: Cac
         exchangeRoutes(exchange)
 //        devRoutes(dev)
         avatarRoutes(avatars)
-        worldsRoutes()
+        worldsRoutes(worlds)
         if (accounts != null) {
             accountRoutes(accounts)
         }
