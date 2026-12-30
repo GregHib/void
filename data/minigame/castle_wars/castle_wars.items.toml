@@ -100,6 +100,7 @@ tradeable = false
 weight = 0.51
 aka = ["castle_wars_handbook"]
 examine = "It's a manual for Castle Wars."
+book = "castle_wars_manual"
 kept = "Reclaim"
 
 [castle_wars_ticket_gold]
