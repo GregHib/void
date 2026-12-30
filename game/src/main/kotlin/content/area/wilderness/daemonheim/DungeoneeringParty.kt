@@ -320,6 +320,10 @@ class DungeoneeringParty : Script {
             if (dungeon.ended || !Instances.valid(dungeon.region, rejoin.key)) {
                 return false
             }
+            if (dungeon.room(player.tile) == null) {
+                // Logged out before being moved to the next floor
+                return false
+            }
             for ((key, value) in rejoin.variables) {
                 player[key] = value
             }

@@ -9,9 +9,13 @@ import world.gregs.voidps.engine.inv.swap
 class BankTabs : Script {
 
     init {
+        // Sent on login as the bank reads the counts before any sent on opening are applied
+        playerSpawn {
+            sendSpacesUsed()
+        }
+
         inventoryUpdated("bank") { _, _ ->
-            set("bank_spaces_used_free", bank.countFreeToPlayItems())
-            set("bank_spaces_used_member", bank.count)
+            sendSpacesUsed()
         }
 
         interfaceSwap("bank:inventory") { _, _, fromSlot, toSlot ->
@@ -44,6 +48,11 @@ class BankTabs : Script {
             val toIndex = if (toTab == Bank.MAIN_TAB) bank.freeIndex() else Bank.tabIndex(this, toTab + 1)
             shiftTab(this, fromSlot, toIndex, fromTab, toTab)
         }
+    }
+
+    private fun Player.sendSpacesUsed() {
+        set("bank_spaces_used_free", bank.countFreeToPlayItems())
+        set("bank_spaces_used_member", bank.count)
     }
 
     fun Inventory.countFreeToPlayItems(): Int = items.count { it.isNotEmpty() && !it.def.members }

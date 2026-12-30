@@ -30,6 +30,7 @@ class Leash(
 ) : Movement(npc, strategy) {
 
     override fun start() {
+        super.start()
         npc.watch(target)
     }
 

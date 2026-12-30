@@ -24,7 +24,7 @@ object DungeonTableItems {
         val items = mutableListOf<ItemDrop>()
         val startRoom = dungeon.start()
         val tile = dungeon.tile(startRoom)
-        val limit = (skills.getValue(Skill.Constitution) / 100).coerceAtMost(if (World.members) 10 else 5)
+        val limit = (skills.getValue(Skill.Constitution) / 100).coerceIn(1, if (World.members) 10 else 5)
         repeat(7 + (partySize * 2)) {
             val index = random.nextInt(0, limit)
             val fish = fish[index]
@@ -56,13 +56,11 @@ object DungeonTableItems {
             Delta(x = 10, y = 10),
             Delta(x = 11, y = 10),
         )
-        println("Table items:")
         for (drop in items) {
             val delta = tiles.random(random)
             val tx = rotateX(delta.x, delta.y, startRoom.rotation, 15)
             val ty = rotateY(delta.x, delta.y, startRoom.rotation, 15)
             val item = drop.toItem()
-            println("  $item")
             FloorItems.add(tile.add(tx, ty), item.id, item.amount)
         }
     }

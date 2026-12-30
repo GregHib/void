@@ -25,7 +25,7 @@ class HealOther : Script {
                 message("You don't have enough life points.")
                 return@onPlayerApproach
             }
-            if (!get("accept_aid", true)) {
+            if (!target["accept_aid", true]) {
                 noAid()
                 return@onPlayerApproach
             }

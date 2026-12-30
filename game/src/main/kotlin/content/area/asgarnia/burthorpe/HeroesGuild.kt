@@ -1,6 +1,5 @@
 package content.area.asgarnia.burthorpe
 
-import content.entity.obj.ObjectTeleports
 import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Neutral
@@ -15,15 +14,9 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
 
-class HeroesGuild(val teleports: ObjectTeleports) : Script {
+class HeroesGuild : Script {
 
     init {
-        objectOperate("Climb-up", "tithe_roof_g") { (target) ->
-            if (target.tile.x == 2892 && target.tile.y == 9907) {
-                teleports.teleport(this, target, "Climb-up")
-            }
-        }
-
         itemOnObjectOperate("amulet_of_glory*", "fountain_of_heroes") {
             var found = false
             for (index in inventory.items.indices) {

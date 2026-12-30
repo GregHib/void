@@ -2,16 +2,24 @@ package content.achievement
 
 import WorldTest
 import interfaceOption
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import itemOption
 import objectOption
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.variable.PlayerVariables
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.client.Client
+import world.gregs.voidps.network.login.protocol.encode.sendVarc
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class TaskSystemTest : WorldTest() {
 
@@ -25,6 +33,20 @@ class TaskSystemTest : WorldTest() {
 
         assertEquals("completed", player["introducing_explorer_jack_task", ""])
         assertEquals(0, player["task_progress_overall", 0])
+    }
+
+    @Test
+    fun `Explorer jack task doesn't count towards the overall total`() {
+        val player = createPlayer(Tile(3221, 3218))
+
+        player["introducing_explorer_jack_task"] = "completed"
+        assertEquals(0, player["task_progress_overall", 0])
+
+        player["master_of_all_i_survey_task"] = true
+        assertEquals(1, player["task_progress_overall", 0])
+
+        Spawn.player(player)
+        assertEquals(1, player["task_progress_overall", 0])
     }
 
     @Test
@@ -43,14 +65,77 @@ class TaskSystemTest : WorldTest() {
     }
 
     @Test
-    fun `Legacy incomplete quest value is migrated on spawn`() {
+    fun `Unfinished tutorial quest is completed on spawn`() {
+        for (value in listOf("started", "incomplete")) {
+            val player = createPlayer(Tile(3221, 3218)) { it.variables.data["unstable_foundations"] = value }
+
+            assertEquals("completed", player["unstable_foundations", ""])
+        }
+    }
+
+    @Test
+    fun `Players on tutorial island haven't finished the tutorial quest`() {
+        val player = createPlayer(Tile(3095, 3107)) {
+            it["tutorial_stage"] = 0
+            it["tutorial_designed"] = true
+        }
+
+        assertEquals("unstarted", player["unstable_foundations", "unstarted"])
+    }
+
+    @Test
+    fun `Explorer jack is pinned until spoken to`() {
         val player = createPlayer(Tile(3221, 3218))
-        player.variables.data["unstable_foundations"] = "incomplete"
+        assertEquals(3520, player["task_pinned", -1])
 
-        Spawn.player(player)
-        tick(1)
+        val introduced = createPlayer(Tile(3221, 3218)) { it["introducing_explorer_jack_task"] = "completed" }
+        assertNotEquals(3520, introduced["task_pinned", -1])
+    }
 
-        assertEquals("started", player["unstable_foundations", ""])
+    @Test
+    fun `Zero completed tasks is sent on login`() {
+        val client: Client = mockk(relaxed = true)
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.VarcEncoderKt")
+        try {
+            createPlayer { (it.variables as PlayerVariables).client = client }
+
+            verify(atLeast = 1) { client.sendVarc(1424, 0) }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.VarcEncoderKt")
+        }
+    }
+
+    @Test
+    fun `Finished explorer jack task can be dismissed after logging back in`() {
+        val player = createPlayer(Tile(3221, 3218)) {
+            it["introducing_explorer_jack_task"] = "completed"
+            it["task_pinned"] = 3520
+            it["task_pin_slot"] = 1
+        }
+        assertEquals(3520, player["task_slot_1", -1])
+
+        player.interfaceOption("task_system", "ok", "OK")
+
+        assertEquals(-1, player["task_pinned", -1])
+        assertEquals(0, player["task_pin_slot", 0])
+        assertNotEquals(3520, player["task_slot_1", -1])
+    }
+
+    @Test
+    fun `Finished pinned task can be dismissed after logging back in`() {
+        val player = createPlayer(Tile(3221, 3218)) {
+            it["introducing_explorer_jack_task"] = "completed"
+            it["master_of_all_i_survey_task"] = true
+            it["task_pinned"] = 64
+            it["task_pin_slot"] = 5
+        }
+        assertEquals(64, player["task_slot_5", -1])
+
+        player.interfaceOption("task_system", "ok", "OK")
+
+        assertEquals(-1, player["task_pinned", -1])
+        assertEquals(0, player["task_pin_slot", 0])
+        assertNotEquals(64, player["task_slot_5", -1])
     }
 
     @Test

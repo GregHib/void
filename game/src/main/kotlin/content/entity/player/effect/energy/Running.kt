@@ -20,15 +20,23 @@ class Running : Script {
         }
 
         interfaceOption(option = "Turn Run mode on", id = "energy_orb:*") {
-            if (mode is Rest) {
-                val walking = get("movement_temp", "walk") == "walk"
-                toggleRun(this, !walking)
-                set("movement_temp", if (walking) "run" else "walk")
-                mode = EmptyMode
-                return@interfaceOption
-            }
-            toggleRun(this, running)
+            toggleRunMode()
         }
+
+        interfaceOption("Toggle Run", "options:run") {
+            toggleRunMode()
+        }
+    }
+
+    private fun Player.toggleRunMode() {
+        if (mode is Rest) {
+            val walking = get("movement_temp", "walk") == "walk"
+            toggleRun(this, !walking)
+            set("movement_temp", if (walking) "run" else "walk")
+            mode = EmptyMode
+            return
+        }
+        toggleRun(this, running)
     }
 
     fun toggleRun(player: Player, run: Boolean) {

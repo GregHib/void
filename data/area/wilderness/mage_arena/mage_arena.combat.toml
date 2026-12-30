@@ -9,8 +9,6 @@ anim = "cast_god_spell"
 target_hit = { offense = "magic", max = 200 }
 impact_gfx = "saradomin_strike_impact"
 impact_sound = "saradomin_strike_impact"
-miss_gfx = "spell_splash"
-miss_sound = "saradomin_strike_splash"
 
 [kolodion_human.claws_of_guthix]
 chance = 1
@@ -19,8 +17,6 @@ anim = "cast_god_spell"
 target_hit = { offense = "magic", max = 200 }
 impact_gfx = "claws_of_guthix_impact"
 impact_sound = "claws_of_guthix_impact"
-miss_gfx = "spell_splash"
-miss_sound = "claws_of_guthix_splash"
 
 [kolodion_human.flames_of_zamorak]
 chance = 1
@@ -29,8 +25,6 @@ anim = "cast_god_spell"
 target_hit = { offense = "magic", max = 200 }
 impact_gfx = "flames_of_zamorak_impact"
 impact_sound = "flames_of_zamorak_impact"
-miss_gfx = "spell_splash"
-miss_sound = "flames_of_zamorak_splash"
 
 [kolodion_ogre]
 clone = "kolodion_human"
@@ -111,8 +105,6 @@ anim = "cast_god_spell"
 target_hit = { offense = "magic", max = 200 }
 impact_gfx = "saradomin_strike_impact"
 impact_sound = "saradomin_strike_impact"
-miss_gfx = "spell_splash"
-miss_sound = "saradomin_strike_splash"
 
 # The Guthix battle mage is a gnome so uses gnome animations
 [battle_mage_guthix]
@@ -127,8 +119,6 @@ anim = "battle_mage_guthix_attack"
 target_hit = { offense = "magic", max = 200 }
 impact_gfx = "claws_of_guthix_impact"
 impact_sound = "claws_of_guthix_impact"
-miss_gfx = "spell_splash"
-miss_sound = "claws_of_guthix_splash"
 
 [battle_mage_zamorak]
 clone = "battle_mage_saradomin"
@@ -140,5 +130,3 @@ anim = "cast_god_spell"
 target_hit = { offense = "magic", max = 200 }
 impact_gfx = "flames_of_zamorak_impact"
 impact_sound = "flames_of_zamorak_impact"
-miss_gfx = "spell_splash"
-miss_sound = "flames_of_zamorak_splash"

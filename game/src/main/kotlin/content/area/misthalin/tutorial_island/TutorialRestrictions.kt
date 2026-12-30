@@ -3,6 +3,7 @@ package content.area.misthalin.tutorial_island
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.Experience
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 
 /**
@@ -13,6 +14,13 @@ class TutorialRestrictions : Script {
 
     init {
         playerSpawn {
+            // Repair accounts which lost their starting constitution experience on the island
+            val constitution = Experience.defaultExperience[Skill.Constitution.ordinal]
+            if (experience.direct(Skill.Constitution) < constitution) {
+                // Set directly so it doesn't count as gaining experience or levels
+                experience.experience[Skill.Constitution.ordinal] = constitution
+                levels.clear(Skill.Constitution)
+            }
             if (!inTutorial) {
                 return@playerSpawn
             }
@@ -45,7 +53,7 @@ class TutorialRestrictions : Script {
         }
     }
 
-    private fun cap(skill: Skill): Int = if (skill == Skill.Constitution) 10 else 3
+    private fun cap(skill: Skill): Int = if (skill == Skill.Constitution) 100 else 3
 
     companion object {
         fun restore(player: Player) {

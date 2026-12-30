@@ -1,5 +1,6 @@
 package content.skill.ranged.ammo
 
+import FakeRandom
 import content.entity.combat.hit.hit
 import content.entity.effect.frozen
 import content.entity.effect.toxin.poisoned
@@ -7,11 +8,14 @@ import content.entity.player.effect.antifire
 import content.skill.melee.CombatFormulaTest
 import content.skill.ranged.ammo
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
+import world.gregs.voidps.type.setRandom
 import kotlin.test.assertTrue
 
 internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
@@ -27,7 +31,7 @@ internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
         player.hit(target, weapon, "range", damage = 10)
         tick(3)
 
-        assertEquals(970, target.levels.get(Skill.Constitution))
+        assertEquals(880, target.levels.get(Skill.Constitution))
     }
 
     @Test
@@ -43,6 +47,8 @@ internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
 
         assertEquals(980, target.levels.get(Skill.Constitution))
         assertTrue(target.frozen)
+        assertTrue(target.hasClock("action_delay"))
+        assertFalse(player.delayed)
     }
 
     @Test
@@ -56,7 +62,7 @@ internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
         player.hit(target, weapon, "range", damage = 10)
         tick(3)
 
-        assertEquals(976, target.levels.get(Skill.Constitution))
+        assertEquals(931, target.levels.get(Skill.Constitution))
     }
 
     @Test
@@ -109,6 +115,7 @@ internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
     @Test
     fun `Ruby bolts have chance of forfeiting health`() {
         val player = createPlayer(Skill.Ranged to 99, Skill.Constitution to 990)
+        player.levels.set(Skill.Constitution, 500)
         val weapon = Item("rune_crossbow")
         player.equipment.set(EquipSlot.Weapon.index, weapon.id)
         player.ammo = "ruby_bolts_e"
@@ -118,7 +125,7 @@ internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
         tick(3)
 
         assertEquals(792, target.levels.get(Skill.Constitution))
-        assertEquals(891, player.levels.get(Skill.Constitution))
+        assertEquals(450, player.levels.get(Skill.Constitution))
     }
 
     @Test
@@ -133,6 +140,73 @@ internal class EnchantedBoltsEffectTest : CombatFormulaTest() {
         tick(3)
 
         assertEquals(979, target.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Ruby bolts hit for a limited amount`() {
+        val player = createPlayer(Skill.Ranged to 99, Skill.Constitution to 990)
+        val weapon = Item("rune_crossbow")
+        player.equipment.set(EquipSlot.Weapon.index, weapon.id)
+        player.ammo = "ruby_bolts_e"
+        val target = createNPC("corporeal_beast")
+        assertEquals(20000, target.levels.get(Skill.Constitution))
+
+        player.hit(target, weapon, "range", damage = 10)
+        tick(3)
+
+        assertEquals(19080, target.levels.get(Skill.Constitution)) // It absorbs 80 of the 1000
+    }
+
+    @Test
+    fun `Ruby bolts don't work without life points to spare`() {
+        val player = createPlayer(Skill.Ranged to 99, Skill.Constitution to 990)
+        player.levels.set(Skill.Constitution, 9)
+        val weapon = Item("rune_crossbow")
+        player.equipment.set(EquipSlot.Weapon.index, weapon.id)
+        player.ammo = "ruby_bolts_e"
+        val target = createPlayer(Skill.Constitution to 990)
+
+        player.hit(target, weapon, "range", damage = 10)
+        tick(3)
+
+        assertEquals(980, target.levels.get(Skill.Constitution))
+        assertEquals(9, player.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Diamond bolts have chance of getting past defence`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(from: Int, until: Int) = 100
+        })
+        val player = createPlayer(Skill.Ranged to 99)
+        val weapon = Item("rune_crossbow")
+        player.equipment.set(EquipSlot.Weapon.index, weapon.id)
+        player.ammo = "diamond_bolts_e"
+        val target = createPlayer(Skill.Constitution to 990)
+
+        player.hit(target, weapon, "range", damage = -1)
+        tick(3)
+
+        assertEquals(876, target.levels.get(Skill.Constitution))
+    }
+
+    @Test
+    fun `Sapphire and topaz bolts only work on players`() {
+        for (bolts in listOf("sapphire_bolts_e", "topaz_bolts_e")) {
+            val player = createPlayer(Skill.Ranged to 99, Skill.Prayer to 99)
+            player.levels.set(Skill.Prayer, 50)
+            val weapon = Item("rune_crossbow")
+            player.equipment.set(EquipSlot.Weapon.index, weapon.id)
+            player.ammo = bolts
+            val target = createNPC("dark_wizard_water")
+            val magic = target.levels.get(Skill.Magic)
+
+            player.hit(target, weapon, "range", damage = 10)
+            tick(3)
+
+            assertEquals(50, player.levels.get(Skill.Prayer), bolts)
+            assertEquals(magic, target.levels.get(Skill.Magic), bolts)
+        }
     }
 
     @Test

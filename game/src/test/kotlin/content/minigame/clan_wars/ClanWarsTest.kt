@@ -443,7 +443,7 @@ internal class ClanWarsTest : WorldTest() {
         assertEquals(itemLoss, FloorItems.at(tile).count { it.id == "abyssal_whip" && it.owner == red.name })
         assertTrue(blue.levels.get(Skill.Constitution) > 0)
         assertTrue(blue.tile in Areas["clan_wars"])
-        assertLeft(blue)
+        assertLeft(blue, "in_multi_combat") // Cleared by logging out and set again by logging in
     }
 
     @Test
@@ -985,7 +985,9 @@ internal class ClanWarsTest : WorldTest() {
     private fun assertLeft(player: Player, vararg except: String) {
         assertNull(player.clanWar)
         assertFalse(player.inPvp)
-        assertEquals(Areas.get(player.tile.zone).any { "multi_combat" in it.tags }, player.inMultiCombat)
+        if ("in_multi_combat" !in except) {
+            assertEquals(Areas.get(player.tile.zone).any { "multi_combat" in it.tags && player.tile in it.area }, player.inMultiCombat)
+        }
         assertFalse(player.hasOpen("clan_wars_battle"))
         for (variable in listOf("instance_offset", "clan_wars_inside", "clan_wars_item_loss", "clan_wars_players", "no_food_message", "clan_wars_death") - except.toSet()) {
             assertFalse(player.contains(variable), variable)

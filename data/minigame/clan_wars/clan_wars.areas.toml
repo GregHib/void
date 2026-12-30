@@ -41,15 +41,11 @@ y = [5508, 5511]
 # Viewers arrive on the portal out of the viewing area, as seen in the quarry https://youtu.be/MwKsRbjySs4?t=219
 # and forest https://youtu.be/Ka7CZpzbm_0?t=49
 
+# All multicombat since 15 June 2009: https://runescape.wiki/w/Clan_Wars?oldid=3861059
+# as it is a copy of the Wilderness inside of wilderness_main_multi_area
 [clan_wars_classic]
 x = [3264, 3327]
 y = [3712, 3839]
-
-# All multicombat since 15 June 2009: https://runescape.wiki/w/Clan_Wars?oldid=3861059
-[clan_wars_classic_multi]
-x = [3264, 3327]
-y = [3712, 3839]
-tags = ["multi_combat"]
 
 [clan_wars_classic_south]
 x = [3298, 3301]
