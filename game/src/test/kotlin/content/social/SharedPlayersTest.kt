@@ -143,7 +143,7 @@ internal class SharedPlayersTest : WorldTest() {
         assertEquals(listOf(player), player.clan!!.members.toList())
         verify {
             client.sendFriendsList(listOf(Friend("remote", "", world = 0)))
-            client.appendClanChat(match { it.displayName == "remote" && it.rank == ClanRank.Anyone.value })
+            client.appendClanChat(Member("remote", 2, ClanRank.Anyone.value, "World 2"))
         }
     }
 

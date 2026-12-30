@@ -126,13 +126,15 @@ class SharedPlayers(
      * Friends and channels were already told by the world they left, unless it crashed
      */
     fun remove(account: String) {
-        val player = RemotePlayers.remove(account) ?: return
+        val player = RemotePlayers.findByAccount(account) ?: return
+        val left = ClanMember.of(player, ClanRank.Anyone)
+        RemotePlayers.remove(account)
         val clan = player.clan
         if (clan != null) {
             clan.members.remove(player)
             for (member in clan.members) {
                 if (member !in RemotePlayers) {
-                    member.client?.appendClanChat(ClanMember.of(player, ClanRank.Anyone))
+                    member.client?.appendClanChat(left)
                 }
             }
         }
