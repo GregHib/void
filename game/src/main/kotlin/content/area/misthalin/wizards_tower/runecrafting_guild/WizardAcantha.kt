@@ -30,13 +30,7 @@ class WizardAcantha : Script {
                         }
                         option("No. What am I supposed to do?") {
                             player<Confused>("Sure. What am I supposed to do?")
-                            npc<Happy>("When we began formally studying the rune altars, we saw a spike in the energy fields surrounding altars when there is an increase in rune production.")
-                            npc<Neutral>("When an essence is used on the altar, energy is transferred and bound into the essence, creating a rune.")
-                            npc<Neutral>("As with all transfers of energy, some is lost in the process. This lost energy, manifested as green orbs, needs to be returned to the altar to keep them well maintained.")
-                            npc<Sad>("When the green energy escapes during the transfer, yellow energy particles in the air gather around the pure green energy. They form into opposing orbs and must be kept away as they are impure energy forms.")
-                            npc<Neutral>("I need you to put the green orbs back in the altar. I will give you two wands to move the orbs around and a third wand to create barriers to prevent those pesky yellow orbs from getting in.")
-                            npc<Neutral>("To further this cause, we've set up a project to repair the altars. I wanted to just call it The Orb Project, but the buffoon wanted it to sound grander, so now it's The Great Orb Project. As if it needed an adjective.")
-                            menu()
+                            explain()
                         }
                         option("I want to quit the team.") {
                             player<Scared>("I want to quit the team.")
@@ -53,17 +47,7 @@ class WizardAcantha : Script {
                             join()
                         }
                         no()
-                        option<Confused>("Help with what?") {
-                            npc<Neutral>("Don't you keep up with the Runecrafting Theory Journal? We've been making major discoveries! The youth of today are so lazy. Shall I tell you about it?")
-                            player<Confused>("Sure. What am I supposed to do?")
-                            npc<Happy>("When we began formally studying the rune altars, we saw a spike in the energy fields surrounding altars when there is an increase in rune production.")
-                            npc<Neutral>("When an essence is used on the altar, energy is transferred and bound into the essence, creating a rune.")
-                            npc<Neutral>("As with all transfers of energy, some is lost in the process. This lost energy, manifested as green orbs, needs to be returned to the altar to keep them well maintained.")
-                            npc<Sad>("When the green energy escapes during the transfer, yellow energy particles in the air gather around the pure green energy. They form into opposing orbs and must be kept away as they are impure energy forms.")
-                            npc<Neutral>("I need you to put the green orbs back in the altar. I will give you two wands to move the orbs around and a third wand to create barriers to prevent those pesky yellow orbs from getting in.")
-                            npc<Neutral>("To further this cause, we've set up a project to repair the altars. I wanted to just call it The Orb Project, but the buffoon wanted it to sound grander, so now it's The Great Orb Project. As if it needed an adjective.")
-                            menu()
-                        }
+                        helpWithWhat()
                     }
                 }
             }
@@ -74,12 +58,31 @@ class WizardAcantha : Script {
                 npc<Confused>("What do you think you're up to? You're already on a team.")
                 return@npcOperate
             }
+            if (!get("gop_rules_explained", false)) {
+                npc<Angry>("How do you expect to be of any use to my team if you don't know what you're doing? Settle down and let me explain what's going on.")
+                player<Confused>("Sure. What am I supposed to do?")
+                explain()
+                return@npcOperate
+            }
             choice("Are you sure you want to join?") {
                 option("Yes.") {
-                    join()
+                    if (cantJoin()) {
+                        return@option
+                    }
+                    if (GreatOrbProject.join(this, "green")) {
+                        npc<Happy>("You have chosen...wisely. Green orbs will save the altars.")
+                    }
                 }
                 no()
             }
+        }
+    }
+
+    private fun ChoiceOption.helpWithWhat() {
+        option<Confused>("Help with what?") {
+            npc<Neutral>("Don't you keep up with the Runecrafting Theory Journal? We've been making major discoveries! The youth of today are so lazy. Shall I tell you about it?")
+            player<Confused>("Sure. What am I supposed to do?")
+            explain()
         }
     }
 
@@ -89,13 +92,35 @@ class WizardAcantha : Script {
         }
     }
 
-    private suspend fun Player.join() {
+    private suspend fun Player.cantJoin(): Boolean {
+        if (GreatOrbProject.penalised(this)) {
+            return true
+        }
+        if (GreatOrbProject.full("green")) {
+            npc<Neutral>("I'm glad you see things my way and want to keep the yellow orbs out. I have enough helpers for the moment, however. I suppose you could speak to 'Wizard' Vief to see if he needs help. Just remember: green is good!")
+            choice {
+                option<Sad>("Oh, okay.")
+                helpWithWhat()
+            }
+            return true
+        }
         if (GreatOrbProject.cantJoin(this)) {
             npc<Angry>("You need your head, right hand and two free inventory slots, or I can't give you the necessary equipment.")
+            return true
+        }
+        return false
+    }
+
+    private suspend fun Player.join() {
+        if (cantJoin() || !GreatOrbProject.join(this, "green")) {
             return
         }
-        GreatOrbProject.join(this, "green")
         npc<Neutral>("I knew you were an intelligent lad. Here are your wands. When each team has enough people, Wizard Elriss will open the portal and you can get started. While we wait, shall I tell you what you need to do?")
+        if (!get("gop_rules_explained", false)) {
+            player<Confused>("Sure. What am I supposed to do?")
+            explain()
+            return
+        }
         choice("Choose an option:") {
             option<Confused>("You already told me what to do.") {
                 npc<Angry>("I know that! I'm not senile, you know. Repetition is good for understanding. Tell me what you know, Mr Smarty Pants.")
@@ -119,15 +144,20 @@ class WizardAcantha : Script {
                 menu()
             }
             option<Confused>("Sure. What am I supposed to do?") {
-                npc<Happy>("When we began formally studying the rune altars, we saw a spike in the energy fields surrounding altars when there is an increase in rune production.")
-                npc<Neutral>("When an essence is used on the altar, energy is transferred and bound into the essence, creating a rune.")
-                npc<Neutral>("As with all transfers of energy, some is lost in the process. This lost energy, manifested as green orbs, needs to be returned to the altar to keep them well maintained.")
-                npc<Sad>("When the green energy escapes during the transfer, yellow energy particles in the air gather around the pure green energy. They form into opposing orbs and must be kept away as they are impure energy forms.")
-                npc<Neutral>("I need you to put the green orbs back in the altar. I will give you two wands to move the orbs around and a third wand to create barriers to prevent those pesky yellow orbs from getting in.")
-                npc<Neutral>("To further this cause, we've set up a project to repair the altars. I wanted to just call it The Orb Project, but the buffoon wanted it to sound grander, so now it's The Great Orb Project. As if it needed an adjective.")
-                menu()
+                explain()
             }
         }
+    }
+
+    private suspend fun Player.explain() {
+        set("gop_rules_explained", true)
+        npc<Happy>("When we began formally studying the rune altars, we saw a spike in the energy fields surrounding altars when there is an increase in rune production.")
+        npc<Neutral>("When an essence is used on the altar, energy is transferred and bound into the essence, creating a rune.")
+        npc<Neutral>("As with all transfers of energy, some is lost in the process. This lost energy, manifested as green orbs, needs to be returned to the altar to keep them well maintained.")
+        npc<Sad>("When the green energy escapes during the transfer, yellow energy particles in the air gather around the pure green energy. They form into opposing orbs and must be kept away as they are impure energy forms.")
+        npc<Neutral>("I need you to put the green orbs back in the altar. I will give you two wands to move the orbs around and a third wand to create barriers to prevent those pesky yellow orbs from getting in.")
+        npc<Neutral>("To further this cause, we've set up a project to repair the altars. I wanted to just call it The Orb Project, but the buffoon wanted it to sound grander, so now it's The Great Orb Project. As if it needed an adjective.")
+        menu()
     }
 
     private suspend fun Player.menu() {

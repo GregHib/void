@@ -73,6 +73,8 @@ aka = ["astral_teleport", "astral_tele", "astral_altar_tele", "astral_tab", "ast
 id = 13612
 tradeable = false
 weight = 0.453
+slot = "Hat"
+type = "HairLow"
 examine = "Comes with goggles, for extra safety while Runecrafting."
 kept = "Vanish"
 

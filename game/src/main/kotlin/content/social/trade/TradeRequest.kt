@@ -37,6 +37,10 @@ class TradeRequest : Script {
                 message("You can't trade members of the opposing team.", ChatType.Trade)
                 return@playerOperate
             }
+            if (target["gop_team", ""] != "") {
+                message("${target.name} is busy with the Great Orb Project at the moment.")
+                return@playerOperate
+            }
             val filter = target["trade_filter", "on"]
             if (filter == "off" || (filter == "friends" && !target.friend(this))) {
                 return@playerOperate

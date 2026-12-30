@@ -1,0 +1,9 @@
+# Epoch seconds until a player who abandoned a game can join another
+[gop_penalty]
+format = "int"
+persist = true
+
+# Whether a senior wizard has explained the rules
+[gop_rules_explained]
+format = "boolean"
+persist = true

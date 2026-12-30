@@ -54,6 +54,9 @@ id = 33
 id = 781
 type = "overlay"
 
+[.portal_open]
+id = 1
+
 [.text_layer]
 id = 2
 
@@ -86,6 +89,30 @@ id = 21
 
 [.nature]
 id = 22
+
+[.air_winner]
+id = 23
+
+[.mind_winner]
+id = 24
+
+[.water_winner]
+id = 25
+
+[.earth_winner]
+id = 26
+
+[.fire_winner]
+id = 27
+
+[.body_winner]
+id = 28
+
+[.chaos_winner]
+id = 29
+
+[.nature_winner]
+id = 30
 
 [.green_clock]
 id = 33

@@ -3,6 +3,8 @@ package content.skill.runecrafting
 import content.entity.obj.ObjectTeleports
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.minigame.great_orb_project.GreatOrbProject
+import content.minigame.great_orb_project.GreatOrbProjectPortals
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -64,6 +66,10 @@ class MysteriousRuins(val teleports: ObjectTeleports) : Script {
         }
 
         objTeleportTakeOff("Enter", "*_altar_portal") { target, option ->
+            if (GreatOrbProject.playing(this)) {
+                GreatOrbProjectPortals.quit(this)
+                return@objTeleportTakeOff Teleport.CANCEL
+            }
             if (target.id == "chaos_altar_portal" && !hasClock("chaos_altar_skip")) {
                 statement("Warning! This portal will teleport you into the Wilderness.")
                 choice("Are you sure you wish to use this portal?") {

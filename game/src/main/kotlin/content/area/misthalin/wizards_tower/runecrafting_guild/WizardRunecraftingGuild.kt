@@ -28,7 +28,7 @@ class WizardRunecraftingGuild : Script {
             }
         }
 
-        npcOperate("Join-game", "wizard_runecrafting_guild") {
+        npcOperate("Join-game", "wizard_runecrafting_guild*") {
             join()
         }
     }
@@ -38,12 +38,26 @@ class WizardRunecraftingGuild : Script {
             npc<Neutral>("You're already on a team. Wait for the portal to open and then go through.")
             return
         }
+        if (!get("gop_rules_explained", false)) {
+            npc<Neutral>("You need to have the rules explained before you can join the project. Speak to one of the senior wizards.")
+            return
+        }
+        if (GreatOrbProject.penalised(this)) {
+            return
+        }
         if (GreatOrbProject.cantJoin(this)) {
             npc<Neutral>("You need your head, right hand and two free inventory slots, or you won't be able to hold the necessary equipment.")
             return
         }
-        // TODO if (green count < yellow) green else yellow
-        GreatOrbProject.join(this, "yellow")
-        npc<Neutral>("I've put you on Wizard Vief's team. You'll need to attract the yellow orbs into the altar.")
+        val team = GreatOrbProject.smallestTeam()
+        if (!GreatOrbProject.join(this, team)) {
+            npc<Neutral>("Both teams have enough helpers for the moment.") // TODO proper message
+            return
+        }
+        if (team == "yellow") {
+            npc<Neutral>("I've put you on Wizard Vief's team. You'll need to attract the yellow orbs into the altar.")
+        } else {
+            npc<Neutral>("I've put you on Wizard Acantha's team. You'll need to attract the green orbs into the altar.")
+        }
     }
 }

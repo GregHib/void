@@ -5,8 +5,8 @@ level = 2
 tags = ["teleport"]
 
 [runecrafting_guild]
-x = [1687, 5459]
-y = [1705, 5477]
+x = [1687, 1705]
+y = [5459, 5477]
 level = 2
 
 [wizards_tower_multi_area]
