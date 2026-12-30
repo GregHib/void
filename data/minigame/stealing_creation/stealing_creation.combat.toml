@@ -1,0 +1,7 @@
+[grindxplox]
+retreat_range = 64
+defend_anim = "rogue_defend"
+
+[grindxplox.melee]
+anim = "hero_attack"
+target_hit = { offense = "slash", min = 10, max = 10 }

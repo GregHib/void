@@ -545,7 +545,9 @@ class EvilTree :
             if (!Woodcutting.success(levels.get(Skill.Woodcutting), hatchet, rates)) {
                 continue
             }
+            set("clay_tool_used", true)
             exp(Skill.Woodcutting, row.int("tree_xp") / 10.0)
+            clear("clay_tool_used")
             damage(1)
         }
         clearAnim()
@@ -577,7 +579,9 @@ class EvilTree :
             if (!Woodcutting.success(levels.get(Skill.Woodcutting), hatchet, rates)) {
                 continue
             }
+            set("clay_tool_used", true)
             exp(Skill.Woodcutting, row.int("root_xp") / 10.0)
+            clear("clay_tool_used")
             inventory.add("evil_tree_kindling")
             if (--root.life <= 0) {
                 killRoot(side)

@@ -48,6 +48,11 @@ class Emotes : Script {
         }
 
         interfaceOption(id = "emotes:*") {
+            val refusal = EmoteApi.refusal(this)
+            if (refusal != null) {
+                message(refusal)
+                return@interfaceOption
+            }
             val id = it.option.toSnakeCase()
             val componentId = InterfaceDefinitions.getComponent(it.id, it.component)!!
             if (componentId.index > 23 && !unlocked(id, it.option)) {

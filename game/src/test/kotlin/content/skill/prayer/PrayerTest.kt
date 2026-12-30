@@ -1,6 +1,8 @@
 package content.skill.prayer
 
+import FakeRandom
 import WorldTest
+import content.entity.combat.hit.hit
 import content.skill.prayer.PrayerConfigs.ACTIVE_PRAYERS
 import content.skill.prayer.PrayerConfigs.PRAYERS
 import content.skill.prayer.PrayerConfigs.USING_QUICK_PRAYERS
@@ -13,12 +15,14 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
+import world.gregs.voidps.engine.data.definition.GraphicDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.Experience
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 
 internal class PrayerTest : WorldTest() {
 
@@ -138,5 +142,29 @@ internal class PrayerTest : WorldTest() {
         tick(2)
 
         assertEquals(6.7, player.experience.get(Skill.Prayer))
+    }
+
+    @Test
+    fun `Deflected damage doesn't carry the deflecting player's spell`() {
+        setRandom(object : FakeRandom() {
+            override fun nextDouble() = 0.5
+        })
+        val attacker = createPlayer(Tile(3229, 3215))
+        val defender = createPlayer(Tile(3230, 3215))
+        defender[PRAYERS] = "curses"
+        defender.addVarbit(PrayerConfigs.ACTIVE_CURSES, "deflect_magic", refresh = false)
+        defender["autocast_spell"] = "ice_burst"
+
+        val impact = GraphicDefinitions.get("ice_burst_impact").id
+        var shown = false
+        attacker.hit(defender, offensiveType = "magic", spell = "fire_strike", damage = 200, delay = 0)
+        repeat(3) {
+            tick()
+            shown = shown || attacker.visuals.primaryGraphic.id == impact || attacker.visuals.secondaryGraphic.id == impact
+        }
+
+        // Struck back, but not with an ice burst landing on them
+        assertTrue(attacker.levels.get(Skill.Constitution) < attacker.levels.getMax(Skill.Constitution))
+        assertFalse(shown)
     }
 }

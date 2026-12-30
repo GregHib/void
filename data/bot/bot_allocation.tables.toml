@@ -60,6 +60,36 @@ roles = [
     "bot_roles.clan_wars_dangerous_hybrid",
 ]
 
+# Enough to fill both teams, those left over after a game leave the world
+[.stealing_creation]
+mode = "weighted"
+count_setting = "bots.minigame.stealing_creation.count"
+spawn_seconds = 1
+spawn_areas = ["stealing_creation_exit"]
+refill = true
+restock_on_death = false
+roles = [
+    "bot_roles.stealing_creation_skiller",
+    "bot_roles.stealing_creation_pk",
+    "bot_roles.stealing_creation_pk_ranged",
+    "bot_roles.stealing_creation_pk_magic",
+]
+
+# Mostly high level builds, to use in place of the above when stealingCreation.botDifficulty is hard
+[.stealing_creation_hard]
+mode = "weighted"
+count_setting = "bots.minigame.stealing_creation_hard.count"
+spawn_seconds = 1
+spawn_areas = ["stealing_creation_exit"]
+refill = true
+restock_on_death = false
+roles = [
+    "bot_roles.stealing_creation_skiller_hard",
+    "bot_roles.stealing_creation_pk_hard",
+    "bot_roles.stealing_creation_pk_ranged_hard",
+    "bot_roles.stealing_creation_pk_magic_hard",
+]
+
 [.castle_wars]
 mode = "weighted"
 count_setting = "bots.minigame.castle_wars.count"

@@ -48,11 +48,13 @@ fun Interfaces.sendChat(
  * sharing a familiar's base name can't pick up its animation.
  */
 fun familiarChatheadAnimation(npcId: String): Int? {
-    if (!npcId.endsWith("_familiar") && !npcId.startsWith("pet_")) {
+    // The form which can be attacked has the same head
+    val id = npcId.removeSuffix("_combat")
+    if (!id.endsWith("_familiar") && !id.startsWith("pet_")) {
         return null
     }
     val values = (VariableDefinitions.get("follower_details_chathead_animation")?.values as? MapValues)?.values ?: return null
-    val value = values[npcId.removeSuffix("_familiar")] ?: return null
+    val value = values[id.removeSuffix("_familiar")] ?: return null
     return if (value > 50) {
         EnumDefinitions.int("pet_details_chathead_animations_sad", value - 50)
     } else {

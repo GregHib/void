@@ -314,3 +314,15 @@ id = 4065
 
 [crystal_ball2_fire_mystic]
 id = 4066
+
+[construction_build_sacred_clay_hammer]
+id = 11191
+
+[construction_build_volatile_clay_hammer]
+id = 11192
+
+[human_poh_build_wall_sacred_clay_hammer]
+id = 11193
+
+[human_poh_build_wall_volatile_clay_hammer]
+id = 11194

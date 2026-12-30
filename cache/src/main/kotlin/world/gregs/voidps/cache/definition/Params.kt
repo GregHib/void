@@ -269,6 +269,7 @@ object Params {
     const val DEPLETED = 5273
     const val BOT_CAPACITY = 5274
     const val INTERACT_WHILE_REPLACED = 5275
+    const val SMART_PATHING = 5276
 
     private fun custom(name: String) = when (name) {
         "opened" -> OPENED
@@ -276,6 +277,7 @@ object Params {
         "stump" -> STUMP
         "depleted" -> DEPLETED
         "bot_capacity" -> BOT_CAPACITY
+        "smart_pathing" -> SMART_PATHING
         "disengage" -> DISENGAGE
         "summoning_beast_of_burden_essence" -> SUMMONING_BEAST_OF_BURDEN_ESSENCE
         "summoning_special_cost" -> SUMMONING_SPECIAL_COST

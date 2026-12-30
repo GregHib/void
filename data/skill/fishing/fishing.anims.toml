@@ -26,6 +26,14 @@ id = 1193
 [fish_barb_tail_harpoon]
 id = 5108
 
+# Clay harpoons look the same as the minigame's class 5 one, which dips twice as fast as a normal harpoon
+# https://runescape.wiki/w/Sacred_clay_harpoon#Trivia
+[fish_sacred_clay_harpoon]
+id = 10617
+
+[fish_volatile_clay_harpoon]
+id = 10617
+
 [barehand_shark]
 id = 6706
 
