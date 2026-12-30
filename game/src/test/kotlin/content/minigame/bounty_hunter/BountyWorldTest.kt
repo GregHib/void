@@ -31,6 +31,7 @@ import playerOption
 import set
 import skipDialogues
 import world.gregs.voidps.cache.definition.data.InterfaceDefinition
+import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
@@ -427,6 +428,26 @@ class BountyWorldTest : WorldTest() {
         hunter["bounty_target"] = player.accountName
         player["bounty_target"] = hunter.accountName
         assertTrue(Target.attackable(hunter, player, message = false))
+    }
+
+    @Test
+    fun `Targets who interrupt a fight take it over`() {
+        val tile = Tile(2960, 3560)
+        for ((index, rogue) in listOf(createNPC("greater_demon_4", tile.addY(1)), fighter(tile.addY(1), "first_attacker")).withIndex()) {
+            val player = fighter(tile, "taken_over_$index")
+            val hunter = fighter(tile.addX(1), "taking_over_$index")
+            hunter["bounty_target"] = player.accountName
+            player["bounty_target"] = hunter.accountName
+            player.start("under_attack", 50)
+            player.attacker = rogue
+            player.attackers = mutableListOf(rogue)
+            hunter.interactPlayer(player, "Attack")
+            tickIf(10) { player.attacker == rogue }
+            assertEquals(hunter, player.attacker)
+            assertEquals(listOf(hunter), player.attackers.toList())
+            assertTrue(player.attackedByPlayer)
+            assertFalse(Target.attackable(rogue, player, message = false))
+        }
     }
 
     @Test
