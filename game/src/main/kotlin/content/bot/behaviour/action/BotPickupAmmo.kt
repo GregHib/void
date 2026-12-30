@@ -21,8 +21,9 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
  * Reactive action which picks up the type of ammo a bot is shooting, such as arrows or bolts, that landed within [radius] tiles
  * and wields it again. Only when the bot is idle, so never in the middle of a fight or a journey.
  * Ammo that can't be reached is given up on after a few attempts.
+ * [own] leaves ammo nobody owns where it lies, such as a team's stock laid out on a Stealing Creation table.
  */
-data class BotPickupAmmo(val radius: Int = 8, val condition: Condition? = null) : BotAction {
+data class BotPickupAmmo(val radius: Int = 8, val condition: Condition? = null, val own: Boolean = false) : BotAction {
 
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         val player = bot.player
@@ -50,7 +51,8 @@ data class BotPickupAmmo(val radius: Int = 8, val condition: Condition? = null) 
         ignored.values.removeIf { it <= tick }
         for (tile in Spiral.spiral(player.tile, radius)) {
             for (item in FloorItems.at(tile)) {
-                if (item.id != ammo.id || (item.owner != null && item.owner != player.name) || ignored.containsKey(tile.id)) {
+                // With [own] nothing but what the bot shot itself is taken, not ammo that's been left lying for anyone
+                if (item.id != ammo.id || (item.owner != null && item.owner != player.name) || (own && item.owner == null) || ignored.containsKey(tile.id)) {
                     continue
                 }
                 val option = item.def.floorOptions.indexOf("Take")

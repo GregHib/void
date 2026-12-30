@@ -676,3 +676,50 @@ anim = "steel_titan_familiar_attack"
 gfx = "steel_titan_familiar_attack_gfx"
 projectile = "steel_titan_familiar_projectile"
 target_hit = { offense = "range", max = 244 }
+
+# Clay familiar max hits from the wiki's per-class values (2012 revisions, the earliest to list them)
+
+[clay_familiar_class_1]
+defend_anim = "clay_familiar_defend"
+death_anim = "clay_familiar_death"
+
+[clay_familiar_class_1.melee]
+range = 1
+anim = "clay_familiar_attack"
+target_hit = { offense = "crush", max = 39 }
+
+[clay_familiar_class_2]
+defend_anim = "clay_familiar_defend"
+death_anim = "clay_familiar_death"
+
+[clay_familiar_class_2.melee]
+range = 1
+anim = "clay_familiar_attack"
+target_hit = { offense = "crush", max = 51 }
+
+[clay_familiar_class_3]
+defend_anim = "clay_familiar_defend"
+death_anim = "clay_familiar_death"
+
+[clay_familiar_class_3.melee]
+range = 1
+anim = "clay_familiar_attack"
+target_hit = { offense = "crush", max = 72 }
+
+[clay_familiar_class_4]
+defend_anim = "clay_familiar_defend"
+death_anim = "clay_familiar_death"
+
+[clay_familiar_class_4.melee]
+range = 1
+anim = "clay_familiar_attack"
+target_hit = { offense = "crush", max = 107 }
+
+[clay_familiar_class_5]
+defend_anim = "clay_familiar_defend"
+death_anim = "clay_familiar_death"
+
+[clay_familiar_class_5.melee]
+range = 1
+anim = "clay_familiar_attack"
+target_hit = { offense = "crush", max = 153 }

@@ -6,3 +6,9 @@ id = 725
 
 [smith_item]
 id = 898
+
+[smith_item_sacred_clay_hammer]
+id = 11062
+
+[smith_item_volatile_clay_hammer]
+id = 11063

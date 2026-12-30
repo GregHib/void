@@ -42,6 +42,14 @@ object SpellRunes {
             error = TransactionError.Deficient(0)
             return
         }
+        // Players hiding in Stealing Creation's fog can't use magic
+        if (player["stealing_creation_fog", false]) {
+            if (message) {
+                player.message("You can't use magic while you are hidden.") // TODO proper message
+            }
+            error = TransactionError.Deficient(0)
+            return
+        }
         val slayerLevel = Tables.intOrNull("spells.$spell.slayer_level")
         if (slayerLevel != null && !player.has(Skill.Slayer, slayerLevel, if (message) " to cast this spell" else null)) {
             error = TransactionError.Deficient(0)
@@ -188,8 +196,7 @@ object SpellRunes {
     private val catalyticRunes = listOf("body_rune", "mind_rune", "cosmic_rune", "chaos_rune", "nature_rune", "death_rune", "law_rune", "soul_rune", "blood_rune", "astral_rune")
 
     private fun Transaction.checkMinigame(player: Player, required: MutableMap<String, Int>) {
-        val type = player["minigame_type", "none"]
-        if (type != "stealing_creation" && type != "fist_of_guthix" && type != "barbarian_assault") {
+        if (player["minigame_format", "none"] == "none") {
             return
         }
         val elemental = inventory.count("elemental_rune")

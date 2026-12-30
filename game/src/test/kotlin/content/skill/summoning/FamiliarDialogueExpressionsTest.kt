@@ -3,6 +3,7 @@ package content.skill.summoning
 import WorldTest
 import content.entity.player.dialogue.familiarChatheadAnimation
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
@@ -32,6 +33,12 @@ class FamiliarDialogueExpressionsTest : WorldTest() {
     fun `Mapped pets resolve their chathead animation like familiars`() {
         assertEquals(13322, familiarChatheadAnimation("pet_sneakerpeeper"))
         assertEquals(13322, familiarChatheadAnimation("pet_sneakerpeeper_baby"))
+    }
+
+    @Test
+    fun `Familiars which can be attacked keep their chathead animation`() {
+        assertNotNull(familiarChatheadAnimation("clay_familiar_class_1_familiar_combat"))
+        assertEquals(familiarChatheadAnimation("clay_familiar_class_1_familiar"), familiarChatheadAnimation("clay_familiar_class_1_familiar_combat"))
     }
 
     @Test

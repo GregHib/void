@@ -42,6 +42,10 @@ class Vengeance : Script {
             if (!contains("vengeance") || type == "damage" || damage < 4) {
                 return@combatDamage
             }
+            // Striking back from Stealing Creation's fog would give a hiding player away
+            if (get("stealing_creation_fog", false)) {
+                return@combatDamage
+            }
             say("Taste vengeance!")
             hit(target = source, offensiveType = "damage", delay = 0, damage = (damage * 0.75).toInt())
             stop("vengeance")

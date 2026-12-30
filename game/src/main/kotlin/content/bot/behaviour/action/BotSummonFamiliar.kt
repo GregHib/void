@@ -26,7 +26,7 @@ data class BotSummonFamiliar(val condition: Condition? = null) : BotAction {
         val inv = player.inventory
         for (index in inv.indices) {
             val item = inv[index]
-            if (item.isEmpty() || !item.id.endsWith("_pouch")) {
+            if (item.isEmpty() || !item.id.contains("_pouch")) {
                 continue
             }
             val option = item.def.options.indexOf("Summon")

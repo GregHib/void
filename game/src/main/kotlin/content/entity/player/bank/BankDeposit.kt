@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.toDigitGroupString
 import world.gregs.voidps.engine.client.ui.menu
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.mode.interact.ItemOnObjectInteract
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
@@ -17,6 +18,7 @@ import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
 import world.gregs.voidps.engine.inv.transact.operation.AddItemLimit.addToLimit
+import world.gregs.voidps.engine.inv.transact.operation.MoveItem.move
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 import world.gregs.voidps.engine.inv.transact.operation.ShiftItem.shift
 
@@ -142,18 +144,37 @@ class BankDeposit : Script {
                 return
             }
 
+            // Items holding charges are moved whole, one to a bank slot, so the charge isn't lost
+            val charged = ItemDefinitions.chargeable(item.def)
+            if (charged && amount > 1) {
+                repeat(minOf(amount, inventory.count(item.id))) {
+                    deposit(player, inventory, item, 1, slot, check)
+                }
+                return
+            }
+
             val tab = player["open_bank_tab", 1] - 1
             val bank = player.bank
             var shifted = false
             inventory.transaction {
-                val existing = bank.indexOf(notNoted.id)
+                val existing = if (charged) -1 else bank.indexOf(notNoted.id)
                 val available = inventory.count(item.id)
-                val added = link(bank).addToLimit(notNoted.id, minOf(amount, available))
+                val from = if (slot in inventory.indices && inventory[slot].id == item.id) slot else inventory.indexOf(item.id)
+                val added = when {
+                    !charged -> link(bank).addToLimit(notNoted.id, minOf(amount, available))
+                    from == -1 -> 0
+                    else -> {
+                        move(from, bank)
+                        if (failed) 0 else 1
+                    }
+                }
                 if (added == 0) {
                     error = TransactionError.Full()
                 } else {
                     // Remove from the slot clicked before taking from other slots
-                    if (slot in inventory.indices && inventory[slot].id == item.id) {
+                    if (charged) {
+                        // Already moved
+                    } else if (slot in inventory.indices && inventory[slot].id == item.id) {
                         remove(slot, item.id, added)
                     } else {
                         remove(item.id, added)
