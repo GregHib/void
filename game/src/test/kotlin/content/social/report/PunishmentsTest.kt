@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.koin.test.get
 import world.gregs.voidps.engine.client.PlayerAccountLoader
+import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
@@ -75,6 +76,18 @@ internal class PunishmentsTest : WorldTest() {
         player.ban()
 
         assertEquals(1, player.blackMarks)
+    }
+
+    @Test
+    fun `Punished player is saved straight away`() = runTest {
+        settings["storage.disabled"] = "false"
+        val player = createPlayer(name = "offender")
+        val saveQueue = SaveQueue(mockk(relaxed = true))
+
+        Punishments(get(), get(), get(), Worlds.Single, saveQueue).punish("offender", Punishment.Mute)
+
+        assertTrue(player.isMuted)
+        assertTrue(saveQueue.saving("offender"))
     }
 
     @Test
@@ -163,7 +176,7 @@ internal class PunishmentsTest : WorldTest() {
         return worlds
     }
 
-    private fun punishments(worlds: Worlds) = Punishments(get(), get(), get(), worlds)
+    private fun punishments(worlds: Worlds) = Punishments(get(), get(), get(), worlds, get())
 
     private suspend fun createAccount(name: String) {
         get<AccountDefinitions>().remove(name)

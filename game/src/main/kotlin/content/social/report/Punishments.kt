@@ -7,6 +7,7 @@ import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.AccountStorage
+import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
@@ -32,6 +33,7 @@ class Punishments(
     private val accounts: AccountDefinitions,
     private val manager: AccountManager,
     private val worlds: Worlds,
+    private val saveQueue: SaveQueue,
 ) {
     private val replies = mutableMapOf<Int, CompletableDeferred<Int>>()
     private var requests = 0
@@ -85,7 +87,12 @@ class Punishments(
     private suspend fun apply(name: String, type: Punishment, hours: Int, rule: Rule?): Int? {
         val player = Players.findByAccount(name)
         if (player != null) {
-            return punish(player, type, hours, rule)
+            val marks = punish(player, type, hours, rule)
+            if (!player["logged_out", false]) {
+                // Logging out saves them as well, others would only have it until the server stops unexpectedly
+                saveQueue.save(player)
+            }
+            return marks
         }
         var marks = 0
         val found = storage.edit(name, online = { marks = punish(it, type, hours, rule) }) { save ->
