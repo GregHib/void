@@ -43,6 +43,13 @@ data class BotGoTo(val target: String, val condition: Condition? = null, val spr
             return if (spread || scatter) settle(bot, world, def.area) else BehaviourState.Success
         }
 
+        // A route ends within a few tiles of its last node, which can leave a bot just short of the area
+        val near = def.area.random()
+        if (near.level == bot.tile.level && bot.tile.distanceTo(near) <= FINISH_DISTANCE && world.canWalkTo(bot.player, near)) {
+            world.execute(bot.player, Walk(near.x, near.y))
+            return BehaviourState.Running
+        }
+
         val list = mutableListOf<Int>()
         val success = world.find(bot.player, list, target)
         return queueRoute(success, list, world, bot, target)
@@ -73,6 +80,7 @@ data class BotGoTo(val target: String, val condition: Condition? = null, val spr
     companion object {
         private const val SPREAD = "go_to_spreading"
         private const val STAY_CHANCE = 30
+        private const val FINISH_DISTANCE = 12
 
         internal fun queueRoute(success: Boolean, list: MutableList<Int>, world: BotWorld, bot: Bot, target: String): BehaviourState {
             if (!success) {

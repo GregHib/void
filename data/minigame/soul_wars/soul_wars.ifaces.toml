@@ -1,18 +1,107 @@
 [soul_wars_rewards]
 id = 276
+type = "main_screen"
+
+[.creeping_hand]
+id = 6
+
+[.gamble]
+id = 8
+
+[.baby_basilisk]
+id = 10
+
+[.baby_kurask]
+id = 12
+
+[.minitrice]
+id = 14
+
+[.abyssal_minion]
+id = 16
+
+[.blue_charm]
+id = 24
+
+[.crimson_charm]
+id = 25
+
+[.green_charm]
+id = 26
+
+[.gold_charm]
+id = 27
+
+[.slayer]
+id = 32
+
+[.constitution]
+id = 33
+
+[.defence]
+id = 34
+
+[.strength]
+id = 35
+
+[.ranged]
+id = 36
+
+[.attack]
+id = 37
+
+[.prayer]
+id = 38
+
+[.magic]
+id = 39
+
+[.close]
+id = 76
 
 [soul_wars_demo]
 id = 834
+type = "game_screen_overlay"
+
+[.obelisk_bar]
+id = 46
+
+# Hidden layers which make part of the overlay blink while they are shown
+[.flash_bar]
+id = 61
+
+[.flash_icons]
+id = 62
+
+[.flash_obelisk]
+id = 63
+
+[.flash_level]
+id = 67
 
 [soul_wars]
 id = 836
+type = "game_screen_overlay"
+
+[.obelisk_bar]
+id = 47
+
+[.east_graveyard_bar]
+id = 49
+
+[.west_graveyard_bar]
+id = 50
 
 [soul_wars_waiting]
 id = 837
+type = "game_screen_overlay"
+
+[soul_wars_guide]
+id = 838
+type = "main_screen"
 
 [soul_wars_side1]
 id = 839
 
 [soul_wars_side2]
 id = 841
-

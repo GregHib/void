@@ -36,8 +36,10 @@ clone = "jelly"
 id = 1642
 clone = "jelly"
 
+# In Nomad's demonstration of Soul Wars
 [jelly_2]
 id = 8617
+drop_table = "soul_wars_demonstration"
 hitpoints = 750
 att = 45
 str = 45

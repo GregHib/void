@@ -38,6 +38,8 @@ import world.gregs.voidps.type.Tile
  * [priority] is checked against each enemy in [radius], the nearest match is attacked before any other,
  * switching to it mid-fight, and is frozen first: with ice spells on the ancient spellbook, or by casting
  * entangle, snare or bind on the modern spellbook (which can't be autocast).
+ *
+ * [leash] is the area enemies have to be in, or in reach from, to be attacked, see [BotLeash]
  */
 data class BotCastSpell(
     val delay: Int = 0,
@@ -47,6 +49,7 @@ data class BotCastSpell(
     val kite: Boolean = true,
     val area: String? = null,
     val priority: Condition? = null,
+    val leash: String? = null,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
@@ -180,15 +183,18 @@ data class BotCastSpell(
         if (bot.combatContext?.hasEnemy(filter) == false) {
             return null
         }
+        val area = leash?.let { Areas[it] }
         for (tile in Spiral.spiral(bot.player.tile, radius)) {
-            val enemies = BotFightPlayer.enemiesAt(bot, tile)
-            val first = if (filter == null) enemies.firstOrNull() else enemies.firstOrNull { filter.check(it) }
+            val first = BotFightPlayer.enemiesAt(bot, tile).firstOrNull {
+                (area == null || tile in area || BotLeash.inReach(bot.player, it, magic = true)) && filter?.check(it) != false
+            }
             if (first != null) return first
         }
         return null
     }
 
     private fun handleNoTarget(): BehaviourState {
+        if (leash != null) return BehaviourState.Success
         if (success == null) return BehaviourState.Failed(Reason.NoTarget)
         if (delay > 0) return BehaviourState.Wait(delay, BehaviourState.Running)
         return BehaviourState.Running

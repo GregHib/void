@@ -37,6 +37,11 @@ interface BotWorld {
     fun canReach(player: Player, target: Character): Boolean = true
 
     /**
+     * Whether [player] can walk all the way to [tile] without using any shortcuts or obstacles
+     */
+    fun canWalkTo(player: Player, tile: Tile): Boolean = false
+
+    /**
      * Whether [player] has line of sight to [target]
      */
     fun canSee(player: Player, target: Character): Boolean = true
@@ -61,6 +66,8 @@ class BotGameWorld : BotWorld {
     override fun find(player: Player, output: MutableList<Int>, area: String) = graph.find(player, output, area) { reachable(player, it) }
 
     override fun findNearest(player: Player, output: MutableList<Int>, tag: String) = graph.findNearest(player, output, tag) { reachable(player, it) }
+
+    override fun canWalkTo(player: Player, tile: Tile) = reachable(player, tile)
 
     private fun reachable(player: Player, tile: Tile): Boolean {
         val route = pathFinder.findPath(tile.level, player.tile.x, player.tile.y, tile.x, tile.y)

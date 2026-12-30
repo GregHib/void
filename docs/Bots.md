@@ -214,6 +214,17 @@ Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers, hunter
 
 Set `bots.minigame.castle_wars.count` or use `::bots 10 castle_wars`.
 
+Soul Wars bots (`data/minigame/soul_wars/`) are split evenly between the two teams by the `soul_wars` allocation and join through their team's barrier. All of them take bandages from their base and get past barricades with `clear_barricade`.
+
+- Fighters hold the soul obelisk or one of the two graveyards. A `leash` reactive action (`{ leash = { area = "..." } }`) makes them let go of anyone who leaves the ground around their post, and the `leash` of the `player` and `cast_spell` actions keeps them from picking a target outside it, unless they can reach it from where they stand. At a graveyard their team holds they bury the bones left there.
+- Collectors kill pyrefiends and jellies for soul fragments and offer them at the obelisk while their team holds it.
+- Slayers attack the enemy avatar once its level is low enough, and fight at the obelisk until then. The `npc` action's `shared = true` lets several of them fight it at once.
+- Medics carry 18 bandages and use them on wounded team-mates with `item_on_player`, which picks the nearest team-mate matching its `target` condition, e.g. `{ item_on_player = { id = "bandages_soul_wars", target = { skill_percent = { id = "constitution", max_percent = 80 } } } }`.
+- Engineers set up barricades on the enemy's side of the obelisk and blow up the enemy's.
+- Gravediggers pick up bones at the obelisk and bury them at their graveyard, or in their base when the enemy holds it.
+
+Set `bots.minigame.soul_wars.count` or use `::bots 10 soul_wars`.
+
 ## Spawning
 
 Each allocation has its own spawn timer. While it is below its target, it spawns one bot every `spawn_seconds`.

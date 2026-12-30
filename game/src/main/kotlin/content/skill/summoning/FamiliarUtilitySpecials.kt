@@ -291,6 +291,10 @@ class FamiliarUtilitySpecials : Script {
                 message("You can't use Winter Storage inside Castle Wars.") // TODO proper message
                 return@item false
             }
+            if (contains("soul_wars_team") || contains("soul_wars_tutorial")) {
+                message("You can't use Winter Storage inside Soul Wars.") // TODO proper message
+                return@item false
+            }
             if (item.id == "winter_storage_scroll") {
                 message("The yak refuses to bank the scroll powering its special.")
                 return@item false

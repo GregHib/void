@@ -560,8 +560,10 @@ class CastleWarsBotsTest : WorldTest() {
         bot.bot.queue(BehaviourFrame(BotActivity("test", actions = listOf(BotGoTo("castle_wars_lobby"))), BehaviourState.Running))
         // Spawned npcs are only added to the world on the next tick
         tick()
-        action.update(bot.bot, BotGameWorld(), bot.bot.frame())
-        until(10, bots) { NPCs.indexed(barricade.index) == barricade }
+        until(20, bots) {
+            action.update(bot.bot, BotGameWorld(), bot.bot.frame())
+            NPCs.indexed(barricade.index) == barricade
+        }
         assertEquals(0, bot.inventory.count("explosive_potion"))
     }
 

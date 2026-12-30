@@ -1,0 +1,45 @@
+[soul_wars_team]
+format = "string"
+
+[soul_wars_playing]
+format = "boolean"
+
+# Minutes spent in a waiting room, those who have waited longest enter a game first
+[soul_wars_priority]
+format = "int"
+
+# Players who join after half time earn no zeal
+[soul_wars_late]
+format = "boolean"
+
+# When a player who walked out of or was thrown out of a game may join another, in seconds since 1970
+[soul_wars_left_game]
+format = "int"
+persist = true
+
+[soul_wars_avatar_kills]
+format = "int"
+persist = true
+
+[soul_wars_games_played]
+format = "int"
+persist = true
+
+[soul_wars_tutorial_complete]
+format = "boolean"
+persist = true
+
+[soul_wars_met_nomad]
+format = "boolean"
+persist = true
+
+[soul_wars_tutorial]
+format = "boolean"
+
+# Turned on by the guide book's Game-help option to hide the arrows which point the way during a game
+[soul_wars_help_off]
+format = "boolean"
+persist = true
+
+[soul_wars_help_arrow]
+format = "boolean"
