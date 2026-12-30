@@ -6,6 +6,7 @@ drops = [
     { table = "brine_rat_secondary" },
     { table = "medium_clue_scroll", roll = 128 },
     { table = "brine_rat_tertiary" },
+    { table = "brine_rat_charms", members = true },
 ]
 
 [brine_rat_secondary]
@@ -79,4 +80,13 @@ drops = [
 roll = 5000
 drops = [
     { id = "skeleton_champions_scroll", lacks = "skeleton_champions_scroll" },
+]
+
+[brine_rat_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 219 },
+    { id = "green_charm", chance = 16 },
+    { id = "crimson_charm", chance = 16 },
+    { id = "blue_charm", chance = 3 },
 ]
