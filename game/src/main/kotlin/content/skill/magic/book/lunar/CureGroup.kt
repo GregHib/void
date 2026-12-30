@@ -15,7 +15,7 @@ import world.gregs.voidps.engine.entity.character.sound
 class CureGroup : Script {
 
     init {
-        interfaceOption("Cast", "lunar_spellbook:cure_group") {
+        interfaceOption("Cast", "lunar_spellbook:cure_group,dungeoneering_spellbook:cure_group") {
             val spell = it.component
             if (!removeSpellItems(spell)) {
                 return@interfaceOption
@@ -24,7 +24,7 @@ class CureGroup : Script {
             sound(spell)
             exp(Skill.Magic, Tables.int("spells.$spell.xp") / 10.0)
             Players
-                .filter { other -> other.tile.within(tile, 1) && other.poisoned && get("accept_aid", true) }
+                .filter { other -> other.tile.within(tile, 1) && other.poisoned && other["accept_aid", true] }
                 .forEach { target ->
                     target.gfx(spell)
                     target.sound("cure_other_impact")

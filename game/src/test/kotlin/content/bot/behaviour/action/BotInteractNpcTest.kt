@@ -49,7 +49,6 @@ class BotInteractNpcTest {
             mapOf("guide" to 0),
         )
         NPCs.add("guide", player.tile)
-        NPCs.run()
 
         var called = false
         val world = FakeWorld(
@@ -74,7 +73,6 @@ class BotInteractNpcTest {
             mapOf("guide" to 0),
         )
         NPCs.add("guide", player.tile)
-        NPCs.run()
 
         val world = FakeWorld(execute = { _, _ -> false })
 

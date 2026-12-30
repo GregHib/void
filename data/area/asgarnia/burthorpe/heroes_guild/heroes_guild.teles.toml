@@ -4,12 +4,7 @@ option = "Climb-up"
 tile = { x = 2884, y = 9797 }
 delta = { y = -6398 }
 
-[1757]
-option = "Climb-up"
-tile = { x = 2892, y = 9907 }
-delta = { y = -6400 }
-
-[tithe_roof_g]
+[ladder_from_cellar_directional]
 option = "Climb-up"
 tile = { x = 2892, y = 9907 }
 to = { x = 2893, y = 3507 }

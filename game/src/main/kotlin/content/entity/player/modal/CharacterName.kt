@@ -90,7 +90,6 @@ class CharacterName : Script {
         private fun reject(player: Player, message: String) {
             player.interfaces.sendText("character_creation", "name_message", message)
             player["character_name_locked"] = 0
-            player.sendVariable("character_name_locked")
         }
 
         /**

@@ -70,6 +70,39 @@ internal class CookingTest : WorldTest() {
     }
 
     @Test
+    fun `Cook a karambwanji at level one`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+        })
+        val player = createPlayer(emptyTile)
+        player.inventory.add("raw_karambwanji")
+        val fire = createObject("fire_orange", emptyTile.addY(1))
+
+        player.itemOnObject(fire, 0)
+        tick(8)
+
+        assertEquals(1, player.inventory.count("karambwanji"))
+        assertEquals(10.0, player.experience.get(Skill.Cooking))
+    }
+
+    @Test
+    fun `Burn a karambwanji`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until
+        })
+        val player = createPlayer(emptyTile)
+        player.inventory.add("raw_karambwanji")
+        val fire = createObject("fire_orange", emptyTile.addY(1))
+
+        player.itemOnObject(fire, 0)
+        tick(8)
+
+        assertEquals(1, player.inventory.count("ashes"))
+        assertEquals(0, player.inventory.count("raw_karambwanji"))
+        assertEquals(0.0, player.experience.get(Skill.Cooking))
+    }
+
+    @Test
     fun `Mix flour and water to make bread dough`() {
         val player = createPlayer(emptyTile)
         player.inventory.add("pot_of_flour")

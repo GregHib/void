@@ -38,7 +38,7 @@ class EnergyTransfer : Script {
                 message("This player is not in a multi-combat zone.")
                 return@onPlayerApproach
             }
-            if (!get("accept_aid", true)) {
+            if (!target["accept_aid", true]) {
                 noAid()
                 return@onPlayerApproach
             }

@@ -1,5 +1,6 @@
 [goblin_orange_hat_spear]
 id = 3264
+dialogue = "old"
 hitpoints = 120
 att = 3
 def = 4
@@ -10,32 +11,31 @@ slayer_xp = 12.0
 drop_table = "goblin"
 categories = ["goblins"]
 height = 30
-large_head = true
 examine = "An ugly, orange creature."
 
 [grubfoot_brown]
 id = 4496
-large_head = true
+dialogue = "old"
 examine = "Smaller than the average goblin."
 
 [grubfoot_orange]
 id = 4497
-large_head = true
+dialogue = "old"
 examine = "Smaller than the average goblin."
 
 [grubfoot_blue]
 id = 4498
-large_head = true
+dialogue = "old"
 examine = "Smaller than the average goblin."
 
 [general_wartface_rfd]
 id = 3391
-large_head = true
+dialogue = "old"
 examine = "An ugly green creature."
 
 [general_bentnoze_rfd]
 id = 3392
-large_head = true
+dialogue = "old"
 examine = "An ugly green creature."
 
 [goblin_mohawk_blue]

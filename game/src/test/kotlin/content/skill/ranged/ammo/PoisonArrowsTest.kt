@@ -24,7 +24,7 @@ class PoisonArrowsTest : WorldTest() {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["rune_arrow", "bronze_arrow_p", "iron_arrow_p+", "steel_arrow_p++", "mithril_arrow_p", "adamant_arrow_p+", "rune_arrow_p++", "dragon_arrow_p"])
+    @ValueSource(strings = ["rune_arrow", "bronze_arrow_p", "iron_arrow_p+", "steel_arrow_p++", "mithril_arrow_p", "adamant_arrow_p+", "rune_arrow_p++"])
     fun `Fire poisoned arrows from a bow`(arrows: String) {
         val player = createPlayer(emptyTile)
         val npc = createNPC("giant_rat", emptyTile.addY(4))

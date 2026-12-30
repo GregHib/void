@@ -54,8 +54,8 @@ class RandomEventsTest : WorldTest() {
         player["random_event"] = "certer"
 
         val npc = player.startInPlaceEvent("mysterious_old_man", listOf("You there!"), lifetime = 100)
-        tick()
 
+        assertEquals(npc, NPCs.indexed(npc.index))
         assertEquals(GraphicDefinitions.get("random_event_puff").id, npc.visuals.secondaryGraphic.id)
     }
 

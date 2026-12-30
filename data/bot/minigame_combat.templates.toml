@@ -84,9 +84,9 @@ requires = [
 # fails the activity).
 #
 # The `loadout` row points at a loadout in data/bot/pvp.loadouts.toml. It holds
-# the worn kit and the inventory (food, potions, spec weapons, retreat
-# necklace). Clan Wars allocation bots are given exactly this kit when they are
-# provisioned on spawn, death and retreat (see BotProvisioner).
+# the worn kit and the inventory (food, potions, spec weapons). Clan Wars
+# allocation bots are given exactly this kit when they are provisioned on
+# spawn, death and retreat (see BotProvisioner).
 setup = [
     { loadout = { id = "pvp_zerker" } },
     # `area` is the BotInArea condition. The matching resolver
@@ -484,6 +484,8 @@ reactive = [
     { drink_potion = { item = "super_restore_*", skill = "prayer" } },
     { drink_potion = { item = "super_restore_*", skill = "strength", if = { skill_percent = { id = "strength", max_percent = 30 } } } },
     { cast_vengeance = { } },
+    # Leave when out of food and on low health, or out of prayer. Last, as using an item stops the walk to the portal.
+    { object = { option = "Leave", id = "clan_wars_portal_ffa_safe_exit", x = 3006, y = 5509, radius = 0, interrupt = true, if = { any = [{ all = [{ pvp_retreat_needed = {} }, { skill_percent = { id = "constitution", max_percent = 40 } }] }, { all = [{ skill = { id = "prayer", max = 0, current = true } }, { not = { inventory = { id = "super_restore_*" } } }] }] }, success = { area = { id = "clan_wars" } } } },
 ]
 produces = [
     { skill = "attack" },
@@ -521,6 +523,8 @@ reactive = [
     { drink_potion = { item = "super_ranging_potion_*", skill = "ranged", if = { any = [{ clock = { id = "fight_starting" } }, { target_hp_percent = { max = 0.25 } }] } } },
     { drink_potion = { item = "super_restore_*", skill = "prayer" } },
     { drink_potion = { item = "super_restore_*", skill = "ranged", if = { skill_percent = { id = "ranged", max_percent = 30 } } } },
+    # Leave when out of food and on low health, or out of prayer. Last, as using an item stops the walk to the portal.
+    { object = { option = "Leave", id = "clan_wars_portal_ffa_safe_exit", x = 3006, y = 5509, radius = 0, interrupt = true, if = { any = [{ all = [{ pvp_retreat_needed = {} }, { skill_percent = { id = "constitution", max_percent = 40 } }] }, { all = [{ skill = { id = "prayer", max = 0, current = true } }, { not = { inventory = { id = "super_restore_*" } } }] }] }, success = { area = { id = "clan_wars" } } } },
 ]
 produces = [
     { skill = "ranged" },
@@ -560,6 +564,8 @@ reactive = [
     { drink_potion = { item = "saradomin_brew_*", skill = "constitution", if = { clock = { id = "just_ate_food" } } } },
     # Restore on 3 brew doses OR strength dipped below 30% max.
     { drink_potion = { item = "super_restore_*", skill = "strength", if = { any = [{ variable = { id = "brew_doses_since_restore", default = 0, min = 3 } }, { skill_percent = { id = "strength", max_percent = 30 } }] } } },
+    # Leave when out of food and on low health, or out of prayer. Last, as using an item stops the walk to the portal.
+    { object = { option = "Leave", id = "clan_wars_portal_ffa_safe_exit", x = 3006, y = 5509, radius = 0, interrupt = true, if = { any = [{ all = [{ pvp_retreat_needed = {} }, { skill_percent = { id = "constitution", max_percent = 40 } }] }, { all = [{ skill = { id = "prayer", max = 0, current = true } }, { not = { inventory = { id = "super_restore_*" } } }] }] }, success = { area = { id = "clan_wars" } } } },
 ]
 produces = [
     { skill = "attack" },
@@ -597,6 +603,8 @@ reactive = [
     { drink_potion = { item = "super_magic_potion_*", skill = "magic", if = { clock = { id = "fight_starting" } } } },
     { drink_potion = { item = "super_restore_*", skill = "prayer" } },
     { drink_potion = { item = "super_restore_*", skill = "magic", if = { skill_percent = { id = "magic", max_percent = 30 } } } },
+    # Leave when out of food and on low health, or out of prayer. Last, as using an item stops the walk to the portal.
+    { object = { option = "Leave", id = "clan_wars_portal_ffa_safe_exit", x = 3006, y = 5509, radius = 0, interrupt = true, if = { any = [{ all = [{ pvp_retreat_needed = {} }, { skill_percent = { id = "constitution", max_percent = 40 } }] }, { all = [{ skill = { id = "prayer", max = 0, current = true } }, { not = { inventory = { id = "super_restore_*" } } }] }] }, success = { area = { id = "clan_wars" } } } },
 ]
 produces = [
     { skill = "magic" },

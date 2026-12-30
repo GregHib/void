@@ -2,6 +2,7 @@ package content.skill.ranged
 
 import content.bot.isBot
 import content.entity.combat.Target
+import content.entity.combat.hit.Damage
 import content.entity.combat.hit.directHit
 import content.entity.effect.freeze
 import content.entity.effect.toxin.antiPoison
@@ -99,20 +100,20 @@ object Ammo {
 
         when {
             source.ammo == "opal_bolts_e" && chance(source, target, "lucky_lightning", 0.05) -> {
-                damage += (source.levels.get(Skill.Ranged) * 0.1).toInt()
+                damage = damage.coerceAtLeast(0) + source.levels.get(Skill.Ranged)
             }
             source.ammo == "jade_bolts_e" && chance(source, target, "earths_fury", 0.05) -> {
                 val duration = TimeUnit.SECONDS.toTicks(5)
                 target.freeze(duration)
-                source.delay = duration
+                target.start("action_delay", duration)
             }
             source.ammo == "pearl_bolts_e" && ((target as? Player)?.equipped(EquipSlot.Weapon)?.id ?: "") != "staff_of_water" && chance(source, target, "sea_curse", 0.06) -> {
-                damage += (source.levels.get(Skill.Ranged) * 1.0 / if (Target.isFirey(target)) 15.0 else 20.0).toInt()
+                damage = damage.coerceAtLeast(0) + (source.levels.get(Skill.Ranged) * 10.0 / if (Target.isFirey(target)) 15.0 else 20.0).toInt()
             }
-            source.ammo == "topaz_bolts_e" && chance(source, target, "down_to_earth", 0.04) -> {
+            source.ammo == "topaz_bolts_e" && target is Player && chance(source, target, "down_to_earth", 0.04) -> {
                 target.levels.drain(Skill.Magic, 1)
             }
-            source.ammo == "sapphire_bolts_e" && chance(source, target, "clear_mind", 0.05) -> {
+            source.ammo == "sapphire_bolts_e" && target is Player && chance(source, target, "clear_mind", 0.05) -> {
                 val amount = (source["range_attack", 0] * 0.05).toInt()
                 target.levels.drain(Skill.Prayer, amount)
                 source.levels.restore(Skill.Prayer, amount / 2)
@@ -120,12 +121,19 @@ object Ammo {
             source.ammo == "emerald_bolts_e" && !target.antiPoison && !target.poisonImmune && !target.poisoned && chance(source, target, "magical_poison", if (target is Player) 0.54 else 0.55) -> {
                 source.poison(target, 50)
             }
-            source.ammo == "ruby_bolts_e" && chance(source, target, "blood_forfeit", if (target is Player) 0.11 else 0.06) -> {
-                damage = (source.levels.get(Skill.Constitution) * 0.2).toInt()
+            // Doesn't work without life points to spare
+            source.ammo == "ruby_bolts_e" && source.levels.get(Skill.Constitution) >= 10 && chance(source, target, "blood_forfeit", if (target is Player) 0.11 else 0.06) -> {
+                // Hits monsters with a lot of life points for 1000 at most
+                // https://runescape.wiki/w/Ruby_bolts_(e)?oldid=3856033
+                damage = (target.levels.get(Skill.Constitution) * 0.2).toInt().coerceAtMost(1000)
+                source.start("blood_forfeit", 1)
                 val drain = (source.levels.get(Skill.Constitution) * 0.1).toInt()
                 source.levels.drain(Skill.Constitution, drain)
             }
             source.ammo == "diamond_bolts_e" && chance(source, target, "armour_piercing", 0.1) -> {
+                if (damage < 0) {
+                    damage = Damage.roll(source, target, type, weapon, skipAccuracyRoll = true)
+                }
                 damage = (damage * 1.15).toInt()
             }
             source.ammo == "dragon_bolts_e" && !Equipment.dragonFireImmune(target) && chance(source, target, "dragons_breath", 0.06) -> {
