@@ -4,6 +4,7 @@ import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.duel
+import content.minigame.soul_wars.SoulWars
 import content.social.friend.friend
 import content.social.trade.Trade.getPartner
 import world.gregs.voidps.engine.Script
@@ -31,6 +32,11 @@ class TradeRequest : Script {
             }
             if (target.duel != null) {
                 message("Other player is busy at the moment.", ChatType.Trade)
+                return@playerOperate
+            }
+            if (SoulWars.team(this) != null) {
+                // https://runescape.wiki/w/Soul_Wars?oldid=4447092
+                message("This is a battlefield, not a marketplace.", ChatType.Trade)
                 return@playerOperate
             }
             if (CastleWars.opposingTeams(this, target)) {

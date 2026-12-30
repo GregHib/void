@@ -15,3 +15,15 @@ death_anim = "avatar_of_creation_death"
 range = 1
 target_hit = { offense = "crush", max = 460 }
 anim = "avatar_of_creation_attack"
+
+[zimberfizz_tutorial]
+defend_anim = "imp_defend"
+defend_sound = "imp_defend"
+death_anim = "imp_death"
+death_sound = "imp_death"
+
+[zimberfizz_tutorial.melee]
+range = 1
+anim = "imp_attack"
+target_sound = "imp_attack"
+target_hit = { offense = "stab", max = 0 }

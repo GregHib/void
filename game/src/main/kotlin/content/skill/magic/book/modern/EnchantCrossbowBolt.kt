@@ -1,5 +1,6 @@
 package content.skill.magic.book.modern
 
+import content.minigame.soul_wars.SoulWars
 import content.skill.magic.spell.SpellRunes.removeItems
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -35,6 +36,11 @@ class EnchantCrossbowBolt : Script {
 
     init {
         interfaceOption("Cast", "modern_spellbook:enchant_crossbow_bolt") {
+            if (SoulWars.team(this) != null) {
+                // https://runescape.wiki/w/Soul_Wars?oldid=2334460
+                message("You should be crushing souls, not enchanting bolts!")
+                return@interfaceOption
+            }
             open("enchant_crossbow_bolts")
         }
 

@@ -1,3 +1,85 @@
 [bank_chest_soul_wars]
 id = 42192
 examine = "I can store my items safely here."
+
+[soul_wars_edgeville_portal]
+id = 42220
+
+[soul_wars_blue_barrier]
+id = 42029
+
+[soul_wars_red_barrier]
+id = 42030
+
+[soul_wars_balance_portal]
+id = 42031
+
+[soul_obelisk]
+id = 42010
+
+[soul_obelisk_blue]
+id = 42011
+
+[soul_obelisk_red]
+id = 42012
+
+# Which of the two blue and two red barriers belongs to which graveyard can't be told apart, they look the same
+[soul_wars_graveyard_barrier_east_blue]
+id = 42013
+
+[soul_wars_graveyard_barrier_west_blue]
+id = 42014
+
+[soul_wars_base_barrier_blue]
+id = 42015
+
+[soul_wars_graveyard_barrier_east_red]
+id = 42016
+
+[soul_wars_graveyard_barrier_west_red]
+id = 42017
+
+[soul_wars_base_barrier_red]
+id = 42018
+
+[soul_wars_graveyard_barrier_east]
+id = 42019
+
+[soul_wars_graveyard_barrier_west]
+id = 42020
+
+[soul_wars_exit_portal_blue]
+id = 42021
+
+[soul_wars_exit_portal_red]
+id = 42022
+
+[soul_wars_bandage_table_blue]
+id = 42023
+
+[soul_wars_bandage_table_red]
+id = 42024
+
+[soul_wars_barricade_table_blue]
+id = 42025
+
+[soul_wars_barricade_table_red]
+id = 42026
+
+[soul_wars_potion_table_blue]
+id = 42027
+
+[soul_wars_potion_table_red]
+id = 42028
+
+[soul_obelisk_tutorial]
+id = 42274
+
+[soul_obelisk_tutorial_blue]
+id = 42275
+
+[soul_wars_tutorial_portal_blue]
+id = 42278
+
+[soul_wars_tutorial_portal_red]
+id = 42279

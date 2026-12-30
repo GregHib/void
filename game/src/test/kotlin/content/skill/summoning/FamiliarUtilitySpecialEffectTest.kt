@@ -503,6 +503,23 @@ class FamiliarUtilitySpecialEffectTest : WorldTest() {
     }
 
     @Test
+    fun `Winter Storage can't bank soul wars supplies`() {
+        val player = summon("pack_yak_familiar")
+        player.inventory.transaction {
+            add("winter_storage_scroll", 1)
+            add("soul_fragment", 5)
+        }
+        player["soul_wars_team"] = "blue"
+
+        runTest { InterfaceApi.onItem(player, "familiar_details:cast_winter_storage", player.inventory[1]) }
+
+        assertEquals(0, player.bank.count("soul_fragment"))
+        assertEquals(5, player.inventory.count("soul_fragment"))
+        assertEquals(1, player.inventory.count("winter_storage_scroll"), "nothing banked, nothing spent")
+        player.clear("soul_wars_team") // Not really in a game
+    }
+
+    @Test
     fun `Winter Storage refuses to bank its own scroll`() {
         val player = summon("pack_yak_familiar")
         player.inventory.transaction { add("winter_storage_scroll", 1) }
