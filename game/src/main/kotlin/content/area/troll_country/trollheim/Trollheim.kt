@@ -19,6 +19,9 @@ class Trollheim : Script {
 
     init {
         objectOperate("Climb", "trollheim_rocks") { (target) ->
+            if (!canClimb(47)) {
+                return@objectOperate
+            }
             face(target)
             if (target.tile.equals(2901, 3680)) {
                 anim("human_climbing_down")
@@ -93,6 +96,9 @@ class Trollheim : Script {
         }
 
         objectOperate("Climb", "trollheim_rocks_hard") { (target) ->
+            if (!canClimb(44)) {
+                return@objectOperate
+            }
             face(target)
             if (target.tile.equals(2908, 3682)) {
                 anim("human_climbing_down", delay = 10)
@@ -115,7 +121,7 @@ class Trollheim : Script {
         }
 
         objectOperate("Climb", "trollheim_rocks_advanced") { (target) ->
-            if (!has(Skill.Agility, 44)) {
+            if (!canClimb(15)) {
                 return@objectOperate
             }
             face(target)
@@ -128,7 +134,7 @@ class Trollheim : Script {
         }
 
         objectOperate("Climb", "trollheim_rocks_medium") { (target) ->
-            if (!has(Skill.Agility, 43)) {
+            if (!canClimb(43)) {
                 return@objectOperate
             }
             // TODO 1-4 damage on failure
@@ -150,7 +156,7 @@ class Trollheim : Script {
         }
 
         objectOperate("Climb", "trollheim_rocks_easy") { (target) ->
-            if (!has(Skill.Agility, 41)) {
+            if (!canClimb(41)) {
                 return@objectOperate
             }
             // TODO 1-4 damage on failure
@@ -168,7 +174,15 @@ class Trollheim : Script {
         }
     }
 
-    // TODO levels and failing
+    // TODO failing
+
+    private fun Player.canClimb(level: Int): Boolean {
+        if (!has(Skill.Agility, level)) {
+            message("You need an Agility level of $level to negotiate these rocks.")
+            return false
+        }
+        return true
+    }
 
     /**
      * One way route from Trollheim down into the wilderness, made of four sets of rocks.

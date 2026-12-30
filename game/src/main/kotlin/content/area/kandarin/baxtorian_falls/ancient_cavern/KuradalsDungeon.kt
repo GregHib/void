@@ -10,9 +10,13 @@ import content.skill.slayer.slayerTaskRemaining
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.chat.cantReach
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
@@ -54,18 +58,36 @@ class KuradalsDungeon : Script {
             }
         }
 
-        objectOperate("Climb-over", "kuradal_dungeon_low_wall") { (target) ->
-            if (!has(Skill.Agility, 86, message = true)) {
+        // https://youtu.be/06t9JSw5ybw?t=123
+        // TODO the cache also has an animation for falling, the chance is unknown
+        objectOperate("Run-across", "kuradal_dungeon_gap") { (target) ->
+            if (!has(Skill.Agility, 90)) {
+                message("You need 90 Agility to run over this gap.") // https://youtu.be/2lM2j_UrVKk?t=106
                 return@objectOperate
             }
-            val end = if (tile.y < target.tile.y) Tile(1633, 5294) else Tile(1633, 5292)
-            val start = if (tile.y < target.tile.y) Tile(1633, 5292) else Tile(1633, 5294)
-            val direction = if (tile.y < target.tile.y) Direction.NORTH else Direction.SOUTH
-            walkOverDelay(start)
+            val direction = if (target.tile.y == 5261) Direction.NORTH else Direction.SOUTH
+            val start = Tile(1641, if (direction == Direction.NORTH) 5260 else 5268)
+            walkToDelay(start)
             face(direction)
             delay()
-            anim("rocks_pile_climb") // TODO proper anim
-            exactMoveDelay(end, 30, direction = direction)
+            anim("wall_run_${direction.name.lowercase()}")
+            // Winds up on the ledge before running
+            exactMoveDelay(start.addY(direction.delta.y * 8), startDelay = 40, delay = 90, direction = direction)
+            exp(Skill.Agility, 6.0)
+        }
+
+        objectOperate("Climb-over", "kuradal_dungeon_low_wall") { (target) ->
+            climbLowWall(target)
+        }
+
+        // Nobody can stand in front of the ends of the wall, so they're climbed from the middle
+        objectApproach("Climb-over", "kuradal_dungeon_low_wall_east,kuradal_dungeon_low_wall_west") { (target) ->
+            approachRange(1)
+            if (!tile.within(target.tile, 1)) {
+                cantReach()
+                return@objectApproach
+            }
+            climbLowWall(target)
         }
 
         canAttack("mound_feldip_hills") { target ->
@@ -76,5 +98,22 @@ class KuradalsDungeon : Script {
                 true
             }
         }
+    }
+
+    // https://youtu.be/0shwB-wpujE?t=29
+    private suspend fun Player.climbLowWall(target: GameObject) {
+        if (!has(Skill.Agility, 86)) {
+            message("You need 86 Agility to climb over this wall.") // https://youtu.be/2lM2j_UrVKk?t=106
+            return
+        }
+        val end = if (tile.y < target.tile.y) Tile(1633, 5294) else Tile(1633, 5292)
+        val start = if (tile.y < target.tile.y) Tile(1633, 5292) else Tile(1633, 5294)
+        val direction = if (tile.y < target.tile.y) Direction.NORTH else Direction.SOUTH
+        walkOverDelay(start)
+        face(direction)
+        delay()
+        anim("rocks_pile_climb")
+        exactMoveDelay(end, 60, direction = direction)
+        exp(Skill.Agility, 6.0)
     }
 }
