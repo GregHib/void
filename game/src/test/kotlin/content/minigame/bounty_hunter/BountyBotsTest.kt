@@ -22,6 +22,8 @@ import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.loadout.LoadoutDefinitions
 import content.bot.bot
 import content.entity.combat.Target
+import content.entity.combat.attacker
+import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.combat.hit.directHit
 import content.entity.combat.target
@@ -41,6 +43,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import playerOption
+import world.gregs.voidps.engine.client.instruction.handle.interactPlayer
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
@@ -559,6 +563,23 @@ class BountyBotsTest : WorldTest() {
         assertEquals("ancient_staff", bot.equipped(EquipSlot.Weapon).id)
         assertFalse(bot.specialAttack)
         assertTrue(bot["autocast", 0] != 0) { "Would hit them with the staff" }
+    }
+
+    @Test
+    fun `Bots pray against a target who interrupts a monster`() {
+        val bot = bot("bounty_melee_110", low)
+        val monster = createNPC("greater_demon_4", low.addY(1))
+        bot.start("under_attack", 50)
+        bot.attacker = monster
+        bot.attackers = mutableListOf(monster)
+        val enemy = hunted(low.addX(1), "interrupter", bot)
+        enemy.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 990))
+        enemy.interactPlayer(bot, "Attack")
+        tickIf(20) {
+            enemy.levels.set(Skill.Constitution, 990)
+            !bot.praying("deflect_melee")
+        }
+        assertTrue(bot.praying("deflect_melee"))
     }
 
     @Test
