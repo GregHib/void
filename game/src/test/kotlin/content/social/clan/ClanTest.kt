@@ -11,11 +11,15 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 import stringEntry
 import world.gregs.voidps.cache.secure.Huffman
+import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.rights
@@ -243,14 +247,12 @@ internal class ClanTest : WorldTest() {
         }
     }
 
-    @ParameterizedTest
-    @EnumSource(PlayerRights::class, names = ["None", "Admin"])
-    fun `Changing settings in another players channel only affects your own`(rights: PlayerRights) = runTest {
+    @Test
+    fun `Changing settings in another players channel only affects your own`() = runTest {
         val clan = createPlayer(name = "player").ownClan!!
         clan.name = "clan"
         val settings = clan.copy(members = mutableListOf())
         val (member, client) = createClient("member")
-        member.rights = rights
         val ownClan = member.ownClan!!
         ownClan.name = "own"
         member.instructions.send(ClanChatJoin("player"))
@@ -280,14 +282,12 @@ internal class ClanTest : WorldTest() {
         }
     }
 
-    @ParameterizedTest
-    @EnumSource(PlayerRights::class, names = ["None", "Admin"])
-    fun `Disabling your channel while in another players only disables your own`(rights: PlayerRights) = runTest {
+    @Test
+    fun `Disabling your channel while in another players only disables your own`() = runTest {
         val owner = createPlayer(name = "player")
         val clan = owner.ownClan!!
         clan.name = "clan"
         val member = createPlayer(name = "member")
-        member.rights = rights
         val ownClan = member.ownClan!!
         ownClan.name = "own"
         val visitor = createPlayer(name = "visitor")
@@ -305,6 +305,98 @@ internal class ClanTest : WorldTest() {
         assertEquals("", ownClan.name)
         assertTrue(ownClan.members.isEmpty())
         assertNull(visitor.clan)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `Admins can change another players channel whether its owner is online or not`(online: Boolean) = runTest {
+        val owner = createPlayer(name = "player")
+        val clan = owner.ownClan!!
+        clan.name = "clan"
+        val storage: Storage = get()
+        if (!online) {
+            val queue: SaveQueue = get()
+            queue.save(owner)
+            queue.run()
+            queue.awaitInFlight()
+            Players.remove(owner)
+        }
+        val (admin, client) = createClient("admin")
+        admin.rights = PlayerRights.Admin
+        val ownClan = admin.ownClan!!
+        ownClan.name = "own"
+        val settings = ownClan.copy(members = mutableListOf())
+        admin.instructions.send(ClanChatJoin("player"))
+        tick()
+
+        admin.interfaceOption("clan_chat", "settings", "Clan Setup")
+        admin.interfaceOption("clan_chat_setup", "enter", "Recruit+")
+        admin.interfaceOption("clan_chat_setup", "talk", "Sergeant+")
+        admin.interfaceOption("clan_chat_setup", "kick", "Captain+")
+        admin.interfaceOption("clan_chat_setup", "loot", "General+")
+        admin.interfaceOption("clan_chat_setup", "coin_share", optionIndex = 0)
+        admin.interfaceOption("clan_chat_setup", "name", "Set prefix")
+        admin.stringEntry("renamed")
+        tick(50)
+
+        assertEquals("renamed", clan.name)
+        assertEquals(ClanRank.Recruit, clan.joinRank)
+        assertEquals(ClanRank.Sergeant, clan.talkRank)
+        assertEquals(ClanRank.Captain, clan.kickRank)
+        assertEquals(ClanRank.General, clan.lootRank)
+        assertTrue(clan.coinShare)
+        val expected = mapOf(
+            "clan_name" to "renamed",
+            "clan_join_rank" to "Recruit",
+            "clan_talk_rank" to "Sergeant",
+            "clan_kick_rank" to "Captain",
+            "clan_loot_rank" to "General",
+            "coin_share_setting" to true,
+        )
+        fun saved(): Map<String, Any?> = expected.keys.associateWith { if (online) owner.get<Any>(it) else storage.load("player")!!.variables[it] }
+        // Offline owners are saved in the background
+        tickIf { (saved() != expected).also { if (it) Thread.sleep(10) } }
+        assertEquals(expected, saved())
+        assertEquals(settings, ownClan.copy(members = mutableListOf()))
+        assertTrue(expected.keys.none { admin.contains(it) })
+        val name = InterfaceDefinitions.getComponent("clan_chat_setup", "name")!!.id
+        verify {
+            client.interfaceText(name, "clan")
+        }
+    }
+
+    @Test
+    fun `Turning coin share on and off again in an offline players channel leaves it off`() = runTest {
+        val owner = createPlayer(name = "player")
+        val clan = owner.ownClan!!
+        clan.name = "clan"
+        Players.remove(owner)
+        val admin = createPlayer(name = "admin")
+        admin.rights = PlayerRights.Admin
+        admin.instructions.send(ClanChatJoin("player"))
+        tick()
+
+        admin.interfaceOption("clan_chat", "settings", "Clan Setup")
+        repeat(2) {
+            admin.interfaceOption("clan_chat_setup", "coin_share", optionIndex = 0)
+        }
+        tick(50)
+
+        assertFalse(clan.coinShare)
+    }
+
+    @Test
+    fun `Admins can change their own channel when they aren't in another`() = runTest {
+        val admin = createPlayer(name = "admin")
+        admin.rights = PlayerRights.Admin
+        val ownClan = admin.ownClan!!
+        ownClan.name = "own"
+
+        admin.interfaceOption("clan_chat", "settings", "Clan Setup")
+        admin.interfaceOption("clan_chat_setup", "talk", "Sergeant+")
+
+        assertEquals(ClanRank.Sergeant, ownClan.talkRank)
+        assertEquals("Sergeant", admin["clan_talk_rank", ""])
     }
 
     @ParameterizedTest

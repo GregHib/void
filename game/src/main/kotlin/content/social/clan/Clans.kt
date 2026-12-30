@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
+import world.gregs.voidps.engine.entity.character.player.isAdmin
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.network.login.protocol.encode.Member
 
@@ -20,6 +21,12 @@ var Player.ownClan: Clan?
     set(value) {
         set("own_clan", value ?: return)
     }
+
+/**
+ * The channel changed by clan setup, admins can change any channel they're in to help when its owner isn't around
+ */
+val Player.setupClan: Clan?
+    get() = clan?.takeIf { isAdmin() } ?: ownClan
 
 var Player.chatType: String
     get() = get("chat_type", "public")
