@@ -1,0 +1,34 @@
+[champions_board]
+id = 9140
+
+[champions_training_ladder]
+id = 9141
+
+[champions_training_trapdoor_closed]
+id = 9142
+examine = "I wonder what's beneath it?"
+
+[champions_training_trapdoor_opened]
+id = 46946
+examine = "I wonder what's down there?"
+
+[champions_cage]
+id = 9139
+
+[champions_portcullis]
+id = 10553
+
+[champions_arena_ladder]
+id = 10554
+
+[champions_statue_closed]
+id = 10556
+
+[champions_statue_opened]
+id = 10557
+
+[champions_human_throne]
+id = 10561
+
+[champions_gnome_throne]
+id = 46947

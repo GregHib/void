@@ -78,7 +78,7 @@ hitpoints = 320
 def = 14
 mage = 26
 style = "magic"
-max_hit_melee = 40
+max_hit_magic = 40
 examine = "Champion of the goblins."
 
 [hobgoblin_champion]
@@ -89,7 +89,7 @@ str = 48
 def = 48
 range = 44
 style = "range"
-max_hit_range = 60
+max_hit_range = 100
 hunt_mode = "cowardly"
 examine = "Champion of the hobgoblins."
 
@@ -123,9 +123,10 @@ att = 136
 str = 140
 def = 142
 mage = 136
+immune_poison = true
 style = "slash"
 max_hit_melee = 150
-max_hit_magic = 140
+max_hit_magic = 200
 hunt_mode = "cowardly"
 examine = "Champion of the lesser demons."
 
@@ -135,6 +136,217 @@ hitpoints = 580
 def = 34
 range = 36
 style = "range"
-max_hit_melee = 50
+max_hit_range = 50
 hunt_mode = "cowardly"
 examine = "Champion of the skeletons."
+
+[zombie_champion]
+id = 3066
+hitpoints = 600
+att = 38
+str = 42
+def = 42
+style = "stab"
+max_hit_melee = 70
+hunt_mode = "cowardly"
+examine = "Champion of the zombies."
+
+# Levels of the champions below are worked out from their combat level and style, as no source lists them.
+# TODO unverified att, str, def and mage
+# https://runescape.wiki/w/Banshee_Champion?oldid=3626581
+[banshee_champion]
+id = 8986
+hitpoints = 700
+def = 50
+mage = 88
+style = "magic"
+max_hit_magic = 110
+slayer_level = 15
+examine = "Champion of the Banshees."
+
+# https://runescape.wiki/w/Aberrant_Spectre_Champion?oldid=3661765
+[aberrant_spectre_champion]
+id = 8987
+hitpoints = 1000
+def = 84
+mage = 115
+style = "magic"
+max_hit_magic = 130
+slayer_level = 60
+examine = "Champion of the aberrant spectres."
+
+# https://runescape.wiki/w/Mummy_Champion?oldid=3818900
+[champion_mummy]
+id = 8988
+hitpoints = 1100
+att = 107
+str = 108
+def = 90
+mage = 107
+style = "slash"
+max_hit_melee = 190
+max_hit_magic = 180
+combat_def = "champion_mummy"
+examine = "Champion of the mummies."
+
+[champion_mummy_alight]
+id = 8989
+clone = "champion_mummy"
+
+[champion_mummy_ash]
+id = 8992
+clone = "champion_mummy"
+
+# https://runescape.wiki/w/Leprechaun_Champion?oldid=3699095
+[leprechaun_champion]
+id = 8993
+hitpoints = 500
+att = 22
+str = 22
+def = 20
+style = "crush"
+max_hit_melee = 60
+immune_poison = true
+examine = "Captain Joycey, champion of the leprechauns."
+
+# https://runescape.wiki/w/Glophren?oldid=3831685
+[glophren]
+id = 767
+hitpoints = 880
+def = 70
+mage = 124
+style = "magic"
+max_hit_magic = 120
+examine = "The Gnome Champion."
+
+[glophren_illusion]
+id = 8724
+clone = "glophren"
+combat_def = "glophren"
+immune_poison = true
+retaliates = false
+
+# https://runescape.wiki/w/Banner_carrier?oldid=3733841
+[banner_carrier_1]
+id = 8995
+examine = "He's carrying a banner showing victory over 1 champion."
+
+[banner_carrier_2]
+id = 8996
+examine = "He's carrying a banner showing victory over 2 champions."
+
+[banner_carrier_3]
+id = 8997
+examine = "He's carrying a banner showing victory over 3 champions."
+
+[banner_carrier_4]
+id = 8998
+examine = "He's carrying a banner showing victory over 4 champions."
+
+[banner_carrier_5]
+id = 8999
+examine = "He's carrying a banner showing victory over 5 champions."
+
+[banner_carrier_6]
+id = 9002
+examine = "He's carrying a banner showing victory over 6 champions."
+
+[banner_carrier_7]
+id = 9003
+examine = "He's carrying a banner showing victory over 7 champions."
+
+[banner_carrier_8]
+id = 9004
+examine = "He's carrying a banner showing victory over 8 champions."
+
+[banner_carrier_9]
+id = 9005
+examine = "He's carrying a banner showing victory over 9 champions."
+
+[banner_carrier_10]
+id = 9006
+examine = "He's carrying a banner showing victory over 10 champions."
+
+[banner_carrier_11]
+id = 9007
+examine = "He's carrying a banner showing victory over 11 champions."
+
+[banner_carrier_12]
+id = 9008
+examine = "He's carrying a banner showing victory over 12 champions."
+
+[banner_carrier_13]
+id = 9009
+examine = "He's carrying a banner showing victory over 13 champions."
+
+[banner_carrier_14]
+id = 9012
+examine = "He's carrying a banner showing victory over 14 champions."
+
+[banner_carrier_15]
+id = 9013
+examine = "He's carrying a banner showing victory over 15 champions."
+
+[banner_carrier_leprechaun]
+id = 9014
+examine = "He's carrying a banner showing victory over the Leprechaun Champion."
+
+[banner_carrier_earth_warrior]
+id = 9015
+examine = "He's carrying a banner showing victory over the Earth Warrior Champion."
+
+[banner_carrier_ghoul]
+id = 9016
+examine = "He's carrying a banner showing victory over the Ghoul Champion."
+
+[banner_carrier_giant]
+id = 9017
+examine = "He's carrying a banner showing victory over the Giant Champion."
+
+[banner_carrier_goblin]
+id = 9018
+examine = "He's carrying a banner showing victory over the Goblin Champion."
+
+[banner_carrier_hobgoblin]
+id = 9019
+examine = "He's carrying a banner showing victory over the Hobgoblin Champion."
+
+[banner_carrier_imp]
+id = 9022
+examine = "He's carrying a banner showing victory over the Imp Champion."
+
+[banner_carrier_jogre]
+id = 9023
+examine = "He's carrying a banner showing victory over the Jogre Champion."
+
+[banner_carrier_lesser_demon]
+id = 9024
+examine = "He's carrying a banner showing victory over the Lesser Demon Champion."
+
+[banner_carrier_skeleton]
+id = 9025
+examine = "He's carrying a banner showing victory over the Skeleton Champion."
+
+[banner_carrier_zombie]
+id = 9026
+examine = "He's carrying a banner showing victory over the Zombie Champion."
+
+[banner_carrier_human]
+id = 9027
+examine = "He's carrying a banner showing victory over the Human Champion."
+
+[banner_carrier_banshee]
+id = 9028
+examine = "He's carrying a banner showing victory over the Banshee Champion."
+
+[banner_carrier_aberrant_spectre]
+id = 9029
+examine = "He's carrying a banner showing victory over the Aberrant Spectre Champion."
+
+[banner_carrier_mummy]
+id = 9032
+examine = "He's carrying a banner showing victory over the Mummy Champion."
+
+[banner_carrier_gnome]
+id = 9033
+examine = "He's carrying a banner showing victory over the Gnome Champion."

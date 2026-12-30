@@ -1,3 +1,173 @@
+# Defeated champions, the client's banner list reads the same bits
+[champion_defeated_earth_warrior]
+id = 1452
+persist = true
+format = "boolean"
+
+[champion_defeated_ghoul]
+id = 1453
+persist = true
+format = "boolean"
+
+[champion_defeated_giant]
+id = 1454
+persist = true
+format = "boolean"
+
+[champion_defeated_goblin]
+id = 1455
+persist = true
+format = "boolean"
+
+[champion_defeated_hobgoblin]
+id = 1456
+persist = true
+format = "boolean"
+
+[champion_defeated_imp]
+id = 1457
+persist = true
+format = "boolean"
+
+[champion_defeated_jogre]
+id = 1458
+persist = true
+format = "boolean"
+
+[champion_defeated_lesser_demon]
+id = 1459
+persist = true
+format = "boolean"
+
+[champion_defeated_skeleton]
+id = 1460
+persist = true
+format = "boolean"
+
+[champion_defeated_zombie]
+id = 1461
+persist = true
+format = "boolean"
+
+[champion_defeated_human]
+id = 1462
+persist = true
+format = "boolean"
+
+[champion_defeated_banshee]
+id = 6745
+persist = true
+format = "boolean"
+
+[champion_defeated_aberrant_spectre]
+id = 6746
+persist = true
+format = "boolean"
+
+[champion_defeated_mummy]
+id = 6747
+persist = true
+format = "boolean"
+
+[champion_defeated_gnome]
+id = 6748
+persist = true
+format = "boolean"
+
+[champion_defeated_leprechaun]
+id = 6749
+persist = true
+format = "boolean"
+
+# Banners on the walls of the upper chamber
+[champions_wall_banner_1]
+id = 6750
+persist = true
+format = "boolean"
+
+[champions_wall_banner_2]
+id = 6751
+persist = true
+format = "boolean"
+
+[champions_wall_banner_3]
+id = 6752
+persist = true
+format = "boolean"
+
+[champions_wall_banner_4]
+id = 6753
+persist = true
+format = "boolean"
+
+[champions_wall_banner_5]
+id = 6754
+persist = true
+format = "boolean"
+
+[champions_wall_banner_6]
+id = 6755
+persist = true
+format = "boolean"
+
+[champions_wall_banner_7]
+id = 6756
+persist = true
+format = "boolean"
+
+[champions_wall_banner_8]
+id = 6757
+persist = true
+format = "boolean"
+
+[champions_wall_banner_9]
+id = 6758
+persist = true
+format = "boolean"
+
+[champions_wall_banner_10]
+id = 6759
+persist = true
+format = "boolean"
+
+[champions_wall_banner_11]
+id = 6760
+persist = true
+format = "boolean"
+
+[champions_wall_banner_12]
+id = 6761
+persist = true
+format = "boolean"
+
+[champions_wall_banner_13]
+id = 6762
+persist = true
+format = "boolean"
+
+# Champions defeated, not counting the Leprechaun Champion
 [completed_champions_challenges]
 id = 6764
+persist = true
+format = "int"
+
+[champions_knowledge_scrolls_used]
+id = 6765
+persist = true
+format = "int"
+
+[champions_coins_claimed]
+id = 6766
+persist = true
+format = "boolean"
+
+[champions_calling_beads_claimed]
+id = 6767
+persist = true
+format = "boolean"
+
+# Banner shown by the banner carrier; 0 is the number of champions defeated
+[champions_banner]
+id = 6768
+persist = true
 format = "int"

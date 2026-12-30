@@ -4,7 +4,7 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 
-fun Player.prayersBlocked(): Boolean = Areas.get(tile.zone).any { "no_prayer" in it.tags && tile in it.area }
+fun Player.prayersBlocked(): Boolean = contains("no_prayer_message") || Areas.get(tile.zone).any { "no_prayer" in it.tags && tile in it.area }
 
 class PrayerRestrictions : Script {
     init {

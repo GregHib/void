@@ -55,13 +55,6 @@ class DuelFight : Script {
             false
         }
 
-        variableSet("special_attack") { _, _, to ->
-            if (to == true && duel?.active == true && duel?.hasRule("no_special") == true) {
-                message("You can't use special attacks in this duel.")
-                specialAttack = false
-            }
-        }
-
         teleportTakeOff("*") {
             if (duel?.active == true) {
                 message("A magical force prevents you from teleporting from the arena.")
@@ -180,6 +173,13 @@ class DuelFight : Script {
             }
             if (duel.hasRule("no_prayer")) {
                 player["no_prayer_message"] = "You can't use prayers in this duel."
+            }
+            if (duel.hasRule("no_special")) {
+                player.specialAttack = false
+                player["no_special_message"] = "You can't use special attacks in this duel."
+            }
+            if (duel.hasRule("no_magic")) {
+                player["no_magic_message"] = "Magic has been turned off for this duel."
             }
             if (!duel.hasRule("summoning")) {
                 player["no_summoning_message"] = "Summoning has been disabled during this duel!"

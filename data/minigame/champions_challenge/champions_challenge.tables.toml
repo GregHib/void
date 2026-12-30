@@ -1,0 +1,249 @@
+# https://runescape.wiki/w/Champion%27s_Challenge?oldid=3831115
+# Rows are in the order of the client's banner list (enum 836), index is both its key and the wall/board order.
+# rule and refusal wording: https://runescape.wiki/w/Transcript:Larxus
+[champions]
+index = "int"
+npc = "npc"
+name = "string"
+scroll = "item"
+experience = "int"
+carrier = "npc"
+# Attack styles which can be used, all of them when empty
+styles = "list<string>"
+style_message = "string"
+# Which items can be brought in, see ChampionRules
+items = "string"
+prayer = "boolean"
+prayer_default = true
+special = "boolean"
+special_default = true
+rule = "string"
+refusal = "string"
+# https://runescape.wiki/w/Transcript:Imp_Champion%27s_scroll
+challenge = "list<string>"
+
+[.leprechaun]
+index = 0
+npc = "leprechaun_champion"
+name = "Leprechaun"
+scroll = "champions_scroll"
+experience = 200
+carrier = "banner_carrier_leprechaun"
+items = "none"
+refusal = "I believe I mentioned that you can't have any items with you for this fight."
+
+[.earth_warrior]
+index = 1
+npc = "earth_warrior_champion"
+name = "Earth Warrior"
+scroll = "earth_warrior_champions_scroll"
+experience = 432
+carrier = "banner_carrier_earth_warrior"
+prayer = false
+rule = "you're not allowed to use any prayers."
+challenge = ["I challenge you to a duel. Come to the arena", "beneath the Champions' Guild and fight me if you", "dare.", "", "Champion of Earth Warriors"]
+
+[.ghoul]
+index = 2
+npc = "ghoul_champion"
+name = "Ghoul"
+scroll = "ghoul_champions_scroll"
+experience = 400
+carrier = "banner_carrier_ghoul"
+items = "weapons"
+# Weapons only in 2011, runes were allowed later: https://runescape.wiki/w/Ghoul_Champion?oldid=3734037
+rule = "you're only allowed to take weapons, no other items are allowed."
+refusal = "I believe I mentioned that you're only allowed to take weapons into this duel."
+challenge = ["Come and duel me at the Champions' Guild. I'll", "make sure nothing goes to waste.", "", "Champion of Ghouls"]
+
+[.giant]
+index = 3
+npc = "giant_champion"
+name = "Giant"
+scroll = "giant_champions_scroll"
+experience = 280
+carrier = "banner_carrier_giant"
+styles = ["melee"]
+style_message = "you're only allowed to use melee combat in this duel."
+rule = "you're only allowed to use Melee attacks, no Ranged or Magic."
+challenge = ["Get yourself to the Champions' Guild, if you dare", "to face me, puny human.", "", "Champion of Giants"]
+
+[.goblin]
+index = 4
+npc = "goblin_champion"
+name = "Goblin"
+scroll = "goblin_champions_scroll"
+experience = 128
+carrier = "banner_carrier_goblin"
+styles = ["magic"]
+style_message = "you're only allowed to use Magic in this duel."
+rule = "you're only allowed to use Magic attacks, no Melee or Ranged."
+challenge = ["Fight me if you fink you can, human. I'll wait", "for you in the Champions' Guild.", "", "Champion of Goblins"]
+
+[.hobgoblin]
+index = 5
+npc = "hobgoblin_champion"
+name = "Hobgoblin"
+scroll = "hobgoblin_champions_scroll"
+experience = 232
+carrier = "banner_carrier_hobgoblin"
+styles = ["range", "magic"]
+style_message = "you're not allowed to use melee combat in this duel."
+rule = "you're not allowed to use any Melee attacks."
+challenge = ["You won't defeat me, though you're welcome to", "try at the Champions' Guild.", "", "Champion of Hobgoblins"]
+
+[.imp]
+index = 6
+npc = "imp_champion"
+name = "Imp"
+scroll = "imp_champions_scroll"
+experience = 160
+carrier = "banner_carrier_imp"
+special = false
+rule = "you're not allowed to use any special attacks."
+challenge = ["'Ow about picking on some'un yer own size? I'll", "see you at the Champions' Guild, guv.", "", "Champion of Imps"]
+
+[.jogre]
+index = 7
+npc = "jogre_champion"
+name = "Jogre"
+scroll = "jogre_champions_scroll"
+experience = 480
+carrier = "banner_carrier_jogre"
+styles = ["melee", "magic"]
+style_message = "you're not allowed to use Ranged in this duel."
+rule = "you're not allowed to use any Ranged attacks."
+challenge = ["You think you can defeat me? Come to the", "Champions' Guild and prove it!", "", "Champion of Jogres"]
+
+[.lesser_demon]
+index = 8
+npc = "lesser_demon_champion"
+name = "Lesser Demon"
+scroll = "lesser_demon_champions_scroll"
+experience = 592
+carrier = "banner_carrier_lesser_demon"
+items = "no_equipment"
+rule = "you're not allowed to bring any weapons or armour."
+refusal = "I believe I mentioned that you're not allowed to take any weapons or armour into this duel."
+challenge = ["Come to the Champions' Guild so I can banish", "you, mortal!", "", "Champion of Lesser Demons"]
+
+[.skeleton]
+index = 9
+npc = "skeleton_champion"
+name = "Skeleton"
+scroll = "skeleton_champions_scroll"
+experience = 232
+carrier = "banner_carrier_skeleton"
+styles = ["range"]
+style_message = "you're only allowed to use Ranged in this duel."
+rule = "you're only allowed to use Ranged attacks, no Melee or Magic."
+challenge = ["I'll be waiting at the Champions' Guild to collect", "your bones.", "", "Champion of Skeletons"]
+
+[.zombie]
+index = 10
+npc = "zombie_champion"
+name = "Zombie"
+scroll = "zombie_champions_scroll"
+experience = 240
+carrier = "banner_carrier_zombie"
+styles = ["melee", "range"]
+style_message = "you're not allowed to use Magic in this duel."
+rule = "you're not allowed to use any Magic attacks."
+challenge = ["You come to Champions' Guild. You fight me, I", "squish you, I get brains!", "", "Champion of Zombies"]
+
+[.human]
+index = 11
+npc = "leon_d_cour"
+name = "Human"
+scroll = "human_champions_scroll"
+experience = 492
+carrier = "banner_carrier_human"
+items = "worn"
+rule = "Leon D'Cour has issued you a challenge. He has stated that there will be no items allowed except those you're wearing."
+refusal = "I believe I mentioned that you're not allowed to take any items, except those you're wearing, into this duel."
+
+[.banshee]
+index = 12
+npc = "banshee_champion"
+name = "Banshee"
+scroll = "banshee_champions_scroll"
+experience = 1050
+carrier = "banner_carrier_banshee"
+styles = ["range", "magic"]
+style_message = "you're not allowed to use melee combat in this duel."
+prayer = false
+rule = "you're not allowed to use any prayers or Melee attacks."
+challenge = ["Come duel me at the Champions' Guild and I shall", "scream to your defeat.", "", "Champion of Banshees"]
+
+[.aberrant_spectre]
+index = 13
+npc = "aberrant_spectre_champion"
+name = "Aberrant Spectre"
+scroll = "aberrant_spectre_champions_scroll"
+experience = 6000
+carrier = "banner_carrier_aberrant_spectre"
+items = "two_handed"
+rule = "you must use a 2-handed weapon."
+refusal = "I believe I mentioned that you have to use a 2-handed weapon in this duel."
+challenge = ["I smell defeat for you if you dare join me for a", "fight at the Champions' Guild.", "", "Champion of Aberrant Spectres"]
+
+[.mummy]
+index = 14
+npc = "champion_mummy"
+name = "Mummy"
+scroll = "mummy_champions_scroll"
+experience = 473
+carrier = "banner_carrier_mummy"
+items = "no_off_hand"
+rule = "you're not allowed to use anything that's worn in your off-hand slot."
+refusal = "I believe I mentioned that you cannot have any item that's worn in your off-hand slot in this duel."
+challenge = ["I challenge you to a fight! Meet me at the", "Champions' Guild so we can wrap this up.", "", "Champion of Mummies"]
+
+[.gnome]
+index = 15
+npc = "glophren"
+name = "Gnome"
+scroll = "gnome_champions_scroll"
+experience = 520
+carrier = "banner_carrier_gnome"
+styles = ["magic"]
+style_message = "you're only allowed to use Magic in this duel."
+items = "no_shield"
+# https://youtu.be/6NzA5xHZ01s?t=107
+rule = "Glophren has issued a challenge to you. He has stated that only Magic is allowed, and you can't use any shields."
+refusal = "I believe I mentioned that you can't take in any shields."
+
+# The champions of champions watching the arena, their throne is left empty once they're defeated
+[champions_seats]
+npc = "npc"
+tile = "tile"
+champion = "string"
+throne = "obj"
+
+[.human]
+npc = "mystery_figure_champions_challenge"
+tile = { x = 3168, y = 9773 }
+champion = "human"
+throne = "champions_human_throne"
+
+[.dwarf]
+npc = "mystery_figure_champions_challenge_2"
+tile = { x = 3175, y = 9760 }
+
+[.gnome]
+npc = "mystery_figure_champions_challenge_3"
+tile = { x = 3175, y = 9771 }
+champion = "gnome"
+throne = "champions_gnome_throne"
+
+[.tzhaar]
+npc = "mystery_figure_champions_challenge_4"
+tile = { x = 3160, y = 9760 }
+
+[.werewolf]
+npc = "mystery_figure_champions_challenge_5"
+tile = { x = 3160, y = 9771 }
+
+[.elf]
+npc = "mystery_figure_champions_challenge_6"
+tile = { x = 3168, y = 9758 }

@@ -50,7 +50,7 @@ drops = [
 [hobgoblin_tertiary]
 roll = 5000
 drops = [
-    { id = "hobgoblin_champions_scroll", members = true, lacks = "hobgoblin_champions_scroll" },
+    { id = "hobgoblin_champions_scroll", members = true, variable = "champion_defeated_hobgoblin", equals = false, default = false },
 ]
 
 [hobgoblin_armed_drop_table]
@@ -104,6 +104,6 @@ drops = [
 [hobgoblin_own_tertiary]
 roll = 5000
 drops = [
-    { id = "hobgoblin_champions_scroll", members = true, lacks = "hobgoblin_champions_scroll" },
+    { id = "hobgoblin_champions_scroll", members = true, variable = "champion_defeated_hobgoblin", equals = false, default = false },
     { id = "starved_ancient_effigy", chance = 156 },
 ]

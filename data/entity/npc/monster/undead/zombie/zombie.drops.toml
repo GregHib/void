@@ -403,14 +403,14 @@ drops = [
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_tertiary]
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_empty_secondary]
@@ -466,14 +466,14 @@ drops = [
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_entrana_tertiary]
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_melzars_maze_secondary]
@@ -533,26 +533,26 @@ drops = [
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_tarns_lair_high_tertiary]
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_tarns_lair_low_tertiary]
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_tarns_lair_mid_tertiary]
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 312, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", variable = "champion_defeated_zombie", equals = false, default = false },
 ]

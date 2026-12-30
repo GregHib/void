@@ -1,0 +1,272 @@
+# Attack speeds are the default of 4: https://oldschool.runescape.wiki/w/Imp_Champion (unchanged since 2005)
+# TODO attack speeds of the 2009 champions are unverified
+[earth_warrior_champion]
+defend_anim = "earth_warrior_champion_defend"
+defend_sound = "earth_warrior_defend"
+death_anim = "earth_warrior_champion_death"
+death_sound = "man_death"
+
+[earth_warrior_champion.melee]
+range = 1
+anim = "earth_warrior_champion_attack"
+target_sound = "warhammer_crush"
+target_hit = { offense = "crush", max = 90 }
+
+[ghoul_champion]
+defend_anim = "unarmed_defend"
+defend_sound = "ghoul_defend"
+death_anim = "human_death"
+death_sound = "ghoul_death"
+
+[ghoul_champion.melee]
+range = 1
+anim = "ghoul_champion_club"
+target_sound = "ghoul_champion_attack"
+target_hit = { offense = "crush", max = 90 }
+
+[ghoul_champion.range]
+range = 8
+anim = "ghoul_champion_throw"
+gfx = "ghoul_champion_skull_shoot"
+projectile = "ghoul_champion_skull"
+target_hit = { offense = "range", max = 90 }
+
+[giant_champion]
+defend_anim = "giant_champion_defend"
+defend_sound = "giant_defend"
+death_anim = "giant_champion_death"
+death_sound = "giant_death"
+
+[giant_champion.melee]
+range = 1
+anim = "giant_champion_attack"
+target_sound = "giant_champion_attack"
+target_hit = { offense = "crush", max = 50 }
+
+[goblin_champion]
+defend_anim = "goblin_defend"
+defend_sound = "goblin_defend"
+death_anim = "goblin_death"
+death_sound = "goblin_death"
+
+[goblin_champion.wave]
+chance = 3
+range = 8
+anim = "goblin_champion_cast"
+gfx = "earth_wave_cast"
+projectile = "earth_wave"
+target_sound = "earth_wave_cast"
+impact_gfx = "earth_wave_impact"
+target_hit = { offense = "magic", max = 40 }
+
+# "His attacks have a chance of draining your prayer slightly"
+# TODO drain amount and chance
+[goblin_champion.drain]
+range = 8
+anim = "goblin_champion_drain"
+gfx = "goblin_champion_drain_cast"
+target_sound = "hobgoblin_defend"
+impact_gfx = "goblin_champion_drain_impact"
+target_hit = { offense = "magic", max = 40 }
+impact_drain = { skill = "prayer", amount = 1 }
+
+[hobgoblin_champion]
+defend_anim = "hobgoblin_champion_defend"
+defend_sound = "hobgoblin_champion_defend"
+death_anim = "hobgoblin_champion_death"
+death_sound = "goblin_death"
+
+# "For every attack the Hobgoblin Champion performs, your Prayer is drained by 1 point"
+# https://runescape.wiki/w/Hobgoblin_Champion?oldid=3737822
+[hobgoblin_champion.spear]
+chance = 3
+range = 8
+anim = "hobgoblin_champion_throw"
+gfx = "hobgoblin_champion_spear_shoot"
+projectile = "hobgoblin_champion_spear"
+impact_regardless = true
+target_hit = { offense = "range", max = 100 }
+impact_drain = { skill = "prayer", amount = 1 }
+
+[hobgoblin_champion.drain]
+range = 8
+anim = "hobgoblin_champion_drain"
+impact_regardless = true
+impact_gfx = "hobgoblin_champion_drain_impact"
+target_hit = { offense = "range", max = 100 }
+impact_drain = { skill = "prayer", amount = 1 }
+
+[imp_champion]
+defend_anim = "imp_defend"
+defend_sound = "imp_defend"
+death_anim = "imp_death"
+death_sound = "imp_death"
+
+[imp_champion.melee]
+range = 1
+anim = "imp_champion_stab"
+target_sound = "imp_attack"
+target_hit = { offense = "stab", max = 10 }
+
+[imp_champion.range]
+range = 8
+anim = "imp_champion_throw"
+gfx = "imp_champion_dagger_shoot"
+projectile = "imp_champion_dagger"
+target_hit = { offense = "range", max = 10 }
+
+[jogre_champion]
+clone = "jogre"
+
+# https://runescape.wiki/w/Jogre_Champion?oldid=3737832
+[jogre_champion.melee]
+range = 1
+anim = "ogre_attack"
+target_sound = "giant_attack"
+target_hit = { offense = "stab", max = 100 }
+impact_poison = 80
+
+[lesser_demon_champion]
+defend_anim = "lesser_demon_champion_defend"
+defend_sound = "demon_champion_defend"
+death_anim = "lesser_demon_champion_death"
+death_sound = "demon_champion_death"
+
+[lesser_demon_champion.melee]
+range = 1
+anim = "lesser_demon_champion_slash"
+target_sound = "demon_champion_attack"
+target_hit = { offense = "slash", max = 150 }
+
+[lesser_demon_champion.magic]
+range = 8
+anim = "lesser_demon_champion_cast"
+projectile = "lesser_demon_champion_fire"
+target_hit = { offense = "magic", max = 200 }
+
+[skeleton_champion]
+defend_anim = "skeleton_champion_defend"
+defend_sound = "skeleton_defend"
+death_anim = "skeleton_champion_death"
+death_sound = "skeleton_death"
+
+[skeleton_champion.range]
+range = 8
+anim = "skeleton_champion_attack"
+gfx = "skeleton_champion_arrow_shoot"
+projectile = "skeleton_champion_arrow"
+target_sound = "longbow_shoot"
+target_hit = { offense = "range", max = 50 }
+
+[zombie_champion]
+defend_anim = "zombie_weapon_defend"
+defend_sound = "zombie_defend"
+death_anim = "zombie_weapon_death"
+death_sound = "zombie_death"
+
+[zombie_champion.melee]
+range = 1
+anim = "zombie_champion_attack"
+target_sound = "zombie_champion_attack"
+target_hit = { offense = "stab", max = 70 }
+
+[leon_d_cour]
+defend_anim = "2h_defend"
+death_anim = "human_death"
+death_sound = "man_death"
+
+[leon_d_cour.melee]
+range = 1
+anim = "2h_chop"
+target_hit = { offense = "crush", max = 130 }
+
+[banshee_champion]
+defend_anim = "banshee_defend"
+defend_sound = "banshee_defend"
+death_anim = "banshee_death"
+death_sound = "banshee_death"
+
+[banshee_champion.magic]
+condition = "earmuffs"
+range = 8
+anim = "banshee_champion_attack"
+projectile = "banshee_champion_scream"
+target_sound = "banshee_attack"
+impact_gfx = "banshee_champion_scream_impact"
+target_hit = { offense = "magic", max = 110 }
+
+# "a player will repeatedly take 74 damage and have their combat stats reduced"
+[banshee_champion.scream]
+clone = "banshee.scream"
+condition = "no_earmuffs"
+range = 8
+anim = "banshee_champion_attack"
+projectile = "banshee_champion_scream"
+target_hit = { offense = "magic", min = 74, max = 74, accuracy_roll = false }
+
+[aberrant_spectre_champion]
+defend_anim = "aberrant_spectre_defend"
+defend_sound = "aberrant_spectre_defend"
+death_anim = "aberrant_spectre_death"
+death_sound = "aberrant_spectre_death"
+
+[aberrant_spectre_champion.goo]
+clone = "aberrant_spectre.goo"
+range = 8
+anim = "aberrant_spectre_champion_attack"
+target_hit = { offense = "magic", max = 130 }
+
+# "will hit constant 111s on you and drain your Attack, Strength, Defence, Prayer, Ranged, Magic, Summoning, and even Agility"
+[aberrant_spectre_champion.special]
+clone = "aberrant_spectre.special"
+range = 8
+anim = "aberrant_spectre_champion_attack"
+target_hit = { offense = "magic", min = 111, max = 111, accuracy_roll = false }
+impact_drains = [
+    { skill = "attack", multiplier = 0.8 },
+    { skill = "strength", multiplier = 0.8 },
+    { skill = "defence", multiplier = 0.6 },
+    { skill = "ranged", multiplier = 0.8 },
+    { skill = "magic", multiplier = 0.8 },
+    { skill = "prayer", multiplier = 0.5 },
+    { skill = "summoning", multiplier = 0.5 },
+    { skill = "agility", multiplier = 0.6 },
+]
+
+[champion_mummy]
+defend_anim = "champion_mummy_defend"
+death_anim = "champion_mummy_death"
+
+[champion_mummy.melee]
+chance = 3
+range = 1
+anim = "champion_mummy_whip"
+target_hit = { offense = "slash", max = 190 }
+
+[champion_mummy.magic]
+range = 8
+anim = "champion_mummy_cast"
+projectile = "champion_mummy_bolt"
+impact_gfx = "champion_mummy_bolt_impact"
+target_hit = { offense = "magic", max = 180 }
+
+[leprechaun_champion]
+defend_anim = "leprechaun_champion_defend"
+death_anim = "leprechaun_champion_death"
+
+[leprechaun_champion.melee]
+range = 1
+anim = "leprechaun_champion_attack"
+target_hit = { offense = "crush", max = 60 }
+
+# Illusions stand outside of the cage so need to reach the far corner of it
+[glophren]
+defend_anim = "gnome_defend"
+death_anim = "gnome_death"
+
+[glophren.magic]
+range = 16
+anim = "glophren_cast"
+projectile = "glophren_bolt"
+impact_gfx = "glophren_bolt_impact"
+target_hit = { offense = "magic", max = 120 }

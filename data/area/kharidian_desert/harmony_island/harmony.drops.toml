@@ -40,7 +40,7 @@ drops = [
 roll = 5000
 drops = [
     { id = "zombie_bone", chance = 1250, variable = "rag_and_bone_man_wish_list", equals = "started", default = "unstarted" },
-    { id = "zombie_champions_scroll", members = true, lacks = "zombie_champions_scroll" },
+    { id = "zombie_champions_scroll", members = true, variable = "champion_defeated_zombie", equals = false, default = false },
 ]
 
 [zombie_pirate_drop_table]

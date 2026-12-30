@@ -1,0 +1,8 @@
+# Experience shown on the champions_reward interface
+[champions_constitution_experience]
+id = 620
+format = "int"
+
+[champions_slayer_experience]
+id = 621
+format = "int"

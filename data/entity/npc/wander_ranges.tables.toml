@@ -7261,9 +7261,37 @@ max_range = 30
 wander_range = 15
 max_range = 30
 
-#[.3066]
-#wander_range = 15
-#max_range = 30
+[.zombie_champion]
+wander_range = 15
+max_range = 30
+
+[.banshee_champion]
+wander_range = 15
+max_range = 30
+
+[.aberrant_spectre_champion]
+wander_range = 15
+max_range = 30
+
+[.champion_mummy]
+wander_range = 15
+max_range = 30
+
+[.champion_mummy_alight]
+wander_range = 15
+max_range = 30
+
+[.leprechaun_champion]
+wander_range = 15
+max_range = 30
+
+[.glophren]
+wander_range = 15
+max_range = 30
+
+[.glophren_illusion]
+wander_range = 15
+max_range = 30
 
 [.leon_d_cour]
 wander_range = 15

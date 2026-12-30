@@ -7,6 +7,7 @@ import content.entity.combat.hit.Hit
 import content.entity.combat.hit.hit
 import content.entity.player.bank.bank
 import content.entity.proj.shoot
+import content.quest.instanceOffset
 import content.quest.questCompleted
 import org.rsmod.game.pathfinder.LineValidator
 import org.rsmod.game.pathfinder.flag.CollisionFlag
@@ -308,8 +309,10 @@ class DwarfMulticannon(private val lineValidator: LineValidator) : Script {
         return true
     }
 
-    private fun bannedMessage(tile: Tile): String? {
-        val area = Areas.get(tile.zone).firstOrNull { it.tags.contains("no_cannon") && tile in it.area } ?: return null
+    private fun Player.bannedMessage(tile: Tile): String? {
+        // Areas only cover the original map, not private copies of it
+        val original = tile.minus(instanceOffset())
+        val area = Areas.get(original.zone).firstOrNull { it.tags.contains("no_cannon") && original in it.area } ?: return null
         return area.tags.firstNotNullOfOrNull { BANNED_MESSAGES[it] } ?: "It is not permitted to set up a cannon here."
     }
 

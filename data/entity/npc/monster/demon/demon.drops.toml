@@ -43,7 +43,7 @@ drops = [
 [lesser_demon_tertiary]
 roll = 5000
 drops = [
-    { id = "lesser_demon_champions_scroll", members = true },
+    { id = "lesser_demon_champions_scroll", members = true, variable = "champion_defeated_lesser_demon", equals = false, default = false },
     { id = "starved_ancient_effigy", chance = 10 },
 ]
 
