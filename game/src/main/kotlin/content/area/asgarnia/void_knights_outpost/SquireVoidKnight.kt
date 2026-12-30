@@ -32,6 +32,7 @@ class SquireVoidKnight : Script {
         }
 
         npcOperate("Talk-to", "squire*pest_control,void_knight*pest_control,jessika_pest_control,terry_gord_spawn_pest_control,mariah_spawn_pest_control") { (target) ->
+            if (target.id == "squire_instance_pest_control") return@npcOperate // Handled by the Pest Control match
             npc<Neutral>("Hi, how can I help you?")
             choice {
                 if (target.id != "squire_ship_island_pest_control") {

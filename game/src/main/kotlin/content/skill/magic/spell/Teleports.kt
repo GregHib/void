@@ -57,6 +57,7 @@ class Teleports : Script {
                 total += delay
             }
             weakQueue("home_teleport", total) {
+                if (!Teleport.takeOff(this, "*", component)) return@weakQueue
                 start("teleport_delay", 1)
                 if (component == "home_teleport") {
                     val map = dungeonMap
