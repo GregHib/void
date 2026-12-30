@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test
 import org.koin.test.get
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.client.ui.menu
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.Settings
@@ -435,6 +436,20 @@ class StealingCreationBotsTest : WorldTest() {
         npc["stealing_creation_ticks"] = TimeUnit.MINUTES.toTicks(Settings["stealingCreation.gameMinutes", 20]) - 90
 
         until(89, bots) { skiller["stealing_creation_deposited", 0] == deposited }
+    }
+
+    @Test
+    fun `Bots stop collecting to hand in before the game ends`() {
+        setRandom(Random(4))
+        val bots = List(4) { spawn("stealing_creation_skiller") }
+        val (npc, skiller) = startAlone(bots)
+        until(100, bots) { !skiller["stealing_creation_bot_collecting", false] }
+        skiller.inventory.clear()
+        skiller.inventory.add("food_class_1", 1)
+
+        npc["stealing_creation_ticks"] = TimeUnit.MINUTES.toTicks(Settings["stealingCreation.gameMinutes", 20]) - 40
+
+        until(3, bots) { skiller["stealing_creation_bot_collecting", false] }
     }
 
     @Test
@@ -1028,7 +1043,7 @@ class StealingCreationBotsTest : WorldTest() {
 
     private fun describe(bots: List<Player>) = bots.joinToString("\n") { player ->
         val bot = player.bot
-        "${player.accountName} ${player.tile} team=${player["stealing_creation_team", "none"]} inv=${player.inventory.items.filter { it.isNotEmpty() }.groupingBy { it.id }.eachCount()} gathered=${player["stealing_creation_gathered", 0]} processed=${player["stealing_creation_processed", 0]} deposited=${player["stealing_creation_deposited", 0]} kills=${player["stealing_creation_kills", 0]} deaths=${player["stealing_creation_deaths", 0]} eq=${player.equipment.items.filter { it.isNotEmpty() }.map { it.id }} frames=${bot.frames.map { "${it.behaviour.id}[${it.index}]=${it.state}" }}"
+        "${player.accountName} ${player.tile} team=${player["stealing_creation_team", "none"]} inv=${player.inventory.items.filter { it.isNotEmpty() }.groupingBy { it.id }.eachCount()} gathered=${player["stealing_creation_gathered", 0]} processed=${player["stealing_creation_processed", 0]} deposited=${player["stealing_creation_deposited", 0]} kills=${player["stealing_creation_kills", 0]} deaths=${player["stealing_creation_deaths", 0]} eq=${player.equipment.items.filter { it.isNotEmpty() }.map { it.id }} mode=${player.mode::class.simpleName} delayed=${player.delayed} queued=${!player.queue.isEmpty()} menu=${player.menu} frames=${bot.frames.map { "${it.behaviour.id}[${it.index}]=${it.state}" }}"
     }
 
     private var count = 0

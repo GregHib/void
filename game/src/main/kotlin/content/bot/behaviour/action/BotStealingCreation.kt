@@ -347,12 +347,12 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     }
 
     /**
-     * Something worth stopping collecting for: clay for a tool that would speed it up,
+     * Something worth stopping collecting for: time to take the haul home, clay for a tool that would speed it up,
      * or for a player-killer enough clay for a weapon or somebody to fight
      */
     private fun pressing(player: Player, npc: NPC): Boolean {
         val team = StealingCreation.team(player) ?: return false
-        if (wantsTool(player, npc, team)) {
+        if (cashIn(player, npc, team) || wantsTool(player, npc, team)) {
             return true
         }
         if (role != "pk") {
