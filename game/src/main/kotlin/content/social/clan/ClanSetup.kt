@@ -179,7 +179,8 @@ class ClanSetup(
      * Settings belong to the owner of the [clan], who might be offline when an admin changes them
      */
     private fun save(clan: Clan, variable: String, value: Any) {
-        val owner = Players.findByAccount(clan.owner)
+        // Those saved for the last time are offline already
+        val owner = Players.findByAccount(clan.owner)?.takeUnless { it["logout_saved", false] }
         if (owner != null) {
             owner[variable] = value
             return

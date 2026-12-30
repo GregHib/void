@@ -78,6 +78,12 @@ class DatabaseWorlds(
     private var players: Map<String, SharedPlayer> = emptyMap()
     private var changed: ((String, SharedPlayer?) -> Unit)? = null
 
+    /** Latest details of players on this world which haven't been written yet */
+    private val unshared = ConcurrentHashMap<String, SharedPlayer>()
+
+    /** Accounts which changed without other worlds being told yet */
+    private val unsent = ConcurrentHashMap.newKeySet<String>()
+
     @Volatile
     private var listener: Connection? = null
 
@@ -198,14 +204,38 @@ class DatabaseWorlds(
         }
     }
 
-    override fun release(account: String) = change(account) { name ->
-        if (SessionsTable.deleteWhere { (SessionsTable.account eq name) and (world eq worldId) } > 0) {
-            notify(PLAYER, name)
+    override fun release(account: String) {
+        unshared.remove(account.lowercase())
+        change(account) { name ->
+            if (SessionsTable.deleteWhere { (SessionsTable.account eq name) and (world eq worldId) } > 0) {
+                notify(PLAYER, name)
+            }
+            sessions = sessions - name
         }
-        sessions = sessions - name
     }
 
-    override fun share(player: SharedPlayer) = change(player.account) { name ->
+    override fun share(player: SharedPlayer) {
+        val name = player.account.lowercase()
+        unshared[name] = player
+        shareLatest(name)
+    }
+
+    /**
+     * Tried again with the next heartbeat if it couldn't be written
+     */
+    private fun shareLatest(name: String) {
+        scope.launch(ordered) {
+            val player = unshared[name] ?: return@launch
+            try {
+                locking { update(name, player) }
+                unshared.remove(name, player)
+            } catch (e: Exception) {
+                logger.error(e) { "Error sharing ${player.account} with other worlds." }
+            }
+        }
+    }
+
+    private fun Transaction.update(name: String, player: SharedPlayer) {
         val updated = SessionsTable.update({ (SessionsTable.account eq name) and (SessionsTable.world eq worldId) }) {
             it[variables] = player.variables.map { (key, value) -> "$key=$value" }
             it[lobby] = player.lobby
@@ -240,6 +270,9 @@ class DatabaseWorlds(
                 locking { notify(type, *args, world = world) }
             } catch (e: Exception) {
                 logger.error(e) { "Error sending $type to other worlds." }
+                if (type == ACCOUNT) {
+                    unsent.addAll(args)
+                }
             }
         }
     }
@@ -349,6 +382,11 @@ class DatabaseWorlds(
                     .filter { it !in present && !saving(it) }
                 SessionsTable.deleteWhere { (world eq worldId) and (account inList unused) }
             }
+        }
+        unshared.keys.forEach(::shareLatest)
+        for (account in unsent) {
+            unsent.remove(account)
+            send(ACCOUNT, account)
         }
         refresh()
         market.heartbeat(present)
@@ -534,6 +572,7 @@ class DatabaseWorlds(
         private const val LOCK_MS = 2_000L
         private const val LOCK_RETRY_MS = 100L
         private const val PLAYER = "player"
+        private const val ACCOUNT = "account"
         private const val SEPARATOR = "\u001F"
 
         /**

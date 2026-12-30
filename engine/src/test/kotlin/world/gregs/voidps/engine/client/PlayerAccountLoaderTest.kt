@@ -259,7 +259,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), emptyMap(), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
         coEvery { queue.await() } just Runs
 
-        val instructions = loader.load(client, "name", "pass", 2)
+        val instructions = loader.load(client, "name", "hash", 2)
         assertNotNull(instructions)
     }
 
@@ -268,7 +268,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val client: Client = mockk(relaxed = true)
         playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), mapOf("banned_until" to Int.MAX_VALUE), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
 
-        val instructions = loader.load(client, "name", "pass", 2)
+        val instructions = loader.load(client, "name", "hash", 2)
         assertNull(instructions)
         coVerify { client.disconnect(Response.ACCOUNT_DISABLED) }
     }
@@ -279,7 +279,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), mapOf("banned_until" to 1), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
         coEvery { queue.await() } just Runs
 
-        val instructions = loader.load(client, "name", "pass", 2)
+        val instructions = loader.load(client, "name", "hash", 2)
         assertNotNull(instructions)
     }
 
@@ -296,7 +296,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
             saveQueue.run()
         }
 
-        assertNotNull(loader.load(client, "name", "pass", 2))
+        assertNotNull(loader.load(client, "name", "hash", 2))
 
         assertFalse(saveQueue.saving("name"))
         assertTrue(testScheduler.currentTime >= 1200)
@@ -308,8 +308,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         saveQueue.save(Player(accountName = "name"))
         val client: Client = mockk(relaxed = true)
 
-        assertNull(loader.load(client, "name", "pass", 2))
-        assertNull(loader.loadLobby(client, "name", "pass"))
+        assertNull(loader.load(client, "name", "hash", 2))
+        assertNull(loader.loadLobby(client, "name", "hash"))
 
         coVerify(exactly = 2) { client.disconnect(Response.TRANSFERRING_PROFILE, any()) }
     }
@@ -544,7 +544,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         playerSave = save()
         val client: Client = mockk(relaxed = true)
 
-        loader.load(client, "name", "pass", 2)
+        loader.load(client, "name", "hash", 2)
 
         coVerify { lobbyStorage.await("name") }
     }
@@ -556,8 +556,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         playerSave = save()
         val client: Client = mockk(relaxed = true)
 
-        assertNull(loader.load(client, "Name", "pass", 2))
-        assertNull(loader.loadLobby(client, "NAME", "pass"))
+        assertNull(loader.load(client, "Name", "hash", 2))
+        assertNull(loader.loadLobby(client, "NAME", "hash"))
 
         coVerify(exactly = 2) {
             lobbyStorage.await("name")
@@ -570,7 +570,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val client: Client = mockk(relaxed = true)
         playerSave = save()
 
-        assertNotNull(loader.loadLobby(client, "name", "pass"))
+        assertNotNull(loader.loadLobby(client, "name", "hash"))
 
         assertNotNull(Lobby.find("name"))
         assertNull(Players.find("name"))
@@ -586,16 +586,37 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val client: Client = mockk(relaxed = true)
         playerSave = save(mapOf("banned_until" to Int.MAX_VALUE))
 
-        assertNull(loader.loadLobby(client, "name", "pass"))
+        assertNull(loader.loadLobby(client, "name", "hash"))
 
         coVerify { client.disconnect(Response.ACCOUNT_DISABLED) }
+    }
+
+    @Test
+    fun `Account registered while its name was used to log in can't be entered`() = runTest {
+        val client: Client = mockk(relaxed = true)
+        playerSave = save()
+        definitions.add(Player(accountName = "name", passwordHash = "hash"))
+
+        assertNull(loader.loadLobby(client, "name", "typed"))
+        assertNull(loader.load(client, "name", "typed", 2))
+
+        coVerify(exactly = 2) { client.disconnect(Response.INVALID_CREDENTIALS) }
+        assertNull(Lobby.find("name"))
+    }
+
+    @Test
+    fun `Password changed in storage without a reload is followed later`() = runTest {
+        playerSave = save().copy(password = "changed")
+        definitions.add(Player(accountName = "name", passwordHash = "hash"))
+
+        assertNotNull(loader.loadLobby(mockk(relaxed = true), "name", "hash"))
     }
 
     @Test
     fun `Lobby rejects unknown accounts when creation is disabled`() = runTest {
         val client: Client = mockk(relaxed = true)
 
-        assertNull(loader.loadLobby(client, "name", "pass"))
+        assertNull(loader.loadLobby(client, "name", "hash"))
 
         coVerify { client.disconnect(Response.INVALID_CREDENTIALS) }
         assertTrue(saved.isEmpty())

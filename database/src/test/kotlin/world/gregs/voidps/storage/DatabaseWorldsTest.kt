@@ -217,6 +217,33 @@ class DatabaseWorldsTest : DatabaseTest {
     }
 
     @Test
+    fun `Players who couldn't be shared are shared with the next heartbeat`() = runBlocking<Unit> {
+        val first = world(1)
+        val changes = CopyOnWriteArrayList<Pair<String, SharedPlayer?>>()
+        world(2, changed = { account, player -> changes.add(account to player) })
+        listening(2)
+        val player = SharedPlayer("Bob", 1, lobby = false, mapOf("private_status" to "on"), emptyMap(), emptyList(), "")
+        first.claim("Bob")
+        first.claim("jim")
+        present[1] = setOf("bob")
+
+        transaction { exec("ALTER TABLE shared_world_sessions RENAME TO unavailable") }
+        first.share(player)
+        first.share(player.copy(channel = "jim"))
+        first.share(player.copy(account = "jim"))
+        first.release("jim")
+        delay(500)
+        transaction { exec("ALTER TABLE unavailable RENAME TO shared_world_sessions") }
+        assertTrue(changes.isEmpty())
+
+        first.heartbeat()
+        eventually { Unit.takeIf { changes.isNotEmpty() } }
+        first.heartbeat()
+        delay(200)
+        assertEquals(listOf<Pair<String, SharedPlayer?>>("bob" to player.copy(account = "bob", channel = "jim")), changes.toList())
+    }
+
+    @Test
     fun `Players already on other worlds are known when joining`() = runBlocking {
         val first = world(1)
         val player = SharedPlayer("bob", 1, lobby = true, mapOf("previous_name" to ""), emptyMap(), emptyList(), "")

@@ -175,7 +175,6 @@ internal class AccountStorageTest : KoinMock() {
         val player = login()
         player["logged_out"] = true
         assertTrue(storage.edit("bob", { it.passwordHash = "first" }) { fail("Not saved yet") })
-        assertFalse(saveQueue.saving("bob"))
 
         saveQueue.save(player)
         player["logout_saved"] = true
@@ -269,6 +268,29 @@ internal class AccountStorageTest : KoinMock() {
         saveQueue.run()
         assertEquals("new", saved["bob"]?.password)
         verify(exactly = 1) { worlds.send("account", "bob") }
+    }
+
+    @Test
+    fun `Other worlds are told of a player who is logging out once they're saved`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        saveQueue = SaveQueue(files, scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler)), worlds = worlds)
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(testScheduler), UnconfinedTestDispatcher(testScheduler), worlds)
+        val player = login()
+
+        // Password resets log players out themselves
+        val reset: suspend (Player) -> Unit = {
+            it.passwordHash = "new"
+            it["logged_out"] = true
+        }
+        assertTrue(storage.edit("bob", reset, password))
+        verify(exactly = 0) { worlds.send("account", any()) }
+
+        saveQueue.save(player)
+        player["logout_saved"] = true
+        saveQueue.run()
+        assertEquals("new", saved["bob"]?.password)
+        verify(exactly = 1) { worlds.send("account", "bob") }
+        verify(exactly = 1) { worlds.release("bob") }
     }
 
     @Test

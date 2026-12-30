@@ -115,10 +115,8 @@ class AccountStorage(
         val player = Players.findByAccount(name)
         if (player != null && !player["logout_saved", false]) {
             online(player)
-            if (!player["logged_out", false]) {
-                // Logging out saves them as well
-                saveQueue.save(player)
-            }
+            // Replaced by another save if they're logging out
+            saveQueue.save(player)
             update(player.copy())
             return true
         }

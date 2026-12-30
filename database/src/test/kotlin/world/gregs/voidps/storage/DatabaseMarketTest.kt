@@ -144,6 +144,28 @@ class DatabaseMarketTest : DatabaseTest {
     }
 
     @Test
+    fun `Offers and cancellations are tried again when the database fails`() = runBlocking {
+        val first = World(1)
+        val second = World(2)
+        second.hold("bob", ExchangeOffer(11, "whip", 1, 10, OfferState.PendingSell))
+        val submitted = CopyOnWriteArrayList<Int>()
+        transaction { exec("ALTER TABLE shared_exchange_requests RENAME TO unavailable") }
+        second.market.submit(request(Type.Sell, 11, "bob")) { submitted.add(11) }
+        second.market.cancel("bob", 12)
+        delay(500)
+        transaction { exec("ALTER TABLE unavailable RENAME TO shared_exchange_requests") }
+        assertTrue(first.poll().isEmpty())
+
+        second.heartbeat()
+        eventually { first.poll().size == 2 }
+        assertEquals(listOf(11 to Type.Sell, 12 to Type.Cancel), first.polled.map { it.offer to it.type })
+
+        second.heartbeat()
+        delay(100)
+        assertEquals(listOf(11), submitted.toList())
+    }
+
+    @Test
     fun `Offers which weren't committed are matched again by the next leader`() = runBlocking {
         val first = World(1)
         val second = World(2)

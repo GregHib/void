@@ -54,6 +54,9 @@ internal class DatabaseMarket(
 
     private val requests = ConcurrentLinkedQueue<ExchangeRequest>()
 
+    /** Offers and cancellations which couldn't be written, tried again with each [heartbeat] */
+    private val failed = ConcurrentLinkedQueue<() -> Unit>()
+
     /** Requests given to [poll] which haven't been committed yet */
     private val polled = HashSet<Int>()
 
@@ -121,6 +124,7 @@ internal class DatabaseMarket(
      */
     suspend fun heartbeat(present: Set<String> = emptySet()) {
         val world = world ?: return
+        generateSequence { failed.poll() }.toList().forEach { it.invoke() }
         val previous = term
         val taken = withContext(ordered) { lead() }
         if (taken != null) {
@@ -221,7 +225,7 @@ internal class DatabaseMarket(
         }
     }
 
-    override fun submit(request: ExchangeRequest, submitted: () -> Unit) = background("submitting offer ${request.offer}") {
+    override fun submit(request: ExchangeRequest, submitted: () -> Unit) = retried("submitting offer ${request.offer}") {
         val saved = locking {
             lock(request.offer)
             if (!ExchangeRequestsTable.selectAll().where { (ExchangeRequestsTable.offer eq request.offer) and (ExchangeRequestsTable.cancel eq true) }.empty()) {
@@ -244,7 +248,7 @@ internal class DatabaseMarket(
         }
     }
 
-    override fun cancel(account: String, offer: Int) = background("cancelling offer $offer") {
+    override fun cancel(account: String, offer: Int) = retried("cancelling offer $offer") {
         locking {
             lock(offer)
             insert(ExchangeRequest(ExchangeRequest.Type.Cancel, offer, account))
@@ -443,7 +447,7 @@ internal class DatabaseMarket(
         worlds.send(PRICES)
     }
 
-    private fun background(description: String, block: suspend () -> Unit) {
+    private fun background(description: String, onError: () -> Unit = {}, block: suspend () -> Unit) {
         scope.launch(ordered) {
             try {
                 block()
@@ -451,9 +455,15 @@ internal class DatabaseMarket(
                 throw e
             } catch (e: Exception) {
                 logger.error(e) { "Error $description." }
+                onError()
             }
         }
     }
+
+    /**
+     * Only for what has no effect when it's done twice
+     */
+    private fun retried(description: String, block: suspend () -> Unit): Unit = background(description, onError = { failed.add { retried(description, block) } }, block)
 
     private companion object {
         private const val SEQUENCE = "shared_exchange_offer_ids"
