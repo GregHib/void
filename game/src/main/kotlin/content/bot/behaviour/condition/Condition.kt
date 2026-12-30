@@ -114,6 +114,7 @@ sealed class Condition(val priority: Int) {
             "target_hp_percent" -> parseTargetHpPercent(list)
             "target_frozen" -> parseTargetFrozen(list)
             "pvp_retreat_needed" -> BotPvpRetreatNeeded()
+            "losing" -> BotLosing(list.single()["food"] as? Int ?: 2, list.single()["percent"] as? Int ?: 50)
             "boldness" -> BotBoldness(list.single()["percent"] as? Int ?: 50)
             "praying" -> parsePraying(list)
             "target" -> BotTarget(parseChildren(list, "target").single())
@@ -183,7 +184,7 @@ sealed class Condition(val priority: Int) {
 
         private fun parseAttackerStyle(list: List<Map<String, Any>>): Condition? {
             val equals = parseEnumSet(list) ?: return null
-            return BotAttackerStyle(equals)
+            return BotAttackerStyle(equals, list.single()["delay"] as? Boolean ?: false)
         }
 
         private fun parseTargetHpPercent(list: List<Map<String, Any>>): Condition? {

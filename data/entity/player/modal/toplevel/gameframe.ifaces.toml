@@ -94,16 +94,16 @@ id = 1
 [.assist]
 id = 2
 
-[.protect_disabled]
+[.safe_area]
 id = 3
 
-[.no_protection]
+[.safe_countdown]
 id = 4
 
-[.text]
+[.safe_countdown_text]
 id = 5
 
-[.protection_active]
+[.hot_spot]
 id = 6
 
 [toplevel_full]

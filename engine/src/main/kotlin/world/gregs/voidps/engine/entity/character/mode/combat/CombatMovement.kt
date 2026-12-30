@@ -71,6 +71,12 @@ class CombatMovement(
             }
         }
         if (!attack()) {
+            // Without a way to get closer the attack is given up and has to be chosen again, which is why opponents step underneath
+            if (character is Player && character.hasClock("frozen")) {
+                character.cantReach()
+                character.mode = EmptyMode
+                return
+            }
             var skip: Boolean
             if (Overlap.isUnder(character.tile, character.size, target.tile, target.size)) {
                 skip = true

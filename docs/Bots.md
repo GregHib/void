@@ -79,7 +79,7 @@ legs = { gear = "melee_legs", optional = true }
 shield = { gear = "melee_shields", optional = true }
 ```
 
-Hybrid bots swap kits mid-fight. A loadout lists the other loadouts it `swaps` to, and each kit has a combat `style`. The bot wears the loadout it was given and carries the kits of its swaps in the inventory. A `switch_loadout` reactive with `counter_attacker = true` changes to the kit whose style counters the attacker, falling back to the melee kit. `to = "<loadout id>"` always changes to that loadout.
+Hybrid bots swap kits mid-fight. A loadout lists the other loadouts it `swaps` to, and each kit has a combat `style`. The bot wears the loadout it was given and carries the kits of its swaps in the inventory. A `switch_loadout` reactive with `counter_attacker = true` changes to the kit whose style counters the attacker, falling back to the melee kit. `to = "<loadout id>"` always changes to that loadout. `exploit_target = true` freezes the target with the magic kit and otherwise attacks with a style they aren't praying against, ranged against robes and magic against metal armour.
 
 ```toml
 # pvp.loadouts.toml
@@ -229,7 +229,7 @@ A role (`bot_roles`) has:
 - `activity`: what its bots do.
 - `weight` (default 1), `min` (default 0) and an optional `max`.
 - `builds`: weighted `bot_builds` rows. A role with no builds keeps its existing levels.
-- `combat_style`: optional.
+- `combat_style`: optional. The attack style used with every weapon which has it, ranged weapons are otherwise used on rapid.
 
 A build (`bot_builds`) has a level range `[min, max]` for each skill. Each skill is rolled within its range. Skills not listed are left alone. Constitution is given in levels, not x10.
 

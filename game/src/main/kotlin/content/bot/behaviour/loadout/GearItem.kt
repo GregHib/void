@@ -3,6 +3,7 @@ package content.bot.behaviour.loadout
 import world.gregs.voidps.cache.definition.data.ItemDefinition
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.EquipType
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -19,19 +20,23 @@ data class GearItem(
     val twoHanded: Boolean,
     val requirements: List<Pair<Skill, Int>>,
     val useRequirements: List<Pair<Skill, Int>> = emptyList(),
+    val members: Boolean = false,
 ) {
-    fun canEquip(player: Player): Boolean = player.meets(requirements)
+    private val allowed: Boolean
+        get() = World.members || !members
+
+    fun canEquip(player: Player): Boolean = allowed && player.meets(requirements)
 
     /**
      * Whether [player] has the levels to use this item as a tool (e.g. mining level for a pickaxe)
      */
-    fun canUse(player: Player): Boolean = player.meets(useRequirements)
+    fun canUse(player: Player): Boolean = allowed && player.meets(useRequirements)
 
     companion object {
         fun of(id: String): GearItem? {
             val def = ItemDefinitions.getOrNull(id) ?: return null
             val use = requirements(def, "use").ifEmpty { pouchRequirements(def) }
-            return GearItem(id, def.slot, def.type == EquipType.TwoHanded, requirements(def, "equip"), use)
+            return GearItem(id, def.slot, def.type == EquipType.TwoHanded, requirements(def, "equip"), use, def.members)
         }
 
         /**

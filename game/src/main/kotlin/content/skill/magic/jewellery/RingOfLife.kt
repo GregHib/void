@@ -47,6 +47,6 @@ class RingOfLife : Script {
             return
         }
         val destination = player["respawn_tile", Tile(Settings["world.home.x", 0], Settings["world.home.y", 0])]
-        Teleport.teleport(player, destination, "jewellery")
+        Teleport.teleport(player, destination, "jewellery", spell = "ring_of_life")
     }
 }

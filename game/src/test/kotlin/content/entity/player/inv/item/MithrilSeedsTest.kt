@@ -1,6 +1,8 @@
 package content.entity.player.inv.item
 
 import WorldTest
+import content.entity.effect.freeze
+import content.entity.effect.frozen
 import dialogueOption
 import itemOption
 import messages
@@ -64,7 +66,7 @@ class MithrilSeedsTest : WorldTest() {
     }
 
     @Test
-    fun `Frozen player cannot plant or move`() {
+    fun `Stunned player cannot plant or move`() {
         val player = createPlayer(plot)
         player.inventory.add("mithril_seeds")
         player.start("movement_delay", 20)
@@ -73,6 +75,27 @@ class MithrilSeedsTest : WorldTest() {
         assertEquals(1, player.inventory.count("mithril_seeds"))
         assertEquals(plot, player.tile)
         assertNull(GameObjects.getLayer(plot, ObjectLayer.GROUND))
+    }
+
+    @Test
+    fun `Planting moves a frozen player once`() {
+        val player = createPlayer(plot)
+        player.inventory.add("mithril_seeds", 2)
+        player.freeze(30)
+        player.itemOption("Plant", "mithril_seeds")
+        tick(6)
+        assertEquals(1, player.inventory.count("mithril_seeds"))
+        assertEquals(1, player.tile.distanceTo(plot))
+        assertNotNull(GameObjects.getLayer(plot, ObjectLayer.GROUND))
+        assertTrue(player.frozen)
+        val moved = player.tile
+        player.walkTo(plot.addX(5))
+        tick(3)
+        assertEquals(moved, player.tile)
+        tick(25)
+        player.walkTo(plot.addX(5))
+        tick(3)
+        assertTrue(player.tile != moved)
     }
 
     @Test

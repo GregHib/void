@@ -105,6 +105,7 @@ class BotManager(
 
     fun remove(bot: Bot): Boolean {
         if (bots.remove(bot)) {
+            bot.team?.members?.remove(bot)
             stop(bot)
             return true
         }

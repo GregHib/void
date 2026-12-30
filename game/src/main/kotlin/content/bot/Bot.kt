@@ -8,8 +8,10 @@ import content.bot.behaviour.action.BotAction
 import content.bot.behaviour.action.BotChase
 import content.bot.behaviour.action.BotGoTo
 import content.bot.behaviour.action.BotGoToNearest
+import content.bot.behaviour.action.BotTravel
 import content.bot.behaviour.activity.BotActivity
 import content.bot.behaviour.perception.BotCombatContext
+import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.Character
@@ -30,6 +32,26 @@ data class Bot(val player: Player) : Character by player {
     var evaluate = mutableSetOf<String>()
     var combatContext: BotCombatContext? = null
     var chase: BotChase? = null
+    var travel: BotTravel? = null
+
+    /**
+     * The player this bot would rather fight than anyone else in range
+     */
+    var quarry: Player? = null
+    var team: BotTeam? = null
+
+    /**
+     * A player who can't be got to, such as from behind a fence, and the tick they're worth another try
+     */
+    private var unreachable: Player? = null
+    private var retry = 0
+
+    fun ignore(target: Player) {
+        unreachable = target
+        retry = GameLoop.tick + IGNORE_TICKS
+    }
+
+    fun ignores(target: Player) = unreachable == target && GameLoop.tick < retry
 
     /**
      * Forces the manager to always (re)assign this activity id instead of picking from [available] or [previous].
@@ -98,6 +120,8 @@ data class Bot(val player: Player) : Character by player {
     internal fun reset() {
         frames.clear()
         chase = null
+        travel = null
+        quarry = null
     }
 
     internal fun queue(frame: BehaviourFrame) {
@@ -112,6 +136,10 @@ data class Bot(val player: Player) : Character by player {
     }
 
     override fun toString(): String = "BOT ${player.accountName}"
+
+    private companion object {
+        private const val IGNORE_TICKS = 50
+    }
 }
 
 val Player.isBot: Boolean

@@ -1,0 +1,137 @@
+# One activity per gear tier, the hot spots get deeper with the level
+
+[bounty_melee_low]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "superhuman_strength", eat = 45, loadout = "bounty_melee_low", finisher = "none", skill = "strength" }
+
+[bounty_melee_mid]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_mid", finisher = "dragon_dagger_p++" }
+
+[bounty_melee_high]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_high", finisher = "dragon_claws" }
+
+[bounty_melee_elite]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_melee_elite,bounty_godsword", finisher = "dragon_claws" }
+
+[bounty_ranged_low]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "sharp_eye", eat = 45, loadout = "bounty_ranged_low", finisher = "none", skill = "ranged" }
+
+[bounty_ranged_mid]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_mid", finisher = "dragon_dagger_p++", skill = "ranged" }
+
+[bounty_ranged_high]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_high", finisher = "dragon_dagger_p++", skill = "ranged" }
+
+[bounty_ranged_elite]
+template = "bounty_ranged"
+timeout = 3000
+fields = { spots = "bounty_spot_high", protect = "protect_from", boost = "rigour", eat = 55, loadout = "bounty_ranged_elite", finisher = "dragon_claws", skill = "ranged" }
+
+[bounty_magic_low]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_low", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "mystic_will", eat = 45, loadout = "bounty_magic_low", finisher = "none", family = "ice" }
+
+[bounty_magic_mid]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_mid", finisher = "dragon_dagger_p++", family = "ice" }
+
+[bounty_magic_high]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_high", finisher = "dragon_claws", family = "ice" }
+
+[bounty_magic_high_modern]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "mystic_might", eat = 50, loadout = "bounty_magic_modern", finisher = "dragon_claws", family = "modern" }
+
+[bounty_magic_elite]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "deflect", boost = "leech_magic", eat = 55, loadout = "bounty_magic_high", finisher = "dragon_claws", family = "ice" }
+
+[bounty_melee_pure_low]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_low", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_pure", finisher = "dragon_dagger_p++" }
+
+[bounty_melee_pure]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_pure_hybrid", finisher = "dragon_claws" }
+
+[bounty_ranged_pure]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_pure", finisher = "none", skill = "ranged" }
+
+[bounty_hybrid_70]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_mid", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_hybrid_70", finisher = "dragon_dagger_p++" }
+
+[bounty_hybrid_80]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_hybrid_80", finisher = "dragon_dagger_p++" }
+
+[bounty_hybrid_90]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_hybrid", finisher = "dragon_claws" }
+
+[bounty_hybrid]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_hybrid", finisher = "dragon_claws" }
+
+[bounty_tribrid]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_high", leash = 0, bank = "edgeville_bank", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_tribrid", finisher = "dragon_claws" }
+
+[bounty_melee_mid_team]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_multi_mid", protect = "protect_from", boost = "ultimate_strength", eat = 50, loadout = "bounty_melee_mid", finisher = "dragon_dagger_p++" }
+
+[bounty_ranged_high_team]
+template = "bounty_wielded"
+timeout = 3000
+fields = { spots = "bounty_spot_multi_high", protect = "protect_from", boost = "eagle_eye", eat = 50, loadout = "bounty_ranged_high", finisher = "dragon_dagger_p++", skill = "ranged" }
+
+[bounty_melee_elite_team]
+template = "bounty_melee"
+timeout = 3000
+fields = { spots = "bounty_spot_multi_high", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_melee_elite,bounty_godsword", finisher = "dragon_claws" }
+
+# Stay close to the Mage Bank to restock and escape to, too deep in the Wilderness for teleports
+[bounty_mage_bank_hybrid]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_mage_bank", leash = 60, bank = "mage_bank", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_mage_bank_hybrid", finisher = "dragon_claws" }
+
+[bounty_mage_bank_tribrid]
+template = "bounty_hybrid"
+timeout = 3000
+fields = { spots = "bounty_spot_mage_bank", leash = 60, bank = "mage_bank", protect = "deflect", boost = "turmoil", eat = 55, loadout = "bounty_mage_bank_tribrid", finisher = "dragon_claws" }
+
+[bounty_mage_bank_magic]
+template = "bounty_magic"
+timeout = 3000
+fields = { spots = "bounty_spot_mage_bank", leash = 60, bank = "mage_bank", protect = "deflect", boost = "leech_magic", eat = 55, loadout = "bounty_mage_bank_magic", finisher = "dragon_claws", family = "modern" }

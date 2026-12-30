@@ -1,0 +1,167 @@
+# Places bots wander between while looking for a fight. Bots of a high level also go to those closer to Edgeville,
+# teams only go to multi combat areas and those of the Mage Bank stay near its lever
+
+[bounty_spot_low_1]
+x = [3060, 3064]
+y = [3528, 3532]
+tags = ["bounty_spot_low", "bounty_spot_high"]
+
+[bounty_spot_low_2]
+x = [3088, 3092]
+y = [3528, 3532]
+tags = ["bounty_spot_low", "bounty_spot_mid"]
+
+[bounty_spot_low_3]
+x = [3100, 3104]
+y = [3541, 3545]
+tags = ["bounty_spot_low", "bounty_spot_high"]
+
+[bounty_spot_low_4]
+x = [3045, 3049]
+y = [3556, 3560]
+tags = ["bounty_spot_low", "bounty_spot_mid"]
+
+[bounty_spot_low_5]
+x = [3074, 3078]
+y = [3584, 3588]
+tags = ["bounty_spot_low"]
+
+[bounty_spot_low_6]
+x = [3102, 3106]
+y = [3598, 3602]
+tags = ["bounty_spot_low", "bounty_spot_mid"]
+
+[bounty_spot_low_7]
+x = [3172, 3176]
+y = [3528, 3532]
+tags = ["bounty_spot_low", "bounty_spot_multi_mid"]
+
+[bounty_spot_low_8]
+x = [3242, 3246]
+y = [3528, 3532]
+tags = ["bounty_spot_low", "bounty_spot_multi_mid"]
+
+[bounty_spot_mid_1]
+x = [3100, 3104]
+y = [3640, 3644]
+tags = ["bounty_spot_mid", "bounty_spot_high"]
+
+[bounty_spot_mid_2]
+x = [3082, 3086]
+y = [3655, 3659]
+tags = ["bounty_spot_mid"]
+
+[bounty_spot_mid_3]
+x = [3035, 3039]
+y = [3651, 3655]
+tags = ["bounty_spot_mid", "bounty_spot_high", "bounty_spot_multi_mid", "bounty_spot_multi_high"]
+
+[bounty_spot_mid_4]
+x = [3144, 3148]
+y = [3682, 3686]
+tags = ["bounty_spot_mid"]
+
+[bounty_spot_mid_5]
+x = [3235, 3239]
+y = [3606, 3610]
+tags = ["bounty_spot_mid", "bounty_spot_high", "bounty_spot_multi_mid", "bounty_spot_multi_high"]
+
+[bounty_spot_mid_6]
+x = [3284, 3288]
+y = [3640, 3644]
+tags = ["bounty_spot_mid", "bounty_spot_multi_mid"]
+
+[bounty_spot_mid_7]
+x = [2977, 2981]
+y = [3682, 3686]
+tags = ["bounty_spot_mid"]
+
+[bounty_spot_mid_8]
+x = [3102, 3106]
+y = [3724, 3728]
+tags = ["bounty_spot_mid", "bounty_spot_high"]
+
+[bounty_spot_mid_9]
+x = [3200, 3204]
+y = [3738, 3742]
+tags = ["bounty_spot_mid", "bounty_spot_multi_mid"]
+
+[bounty_spot_high_1]
+x = [3018, 3022]
+y = [3821, 3825]
+tags = ["bounty_spot_high"]
+
+[bounty_spot_high_2]
+x = [3088, 3092]
+y = [3794, 3798]
+tags = ["bounty_spot_high"]
+
+[bounty_spot_high_3]
+x = [3158, 3162]
+y = [3768, 3772]
+tags = ["bounty_spot_high", "bounty_spot_multi_high"]
+
+[bounty_spot_high_4]
+x = [3285, 3289]
+y = [3879, 3883]
+tags = ["bounty_spot_high", "bounty_spot_multi_high"]
+
+[bounty_spot_high_5]
+x = [3242, 3246]
+y = [3853, 3857]
+tags = ["bounty_spot_high", "bounty_spot_multi_high"]
+
+[bounty_spot_high_6]
+x = [2962, 2966]
+y = [3864, 3868]
+tags = ["bounty_spot_high"]
+
+[bounty_spot_high_7]
+x = [3004, 3008]
+y = [3905, 3909]
+tags = ["bounty_spot_high"]
+
+[bounty_spot_high_8]
+x = [3119, 3123]
+y = [3951, 3955]
+tags = ["bounty_spot_high", "bounty_spot_mage_bank"]
+
+[bounty_spot_high_9]
+x = [3172, 3176]
+y = [3934, 3938]
+tags = ["bounty_spot_high", "bounty_spot_mage_bank"]
+
+[bounty_spot_high_10]
+x = [3244, 3248]
+y = [3933, 3937]
+tags = ["bounty_spot_high", "bounty_spot_multi_high"]
+
+[bounty_spot_high_11]
+x = [3298, 3302]
+y = [3920, 3924]
+tags = ["bounty_spot_high", "bounty_spot_multi_high"]
+
+[bounty_spot_dungeon]
+x = [3086, 3090]
+y = [9950, 9954]
+tags = ["bounty_spot_low"]
+
+[bounty_spot_mage_bank_1]
+x = [3096, 3099]
+y = [3959, 3962]
+tags = ["bounty_spot_mage_bank"]
+
+[bounty_spot_mage_bank_2]
+x = [3104, 3107]
+y = [3961, 3962]
+tags = ["bounty_spot_mage_bank"]
+
+[bounty_spot_mage_bank_3]
+x = [3084, 3088]
+y = [3950, 3953]
+tags = ["bounty_spot_mage_bank"]
+
+[bounty_spot_mage_bank_4]
+x = [3074, 3078]
+y = [3948, 3952]
+tags = ["bounty_spot_mage_bank"]

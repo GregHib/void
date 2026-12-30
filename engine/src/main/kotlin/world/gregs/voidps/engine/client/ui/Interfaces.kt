@@ -92,7 +92,12 @@ class Interfaces(
 
     private fun sendIfOpened(id: String): Boolean {
         val type = getType(id)
-        if (interfaces[type] != id) {
+        val previous = interfaces[type]
+        if (previous != id) {
+            // Interfaces of the same type take each other's place unless they're in different parts of the screen
+            if (previous != null && getParentComponent(previous) != getParentComponent(id)) {
+                sendClose(previous)
+            }
             interfaces[type] = id
             sendOpen(id)
             InterfaceApi.open(player, id)
@@ -119,6 +124,8 @@ class Interfaces(
             InterfaceDefinitions.get(InterfaceDefinition.id(parent)).stringId
         }
     }
+
+    private fun getParentComponent(id: String): Int? = InterfaceDefinitions.getOrNull(id)?.parent(resizable)
 
     private fun getType(id: String): String = InterfaceDefinitions.getOrNull(id)?.type ?: DEFAULT_TYPE
 

@@ -145,7 +145,7 @@ object DynamicResolvers {
         if (item.isEmpty()) {
             return false
         }
-        if (!entry.ids.contains(item.id)) {
+        if (!entry.matches(item.id)) {
             return false
         }
         if (entry.usable && !player.hasRequirementsToUse(item)) {

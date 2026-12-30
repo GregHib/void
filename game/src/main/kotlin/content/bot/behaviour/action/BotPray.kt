@@ -11,6 +11,7 @@ import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.isCurses
 import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.data.definition.PrayerDefinitions
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasMax
@@ -37,6 +38,9 @@ data class BotPray(val id: String, val condition: Condition? = null, val cooldow
         }
         val def = get<PrayerDefinitions>().getOrNull(id)
             ?: return BehaviourState.Failed(Reason.Invalid("Unknown prayer '$id'."))
+        if ((def.members || def.isCurse) && !World.members) {
+            return BehaviourState.Success
+        }
         // Auto-switch the prayer book so curse ids land in ACTIVE_CURSES (and vice versa);
         // BotPray bypasses the normal toggle-by-component path that would have flipped the book.
         if (def.isCurse && !player.isCurses()) {

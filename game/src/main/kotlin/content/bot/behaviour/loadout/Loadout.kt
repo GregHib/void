@@ -5,6 +5,7 @@ import content.bot.behaviour.condition.BotItem
 import content.entity.player.bank.bank
 import content.entity.player.bank.ownsItem
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
@@ -18,6 +19,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
  * [inventory] entries work the same way, except [Gear] entries (e.g. pickaxes) are picked by the levels needed to use them rather than equip them.
  * A [variance] above zero lets each bot wear up to that many ranks below the best item it could use, the same drop for every slot so
  * armour stays matching, and fixed per bot so it keeps the same setup every time it's bound.
+ * A [familiar] is summoned along with it, a beast of burden carries the items in [burden].
  * Hybrid loadouts list the other loadouts they [swaps] to mid-fight by [style], whose kits are carried in the inventory.
  * Defined in `*.loadouts.toml`.
  */
@@ -30,6 +32,8 @@ data class Loadout(
     val style: String? = null,
     val swaps: List<String> = emptyList(),
     val variance: Int = 0,
+    val familiar: String? = null,
+    val burden: List<LoadoutSlot> = emptyList(),
 ) {
 
     /**
@@ -104,7 +108,7 @@ data class Loadout(
      */
     fun bind(player: Player, obtain: (id: String, amount: Int) -> Boolean): Map<EquipSlot, BotItem> = select(
         player,
-        owned = { id, amount -> player.ownsItem(id, amount) },
+        owned = { id, amount -> owns(player, id, amount) },
         obtain = obtain,
     )
 
@@ -113,9 +117,23 @@ data class Loadout(
      */
     fun bindInventory(player: Player, obtain: (id: String, amount: Int) -> Boolean): List<BotItem> = selectInventory(
         player,
-        owned = { id, amount -> player.ownsItem(id, amount) },
+        owned = { id, amount -> owns(player, id, amount) },
         obtain = obtain,
     )
+
+    /**
+     * Whether [player] has [id], whether it has been used already or not
+     */
+    private fun owns(player: Player, id: String, amount: Int): Boolean {
+        if (player.ownsItem(id, amount)) {
+            return true
+        }
+        if (ItemDefinitions.getOrNull(id)?.contains("deplete") != true) {
+            return false
+        }
+        val item = BotItem(setOf(id))
+        return listOf(player.equipment, player.inventory, player.bank).any { inventory -> inventory.items.any { item.matches(it.id) } }
+    }
 
     /**
      * Every item which could be carried, with all candidates for each [inventory] entry
@@ -141,19 +159,24 @@ data class Loadout(
         val selected = best(player)
         val worn = player.equipment.transaction {
             for ((slot, item) in selected) {
-                val id = item.primaryId ?: continue
+                val id = item.primaryId?.takeIf(::available) ?: continue
                 set(slot.index, botItem(id, item.min ?: 1))
             }
         }
         val items = bestInventory(player)
         val carried = player.inventory.transaction {
             for (item in items) {
-                val id = item.primaryId ?: continue
+                val id = item.primaryId?.takeIf(::available) ?: continue
                 addBotItem(id, item.min ?: 1)
             }
         }
         return worn && carried
     }
+
+    /**
+     * Free worlds have no members items, those without a free alternative are left out
+     */
+    private fun available(id: String) = World.members || !ItemDefinitions.get(id).members
 
     /**
      * Add the best item [player] can equip for every slot and the loadout's inventory to their inventory,
@@ -359,7 +382,7 @@ data class Loadout(
 
     companion object {
         /**
-         * Parse a loadout from a map of equipment slot names to items, optionally nested inside an `equipment` map, along with `inventory`, `autocast`, `weight`, `style` and `swaps`.
+         * Parse a loadout from a map of equipment slot names to items, optionally nested inside an `equipment` map, along with `inventory`, `autocast`, `weight`, `style`, `swaps`, `familiar` and `burden`.
          * Slot values accept `id` or `gear` along with `min`, `max`, `optional`, `usable` and `equippable`.
          */
         @Suppress("UNCHECKED_CAST")
@@ -371,6 +394,16 @@ data class Loadout(
             var style: String? = null
             var swaps: List<String> = emptyList()
             var variance = 0
+            var familiar: String? = null
+            var burden: List<LoadoutSlot> = emptyList()
+            fun items(key: String, value: Any): List<LoadoutSlot> {
+                val list = when (value) {
+                    is Map<*, *> -> listOf(value as Map<String, Any>)
+                    is List<*> -> value as List<Map<String, Any>>
+                    else -> error("Loadout '$id' $key expecting list, found: $value")
+                }
+                return list.map { LoadoutSlot.parse(it, gear) { "loadout '$id' $key" } }
+            }
             fun slot(key: String, value: Any?) {
                 val slot = EquipSlot.by(key)
                 require(slot != EquipSlot.None) { "Invalid equipment slot '$key' in loadout '$id'." }
@@ -379,14 +412,9 @@ data class Loadout(
             }
             for ((key, value) in map) {
                 when (key) {
-                    "inventory" -> {
-                        val list = when (value) {
-                            is Map<*, *> -> listOf(value as Map<String, Any>)
-                            is List<*> -> value as List<Map<String, Any>>
-                            else -> error("Loadout '$id' inventory expecting list, found: $value")
-                        }
-                        inventory = list.map { LoadoutSlot.parse(it, gear) { "loadout '$id' inventory" } }
-                    }
+                    "inventory" -> inventory = items(key, value)
+                    "familiar" -> familiar = value as String
+                    "burden" -> burden = items(key, value)
                     "autocast" -> autocast = value as String
                     "weight" -> weight = value as Int
                     "style" -> style = value as String
@@ -398,7 +426,7 @@ data class Loadout(
                     else -> slot(key, value)
                 }
             }
-            return Loadout(id, slots, inventory, autocast, weight, style, swaps, variance)
+            return Loadout(id, slots, inventory, autocast, weight, style, swaps, variance, familiar, burden)
         }
     }
 }

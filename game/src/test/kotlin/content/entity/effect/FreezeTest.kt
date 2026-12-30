@@ -7,12 +7,17 @@ import content.entity.effect.toxin.poison
 import content.entity.effect.toxin.poisoned
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import playerOption
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
+import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Tile
 
@@ -33,6 +38,39 @@ class FreezeTest : WorldTest() {
         player.interactObject(ladder, "Climb-up")
         tick(4)
         assertEquals(Tile(3229, 3215), player.tile)
+    }
+
+    @Test
+    fun `Frozen players have to attack again once their target is out of reach`() {
+        val player = createPlayer(Tile(3104, 3600))
+        val target = createPlayer(Tile(3105, 3600), "target")
+        for (fighter in listOf(player, target)) {
+            // High enough to be attacked in the wilderness
+            for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence)) {
+                fighter.experience.set(skill, Level.experience(skill, 60))
+            }
+            fighter.levels.set(Skill.Constitution, 990)
+        }
+        player.playerOption(target, "Attack")
+        tick(2)
+        assertTrue(player.mode is CombatMovement)
+        player.freeze(40)
+        tick(6)
+        assertTrue(player.mode is CombatMovement)
+        for (tile in listOf(player.tile, player.tile.addX(3))) {
+            target.tele(tile)
+            tick(2)
+            assertEquals(EmptyMode, player.mode)
+            player.playerOption(target, "Attack")
+            tick(2)
+            assertEquals(EmptyMode, player.mode)
+            target.tele(player.tile.addX(1))
+            tick(2)
+            assertEquals(EmptyMode, player.mode)
+            player.playerOption(target, "Attack")
+            tick(2)
+            assertTrue(player.mode is CombatMovement)
+        }
     }
 
     @Test

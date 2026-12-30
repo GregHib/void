@@ -4,12 +4,16 @@ import content.bot.bot
 import content.bot.isBot
 import world.gregs.voidps.engine.entity.character.player.Player
 
-data class BotAttackerStyle(val equals: Set<String>) : Condition(1) {
+/**
+ * What kind of weapon the bot is being attacked with, with a [delay] only once it has been noticed for a tick
+ */
+data class BotAttackerStyle(val equals: Set<String>, val delay: Boolean = false) : Condition(1) {
     override fun keys() = emptySet<String>()
     override fun events() = emptySet<String>()
     override fun check(player: Player): Boolean {
         if (!player.isBot) return false
-        val style = player.bot.combatContext?.incomingAttackStyle ?: return false
-        return style in equals
+        val context = player.bot.combatContext ?: return false
+        val style = context.incomingAttackStyle ?: return false
+        return style in equals && (!delay || style == context.previousAttackStyle)
     }
 }

@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.copy
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -159,8 +160,15 @@ class PlayerAccountLoader(
                 client.disconnect(Response.ACCOUNT_ONLINE)
                 return@withContext
             }
+            val refusal = Spawn.login(player)
+            if (refusal != null) {
+                forget(player)
+                client.disconnect(Response.DISALLOWED, refusal)
+                return@withContext
+            }
             if (!accounts.index(player)) {
                 logger.warn { "Error setting up account" }
+                forget(player)
                 client.disconnect(Response.WORLD_FULL)
                 return@withContext
             }
@@ -168,6 +176,15 @@ class PlayerAccountLoader(
             client.login(player.name, player.index, player.rights.ordinal, member = World.members, membersWorld = World.members)
             accounts.spawn(player, client)
             AuditLog.event(player, "connected", player.tile)
+        }
+    }
+
+    /**
+     * New accounts which never made it into the world have nothing saved, so their name is free to be used again
+     */
+    private fun forget(player: Player) {
+        if (player.contains("new_player")) {
+            accountDefinitions.remove(player.accountName)
         }
     }
 }

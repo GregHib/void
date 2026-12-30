@@ -1,15 +1,11 @@
 package content.area.misthalin.edgeville
 
-import content.area.wilderness.inWilderness
-import content.skill.prayer.PrayerApi
+import content.minigame.bounty_hunter.bountyWorld
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
-import world.gregs.voidps.engine.entity.character.player.Player
 
-class WildernessIcons :
-    Script,
-    PrayerApi {
+class WildernessIcons : Script {
 
     init {
         interfaceOpened("wilderness_skull") { id ->
@@ -18,51 +14,22 @@ class WildernessIcons :
         }
 
         interfaceRefresh("wilderness_skull") { id ->
-            interfaces.sendVisibility(id, "right_side", !this.interfaces.resizable)
-            interfaces.sendVisibility(id, "left_side", this.interfaces.resizable)
+            // The target panel takes up the right side in bounty worlds
+            interfaces.sendVisibility(id, "right_side", !bountyWorld)
+            interfaces.sendVisibility(id, "left_side", bountyWorld)
         }
 
         variableSet("in_wilderness") { _, _, to ->
             if (to == true) {
                 options.set(1, "Attack")
                 open("wilderness_skull")
-                resetIcons()
-                updateIcon()
             } else if (to == null) {
-                options.remove("Attack")
+                // Bounty worlds only take it away once any fight they left with is over
+                if (!bountyWorld) {
+                    options.remove("Attack")
+                }
                 close("wilderness_skull")
-                resetIcons()
             }
         }
-
-        prayerStart("protect_item") {
-            if (inWilderness) {
-                resetIcons()
-                updateIcon()
-            }
-        }
-
-        prayerStop("protect_item") {
-            if (inWilderness) {
-                resetIcons()
-                updateIcon()
-            }
-        }
-    }
-
-    fun Player.resetIcons() = interfaces.apply {
-        sendVisibility("area_status_icon", "protect_disabled", false)
-        sendVisibility("area_status_icon", "no_protection", false)
-        sendVisibility("area_status_icon", "protection_active", false)
-    }
-
-    fun Player.updateIcon() {
-        //    val component = when {
-        //        player["prayer_protect_item", false] -> "protection_active"
-        //        has(Skill.Prayer, if (isCurses()) 50 else 25) -> "protect_disabled"
-        //        else -> "no_protection"
-        //    }
-        // These icons aren't displayed in this revision.
-        //    interfaces.sendVisibility("area_status_icon", component, true)
     }
 }

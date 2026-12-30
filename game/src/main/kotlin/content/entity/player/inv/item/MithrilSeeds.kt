@@ -1,10 +1,15 @@
 package content.entity.player.inv.item
 
+import content.entity.effect.frozen
 import content.entity.obj.door.Door.isDoor
 import content.entity.player.dialogue.type.choice
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.remaining
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
@@ -32,7 +37,14 @@ class MithrilSeeds : Script {
             }
             val obj = GameObjects.add("planted_$flower", plantedTile, ticks = 500)
             message("You plant the seeds and some flowers grow.")
+            // Planting moves players even while they're frozen
+            stop("movement_delay")
             walkOverDelay(plantedTile.add(direction))
+            if (frozen) {
+                start("movement_delay", remaining("frozen"))
+                // Can't finish walking otherwise
+                mode = EmptyMode
+            }
             face(obj)
             choice("What would you like to do with the flowers?") {
                 option("Pick the flowers.") {
@@ -51,7 +63,7 @@ class MithrilSeeds : Script {
     }
 
     private fun Player.canPlant(): Boolean {
-        if (hasClock("movement_delay")) {
+        if (hasClock("movement_delay") && !frozen) {
             message("You can't plant flowers while you can't move.")
             return false
         }

@@ -1,0 +1,33 @@
+[bounty_world_introduction]
+format = "boolean"
+persist = true
+
+[bounty_target]
+format = "string"
+persist = true
+
+[bounty_target_kills]
+format = "int"
+persist = true
+
+[bounty_rogue_kills]
+format = "int"
+persist = true
+
+[earning_potential]
+format = "int"
+persist = true
+
+[earning_potential_minutes]
+format = "int"
+persist = true
+
+# Time spent in safe areas while hunting a target, in tens of ticks
+[bounty_safe_time]
+format = "int"
+persist = true
+
+# When dying can next add to earning potential, in seconds
+[earning_potential_compensated]
+format = "int"
+persist = true

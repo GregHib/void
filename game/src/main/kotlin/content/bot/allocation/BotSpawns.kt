@@ -53,6 +53,7 @@ object BotSpawns {
             id = id,
             count = row.intOrNull("count") ?: 0,
             countSetting = row.stringOrNull("count_setting"),
+            enabledSetting = row.stringOrNull("enabled_setting"),
             spawnSeconds = row.intOrNull("spawn_seconds") ?: 60,
             spawnSecondsSetting = row.stringOrNull("spawn_seconds_setting"),
             spawnAreas = areas,
@@ -91,6 +92,8 @@ object BotSpawns {
             groupMax = row.intOrNull("group_max"),
             builds = builds,
             combatStyle = row.stringOrNull("combat_style"),
+            teamSize = row.intOrNull("team_size") ?: 1,
+            disabledWarnings = row.stringListOrNull("disabled_warnings").orEmpty(),
         )
     }
 

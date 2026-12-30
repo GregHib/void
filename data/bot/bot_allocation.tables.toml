@@ -5,6 +5,7 @@ mode_default = "capacity"
 count = "int"
 count_default = 0
 count_setting = "string" # Optional settings key that overrides count.
+enabled_setting = "string" # Optional settings key which has to be on for any bots to spawn.
 spawn_seconds = "int"
 spawn_seconds_default = 60
 spawn_seconds_setting = "string" # Optional settings key that overrides spawn_seconds.
@@ -127,4 +128,72 @@ roles = [
     "bot_roles.castle_wars_zamorak_skirmisher_south_west_ranged",
     "bot_roles.castle_wars_saradomin_skirmisher_centre_ranged",
     "bot_roles.castle_wars_zamorak_skirmisher_centre_ranged",
+]
+
+# The coins make them worth killing, neither those nor anything else they carry is dropped
+[.bounty_world]
+mode = "weighted"
+enabled_setting = "world.bounty"
+count_setting = "bots.minigame.bounty_world.count"
+spawn_seconds = 2
+spawn_seconds_setting = "bots.minigame.bounty_world.spawnSeconds"
+spawn_areas = ["edgeville_teleport"]
+refill = true
+starter_items = [["coins", 76000], ["varrock_teleport", 5]]
+restock_areas = ["edgeville_bank", "mage_bank"]
+roles = [
+    "bot_roles.bounty_melee_20",
+    "bot_roles.bounty_melee_30",
+    "bot_roles.bounty_melee_40",
+    "bot_roles.bounty_melee_50",
+    "bot_roles.bounty_melee_60",
+    "bot_roles.bounty_melee_70",
+    "bot_roles.bounty_melee_80",
+    "bot_roles.bounty_melee_90",
+    "bot_roles.bounty_melee_100",
+    "bot_roles.bounty_melee_110",
+    "bot_roles.bounty_melee_120",
+    "bot_roles.bounty_melee_127",
+    "bot_roles.bounty_ranged_20",
+    "bot_roles.bounty_ranged_30",
+    "bot_roles.bounty_ranged_40",
+    "bot_roles.bounty_ranged_50",
+    "bot_roles.bounty_ranged_60",
+    "bot_roles.bounty_ranged_70",
+    "bot_roles.bounty_ranged_80",
+    "bot_roles.bounty_ranged_90",
+    "bot_roles.bounty_ranged_100",
+    "bot_roles.bounty_ranged_110",
+    "bot_roles.bounty_ranged_120",
+    "bot_roles.bounty_ranged_127",
+    "bot_roles.bounty_magic_20",
+    "bot_roles.bounty_magic_30",
+    "bot_roles.bounty_magic_40",
+    "bot_roles.bounty_magic_50",
+    "bot_roles.bounty_magic_60",
+    "bot_roles.bounty_magic_70",
+    "bot_roles.bounty_magic_80",
+    "bot_roles.bounty_magic_90",
+    "bot_roles.bounty_magic_100",
+    "bot_roles.bounty_magic_110",
+    "bot_roles.bounty_magic_120",
+    "bot_roles.bounty_magic_127",
+    "bot_roles.bounty_pure_40",
+    "bot_roles.bounty_pure_80",
+    "bot_roles.bounty_rpure_60",
+    "bot_roles.bounty_hybrid_70",
+    "bot_roles.bounty_hybrid_80",
+    "bot_roles.bounty_hybrid_90",
+    "bot_roles.bounty_hybrid_100",
+    "bot_roles.bounty_hybrid_110",
+    "bot_roles.bounty_hybrid_120",
+    "bot_roles.bounty_tribrid_120",
+    "bot_roles.bounty_hybrid_127",
+    "bot_roles.bounty_tribrid_127",
+    "bot_roles.bounty_melee_50_team",
+    "bot_roles.bounty_ranged_80_team",
+    "bot_roles.bounty_melee_110_team",
+    "bot_roles.bounty_mage_bank_hybrid_120",
+    "bot_roles.bounty_mage_bank_tribrid_127",
+    "bot_roles.bounty_mage_bank_magic_110",
 ]

@@ -35,6 +35,14 @@ interface Skills {
         experience.add(handler)
     }
 
+    /**
+     * Multiply the experience a player is about to gain, 1.0 for no change
+     */
+    fun experienceBonus(handler: Player.(skill: Skill) -> Double) {
+        Script.checkLoading()
+        experienceBonus.add(handler)
+    }
+
     fun blockedExperience(handler: Player.(skill: Skill, exp: Int) -> Unit) {
         Script.checkLoading()
         blockedExperience = handler
@@ -47,6 +55,7 @@ interface Skills {
         private val playerMaxChanged = Object2ObjectOpenHashMap<Skill?, MutableList<(Player, Skill, from: Int, to: Int) -> Unit>>(15)
 
         private val experience = ObjectArrayList<(Player, Skill, Int, Int) -> Unit>(5)
+        private val experienceBonus = ObjectArrayList<(Player, Skill) -> Double>(1)
         private var blockedExperience: (Player.(Skill, Int) -> Unit)? = null
 
         fun exp(player: Player, skill: Skill, from: Int, to: Int) {
@@ -54,6 +63,8 @@ interface Skills {
                 handler.invoke(player, skill, from, to)
             }
         }
+
+        fun bonus(player: Player, skill: Skill): Double = experienceBonus.fold(1.0) { total, handler -> total * handler(player, skill) }
 
         fun blocked(player: Player, skill: Skill, exp: Int) {
             blockedExperience?.invoke(player, skill, exp)
@@ -91,6 +102,7 @@ interface Skills {
             npcChanged.clear()
             playerMaxChanged.clear()
             experience.clear()
+            experienceBonus.clear()
             blockedExperience = null
         }
     }

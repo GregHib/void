@@ -21,4 +21,9 @@ object Response {
     const val MEMBERS_ONLY_AREA = 17
     const val INVALID_LOGIN_SERVER = 20
     const val TRANSFERRING_PROFILE = 21
+
+    /**
+     * Followed by a [LoginRefusal] byte
+     */
+    const val DISALLOWED = 29
 }

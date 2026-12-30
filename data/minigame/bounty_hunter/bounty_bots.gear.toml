@@ -1,0 +1,524 @@
+# What bounty world bots wear, best to worst. Lists end with something a free world has, as members items are skipped there.
+
+[bounty_melee_low_weapons]
+items = [
+    "rune_scimitar",
+    "adamant_scimitar",
+    "mithril_scimitar",
+    "black_scimitar",
+    "steel_scimitar",
+    "iron_scimitar",
+]
+
+[bounty_melee_low_hats]
+items = [
+    "rune_full_helm",
+    "adamant_full_helm",
+    "mithril_full_helm",
+    "black_full_helm",
+    "steel_full_helm",
+    "iron_full_helm",
+]
+
+[bounty_melee_low_bodies]
+items = [
+    "rune_platebody",
+    "adamant_platebody",
+    "mithril_platebody",
+    "black_platebody",
+    "steel_platebody",
+    "iron_platebody",
+]
+
+[bounty_melee_low_legs]
+items = [
+    "rune_platelegs",
+    "adamant_platelegs",
+    "mithril_platelegs",
+    "black_platelegs",
+    "steel_platelegs",
+    "iron_platelegs",
+]
+
+[bounty_melee_low_shields]
+items = [
+    "rune_kiteshield",
+    "adamant_kiteshield",
+    "mithril_kiteshield",
+    "black_kiteshield",
+    "steel_kiteshield",
+    "iron_kiteshield",
+]
+
+[bounty_melee_mid_weapons]
+items = [
+    "dragon_scimitar",
+    "rune_scimitar",
+]
+
+[bounty_melee_mid_hats]
+items = [
+    "helm_of_neitiznot",
+    "dragon_med_helm",
+    "rune_full_helm",
+    "adamant_full_helm",
+]
+
+[bounty_melee_mid_bodies]
+items = [
+    "fighter_torso",
+    "rune_platebody",
+    "rune_chainbody",
+    "adamant_platebody",
+]
+
+[bounty_melee_mid_legs]
+items = [
+    "dragon_platelegs",
+    "rune_platelegs",
+    "adamant_platelegs",
+]
+
+[bounty_melee_mid_shields]
+items = [
+    "rune_defender",
+    "rune_kiteshield",
+    "adamant_kiteshield",
+]
+
+[bounty_melee_high_weapons]
+items = [
+    "abyssal_whip",
+    "rune_scimitar",
+]
+
+[bounty_melee_high_hats]
+items = [
+    "helm_of_neitiznot",
+    "dharoks_helm",
+    "veracs_helm",
+    "rune_full_helm",
+]
+
+[bounty_melee_high_bodies]
+items = [
+    "bandos_chestplate",
+    "fighter_torso",
+    "dharoks_platebody",
+    "torags_platebody",
+    "rune_platebody",
+]
+
+[bounty_melee_high_legs]
+items = [
+    "bandos_tassets",
+    "dharoks_platelegs",
+    "veracs_plateskirt",
+    "dragon_platelegs",
+    "rune_platelegs",
+]
+
+[bounty_melee_high_shields]
+items = [
+    "dragon_defender",
+    "rune_defender",
+    "rune_kiteshield",
+]
+
+[bounty_melee_feet]
+items = [
+    "dragon_boots",
+    "rune_boots",
+    "adamant_boots",
+    "mithril_boots",
+    "black_boots",
+    "steel_boots",
+    "iron_boots",
+]
+
+[bounty_melee_hands]
+items = [
+    "culinaromancers_gloves_10",
+    "culinaromancers_gloves_9",
+    "combat_bracelet_4",
+]
+
+[bounty_melee_capes]
+items = [
+    "fire_cape",
+    "obsidian_cape",
+]
+
+[bounty_melee_elite_weapons]
+items = [
+    "chaotic_rapier",
+    "abyssal_whip",
+    "rune_scimitar",
+]
+
+[bounty_godswords]
+items = [
+    "armadyl_godsword",
+    "saradomin_godsword",
+    "zamorak_godsword",
+    "rune_2h_sword",
+]
+
+[bounty_godsword_hats]
+items = [
+    "torva_full_helm",
+    "helm_of_neitiznot",
+    "rune_full_helm",
+]
+
+[bounty_godsword_bodies]
+items = [
+    "torva_platebody",
+    "bandos_chestplate",
+    "rune_platebody",
+]
+
+[bounty_godsword_legs]
+items = [
+    "torva_platelegs",
+    "bandos_tassets",
+    "rune_platelegs",
+]
+
+[bounty_pure_weapons]
+items = [
+    "dragon_scimitar",
+    "rune_scimitar",
+    "adamant_scimitar",
+    "mithril_scimitar",
+]
+
+[bounty_ranged_low_weapons]
+items = [
+    "maple_shortbow",
+    "willow_shortbow",
+    "oak_shortbow",
+    "shortbow",
+]
+
+[bounty_ranged_low_arrows]
+items = [
+    "mithril_arrow",
+    "steel_arrow",
+    "iron_arrow",
+]
+
+[bounty_ranged_low_bodies]
+items = [
+    "green_dragonhide_body",
+    "studded_body",
+    "hardleather_body",
+    "leather_body",
+]
+
+[bounty_ranged_low_legs]
+items = [
+    "green_dragonhide_chaps",
+    "studded_chaps",
+    "leather_chaps",
+]
+
+[bounty_ranged_hats]
+items = [
+    "archer_helm",
+    "coif",
+    "leather_cowl",
+]
+
+[bounty_ranged_mid_bodies]
+items = [
+    "black_dragonhide_body",
+    "red_dragonhide_body",
+    "blue_dragonhide_body",
+    "green_dragonhide_body",
+    "studded_body",
+]
+
+[bounty_ranged_mid_legs]
+items = [
+    "black_dragonhide_chaps",
+    "red_dragonhide_chaps",
+    "blue_dragonhide_chaps",
+    "green_dragonhide_chaps",
+]
+
+[bounty_ranged_hands]
+items = [
+    "black_dragonhide_vambraces",
+    "red_dragonhide_vambraces",
+    "blue_dragonhide_vambraces",
+    "green_dragonhide_vambraces",
+    "leather_vambraces",
+]
+
+[bounty_ranged_mid_weapons]
+items = [
+    "magic_shortbow",
+    "magic_longbow",
+    "yew_shortbow",
+    "maple_shortbow",
+]
+
+[bounty_ranged_mid_arrows]
+items = [
+    "rune_arrow",
+    "adamant_arrow",
+    "mithril_arrow",
+]
+
+[bounty_ranged_pure_bodies]
+items = [
+    "leather_body",
+]
+
+[bounty_ranged_capes]
+items = [
+    "avas_accumulator",
+    "avas_attractor",
+]
+
+[bounty_ranged_feet]
+items = [
+    "ranger_boots",
+    "snakeskin_boots",
+    "leather_boots",
+]
+
+[bounty_ranged_high_weapons]
+items = [
+    "magic_shortbow",
+    "magic_longbow",
+    "maple_shortbow",
+]
+
+[bounty_ranged_high_bodies]
+items = [
+    "armadyl_chestplate",
+    "karils_top",
+    "black_dragonhide_body",
+    "green_dragonhide_body",
+]
+
+[bounty_ranged_high_legs]
+items = [
+    "armadyl_chainskirt",
+    "karils_skirt",
+    "black_dragonhide_chaps",
+    "green_dragonhide_chaps",
+]
+
+[bounty_magic_low_hats]
+items = [
+    "black_wizard_hat",
+    "wizard_hat_blue",
+]
+
+[bounty_magic_low_bodies]
+items = [
+    "zamorak_robe_top",
+    "wizard_robe_top",
+]
+
+[bounty_magic_low_legs]
+items = [
+    "zamorak_robe_bottom",
+    "wizard_robe_skirt",
+]
+
+[bounty_magic_mid_hats]
+items = [
+    "mystic_hat_blue",
+    "black_wizard_hat",
+]
+
+[bounty_magic_mid_bodies]
+items = [
+    "mystic_robe_top_blue",
+    "zamorak_robe_top",
+]
+
+[bounty_magic_mid_legs]
+items = [
+    "mystic_robe_bottom_blue",
+    "zamorak_robe_bottom",
+]
+
+[bounty_magic_mid_weapons]
+items = [
+    "ancient_staff",
+    "mystic_water_staff",
+    "staff_of_water",
+]
+
+[bounty_magic_hands]
+items = [
+    "mystic_gloves_blue",
+]
+
+[bounty_magic_feet]
+items = [
+    "infinity_boots",
+    "mystic_boots_blue",
+]
+
+[bounty_magic_high_hats]
+items = [
+    "ahrims_hood",
+    "infinity_hat",
+    "mystic_hat_blue",
+]
+
+[bounty_magic_high_bodies]
+items = [
+    "ahrims_robe_top",
+    "infinity_top",
+    "mystic_robe_top_blue",
+]
+
+[bounty_magic_high_legs]
+items = [
+    "ahrims_robe_skirt",
+    "infinity_bottoms",
+    "mystic_robe_bottom_blue",
+]
+
+[bounty_magic_high_weapons]
+items = [
+    "staff_of_light",
+    "ahrims_staff",
+    "ancient_staff",
+]
+
+[bounty_hybrid_low_weapons]
+items = [
+    "dragon_scimitar",
+    "rune_scimitar",
+]
+
+[bounty_hybrid_bodies]
+items = [
+    "bandos_chestplate",
+    "fighter_torso",
+    "rune_platebody",
+]
+
+[bounty_hybrid_legs]
+items = [
+    "bandos_tassets",
+    "dragon_platelegs",
+    "rune_platelegs",
+]
+
+[bounty_hybrid_robe_tops]
+items = [
+    "ahrims_robe_top",
+    "mystic_robe_top_blue",
+    "zamorak_robe_top",
+]
+
+[bounty_hybrid_robe_bottoms]
+items = [
+    "ahrims_robe_skirt",
+    "mystic_robe_bottom_blue",
+    "zamorak_robe_bottom",
+]
+
+[bounty_magic_capes]
+items = [
+    "saradomin_cape",
+]
+
+[bounty_magic_shields]
+items = [
+    "mages_book",
+    "zamoraks_book_of_chaos",
+]
+
+[bounty_amulets_low]
+items = [
+    "amulet_of_strength",
+    "amulet_of_power",
+]
+
+[bounty_amulets]
+items = [
+    "amulet_of_glory_4",
+    "amulet_of_power",
+]
+
+[bounty_amulets_magic_low]
+items = [
+    "amulet_of_magic",
+]
+
+[bounty_rings]
+items = [
+    "berserker_ring",
+    "ring_of_life",
+]
+
+[bounty_familiars]
+items = [
+    "steel_titan_pouch",
+    "iron_titan_pouch",
+    "bunyip_pouch",
+]
+
+[bounty_ranged_elite_weapons]
+items = [
+    "chaotic_crossbow",
+    "rune_crossbow",
+]
+
+[bounty_ranged_bolts]
+items = [
+    "diamond_bolts_e",
+]
+
+[bounty_ranged_shields]
+items = [
+    "dragonfire_shield_charged",
+    "toktz_ket_xil",
+]
+
+[bounty_ranged_rings]
+items = [
+    "archers_ring",
+    "ring_of_life",
+]
+
+[bounty_ranged_amulets]
+items = [
+    "amulet_of_ranging",
+    "amulet_of_glory_4",
+    "amulet_of_power",
+]
+
+[bounty_ranged_tank_legs]
+items = [
+    "veracs_plateskirt",
+    "torags_platelegs",
+]
+
+[bounty_pure_hybrid_weapons]
+items = [
+    "abyssal_whip",
+    "dragon_scimitar",
+]
+
+# Carried to finish off a weak target with a special attack
+[bounty_melee_finishers]
+items = [
+    "dragon_dagger_p++",
+    "granite_maul",
+]
+
+[bounty_daggers]
+items = [
+    "dragon_dagger_p++",
+]

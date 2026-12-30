@@ -17,6 +17,7 @@ import content.entity.player.inv.item.tradeable
 import content.entity.player.kept.ItemsKeptOnDeath
 import content.entity.player.logEvent
 import content.entity.proj.shoot
+import content.minigame.bounty_hunter.finishingFight
 import content.quest.instance
 import content.quest.instanceLogout
 import content.skill.prayer.getActivePrayerVarKey
@@ -64,6 +65,8 @@ class PlayerDeath : Script {
             }
             dead = true
             val onDeath = Death.killed(this@levelChanged)
+            // Decided now as stopping the timers below also ends the countdown for fleeing the wilderness
+            val pvpDrop = inFullPvp || killer?.let { finishingFight(it) } == true
             strongQueue("death") {
                 steps.clear()
                 val dealer = damageDealers.maxByOrNull { it.value }
@@ -95,7 +98,16 @@ class PlayerDeath : Script {
                     // Instance exit tile only applies while actually inside one; a leftover
                     // value would send the grave and every dropped item to that old tile.
                     val tile = if (instance() != null) instanceLogout() ?: tile else tile
-                    dropItems(this, killer, tile)
+                    dropItems(this, killer, tile, pvpDrop)
+                }
+                if (killer is Player) {
+                    for (item in onDeath.loot) {
+                        // A pile of unstackable items would be lost if picked up without space for all of them
+                        val piles = if (item.def.stackable == 0) item.amount else 1
+                        repeat(piles) {
+                            FloorItems.add(tile, item.id, item.amount / piles, charges = charges(item) ?: 0, revealTicks = 180, disappearTicks = 240, owner = killer)
+                        }
+                    }
                 }
                 levels.clear()
                 runEnergy = MAX_RUN_ENERGY
@@ -111,7 +123,7 @@ class PlayerDeath : Script {
         }
     }
 
-    fun dropItems(player: Player, killer: Character?, tile: Tile) {
+    fun dropItems(player: Player, killer: Character?, tile: Tile, pvpDrop: Boolean) {
         if (player.isAdmin()) {
             return
         }
@@ -131,8 +143,7 @@ class PlayerDeath : Script {
         // Only the shields being dropped lose their charges, a protected one stays charged
         DragonfireShield.releaseCharges(player)
 
-        // inFullPvp covers wilderness + the Clan Wars FFA dangerous arena: no grave, drops go to the killer.
-        val pvpDrop = player.inFullPvp
+        // pvpDrop covers wilderness + the Clan Wars FFA dangerous arena: no grave, drops go to the killer.
         // Spawn grave
         val time = when {
             pvpDrop && killer is Player -> 0

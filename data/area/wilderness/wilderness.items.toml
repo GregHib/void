@@ -1369,6 +1369,7 @@ kept = "Vanish"
 [wilderness_manual_bounty_worlds]
 clone = "wilderness_manual_pvp_worlds"
 id = 14795
+book = "wilderness_manual_bounty_worlds"
 
 [ancient_statuette]
 id = 14876

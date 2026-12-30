@@ -16,6 +16,10 @@ import world.gregs.voidps.engine.entity.character.player.Players
 class BotCombatContext(
     val incomingAttackStyle: String?,
     private var scan: Map<Int, List<Player>>? = null,
+    /**
+     * [incomingAttackStyle] a tick ago
+     */
+    val previousAttackStyle: String? = null,
     private val spiralScanner: () -> Map<Int, List<Player>>,
 ) {
     /**
@@ -60,6 +64,7 @@ class BotCombatContext(
             val attacker = if (player.underAttack) incomingAttacker(player) else null
             return BotCombatContext(
                 incomingAttackStyle = attacker?.let { categorize(it) },
+                previousAttackStyle = bot.combatContext?.incomingAttackStyle,
                 spiralScanner = { scan(player, radius) },
             )
         }
@@ -88,7 +93,7 @@ class BotCombatContext(
             }
             val team = Target.alliedTeam(player)
             Players.forEachInRadius(player.tile, radius) { other ->
-                if (other === player || other.dead) {
+                if (other === player || other.dead || player.get<Bot>("bot")?.ignores(other) == true) {
                     return@forEachInRadius
                 }
                 if (team != null && CastleWars.playingTeam(other) == team) {

@@ -49,14 +49,14 @@ data class BotSwitchSetup(
     private fun swapNextSlot(player: Player, world: BotWorld): SwapResult {
         for ((slot, entry) in equipment) {
             val worn = player.equipped(slot)
-            if (entry.ids.contains(worn.id)) continue
+            if (entry.matches(worn.id)) continue
             val inv = player.inventory
             var invSlot = -1
             var invItemId = -1
             for (index in inv.indices) {
                 val item = inv[index]
                 if (item.slot != slot) continue
-                if (!entry.ids.contains(item.id)) continue
+                if (!entry.matches(item.id)) continue
                 invSlot = index
                 invItemId = item.def.id
                 break

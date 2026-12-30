@@ -47,7 +47,7 @@ sealed class ActionParser {
 
     object InteractPlayerParser : ActionParser() {
         override val required = setOf("option")
-        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority")
+        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority", "give_up", "kite", "step_under")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -61,7 +61,7 @@ sealed class ActionParser {
             val area = map["area"] as? String
             val chase = requirement(map, "chase").singleOrNull()
             val priority = requirement(map, "priority").singleOrNull()
-            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority)
+            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority, map["give_up"] as? Boolean ?: false, map["kite"] as? Boolean ?: false, map["step_under"] as? Boolean ?: false)
         }
     }
 
@@ -109,7 +109,7 @@ sealed class ActionParser {
         override fun parse(map: Map<String, Any>): BotAction {
             val weapon = map["weapon"] as? String ?: ""
             val fallback = map["fallback"] as? String ?: ""
-            require(weapon.isEmpty() == fallback.isEmpty()) { "spec_attack needs both 'weapon' and 'fallback', or neither for the wielded weapon, in $map." }
+            require(fallback.isEmpty() || weapon.isNotEmpty()) { "spec_attack 'fallback' needs a 'weapon' to swap back from in $map." }
             val minEnergy = map["min_energy"] as? Int ?: 250
             val condition = requirement(map, "if").singleOrNull()
             return BotSpecAttack(weapon, fallback, minEnergy, condition, map["chance"] as? Int ?: 100)
@@ -156,12 +156,16 @@ sealed class ActionParser {
         }
     }
 
+    object PlantSeedsParser : ActionParser() {
+        override fun parse(map: Map<String, Any>): BotAction = BotPlantSeeds
+    }
+
     object CastVengeanceParser : ActionParser() {
         override fun parse(map: Map<String, Any>): BotAction = BotCastVengeance
     }
 
     object CastSpellParser : ActionParser() {
-        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority")
+        override val optional = setOf("delay", "success", "radius", "family", "kite", "area", "priority", "give_up", "control")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val delay = map["delay"] as? Int ?: 0
@@ -172,7 +176,7 @@ sealed class ActionParser {
             val kite = map["kite"] as? Boolean ?: true
             val area = map["area"] as? String
             val priority = requirement(map, "priority").singleOrNull()
-            return BotCastSpell(delay, success, radius, family, kite, area, priority)
+            return BotCastSpell(delay, success, radius, family, kite, area, priority, map["give_up"] as? Boolean ?: false, map["control"] as? Boolean ?: false)
         }
     }
 
@@ -198,16 +202,17 @@ sealed class ActionParser {
     }
 
     object SwitchLoadoutParser : ActionParser() {
-        override val optional = setOf("to", "counter_attacker", "if", "cooldown", "swaps_per_tick")
+        override val optional = setOf("to", "counter_attacker", "exploit_target", "if", "cooldown", "swaps_per_tick")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val to = map["to"] as? String
             val counterAttacker = map["counter_attacker"] as? Boolean ?: false
-            require(to != null || counterAttacker) { "switch_loadout: must set 'to' or 'counter_attacker' in $map" }
+            val exploitTarget = map["exploit_target"] as? Boolean ?: false
+            require(to != null || counterAttacker || exploitTarget) { "switch_loadout: must set 'to', 'counter_attacker' or 'exploit_target' in $map" }
             val condition = requirement(map, "if").singleOrNull()
             val cooldown = map["cooldown"] as? Int ?: 3
             val swapsPerTick = map["swaps_per_tick"] as? Int ?: 1
-            return BotSwitchLoadout(to, counterAttacker, condition, cooldown, swapsPerTick)
+            return BotSwitchLoadout(to, counterAttacker, condition, cooldown, swapsPerTick, exploitTarget)
         }
     }
 
@@ -221,6 +226,29 @@ sealed class ActionParser {
             val condition = requirement(map, "if").singleOrNull()
             return BotRetreat(safeArea, regroup, condition)
         }
+    }
+
+    object HuntParser : ActionParser() {
+        override val required = setOf("spots", "target", "success")
+        override val optional = setOf("leash")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotHunt(map["spots"] as String, map["target"] as String, requirement(map, "success").single(), map["leash"] as? Int ?: 0)
+    }
+
+    object FleeParser : ActionParser() {
+        override val required = setOf("area", "if")
+        override val optional = setOf("fallback")
+
+        override fun parse(map: Map<String, Any>): BotAction {
+            val area = map["area"] as String
+            return BotFlee(area, requirement(map, "if").single(), map["fallback"] as? String ?: area)
+        }
+    }
+
+    object TakeFamiliarItemsParser : ActionParser() {
+        override val required = setOf("food")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotTakeFamiliarItems(map["food"] as Int)
     }
 
     object InterfaceParser : ActionParser() {
@@ -479,11 +507,15 @@ sealed class ActionParser {
             "summon_familiar" to SummonFamiliarParser,
             "pickup_ammo" to PickupAmmoParser,
             "cast_vengeance" to CastVengeanceParser,
+            "plant_seeds" to PlantSeedsParser,
             "cast_spell" to CastSpellParser,
             "switch_setup" to SwitchSetupParser,
             "switch_loadout" to SwitchLoadoutParser,
             "equip_loadout" to EquipLoadoutParser,
             "retreat" to RetreatParser,
+            "hunt" to HuntParser,
+            "flee" to FleeParser,
+            "take_familiar_items" to TakeFamiliarItemsParser,
             "interface_close" to CloseInterfaceParser,
             "continue" to DialogueParser,
             "enter" to EnterParser,
