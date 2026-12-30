@@ -1,0 +1,12 @@
+[fight_pits_lobby]
+x = [2394, 2404]
+y = [5169, 5175]
+
+[fight_pits_arena]
+x = [2368, 2420]
+y = [5120, 5167]
+
+# Open floor in the middle of the pit where players and creatures appear
+[fight_pits_spawn]
+x = [2392, 2403]
+y = [5141, 5165]

@@ -1,0 +1,37 @@
+[fight_pits]
+id = 373
+type = "game_screen_overlay"
+
+[.champion]
+id = 0
+
+[.foes]
+id = 1
+
+[fight_pits_orb]
+id = 374
+type = "inventory_tab"
+
+[.stop]
+id = 5
+options = { Exit = 0 }
+
+[.centre]
+id = 11
+options = { View = 0 }
+
+[.north_west]
+id = 12
+options = { View = 0 }
+
+[.north_east]
+id = 13
+options = { View = 0 }
+
+[.south_east]
+id = 14
+options = { View = 0 }
+
+[.south_west]
+id = 15
+options = { View = 0 }

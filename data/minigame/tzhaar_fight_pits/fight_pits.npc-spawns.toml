@@ -1,0 +1,3 @@
+spawns = [
+  { id = "tzhaar_mej_kah", x = 2401, y = 5173, members = true },
+]
