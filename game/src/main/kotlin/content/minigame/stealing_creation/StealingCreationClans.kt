@@ -51,7 +51,6 @@ class StealingCreationClans : Script {
 
         entered("stealing_creation_clan_lobby") {
             waiting().add(this)
-            set("no_emote_message", StealingCreationLobby.EMOTE_REFUSAL)
             set("stealing_creation_clan_arrived", GameLoop.tick)
             open("stealing_creation_clan_lobby")
             options.remove("Trade with")
@@ -93,7 +92,6 @@ class StealingCreationClans : Script {
     }
 
     private fun Player.leave() {
-        clear("no_emote_message")
         if (!waiting().remove(this)) {
             return
         }

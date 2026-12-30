@@ -7,6 +7,7 @@ import content.bot.isBot
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
+import content.entity.player.modal.tab.EmoteApi
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -38,9 +39,13 @@ import java.util.concurrent.TimeUnit
  * The free-for-all waiting enclosures. A game starts two minutes after both teams have five players.
  * https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Joining_a_game
  */
-class StealingCreationLobby : Script {
+class StealingCreationLobby :
+    Script,
+    EmoteApi {
 
     init {
+        blockEmotes("Doing an emote in the waiting area might make you miss the start of the game.") { waitingArea(tile) }
+
         objectOperate("Climb-over", "stealing_creation_stile,stealing_creation_stile_2") { (target) ->
             climbStile(target)
         }
@@ -67,7 +72,7 @@ class StealingCreationLobby : Script {
 
         // A server that stops saves those waiting inside a pen they're no longer listed for
         playerSpawn {
-            if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {
+            if (waitingArea(tile)) {
                 tele(Areas["stealing_creation_exit"].random())
             }
         }
@@ -82,7 +87,7 @@ class StealingCreationLobby : Script {
                 }
                 return@teleportTakeOff false
             }
-            if (tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]) {
+            if (waitingArea(tile)) {
                 message("A magical force prevents you from teleporting from the waiting area.") // TODO proper message
                 return@teleportTakeOff false
             }
@@ -95,6 +100,8 @@ class StealingCreationLobby : Script {
             countDown()
         }
     }
+
+    private fun waitingArea(tile: Tile) = tile in Areas["stealing_creation_blue_lobby"] || tile in Areas["stealing_creation_red_lobby"] || tile in Areas["stealing_creation_clan_lobby"]
 
     private suspend fun Player.climbStile(target: GameObject) {
         val team = if (target.id == "stealing_creation_stile") "blue" else "red"
@@ -251,7 +258,6 @@ class StealingCreationLobby : Script {
                 return
             }
             list.add(player)
-            player["no_emote_message"] = EMOTE_REFUSAL
             player.open("stealing_creation")
             refresh()
             val mystic = headMystic()
@@ -262,10 +268,7 @@ class StealingCreationLobby : Script {
             }
         }
 
-        const val EMOTE_REFUSAL = "Doing an emote in the waiting area might make you miss the start of the game."
-
         private fun Player.leaveLobby(team: String) {
-            clear("no_emote_message")
             if (!waiting(team).remove(this)) {
                 return
             }

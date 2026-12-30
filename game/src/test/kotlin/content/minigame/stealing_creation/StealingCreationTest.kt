@@ -13,6 +13,7 @@ import content.entity.combat.underAttack
 import content.entity.effect.freeze
 import content.entity.effect.transform
 import content.entity.player.effect.energy.runEnergy
+import content.entity.player.modal.tab.EmoteApi
 import content.skill.magic.spell.hasSpellItems
 import content.skill.prayer.PrayerConfigs
 import content.skill.prayer.getActivePrayerVarKey
@@ -133,10 +134,10 @@ internal class StealingCreationTest : WorldTest() {
         assertEquals(listOf(player), StealingCreationLobby.waiting("blue"))
 
         // No emotes while waiting, only until they leave
-        assertEquals(StealingCreationLobby.EMOTE_REFUSAL, player["no_emote_message", ""])
+        assertEquals("Doing an emote in the waiting area might make you miss the start of the game.", EmoteApi.refusal(player))
         player.tele(Tile(3133, 3627))
         tick()
-        assertFalse(player.contains("no_emote_message"))
+        assertNull(EmoteApi.refusal(player))
     }
 
     @Test

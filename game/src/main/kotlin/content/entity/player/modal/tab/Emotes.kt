@@ -48,7 +48,7 @@ class Emotes : Script {
         }
 
         interfaceOption(id = "emotes:*") {
-            val refusal: String? = get("no_emote_message")
+            val refusal = EmoteApi.refusal(this)
             if (refusal != null) {
                 message(refusal)
                 return@interfaceOption
