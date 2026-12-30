@@ -110,6 +110,7 @@ internal class LobbyTest : WorldTest() {
         leave(firstClient)
 
         assertEquals(listOf(second), owner.ownClan!!.members.toList())
+        verify { secondClient.appendClanChat(match { it.displayName == "first" && it.rank == ClanRank.Anyone.value && it.worldName == "Lobby" }) }
     }
 
     @Test

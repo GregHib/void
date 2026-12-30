@@ -158,8 +158,10 @@ class PlayerAccountLoader(
         player.interfaces = Interfaces(player)
         client.onDisconnecting {
             withContext(gameContext) {
-                if (Lobby.remove(player)) {
+                if (player in Lobby) {
+                    // While still in the lobby as others are told where they left from
                     Despawn.lobby(player)
+                    Lobby.remove(player)
                 }
             }
             lobbyStorage.await(player.accountName)
