@@ -37,7 +37,6 @@ class VoidKnightOutpostNpcsTest : WorldTest() {
         "terry_gord_spawn_pest_control,terry_gord_pest_control,2673,2660,0",
         "mrs_gord_spawn_pest_control,mrs_gord_pest_control,2674,2655,0",
         "mariah_spawn_pest_control,mariah_upset_pest_control,2682,2660,0",
-        "commodore_spawn_tyr_pest_control,commodore_tyr_pest_control,2683,2671,0",
         "commodore_tyr_vallutas_den,commodore_tyr_vallutas_den_2,4575,5600,0",
     )
     fun `Post-quest void knight outpost npcs talk`(id: String, postQuest: String, x: Int, y: Int, level: Int) {
@@ -65,6 +64,23 @@ class VoidKnightOutpostNpcsTest : WorldTest() {
         player.skipDialogues()
         assertNotNull(player.dialogue)
         player.dialogueOption(3)
+        player.skipDialogues()
+
+        assertNull(player.dialogue)
+    }
+
+    @Test
+    fun `Commodore Tyr asks how he can help after The Void Stares Back`() {
+        skipMissing(true)
+        val player = createPlayer(Tile(2683, 2670))
+        val tyr = createNPC("commodore_spawn_tyr_pest_control", Tile(2683, 2671))
+        assertEquals("commodore_tyr_pest_control", tyr.def(player).stringId)
+
+        player.npcOption(tyr, "Talk-to")
+        tick(1)
+        player.skipDialogues()
+        assertNotNull(player.dialogue)
+        player.dialogueOption(1)
         player.skipDialogues()
 
         assertNull(player.dialogue)
