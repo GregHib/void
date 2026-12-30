@@ -2,6 +2,7 @@ package content.skill.construction
 
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
+import content.entity.player.inv.item.toolAnimation
 import content.skill.construction.House.Companion.freeBuild
 import content.skill.construction.House.Companion.houseBase
 import content.skill.construction.House.Companion.inOwnHouse
@@ -259,7 +260,7 @@ class FurnitureCreation : Script {
             missingMaterials(materials)
             return
         }
-        anim("construction_build")
+        anim(toolAnimation("construction_build", hammers))
         set("clay_tool_used", true)
         exp(Skill.Construction, row.int("xp") / 10.0)
         clear("clay_tool_used")
@@ -330,7 +331,7 @@ class FurnitureCreation : Script {
         } else {
             placeFurniture(target.tile.zone, hotspot, furniture)
         }
-        anim(if (target.shape < ObjectShape.CENTRE_PIECE_STRAIGHT) "human_poh_build_wall" else "construction_build")
+        anim(toolAnimation(if (target.shape < ObjectShape.CENTRE_PIECE_STRAIGHT) "human_poh_build_wall" else "construction_build", hammers))
         if (furniture in combatRings && tile.zone == target.tile.zone) {
             moveToEdge()
         }

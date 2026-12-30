@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
@@ -125,6 +126,67 @@ class SacredClayRewardsTest : WorldTest() {
                 val slot = player.inventory.indexOf(id)
                 val charges = if (slot != -1) player.inventory.charges(player, slot) else player.equipment.charges(player, EquipSlot.Weapon.index)
                 assertTrue(charges < full, "$id gave no bonus")
+            }
+        }
+    }
+
+    @TestFactory
+    fun `Every reward tool is seen being used`() = listOf("sacred", "volatile").flatMap { form ->
+        val uses = mapOf<String, Pair<String, (Player) -> Unit>>(
+            "pickaxe" to (
+                "${form}_clay_pickaxe_swing_low" to { player ->
+                    player.objectOption(createObject("tin_rocks_rock_1", player.tile.addY(1)), "Mine")
+                }
+                ),
+            "hatchet" to (
+                "${form}_clay_hatchet_chop" to { player ->
+                    player.objectOption(createObject("tree", player.tile.addY(1)), "Chop down")
+                }
+                ),
+            "harpoon" to (
+                "harpoon_class_5_fish" to { player ->
+                    player.npcOption(createNPC("fishing_spot_cage_harpoon_catherby", player.tile.addY(1)), "Harpoon")
+                }
+                ),
+            "hammer" to (
+                "smith_item_${form}_clay_hammer" to { player ->
+                    player.tele(Tile(3187, 3426))
+                    player.inventory.add("bronze_bar")
+                    player.itemOnObject(GameObjects.find(Tile(3188, 3426), "anvil"), 1)
+                    tick()
+                    player.interfaceOption("smithing", "dagger_1", "Make 1 Dagger", optionIndex = 0)
+                }
+                ),
+            "needle" to (
+                "craft_leather_${form}_clay_needle" to { player ->
+                    player.inventory.add("thread")
+                    player.inventory.add("leather")
+                    player.itemOnItem(0, 2)
+                    tick(1)
+                    player.continueDialogue("dialogue_skill_creation", "choice1")
+                }
+                ),
+        )
+        uses.map { (tool, use) ->
+            dynamicTest("${form}_clay_$tool") {
+                val player = createPlayer(emptyTile)
+                for (skill in Skill.entries) {
+                    player.experience.set(skill, 14_000_000.0)
+                }
+                val id = "${form}_clay_$tool"
+                player.inventory.set(0, id, ItemDefinitions.get(id)["charges", 0])
+                val (animation, click) = use
+                val expected = AnimationDefinitions.get(animation).id
+                assertTrue(expected != -1)
+
+                click(player)
+
+                val seen = mutableSetOf(player.visuals.animation.force)
+                repeat(5) {
+                    tick()
+                    seen.add(player.visuals.animation.force)
+                }
+                assertTrue(expected in seen, "Expected $expected but saw $seen")
             }
         }
     }

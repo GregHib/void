@@ -41,7 +41,7 @@ internal class FishingTest : WorldTest() {
     }
 
     @Test
-    fun `Sacred clay harpoons catch fish with a harpoon's animation`() {
+    fun `Clay harpoons catch fish with the class five harpoon's animation`() {
         setRandom(object : FakeRandom() {
             // Enormous fish roll out of 1000 or more
             override fun nextInt(until: Int): Int = if (until >= 1000) 1 else 0
@@ -53,7 +53,7 @@ internal class FishingTest : WorldTest() {
             player.inventory.add(harpoon)
 
             player.npcOption(fishingSpot, "Harpoon")
-            assertEquals(AnimationDefinitions.get("fish_harpoon").id, AnimationDefinitions.getOrNull("fish_$harpoon")?.id, harpoon)
+            assertEquals(AnimationDefinitions.get("harpoon_class_5_fish").id, AnimationDefinitions.getOrNull("fish_$harpoon")?.id, harpoon)
             tickIf { player.inventory.spaces >= 27 }
 
             assertTrue(player.inventory.contains("raw_swordfish"), harpoon)

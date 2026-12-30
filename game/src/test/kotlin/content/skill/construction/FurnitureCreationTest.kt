@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -88,6 +89,7 @@ class FurnitureCreationTest : WorldTest() {
         assertEquals(0, player.inventory.count("plank"))
         // Double experience for building with the hammer
         assertEquals(37_224.0 + 116.0, player.experience.get(Skill.Construction))
+        assertEquals(AnimationDefinitions.get("construction_build_sacred_clay_hammer").id, player.visuals.animation.force)
     }
 
     @Test

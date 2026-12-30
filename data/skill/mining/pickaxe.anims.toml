@@ -322,3 +322,14 @@ id = 15250
 
 [rune_pickaxe_4]
 id = 4941
+
+# Both clay pickaxes share a model
+[sacred_clay_pickaxe_swing_low]
+id = 11019
+walk = false
+run = false
+
+[volatile_clay_pickaxe_swing_low]
+id = 11019
+walk = false
+run = false

@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.statement
+import content.entity.player.inv.item.toolAnimation
 import content.quest.questCompleted
 import net.pearx.kasechange.toSentenceCase
 import net.pearx.kasechange.toTitleCase
@@ -183,7 +184,7 @@ class Anvil : Script {
         }
 
         val bar = "${metal}_bar"
-        anim("smith_item")
+        anim(toolAnimation("smith_item", hammers))
         areaGfx("anvil_sparks", get("smithing_anvil_tile") ?: tile)
         weakQueue("smithing", if (first) 0 else 5) {
             inventory.transaction {
