@@ -12,6 +12,11 @@ package world.gregs.voidps.engine.data.exchange
 interface ExchangeMarket {
 
     /**
+     * Whether there's an [id] for another offer, which there might not be for long if the database can't be reached
+     */
+    fun ready(): Boolean
+
+    /**
      * An offer id no other world will use
      */
     fun id(): Int

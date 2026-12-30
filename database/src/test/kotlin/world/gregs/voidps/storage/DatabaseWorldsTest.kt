@@ -122,7 +122,7 @@ class DatabaseWorldsTest : DatabaseTest {
         assertFalse("keys" in error.message!!)
 
         silence(1)
-        world(2, mapOf("rate" to "2.0", "keys" to "a"))
+        world(3, mapOf("rate" to "2.0", "keys" to "a"))
     }
 
     @Test
@@ -131,9 +131,22 @@ class DatabaseWorldsTest : DatabaseTest {
         val second = world(2)
         assertEquals(Claim.Online, second.claim("bob"))
 
+        silence(1)
         world(1)
 
         assertEquals(Claim.Granted, second.claim("bob"))
+    }
+
+    @Test
+    fun `World already running can't be started again`() = runBlocking {
+        val first = world(1)
+        first.claim("bob")
+
+        assertThrows<IllegalStateException> { world(1) }
+        assertEquals(Claim.Held, first.claim("bob"))
+
+        first.stop()
+        assertEquals(Claim.Granted, eventually { runCatching { world(1) }.getOrNull() }.claim("bob"))
     }
 
     @Test

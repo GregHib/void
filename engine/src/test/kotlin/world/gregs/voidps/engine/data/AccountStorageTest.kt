@@ -6,6 +6,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -149,15 +151,21 @@ internal class AccountStorageTest : KoinMock() {
     }
 
     @Test
-    fun `Account which leaves the lobby while it's edited is edited again`() = runTest {
-        val worlds: Worlds = mockk(relaxed = true)
-        coEvery { worlds.claim("bob") } returnsMany listOf(Worlds.Claim.Held, Worlds.Claim.Granted)
-        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
+    fun `Account isn't edited while it's being logged in`() = runTest {
+        val locks = AccountLocks()
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(testScheduler), UnconfinedTestDispatcher(testScheduler), locks = locks)
+        locks.lock("Bob")
+        val edit = async { storage.edit("bob", { it.passwordHash = "new" }, password) }
+        delay(500)
+        assertEquals(0, writes)
 
-        assertTrue(storage.edit("bob", none, password))
+        val player = login()
+        locks.unlock("bob")
 
-        assertEquals(2, writes)
-        verify(exactly = 1) { worlds.release("bob") }
+        assertTrue(edit.await())
+        assertEquals("new", player.passwordHash)
+        assertEquals(0, writes)
+        assertTrue(locks.tryLock("bob"))
     }
 
     @Test

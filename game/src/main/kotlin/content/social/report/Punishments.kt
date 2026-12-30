@@ -2,8 +2,9 @@ package content.social.report
 
 import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withTimeout
 import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -67,9 +68,13 @@ class Punishments(
             moderator.message("Unable to find player '$displayName'.")
             return null
         }
-        // Another world which doesn't answer has their player logged out by editing the account instead
         try {
             return ask(name, type, hours, rule) ?: apply(name, type, hours, rule)
+        } catch (e: TimeoutCancellationException) {
+            // It could still be given, and giving it here as well would add a second black mark
+            logger.warn { "World of $name didn't answer." }
+            moderator.message("The world '$displayName' is on didn't answer. Check if it worked before trying again.")
+            return null
         } catch (e: IllegalStateException) {
             logger.warn(e) { "Unable to punish $name." }
             moderator.message("Unable to reach the world '$displayName' is on. Please try again in a minute.")
@@ -90,10 +95,11 @@ class Punishments(
         val reply = CompletableDeferred<Int>()
         replies[id] = reply
         worlds.send("punish", Settings.world.toString(), id.toString(), account, type.name, hours.toString(), rule?.id?.toString() ?: "", world = world)
-        val marks = withTimeoutOrNull(REPLY_MS) { reply.await() }
-        return withContext(Contexts.Game) {
-            replies.remove(id)
-            marks?.takeIf { it != NOT_HERE }
+        try {
+            val marks = withTimeout(REPLY_MS) { reply.await() }
+            return withContext(Contexts.Game) { marks.takeIf { it != NOT_HERE } }
+        } finally {
+            withContext(Contexts.Game) { replies.remove(id) }
         }
     }
 
@@ -154,6 +160,6 @@ class Punishments(
 
     private companion object {
         private const val NOT_HERE = -1
-        private const val REPLY_MS = 3_000L
+        private const val REPLY_MS = 10_000L
     }
 }

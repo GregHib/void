@@ -69,6 +69,11 @@ open class GrandExchange(
     private val logger = InlineLogger()
 
     /**
+     * Whether offers can be made, check before taking what's offered from a player
+     */
+    open fun ready(): Boolean = true
+
+    /**
      * Add an offer to sell an item starting next tick
      */
     open fun sell(player: Player, item: Item, price: Int): ExchangeOffer {

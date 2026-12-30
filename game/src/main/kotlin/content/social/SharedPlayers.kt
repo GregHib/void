@@ -4,6 +4,8 @@ import content.bot.isBot
 import content.social.clan.ClanMember
 import content.social.clan.clan
 import content.social.friend.findOnline
+import content.social.friend.friend
+import content.social.friend.toFriend
 import content.social.friend.updateFriend
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.SharedPlayer
@@ -27,12 +29,14 @@ class SharedPlayers(
     val accounts: AccountDefinitions,
 ) : Script {
 
+    private val keys = listOf("display_name", "private_status", "rights", "clan_name", "clan_join_rank", "clan_talk_rank", "clan_kick_rank", "clan_loot_rank")
+
     init {
         playerSpawn(::share)
 
         lobbySpawn(::share)
 
-        variableSet("friends_changed,clan,private_status,rights,display_name,clan_name,clan_*_rank") { _, _, _ ->
+        variableSet("friends_changed,clan,private_status,rights,display_name,clan_name,clan_*_rank,coin_share_setting") { _, _, _ ->
             share(this)
         }
 
@@ -64,9 +68,10 @@ class SharedPlayers(
             return
         }
         val variables = mutableMapOf("previous_name" to player.previousName)
-        for (key in listOf("display_name", "private_status", "rights", "clan_name", "clan_join_rank", "clan_talk_rank", "clan_kick_rank", "clan_loot_rank")) {
+        for (key in keys) {
             variables[key] = player[key] ?: continue
         }
+        variables["coin_share_setting"] = player["coin_share_setting", false].toString()
         worlds.share(
             SharedPlayer(
                 account = player.accountName,
@@ -86,8 +91,11 @@ class SharedPlayers(
             remove(shared.account)
             player = null
         }
+        val joined = player == null
+        val name = player?.name
         if (player == null) {
-            player = Player(accountName = shared.account)
+            // Sessions are lowercase, but friends and channels are listed by the name the account was created with
+            player = Player(accountName = accounts.getByAccount(shared.account)?.accountName ?: shared.account)
             player.client = RelayClient { opcode, type, packet ->
                 worlds.send("packet", shared.account, opcode.toString(), type.toString(), Base64.getEncoder().encodeToString(packet), world = shared.world)
             }
@@ -95,18 +103,45 @@ class SharedPlayers(
         }
         RemotePlayers.update(shared)
         // Set directly as nothing should react to changes which happened elsewhere
-        for (key in listOf("display_name", "private_status", "rights", "clan_name", "clan_join_rank", "clan_talk_rank", "clan_kick_rank", "clan_loot_rank")) {
+        for (key in keys) {
             val data = player.variables.data(key)
             val value = shared.variables[key]
             if (value == null) data.remove(key) else data[key] = value
         }
+        player.variables.data("coin_share_setting")["coin_share_setting"] = shared.variables["coin_share_setting"].toBoolean()
         player.variables.data("name_history")["name_history"] = listOfNotNull(shared.variables["previous_name"]?.ifEmpty { null })
         player.friends.clear()
         player.friends.putAll(shared.friends)
         player.ignores.clear()
         player.ignores.addAll(shared.ignores)
+        val definition = accounts.getByAccount(shared.account)
+        if (definition != null && definition.displayName != player.name) {
+            accounts.update(shared.account, player.name, definition.displayName)
+        }
         accounts.refreshClan(player)
         channel(player, shared.channel)
+        if (joined || name != player.name) {
+            tellFriends(player, name)
+        }
+    }
+
+    /**
+     * Friends are told by the world [player] joined or changed their name on, unless it didn't know about them yet
+     * @param previous name the [player] had before if it changed
+     */
+    private fun tellFriends(player: Player, previous: String?) {
+        val definition = accounts.getByAccount(player.accountName) ?: return
+        for (friend in Players + Lobby) {
+            if (!friend.friend(player)) {
+                continue
+            }
+            val status = toFriend(friend, definition)
+            if (previous != null) {
+                friend.updateFriend(status.copy(previousName = previous, renamed = true))
+            } else if (status.world != 0) {
+                friend.updateFriend(status)
+            }
+        }
     }
 
     private fun channel(player: Player, owner: String) {
@@ -116,10 +151,26 @@ class SharedPlayers(
         }
         val data = player.variables.data("clan")
         data.remove("clan")
-        previous?.members?.remove(player)
+        if (previous != null) {
+            previous.members.remove(player)
+            tellMembers(previous, player, ClanRank.Anyone)
+        }
         val clan = accounts.clan(accounts.getByAccount(owner)?.displayName ?: return) ?: return
         data["clan"] = clan
         clan.members.add(player)
+        tellMembers(clan, player, clan.getRank(player))
+    }
+
+    /**
+     * Only those here, as everyone else is told by the world they're on
+     */
+    private fun tellMembers(clan: Clan, player: Player, rank: ClanRank) {
+        val changed = ClanMember.of(player, rank)
+        for (member in clan.members) {
+            if (member !in RemotePlayers) {
+                member.client?.appendClanChat(changed)
+            }
+        }
     }
 
     /**
@@ -127,22 +178,17 @@ class SharedPlayers(
      */
     fun remove(account: String) {
         val player = RemotePlayers.findByAccount(account) ?: return
-        val left = ClanMember.of(player, ClanRank.Anyone)
-        RemotePlayers.remove(account)
         val clan = player.clan
         if (clan != null) {
             clan.members.remove(player)
-            for (member in clan.members) {
-                if (member !in RemotePlayers) {
-                    member.client?.appendClanChat(left)
-                }
-            }
+            tellMembers(clan, player, ClanRank.Anyone)
         }
+        RemotePlayers.remove(account)
         if (findOnline(player.name) != null) {
             return
         }
         for (friend in Players + Lobby) {
-            val rank = friend.friends[account] ?: continue
+            val rank = friend.friends[player.accountName] ?: continue
             friend.updateFriend(Friend(player.name, player.previousName, rank.value, world = 0))
         }
     }

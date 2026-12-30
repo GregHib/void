@@ -77,14 +77,46 @@ class DatabaseWorlds(
     @Volatile
     private var listener: Connection? = null
 
+    /** Whether other worlds are kept from starting with the same id, see [lock] */
+    private var locked = false
+
     private val market = DatabaseMarket(worldId, this, scope, game)
 
     override val shared = true
 
     override fun start() {
+        val connection = connect()
+        var waited = 0L
+        locked = lock(connection)
+        while (!locked && waited < LOCK_MS) {
+            // The database can take a moment to notice this world stopped when it's restarted
+            Thread.sleep(LOCK_RETRY_MS)
+            waited += LOCK_RETRY_MS
+            locked = lock(connection)
+        }
+        try {
+            join()
+        } catch (e: Exception) {
+            connection.close()
+            throw e
+        }
+        runBlocking {
+            refresh()
+            market.heartbeat()
+        }
+        scope.launch { heartbeats() }
+        scope.launch { listen(connection) }
+        logger.info { "Sharing accounts with ${others.size} other worlds." }
+    }
+
+    /**
+     * Lets other worlds know about this one, unless it can't share accounts with them
+     */
+    private fun join() {
         val own = listing()
         locking {
             val now = now()
+            check(locked || stopped(now)) { "World $worldId is already running, every world sharing accounts needs its own world.id." }
             for (row in WorldsTable.selectAll().where { WorldsTable.id neq worldId }) {
                 if (now - row[WorldsTable.heartbeat] < EXPIRY_MS) {
                     val theirs = row[WorldsTable.settings].lines().associate { it.substringBefore('=') to it.substringAfter('=') }
@@ -95,14 +127,19 @@ class DatabaseWorlds(
             WorldsTable.upsert { write(it, own, now) }
             SessionsTable.deleteWhere { world eq worldId }
         }
-        runBlocking {
-            refresh()
-            market.heartbeat()
-        }
-        scope.launch { heartbeats() }
-        scope.launch { listen() }
-        logger.info { "Sharing accounts with ${others.size} other worlds." }
     }
+
+    /**
+     * Held for as long as the [connection], so a world which crashed can start again straight away.
+     */
+    private fun lock(connection: Connection): Boolean = connection.createStatement().use { statement ->
+        statement.executeQuery("SELECT pg_try_advisory_lock($LOCK, $worldId)").use { it.next() && it.getBoolean(1) }
+    }
+
+    /**
+     * Whether whoever still holds the [lock] is gone without the database having noticed
+     */
+    private fun stopped(now: Long): Boolean = WorldsTable.select(WorldsTable.heartbeat).where { WorldsTable.id eq worldId }.any { now - it[WorldsTable.heartbeat] >= EXPIRY_MS }
 
     override fun stop() {
         scope.cancel()
@@ -251,7 +288,6 @@ class DatabaseWorlds(
         if (missing.isNotEmpty()) {
             withContext(game) {
                 for (account in missing) {
-                    logger.warn { "Session of $account was claimed by another world." }
                     handlers["kick"]?.invoke(listOf(account))
                 }
             }
@@ -334,18 +370,26 @@ class DatabaseWorlds(
         }
     }
 
-    private suspend fun listen() {
+    private fun connect(): Connection {
+        val properties = Properties().apply {
+            this["user"] = username
+            this["password"] = password
+        }
+        return DriverManager.getConnection(url, properties).also { listener = it }
+    }
+
+    private suspend fun listen(first: Connection) {
+        var next: Connection? = first
         while (scope.isActive) {
             try {
-                val properties = Properties().apply {
-                    this["user"] = username
-                    this["password"] = password
-                }
-                DriverManager.getConnection(url, properties).use { connection ->
-                    listener = connection
+                (next ?: connect().also { locked = false }).use { connection ->
+                    next = null
                     connection.createStatement().use { it.execute("LISTEN $CHANNEL") }
                     val notifications = connection.unwrap(PGConnection::class.java)
                     while (scope.isActive) {
+                        if (!locked) {
+                            locked = lock(connection)
+                        }
                         for (notification in notifications.getNotifications(LISTEN_MS) ?: continue) {
                             received(notification.parameter)
                         }
@@ -408,6 +452,9 @@ class DatabaseWorlds(
         private const val LISTEN_MS = 1_000
         private const val RECONNECT_MS = 1_000L
         private const val CHANNEL = "worlds"
+        private const val LOCK = 0x766f6964
+        private const val LOCK_MS = 2_000L
+        private const val LOCK_RETRY_MS = 100L
         private const val PLAYER = "player"
         private const val SEPARATOR = "\u001F"
 

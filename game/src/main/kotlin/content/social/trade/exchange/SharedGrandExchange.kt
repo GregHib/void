@@ -43,6 +43,8 @@ class SharedGrandExchange(
     private val fills = mutableListOf<ExchangeFill>()
     private val limited = mutableSetOf<Pair<String, String>>()
 
+    override fun ready(): Boolean = market.ready()
+
     override fun sell(player: Player, item: Item, price: Int): ExchangeOffer {
         placed.add(player)
         AuditLog.event(player, "sell_offer", item, price)

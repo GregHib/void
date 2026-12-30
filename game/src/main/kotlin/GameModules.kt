@@ -104,7 +104,7 @@ private fun Scope.sharedWorlds(): Worlds {
     )
     val listing: () -> WorldListing = { worldList().single() }
     val present: () -> Set<String> = {
-        (Players.filter { !it.contains("bot") && !it["logged_out", false] } + Lobby).mapTo(HashSet()) { it.accountName.lowercase() }
+        (Players.filter { !it.contains("bot") } + Lobby).mapTo(HashSet()) { it.accountName.lowercase() }
     }
     val saving: (String) -> Boolean = { account -> get<SaveQueue>().saving(account) }
     return Class.forName("world.gregs.voidps.storage.DatabaseWorlds").constructors.first().newInstance(

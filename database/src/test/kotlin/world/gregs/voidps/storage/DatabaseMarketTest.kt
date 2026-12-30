@@ -2,6 +2,7 @@ package world.gregs.voidps.storage
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -44,6 +45,27 @@ class DatabaseMarketTest : DatabaseTest {
 
         assertEquals(500, ids.toSet().size)
         assertTrue(ids.all { it > 500 })
+    }
+
+    @Test
+    fun `Offer ids aren't reserved twice while another world starts`() = runBlocking {
+        val first = World(1)
+        val second = World(2)
+
+        val ids = async(Dispatchers.IO) { List(3000) { first.market.id() } }
+        while (!ids.isCompleted) {
+            second.market.start(second)
+        }
+
+        val all = ids.await() + List(300) { second.market.id() }
+        assertEquals(all.size, all.toSet().size)
+    }
+
+    @Test
+    fun `Prices aren't replaced until there are shared ones`() {
+        val world = World(1)
+        assertTrue(world.leading)
+        assertEquals(0, world.priced)
     }
 
     @Test
@@ -224,6 +246,7 @@ class DatabaseMarketTest : DatabaseTest {
         val filled = CopyOnWriteArrayList<String>()
         val active = CopyOnWriteArrayList<String>()
         val prices = ConcurrentHashMap<String, Int>()
+        var priced = 0
         val polled = CopyOnWriteArrayList<ExchangeRequest>()
 
         val worlds = DatabaseWorlds(id, mapOf("rate" to "1.0"), DatabaseTest.url, DatabaseTest.username, DatabaseTest.PASSWORD, game, { WorldListing(id, 0) }, { present }, { false })
@@ -282,6 +305,7 @@ class DatabaseMarketTest : DatabaseTest {
         }
 
         override fun prices(prices: Map<String, Int>) {
+            priced++
             this.prices.putAll(prices)
         }
     }

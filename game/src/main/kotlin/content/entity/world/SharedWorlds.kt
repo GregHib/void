@@ -1,5 +1,6 @@
 package content.entity.world
 
+import com.github.michaelbull.logging.InlineLogger
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.PlayerAccountLoader
 import world.gregs.voidps.engine.data.AccountManager
@@ -15,6 +16,7 @@ class SharedWorlds(
     val accounts: AccountManager,
     val loader: PlayerAccountLoader,
 ) : Script {
+    private val logger = InlineLogger()
 
     init {
         worlds.receive("account") { (account) ->
@@ -29,6 +31,10 @@ class SharedWorlds(
     fun kick(account: String) {
         Script.launch {
             val player = (Players + Lobby).firstOrNull { it.accountName.equals(account, ignoreCase = true) } ?: return@launch
+            if (player["logged_out", false]) {
+                return@launch
+            }
+            logger.warn { "Logging out $account as another world is using or changing their account." }
             accounts.logout(player, safely = false)
         }
     }

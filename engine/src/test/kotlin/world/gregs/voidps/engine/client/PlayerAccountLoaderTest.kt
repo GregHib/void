@@ -32,7 +32,9 @@ import world.gregs.voidps.network.login.Registration
 import world.gregs.voidps.network.login.protocol.encode.login
 import world.gregs.voidps.network.login.registration.RegistrationResponse
 import world.gregs.voidps.type.Tile
+import java.io.IOException
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -110,7 +112,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
             override fun accounts(): List<PlayerSave> = listOfNotNull(playerSave)
         }
         saveQueue = SaveQueue(storage, scope = TestScope())
-        definitions = AccountDefinitions(mutableMapOf("name" to AccountDefinition("name", "oldName", "", "hash")), mutableMapOf("accountname" to "name"))
+        definitions = AccountDefinitions(mutableMapOf("name" to AccountDefinition("accountName", "name", "", "hash")), mutableMapOf("accountname" to "name"))
         accounts = mockk(relaxed = true)
         // Mirrors AccountManager.create: an explicit display name, otherwise a placeholder for email accounts
         every { accounts.create(any(), any(), any()) } answers {
@@ -357,11 +359,82 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         verify(exactly = 2) { worlds.release("name") }
     }
 
+    @Test
+    fun `Account is released when loading fails`() = runTest {
+        storage = object : Storage by storage {
+            override fun load(accountName: String) = throw IOException("Connection lost")
+        }
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
+
+        assertFailsWith<IOException> { loader.load(client, "name", "pass", 2) }
+        assertFailsWith<IOException> { loader.loadLobby(client, "name", "pass") }
+
+        verify(exactly = 2) { worlds.release("name") }
+        assertTrue(locks.tryLock("name"))
+    }
+
+    @Test
+    fun `Slow claim is still used`() = runTest {
+        playerSave = save()
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } coAnswers {
+            delay(3000)
+            Worlds.Claim.Granted
+        }
+
+        assertNotNull(loader.loadLobby(client, "name", "pass"))
+        verify(exactly = 0) { worlds.release(any()) }
+    }
+
+    @Test
+    fun `Login waits for the account to be edited`() = runTest {
+        playerSave = save()
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
+        locks.lock("name")
+
+        assertNull(loader.loadLobby(client, "name", "pass"))
+        coVerify(exactly = 0) { worlds.claim(any()) }
+        coVerify { client.disconnect(Response.TRANSFERRING_PROFILE, 0) }
+
+        launch {
+            delay(200)
+            locks.unlock("name")
+        }
+        assertNotNull(loader.loadLobby(client, "name", "pass"))
+    }
+
+    @Test
+    fun `Session isn't given up by leaving the lobby until the account was edited`() = runTest {
+        playerSave = save()
+        val leave = slot<suspend () -> Unit>()
+        val client: Client = mockk(relaxed = true)
+        every { client.onDisconnecting(capture(leave)) } just Runs
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
+        loader.loadLobby(client, "name", "pass")
+        locks.lock("name")
+
+        val left = launch { leave.captured() }
+        delay(500)
+        verify(exactly = 0) { worlds.release(any()) }
+
+        locks.unlock("name")
+        left.join()
+        verify(exactly = 1) { worlds.release("name") }
+    }
+
+    private val locks = AccountLocks()
+
     private fun shareAccounts(): Worlds {
         val worlds: Worlds = mockk(relaxed = true)
         every { worlds.shared } returns true
         every { worlds.list() } returns worldList()
-        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(), lobbyStorage, worlds)
+        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(), lobbyStorage, worlds, locks)
         return worlds
     }
 

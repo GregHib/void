@@ -124,20 +124,28 @@ internal class PunishmentsTest : WorldTest() {
     }
 
     @Test
-    fun `Account is punished here if its world doesn't have it or doesn't answer`() = runTest {
+    fun `Account is punished here if its world doesn't have it`() = runTest {
         val worlds = worlds()
         createAccount("offender")
         every { worlds.world("offender") } returns 2
-        val punishments = punishments(worlds)
-
-        assertEquals(0, punishments.punish(moderator, "offender", Punishment.Mute))
-        assertTrue(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
-
         every { worlds.send("punish", *anyVararg(), world = 2) } answers {
-            received.getValue("punished").invoke(listOf("2", "-1"))
+            received.getValue("punished").invoke(listOf("1", "-1"))
         }
-        assertEquals(1, punishments.punish(moderator, "offender", Punishment.Unmute))
+
+        assertEquals(0, punishments(worlds).punish(moderator, "offender", Punishment.Mute))
+        assertTrue(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
+    }
+
+    @Test
+    fun `Account isn't punished again here if its world doesn't answer`() = runTest {
+        val worlds = worlds()
+        createAccount("offender")
+        every { worlds.world("offender") } returns 2
+
+        assertNull(punishments(worlds).punish(moderator, "offender", Punishment.Mute))
+
         assertFalse(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
+        assertTrue(moderator.containsMessage("The world 'offender' is on didn't answer."))
     }
 
     @Test

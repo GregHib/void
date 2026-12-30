@@ -55,6 +55,11 @@ class GrandExchangeConfirm(val exchange: GrandExchange) : Script {
                 message("The total value of your offer cannot exceed 2147m coins.")
                 return@interfaceOption
             }
+            if (!exchange.ready()) {
+                // TODO proper message
+                message("The Grand Exchange is unavailable at the moment. Please try again in a minute.")
+                return@interfaceOption
+            }
             when (get("grand_exchange_page", "offers")) {
                 "buy" -> {
                     val total = price * amount

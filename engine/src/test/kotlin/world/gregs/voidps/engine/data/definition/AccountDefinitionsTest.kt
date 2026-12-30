@@ -72,6 +72,24 @@ class AccountDefinitionsTest {
     }
 
     @Test
+    fun `Account given another's old display name isn't mistaken for it`() {
+        definitions.merge(mapOf("one" to definition("one", "Bob", hash = "one_hash")), emptyMap()) { false }
+
+        // First changed theirs on another world
+        definitions.merge(mapOf("two" to definition("two", "Bob", hash = "two_hash")), emptyMap()) { false }
+
+        assertEquals("two", definitions.getByAccount("two")?.accountName)
+        assertEquals("two_hash", definitions.getByAccount("two")?.passwordHash)
+        assertNull(definitions.getByAccount("one"))
+
+        definitions.merge(mapOf("one" to definition("one", "Joe", hash = "one_hash")), emptyMap()) { false }
+
+        assertEquals("one", definitions.get("Joe")?.accountName)
+        assertEquals("one_hash", definitions.getByAccount("one")?.passwordHash)
+        assertEquals("two", definitions.get("Bob")?.accountName)
+    }
+
+    @Test
     fun `Merge adds new definitions and display names`() {
         val definition = definition("new_account", "Newbie", hash = "hash")
 

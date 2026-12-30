@@ -2,12 +2,14 @@ package world.gregs.voidps.engine.client
 
 import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import world.gregs.voidps.engine.client.ui.Interfaces
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.AccountLocks
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.SaveQueue
@@ -53,6 +55,7 @@ class PlayerAccountLoader(
     private val gameContext: CoroutineDispatcher,
     private val lobbyStorage: LobbyStorage,
     private val worlds: Worlds = Worlds.Single,
+    private val locks: AccountLocks = AccountLocks(),
 ) : AccountLoader,
     AccountCreator {
     private val logger = InlineLogger()
@@ -75,14 +78,7 @@ class PlayerAccountLoader(
                 client.disconnect(Response.GAME_UPDATE)
                 return null
             }
-            if (!claim(client, username, toLobby = false)) {
-                return null
-            }
-            val instructions = loadWorld(client, username, passwordHash, displayMode)
-            if (instructions == null) {
-                worlds.release(username)
-            }
-            return instructions
+            return claimed(client, username, toLobby = false) { loadWorld(client, username, passwordHash, displayMode) }
         } catch (e: IllegalStateException) {
             logger.trace(e) { "Error loading player account" }
             client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
@@ -119,14 +115,55 @@ class PlayerAccountLoader(
             return null
         }
         val username = storedName(username)
-        if (!claim(client, username, toLobby = true)) {
+        return claimed(client, username, toLobby = true) { joinLobby(client, username, passwordHash) }
+    }
+
+    /**
+     * Holds the session of [username] while they're logged in with [load], giving it up again if they couldn't be
+     */
+    private suspend fun claimed(client: Client, username: String, toLobby: Boolean, load: suspend () -> SendChannel<Instruction>?): SendChannel<Instruction>? {
+        if (!departed(client, username, toLobby)) {
             return null
         }
-        val instructions = joinLobby(client, username, passwordHash)
-        if (instructions == null) {
-            worlds.release(username)
+        if (!lock(username)) {
+            transferring(client)
+            return null
         }
-        return instructions
+        try {
+            if (!claim(client, username)) {
+                return null
+            }
+            var instructions: SendChannel<Instruction>? = null
+            try {
+                instructions = load()
+                return instructions
+            } finally {
+                if (instructions == null && !online(username)) {
+                    worlds.release(username)
+                }
+            }
+        } finally {
+            locks.unlock(username)
+        }
+    }
+
+    /**
+     * Whether they got in before something went wrong, in which case logging out gives up their session
+     */
+    private suspend fun online(username: String) = withContext(NonCancellable + gameContext) {
+        Players.findByAccount(username) != null || Lobby.findByAccount(username) != null
+    }
+
+    private suspend fun lock(username: String): Boolean {
+        var waited = 0L
+        while (!locks.tryLock(username)) {
+            if (waited >= CLAIM_MS) {
+                return false
+            }
+            delay(WAIT_MS)
+            waited += WAIT_MS
+        }
+        return true
     }
 
     private suspend fun joinLobby(client: Client, username: String, passwordHash: String): SendChannel<Instruction>? {
@@ -169,7 +206,13 @@ class PlayerAccountLoader(
                 }
             }
             lobbyStorage.await(player.accountName)
-            worlds.release(player.accountName)
+            // After anyone editing the account, who needs the session to save it
+            locks.lock(player.accountName)
+            try {
+                worlds.release(player.accountName)
+            } finally {
+                locks.unlock(player.accountName)
+            }
         }
         withContext(gameContext) {
             client.loginLobby(
@@ -200,7 +243,7 @@ class PlayerAccountLoader(
      * removed and saved otherwise their account would be loaded without their latest changes.
      * @return false if the [client] was turned away
      */
-    private suspend fun claim(client: Client, username: String, toLobby: Boolean): Boolean {
+    private suspend fun departed(client: Client, username: String, toLobby: Boolean): Boolean {
         val departed = withTimeoutOrNull(DEPART_MS) {
             lobbyStorage.await(username)
             while (saveQueue.saving(username) || withContext(gameContext) { Players.findByAccount(username) != null }) {
@@ -216,20 +259,30 @@ class PlayerAccountLoader(
             client.disconnect(Response.ACCOUNT_ONLINE)
             return false
         }
-        val claim = withTimeoutOrNull(CLAIM_MS) {
-            var claim = worlds.claim(username)
-            var waited = 0L
-            while (claim == Worlds.Claim.Leaving || claim == Worlds.Claim.Online && waited < NOTICE_MS) {
-                delay(WAIT_MS)
-                waited += WAIT_MS
-                claim = worlds.claim(username)
+        return true
+    }
+
+    /**
+     * Never cancelled while claiming, as the session could be held without anyone knowing to give it up
+     * @return false if the [client] was turned away
+     */
+    private suspend fun claim(client: Client, username: String): Boolean {
+        var waited = 0L
+        var claim: Worlds.Claim
+        while (true) {
+            val start = System.currentTimeMillis()
+            claim = worlds.claim(username)
+            waited += System.currentTimeMillis() - start
+            if (!(claim == Worlds.Claim.Leaving && waited < CLAIM_MS || claim == Worlds.Claim.Online && waited < NOTICE_MS)) {
+                break
             }
-            claim
+            delay(WAIT_MS)
+            waited += WAIT_MS
         }
         when (claim) {
             Worlds.Claim.Granted, Worlds.Claim.Held -> return true
             Worlds.Claim.Online -> client.disconnect(Response.ACCOUNT_ONLINE)
-            else -> transferring(client)
+            Worlds.Claim.Leaving -> transferring(client)
         }
         return false
     }

@@ -22,6 +22,7 @@ class AccountStorage(
     private val gameContext: CoroutineDispatcher,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val worlds: Worlds = Worlds.Single,
+    private val locks: AccountLocks = AccountLocks(),
 ) {
 
     /**
@@ -31,19 +32,22 @@ class AccountStorage(
      */
     suspend fun edit(accountName: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
         val name = definitions.getByAccount(accountName)?.accountName ?: return false
+        locks.lock(name)
+        try {
+            return change(name, online, offline)
+        } finally {
+            locks.unlock(name)
+        }
+    }
+
+    private suspend fun change(name: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
         if (withContext(gameContext) { editLive(name, online, offline) }) {
             worlds.send("account", name)
             return true
         }
-        var claimed = claim(name)
+        val claimed = claim(name)
         val save = try {
-            var save = withContext(io) { storage.edit(name, offline) } ?: return false
-            if (!claimed && claim(name)) {
-                // They left the lobby meanwhile, giving up the session needed to save them
-                claimed = true
-                save = withContext(io) { storage.edit(name, offline) } ?: return false
-            }
-            save
+            withContext(io) { storage.edit(name, offline) } ?: return false
         } finally {
             if (claimed) {
                 worlds.release(name)

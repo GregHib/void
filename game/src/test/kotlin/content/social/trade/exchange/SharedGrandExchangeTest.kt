@@ -280,6 +280,8 @@ class SharedGrandExchangeTest : WorldTest() {
             fills.add(fill.copy(number = fills.size + 1))
         }
 
+        override fun ready() = true
+
         override fun id() = ++id
 
         override fun submit(request: ExchangeRequest, submitted: () -> Unit) {

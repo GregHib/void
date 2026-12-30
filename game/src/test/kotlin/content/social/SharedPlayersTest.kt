@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.SharedPlayer
+import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.RemotePlayers
@@ -145,6 +146,49 @@ internal class SharedPlayersTest : WorldTest() {
             client.sendFriendsList(listOf(Friend("remote", "", world = 0)))
             client.appendClanChat(Member("remote", 2, ClanRank.Anyone.value, "World 2"))
         }
+    }
+
+    @Test
+    fun `Friends here are told about players their world didn't know to tell`() {
+        val (player, client) = createClient("player")
+        player.friends["remote"] = ClanRank.Friend
+        player.friends["hidden"] = ClanRank.Friend
+
+        remote("remote")
+        remote("hidden", variables = mapOf("private_status" to "off"))
+
+        verify(exactly = 1) { client.sendFriendsList(any()) }
+        verify { client.sendFriendsList(match { it.single().name == "remote" && it.single().world == 2 }) }
+    }
+
+    @Test
+    fun `Name changed on another world is changed here`() {
+        val (player, client) = createClient("player")
+        player.friends["Remote"] = ClanRank.Friend
+        val accounts = get<AccountDefinitions>()
+        accounts.add(Player(accountName = "Remote"))
+        val shared = SharedPlayer("remote", 2, false, mapOf("previous_name" to "", "clan_name" to "channel"), emptyMap(), emptyList(), "")
+        players.update(shared)
+        assertEquals("Remote", accounts.getByAccount("remote")?.displayName)
+
+        players.update(shared.copy(variables = shared.variables + ("display_name" to "Renamed")))
+
+        assertEquals("Renamed", accounts.getByAccount("remote")?.displayName)
+        assertTrue(accounts.taken("renamed", except = "player"))
+        assertNull(accounts.get("remote"))
+        assertEquals("Remote", accounts.clan("renamed")?.owner)
+        verify { client.sendFriendsList(match { it.single().renamed && it.single().name == "Renamed" && it.single().previousName == "Remote" }) }
+
+        // Until it's saved storage has the old name
+        accounts.merge(mapOf("remote" to AccountDefinition("Remote", "Remote", "", "changed")), emptyMap()) { false }
+        assertEquals(AccountDefinition("Remote", "Renamed", "Remote", "changed"), accounts.getByAccount("remote"))
+    }
+
+    @Test
+    fun `CoinShare is kept on other worlds`() {
+        remote("owner", variables = mapOf("clan_name" to "channel", "coin_share_setting" to "true"))
+
+        assertTrue(get<AccountDefinitions>().clan("owner")!!.coinShare)
     }
 
     private fun remote(

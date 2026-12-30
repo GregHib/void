@@ -3,6 +3,7 @@ package world.gregs.voidps.engine.data.definition
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.RemotePlayers
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.name
@@ -45,7 +46,8 @@ class AccountDefinitions(
     )
 
     fun update(accountName: String, newName: String, previousDisplayName: String) {
-        val definition = definitions.remove(previousDisplayName.lowercase()) ?: return
+        val definition = getByAccount(accountName) ?: return
+        definitions.remove(definition.displayName.lowercase())
         definitions[newName.lowercase()] = definition
         clans.remove(previousDisplayName.lowercase())?.let {
             it.ownerDisplayName = newName
@@ -67,8 +69,12 @@ class AccountDefinitions(
 
     fun clan(displayName: String) = clans[displayName.lowercase()]
 
+    /**
+     * @return null if [accountName] doesn't exist, or another account has since been given its last known display name
+     */
     fun getByAccount(accountName: String): AccountDefinition? {
-        return get(displayNames[accountName.lowercase()] ?: return null)
+        val definition = get(displayNames[accountName.lowercase()] ?: return null) ?: return null
+        return definition.takeIf { it.accountName.equals(accountName, ignoreCase = true) }
     }
 
     fun get(displayName: String) = definitions[displayName.lowercase()]
@@ -111,17 +117,20 @@ class AccountDefinitions(
         skip: (accountName: String) -> Boolean,
     ): Int {
         var count = 0
-        for ((_, definition) in names) {
-            if (skip(definition.accountName)) {
+        for ((_, stored) in names) {
+            if (skip(stored.accountName)) {
                 continue
             }
-            val displayName = displayNames[definition.accountName.lowercase()]?.lowercase() ?: definition.displayName.lowercase()
-            val existing = definitions[displayName]
+            // Players on other worlds could have changed their name since they were last saved
+            val name = RemotePlayers.findByAccount(stored.accountName)?.name ?: stored.displayName
+            val definition = if (name == stored.displayName) stored else stored.copy(displayName = name, previousName = stored.displayName)
+            val existing = getByAccount(definition.accountName)
             if (existing == null) {
-                definitions[displayName] = definition
+                definitions[definition.displayName.lowercase()] = definition
             } else if (existing == definition) {
                 continue
             } else {
+                val displayName = existing.displayName.lowercase()
                 definitions.remove(displayName)
                 definitions[definition.displayName.lowercase()] = existing
                 existing.displayName = definition.displayName
@@ -138,7 +147,7 @@ class AccountDefinitions(
             }
             val name = clan.ownerDisplayName.lowercase()
             val existing = clans[name]
-            if (existing == null) {
+            if (existing == null || existing.owner != clan.owner) {
                 clans[name] = clan
             } else {
                 existing.ownerDisplayName = clan.ownerDisplayName

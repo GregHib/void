@@ -5,6 +5,9 @@ import WorldTest
 import containsMessage
 import content.entity.player.bank.bank
 import interfaceOption
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import kotlinx.coroutines.test.runTest
 import npcOption
 import org.junit.jupiter.api.BeforeEach
@@ -205,6 +208,24 @@ class GrandExchangeTest : WorldTest() {
         assertEquals(OfferState.CompletedBuy, buyer.offers[0].state)
         assertTrue(exchange.offers.buying("air_rune").isEmpty())
         assertFalse(exchange.offers.active(buyer.offers[0]))
+    }
+
+    @Test
+    fun `Nothing is taken while offers can't be made`() {
+        val seller = createPlayer(Tile(3164, 3487), "seller")
+        seller.inventory.add("air_rune", 100)
+        sell(seller, "air_rune")
+        mockkObject(exchange)
+        every { exchange.ready() } returns false
+        try {
+            confirm(seller)
+        } finally {
+            unmockkObject(exchange)
+        }
+
+        assertEquals(100, seller.inventory.count("air_rune"))
+        assertTrue(seller.offers.all { it.isEmpty() })
+        assertTrue(seller.containsMessage("The Grand Exchange is unavailable"))
     }
 
     @Test

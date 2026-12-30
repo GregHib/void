@@ -44,9 +44,10 @@ fun engineModule() = module {
     single { AccountManager(get(), get(), get(), AppearanceOverrides().apply { load() }, get()) }
     single { AccountDefinitionsReloader(get(), get(), get()) }
     // IO
-    single { PlayerAccountLoader(get(), get(), get(), get(), get(), Contexts.Game, get(), get()) }
+    single { PlayerAccountLoader(get(), get(), get(), get(), get(), Contexts.Game, get(), get(), get()) }
     single(createdAtStart = true) { AccountDefinitions().load() }
-    single { AccountStorage(OfflineStorage(get()), get(), get(), Contexts.Game, worlds = get()) }
+    single { AccountStorage(OfflineStorage(get()), get(), get(), Contexts.Game, worlds = get(), locks = get()) }
+    single { AccountLocks() }
     single { LobbyStorage(get()) }
     // Map
     single { DynamicZones(get()) }

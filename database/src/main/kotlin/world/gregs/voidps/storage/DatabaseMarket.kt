@@ -57,21 +57,31 @@ internal class DatabaseMarket(
     /** Requests given to [poll] which haven't been committed yet */
     private val polled = HashSet<Int>()
 
+    override fun ready(): Boolean {
+        reserveIds()
+        return ids.isNotEmpty()
+    }
+
     override fun id(): Int {
-        if (ids.size < MIN_IDS && loadingIds.compareAndSet(false, true)) {
-            scope.launch(ordered) {
-                try {
-                    loadIds()
-                } catch (e: Exception) {
-                    logger.error(e) { "Error reserving exchange offer ids." }
-                } finally {
-                    loadingIds.set(false)
-                }
-            }
-        }
+        reserveIds()
         while (true) {
             ids.poll()?.let { return it }
             loadIds()
+        }
+    }
+
+    private fun reserveIds() {
+        if (ids.size >= MIN_IDS || !loadingIds.compareAndSet(false, true)) {
+            return
+        }
+        scope.launch(ordered) {
+            try {
+                loadIds()
+            } catch (e: Exception) {
+                logger.error(e) { "Error reserving exchange offer ids." }
+            } finally {
+                loadingIds.set(false)
+            }
         }
     }
 
@@ -87,13 +97,13 @@ internal class DatabaseMarket(
         this.world = world
         locking {
             exec("CREATE SEQUENCE IF NOT EXISTS $SEQUENCE AS INTEGER")
+            // Skips ids in use one by one, as setting the value could undo ids being reserved by other worlds
             exec(
                 """
-                SELECT setval('$SEQUENCE', GREATEST(
-                    (SELECT last_value FROM $SEQUENCE),
-                    (SELECT COALESCE(MAX(id), 1) FROM ${OffersTable.tableName}),
-                    (SELECT COALESCE(MAX(id), 1) FROM ${ActiveOffersTable.tableName})
-                ))
+                SELECT COUNT(nextval('$SEQUENCE')) FROM generate_series(1, GREATEST(
+                    (SELECT COALESCE(MAX(id), 0) FROM ${OffersTable.tableName}),
+                    (SELECT COALESCE(MAX(id), 0) FROM ${ActiveOffersTable.tableName})
+                ) - (SELECT last_value FROM $SEQUENCE) + 1)
                 """.trimIndent(),
             ) {}
         }
@@ -119,7 +129,9 @@ internal class DatabaseMarket(
                 requests.clear()
                 polled.clear()
                 loaded = term
-                world.prices(prices)
+                if (prices.isNotEmpty()) {
+                    world.prices(prices)
+                }
                 world.lead(limits)
             }
             logger.info { "Matching the exchange offers of every world." }
