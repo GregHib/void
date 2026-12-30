@@ -272,10 +272,12 @@ object Target {
                     return 160
                 }
             }
-            if (source.id == "corporeal_beast" && (Hit.meleeType(type) || type == "magic")) {
-                if (target is Player && Equipment.isCorpbaneWeapon(weapon.id) && target.combatStyle == "stab") {
-                    return damage
-                }
+        }
+        // Everything but magic and stabbing with a spear, or the effect of ruby bolts, does half damage
+        // https://runescape.wiki/w/Corporeal_Beast?oldid=3871812
+        if (source is Player && target is NPC && target.id == "corporeal_beast" && !source.hasClock("blood_forfeit")) {
+            val stab = type == "stab" || (type == "melee" && source.combatStyle == "stab")
+            if (type == "range" || (Hit.meleeType(type) && !(stab && Equipment.isSpear(weapon.id)))) {
                 return damage / 2
             }
         }
