@@ -47,7 +47,7 @@ sealed class ActionParser {
 
     object InteractPlayerParser : ActionParser() {
         override val required = setOf("option")
-        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority", "give_up", "kite")
+        override val optional = setOf("delay", "success", "radius", "loot_over_value", "loot_strategy", "area", "chase", "priority", "give_up", "kite", "step_under")
 
         override fun parse(map: Map<String, Any>): BotAction {
             val option = map["option"] as String
@@ -61,7 +61,7 @@ sealed class ActionParser {
             val area = map["area"] as? String
             val chase = requirement(map, "chase").singleOrNull()
             val priority = requirement(map, "priority").singleOrNull()
-            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority, map["give_up"] as? Boolean ?: false, map["kite"] as? Boolean ?: false)
+            return BotFightPlayer(delay, success, radius, lootOverValue, lootStrategy, area, chase, priority, map["give_up"] as? Boolean ?: false, map["kite"] as? Boolean ?: false, map["step_under"] as? Boolean ?: false)
         }
     }
 
@@ -154,6 +154,10 @@ sealed class ActionParser {
             val condition = requirement(map, "if").singleOrNull()
             return BotEatFood(healPercentage, condition)
         }
+    }
+
+    object PlantSeedsParser : ActionParser() {
+        override fun parse(map: Map<String, Any>): BotAction = BotPlantSeeds
     }
 
     object CastVengeanceParser : ActionParser() {
@@ -503,6 +507,7 @@ sealed class ActionParser {
             "summon_familiar" to SummonFamiliarParser,
             "pickup_ammo" to PickupAmmoParser,
             "cast_vengeance" to CastVengeanceParser,
+            "plant_seeds" to PlantSeedsParser,
             "cast_spell" to CastSpellParser,
             "switch_setup" to SwitchSetupParser,
             "switch_loadout" to SwitchLoadoutParser,

@@ -76,6 +76,7 @@ inventory = [
     { id = "super_restore_4", min = 2 },
     { id = "saradomin_brew_4", min = 2 },
     { id = "dragon_claws", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 12 },
 ]
 
@@ -110,6 +111,7 @@ inventory = [
     { id = "super_restore_4", min = 3 },
     { id = "saradomin_brew_4", min = 2 },
     { id = "dragon_claws", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 9 },
     { gear = "bounty_familiars", usable = true, optional = true },
 ]
@@ -137,6 +139,7 @@ inventory = [
     { id = "earth_rune", min = 500 },
     { id = "super_restore_4", min = 3 },
     { id = "saradomin_brew_4", min = 2 },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 10 },
     { gear = "bounty_familiars", usable = true, optional = true },
 ]
@@ -264,6 +267,7 @@ inventory = [
     { id = "super_restore_4", min = 3 },
     { id = "saradomin_brew_4", min = 3 },
     { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 11 },
 ]
 
@@ -287,6 +291,7 @@ inventory = [
     { id = "super_restore_4", min = 2 },
     { id = "saradomin_brew_4", min = 2 },
     { id = "dragon_claws", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 12 },
 ]
 
@@ -365,7 +370,8 @@ inventory = [
     { id = "chaos_rune", min = 1000 },
     { id = "air_rune", min = 2000 },
     { id = "dragon_claws", min = 1, equippable = true, optional = true },
-    { id = "shark", min = 13 },
+    { id = "mithril_seeds", min = 20 },
+    { id = "shark", min = 12 },
 ]
 
 [bounty_magic_modern]
@@ -392,7 +398,8 @@ inventory = [
     { id = "water_rune", min = 1000 },
     { id = "earth_rune", min = 1000 },
     { id = "dragon_claws", min = 1, equippable = true },
-    { id = "shark", min = 10 },
+    { id = "mithril_seeds", min = 20 },
+    { id = "shark", min = 9 },
 ]
 
 [bounty_hybrid_70]
@@ -445,6 +452,7 @@ inventory = [
     { id = "super_restore_4", min = 3 },
     { id = "saradomin_brew_4", min = 2 },
     { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 12 },
 ]
 
@@ -478,6 +486,7 @@ inventory = [
     { id = "super_restore_4", min = 3 },
     { id = "saradomin_brew_4", min = 3 },
     { id = "dragon_claws", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 11 },
 ]
 
@@ -511,6 +520,7 @@ inventory = [
     { id = "super_restore_4", min = 2 },
     { id = "saradomin_brew_4", min = 3 },
     { id = "dragon_claws", min = 1, equippable = true },
+    { id = "mithril_seeds", min = 20 },
     { id = "shark", min = 10 },
 ]
 ammo = { id = "runite_bolts", min = 500 }
@@ -554,7 +564,8 @@ inventory = [
     { id = "saradomin_brew_4", min = 3 },
     { id = "dragon_claws", min = 1, equippable = true },
     { id = "knife", min = 1 },
-    { id = "shark", min = 11 },
+    { id = "mithril_seeds", min = 20 },
+    { id = "shark", min = 10 },
 ]
 
 [bounty_mage_bank_tribrid]
@@ -578,7 +589,8 @@ inventory = [
     { id = "saradomin_brew_4", min = 3 },
     { id = "dragon_claws", min = 1, equippable = true },
     { id = "knife", min = 1 },
-    { id = "shark", min = 10 },
+    { id = "mithril_seeds", min = 20 },
+    { id = "shark", min = 9 },
 ]
 ammo = { id = "runite_bolts", min = 500 }
 
@@ -609,5 +621,6 @@ inventory = [
     { id = "earth_rune", min = 1000 },
     { id = "dragon_claws", min = 1, equippable = true },
     { id = "knife", min = 1 },
-    { id = "shark", min = 9 },
+    { id = "mithril_seeds", min = 20 },
+    { id = "shark", min = 8 },
 ]

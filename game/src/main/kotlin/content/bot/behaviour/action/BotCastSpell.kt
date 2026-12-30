@@ -126,6 +126,9 @@ data class BotCastSpell(
             bot.ignore(target)
             return BehaviourState.Running
         }
+        if (BotStepUnder.coveredBy(bot, target)) {
+            return BehaviourState.Running
+        }
         if (!engage(bot, world, target)) {
             return BehaviourState.Failed(Reason.Invalid("Invalid player interaction: ${target.index}"))
         }

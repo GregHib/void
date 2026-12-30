@@ -49,6 +49,10 @@ data class BotFightPlayer(
      * Steps away from frozen targets when fighting with ranged or magic
      */
     val kite: Boolean = false,
+    /**
+     * Stands on frozen targets between melee attacks and while eating, see [BotStepUnder]
+     */
+    val stepUnder: Boolean = false,
 ) : BotAction {
     override fun update(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState? {
         // Chasing comes before success, as there are no enemies nearby once a target has changed floor
@@ -79,6 +83,7 @@ data class BotFightPlayer(
         // Success first so a retreat-by-teleport (bot now outside `area`) can complete the
         // activity even at low HP — otherwise eat() spins forever when food is exhausted.
         success?.check(bot.player) == true -> BehaviourState.Success
+        stepUnder && steppedUnder(bot, world) -> BehaviourState.Running
         kite && kited(bot, world) -> BehaviourState.Running
         bot.mode is PlayerOnPlayerInteract -> handleEngaged(bot, world)
         // Once an attack has started the interaction is replaced by combat movement
@@ -88,9 +93,16 @@ data class BotFightPlayer(
         else -> null
     }
 
+    private fun engaged(bot: Bot): Player? = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player
+
+    private fun steppedUnder(bot: Bot, world: BotWorld): Boolean {
+        val target = engaged(bot) ?: BotStepUnder.target(bot) ?: return false
+        return BotStepUnder.update(bot, world, target)
+    }
+
     private fun kited(bot: Bot, world: BotWorld): Boolean {
         val player = bot.player
-        val target = (bot.mode as? PlayerOnPlayerInteract)?.target ?: (bot.mode as? CombatMovement)?.target as? Player ?: return false
+        val target = engaged(bot) ?: return false
         BotKite.anchor(bot, target)
         if (player.fightStyle == "melee" || player.frozen) return false
         return BotKite.stepAway(bot, world, target, area)
@@ -168,6 +180,9 @@ data class BotFightPlayer(
         val target = (if (priority != null) pickTarget(bot, priority) else null) ?: pickTarget(bot)
         if (target != null && giveUp && unreachable(world, player, target)) {
             bot.ignore(target)
+            return BehaviourState.Running
+        }
+        if (target != null && BotStepUnder.coveredBy(bot, target)) {
             return BehaviourState.Running
         }
         if (target != null) {

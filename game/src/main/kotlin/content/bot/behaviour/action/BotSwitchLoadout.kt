@@ -118,7 +118,7 @@ data class BotSwitchLoadout(
         val styles = if (target.fightStyle == "magic") listOf("melee", "ranged", "magic") else listOf("melee", "magic", "ranged")
         return (listOfNotNull(bound.style) + styles).firstNotNullOfOrNull { style ->
             if (protected(target, style) || (stuck && style == "melee")) null else options.firstOrNull { it.style == style }
-        } ?: bound.takeIf { options.none { it.id == player["current_loadout", bound.id] } }
+        } ?: options.firstOrNull { it.style == "melee" && !stuck(player) && !protected(target, "melee") } ?: bound.takeIf { options.none { it.id == player["current_loadout", bound.id] } }
     }
 
     /**

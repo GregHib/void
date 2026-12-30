@@ -11,6 +11,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = "$eat" } },
+    # Out from under whoever stands on them while they're frozen
+    { plant_seeds = { } },
     # Prayers follow the attacker's style a tick late, as people do
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
@@ -49,6 +51,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = "$eat" } },
+    # Out from under whoever stands on them while they're frozen
+    { plant_seeds = { } },
     # Prayers follow the attacker's style a tick late, as people do
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
@@ -87,6 +91,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = "$eat" } },
+    # Out from under whoever stands on them while they're frozen
+    { plant_seeds = { } },
     # Prayers follow the attacker's style a tick late, as people do
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
     { pray = { id = "${protect}_missiles", if = { attacker_style = { equals = "ranged", delay = true } } } },
@@ -119,6 +125,8 @@ actions = [
 ]
 reactive = [
     { eat = { heal_percent = "$eat" } },
+    # Out from under whoever stands on them while they're frozen
+    { plant_seeds = { } },
     { take_familiar_items = { food = 3 } },
     # Prayers follow the attacker's style a tick late, as people do
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },
@@ -144,12 +152,14 @@ setup = [
 [bounty_hybrid]
 actions = [
     { hunt = { spots = "$spots", target = "bounty_target", leash = "$leash", success = { any = [{ losing = { } }, { enemies_nearby = { radius = 10 } }] } } },
-    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", give_up = true, kite = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
+    { player = { option = "Attack", radius = 10, delay = 1, loot_strategy = "survival", give_up = true, kite = true, step_under = true, success = { any = [{ losing = { } }, { all = [{ enemies_nearby = { radius = 10, max = 0 } }, { not = { target = { skill_percent = { id = "constitution", min_percent = 0 } } } }, { clock = { id = "loot_pending", max = 0 } }] }] } } },
     { flee = { area = "$bank", fallback = "edgeville_bank", if = { losing = { } } } },
     { restart = { success = { skill = { id = "constitution", min = 200 } } } },
 ]
 reactive = [
     { eat = { heal_percent = "$eat" } },
+    # Out from under whoever stands on them while they're frozen
+    { plant_seeds = { } },
     { take_familiar_items = { food = 3 } },
     # Prayers follow the attacker's style a tick late, as people do
     { pray = { id = "${protect}_melee", if = { attacker_style = { equals = "melee", delay = true } } } },

@@ -28,6 +28,7 @@ import content.entity.combat.damageDealers
 import content.entity.combat.hit.directHit
 import content.entity.combat.target
 import content.entity.effect.freeze
+import content.entity.effect.frozen
 import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
@@ -62,6 +63,8 @@ import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasRequirements
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
+import world.gregs.voidps.engine.entity.obj.GameObjects
+import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.clear
@@ -678,7 +681,7 @@ class BountyBotsTest : WorldTest() {
         assertEquals(0, bot.inventory.count("shark"))
         tickIf(20) { bot.inventory.count("shark") == 0 }
         assertFalse(bot.fleeing)
-        assertEquals(11, bot.inventory.count("shark"))
+        assertEquals(10, bot.inventory.count("shark"))
         assertEquals(30, bot.beastOfBurden.count("shark"))
     }
 
@@ -713,10 +716,10 @@ class BountyBotsTest : WorldTest() {
         tick(3)
         assertEquals("pack_yak_familiar", bot.follower?.id)
         assertEquals(30, bot.beastOfBurden.count("shark"))
-        bot.inventory.remove("shark", 7)
+        bot.inventory.remove("shark", 6)
         tick(5)
-        assertEquals(10, bot.inventory.count("shark"))
-        assertEquals(23, bot.beastOfBurden.count("shark"))
+        assertEquals(9, bot.inventory.count("shark"))
+        assertEquals(24, bot.beastOfBurden.count("shark"))
         assertTrue(bot.inWilderness)
     }
 
@@ -778,6 +781,52 @@ class BountyBotsTest : WorldTest() {
             }
         }
         assertEquals("ahrims_robe_top_100", bot.inventory.items.first { it.id.startsWith("ahrims_robe_top") }.id)
+    }
+
+    @Test
+    fun `Hybrids stand on frozen opponents between attacks`() {
+        val bot = bot("bounty_hybrid_120", low, start = false)
+        val enemy = hunted(low.addX(1), "enemy", bot)
+        enemy.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 990))
+        // Otherwise they'd rather stay away and cast
+        enemy.experience.set(Skill.Prayer, Level.experience(Skill.Prayer, 99))
+        enemy.levels.set(Skill.Prayer, 99)
+        enemy.addVarbit(enemy.getActivePrayerVarKey(), "protect_from_magic")
+        start(bot)
+        tickIf(20) { bot.combatTarget() == null }
+        enemy.freeze(60)
+        tick(6)
+        enemy["auto_retaliate"] = true
+        bot.levels.clear(Skill.Constitution)
+        var under = 0
+        var hits = 0
+        var last = bot["action_delay", 0]
+        repeat(24) {
+            enemy.levels.set(Skill.Constitution, 900)
+            tick()
+            if (bot.tile == enemy.tile) under++
+            if (bot["action_delay", 0] != last) hits++
+            last = bot["action_delay", 0]
+        }
+        assertEquals(bot.levels.getMax(Skill.Constitution), bot.levels.get(Skill.Constitution)) { "They shouldn't be able to hit back" }
+        assertTrue(under >= 14) { "Only underneath for $under ticks" }
+        assertTrue(hits >= 5) { "Only attacked $hits times" }
+    }
+
+    @Test
+    fun `Frozen bots plant seeds to get away from whoever stands on them`() {
+        val tile = (0..20).map { low.addX(it) }.first { GameObjects.getLayer(it, ObjectLayer.GROUND_DECORATION) == null && GameObjects.getLayer(it, ObjectLayer.GROUND) == null }
+        val bot = bot("bounty_hybrid_120", tile, start = false)
+        val enemy = hunted(tile.addX(1), "enemy", bot)
+        bot.freeze(60)
+        start(bot)
+        tickIf(20) { bot.combatTarget() == null }
+        assertEquals(tile, bot.tile)
+        enemy.tele(tile)
+        tickIf(20) { bot.tile == tile }
+        assertEquals(19, bot.inventory.count("mithril_seeds"))
+        tickIf(10) { bot.combatTarget() != enemy }
+        assertTrue(bot.frozen)
     }
 
     private fun blocked(): Player {
