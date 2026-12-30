@@ -3,11 +3,12 @@ package content.area.wilderness
 import content.entity.obj.ObjectTeleports
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
-import content.minigame.bounty_hunter.restrictedToBountyWorld
+import content.minigame.bounty_hunter.bountyWorld
 import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
@@ -35,10 +36,6 @@ class WildernessLevers(val teleports: ObjectTeleports) : Script {
             if (leverTeleportBlocked()) {
                 return@objTeleportTakeOff Teleport.CANCEL
             }
-            if (restrictedToBountyWorld && target.def(this).stringId == "lever_deserted_keep") {
-                message("You can't leave the Wilderness that way on a Bounty World.") // TODO proper message
-                return@objTeleportTakeOff Teleport.CANCEL
-            }
             if (target.def(this).stringId == "lever_ardougne_edgeville" && get("wilderness_lever_warning", true)) {
                 statement("Warning! Pulling the lever will teleport you deep into the Wilderness.")
                 choice("Are you sure you wish to pull it?") {
@@ -54,8 +51,12 @@ class WildernessLevers(val teleports: ObjectTeleports) : Script {
                 return@objTeleportTakeOff Teleport.CANCEL
             }
             pullLever(this)
-            val definition = teleports.get("Pull")[target.tile.id]!!
-            val tile = teleports.teleportTile(this, definition)
+            // Ardougne can't be reached in bounty worlds
+            val tile = if (bountyWorld && target.def(this).stringId == "lever_deserted_keep") {
+                Areas["edgeville_teleport"].random()
+            } else {
+                teleports.teleportTile(this, teleports.get("Pull")[target.tile.id]!!)
+            }
             anim("teleport_modern")
             sound("teleport")
             gfx("teleport_modern")
