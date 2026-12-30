@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.script.KoinMock
 import world.gregs.voidps.network.Response
 import world.gregs.voidps.network.client.Client
@@ -56,6 +57,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     private val lobbyStorage: LobbyStorage = mockk(relaxed = true)
     private var playerSave: PlayerSave? = null
     private val saved = mutableMapOf<String, PlayerSave>()
+    private val stored = mutableMapOf<String, AccountDefinition>()
     private var createResult: Boolean? = null
     private var createException: Exception? = null
 
@@ -63,6 +65,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     fun setup() {
         playerSave = null
         saved.clear()
+        stored.clear()
         createResult = null
         createException = null
         Settings.load(mapOf("accounts.registration" to "true", "development.accountCreation" to "false"))
@@ -75,6 +78,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         queue = mockk(relaxed = true)
         storage = object : Storage {
             override fun names(): Map<String, AccountDefinition> = emptyMap()
+
+            override fun name(accountName: String): AccountDefinition? = stored[accountName.lowercase()]
 
             override fun clans(): Map<String, Clan> = emptyMap()
 
@@ -563,6 +568,40 @@ internal class PlayerAccountLoaderTest : KoinMock() {
             lobbyStorage.await("name")
             client.disconnect(Response.TRANSFERRING_PROFILE, 0)
         }
+    }
+
+    @Test
+    fun `Player with another account's name goes by their own until they pick another`() = runTest {
+        definitions.merge(mapOf("bob" to AccountDefinition("bob", "bob", "", "hash"), "name" to AccountDefinition("name", "Bob", "", "hash")), emptyMap()) { false }
+        definitions.remove("accountName")
+        playerSave = save().copy(variables = mapOf("display_name" to "Bob"))
+
+        assertNotNull(loader.loadLobby(mockk(relaxed = true), "name", "hash"))
+
+        val player = Lobby.findByAccount("name")!!
+        assertEquals("Name", player.name)
+        assertTrue(player["choose_name", false])
+        assertEquals("name", definitions.get("Name")?.accountName)
+        assertEquals("bob", definitions.get("Bob")?.accountName)
+    }
+
+    @Test
+    fun `Name given up on another world is kept by its new owner`() = runTest {
+        definitions.remove("accountName")
+        definitions.merge(mapOf("bob" to AccountDefinition("bob", "bob", "", "hash"), "name" to AccountDefinition("name", "Bob", "", "hash")), emptyMap()) { false }
+        playerSave = save().copy(variables = mapOf("display_name" to "Bob"))
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
+        stored["bob"] = AccountDefinition("bob", "Robert", "bob", "hash")
+        stored["name"] = AccountDefinition("name", "Bob", "", "hash")
+
+        assertNotNull(loader.loadLobby(mockk(relaxed = true), "name", "hash"))
+
+        val player = Lobby.findByAccount("name")!!
+        assertEquals("Bob", player.name)
+        assertFalse(player["choose_name", false])
+        assertEquals("name", definitions.get("Bob")?.accountName)
+        assertEquals("bob", definitions.get("Robert")?.accountName)
     }
 
     @Test

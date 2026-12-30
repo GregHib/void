@@ -154,7 +154,7 @@ class ClanSetup(
         }
 
         worlds.receive("channel_setting") { (owner, variable, value) ->
-            change(definitions.clan(definitions.getByAccount(owner)?.displayName ?: return@receive) ?: return@receive, variable, value)
+            change(definitions.clanByAccount(owner) ?: return@receive, variable, value)
         }
     }
 

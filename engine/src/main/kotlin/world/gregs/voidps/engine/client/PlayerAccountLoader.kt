@@ -121,6 +121,7 @@ class PlayerAccountLoader(
                 worlds.send("account", username)
             }
         }
+        separateName(player)
         if (worlds.shared) {
             withContext(gameContext) { accountDefinitions.refreshClan(player) }
         }
@@ -205,6 +206,7 @@ class PlayerAccountLoader(
             return null
         }
         val player = save.toPlayer()
+        separateName(player)
         if (worlds.shared) {
             withContext(gameContext) { accountDefinitions.refreshClan(player) }
         }
@@ -438,6 +440,33 @@ class PlayerAccountLoader(
     private suspend fun discard(player: Player) {
         withContext(gameContext) { accountDefinitions.remove(player.accountName) }
         worlds.releaseName(player.name, player.accountName)
+    }
+
+    /**
+     * Players could once pick the name of someone else's account, they have to pick another as names identify players
+     */
+    private suspend fun separateName(player: Player) {
+        val namesake = accountDefinitions.namesake(player) ?: return
+        if (worlds.shared) {
+            // Either could have changed theirs on another world
+            refresh(namesake.accountName)
+            refresh(player.accountName)
+            if (accountDefinitions.namesake(player) == null) {
+                return
+            }
+        }
+        val previous = player.name
+        val base = DisplayNames.sanitise(RegistrationValidator.localPart(player.accountName))
+        player["choose_name"] = true
+        player["display_name"] = DisplayNames.unique(base) { accountDefinitions.taken(it, except = player.accountName) }
+        if (worlds.shared) {
+            reserveName(player)
+        }
+        withContext(gameContext) {
+            accountDefinitions.update(player.accountName, player.name, previous)
+            accountDefinitions.refreshClan(player)
+        }
+        logger.info { "Player ${player.accountName} had the same name as another account, changed to ${player.name}." }
     }
 
     /**

@@ -22,6 +22,9 @@ class AccountDefinitions(
     val clans: MutableMap<String, Clan> = ConcurrentHashMap(),
 ) {
 
+    /** Every account by its lowercase name, unlike [definitions] which only has one of those sharing a display name */
+    private val accounts = ConcurrentHashMap(definitions.values.associateBy { it.accountName.lowercase() })
+
     /** Lowercase names of accounts changed since [track] was called */
     @Volatile
     private var changed: MutableSet<String>? = null
@@ -45,9 +48,50 @@ class AccountDefinitions(
 
     fun add(player: Player) {
         changed(player.accountName)
-        displayNames[player.accountName.lowercase()] = player.name
-        definitions[player.name.lowercase()] = AccountDefinition(player.accountName, player.name, player.previousName, player.passwordHash)
-        clans[player.name.lowercase()] = clan(player)
+        set(AccountDefinition(player.accountName, player.name, player.previousName, player.passwordHash))
+        set(clan(player))
+    }
+
+    private fun set(definition: AccountDefinition) {
+        val account = definition.accountName.lowercase()
+        accounts[account] = definition
+        displayNames[account] = definition.displayName
+        if (holds(account, definition.displayName)) {
+            definitions[definition.displayName.lowercase()] = definition
+        }
+    }
+
+    private fun set(clan: Clan) {
+        if (holds(clan.owner, clan.ownerDisplayName)) {
+            clans[clan.ownerDisplayName.lowercase()] = clan
+        }
+    }
+
+    /**
+     * Players could once pick the name of someone else's account, whose owner keeps it for as long as they go by it
+     */
+    private fun holds(accountName: String, displayName: String): Boolean {
+        val owner = getByAccount(displayName) ?: return true
+        return owner.accountName.equals(accountName, ignoreCase = true) || !owner.displayName.equals(displayName, ignoreCase = true)
+    }
+
+    private fun removeName(definition: AccountDefinition): Clan? {
+        val name = definition.displayName.lowercase()
+        // Someone else could have the same name
+        definitions.remove(name, definition)
+        val clan = clans[name]?.takeIf { it.owner.equals(definition.accountName, ignoreCase = true) } ?: return null
+        clans.remove(name)
+        return clan
+    }
+
+    /**
+     * @return the other account which goes by the display name of [player], unless it's the name of their own account
+     */
+    fun namesake(player: Player): AccountDefinition? {
+        if (player.name.equals(player.accountName, ignoreCase = true)) {
+            return null
+        }
+        return get(player.name)?.takeIf { !it.accountName.equals(player.accountName, ignoreCase = true) }
     }
 
     /**
@@ -71,15 +115,14 @@ class AccountDefinitions(
     fun update(accountName: String, newName: String, previousDisplayName: String) {
         val definition = getByAccount(accountName) ?: return
         changed(accountName)
-        definitions.remove(definition.displayName.lowercase())
-        definitions[newName.lowercase()] = definition
-        clans.remove(previousDisplayName.lowercase())?.let {
-            it.ownerDisplayName = newName
-            clans[newName.lowercase()] = it
-        }
+        val clan = removeName(definition)
         definition.displayName = newName
         definition.previousName = previousDisplayName
-        displayNames[accountName.lowercase()] = newName
+        set(definition)
+        if (clan != null) {
+            clan.ownerDisplayName = newName
+            set(clan)
+        }
     }
 
     fun changePassword(accountName: String, passwordHash: String) {
@@ -92,25 +135,15 @@ class AccountDefinitions(
      * Removes an account added with [add] which failed to persist
      */
     fun remove(accountName: String) {
-        val displayName = displayNames.remove(accountName.lowercase())?.lowercase() ?: return
-        // Another world could have given the name to someone else in the meantime
-        if (definitions[displayName]?.accountName.equals(accountName, ignoreCase = true)) {
-            definitions.remove(displayName)
-        }
-        if (clans[displayName]?.owner.equals(accountName, ignoreCase = true)) {
-            clans.remove(displayName)
-        }
+        displayNames.remove(accountName.lowercase())
+        removeName(accounts.remove(accountName.lowercase()) ?: return)
     }
 
     fun clan(displayName: String) = clans[displayName.lowercase()]
 
-    /**
-     * @return null if [accountName] doesn't exist, or another account has since been given its last known display name
-     */
-    fun getByAccount(accountName: String): AccountDefinition? {
-        val definition = get(displayNames[accountName.lowercase()] ?: return null) ?: return null
-        return definition.takeIf { it.accountName.equals(accountName, ignoreCase = true) }
-    }
+    fun clanByAccount(accountName: String): Clan? = clan(getByAccount(accountName)?.displayName ?: return null)?.takeIf { it.owner.equals(accountName, ignoreCase = true) }
+
+    fun getByAccount(accountName: String): AccountDefinition? = accounts[accountName.lowercase()]
 
     fun get(displayName: String) = definitions[displayName.lowercase()]
 
@@ -129,18 +162,15 @@ class AccountDefinitions(
                     // Can have the same name as a player
                     continue
                 }
-                definitions[definition.displayName.lowercase()] = definition
-            }
-            for (def in definitions.values) {
-                displayNames[def.accountName.lowercase()] = def.displayName
+                set(definition)
             }
             for (clan in storage.clans().values) {
                 if (Worlds.isBotAccount(clan.owner)) {
                     continue
                 }
-                clans[clan.ownerDisplayName.lowercase()] = clan
+                set(clan)
             }
-            definitions.size
+            accounts.size
         }
         return this
     }
@@ -169,19 +199,20 @@ class AccountDefinitions(
             val definition = if (name == stored.displayName) stored else stored.copy(displayName = name, previousName = stored.displayName)
             val existing = getByAccount(definition.accountName)
             if (existing == null) {
-                definitions[definition.displayName.lowercase()] = definition
-            } else if (existing == definition) {
+                set(definition)
+            } else if (existing == definition && get(definition.displayName) != null) {
                 continue
             } else {
-                val displayName = existing.displayName.lowercase()
-                definitions.remove(displayName)
-                definitions[definition.displayName.lowercase()] = existing
+                val clan = removeName(existing)
                 existing.displayName = definition.displayName
                 existing.previousName = definition.previousName
                 existing.passwordHash = definition.passwordHash
-                clans.remove(displayName)?.let { clans[definition.displayName.lowercase()] = it }
+                set(existing)
+                if (clan != null) {
+                    clan.ownerDisplayName = definition.displayName
+                    set(clan)
+                }
             }
-            displayNames[definition.accountName.lowercase()] = definition.displayName
             count++
         }
         for (clan in clanUpdates.values) {
@@ -192,7 +223,7 @@ class AccountDefinitions(
             val name = clan.ownerDisplayName.lowercase()
             val existing = clans[name]
             if (existing == null || existing.owner != clan.owner) {
-                clans[name] = clan
+                set(clan)
             } else {
                 existing.ownerDisplayName = clan.ownerDisplayName
                 existing.name = clan.name

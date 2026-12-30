@@ -138,7 +138,7 @@ open class GrandExchange(
 
     override fun run() {
         for ((account, index) in cancellations) {
-            val player = Players.find(accounts.getByAccount(account)?.displayName ?: "") ?: continue
+            val player = online(account) ?: continue
             val offer = player.offers[index]
             if (offer.isEmpty()) {
                 continue
@@ -252,12 +252,13 @@ open class GrandExchange(
                 }
             }
         }
-        val definition = accounts.getByAccount(pending.account) ?: return
-        val player = Players.find(definition.displayName) ?: return
+        val player = online(pending.account) ?: return
         for (i in 0 until 6) {
             refresh(player, i)
         }
     }
+
+    private fun online(account: String): Player? = Players.findByAccount(accounts.getByAccount(account)?.accountName ?: return null)
 
     fun refresh(player: Player, index: Int) {
         player.sendInventory("collection_box_$index")
@@ -345,8 +346,7 @@ open class GrandExchange(
             // Synthetic instant-offer counterparty has nothing to claim
             return true
         }
-        val definition = accounts.getByAccount(account)
-        val player = Players.find(definition?.displayName ?: "")
+        val player = online(account)
         val slot = player?.offers?.indexOfFirst { it.id == id } ?: -1
         val offer = player?.offers?.getOrNull(slot)
         if (offer == null) {

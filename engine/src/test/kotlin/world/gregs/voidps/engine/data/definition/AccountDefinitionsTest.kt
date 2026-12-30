@@ -93,13 +93,41 @@ class AccountDefinitionsTest {
 
         assertEquals("two", definitions.getByAccount("two")?.accountName)
         assertEquals("two_hash", definitions.getByAccount("two")?.passwordHash)
-        assertNull(definitions.getByAccount("one"))
+        assertEquals("one", definitions.getByAccount("one")?.accountName)
+        assertEquals("two", definitions.get("Bob")?.accountName)
 
         definitions.merge(mapOf("one" to definition("one", "Joe", hash = "one_hash")), emptyMap()) { false }
 
         assertEquals("one", definitions.get("Joe")?.accountName)
         assertEquals("one_hash", definitions.getByAccount("one")?.passwordHash)
         assertEquals("two", definitions.get("Bob")?.accountName)
+    }
+
+    @Test
+    fun `Accounts with another's name as display name are both loaded`() {
+        for (reversed in listOf(false, true)) {
+            val accounts = listOf(definition("bob", "bob", hash = "bob_hash"), definition("alice", "Bob", hash = "alice_hash"))
+            val names = if (reversed) accounts.reversed() else accounts
+            val storage: Storage = mockk(relaxed = true)
+            every { storage.names() } returns names.associateByTo(linkedMapOf()) { it.accountName }
+            every { storage.clans() } returns names.associateTo(linkedMapOf()) { it.accountName to clan(it.accountName, it.displayName) }
+            definitions = AccountDefinitions().load(storage)
+            definitions.merge(storage.names(), storage.clans()) { false }
+
+            assertEquals("bob_hash", definitions.getByAccount("bob")?.passwordHash)
+            assertEquals("alice_hash", definitions.getByAccount("alice")?.passwordHash)
+            assertEquals("bob", definitions.get("Bob")?.accountName)
+            assertEquals("bob", definitions.clan("Bob")?.owner)
+            assertNull(definitions.clanByAccount("alice"))
+            assertNull(definitions.namesake(Player(accountName = "bob")))
+            assertEquals("bob", definitions.namesake(Player(accountName = "alice", variables = mutableMapOf("display_name" to "Bob")))?.accountName)
+
+            definitions.update("alice", "Alice", "Bob")
+
+            assertEquals("alice", definitions.get("Alice")?.accountName)
+            assertEquals("bob", definitions.get("Bob")?.accountName)
+            assertEquals("bob", definitions.clan("Bob")?.owner)
+        }
     }
 
     @Test

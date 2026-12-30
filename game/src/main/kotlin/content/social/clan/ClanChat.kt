@@ -36,8 +36,7 @@ class ClanChat(
         playerSpawn {
             val current = get("clan_chat", "")
             if (current.isNotEmpty()) {
-                val account = accountDefinitions.getByAccount(current)
-                joinClan(this, account?.displayName ?: "")
+                joinClan(this, accountDefinitions.clanByAccount(current)?.ownerDisplayName ?: "")
             } else if (contains("new_player") && !isBot) {
                 val default = Settings["world.start.clanChat", ""]
                 if (default.isNotEmpty()) {

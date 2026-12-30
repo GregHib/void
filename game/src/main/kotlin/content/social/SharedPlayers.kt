@@ -168,7 +168,7 @@ class SharedPlayers(
             previous.members.remove(player)
             tellMembers(previous, player, ClanRank.Anyone)
         }
-        val clan = accounts.clan(accounts.getByAccount(owner)?.displayName ?: return) ?: return
+        val clan = accounts.clanByAccount(owner) ?: return
         data["clan"] = clan
         clan.members.add(player)
         tellMembers(clan, player, clan.getRank(player))
