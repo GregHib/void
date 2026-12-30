@@ -1,0 +1,66 @@
+# https://runescape.wiki/w/Rewards_(Barbarian_Assault)?oldid=5043915#Gambling
+# Common, rare and very rare: out of 101 high gambles in https://youtu.be/Amux7DEN-jU there was one each of three things which the
+# wiki doesn't have, so anything rare is about one in a hundred. A dragon chainbody is one in 16,000:
+# https://oldschool.runescape.wiki/w/Barbarian_Assault/Gambles#Trivia
+[barbarian_assault_low_gamble_drop_table]
+roll = 6500
+drops = [
+    { id = "uncut_sapphire_noted", chance = 495 },
+    { id = "snape_grass_noted", amount = 2, chance = 495 },
+    { id = "nature_rune", amount = 3, chance = 495 },
+    { id = "toads_legs_noted", amount = 3, chance = 495 },
+    { id = "coal_noted", amount = 5, chance = 495 },
+    { id = "cosmic_rune", amount = 5, chance = 495 },
+    { id = "raw_lobster_noted", amount = 2, chance = 495 },
+    { id = "big_bones_noted", amount = 2, chance = 495 },
+    { id = "adamant_arrow", amount = 6, chance = 495 },
+    { id = "law_rune", amount = 2, chance = 495 },
+    { id = "orange_tree_seed", amount = 3, chance = 495 },
+    { id = "oak_plank_noted", amount = 2, chance = 495 },
+    { id = "strawberry_seed", chance = 495 },
+    { id = "dragon_med_helm", chance = 65 },
+]
+
+[barbarian_assault_medium_gamble_drop_table]
+roll = 16000
+drops = [
+    { id = "babydragon_bones_noted", chance = 1219 },
+    { id = "unicorn_horn_noted", chance = 1219 },
+    { id = "green_dragonhide_noted", chance = 1219 },
+    { id = "adamant_arrow", amount = 13, chance = 1219 },
+    { id = "strawberry_seed", amount = 2, chance = 1219 },
+    { id = "red_spiders_eggs_noted", amount = 5, chance = 1218 },
+    { id = "law_rune", amount = 5, chance = 1218 },
+    { id = "death_rune", amount = 5, chance = 1218 },
+    { id = "raw_swordfish_noted", amount = 3, chance = 1218 },
+    { id = "teak_plank_noted", amount = 2, chance = 1218 },
+    { id = "toadflax_seed", chance = 1218 },
+    { id = "gold_ore_noted", amount = 4, chance = 1218 },
+    { id = "uncut_sapphire_noted", amount = 2, chance = 1218 },
+    { id = "dragon_med_helm", chance = 160 },
+    { id = "dragon_chainbody" },
+]
+
+[barbarian_assault_high_gamble_drop_table]
+roll = 16000
+drops = [
+    { id = "adamantite_ore_noted", amount = 2, chance = 1098 },
+    { id = "babydragon_bones_noted", amount = 2, chance = 1097 },
+    { id = "blood_rune", amount = 7, chance = 1097 },
+    { id = "curry_tree_seed", chance = 1097 },
+    { id = "emerald_noted", amount = 3, chance = 1097 },
+    { id = "green_dragonhide_noted", amount = 2, chance = 1097 },
+    { id = "limpwurt_root_noted", amount = 2, chance = 1097 },
+    { id = "mahogany_plank_noted", amount = 2, chance = 1097 },
+    { id = "law_rune", amount = 7, chance = 1097 },
+    { id = "raw_shark_noted", amount = 2, chance = 1097 },
+    { id = "rune_arrow", amount = 7, chance = 1097 },
+    { id = "strawberry_seed", amount = 4, chance = 1097 },
+    { id = "unicorn_horn_noted", amount = 2, chance = 1097 },
+    { id = "death_rune", amount = 7, chance = 1097 },
+    { id = "dragon_dagger_p++", chance = 160 },
+    { id = "rune_pickaxe", chance = 160 },
+    { id = "magic_shortbow", chance = 160 },
+    { id = "dragon_med_helm", chance = 160 },
+    { id = "dragon_chainbody" },
+]

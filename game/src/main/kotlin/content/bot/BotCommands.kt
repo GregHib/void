@@ -45,6 +45,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.BodyColour
 import world.gregs.voidps.network.login.protocol.visual.update.player.BodyPart
 import world.gregs.voidps.type.random
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.text.toIntOrNull
@@ -96,6 +97,7 @@ class BotCommands(
         playerDespawn {
             if (isBot) {
                 manager.remove(bot)
+                releaseName(accountName)
             }
         }
 
@@ -297,6 +299,7 @@ class BotCommands(
 
     @Suppress("UNUSED_PARAMETER")
     fun clear(player: Player, args: List<String>) {
+        cancelRequests()
         val count = args.getOrNull(0)?.toIntOrNull() ?: MAX_PLAYERS
         removeBots(count) { true }
     }
@@ -367,6 +370,14 @@ class BotCommands(
      */
     private fun spawnAllocations(): Boolean {
         var active = false
+        for ((id, count) in requests.toList()) {
+            requests.remove(id)
+            val allocation = BotSpawns.getOrNull(id) ?: continue
+            repeat(count) {
+                spawnBot(allocation)
+            }
+            active = true
+        }
         for (allocation in BotSpawns.all) {
             val count = allocation.count
             if (count <= 0) {
@@ -402,6 +413,7 @@ class BotCommands(
      */
     fun spawnBot(allocation: BotSpawnStrategy, forced: BotRole? = null) {
         spawned[allocation.id] = (spawned[allocation.id] ?: 0) + 1
+        connecting.merge(allocation.id, 1, Int::plus)
         GlobalScope.launch(Contexts.Game) {
             counter++
             val name = (if (allocation.config.saved) pickSavedBot() else null) ?: pickBotName()
@@ -444,6 +456,7 @@ class BotCommands(
             } finally {
                 pending.remove(bot)
                 loading.remove(name)
+                connecting.merge(allocation.id, -1, Int::plus)
             }
         }
     }
@@ -499,6 +512,16 @@ class BotCommands(
         return bot
     }
 
+    /**
+     * Lets another bot have [account]'s name, or they'd run out with bots coming and going
+     */
+    private fun releaseName(account: String) {
+        val name = account.removePrefix(Settings["bots.namePrefix", ""].trim('"'))
+        if (!Settings["bots.numberedNames", false] && allNames.contains(name.lowercase()) && name !in names) {
+            names.add(name)
+        }
+    }
+
     private fun pickBotName(): String {
         if (Settings["bots.numberedNames", false]) return "Bot $counter"
         val prefix = Settings["bots.namePrefix", ""].trim('"')
@@ -538,6 +561,35 @@ class BotCommands(
         private const val CASTLE_WARS = "castle_wars"
         private val DIFFICULTIES = mapOf("easy" to "low", "mid" to "mid", "hard" to "high", "elite" to "elite")
         private val MATCH_SIZES = mapOf("1v1" to 1, "2v2" to 2, "3v3" to 3, "5v5" to 5)
+
+        /**
+         * How many bots have been asked for, and how many of each allocation are on their way in
+         */
+        private val requests = mutableMapOf<String, Int>()
+        private val connecting = ConcurrentHashMap<String, Int>()
+
+        /**
+         * Spawns [count] more bots into [allocation], for content which decides for itself how many it needs
+         */
+        fun request(allocation: String, count: Int) {
+            if (count <= 0) {
+                return
+            }
+            requests.merge(allocation, count, Int::plus)
+            if (!World.timers.contains("bot_allocations")) {
+                World.timers.start("bot_allocations")
+            }
+        }
+
+        /**
+         * Forgets about any bots which haven't been spawned yet
+         */
+        fun cancelRequests() = requests.clear()
+
+        /**
+         * Bots of [allocation] which have been asked for but aren't here yet
+         */
+        fun requested(allocation: String): Int = (requests[allocation] ?: 0) + (connecting[allocation] ?: 0)
 
         private val NUMBERED_NAME = Regex("Bot \\d+")
     }

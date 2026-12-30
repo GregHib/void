@@ -1,0 +1,108 @@
+# Outfits for the bots which make up the numbers, one is picked at random. No capes, the role's icon takes their place.
+# Any of them could end up as the Attacker, so those who fight up close carry a bow to change to. Arrows are handed out in the arena.
+
+[barbarian_assault_karils]
+weapon = { id = "magic_shortbow" }
+hat = { id = "karils_coif" }
+chest = { id = "karils_top" }
+legs = { id = "karils_skirt" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "ranger_boots" }
+amulet = { id = "amulet_of_ranging" }
+
+[barbarian_assault_dragonhide]
+weapon = { id = "magic_shortbow" }
+hat = { id = "archer_helm" }
+chest = { id = "black_dragonhide_body" }
+legs = { id = "black_dragonhide_chaps" }
+hands = { id = "black_dragonhide_vambraces" }
+feet = { id = "snakeskin_boots" }
+amulet = { id = "amulet_of_glory_4" }
+
+[barbarian_assault_saradomin]
+weapon = { id = "magic_shortbow" }
+hat = { id = "saradomin_coif" }
+chest = { id = "saradomin_body" }
+legs = { id = "saradomin_chaps" }
+hands = { id = "saradomin_vambraces" }
+feet = { id = "ranger_boots" }
+amulet = { id = "amulet_of_glory_4" }
+
+[barbarian_assault_guthix]
+weapon = { id = "magic_shortbow" }
+hat = { id = "guthix_coif" }
+chest = { id = "guthix_body" }
+legs = { id = "guthix_chaps" }
+hands = { id = "guthix_vambraces" }
+feet = { id = "ranger_boots" }
+amulet = { id = "amulet_of_glory_4" }
+
+[barbarian_assault_zamorak]
+weapon = { id = "magic_shortbow" }
+hat = { id = "zamorak_coif" }
+chest = { id = "zamorak_body" }
+legs = { id = "zamorak_chaps" }
+hands = { id = "zamorak_vambraces" }
+feet = { id = "ranger_boots" }
+amulet = { id = "amulet_of_glory_4" }
+
+[barbarian_assault_dharoks]
+weapon = { id = "dharoks_greataxe" }
+hat = { id = "dharoks_helm" }
+chest = { id = "dharoks_platebody" }
+legs = { id = "dharoks_platelegs" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_fury" }
+inventory = [{ id = "magic_shortbow" }]
+
+[barbarian_assault_guthans]
+weapon = { id = "guthans_warspear" }
+hat = { id = "guthans_helm" }
+chest = { id = "guthans_platebody" }
+legs = { id = "guthans_chainskirt" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "rune_boots" }
+amulet = { id = "amulet_of_fury" }
+inventory = [{ id = "magic_shortbow" }]
+
+[barbarian_assault_torags]
+weapon = { id = "torags_hammers" }
+hat = { id = "torags_helm" }
+chest = { id = "torags_platebody" }
+legs = { id = "torags_platelegs" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_glory_4" }
+inventory = [{ id = "magic_shortbow" }]
+
+[barbarian_assault_veracs]
+weapon = { id = "veracs_flail" }
+hat = { id = "veracs_helm" }
+chest = { id = "veracs_brassard" }
+legs = { id = "veracs_plateskirt" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "rune_boots" }
+amulet = { id = "amulet_of_fury" }
+inventory = [{ id = "magic_shortbow" }]
+
+[barbarian_assault_fighter]
+weapon = { id = "abyssal_whip" }
+shield = { id = "dragon_defender" }
+hat = { id = "helm_of_neitiznot" }
+chest = { id = "fighter_torso" }
+legs = { id = "dragon_platelegs" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_fury" }
+inventory = [{ id = "magic_shortbow" }]
+
+[barbarian_assault_bandos]
+weapon = { id = "saradomin_sword" }
+hat = { id = "helm_of_neitiznot" }
+chest = { id = "bandos_chestplate" }
+legs = { id = "bandos_tassets" }
+hands = { id = "culinaromancers_gloves_10" }
+feet = { id = "bandos_boots" }
+amulet = { id = "amulet_of_fury" }
+inventory = [{ id = "magic_shortbow" }]

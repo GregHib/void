@@ -7,6 +7,7 @@ import content.entity.combat.hit.Hit
 import content.entity.combat.hit.hit
 import content.entity.player.bank.bank
 import content.entity.proj.shoot
+import content.minigame.barbarian_assault.penanceWave
 import content.quest.questCompleted
 import org.rsmod.game.pathfinder.LineValidator
 import org.rsmod.game.pathfinder.flag.CollisionFlag
@@ -78,7 +79,7 @@ class DwarfMulticannon(private val lineValidator: LineValidator) : Script {
             message("You can only have one cannon set up at a time.")
             return
         }
-        val banned = bannedMessage(tile)
+        val banned = if (penanceWave != null) "It is not permitted to set up a cannon here." else bannedMessage(tile)
         if (banned != null) {
             message(banned)
             return

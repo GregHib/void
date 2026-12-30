@@ -1,0 +1,20 @@
+# The highest wave the player may enter
+[barbarian_assault_wave]
+format = "int"
+default = 1
+persist = true
+
+# Experience saved in the penance horn, out of 4,000,000
+[penance_horn_potential]
+format = "int"
+persist = true
+
+[barbarian_assault_met_captain]
+format = "boolean"
+persist = true
+
+# Hammers brought into the arena, saved so its supplies can still be told apart if the server stops during a wave
+[barbarian_assault_hammers]
+format = "int"
+default = -1
+persist = true

@@ -474,6 +474,11 @@ weight = 3
 builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_builds.ranged_high", 4], ["bot_builds.ranged_elite", 2]]
 combat_style = "rapid"
 
+[.barbarian_assault]
+activity = "barbarian_assault"
+builds = [["bot_builds.barbarian_assault", 1]]
+combat_style = "rapid"
+
 [bot_builds]
 # Unique id of the build row.
 row_id = "string"
@@ -678,3 +683,11 @@ defence = [70, 99]
 constitution = [85, 99]
 prayer = [70, 99]
 summoning = [92, 99]
+
+[.barbarian_assault]
+attack = [75, 99]
+strength = [75, 99]
+ranged = [85, 99]
+defence = [85, 99]
+constitution = [90, 99]
+prayer = [70, 99]

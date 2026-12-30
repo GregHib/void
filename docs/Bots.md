@@ -214,6 +214,17 @@ Castle Wars bots (`data/minigame/castle_wars/`) are split into attackers, hunter
 
 Set `bots.minigame.castle_wars.count` or use `::bots 10 castle_wars`.
 
+Barbarian Assault bots (`data/minigame/barbarian_assault/barbarian_assault.bots.toml`) only exist while a team of real players who asked for them is short of people. `AssaultBots` asks for them with `BotCommands.request`, they appear in the room they're needed in and log out once they aren't. They can take any role, so there is a single `bot_roles` row, and everything they do is in `BotBarbarianAssault` (the lobby) and `BotAssaultWave` (each role).
+
+- Players are asked "Would you like bots to fill any empty places?" after choosing a role, at the quick start room's door or the first time a leader uses `Write-Role`. The quick start room never puts anyone who said no in a team with bots, and nobody is asked while bots are turned off.
+- Quick start room: they come 6 seconds after the last player who wants them walked in, so friends can join together. They never lower the wave which is played, and real players get a place first.
+- Recruitment scroll: they come as soon as the leader has said yes, and have to be asked to join. They pick a role which is missing.
+- The fifth member shares the real player's role, and uses the Horn of Glory whenever somebody's call is late.
+- Real players always lead, and bots go once there are none left in their team.
+- Each wears one of the outfits in `barbarian_assault.loadouts.toml`, picked at random. Every outfit needs a magic shortbow worn or carried, as any bot can end up as the Attacker.
+
+Set `bots.minigame.barbarian_assault.max` for the most there can be at once.
+
 ## Spawning
 
 Each allocation has its own spawn timer. While it is below its target, it spawns one bot every `spawn_seconds`.

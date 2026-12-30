@@ -1,0 +1,15 @@
+# The team's names, read by the recruitment screens and the healer's overlay (client script 1581)
+[barbarian_assault_member_1]
+id = 212
+
+[barbarian_assault_member_2]
+id = 213
+
+[barbarian_assault_member_3]
+id = 214
+
+[barbarian_assault_member_4]
+id = 215
+
+[barbarian_assault_member_5]
+id = 216

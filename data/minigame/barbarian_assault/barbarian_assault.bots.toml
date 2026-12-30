@@ -1,0 +1,21 @@
+# Bots which make up the numbers for a player's team, everything they do is in BotBarbarianAssault
+[barbarian_assault]
+timeout = 10000
+setup = [
+    { loadout = [
+        { id = "barbarian_assault_karils" },
+        { id = "barbarian_assault_dragonhide" },
+        { id = "barbarian_assault_saradomin" },
+        { id = "barbarian_assault_guthix" },
+        { id = "barbarian_assault_zamorak" },
+        { id = "barbarian_assault_dharoks" },
+        { id = "barbarian_assault_guthans" },
+        { id = "barbarian_assault_torags" },
+        { id = "barbarian_assault_veracs" },
+        { id = "barbarian_assault_fighter" },
+        { id = "barbarian_assault_bandos" },
+    ] },
+]
+actions = [
+    { barbarian_assault = {} },
+]

@@ -1,0 +1,29 @@
+# https://youtu.be/r1x8xbz3JAA?t=495, only the Collector's second turn is in the page's own colour
+[queen_help_book]
+title = "Queen Help"
+pages = [
+    [
+        "<maroon>1) <navy>Collector: <black>Pick up",
+        "<black>yellow egg. Pass to",
+        "<black>healer.",
+        "Take omega egg from",
+        "Defender. Load into",
+        "turret.",
+        "",
+        "<maroon>2) <navy>Healer: <black>Take yellow",
+        "<black>egg from Collector.",
+        "<black>Poison egg in pool. Pass",
+        "<black>to Attacker.",
+        "",
+        "<maroon>3) <navy>Attacker: <black>Take",
+        "<black>poisoned, yellow egg from",
+        "<black>healer. Add spikes from",
+        "<black>mushroom. Pass to",
+        "<black>Defender.",
+        "",
+        "<maroon>4) <navy>Defender: <black>Take",
+        "<black>poisoned, spiked, yellow",
+        "<black>egg from Attacker. Dunk",
+        "<black>in lava. Pass to Collector.",
+    ],
+]
