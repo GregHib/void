@@ -99,12 +99,12 @@ internal class StealingCreationTest : WorldTest() {
 
     private val blueStile = Tile(3131, 3627)
     private val redStile = Tile(3131, 3620)
-    private val configured = listOf("stealingCreation.lobbyMinutes", "stealingCreation.gameMinutes", "stealingCreation.minTeamSize", "bots.minigame.stealing_creation.max").associateWith { Settings[it, ""] }
+    private val configured = listOf("stealingCreation.lobbyMinutes", "stealingCreation.gameMinutes", "stealingCreation.minTeamSize").associateWith { Settings[it, ""] }
 
     @BeforeEach
     fun setup() {
         // No bot top-up: bots spawn on the game dispatcher, racing players created by the test
-        Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.gameMinutes" to "20", "stealingCreation.minTeamSize" to "1", "bots.minigame.stealing_creation.max" to "0"))
+        Settings.load(mapOf("stealingCreation.lobbyMinutes" to "1", "stealingCreation.gameMinutes" to "20", "stealingCreation.minTeamSize" to "1"))
         createNPC("head_mystic", Tile(3134, 3633))
     }
 

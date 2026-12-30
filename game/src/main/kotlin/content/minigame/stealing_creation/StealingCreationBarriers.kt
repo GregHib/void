@@ -189,6 +189,36 @@ class StealingCreationBarriers : Script {
         update(npc, index)
     }
 
+    /**
+     * Moves through a team-only doorway, a wall on the outward edge of its tile, to the other side
+     */
+    private fun outward(door: GameObject) = when (door.rotation) {
+        0 -> Direction.WEST
+        1 -> Direction.NORTH
+        2 -> Direction.EAST
+        else -> Direction.SOUTH
+    }
+
+    /**
+     * The tile squarely in front of [door] on [player]'s side of it, doors are stepped through straight and never at an angle
+     */
+    private fun front(player: Player, door: GameObject): Tile {
+        val outward = outward(door)
+        val delta = player.tile.delta(door.tile)
+        val outside = delta.x * outward.delta.x + delta.y * outward.delta.y > 0
+        return if (outside) door.tile.add(outward) else door.tile
+    }
+
+    private fun passThrough(player: Player, door: GameObject) {
+        val outward = outward(door)
+        val outside = door.tile.add(outward)
+        val destination = if (player.tile == outside) door.tile else outside
+        val team = team(player) ?: return
+        player.anim("pass_through_barrier")
+        player.gfx("stealing_creation_pass_$team")
+        player.exactMove(destination, 30 * player.tile.distanceTo(destination), if (destination == outside) outward else outward.inverse())
+    }
+
     companion object {
         private const val BUILD_COST = 4
         private const val WALLED_SIZE = 6
@@ -231,36 +261,6 @@ class StealingCreationBarriers : Script {
         }
 
         /**
-         * Moves through a team-only doorway, a wall on the outward edge of its tile, to the other side
-         */
-        private fun outward(door: GameObject) = when (door.rotation) {
-            0 -> Direction.WEST
-            1 -> Direction.NORTH
-            2 -> Direction.EAST
-            else -> Direction.SOUTH
-        }
-
-        /**
-         * The tile squarely in front of [door] on [player]'s side of it, doors are stepped through straight and never at an angle
-         */
-        private fun front(player: Player, door: GameObject): Tile {
-            val outward = outward(door)
-            val delta = player.tile.delta(door.tile)
-            val outside = delta.x * outward.delta.x + delta.y * outward.delta.y > 0
-            return if (outside) door.tile.add(outward) else door.tile
-        }
-
-        fun passThrough(player: Player, door: GameObject) {
-            val outward = outward(door)
-            val outside = door.tile.add(outward)
-            val destination = if (player.tile == outside) door.tile else outside
-            val team = team(player) ?: return
-            player.anim("pass_through_barrier")
-            player.gfx("stealing_creation_pass_$team")
-            player.exactMove(destination, 30 * player.tile.distanceTo(destination), if (destination == outside) outward else outward.inverse())
-        }
-
-        /**
          * Where [player] stands to attack [wall]: a step out from the ring of walls, or a step in for someone caught inside.
          * A corner is attacked square on from whichever of its two faces is nearer, never diagonally, so those inside can still get out
          */
@@ -268,19 +268,15 @@ class StealingCreationBarriers : Script {
             val last = PLOT_SIZE - 2
             val x = wall.tile.x - origin.x
             val y = wall.tile.y - origin.y
-            val dx = if (x == 1) {
-                -1
-            } else if (x == last) {
-                1
-            } else {
-                0
+            val dx = when (x) {
+                1 -> -1
+                last -> 1
+                else -> 0
             }
-            val dy = if (y == 1) {
-                -1
-            } else if (y == last) {
-                1
-            } else {
-                0
+            val dy = when (y) {
+                1 -> -1
+                last -> 1
+                else -> 0
             }
             val inside = player.tile.x - origin.x in 2 until last && player.tile.y - origin.y in 2 until last
             val sign = if (inside) -1 else 1

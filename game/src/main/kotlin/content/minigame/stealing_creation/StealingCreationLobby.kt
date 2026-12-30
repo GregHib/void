@@ -1,8 +1,8 @@
 package content.minigame.stealing_creation
 
 import content.bot.Bot
-import content.bot.BotCommands
 import content.bot.BotManager
+import content.bot.allocation.BotSpawns
 import content.bot.isBot
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -42,22 +42,7 @@ class StealingCreationLobby : Script {
 
     init {
         objectOperate("Climb-over", "stealing_creation_stile,stealing_creation_stile_2") { (target) ->
-            val team = if (target.id == "stealing_creation_stile") "blue" else "red"
-            if (tile in Areas["stealing_creation_${team}_lobby"]) {
-                climb(this, target, inside = false)
-                return@objectOperate
-            }
-            if (!inventory.isEmpty() || !equipment.isEmpty()) {
-                npc<Neutral>("head_mystic", "You must free yourself of all wordly attachments before you can walk the path between worlds.")
-                return@objectOperate
-            }
-            if (!canJoin(team)) {
-                return@objectOperate
-            }
-            // Joined before climbing so players clicking at the same time are balanced
-            join(this, team)
-            climb(this, target, inside = true)
-            invite(this)
+            climbStile(target)
         }
 
         exited("stealing_creation_blue_lobby") {
@@ -104,16 +89,30 @@ class StealingCreationLobby : Script {
             true
         }
 
-        // Bots wait for players from the start rather than turning up once someone does
-        npcSpawn("head_mystic") {
-            topUp()
-        }
-
         npcTimerStart("stealing_creation_lobby") { 1 }
 
         npcTimerTick("stealing_creation_lobby") {
             countDown()
         }
+    }
+
+    private suspend fun Player.climbStile(target: GameObject) {
+        val team = if (target.id == "stealing_creation_stile") "blue" else "red"
+        if (tile in Areas["stealing_creation_${team}_lobby"]) {
+            climb(this, target, inside = false)
+            return
+        }
+        if (!inventory.isEmpty() || !equipment.isEmpty()) {
+            npc<Neutral>("head_mystic", "You must free yourself of all wordly attachments before you can walk the path between worlds.")
+            return
+        }
+        if (!canJoin(team)) {
+            return
+        }
+        // Joined before climbing so players clicking at the same time are balanced
+        join(this, team)
+        climb(this, target, inside = true)
+        invite(this)
     }
 
     companion object {
@@ -255,9 +254,6 @@ class StealingCreationLobby : Script {
             player["no_emote_message"] = EMOTE_REFUSAL
             player.open("stealing_creation")
             refresh()
-            if (!player.isBot) {
-                topUp()
-            }
             val mystic = headMystic()
             if (enoughPlayers() && !mystic.softTimers.contains("stealing_creation_lobby")) {
                 mystic["stealing_creation_countdown"] = TimeUnit.MINUTES.toTicks(Settings["stealingCreation.lobbyMinutes", 2])
@@ -342,35 +338,12 @@ class StealingCreationLobby : Script {
         }
 
         /**
-         * Asks for enough bots to fill both teams
+         * Whether [bot] isn't needed for another game, as there are now more of its kind than the settings ask for
          */
-        private fun topUp() {
-            val waiting = waiting("blue").size + waiting("red").size
-            val arriving = get<BotManager>().bots.count { it.allocation == allocation && StealingCreation.controller(it.player) == null && it.player !in waiting("blue") && it.player !in waiting("red") }
-            // Bots already waiting or playing count towards the limit as much as those on their way
-            val bots = get<BotManager>().bots.count { it.allocation == allocation }
-            val requested = BotCommands.requested(allocation)
-            val needed = (fill - waiting - arriving - requested).coerceAtMost(limit - bots - requested)
-            BotCommands.request(allocation, needed)
+        fun surplus(bot: Bot): Boolean {
+            val allocation = BotSpawns.getOrNull(bot.allocation ?: return true) ?: return true
+            return get<BotManager>().bots.filter { it.allocation == bot.allocation }.indexOf(bot) >= allocation.count
         }
-
-        /**
-         * Whether [bot] isn't needed for another game, as the settings now ask for fewer bots or ones of another difficulty
-         */
-        fun surplus(bot: Bot) = get<BotManager>().bots.filter { it.allocation == allocation }.indexOf(bot) !in 0 until limit
-
-        // Teams can be filled past the size a game needs to start
-        private val fill: Int
-            get() = Settings["stealingCreation.botTeamSize", 16] * 2
-
-        private val limit: Int
-            get() = Settings["bots.minigame.stealing_creation.max", fill]
-
-        /**
-         * Hard games are filled with higher level bots
-         */
-        private val allocation: String
-            get() = if (Settings["stealingCreation.botDifficulty", "normal"] == "hard") "stealing_creation_hard" else "stealing_creation"
 
         // Bots make up the numbers, they don't play a game on their own
         private fun enoughPlayers() = waiting("blue").size >= minimum && waiting("red").size >= minimum && attended()

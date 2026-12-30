@@ -29,21 +29,7 @@ class CreationKiln : Script {
 
     init {
         objectOperate("Process", "stealing_creation_kiln") {
-            if (controller(this) == null || StealingCreationTutorial.refuses(this, "kiln")) {
-                return@objectOperate
-            }
-            val highest = (5 downTo 1).firstOrNull { inventory.contains("sacred_clay_class_$it") }
-            if (highest == null) {
-                message("You try to use the processing point, but quickly realise you have no sacred clay with you.")
-                return@objectOperate
-            }
-            // The kiln is no way out of a fight already begun: it opens, unprotected, and the next blow shuts it
-            if (!underAttack) {
-                start("stealing_creation_kiln_protection", PROTECTION_TICKS)
-            }
-            open("stealing_creation_kiln")
-            sendScript("stealing_creation_kiln_open")
-            select(highest)
+            openKiln()
         }
 
         interfaceClosed("stealing_creation_kiln") {
@@ -70,15 +56,33 @@ class CreationKiln : Script {
                 return@interfaceOption
             }
             val clay = get("stealing_creation_kiln_class", 1)
-            val available = inventory.count("sacred_clay_class_$clay")
             val amount = when (it.optionIndex) {
                 0 -> 1
                 1 -> 5
                 2 -> intEntry("Enter amount:")
-                else -> available
+                else -> Int.MAX_VALUE
             }
-            make(it.component, clay, amount.coerceAtMost(available))
+            // Counted afterwards, clay can be pickpocketed while an amount is being entered
+            make(it.component, clay, amount.coerceAtMost(inventory.count("sacred_clay_class_$clay")))
         }
+    }
+
+    private suspend fun Player.openKiln() {
+        if (controller(this) == null || StealingCreationTutorial.refuses(this, "kiln")) {
+            return
+        }
+        val highest = (5 downTo 1).firstOrNull { inventory.contains("sacred_clay_class_$it") }
+        if (highest == null) {
+            message("You try to use the processing point, but quickly realise you have no sacred clay with you.")
+            return
+        }
+        // The kiln is no way out of a fight already begun: it opens, unprotected, and the next blow shuts it
+        if (!underAttack) {
+            start("stealing_creation_kiln_protection", PROTECTION_TICKS)
+        }
+        open("stealing_creation_kiln")
+        sendScript("stealing_creation_kiln_open")
+        select(highest)
     }
 
     private fun Player.select(clay: Int) {

@@ -11,7 +11,7 @@ import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.inv.inventory
 
 /**
- * Prints a game's arena and players to chat, for checking a game while it runs
+ * Admin commands to give reward points and to check a game while it runs
  */
 class StealingCreationCommands : Script {
 

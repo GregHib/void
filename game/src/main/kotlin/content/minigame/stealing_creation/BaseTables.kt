@@ -61,7 +61,11 @@ class BaseTables : Script {
             }
             val stock = stock(npc, team)
             val left = stock.getOrDefault(item.id, 0) - item.amount
-            if (left > 0) stock[item.id] = left else stock.remove(item.id)
+            if (left > 0) {
+                stock[item.id] = left
+            } else {
+                stock.remove(item.id)
+            }
             inc("stealing_creation_withdrawn", value(item.id) * item.amount)
             show(npc, team, item.id)
         }

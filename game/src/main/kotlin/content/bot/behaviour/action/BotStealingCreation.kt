@@ -351,9 +351,10 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         if (wantsTool(player, npc, team)) {
             return true
         }
-        if (role != "pk" || difficulty(player) == 0) {
+        if (role != "pk") {
             return false
         }
+        // Easy bots too, bare-handed it can take the whole game to fill an inventory
         if (!armed(player)) {
             return clayCount(player) >= PK_CLAY
         }
@@ -695,8 +696,8 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
             return "sacred_clay_pouch"
         }
         // A scroll to send the familiar's load home with
-        if (difficulty(player) > 0 && player.follower != null && player.beastOfBurdenCapacity >= SCROLL_CAPACITY && !player.inventory.contains(SCROLL) && canMake(player, SCROLL, usable)) {
-            return SCROLL
+        if (difficulty(player) > 0 && player.follower != null && player.beastOfBurdenCapacity >= SCROLL_CAPACITY && !player.inventory.contains("clay_deposit_scroll") && canMake(player, "clay_deposit_scroll", usable)) {
+            return "clay_deposit_scroll"
         }
         if (role != "pk") {
             // A piece to mend one of the team's barriers with
@@ -778,7 +779,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
     /**
      * Supplies a bot holds on to rather than handing in
      */
-    private fun kept(id: String) = id == SCROLL || id.startsWith("sacred_clay_pouch_class_") || (role == "pk" && (id.startsWith("food_class_") || id in runes || id.contains("_potion_stealing_creation_")))
+    private fun kept(id: String) = id == "clay_deposit_scroll" || id.startsWith("sacred_clay_pouch_class_") || (role == "pk" && (id.startsWith("food_class_") || id in runes || id.contains("_potion_stealing_creation_")))
 
     /**
      * Picks up what a kill dropped, it all scores once handed in
@@ -945,7 +946,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
      */
     private fun send(world: BotWorld, player: Player): BehaviourState? {
         val familiar = player.follower ?: return null
-        if (difficulty(player) == 0 || player.beastOfBurdenCapacity < SCROLL_CAPACITY || !player.inventory.contains(SCROLL) || player.underAttack) {
+        if (difficulty(player) == 0 || player.beastOfBurdenCapacity < SCROLL_CAPACITY || !player.inventory.contains("clay_deposit_scroll") || player.underAttack) {
             return null
         }
         if (player.hasClock("stealing_creation_bot_send_failed")) {
@@ -1389,7 +1390,6 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         private const val GIVE_UP = 8
         private const val IGNORE_TICKS = 50
         private const val BLOOD_HEALTH_PERCENT = 70
-        private const val SCROLL = "clay_deposit_scroll"
         private const val SCROLL_CAPACITY = 6
         private const val SEND_TRIES = 6
         private const val SEND_RETRY = 100

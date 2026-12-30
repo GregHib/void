@@ -70,15 +70,15 @@ class StealingCreationTutorial : Script {
             val step = get("stealing_creation_tutorial", INTRODUCTION)
             choice("What would you like to say?") {
                 option<Neutral>("Please, continue with the training.") {
-                    npc<Quiz>(MYSTIC, "Now, where was I...")
-                    npc<Neutral>(MYSTIC, requests.getOrElse(step) { requests[GATHER] })
+                    npc<Quiz>("head_mystic_tutorial", "Now, where was I...")
+                    npc<Neutral>("head_mystic_tutorial", requests.getOrElse(step) { requests[GATHER] })
                 }
                 option<Sad>("I've lost some of the items I need.") {
-                    npc<Neutral>(MYSTIC, "I will replace any missing items if you need them.")
+                    npc<Neutral>("head_mystic_tutorial", "I will replace any missing items if you need them.")
                     replace(target, step)
                 }
                 option<Neutral>("I'd like to leave, please.") {
-                    npc<Quiz>(MYSTIC, "Certainly, you may speak to me again later to return here and train. Let us depart.")
+                    npc<Quiz>("head_mystic_tutorial", "Certainly, you may speak to me again later to return here and train. Let us depart.")
                     depart()
                 }
             }
@@ -95,7 +95,7 @@ class StealingCreationTutorial : Script {
 
         npcOperate("Pickpocket", "grindxplox_unarmed") { (target) ->
             if (get("stealing_creation_tutorial", INTRODUCTION) != PICKPOCKET) {
-                npc<Neutral>(MYSTIC, "I did not tell you to do that yet.")
+                npc<Neutral>("head_mystic_tutorial", "I did not tell you to do that yet.")
                 return@npcOperate
             }
             anim("pick_pocket")
@@ -104,7 +104,7 @@ class StealingCreationTutorial : Script {
             target.say("Thief!")
             set("stealing_creation_tutorial", RETURN)
             point(StealingCreation.controller(this) ?: return@npcOperate, RETURN)
-            npc<Neutral>(MYSTIC, requests[RETURN])
+            npc<Neutral>("head_mystic_tutorial", requests[RETURN])
         }
     }
 
@@ -258,7 +258,7 @@ class StealingCreationTutorial : Script {
         StealingCreation.leave(this, deserter = false)
     }
 
-    private suspend fun Player.tell(text: String) = npc<Neutral>(MYSTIC, text)
+    private suspend fun Player.tell(text: String) = npc<Neutral>("head_mystic_tutorial", text)
 
     /**
      * Moves the camera to [x], [y] looking at [lookX], [lookY], both counted in tiles from the corner of the base, under a [title]
@@ -333,21 +333,20 @@ class StealingCreationTutorial : Script {
             }
             val making = doing.startsWith("make:")
             when {
-                step == BARRIERS && making -> player.npc<Neutral>(MYSTIC, "No, I told you to make four barriers.")
-                step == PROTECT && doing.startsWith("wall:") -> player.npc<Angry>(MYSTIC, "No. It is the tree that you should build a barrier around.")
+                step == BARRIERS && making -> player.npc<Neutral>("head_mystic_tutorial", "No, I told you to make four barriers.")
+                step == PROTECT && doing.startsWith("wall:") -> player.npc<Angry>("head_mystic_tutorial", "No. It is the tree that you should build a barrier around.")
                 step == WAIT -> {
                     player.message("The head mystic wishes you to remain in the fog until the enemy is at the tree resource you protected with barriers.")
-                    player.npc<Angry>(MYSTIC, "No! Remain in the fog until the enemy is at the tree resource you protected with barriers.")
+                    player.npc<Angry>("head_mystic_tutorial", "No! Remain in the fog until the enemy is at the tree resource you protected with barriers.")
                 }
-                step == PICKPOCKET && doing == "attack" -> player.npc<Angry>(MYSTIC, "No! You should pick the enemy's pocket to see what you can steal.")
-                step in corrections -> player.npc<Neutral>(MYSTIC, corrections.getValue(step))
-                doing == "kiln" || making -> player.npc<Neutral>(MYSTIC, "I did not tell you to do that yet.")
+                step == PICKPOCKET && doing == "attack" -> player.npc<Angry>("head_mystic_tutorial", "No! You should pick the enemy's pocket to see what you can steal.")
+                step in corrections -> player.npc<Neutral>("head_mystic_tutorial", corrections.getValue(step))
+                doing == "kiln" || making -> player.npc<Neutral>("head_mystic_tutorial", "I did not tell you to do that yet.")
                 else -> return false
             }
             return true
         }
 
-        private const val MYSTIC = "head_mystic_tutorial"
         private const val FRAGMENTS = 5
         private const val BARRIERS_MADE = 4
         private const val TREE_LEVEL = 20

@@ -876,7 +876,6 @@ thieving = [60, 85]
 prayer = [80, 99]
 herblore = [80, 99]
 summoning = [80, 99]
-
 mining = [80, 99]
 woodcutting = [80, 99]
 fishing = [80, 99]

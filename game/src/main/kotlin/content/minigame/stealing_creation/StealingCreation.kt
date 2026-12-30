@@ -10,6 +10,7 @@ import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
 import content.skill.summoning.dismissFamiliar
 import content.skill.summoning.follower
+import content.social.trade.offer
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHinted
 import world.gregs.voidps.engine.client.message
@@ -692,6 +693,8 @@ class StealingCreation : Script {
         private fun reset(player: Player) {
             // Closing the give screen returns its items, so it has to happen before the inventory is emptied
             player.closeInterfaces()
+            // Anything which didn't fit back into a full inventory mustn't turn up in a trade outside the game
+            player.offer.clear()
             if (player.follower != null) {
                 player.dismissFamiliar()
             }
@@ -719,6 +722,8 @@ class StealingCreation : Script {
             player.options.remove("Give-to")
             player.options.remove("Pickpocket")
             player.options.set(4, "Trade with")
+            // Taken away in the clan area
+            player.options.set(7, "Req Assist")
             player.close("stealing_creation_overlay")
             player.close("stealing_creation_tutorial")
             player.close("stealing_creation_kiln")

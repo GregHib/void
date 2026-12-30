@@ -69,36 +69,7 @@ class StealingCreationArena :
         }
 
         moved {
-            // The client keeps anyone building or gathering where they are until the animation ends, then hurries them along the whole route
-            if (hasClock("stealing_creation_held")) {
-                stop("stealing_creation_held")
-                clearAnim()
-            }
-            val npc = controller(this) ?: return@moved
-            val index = plot(npc, tile)
-            val inFog = index != -1 && plotType(npc, index) == "fog" && fogged(tile)
-            if (inFog != get("stealing_creation_fog", false)) {
-                set("stealing_creation_fog", inFog)
-                // Nothing can be summoned from hiding
-                // The fog can only be walked through, and whoever leaves it is disoriented and walks for a moment longer
-                if (inFog) {
-                    set("no_summoning_message", "You can't summon a familiar while you are hidden.") // TODO proper message
-                    start("walk_only", -1)
-                    // Whoever was following loses sight of them
-                    for (other in StealingCreation.players(npc, "blue") + StealingCreation.players(npc, "red")) {
-                        if ((other.mode as? Follow)?.target == this) {
-                            other.mode = EmptyMode
-                        }
-                    }
-                } else {
-                    clear("no_summoning_message")
-                    start("walk_only", DISORIENTED_TICKS)
-                    softTimers.start("stealing_creation_disoriented")
-                }
-                // Not just for where they go next, the rest of the way they were already going is walked too
-                steps.update(noRun = true)
-                softTimers.start("stealing_creation_fog")
-            }
+            updateFog()
         }
 
         // The client is up to a tick behind the server, so players vanish and reappear once they are seen to cross the edge
@@ -127,6 +98,42 @@ class StealingCreationArena :
     }
 
     /**
+     * Ends anything holding the player still and hides or reveals them as they cross the edge of a patch of fog
+     */
+    private fun Player.updateFog() {
+        // The client keeps anyone building or gathering where they are until the animation ends, then hurries them along the whole route
+        if (hasClock("stealing_creation_held")) {
+            stop("stealing_creation_held")
+            clearAnim()
+        }
+        val npc = controller(this) ?: return
+        val index = plot(npc, tile)
+        val inFog = index != -1 && plotType(npc, index) == "fog" && fogged(tile)
+        if (inFog != get("stealing_creation_fog", false)) {
+            set("stealing_creation_fog", inFog)
+            // The fog can only be walked through, and whoever leaves it is disoriented and walks for a moment longer
+            if (inFog) {
+                // Nothing can be summoned from hiding
+                set("no_summoning_message", "You can't summon a familiar while you are hidden.") // TODO proper message
+                start("walk_only", -1)
+                // Whoever was following loses sight of them
+                for (other in StealingCreation.players(npc, "blue") + StealingCreation.players(npc, "red")) {
+                    if ((other.mode as? Follow)?.target == this) {
+                        other.mode = EmptyMode
+                    }
+                }
+            } else {
+                clear("no_summoning_message")
+                start("walk_only", DISORIENTED_TICKS)
+                softTimers.start("stealing_creation_disoriented")
+            }
+            // Not just for where they go next, the rest of the way they were already going is walked too
+            steps.update(noRun = true)
+            softTimers.start("stealing_creation_fog")
+        }
+    }
+
+    /**
      * Jumps or climbs across an obstacle from the side the player is on to the other side.
      * Obstacles are lines of locs, so they are crossed at right angles to the line whichever end the player came from.
      */
@@ -149,9 +156,13 @@ class StealingCreationArena :
             else -> if (tile.y <= target.tile.y) Direction.SOUTH else Direction.NORTH
         }
         var start = target.tile
-        while (blocked(start)) start = start.add(side)
+        while (blocked(start)) {
+            start = start.add(side)
+        }
         var destination = target.tile
-        while (blocked(destination)) destination = destination.add(side.inverse())
+        while (blocked(destination)) {
+            destination = destination.add(side.inverse())
+        }
         var arriving = visuals.moved
         if (tile != start) {
             arriving = true
