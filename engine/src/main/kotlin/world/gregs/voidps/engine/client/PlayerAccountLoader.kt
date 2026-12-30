@@ -99,6 +99,10 @@ class PlayerAccountLoader(
                 return null
             }
             player = accounts.create(username, passwordHash)
+            // Other worlds only know about accounts which have been saved
+            if (worlds.shared && storage.create(player.copy())) {
+                worlds.send("account", username)
+            }
         }
         if (worlds.shared) {
             withContext(gameContext) { accountDefinitions.refreshClan(player) }

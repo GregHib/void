@@ -61,7 +61,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         saved.clear()
         createResult = null
         createException = null
-        Settings.load(mapOf("accounts.registration" to "true"))
+        Settings.load(mapOf("accounts.registration" to "true", "development.accountCreation" to "false"))
         VariableDefinitions.set(
             mapOf(
                 "display_name" to VariableDefinition.CustomVariableDefinition(StringValues, null, persistent = true),
@@ -373,6 +373,19 @@ internal class PlayerAccountLoaderTest : KoinMock() {
 
         verify(exactly = 2) { worlds.release("name") }
         assertTrue(locks.tryLock("name"))
+    }
+
+    @Test
+    fun `Other worlds are told about accounts created by logging in`() = runTest {
+        Settings.load(mapOf("development.accountCreation" to "true"))
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("Newbie") } returns Worlds.Claim.Granted
+
+        assertNotNull(loader.load(client, "Newbie", "hash", 2))
+
+        assertEquals("Newbie", saved["newbie"]?.name)
+        verify(exactly = 1) { worlds.send("account", "Newbie") }
     }
 
     @Test
