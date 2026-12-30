@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Players
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -36,7 +37,7 @@ class AccountDefinitionsReloader(
 
     /**
      * Loads account data on the io dispatcher and merges it on the game thread.
-     * Online players and accounts with pending saves are skipped as their
+     * Players online or in the lobby and accounts with pending saves are skipped as their
      * in-memory state may be newer than storage.
      * @return false if a reload is already in progress
      */
@@ -44,7 +45,7 @@ class AccountDefinitionsReloader(
         if (!reloading.compareAndSet(false, true)) {
             return false
         }
-        val online = Players.mapTo(HashSet()) { it.accountName.lowercase() }
+        val online = (Players + Lobby).mapTo(HashSet()) { it.accountName.lowercase() }
         scope.launch(handler) {
             val names = storage.names()
             val clans = storage.clans()

@@ -2,23 +2,29 @@ package world.gregs.voidps.engine.client
 
 import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import world.gregs.voidps.engine.client.ui.Interfaces
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.AccountManager
+import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.copy
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.Despawn
+import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.event.AuditLog
+import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.network.Response
 import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.client.ConnectionQueue
@@ -26,10 +32,12 @@ import world.gregs.voidps.network.client.Instruction
 import world.gregs.voidps.network.login.AccountCreator
 import world.gregs.voidps.network.login.AccountLoader
 import world.gregs.voidps.network.login.AccountNames
-import world.gregs.voidps.network.login.LobbySession
 import world.gregs.voidps.network.login.Registration
 import world.gregs.voidps.network.login.protocol.encode.login
+import world.gregs.voidps.network.login.protocol.encode.loginLobby
+import world.gregs.voidps.network.login.protocol.encode.sendWorldList
 import world.gregs.voidps.network.login.registration.RegistrationResponse
+import java.util.concurrent.TimeUnit
 
 /**
  * Checks password is valid for a player account before logging in
@@ -42,6 +50,7 @@ class PlayerAccountLoader(
     private val saveQueue: SaveQueue,
     private val accountDefinitions: AccountDefinitions,
     private val gameContext: CoroutineDispatcher,
+    private val lobbyStorage: LobbyStorage,
 ) : AccountLoader,
     AccountCreator {
     private val logger = InlineLogger()
@@ -59,8 +68,9 @@ class PlayerAccountLoader(
      */
     override suspend fun load(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
         try {
-            if (!awaitSave(username)) {
-                client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
+            lobbyStorage.await(username)
+            if (!awaitDeparture(username) && saveQueue.saving(username)) {
+                client.disconnect(Response.ACCOUNT_ONLINE)
                 return null
             }
             if (update) {
@@ -80,10 +90,7 @@ class PlayerAccountLoader(
                 }
                 player = accounts.create(username, passwordHash)
             }
-            if (player["lobby_first_world", false]) {
-                player.clear("lobby_first_world")
-                player["new_player"] = true
-            }
+            updateLastLogin(player, client)
             logger.info { "Player $username loaded and queued for login." }
             connect(player, client, displayMode)
             return player.instructions
@@ -92,6 +99,98 @@ class PlayerAccountLoader(
             client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
             return null
         }
+    }
+
+    override suspend fun loadLobby(client: Client, username: String, passwordHash: String): SendChannel<Instruction>? {
+        if (update) {
+            client.disconnect(Response.GAME_UPDATE)
+            return null
+        }
+        lobbyStorage.await(username)
+        if (!awaitDeparture(username)) {
+            client.disconnect(Response.ACCOUNT_ONLINE)
+            return null
+        }
+        var save = storage.load(username)
+        if (save == null) {
+            if (!Settings["development.accountCreation", false]) {
+                client.disconnect(Response.INVALID_CREDENTIALS)
+                return null
+            }
+            create(username, passwordHash, displayName = null, client.address)
+            save = storage.load(username)
+        }
+        if (save == null) {
+            client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
+            return null
+        }
+        if (banned(save.variables)) {
+            client.disconnect(Response.ACCOUNT_DISABLED)
+            return null
+        }
+        val player = save.toPlayer()
+        connectLobby(player, client)
+        return player.instructions
+    }
+
+    private suspend fun connectLobby(player: Player, client: Client) {
+        player.client = client
+        player.interfaces = Interfaces(player)
+        client.onDisconnecting {
+            withContext(gameContext) {
+                if (Lobby.remove(player)) {
+                    Despawn.lobby(player)
+                }
+            }
+        }
+        withContext(gameContext) {
+            client.loginLobby(
+                displayName = player.name,
+                rights = player.rights.ordinal,
+                member = World.members,
+                email = AccountNames.isEmail(player.accountName),
+                playtime = player["playtime", 0],
+                lastLoginDay = player["last_login_day", 0],
+                lastLoginAddress = ipv4(player["last_login_address", ""]),
+                world = Settings.world,
+                address = Settings["world.address", ""],
+            )
+            updateLastLogin(player, client)
+            Lobby.add(player)
+            player.start("lobby_timeout", TimeUnit.HOURS.toTicks(1))
+            client.sendWorldList(worldList())
+            Spawn.lobby(player)
+            client.flush()
+            lobbyStorage.save(player)
+        }
+        logger.info { "Player logged in to the lobby ${player.accountName}." }
+        AuditLog.event(player, "connected_lobby")
+    }
+
+    /**
+     * Players switching between the world and lobby reconnect before they've finished leaving, so wait for them to be
+     * removed and saved otherwise their account would be loaded without their latest changes.
+     * The client starts a new connection if it hasn't had a response after 5 seconds.
+     */
+    private suspend fun awaitDeparture(username: String): Boolean = withTimeoutOrNull(4_000L) {
+        while (saveQueue.saving(username) || withContext(gameContext) { Players.findByAccount(username) != null }) {
+            delay(50)
+        }
+        true
+    } ?: false
+
+    private fun updateLastLogin(player: Player, client: Client) {
+        // The client counts days from 27 February 2002
+        player["last_login_day"] = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis()).toInt() - 11745
+        player["last_login_address"] = client.address
+    }
+
+    private fun ipv4(address: String): Int {
+        val parts = address.split('.').map { it.toIntOrNull() ?: return 0 }
+        if (parts.size != 4 || parts.any { it !in 0..255 }) {
+            return 0
+        }
+        return parts.fold(0) { value, part -> (value shl 8) or part }
     }
 
     override fun available(email: String): Int {
@@ -148,58 +247,6 @@ class PlayerAccountLoader(
         AuditLog.info("registered $name from $hostname")
         logger.info { "Account registered for $name." }
         return RegistrationResponse.SUCCESS
-    }
-
-    /** Drain world departure before reading storage, then wait for the queued save. */
-    private suspend fun awaitSave(username: String): Boolean {
-        withContext(gameContext) { queue.await() }
-        return withTimeoutOrNull(10_000L) {
-            while (saveQueue.saving(username)) {
-                saveQueue.run()
-                delay(25)
-            }
-            true
-        } ?: false
-    }
-
-    override suspend fun loadLobby(client: Client, username: String, passwordHash: String): LobbySession? {
-        if (update) {
-            client.disconnect(Response.GAME_UPDATE)
-            return null
-        }
-        if (!awaitSave(username)) {
-            client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
-            return null
-        }
-        val save = withContext(Dispatchers.IO) { storage.load(username) }
-        if (save != null && banned(save.variables)) {
-            client.disconnect(Response.ACCOUNT_DISABLED)
-            return null
-        }
-        if (save == null && !Settings["development.accountCreation", false]) {
-            client.disconnect(Response.INVALID_CREDENTIALS)
-            return null
-        }
-        val player = save?.toPlayer() ?: accounts.create(username, passwordHash)
-        if (save == null) {
-            player["lobby_first_world"] = true
-            withContext(gameContext) {
-                queue.await()
-                accountDefinitions.add(player)
-                saveQueue.save(player)
-            }
-            if (!awaitSave(username)) {
-                client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
-                return null
-            }
-        }
-        val session = PlayerLobbySession(player, client, accountDefinitions, saveQueue, queue, gameContext)
-        client.onDisconnecting { session.close() }
-        withContext(gameContext) {
-            queue.await()
-            session.start()
-        }
-        return session
     }
 
     private fun banned(variables: Map<String, Any>): Boolean {

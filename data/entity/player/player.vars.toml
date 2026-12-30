@@ -39,7 +39,11 @@ persist = true
 format = "boolean"
 persist = true
 
-# Preserve first-world setup when an account is created in the lobby.
-[lobby_first_world]
-format = "boolean"
+# Day the player last logged in and the address they used, shown to them in the lobby
+[last_login_day]
+format = "int"
+persist = true
+
+[last_login_address]
+format = "string"
 persist = true

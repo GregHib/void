@@ -44,17 +44,19 @@ class ClanChat(
                     joinClan(this, default)
                 }
             }
-            val ownClan = accounts.clan(name.lowercase()) ?: return@playerSpawn
-            this.ownClan = ownClan
-            ownClan.friends = friends
-            ownClan.ignores = ignores
+            linkOwnClan(this)
         }
 
-        playerDespawn {
-            val clan = clan ?: return@playerDespawn
-            clan.members.remove(this)
-            updateMembers(this, clan, ClanRank.Anyone)
+        lobbySpawn {
+            // Unlike the world the last channel isn't rejoined
+            // https://runescape.wiki/w/RuneScape_Lobby?oldid=4437137
+            chatType = "clan"
+            linkOwnClan(this)
         }
+
+        playerDespawn(::removeMember)
+
+        lobbyDespawn(::removeMember)
 
         instruction<ClanChatKick> { player ->
             val clan = player.clan
@@ -68,7 +70,7 @@ class ClanChat(
                 return@instruction
             }
 
-            val target = Players.find(name)
+            val target = findOnline(name)
             if (target == null) {
                 player.message("Could not find player with the username '$name'.")
                 return@instruction
@@ -106,10 +108,23 @@ class ClanChat(
             player.friends[account.accountName] = rank
             player.updateFriend(account)
             if (clan.members.any { it.accountName == account.accountName }) {
-                val target = Players.find(name) ?: return@instruction
+                val target = findOnline(name) ?: return@instruction
                 updateMembers(target, clan, rank)
             }
         }
+    }
+
+    private fun linkOwnClan(player: Player) {
+        val ownClan = accounts.clan(player.name.lowercase()) ?: return
+        player.ownClan = ownClan
+        ownClan.friends = player.friends
+        ownClan.ignores = player.ignores
+    }
+
+    private fun removeMember(player: Player) {
+        val clan = player.clan ?: return
+        clan.members.remove(player)
+        updateMembers(player, clan, ClanRank.Anyone)
     }
 
     fun join(player: Player, clan: Clan) {
@@ -153,7 +168,9 @@ class ClanChat(
     fun display(player: Player, clan: Clan) {
         player.client?.updateClanChat(clan.ownerDisplayName, clan.name, clan.kickRank.value, clan.members.map { ClanMember.of(it, clan.getRank(it)) })
         player.message("Now talking in clan channel ${clan.name}", ChatType.ClanChat)
-        player.message("To talk, start each line of chat with the / symbol.", ChatType.ClanChat)
+        if (player !in Lobby) {
+            player.message("To talk, start each line of chat with the / symbol.", ChatType.ClanChat)
+        }
         updateMembers(player, clan)
     }
 

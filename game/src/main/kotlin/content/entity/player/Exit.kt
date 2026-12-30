@@ -15,19 +15,17 @@ class Exit(val accounts: AccountManager) : Script {
             open("logout")
         }
 
-        for (destination in listOf("lobby", "login")) {
-            interfaceOption(id = "logout:$destination") {
-                // Duellers are offered a forfeit instead of a refusal
-                if (duel?.active == true) {
-                    forfeitDuel()
-                    return@interfaceOption
-                }
-                if (underAttack) {
-                    message("You can't log out until 8 seconds after the end of combat.")
-                    return@interfaceOption
-                }
-                accounts.logout(this, true, toLobby = destination == "lobby")
+        interfaceOption(id = "logout:*") {
+            // Duellers are offered a forfeit instead of a refusal
+            if (duel?.active == true) {
+                forfeitDuel()
+                return@interfaceOption
             }
+            if (underAttack) {
+                message("You can't log out until 8 seconds after the end of combat.")
+                return@interfaceOption
+            }
+            accounts.logout(this, true, toLobby = it.component == "lobby")
         }
     }
 }

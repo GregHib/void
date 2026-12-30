@@ -2,9 +2,12 @@ package world.gregs.voidps.engine.client
 
 import io.mockk.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.variable.BooleanValues
@@ -17,6 +20,7 @@ import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.data.exchange.Claim
 import world.gregs.voidps.engine.data.exchange.OpenOffers
 import world.gregs.voidps.engine.data.exchange.PriceHistory
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -29,6 +33,7 @@ import world.gregs.voidps.network.login.protocol.encode.login
 import world.gregs.voidps.network.login.registration.RegistrationResponse
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -42,6 +47,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     private lateinit var accounts: AccountManager
     private lateinit var definitions: AccountDefinitions
     private lateinit var loader: PlayerAccountLoader
+    private val lobbyStorage: LobbyStorage = mockk(relaxed = true)
     private var playerSave: PlayerSave? = null
     private val saved = mutableMapOf<String, PlayerSave>()
     private var createResult: Boolean? = null
@@ -118,7 +124,12 @@ internal class PlayerAccountLoaderTest : KoinMock() {
                 }
             }
         }
-        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher())
+        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(), lobbyStorage)
+    }
+
+    @AfterEach
+    fun teardown() {
+        Lobby.clear()
     }
 
     @Test
@@ -267,51 +278,83 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     }
 
     @Test
-    fun `Login waits for departure save before loading the account`() = runTest {
+    fun `Login waits for the account to be saved`() = runTest {
         saveQueue = SaveQueue(storage, scope = backgroundScope)
-        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(testScheduler))
-        playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), emptyMap(), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
+        loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(testScheduler), lobbyStorage)
+        playerSave = save()
+        saveQueue.save(Player(accountName = "name"))
+        every { accounts.index(any()) } returns true
+        val client: Client = mockk(relaxed = true)
+        backgroundScope.launch {
+            delay(1200)
+            saveQueue.run()
+        }
+
+        assertNotNull(loader.load(client, "name", "pass", 2))
+
+        assertFalse(saveQueue.saving("name"))
+        assertTrue(testScheduler.currentTime >= 1200)
+        coVerify(exactly = 0) { client.disconnect(any()) }
+    }
+
+    @Test
+    fun `Can't login if account is still being saved`() = runTest {
         saveQueue.save(Player(accountName = "name"))
         val client: Client = mockk(relaxed = true)
 
-        val instructions = loader.load(client, "name", "pass", 2)
-        assertNotNull(instructions)
-        assertEquals(false, saveQueue.saving("name"))
-        coVerify(exactly = 0) { client.disconnect(Response.ACCOUNT_ONLINE) }
+        assertNull(loader.load(client, "name", "pass", 2))
+        assertNull(loader.loadLobby(client, "name", "pass"))
+
+        coVerify(exactly = 2) { client.disconnect(Response.ACCOUNT_ONLINE) }
     }
 
     @Test
-    fun `Lobby login does not spawn or index a world player`() = runTest {
+    fun `Login waits for changes made in the lobby`() = runTest {
+        playerSave = save()
         val client: Client = mockk(relaxed = true)
-        playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), emptyMap(), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
-        val session = loader.loadLobby(client, "name", "pass")
-        assertNotNull(session)
-        verify(exactly = 0) { accounts.index(any()) }
-        verify(exactly = 0) { accounts.spawn(any(), any()) }
-        session.close()
+
+        loader.load(client, "name", "pass", 2)
+
+        coVerify { lobbyStorage.await("name") }
     }
 
     @Test
-    fun `First world login preserves setup for an account created in the lobby`() = runTest {
-        val definitionsBefore = world.gregs.voidps.engine.data.definition.VariableDefinitions.definitions
-        world.gregs.voidps.engine.data.definition.VariableDefinitions.set(definitionsBefore + ("lobby_first_world" to world.gregs.voidps.engine.data.config.VariableDefinition.CustomVariableDefinition(world.gregs.voidps.engine.client.variable.BooleanValues, false, true)))
-        try {
-            playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), mapOf("lobby_first_world" to true), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
-            val client: Client = mockk(relaxed = true)
-            assertNotNull(loader.load(client, "name", "pass", 2))
-            verify { accounts.setup(match { it["new_player", false] && !it.contains("lobby_first_world") }, client, 2, true) }
-        } finally {
-            world.gregs.voidps.engine.data.definition.VariableDefinitions.set(definitionsBefore)
+    fun `Lobby login doesn't enter the world`() = runTest {
+        val client: Client = mockk(relaxed = true)
+        playerSave = save()
+
+        assertNotNull(loader.loadLobby(client, "name", "pass"))
+
+        assertNotNull(Lobby.find("name"))
+        assertNull(Players.find("name"))
+        verify(exactly = 0) {
+            accounts.index(any())
+            accounts.spawn(any(), any())
         }
+        coVerify(exactly = 0) { queue.await() }
     }
 
     @Test
     fun `Lobby rejects banned accounts`() = runTest {
         val client: Client = mockk(relaxed = true)
-        playerSave = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), mapOf("banned_until" to Int.MAX_VALUE), emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
+        playerSave = save(mapOf("banned_until" to Int.MAX_VALUE))
+
         assertNull(loader.loadLobby(client, "name", "pass"))
+
         coVerify { client.disconnect(Response.ACCOUNT_DISABLED) }
     }
+
+    @Test
+    fun `Lobby rejects unknown accounts when creation is disabled`() = runTest {
+        val client: Client = mockk(relaxed = true)
+
+        assertNull(loader.loadLobby(client, "name", "pass"))
+
+        coVerify { client.disconnect(Response.INVALID_CREDENTIALS) }
+        assertTrue(saved.isEmpty())
+    }
+
+    private fun save(variables: Map<String, Any> = emptyMap()) = PlayerSave("name", "hash", Tile.EMPTY, intArrayOf(), emptyList(), intArrayOf(), true, intArrayOf(), intArrayOf(), variables, emptyMap(), emptyMap(), emptyList(), arrayOf(), emptyList(), emptyMap(), emptyMap(), emptyList())
 
     @Test
     fun `Connect initiates and awaits spawn`() = runTest {

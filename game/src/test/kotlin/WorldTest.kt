@@ -27,6 +27,7 @@ import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.npc.*
 import world.gregs.voidps.engine.entity.character.npc.hunt.Hunting
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.item.Item
@@ -220,6 +221,7 @@ abstract class WorldTest : KoinTest {
     @AfterEach
     fun afterEach() {
         Players.clear()
+        Lobby.clear()
         NPCs.clear()
         FloorItems.clear()
         GameObjects.reset()

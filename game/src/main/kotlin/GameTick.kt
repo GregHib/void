@@ -1,6 +1,7 @@
 import com.github.michaelbull.logging.InlineLogger
 import content.bot.BotManager
 import content.social.trade.exchange.GrandExchange
+import world.gregs.voidps.engine.client.LobbyTask
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.instruction.InstructionTask
 import world.gregs.voidps.engine.client.update.CharacterTask
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.client.update.npc.NPCResetTask
 import world.gregs.voidps.engine.client.update.npc.NPCUpdateTask
 import world.gregs.voidps.engine.client.update.player.PlayerResetTask
 import world.gregs.voidps.engine.client.update.player.PlayerUpdateTask
+import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.World
@@ -43,6 +45,7 @@ fun getTickStages(
     handlers: InstructionHandlers = get(),
     dynamicZones: DynamicZones = get(),
     botManager: BotManager = get(),
+    lobbyStorage: LobbyStorage = get(),
 ): List<Runnable> {
     val sequentialNpc: TaskIterator<NPC> = SequentialIterator()
     val sequentialPlayer: TaskIterator<Player> = SequentialIterator()
@@ -72,6 +75,7 @@ fun getTickStages(
             PlayerUpdateTask(),
             NPCUpdateTask(npcVisualEncoders()),
         ),
+        LobbyTask(handlers, lobbyStorage),
         accountSave,
         SaveLogs(),
     )

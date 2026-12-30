@@ -20,44 +20,67 @@ object WorldFlag {
 }
 
 /**
- * Sends a world list containing only the current world.
+ * @param flags [WorldFlag]s
+ * @param address host players connect to, with an optional `:port`
+ */
+data class WorldListing(
+    val id: Int,
+    val flags: Int,
+    val activity: String = "",
+    val address: String = "",
+    val players: Int = 0,
+    val country: Int = 0,
+    val location: String = "",
+)
+
+/**
+ * Sends the list of worlds.
  * Signed clients look up the current world's flags from this list (cs2 6506), without it every flag
  * is treated as set making the client think it's on a pvp/bounty world (e.g. showing the wilderness level)
- * @param flags [WorldFlag]s
+ * @param known checksum of the list the client already has, only the player counts are sent if it's still correct
  */
-fun Client.sendWorldList(
-    world: Int,
-    flags: Int,
-    activity: String = "",
-    address: String = "",
-    players: Int = 0,
-    country: Int = 0,
-    location: String = "",
-) {
-    val size = 3 + smart(1) + smart(country) + 1 + string(location) +
-        smart(world) * 2 + smart(1) + // Id range and count
-        smart(0) + 5 + 1 + string(activity) + 1 + string(address) + // World
-        4 + smart(0) + 2 // Checksum and player counts
+fun Client.sendWorldList(worlds: List<WorldListing>, known: Int = 0) {
+    val sorted = worlds.sortedBy { it.id }
+    val lowest = sorted.first().id
+    val locations = sorted.map { it.country to it.location }.distinct()
+    val checksum = sorted.map { it.copy(players = 0) }.hashCode()
+    val full = checksum != known
+    var size = 3 + sorted.sumOf { smart(it.id - lowest) + 2 }
+    if (full) {
+        size += smart(locations.size) + locations.sumOf { (country, location) -> smart(country) + versioned(location) } +
+            smart(lowest) + smart(sorted.last().id) + smart(sorted.size) +
+            sorted.sumOf { smart(it.id - lowest) + 5 + versioned(it.activity) + versioned(it.address) } + 4
+    }
     send(WORLD_LIST_FULL, size, Client.SHORT) {
         writeByte(true) // Complete
         writeByte(2) // Version
-        writeByte(true) // Includes world info
-        writeSmart(1) // Location count
-        writeSmart(country)
-        writeVersionedText(location)
-        writeSmart(world) // Lowest world id
-        writeSmart(world) // Highest world id
-        writeSmart(1) // World count
-        writeSmart(0) // World offset
-        writeByte(0) // Location index
-        writeInt(flags)
-        writeVersionedText(activity)
-        writeVersionedText(address)
-        writeInt(0) // Checksum
-        writeSmart(0) // World offset
-        writeShort(players)
+        writeByte(full) // Includes world info
+        if (full) {
+            writeSmart(locations.size)
+            for ((country, location) in locations) {
+                writeSmart(country)
+                writeVersionedText(location)
+            }
+            writeSmart(lowest)
+            writeSmart(sorted.last().id)
+            writeSmart(sorted.size)
+            for (world in sorted) {
+                writeSmart(world.id - lowest)
+                writeByte(locations.indexOf(world.country to world.location))
+                writeInt(world.flags)
+                writeVersionedText(world.activity)
+                writeVersionedText(world.address)
+            }
+            writeInt(checksum)
+        }
+        for (world in sorted) {
+            writeSmart(world.id - lowest)
+            writeShort(world.players)
+        }
     }
 }
+
+private fun versioned(value: String) = 1 + string(value)
 
 private suspend fun ByteWriteChannel.writeVersionedText(value: String) {
     writeByte(0)

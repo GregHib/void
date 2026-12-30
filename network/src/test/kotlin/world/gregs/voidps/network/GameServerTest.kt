@@ -66,7 +66,7 @@ internal class GameServerTest {
         val job = server.start(1234)
         assertTrue(job.isActive)
         Socket("localhost", 1234).use { client ->
-            val address = client.localSocketAddress.hostname
+            val address = client.localSocketAddress.address
             tracker.add(address)
             tracker.add(address)
             assertTrue(client.isConnected)

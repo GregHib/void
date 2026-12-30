@@ -4,9 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import io.ktor.utils.io.*
 import io.ktor.utils.io.core.*
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.SendChannel
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.Source
 import kotlinx.io.readByteArray
@@ -26,7 +24,7 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Connects a client to their account in the game world
+ * Connects a client to their account in the game world or the lobby
  */
 class LoginServer(
     private val protocol: Array<Decoder?>,
@@ -39,23 +37,19 @@ class LoginServer(
     private val attempts: LoginAttempts = LoginAttempts(),
 ) : Server {
 
-    private data class LobbyConnection(
-        val client: Client,
-        val ready: CompletableDeferred<Unit> = CompletableDeferred(),
-        val closed: CompletableDeferred<Unit> = CompletableDeferred(),
-    )
-
-    private val lobbies = ConcurrentHashMap<String, LobbyConnection>()
+    private class LobbyConnection(val client: Client) {
+        val closed = CompletableDeferred<Unit>()
+    }
 
     internal val online: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val lobby = ConcurrentHashMap<String, LobbyConnection>()
 
     override suspend fun connect(read: ByteReadChannel, write: ByteWriteChannel, hostname: String) {
         write.respond(Response.DATA_CHANGE)
-        var lobby = false
+        var opcode = 0
         val packet = withTimeoutOrNull(GameServer.HANDSHAKE_TIMEOUT_MS) {
-            val opcode = read.readByte().toInt()
-            lobby = opcode == Request.LOBBY
-            if (opcode != Request.LOGIN && opcode != Request.RECONNECT && !lobby) {
+            opcode = read.readByte().toInt()
+            if (opcode != Request.LOGIN && opcode != Request.RECONNECT && opcode != Request.LOBBY) {
                 logger.trace { "Invalid request id: $opcode" }
                 write.finish(Response.LOGIN_SERVER_REJECTED_SESSION)
                 return@withTimeoutOrNull null
@@ -66,10 +60,10 @@ class LoginServer(
         if (packet == null) {
             return
         }
-        checkClientVersion(read, packet, write, hostname, lobby)
+        checkClientVersion(read, packet, write, hostname, opcode == Request.LOBBY)
     }
 
-    private suspend fun checkClientVersion(read: ByteReadChannel, packet: Source, write: ByteWriteChannel, hostname: String, lobby: Boolean) {
+    private suspend fun checkClientVersion(read: ByteReadChannel, packet: Source, write: ByteWriteChannel, hostname: String, toLobby: Boolean) {
         val version = packet.readInt()
         if (version != revision) {
             logger.trace { "Invalid client revision: $version" }
@@ -84,10 +78,10 @@ class LoginServer(
         }
         val data = packet.readByteArray(rsaBlockSize)
         val rsa = RSA.crypt(data, modulus, private)
-        validateSession(read, ByteReadPacket(rsa), packet, write, hostname, lobby)
+        validateSession(read, ByteReadPacket(rsa), packet, write, hostname, toLobby)
     }
 
-    private suspend fun validateSession(read: ByteReadChannel, rsa: Source, packet: Source, write: ByteWriteChannel, hostname: String, lobby: Boolean) {
+    private suspend fun validateSession(read: ByteReadChannel, rsa: Source, packet: Source, write: ByteWriteChannel, hostname: String, toLobby: Boolean) {
         val sessionId = rsa.readUByte().toInt()
         if (sessionId != Request.SESSION) {
             logger.debug { "Bad session id $sessionId" }
@@ -109,64 +103,74 @@ class LoginServer(
         val password: String = rsa.readString()
         val xtea = packet.decryptXtea(isaacKeys)
         val username = AccountNames.normalise(xtea.readString())
-        if (lobby) {
-            xtea.readUByte() // game ID
-            xtea.readUByte() // language ID
-        } else {
-            xtea.readUByte() // social login
+        if (toLobby) {
+            if (authenticate(write, username, password, hostname)) {
+                connectLobby(read, write, isaacKeys, username, password, hostname)
+            }
+            return
         }
-        val displayMode = if (lobby) 0 else xtea.readUByte().toInt()
-        if (!validate(write, username, password, hostname, lobby)) {
+        xtea.readUByte() // social login
+        val displayMode = xtea.readUByte().toInt()
+        if (!validate(write, username, password, hostname)) {
             return
         }
         val client = createClient(write, isaacKeys, hostname)
+        client.onDisconnected {
+            online.remove(username.lowercase())
+            read.cancel()
+        }
+        val passwordHash = passwordManager.encrypt(username, password)
+        login(read, client, username, passwordHash, displayMode)
+    }
+
+    private suspend fun connectLobby(read: ByteReadChannel, write: ByteWriteChannel, isaacKeys: IntArray, username: String, password: String, hostname: String) {
         val name = username.lowercase()
+        val client = createClient(write, isaacKeys, hostname)
         val connection = LobbyConnection(client)
-        if (lobby) {
-            val claimed = synchronized(online) {
-                !online.contains(name) && lobbies.putIfAbsent(name, connection) == null
-            }
-            if (!claimed) {
-                client.disconnect(Response.ACCOUNT_ONLINE)
-                return
-            }
+        val connected = synchronized(online) { name !in online && lobby.putIfAbsent(name, connection) == null }
+        if (!connected) {
+            write.finish(Response.ACCOUNT_ONLINE)
+            return
         }
         client.onDisconnected {
-            if (!lobby) {
-                online.remove(name)
-            }
             read.cancel()
         }
         try {
-            if (!lobby) {
-                lobbies.remove(name)?.let {
-                    it.ready.await()
-                    it.client.disconnect()
-                    it.closed.await()
-                }
-            }
             val passwordHash = passwordManager.encrypt(username, password)
-            if (lobby) {
-                loginLobby(read, client, username, passwordHash, connection.ready)
-            } else {
-                login(read, client, username, passwordHash, displayMode)
-            }
+            login(read, client) { accounts.loadLobby(client, username, passwordHash) }
         } finally {
-            withContext(NonCancellable) {
-                try {
-                    client.exit()
-                    client.disconnect()
-                } finally {
-                    if (lobby) {
-                        lobbies.remove(name, connection)
-                        connection.closed.complete(Unit)
-                    }
-                }
-            }
+            lobby.remove(name, connection)
+            connection.closed.complete(Unit)
         }
     }
 
-    suspend fun validate(write: ByteWriteChannel, username: String, password: String, hostname: String, lobby: Boolean = false): Boolean {
+    /**
+     * Players enter the world with a new connection, so the one they had to the lobby has to finish first
+     */
+    private suspend fun leaveLobby(username: String) {
+        val connection = lobby[username.lowercase()] ?: return
+        connection.client.disconnect()
+        connection.closed.await()
+    }
+
+    suspend fun validate(write: ByteWriteChannel, username: String, password: String, hostname: String): Boolean {
+        if (!authenticate(write, username, password, hostname)) {
+            return false
+        }
+        val name = username.lowercase()
+        if (!synchronized(online) { online.add(name) }) {
+            write.finish(Response.ACCOUNT_ONLINE)
+            return false
+        }
+        if (online.size >= loginLimit) {
+            online.remove(name)
+            write.finish(Response.WORLD_FULL)
+            return false
+        }
+        return true
+    }
+
+    private suspend fun authenticate(write: ByteWriteChannel, username: String, password: String, hostname: String): Boolean {
         if (attempts.blocked(username, hostname)) {
             write.finish(Response.LOGIN_ATTEMPTS_EXCEEDED)
             return false
@@ -180,23 +184,6 @@ class LoginServer(
             return false
         }
         attempts.succeeded(username)
-        val name = username.lowercase()
-        if (lobby) {
-            if (online.contains(name) || lobbies.containsKey(name)) {
-                write.finish(Response.ACCOUNT_ONLINE)
-                return false
-            }
-            return true
-        }
-        if (!synchronized(online) { online.add(name) }) {
-            write.finish(Response.ACCOUNT_ONLINE)
-            return false
-        }
-        if (online.size >= loginLimit) {
-            online.remove(name)
-            write.finish(Response.WORLD_FULL)
-            return false
-        }
         return true
     }
 
@@ -209,48 +196,26 @@ class LoginServer(
         return Client(write, inCipher, outCipher, hostname)
     }
 
-    suspend fun login(read: ByteReadChannel, client: Client, username: String, passwordHash: String, displayMode: Int) {
+    suspend fun login(read: ByteReadChannel, client: Client, username: String, passwordHash: String, displayMode: Int) = login(read, client) {
+        leaveLobby(username)
+        accounts.load(client, username, passwordHash, displayMode)
+    }
+
+    private suspend fun login(read: ByteReadChannel, client: Client, load: suspend () -> SendChannel<Instruction>?) {
         try {
-            val instructions = accounts.load(client, username, passwordHash, displayMode) ?: return
+            val instructions = load() ?: return
             readPackets(client, instructions, read)
         } catch (e: ClosedByteChannelException) {
             if (!client.disconnected) {
                 throw e
             }
         } finally {
-            withContext(NonCancellable) {
-                client.exit()
-                client.disconnect()
-            }
-        }
-    }
-
-    private suspend fun loginLobby(read: ByteReadChannel, client: Client, username: String, passwordHash: String, ready: CompletableDeferred<Unit>) {
-        val session = try {
-            accounts.loadLobby(client, username, passwordHash)
-        } catch (exception: Exception) {
+            client.exit()
             client.disconnect()
-            throw exception
-        } finally {
-            ready.complete(Unit)
-        }
-        try {
-            if (session != null) {
-                readPackets(client, read, session::handle)
-            } else if (!client.disconnected) {
-                client.disconnect(Response.LOGIN_SERVER_REJECTED_SESSION)
-            }
-        } finally {
-            withContext(NonCancellable) {
-                client.exit()
-                client.disconnect()
-            }
         }
     }
 
-    private suspend fun readPackets(client: Client, instructions: SendChannel<Instruction>, read: ByteReadChannel) = readPackets(client, read) { instructions.send(it) }
-
-    private suspend fun readPackets(client: Client, read: ByteReadChannel, handle: suspend (Instruction) -> Unit) {
+    private suspend fun readPackets(client: Client, instructions: SendChannel<Instruction>, read: ByteReadChannel) {
         while (!client.disconnected) {
             val cipher = client.cipherIn.nextInt()
             val next = withTimeoutOrNull(IDLE_TIMEOUT_MS) { read.readUByte() }
@@ -270,7 +235,7 @@ class LoginServer(
                 else -> decoder.length
             }
             val packet = read.readPacket(size)
-            handle(decoder.decode(packet) ?: continue)
+            instructions.send(decoder.decode(packet) ?: continue)
         }
     }
 

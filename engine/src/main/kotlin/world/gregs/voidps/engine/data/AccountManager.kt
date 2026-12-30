@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.client.ui.Interfaces
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.client.update.view.Viewport
 import world.gregs.voidps.engine.client.variable.PlayerVariables
+import world.gregs.voidps.engine.client.worldList
 import world.gregs.voidps.engine.data.definition.*
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
@@ -26,7 +27,6 @@ import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.client.ConnectionQueue
 import world.gregs.voidps.network.login.AccountNames
-import world.gregs.voidps.network.login.protocol.encode.WorldFlag
 import world.gregs.voidps.network.login.protocol.encode.logout
 import world.gregs.voidps.network.login.protocol.encode.sendWorldList
 import world.gregs.voidps.network.login.registration.RegistrationValidator
@@ -111,7 +111,7 @@ class AccountManager(
             logout(player, false)
         }
         loadCallback.invoke(player)
-        client?.sendWorldList(Settings.world, if (World.members) WorldFlag.MEMBERS else 0)
+        client?.sendWorldList(worldList())
         player.open(player.interfaces.gameFrame)
         player.variables.sendAll()
         Spawn.player(player)
@@ -124,6 +124,9 @@ class AccountManager(
         }
     }
 
+    /**
+     * @param toLobby whether the client returns to the lobby or the login screen
+     */
     suspend fun logout(player: Player, safely: Boolean, toLobby: Boolean = false) {
         if (player["logged_out", false]) {
             return
@@ -153,7 +156,7 @@ class AccountManager(
             saveQueue.save(player)
             AuditLog.event(player, "disconnected", player.tile)
         }
-        // Queue the save before disconnect releases the login reservation.
+        // Last as the account can log in again as soon as it's disconnected, which has to wait for the save above
         player.client?.disconnect()
     }
 }

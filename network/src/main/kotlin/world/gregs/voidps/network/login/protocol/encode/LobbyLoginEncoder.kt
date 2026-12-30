@@ -7,34 +7,44 @@ import world.gregs.voidps.network.login.protocol.writeByte
 import world.gregs.voidps.network.login.protocol.writeShort
 import world.gregs.voidps.network.login.protocol.writeText
 
-/** Revision 634 lobby login response, read by Class88 login stage 9, mode 1. */
-fun Client.loginLobby(displayName: String, rights: Int, member: Boolean, world: Int, address: String) {
+/**
+ * Accepts a login to the lobby
+ * @param email whether an email address is registered to the account
+ * @param playtime zero sends the client straight on to the world, as the lobby isn't shown the first time an account plays
+ * @param lastLoginDay days since 27 February 2002
+ * @param lastLoginAddress IPv4 address
+ * @param world the world "Click here to play" joins at [address], when blank the client stays on the address it started with
+ */
+fun Client.loginLobby(displayName: String, rights: Int, member: Boolean, email: Boolean, playtime: Int, lastLoginDay: Int, lastLoginAddress: Int, world: Int, address: String) {
     val size = 32 + Client.string(displayName) + Client.string(address)
-    require(size <= 255)
     send(-1) {
         writeByte(Response.SUCCESS)
         writeByte(size)
         writeByte(rights)
-        writeByte(0) // player moderator level
-        writeByte(false) // underage
-        writeByte(false) // parental chat consent required
-        writeByte(false) // parental advertising consent required
-        writeShort(if (member) 32767 else 0) // membership days
-        writeShort(0) // recovery questions age
-        writeShort(0) // unread messages
-        writeShort(0) // last login age
-        writeInt(0) // last login IPv4 address
-        writeByte(0) // email status
-        writeShort(0) // credit card expiry
-        writeShort(0) // grace period
-        writeByte(false) // date of birth requested
+        writeByte(0) // Player moderator level
+        writeByte(false) // Underage
+        writeByte(false) // Parental chat consent required
+        writeByte(false) // Parental advertising consent required
+        writeShort(if (member) MEMBER_DAYS else 0)
+        writeShort(0) // Day recovery questions were set
+        writeShort(0) // Unread messages
+        writeShort(lastLoginDay)
+        writeInt(lastLoginAddress)
+        writeByte(if (email) EMAIL_REGISTERED else 0)
+        writeShort(0) // Credit card expiry
+        writeShort(0) // Grace period
+        writeByte(false) // Date of birth requested
         writeByte(0)
         writeText(displayName)
-        writeByte(0) // account status
-        writeInt(0) // account status expiry
-        writeShort(world)
+        writeByte(0) // Membership status
+        writeInt(playtime)
+        writeShort(if (address.isEmpty()) CURRENT_WORLD else world)
         writeByte(0)
         writeText(address)
         flush()
     }
 }
+
+private const val MEMBER_DAYS = 365 // Shown as days of member credit left, membership is per world so it never runs out
+private const val EMAIL_REGISTERED = 3
+private const val CURRENT_WORLD = 65535

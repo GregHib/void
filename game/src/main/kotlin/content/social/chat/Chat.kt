@@ -5,6 +5,7 @@ import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeon
 import content.bot.chat.BotChat
 import content.social.clan.chatType
 import content.social.clan.clan
+import content.social.friend.findOnline
 import content.social.ignore.ignores
 import content.social.report.isMuted
 import content.social.report.sendMuteMessage
@@ -34,12 +35,16 @@ class Chat(val huffman: Huffman) : Script {
             ChatHistory.clear(accountName)
         }
 
+        lobbyDespawn {
+            ChatHistory.clear(accountName)
+        }
+
         instruction<ChatPrivate> { player ->
             if (player.isMuted) {
                 player.sendMuteMessage()
                 return@instruction
             }
-            val target = Players.find(friend)
+            val target = findOnline(friend)
             if (target == null || target.ignores(player)) {
                 player.message("Unable to send message - player unavailable.")
                 return@instruction
