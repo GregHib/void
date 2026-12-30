@@ -46,7 +46,7 @@ drops = [
 type = "all"
 drops = [
     { table = "cave_crawler_pollnivneach_secondary" },
-    { table = "cave_crawler_charms", members = true },
+    { table = "cave_crawler_pollnivneach_charms", members = true },
     { table = "cave_crawler_pollnivneach_tertiary" },
 ]
 
@@ -93,6 +93,15 @@ drops = [
     { id = "green_charm", chance = 2863 },
     { id = "crimson_charm", chance = 1071 },
     { id = "blue_charm", chance = 446 },
+]
+
+[cave_crawler_pollnivneach_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 79 },
+    { id = "green_charm", chance = 237 },
+    { id = "crimson_charm", chance = 59 },
+    { id = "blue_charm", chance = 12 },
 ]
 
 [cave_crawler_tertiary]
