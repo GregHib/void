@@ -35,7 +35,7 @@ class Books {
     fun title(name: String) = titles.getOrDefault(name, "")
 
     /**
-     * The item pictured at the top of a numbered page, only the "long" type has space for them.
+     * The item pictured at the top of a numbered page, only the "pictured" type has space for them.
      */
     fun picture(name: String, pageNumber: Int): String? = pictures[name]?.getOrNull(pageNumber - 1)?.ifBlank { null }
 

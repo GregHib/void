@@ -25,8 +25,8 @@ import world.gregs.voidps.network.login.protocol.encode.interfaceVisibility
 
 internal class CastleWarsManualTest : WorldTest() {
 
-    private val left = InterfaceDefinition.pack(960, 44)
-    private val right = InterfaceDefinition.pack(960, 62)
+    private val left = InterfaceDefinition.pack(937, 45)
+    private val right = InterfaceDefinition.pack(937, 56)
 
     @Test
     fun `Reading the manual shows a picture above each subject`() {
@@ -39,20 +39,35 @@ internal class CastleWarsManualTest : WorldTest() {
             player.itemOption("Read", "castle_wars_manual")
             tick(2)
 
-            assertTrue(player.hasOpen("book_long"))
+            assertTrue(player.hasOpen("book_pictured"))
             verify {
-                client.interfaceText(InterfaceDefinition.pack(960, 39), "Castle Wars Manual")
+                client.interfaceText(InterfaceDefinition.pack(937, 43), "Castle Wars Manual")
+                client.interfaceVisibility(InterfaceDefinition.pack(937, 41), true)
                 client.interfaceVisibility(left, true)
                 client.interfaceVisibility(right, false)
                 client.interfaceItem(right, 4051, 1)
             }
 
             clearMocks(client)
-            player.continueDialogue("book_long", "turn_page_right")
+            player.continueDialogue("book_pictured", "turn_page_right")
+            verify {
+                client.interfaceVisibility(left, true)
+                client.interfaceItem(right, 4049, 1)
+            }
+
+            clearMocks(client)
+            player.continueDialogue("book_pictured", "turn_page_right")
             verify {
                 client.interfaceVisibility(left, false)
-                client.interfaceItem(left, 4049, 1)
-                client.interfaceItem(right, 4045, 1)
+                client.interfaceItem(left, 4045, 1)
+                client.interfaceVisibility(right, true)
+            }
+
+            clearMocks(client)
+            player.continueDialogue("book_pictured", "turn_page_left")
+            verify {
+                client.interfaceVisibility(left, true)
+                client.interfaceItem(right, 4049, 1)
             }
         } finally {
             unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
@@ -64,11 +79,11 @@ internal class CastleWarsManualTest : WorldTest() {
         val font = get<FontDefinitions>().get(497)
         val pages = get<Books>().get("castle_wars_manual")
 
-        assertEquals(6, pages.size)
+        assertEquals(9, pages.size)
         for (page in pages) {
-            assertEquals(30, page.size)
+            assertEquals(22, page.size)
             for (line in page) {
-                assertTrue(font.textWidth(line) <= 202, line)
+                assertTrue(font.textWidth(line) <= 177, line)
             }
         }
     }

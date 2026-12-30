@@ -14,17 +14,19 @@ class BookPages(val books: Books) : Script {
             openBook(item.def.getOrNull("book") ?: return@itemOption)
         }
 
-        interfaceRefresh("book,book_long,book_indexed") { id ->
+        interfaceRefresh("book,book_long,book_indexed,book_pictured") { id ->
             refreshBook(this, id)
         }
 
         continueDialogue("book:turn_page_right", ::turnRight)
         continueDialogue("book_long:turn_page_right", ::turnRight)
         continueDialogue("book_indexed:turn_page_right", ::turnRight)
+        continueDialogue("book_pictured:turn_page_right", ::turnRight)
 
         continueDialogue("book:turn_page_left", ::turnLeft)
         continueDialogue("book_long:turn_page_left", ::turnLeft)
         continueDialogue("book_indexed:turn_page_left", ::turnLeft)
+        continueDialogue("book_pictured:turn_page_left", ::turnLeft)
 
         continueDialogue("book_indexed:index") {
             set("book_page", 0)
@@ -47,7 +49,7 @@ class BookPages(val books: Books) : Script {
             open(id)
         }
 
-        interfaceClosed("book,book_long,book_indexed") {
+        interfaceClosed("book,book_long,book_indexed,book_pictured") {
             clearAnim()
         }
     }
@@ -71,8 +73,11 @@ class BookPages(val books: Books) : Script {
         val page: Int = player["book_page"] ?: return
         val pages = books.get(player, name)
         player.interfaces.display(book, books.title(name), page, pages)
-        player.interfaces.showPicture(book, "picture_left", books.picture(name, page * 2 + 1))
-        player.interfaces.showPicture(book, "picture_right", books.picture(name, page * 2 + 2))
+        if (book == "book_pictured") {
+            player.interfaces.sendVisibility(book, "back", false)
+            player.interfaces.showPicture(book, "picture_left", books.picture(name, page * 2 + 1))
+            player.interfaces.showPicture(book, "picture_right", books.picture(name, page * 2 + 2))
+        }
     }
 
     private fun Interfaces.showPicture(book: String, component: String, item: String?) {
@@ -99,7 +104,7 @@ class BookPages(val books: Books) : Script {
                 sendText(book, "$type${i + 1}", line)
             }
         } else {
-            for (i in 0 until if (book == "book") 22 else 30) {
+            for (i in 0 until if (book == "book_long") 30 else 22) {
                 sendText(book, "line${i + 1}", lines?.getOrNull(i) ?: "")
             }
         }
