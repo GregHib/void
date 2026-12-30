@@ -1,13 +1,173 @@
+# Overlay in the free-for-all arenas
 [clan_wars]
 id = 789
 type = "overlay"
 
-[clan_wars_defeat]
+# Overlay in a war: both clans' players and kills, the clock, and what happens on death
+[clan_wars_battle]
+id = 265
+type = "overlay"
+
+[clan_wars_result]
 id = 790
+type = "main_screen"
 
-[clan_wars_request]
+[.close]
+id = 7
+
+# Rules of a war. Components are named after the rule they set, followed by the value it's set to.
+# Cs2 1801/1802 swap between accept, and watch or fight, using varp 1149
+[clan_wars_setup]
 id = 791
+type = "main_screen"
 
+[.close]
+id = 13
+
+[.title]
+id = 14
+
+[.victory_0]
+id = 20
+
+[.victory_1]
+id = 25
+
+[.victory_2]
+id = 28
+
+[.victory_3]
+id = 31
+
+[.victory_4]
+id = 34
+
+[.victory_5]
+id = 37
+
+[.victory_6]
+id = 40
+
+[.victory_7]
+id = 43
+
+[.victory_8]
+id = 46
+
+[.victory_9]
+id = 49
+
+[.victory_10]
+id = 52
+
+[.victory_15]
+id = 56
+
+[.time_limit_0]
+id = 100
+
+[.time_limit_1]
+id = 60
+
+[.time_limit_2]
+id = 63
+
+[.time_limit_3]
+id = 66
+
+[.time_limit_4]
+id = 69
+
+[.time_limit_5]
+id = 72
+
+[.time_limit_6]
+id = 75
+
+[.time_limit_7]
+id = 78
+
+[.time_limit_8]
+id = 81
+
+[.time_limit_9]
+id = 84
+
+[.time_limit_10]
+id = 87
+
+[.time_limit_11]
+id = 90
+
+[.time_limit_12]
+id = 93
+
+[.ignore_stragglers_0]
+id = 106
+
+[.ignore_stragglers_1]
+id = 109
+
+[.item_loss]
+id = 116
+
+[.no_melee]
+id = 120
+
+[.magic]
+id = 122
+
+[.no_ranged]
+id = 128
+
+[.no_prayer]
+id = 130
+
+[.no_summoning]
+id = 132
+
+[.no_food]
+id = 134
+
+[.no_potions]
+id = 136
+
+[.arena]
+id = 141
+options = { Select = 0 }
+
+[.accept]
+id = 143
+
+[.watch]
+id = 144
+
+[.fight]
+id = 145
+
+# Written by the client from the rules picked
 [clan_wars_overview]
 id = 792
+type = "inventory_tab"
 
+[clan_wars_orb]
+id = 649
+type = "inventory_tab"
+
+[.stop]
+id = 9
+
+[.north_west]
+id = 13
+
+[.north_east]
+id = 16
+
+[.south_west]
+id = 19
+
+[.south_east]
+id = 22
+
+[.centre]
+id = 25

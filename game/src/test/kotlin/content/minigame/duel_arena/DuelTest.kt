@@ -7,6 +7,9 @@ import content.entity.combat.hit.hit
 import content.entity.combat.target
 import content.entity.player.bank.bank
 import content.entity.player.inv.item.tradeable
+import content.skill.prayer.PrayerConfigs
+import content.skill.prayer.list.QuickPrayers
+import content.skill.prayer.praying
 import content.skill.summoning.commandFamiliarAttack
 import content.skill.summoning.follower
 import content.skill.summoning.summonFamiliar
@@ -487,6 +490,17 @@ internal class DuelTest : WorldTest() {
         player.summonFamiliar(NPCDefinitions.get("steel_titan_familiar"), restart = false)
         tick(2)
         return player.follower!!
+    }
+
+    @Test
+    fun `No prayer rule stops prayers until the duel ends`() {
+        val (fighter, opponent) = fight(staked = false, rules = listOf("no_prayer"))
+        val prayers = scripts.filterIsInstance<QuickPrayers>().single()
+        with(prayers) { fighter.togglePrayer(0, PrayerConfigs.ACTIVE_PRAYERS, false) }
+        assertFalse(fighter.praying("thick_skin"))
+        DuelEnd.finish(fighter.duel!!, winner = fighter, loser = opponent, DuelEnd.Result.Forfeit)
+        with(prayers) { fighter.togglePrayer(0, PrayerConfigs.ACTIVE_PRAYERS, false) }
+        assertTrue(fighter.praying("thick_skin"))
     }
 
     @Test

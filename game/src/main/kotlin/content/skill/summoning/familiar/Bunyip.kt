@@ -106,6 +106,11 @@ class Bunyip : Script {
 
     /** The Swallow Whole effect: gulp a cookable raw fish, healing the cooked value instantly. */
     private fun Player.swallowWhole(item: Item): Boolean {
+        val blocked: String? = get("no_food_message")
+        if (blocked != null) {
+            message(blocked)
+            return false
+        }
         val row = Rows.getOrNull("cooking.${item.id}")
         if (row == null || !item.id.startsWith("raw_")) {
             message("Your bunyip only swallows raw fish.")

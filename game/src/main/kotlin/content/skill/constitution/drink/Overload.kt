@@ -55,7 +55,8 @@ class Overload : Script {
         }
 
         entered("wilderness") {
-            if (!timers.contains("overload")) {
+            // Instances of the wilderness, such as the classic clan wars arena, aren't dangerous
+            if (!inWilderness || !timers.contains("overload")) {
                 return@entered
             }
             for (skill in skills) {

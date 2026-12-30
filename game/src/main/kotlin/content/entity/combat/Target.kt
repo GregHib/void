@@ -9,6 +9,8 @@ import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
 import content.minigame.castle_wars.CastleWars
+import content.minigame.clan_wars.ClanWarsBattle
+import content.minigame.clan_wars.clanWarTeam
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
@@ -102,7 +104,16 @@ object Target {
         if (duel != null) {
             return duelAttackable(duel, source, target, message)
         }
-        if (source is Player && target is Player) {
+        val fighter = dueller(source)
+        val opponent = dueller(target)
+        val war = fighter?.clanWarTeam ?: opponent?.clanWarTeam
+        if (fighter != null && opponent != null && war != null) {
+            val refusal = ClanWarsBattle.refusal(fighter, opponent)
+            if (refusal != null) {
+                if (message) fighter.message(refusal)
+                return false
+            }
+        } else if (source is Player && target is Player) {
             val sourceTeam = CastleWars.playingTeam(source)
             val targetTeam = CastleWars.playingTeam(target)
             if (sourceTeam != null || targetTeam != null) {
@@ -140,7 +151,8 @@ object Target {
                 if (target is NPC) {
                     (source as? Player)?.message("Someone else is fighting that.")
                 } else {
-                    (source as? Player)?.message("That player is already under attack.")
+                    // https://youtu.be/orwPan8qgCg?t=60
+                    (source as? Player)?.message("Someone else is already fighting your opponent.")
                 }
             }
             return false
@@ -163,8 +175,8 @@ object Target {
         if (source.dead || source["logged_out", false]) {
             return false
         }
-        // Duels and castle wars games have their own rules per target
-        if (source.duel != null || CastleWars.playingTeam(source) != null) {
+        // Duels, clan wars and castle wars games have their own rules per target
+        if (source.duel != null || source.clanWarTeam != null || CastleWars.playingTeam(source) != null) {
             return true
         }
         if (!Settings["combat.pvp", true]) {

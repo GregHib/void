@@ -102,7 +102,11 @@ class Calladin : Script {
 
     private suspend fun Player.setCaller() {
         val caller = nameEntry("Enter the name of your caller:")
-        set("clan_wars_caller", caller)
-        message("Caller set: $caller")
+        // Compared by the client with the names of players talking, which it reads in this format
+        val name = caller.trim().lowercase().replace(' ', '\u00a0').replace('_', '\u00a0')
+        set("clan_wars_caller_set", true)
+        set("clan_wars_caller", name)
+        // Cs2 1806
+        message(if (name.isEmpty()) "Caller feature disabled." else "Caller set: ${caller.trim()}")
     }
 }

@@ -68,8 +68,13 @@ class PotionShare : Script {
             player.message("You can't share that potion.")
             return
         }
+        val blocked: String? = player["no_drinks_message"]
+        if (blocked != null) {
+            player.message(blocked)
+            return
+        }
         val nearby = Players
-            .filter { other -> other != player && other.tile.within(player.tile, radius) && other.get("accept_aid", true) }
+            .filter { other -> other != player && !other.contains("no_drinks_message") && other.tile.within(player.tile, radius) && other.get("accept_aid", true) }
             .take(doses - 1)
         if (nearby.isEmpty()) {
             player.message("There is nobody around to share the potion with.")

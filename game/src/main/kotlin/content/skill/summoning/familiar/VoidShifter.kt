@@ -8,6 +8,7 @@ import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.type.random
 
@@ -15,8 +16,8 @@ class VoidShifter : Script {
     init {
         // Emergency shift - once the owner's life points drop below 10% the shifter yanks them to the
         // safety of the Void Knights' Outpost (the same courtyard its Call to Arms teleports to).
-        levelChanged(Skill.Constitution) { skill, _, to ->
-            if (follower?.id == "void_shifter_familiar" && to > 0 && to < levels.getMax(skill) / 10) {
+        levelChanged(Skill.Constitution) { skill, from, to ->
+            if (follower?.id == "void_shifter_familiar" && to in 1..<from && to < levels.getMax(skill) / 10 && Teleport.takeOff(this, "*", "")) {
                 tele(2659, 2658, 0)
                 message("Your void shifter teleports you to safety.")
             }

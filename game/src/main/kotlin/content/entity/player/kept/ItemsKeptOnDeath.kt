@@ -2,6 +2,7 @@ package content.entity.player.kept
 
 import content.area.wilderness.inFullPvp
 import content.entity.player.effect.skulled
+import content.minigame.clan_wars.losesItemsInWar
 import content.skill.prayer.praying
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
@@ -20,7 +21,7 @@ object ItemsKeptOnDeath {
 
     fun kept(player: Player, items: List<Item>): List<Item> {
         // Dangerous-arena deaths use skull-equivalent drop rules without applying the visible skull.
-        val skullRules = player.skulled || player.tile in Areas["clan_wars_ffa_dangerous_arena"]
+        val skullRules = player.skulled || player.tile in Areas["clan_wars_ffa_dangerous_arena"] || player.losesItemsInWar
         var save = if (skullRules) 0 else 3
         if (player.praying("protect_item")) {
             save++

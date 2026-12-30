@@ -3,6 +3,8 @@ package content.social.trade
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import content.minigame.castle_wars.CastleWars
+import content.minigame.clan_wars.ClanWarStage
+import content.minigame.clan_wars.clanWar
 import content.minigame.duel_arena.duel
 import content.social.friend.friend
 import content.social.trade.Trade.getPartner
@@ -29,7 +31,7 @@ class TradeRequest : Script {
                 message("You can't trade during a duel.", ChatType.Trade)
                 return@playerOperate
             }
-            if (target.duel != null) {
+            if (target.duel != null || target.clanWar?.stage == ClanWarStage.Setup) {
                 message("Other player is busy at the moment.", ChatType.Trade)
                 return@playerOperate
             }
