@@ -69,6 +69,7 @@ class PlayerAccountLoader(
      * @return flow of instructions for the player to be controlled with
      */
     override suspend fun load(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
+        val username = storedName(username)
         try {
             if (update) {
                 client.disconnect(Response.GAME_UPDATE)
@@ -117,6 +118,7 @@ class PlayerAccountLoader(
             client.disconnect(Response.GAME_UPDATE)
             return null
         }
+        val username = storedName(username)
         if (!claim(client, username, toLobby = true)) {
             return null
         }
@@ -162,6 +164,8 @@ class PlayerAccountLoader(
                     // While still in the lobby as others are told where they left from
                     Despawn.lobby(player)
                     Lobby.remove(player)
+                    // Others can change them too, by kicking them from a channel
+                    lobbyStorage.save(player)
                 }
             }
             lobbyStorage.await(player.accountName)
@@ -197,14 +201,14 @@ class PlayerAccountLoader(
      * @return false if the [client] was turned away
      */
     private suspend fun claim(client: Client, username: String, toLobby: Boolean): Boolean {
-        lobbyStorage.await(username)
         val departed = withTimeoutOrNull(DEPART_MS) {
+            lobbyStorage.await(username)
             while (saveQueue.saving(username) || withContext(gameContext) { Players.findByAccount(username) != null }) {
                 delay(WAIT_MS)
             }
             true
         } ?: false
-        if (!departed && saveQueue.saving(username)) {
+        if (!departed && (saveQueue.saving(username) || lobbyStorage.saving(username))) {
             transferring(client)
             return false
         }
@@ -246,6 +250,11 @@ class PlayerAccountLoader(
             }
         }
     }
+
+    /**
+     * Players can type their name in a different case than their account was created with
+     */
+    private fun storedName(username: String) = accountDefinitions.getByAccount(username)?.accountName ?: username
 
     private fun updateLastLogin(player: Player, client: Client) {
         // The client counts days from 27 February 2002

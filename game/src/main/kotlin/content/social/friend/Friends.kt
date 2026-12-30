@@ -24,11 +24,10 @@ fun findOnline(name: String): Player? = Players.find(name) ?: Lobby.find(name) ?
  * World shown to others
  */
 val Player.worldId: Int
-    // TODO how the lobby is listed for friends in 2011 is unsourced; the id only has to differ from every world's
-    get() = if (inLobby) 1100 else RemotePlayers.shared(this)?.world ?: Settings.world
+    get() = if (inLobby) Lobby.WORLD_ID else RemotePlayers.shared(this)?.world ?: Settings.world
 
 val Player.worldName: String
-    get() = if (inLobby) "Lobby" else RemotePlayers.shared(this)?.let { "World ${it.world}" } ?: Settings.worldName
+    get() = if (inLobby) Lobby.WORLD_NAME else RemotePlayers.shared(this)?.let { "World ${it.world}" } ?: Settings.worldName
 
 val Player.inLobby: Boolean
     get() = this in Lobby || RemotePlayers.shared(this)?.lobby == true

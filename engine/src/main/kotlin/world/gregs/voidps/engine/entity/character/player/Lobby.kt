@@ -5,6 +5,10 @@ package world.gregs.voidps.engine.entity.character.player
  * They're never in [Players], and should only be accessed from the game thread.
  */
 object Lobby : Iterable<Player> {
+    // TODO how the lobby is listed for friends in 2011 is unsourced; the id only has to differ from every world's
+    const val WORLD_ID = 1100
+    const val WORLD_NAME = "Lobby"
+
     private val players = mutableListOf<Player>()
 
     /**
@@ -25,6 +29,8 @@ object Lobby : Iterable<Player> {
         val displayName = name.replace('_', ' ')
         return players.firstOrNull { it.name.equals(displayName, ignoreCase = true) }
     }
+
+    fun findByAccount(name: String): Player? = players.firstOrNull { it.accountName == name }
 
     fun clear() = players.clear()
 

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 
@@ -12,6 +13,7 @@ import world.gregs.voidps.engine.entity.character.player.Players
  * Changes accounts whether their player is online or offline.
  * Online players are edited in memory and queued for saving; offline accounts are edited in [storage],
  * or in the save queue if their player has only just logged out, and their [definitions] entry is kept in step.
+ * Players in the lobby are both, as only part of their account is saved from there.
  */
 class AccountStorage(
     private val storage: OfflineStorage,
@@ -33,9 +35,15 @@ class AccountStorage(
             worlds.send("account", name)
             return true
         }
-        val claimed = claim(name)
+        var claimed = claim(name)
         val save = try {
-            withContext(io) { storage.edit(name, offline) } ?: return false
+            var save = withContext(io) { storage.edit(name, offline) } ?: return false
+            if (!claimed && claim(name)) {
+                // They left the lobby meanwhile, giving up the session needed to save them
+                claimed = true
+                save = withContext(io) { storage.edit(name, offline) } ?: return false
+            }
+            save
         } finally {
             if (claimed) {
                 worlds.release(name)
@@ -44,6 +52,7 @@ class AccountStorage(
         withContext(gameContext) {
             // Logged in or out while the save was being written so their copy will overwrite it
             if (!editLive(name, online, offline)) {
+                Lobby.findByAccount(name)?.let { online(it) }
                 update(save)
             }
         }
