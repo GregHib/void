@@ -1,4 +1,14 @@
 [warrior_pickpocket]
+type = "all"
 drops = [
     { id = "coins", amount = 18 },
+    { table = "warrior_pickpocket_rare" },
+]
+
+# Warriors are a named source (runescape.com game guide, 10 June 2010). The rate is a guess from a player's count of
+# "approximately every 60 pickpockets" (runescape.wiki Scroll_finder?oldid=2858478, 3 July 2010).
+[warrior_pickpocket_rare]
+roll = 60
+drops = [
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]

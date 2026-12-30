@@ -1,5 +1,6 @@
 package content.activity.event.random.gravedigger
 
+import content.activity.court_cases.CourtCases
 import content.activity.event.random.RandomEvents
 import content.activity.event.random.eventHerald
 import content.activity.event.random.kidnap
@@ -56,6 +57,9 @@ class Gravedigger : Script {
         RandomEvents.register("gravedigger") { startEvent() }
 
         npcOperate("Talk-to", "leo_gravedigger") { (leo) ->
+            if (leo.id.startsWith("court_cell")) {
+                return@npcOperate
+            }
             if (leo.owner != this) {
                 message("He's too busy to talk.")
                 return@npcOperate
@@ -88,6 +92,9 @@ class Gravedigger : Script {
         }
 
         objectOperate("Read", "gravedigger_gravestone_*") { (stone) ->
+            if (CourtCases.onCase(this, 8) && get<String>("random_event") != "gravedigger") {
+                return@objectOperate
+            }
             open("gravedigger_gravestone")
             val profession = stone.id.removePrefix("gravedigger_gravestone_").toInt()
             interfaces.sendItem("gravedigger_gravestone", "icon", ICONS[profession])

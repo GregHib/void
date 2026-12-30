@@ -1,0 +1,256 @@
+# Court Cases state, varps 1839-1842. The courthouse cell npcs (11466-11469) switch on court_case and the
+# witness stand npcs (11470-11474, 12242-12252) on court_stand.
+
+[court_case]
+id = 7904
+format = "int"
+persist = true
+
+[court_side]
+id = 7905
+format = "map"
+default = "none"
+persist = true
+values = { none = 0, defend = 1, prosecute = 2 }
+
+[court_viewing_scene]
+id = 7906
+format = "boolean"
+
+[court_interviewed_1]
+id = 7907
+format = "boolean"
+persist = true
+
+[court_interviewed_2]
+id = 7908
+format = "boolean"
+persist = true
+
+[court_interviewed_3]
+id = 7909
+format = "boolean"
+persist = true
+
+[court_interviewed_4]
+id = 7910
+format = "boolean"
+persist = true
+
+[court_interviewed_5]
+id = 7911
+format = "boolean"
+persist = true
+
+[court_found_1]
+id = 7912
+format = "boolean"
+persist = true
+
+[court_found_2]
+id = 7913
+format = "boolean"
+persist = true
+
+[court_found_3]
+id = 7914
+format = "boolean"
+persist = true
+
+[court_found_4]
+id = 7915
+format = "boolean"
+persist = true
+
+[court_found_5]
+id = 7916
+format = "boolean"
+persist = true
+
+# Case won and waiting for its reward at the clerk.
+
+[court_reward]
+id = 7917
+format = "int"
+persist = true
+
+# Fingerprint report (interface 986, script 3437): print set 1-10, the slot being magnified and the slot confirmed.
+
+[court_print_confirmed]
+id = 7918
+format = "int"
+persist = true
+
+[court_print]
+id = 7919
+format = "int"
+
+[court_print_selected]
+id = 7920
+format = "int"
+
+# Trial progress, reset each time the courtroom is entered.
+
+[court_jury_agreed]
+id = 7922
+format = "int"
+
+[court_evidence_1]
+id = 7923
+format = "boolean"
+
+[court_evidence_2]
+id = 7924
+format = "boolean"
+
+[court_evidence_3]
+id = 7925
+format = "boolean"
+
+[court_evidence_4]
+id = 7926
+format = "boolean"
+
+[court_evidence_5]
+id = 7927
+format = "boolean"
+
+[court_witness_1]
+id = 7928
+format = "boolean"
+
+[court_witness_2]
+id = 7929
+format = "boolean"
+
+[court_witness_3]
+id = 7930
+format = "boolean"
+
+[court_witness_4]
+id = 7931
+format = "boolean"
+
+[court_witness_5]
+id = 7932
+format = "boolean"
+
+# Jury interface 987 (script 3448): juror 1-12 highlighted.
+
+[court_juror]
+id = 7933
+format = "int"
+
+[court_juror_persuaded]
+id = 7934
+format = "boolean"
+
+[court_stand]
+id = 7935
+format = "int"
+
+[court_judge_explained]
+id = 7936
+format = "int"
+persist = true
+
+[court_jury_disagreed]
+id = 7937
+format = "int"
+
+[court_case_complete_1]
+id = 7941
+format = "boolean"
+persist = true
+
+[court_case_complete_2]
+id = 7942
+format = "boolean"
+persist = true
+
+[court_case_complete_3]
+id = 7943
+format = "boolean"
+persist = true
+
+[court_case_complete_4]
+id = 7944
+format = "boolean"
+persist = true
+
+[court_case_complete_5]
+id = 7945
+format = "boolean"
+persist = true
+
+# Case 6 (the Mime) is varbit 6095, unlocked_emote_faint: completing it is what unlocks the emote.
+
+[court_case_complete_7]
+id = 6502
+format = "boolean"
+persist = true
+
+[court_case_complete_8]
+id = 7230
+format = "boolean"
+persist = true
+
+[court_case_complete_9]
+id = 7231
+format = "boolean"
+persist = true
+
+[court_case_complete_10]
+id = 8096
+format = "boolean"
+persist = true
+
+[court_case_complete_11]
+id = 8097
+format = "boolean"
+persist = true
+
+[court_case_complete_12]
+id = 8098
+format = "boolean"
+persist = true
+
+[court_case_complete_13]
+id = 8099
+format = "boolean"
+persist = true
+
+[court_case_complete_14]
+id = 8100
+format = "boolean"
+persist = true
+
+[court_case_complete_15]
+id = 8101
+format = "boolean"
+persist = true
+
+[court_case_complete_16]
+id = 8102
+format = "boolean"
+persist = true
+
+[court_orb_explained]
+id = 7946
+format = "boolean"
+persist = true
+
+[court_wig_given]
+id = 7947
+format = "boolean"
+persist = true
+
+[court_gavel_given]
+id = 8103
+format = "boolean"
+persist = true
+
+[court_top_given]
+id = 8104
+format = "boolean"
+persist = true

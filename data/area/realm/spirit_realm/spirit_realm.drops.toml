@@ -16,7 +16,7 @@ drops = [
     { id = "steel_platelegs", chance = 32 },
     { id = "coins", min = 20, max = 80, chance = 100 },
     { id = "soul_rune", min = 1, max = 5, chance = 20 },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
     { table = "gem_drop_table", chance = 10 },
 ]
 

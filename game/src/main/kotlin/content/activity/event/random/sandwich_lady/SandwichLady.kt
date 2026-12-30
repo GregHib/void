@@ -28,6 +28,9 @@ class SandwichLady : Script {
         RandomEvents.register("sandwich_lady") { startEvent() }
 
         npcOperate("Talk-to", "sandwich_lady") { (lady) ->
+            if (lady.id.startsWith("court_cell")) {
+                return@npcOperate
+            }
             if (lady.owner != this) {
                 npc<Happy>("This is for ${lady.owner?.name ?: "someone else"}, not you!")
                 return@npcOperate

@@ -23,7 +23,8 @@ class Casket(val drops: DropTables) : Script {
             }
             sound("casket_open")
             val table = drops.getValue("casket")
-            val drop = table.roll(player = this, multiplier = Settings["world.itemDropRate", 1.0]).firstOrNull()?.toItem()
+            val summons = drops.get("casket_court_summons")?.roll(player = this)?.firstOrNull()
+            val drop = (summons ?: table.roll(player = this, multiplier = Settings["world.itemDropRate", 1.0]).firstOrNull())?.toItem()
             if (drop == null || drop.isEmpty()) {
                 return@itemOption
             }

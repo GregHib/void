@@ -1,3 +1,12 @@
+# A court summons in place of the casket's own contents: "found in fishing caskets" (runescape.com game guide,
+# 10 June 2010). The rate is a guess from "Most player will get 1+ court summons out of 100 caskets."
+# (runescape.wiki Court_summons?oldid=4825643, 8 October 2011).
+[casket_court_summons]
+roll = 100
+drops = [
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
+]
+
 # What's inside a casket. https://runescape.wiki/w/Casket
 [casket]
 roll = 128

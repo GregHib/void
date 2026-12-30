@@ -33,7 +33,12 @@ import world.gregs.voidps.type.Tile
 
 class ProfessorOddenstein : Script {
     init {
-        npcOperate("Talk-to", "professor_oddenstein") { (target) -> talk(target) }
+        npcOperate("Talk-to", "professor_oddenstein") { (target) ->
+            if (target.id.startsWith("court_")) {
+                return@npcOperate
+            }
+            talk(target)
+        }
     }
 
     private suspend fun Player.talk(target: NPC) {

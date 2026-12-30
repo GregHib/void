@@ -42,7 +42,7 @@ drops = [
 [aberrant_spectre_tertiary]
 roll = 5000
 drops = [
-    { id = "court_summons", chance = 29 },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", chance = 29 },
     { id = "starved_ancient_effigy", chance = 10 },
     { id = "aberrant_spectre_champions_scroll", lacks = "aberrant_spectre_champions_scroll" },
 ]

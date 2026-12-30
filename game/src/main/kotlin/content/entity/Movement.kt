@@ -62,7 +62,8 @@ class Movement : Script {
                 return@instruction
             }
             val blocked: String? = player["no_movement_message"]
-            if (blocked != null) {
+            val steps: List<Int>? = player["no_movement_tiles"]
+            if (blocked != null && steps?.contains(player.tile.copy(x, y).id) != true) {
                 player.message(blocked)
                 return@instruction
             }

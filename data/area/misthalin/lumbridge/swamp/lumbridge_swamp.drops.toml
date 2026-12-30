@@ -23,7 +23,7 @@ drops = [
     { id = "dwarven_stout", chance = 52 },
     { id = "hammer", chance = 40 },
     { table = "gem_drop_table", chance = 24 },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
     { table = "allotment_seed_drop_table", chance = 30 },
 ]
 

@@ -43,7 +43,7 @@ drops = [
     { id = "ruined_dragon_armour_lump", chance = 2 },
     { id = "ruined_dragon_armour_shard", chance = 2 },
     { table = "elite_clue_scroll" },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [tormented_demon_charms]

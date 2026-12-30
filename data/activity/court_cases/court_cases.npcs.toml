@@ -1,0 +1,169 @@
+# Wrappers: court_cell_* show the people of the active case (varbit 7904), court_stand_<case> the witness called (varbit 7935).
+
+[court_mugger]
+id = 11452
+
+[court_roger_murray]
+id = 11453
+
+[court_river_troll]
+id = 11454
+
+[court_moira]
+id = 11455
+
+[court_molly]
+id = 11456
+
+[court_arresting_officer]
+id = 11457
+
+[court_botros]
+id = 11458
+
+[court_oliver_bgard]
+id = 11459
+collision = "indoors"
+
+[court_richard_maney]
+id = 11460
+
+[court_clerk]
+id = 11461
+examine = "The courthouse clerk."
+
+[court_judge]
+id = 11462
+
+[court_jury]
+id = 11463
+
+[court_defender]
+id = 11464
+
+[court_prosecutor]
+id = 11465
+
+[court_cell_1]
+id = 11466
+
+[court_cell_2]
+id = 11467
+
+[court_cell_3]
+id = 11468
+
+[court_cell_4]
+id = 11469
+collision = "indoors"
+
+[court_stand_1]
+id = 11470
+
+[court_stand_2]
+id = 11471
+
+[court_stand_3]
+id = 11472
+
+[court_stand_4]
+id = 11473
+
+[court_stand_5]
+id = 11474
+
+[court_mime]
+id = 12189
+
+[court_gamdin]
+id = 12190
+
+[court_gamdin_scene]
+id = 12191
+
+[court_vidar_ilknot]
+id = 12192
+
+[court_ham_member]
+id = 12193
+
+[court_ham_guard]
+id = 12194
+
+[court_ham_member_female]
+id = 12229
+
+[court_barbarian]
+id = 12230
+
+[court_wizard]
+id = 12231
+
+[court_ernest]
+id = 12232
+
+[court_flora]
+id = 12233
+
+[court_party_pete]
+id = 12234
+
+[court_ikis_krum]
+id = 12235
+
+[court_frozen_ikis_krum]
+id = 12236
+
+[court_will]
+id = 12238
+
+[court_sawmill_operator]
+id = 12239
+
+[court_simon_sez]
+id = 12240
+
+[court_frog]
+id = 12241
+
+[court_stand_6]
+id = 12242
+
+[court_stand_7]
+id = 12243
+
+[court_stand_8]
+id = 12244
+
+[court_stand_9]
+id = 12245
+
+[court_stand_10]
+id = 12246
+
+[court_stand_11]
+id = 12247
+
+[court_stand_12]
+id = 12248
+
+[court_stand_13]
+id = 12249
+
+[court_stand_14]
+id = 12250
+
+[court_stand_15]
+id = 12251
+
+[court_stand_16]
+id = 12252
+
+[drunken_dwarf]
+id = 956
+
+[court_aris]
+id = 3385
+
+[baba_yaga]
+id = 4513

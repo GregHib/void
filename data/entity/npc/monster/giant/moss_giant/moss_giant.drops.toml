@@ -44,7 +44,7 @@ drops = [
     { id = "steel_platebody", chance = 4 },
     { id = "spirit_weed_seed", chance = 39, members = true },
     { id = "fire_talisman", chance = 4 },
-    { id = "court_summons", members = true },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons", members = true },
     { table = "rare_drop_table", chance = 10 },
 ]
 

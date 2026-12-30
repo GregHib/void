@@ -1,0 +1,143 @@
+[court_filing_cabinet]
+id = 4409
+
+[court_filing_cabinet_open]
+id = 4410
+
+[court_jury_1]
+id = 4414
+
+[court_jury_2]
+id = 4416
+
+[court_jury_3]
+id = 4417
+
+[court_jury_4]
+id = 4418
+
+[court_alan]
+id = 4419
+
+[court_judge_bench]
+id = 4420
+
+[court_gate]
+id = 4421
+
+[courthouse_stairs]
+id = 26017
+
+[court_scene_grave_1]
+id = 55302
+
+[court_scene_grave_2]
+id = 55303
+
+[court_scene_grave_3]
+id = 55304
+
+[court_scene_grave_4]
+id = 55305
+
+[court_scene_grave_5]
+id = 55306
+
+[court_scene_mausoleum]
+id = 55307
+
+[court_scene_dirt]
+id = 55308
+
+[court_scene_portal]
+id = 55309
+
+[court_scene_manor_door]
+id = 55310
+
+[court_scene_sack]
+id = 55311
+
+[court_scene_feather]
+id = 55312
+
+[court_scene_machine_1]
+id = 55313
+
+[court_scene_machine_2]
+id = 55314
+
+[court_scene_machine_3]
+id = 55315
+
+[court_scene_machine_4]
+id = 55316
+
+[court_scene_machine_5]
+id = 55317
+
+[court_scene_ladder]
+id = 55318
+
+[court_scene_prison_door]
+id = 55319
+
+[court_scene_receipt]
+id = 55320
+
+[court_scene_door]
+id = 55321
+
+[court_scene_party_door]
+id = 55322
+
+[court_scene_party_door_2]
+id = 55323
+
+[court_scene_party_door_3]
+id = 55324
+
+[court_scene_drawers]
+id = 55325
+
+[court_scene_books]
+id = 55326
+
+[court_scene_lever]
+id = 55327
+
+[court_scene_chest]
+id = 55328
+
+[court_scene_amplifier]
+id = 55329
+
+[court_scene_frozen_1]
+id = 55330
+
+[court_scene_frozen_2]
+id = 55331
+
+[court_scene_frozen_3]
+id = 55332
+
+[court_scene_frozen_4]
+id = 55333
+
+[court_scene_frozen_5]
+id = 55334
+
+[court_scene_frozen_6]
+id = 55335
+
+[court_scene_frozen_7]
+id = 55336
+
+[court_scene_frozen_8]
+id = 55337
+
+[court_scene_frozen_9]
+id = 55338
+
+[court_scene_frozen_10]
+id = 55339

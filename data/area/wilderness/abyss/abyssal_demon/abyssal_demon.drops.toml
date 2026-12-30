@@ -34,7 +34,7 @@ drops = [
   { id = "chaos_talisman", chance = 2 },
   { id = "defence_potion_3", chance = 7 },
   { table = "rare_drop_table", chance = 4 },
-  { id = "court_summons" },
+  { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [abyssal_demon_tertiary]

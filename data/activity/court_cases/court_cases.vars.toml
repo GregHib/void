@@ -1,0 +1,50 @@
+# Epoch seconds the last case was completed; batch two cases wait a fortnight after it.
+[court_last_case]
+format = "int"
+persist = true
+
+# Whether monsters, pockets and caskets can give a court summons.
+[court_summons_wanted]
+format = "boolean"
+persist = true
+
+# Witnesses asked about every topic which matters in the current trial (bitmask per case).
+[court_asked]
+format = "int"
+
+# Crime scene details the magnifying glass has shown (bitmask per case).
+[court_scene_notes]
+format = "int"
+persist = true
+
+[court_in_trial]
+format = "boolean"
+
+# Evidence (1-5) or witness (6-10) being argued, and which of them the jury agreed with (bitmask).
+[court_topic]
+format = "int"
+
+[court_topics_agreed]
+format = "int"
+
+[court_told_evidence]
+format = "boolean"
+
+[court_told_summary]
+format = "boolean"
+
+# A fingerprint found at a crime scene: its court_scene_prints row and the result of matching it (1 matched, 2 failed).
+[court_scene_print]
+format = "string"
+
+[court_scene_result]
+format = "int"
+
+# Crime scene fingerprints that have had their one comparison (bit per court_scene_prints id).
+[court_scene_prints_confirmed]
+format = "int"
+persist = true
+
+# A verdict against the player has been given; the trial is over once they next act.
+[court_verdict_given]
+format = "boolean"

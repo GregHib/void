@@ -1,5 +1,6 @@
 package content.minigame.mage_training_arena
 
+import content.activity.court_cases.CourtCases
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -28,6 +29,9 @@ class PizazzHat : Script {
 
     init {
         npcOperate("Talk-to", "entrance_guardian") {
+            if (CourtCases.onCase(this, 16) && !get("court_interviewed_4", false)) {
+                return@npcOperate
+            }
             player<Neutral>("Hi.")
             if (get("mage_training_arena_started", false)) {
                 menu()

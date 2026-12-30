@@ -48,7 +48,7 @@ drops = [
     { id = "water_talisman", min = 3, max = 146, chance = 12 },
     { id = "belladonna_seed", chance = 8 },
     { id = "lantadyme_seed" },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [dagannoth_prime_tertiary]
@@ -161,7 +161,7 @@ drops = [
     { id = "fire_talisman", chance = 11 },
     { id = "body_talisman", chance = 11 },
     { id = "cosmic_talisman", chance = 11 },
-    { id = "court_summons" },
+    { id = "court_summons", variable = "court_summons_wanted", equals = true, default = false, lacks = "court_summons" },
 ]
 
 [dagannoth_supreme_tertiary]

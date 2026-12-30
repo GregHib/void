@@ -1,5 +1,6 @@
 package content.area.misthalin.edgeville
 
+import content.activity.court_cases.CourtCases
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -14,6 +15,9 @@ class Doris : Script {
 
     init {
         npcOperate("Talk-to", "doris_edgeville") {
+            if (CourtCases.onCase(this, 9) && !get("court_interviewed_2", false)) {
+                return@npcOperate
+            }
             npc<Scared>("What are you doing in my house?")
             choice("Select an Option") {
                 option("I'm just wandering around.") {

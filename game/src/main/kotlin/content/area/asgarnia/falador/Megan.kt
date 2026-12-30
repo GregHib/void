@@ -22,6 +22,10 @@ class Megan : Script {
 
     init {
         npcOperate("Talk-to", "megan_falador") { (target) ->
+            // The courthouse's copies of Megan are handled by the court case.
+            if (target.id.startsWith("court_")) {
+                return@npcOperate
+            }
             npc<Happy>("Hi! I'm Megan. Welcome to the Party Room!")
             choice {
                 option<Neutral>("One beer please Megan!") {

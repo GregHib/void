@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock
 
+import content.activity.court_cases.CourtCases
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.player.dialogue.*
@@ -36,6 +37,9 @@ class GypsyAris : Script {
 
     init {
         npcOperate("Talk-to", "gypsy_aris") { (target) ->
+            if (CourtCases.onCase(this, 9) && !get("court_interviewed_3", false)) {
+                return@npcOperate
+            }
             when (quest("demon_slayer")) {
                 "unstarted" -> {
                     npc<Neutral>("Hello, young one.")
