@@ -19,8 +19,10 @@ object ChatHistory {
     private val FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneOffset.UTC)
     private val history = mutableMapOf<String, ArrayDeque<Entry>>()
 
-    fun add(player: Player, type: String, text: String) {
-        val entries = history.getOrPut(player.accountName) { ArrayDeque() }
+    fun add(player: Player, type: String, text: String) = add(player.accountName, type, text)
+
+    fun add(account: String, type: String, text: String) {
+        val entries = history.getOrPut(account) { ArrayDeque() }
         entries.addLast(Entry(System.currentTimeMillis(), type, text))
         trim(entries)
     }

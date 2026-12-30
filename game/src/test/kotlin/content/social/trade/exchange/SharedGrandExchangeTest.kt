@@ -71,12 +71,18 @@ class SharedGrandExchangeTest : WorldTest() {
     }
 
     @Test
-    fun `Offer aborted before it was submitted is cancelled afterwards`() {
+    fun `Offer aborted before it was submitted is refunded without being submitted`() {
+        exchange.lead(emptyList())
         player.offers[0] = exchange.buy(player, Item("abyssal_whip"), 100)
         exchange.cancel(player, 0)
         place()
+        exchange.run()
 
-        assertEquals(listOf(Type.Buy, Type.Cancel), market.requests.map { it.type })
+        assertEquals(listOf(Type.Cancel), market.requests.map { it.type })
+        assertEquals(OfferState.CompletedBuy, player.offers[0].state)
+        assertEquals(100, player.inventories.inventory("collection_box_0").count("coins"))
+        exchange.cancel(player, 0)
+        assertEquals(1, market.requests.size)
     }
 
     @Test

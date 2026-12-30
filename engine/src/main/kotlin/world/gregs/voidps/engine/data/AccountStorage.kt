@@ -30,22 +30,33 @@ class AccountStorage(
      * Both are needed as a player can log in or out while their save is being written.
      * @return false if no account named [accountName] exists
      */
-    suspend fun edit(accountName: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
+    suspend fun edit(accountName: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean = locked(accountName) { change(it, online, offline) { name -> claim(name) } }
+
+    /**
+     * Applies [change] to the save of someone who used the lobby of this world
+     * @return false if they've started using another world since, or no account named [accountName] exists
+     */
+    suspend fun editLobby(accountName: String, change: (PlayerSave) -> PlayerSave): Boolean = locked(accountName) { change(it, online = {}, change) { name -> if (holds(name)) false else null } }
+
+    private suspend fun locked(accountName: String, edit: suspend (name: String) -> Boolean): Boolean {
         val name = definitions.getByAccount(accountName)?.accountName ?: return false
         locks.lock(name)
         try {
-            return change(name, online, offline)
+            return edit(name)
         } finally {
             locks.unlock(name)
         }
     }
 
-    private suspend fun change(name: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
+    /**
+     * @param claim whether the session needs to be released afterwards, or null to leave the account alone
+     */
+    private suspend fun change(name: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave, claim: suspend (name: String) -> Boolean?): Boolean {
         if (withContext(gameContext) { editLive(name, online, offline) }) {
             saveQueue.announce(name)
             return true
         }
-        val claimed = claim(name)
+        val claimed = claim(name) ?: return false
         val save = try {
             withContext(io) { storage.edit(name, offline) } ?: return false
         } finally {
@@ -69,12 +80,15 @@ class AccountStorage(
      * @return whether the session needs to be released afterwards
      */
     private suspend fun claim(name: String): Boolean {
+        var kick = 0
         repeat(CLAIM_ATTEMPTS) { attempt ->
             when (worlds.claim(name, edit = true)) {
                 Worlds.Claim.Granted -> return true
                 Worlds.Claim.Held -> return false
-                Worlds.Claim.Online -> if (attempt == 0) {
+                Worlds.Claim.Online -> if (attempt >= kick) {
                     worlds.send("kick", name)
+                    // Again after a while in case it got lost
+                    kick = attempt + KICK_ATTEMPTS
                 }
                 Worlds.Claim.Leaving -> {}
             }
@@ -84,13 +98,27 @@ class AccountStorage(
     }
 
     /**
+     * Whether this world has had the session of account [name] all along
+     */
+    private suspend fun holds(name: String): Boolean {
+        val claim = worlds.claim(name, edit = true)
+        if (claim == Worlds.Claim.Granted) {
+            worlds.release(name)
+        }
+        return claim == Worlds.Claim.Held
+    }
+
+    /**
      * Edits an online player or a save still waiting to be written
      */
     private suspend fun editLive(name: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
         val player = Players.findByAccount(name)
-        if (player != null) {
+        if (player != null && !player["logout_saved", false]) {
             online(player)
-            saveQueue.save(player)
+            if (!player["logged_out", false]) {
+                // Logging out saves them as well
+                saveQueue.save(player)
+            }
             update(player.copy())
             return true
         }
@@ -104,7 +132,7 @@ class AccountStorage(
      */
     private fun update(save: PlayerSave) {
         val definition = definitions.getByAccount(save.name) ?: return
-        definition.passwordHash = save.password
+        definitions.changePassword(save.name, save.password)
         val displayName = save.variables["display_name"] as? String ?: save.name
         if (displayName != definition.displayName) {
             definitions.update(save.name, displayName, definition.displayName)
@@ -114,5 +142,6 @@ class AccountStorage(
     private companion object {
         private const val CLAIM_DELAY_MS = 100L
         private const val CLAIM_ATTEMPTS = 100
+        private const val KICK_ATTEMPTS = 10
     }
 }

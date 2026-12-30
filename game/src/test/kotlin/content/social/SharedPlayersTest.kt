@@ -2,6 +2,7 @@ package content.social
 
 import WorldTest
 import content.bot.Bot
+import content.social.chat.ChatHistory
 import content.social.clan.clan
 import content.social.clan.ownClan
 import io.mockk.*
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.SharedPlayer
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -100,6 +102,39 @@ internal class SharedPlayersTest : WorldTest() {
         verify(exactly = 1) {
             remote.privateChatFrom("player", 0, any())
             botClient.privateChatFrom("player", 0, any())
+        }
+    }
+
+    @Test
+    fun `What players on other worlds said here is kept as evidence until they leave`() {
+        remote("remote")
+        ChatHistory.add("remote", "private", "insult")
+        assertTrue(ChatHistory.recent("remote").single().endsWith("private: insult"))
+
+        players.remove("remote")
+        assertTrue(ChatHistory.recent("remote").isEmpty())
+    }
+
+    @Test
+    fun `Other worlds are told what their players were sent`() {
+        mockkObject(Worlds.Single)
+        val (owner, _) = createClient("owner")
+        owner.ownClan!!.name = "channel"
+        owner.instructions.trySend(ClanChatJoin("owner"))
+        tick()
+        remote("one", channel = "owner")
+        remote("two", channel = "owner")
+        createClient("local")
+
+        owner.instructions.trySend(ChatPrivate("one", "hello"))
+        owner.instructions.trySend(ChatPrivate("local", "hello"))
+        owner.instructions.trySend(ChatTypeChange(1))
+        owner.instructions.trySend(ChatPublic("Hi all", 0))
+        tick()
+
+        verify(exactly = 1) {
+            Worlds.Single.send("said", "owner", "private", "hello", world = 2)
+            Worlds.Single.send("said", "owner", "clan", "Hi all", world = 2)
         }
     }
 

@@ -1,6 +1,7 @@
 package content.social
 
 import content.bot.isBot
+import content.social.chat.ChatHistory
 import content.social.clan.ClanLootShare
 import content.social.clan.ClanMember
 import content.social.clan.clan
@@ -53,6 +54,10 @@ class SharedPlayers(
         worlds.receive("packet") { (account, opcode, type, packet) ->
             val client = local(account)?.client ?: return@receive
             client.relay(opcode.toInt(), type.toInt(), Base64.getDecoder().decode(packet))
+        }
+
+        worlds.receive("said") { (account, type, text) ->
+            ChatHistory.add(account, type, text)
         }
 
         worlds.receive("left_channel") { (account) ->
@@ -192,6 +197,7 @@ class SharedPlayers(
             tellMembers(clan, player, ClanRank.Anyone)
         }
         RemotePlayers.remove(account)
+        ChatHistory.clear(player.accountName)
         if (findOnline(player.name) != null) {
             return
         }

@@ -22,7 +22,29 @@ class AccountDefinitions(
     val clans: MutableMap<String, Clan> = ConcurrentHashMap(),
 ) {
 
+    /** Lowercase names of accounts changed since [track] was called */
+    @Volatile
+    private var changed: MutableSet<String>? = null
+
+    /**
+     * Keeps account names which are changed from now on until [untrack], as what's being read from storage could be older
+     */
+    fun track(): Set<String> {
+        val names = ConcurrentHashMap.newKeySet<String>()
+        changed = names
+        return names
+    }
+
+    fun untrack() {
+        changed = null
+    }
+
+    private fun changed(accountName: String) {
+        changed?.add(accountName.lowercase())
+    }
+
     fun add(player: Player) {
+        changed(player.accountName)
         displayNames[player.accountName.lowercase()] = player.name
         definitions[player.name.lowercase()] = AccountDefinition(player.accountName, player.name, player.previousName, player.passwordHash)
         clans[player.name.lowercase()] = clan(player)
@@ -48,6 +70,7 @@ class AccountDefinitions(
 
     fun update(accountName: String, newName: String, previousDisplayName: String) {
         val definition = getByAccount(accountName) ?: return
+        changed(accountName)
         definitions.remove(definition.displayName.lowercase())
         definitions[newName.lowercase()] = definition
         clans.remove(previousDisplayName.lowercase())?.let {
@@ -57,6 +80,12 @@ class AccountDefinitions(
         definition.displayName = newName
         definition.previousName = previousDisplayName
         displayNames[accountName.lowercase()] = newName
+    }
+
+    fun changePassword(accountName: String, passwordHash: String) {
+        val definition = getByAccount(accountName) ?: return
+        changed(accountName)
+        definition.passwordHash = passwordHash
     }
 
     /**
@@ -134,6 +163,7 @@ class AccountDefinitions(
             if (Worlds.isBotAccount(stored.accountName) || skip(stored.accountName)) {
                 continue
             }
+            changed(stored.accountName)
             // Players on other worlds could have changed their name since they were last saved
             val name = RemotePlayers.findByAccount(stored.accountName)?.get<String>("display_name") ?: stored.displayName
             val definition = if (name == stored.displayName) stored else stored.copy(displayName = name, previousName = stored.displayName)
@@ -158,6 +188,7 @@ class AccountDefinitions(
             if (Worlds.isBotAccount(clan.owner) || skip(clan.owner)) {
                 continue
             }
+            changed(clan.owner)
             val name = clan.ownerDisplayName.lowercase()
             val existing = clans[name]
             if (existing == null || existing.owner != clan.owner) {

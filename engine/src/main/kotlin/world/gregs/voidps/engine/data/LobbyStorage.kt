@@ -56,12 +56,15 @@ class LobbyStorage(
         while (true) {
             val changes = pending.getValue(name)
             try {
-                accounts.edit(name, online = {}) { save ->
+                val saved = accounts.editLobby(name) { save ->
                     val variables = save.variables.toMutableMap()
                     for ((key, value) in changes.variables) {
                         if (value == null) variables.remove(key) else variables[key] = value
                     }
                     save.copy(friends = changes.friends, ignores = changes.ignores, variables = variables)
+                }
+                if (!saved) {
+                    logger.warn { "Not saving lobby changes for $name as their account isn't used by this world any more." }
                 }
             } catch (e: CancellationException) {
                 throw e

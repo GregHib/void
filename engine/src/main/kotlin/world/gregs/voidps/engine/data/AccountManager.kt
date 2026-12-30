@@ -164,6 +164,7 @@ class AccountManager(
             }
             Despawn.player(player)
             saveQueue.save(player)
+            player["logout_saved"] = true
             AuditLog.event(player, "disconnected", player.tile)
         }
         // Last as the account can log in again as soon as it's disconnected, which has to wait for the save above

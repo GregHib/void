@@ -113,9 +113,12 @@ class PlayerAccountLoader(
                     return null
                 }
                 // Other worlds only know about accounts which have been saved
-                if (storage.create(player.copy())) {
-                    worlds.send("account", username)
+                if (!storage.create(player.copy())) {
+                    // Someone else has just registered it, their password has to be checked first
+                    client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
+                    return null
                 }
+                worlds.send("account", username)
             }
         }
         if (worlds.shared) {

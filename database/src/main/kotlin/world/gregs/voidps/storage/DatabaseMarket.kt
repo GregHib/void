@@ -223,6 +223,11 @@ internal class DatabaseMarket(
 
     override fun submit(request: ExchangeRequest, submitted: () -> Unit) = background("submitting offer ${request.offer}") {
         val saved = locking {
+            lock(request.offer)
+            if (!ExchangeRequestsTable.selectAll().where { (ExchangeRequestsTable.offer eq request.offer) and (ExchangeRequestsTable.cancel eq true) }.empty()) {
+                // Refunded when it's cancelled
+                return@locking null
+            }
             // Only once what's offered has been taken from the player, see [ExchangeMarket.submit]
             if (OffersTable.selectAll().where { OffersTable.id eq request.offer }.empty()) {
                 return@locking false
@@ -230,20 +235,28 @@ internal class DatabaseMarket(
             insert(request)
             true
         }
-        if (saved) {
+        if (saved == true) {
             worlds.send(REQUESTED)
             withContext(game) { submitted() }
             fetch()
-        } else {
+        } else if (saved == false) {
             logger.warn { "Offer ${request.offer} of ${request.account} wasn't saved." }
         }
     }
 
     override fun cancel(account: String, offer: Int) = background("cancelling offer $offer") {
-        locking { insert(ExchangeRequest(ExchangeRequest.Type.Cancel, offer, account)) }
+        locking {
+            lock(offer)
+            insert(ExchangeRequest(ExchangeRequest.Type.Cancel, offer, account))
+        }
         worlds.send(REQUESTED)
         fetch()
     }
+
+    /**
+     * Until the end of the transaction, so an [offer] can't be submitted by one world while another cancels it
+     */
+    private fun Transaction.lock(offer: Int) = exec("SELECT pg_advisory_xact_lock($LOCK, $offer)") {}
 
     private fun Transaction.insert(request: ExchangeRequest) {
         val time = now()
@@ -444,6 +457,7 @@ internal class DatabaseMarket(
 
     private companion object {
         private const val SEQUENCE = "shared_exchange_offer_ids"
+        private const val LOCK = 0x6f666672
         private const val MIN_IDS = 20
         private const val MAX_IDS = 100
         private const val REQUEST_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000L

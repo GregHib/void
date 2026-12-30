@@ -126,6 +126,24 @@ class DatabaseMarketTest : DatabaseTest {
     }
 
     @Test
+    fun `Offer cancelled before it was submitted never reaches the leader`() = runBlocking<Unit> {
+        val first = World(1)
+        val second = World(2)
+        second.market.cancel("bob", 11)
+        eventually { first.poll().size == 1 }
+
+        // Still pending when they log in somewhere else
+        first.hold("bob", ExchangeOffer(11, "whip", 1, 10, OfferState.PendingSell), ExchangeOffer(12, "whip", 1, 10, OfferState.PendingSell))
+        val submitted = CopyOnWriteArrayList<Int>()
+        first.market.submit(request(Type.Sell, 11, "bob")) { submitted.add(11) }
+        first.market.submit(request(Type.Sell, 12, "bob")) { submitted.add(12) }
+
+        eventually { first.poll().size == 2 }
+        assertEquals(listOf(11 to Type.Cancel, 12 to Type.Sell), first.polled.map { it.offer to it.type })
+        assertEquals(listOf(12), submitted.toList())
+    }
+
+    @Test
     fun `Offers which weren't committed are matched again by the next leader`() = runBlocking {
         val first = World(1)
         val second = World(2)

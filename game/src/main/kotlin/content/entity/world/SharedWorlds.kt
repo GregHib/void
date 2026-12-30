@@ -26,7 +26,7 @@ class SharedWorlds(
         }
 
         worlds.receive(Worlds.MISSED) {
-            reloader.reload()
+            reloader.catchUp()
         }
 
         worlds.receive("kick") { (account) ->

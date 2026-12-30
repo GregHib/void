@@ -32,9 +32,6 @@ class SharedGrandExchange(
     private val placed = LinkedHashSet<Player>()
     private val saving = LinkedHashSet<Player>()
 
-    /** Offers aborted before they were submitted */
-    private val aborted = mutableSetOf<Int>()
-
     /** Offers of players on this world which expired */
     private val inactive = mutableSetOf<Int>()
 
@@ -59,10 +56,8 @@ class SharedGrandExchange(
 
     override fun cancel(player: Player, slot: Int) {
         val offer = player.offers.getOrNull(slot) ?: return
-        if (offer.state.open) {
+        if (!offer.isEmpty() && !offer.state.cancelled) {
             market.cancel(player.accountName, offer.id)
-        } else if (offer.state.pending && !offer.isEmpty()) {
-            aborted.add(offer.id)
         }
     }
 
@@ -104,9 +99,6 @@ class SharedGrandExchange(
                 if (offer.state.pending) {
                     offer.open(player.accountName)
                     refresh(player, player.offers.indexOf(offer))
-                }
-                if (aborted.remove(offer.id)) {
-                    market.cancel(player.accountName, offer.id)
                 }
             }
         }

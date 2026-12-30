@@ -24,10 +24,10 @@ internal class LobbyStorageTest : KoinMock() {
     private var fail = false
     private var gate: CompletableDeferred<Unit>? = null
     private val accounts: AccountStorage = mockk {
-        coEvery { edit("bob", any(), any()) } coAnswers {
+        coEvery { editLobby("bob", any()) } coAnswers {
             gate?.await()
             check(!fail) { "Storage is down" }
-            saved.add(thirdArg<(PlayerSave) -> PlayerSave>().invoke(PlayerSave("bob", "hash", Tile.EMPTY, IntArray(0), emptyList(), IntArray(0), true, IntArray(0), IntArray(0), emptyMap(), emptyMap(), emptyMap(), emptyList(), emptyArray(), emptyList(), emptyMap(), emptyMap(), emptyList())))
+            saved.add(secondArg<(PlayerSave) -> PlayerSave>().invoke(PlayerSave("bob", "hash", Tile.EMPTY, IntArray(0), emptyList(), IntArray(0), true, IntArray(0), IntArray(0), emptyMap(), emptyMap(), emptyMap(), emptyList(), emptyArray(), emptyList(), emptyMap(), emptyMap(), emptyList())))
             true
         }
     }

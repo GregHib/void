@@ -123,24 +123,11 @@ class PasswordManagerTest {
 
     @Test
     fun `Encrypt new player returns hashed password`() {
-        val username = "newbie"
         val password = "password"
 
-        val hashedPassword = passwordManager.encrypt(username, password)
+        val hashedPassword = passwordManager.encrypt(password)
 
         assertNotEquals(password, hashedPassword)
-    }
-
-    @Test
-    fun `Encrypt existing player returns stored hash`() {
-        val username = "existing"
-        val password = "password"
-        val hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt())
-        accountLoader.accountMap[username] = hashedPassword
-
-        val newHashedPassword = passwordManager.encrypt(username, password)
-
-        assertEquals(hashedPassword, newHashedPassword)
     }
 
     private class TestAccountLoader : AccountLoader {

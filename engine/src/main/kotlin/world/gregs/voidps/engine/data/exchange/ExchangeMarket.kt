@@ -22,10 +22,13 @@ interface ExchangeMarket {
     fun id(): Int
 
     /**
-     * Files an offer, does nothing if it has been before or if the player hasn't been saved with it
+     * Files an offer, does nothing if it has been before, was cancelled or if the player hasn't been saved with it
      */
     fun submit(request: ExchangeRequest, submitted: () -> Unit)
 
+    /**
+     * Ends an [offer] whether it has been submitted yet or not
+     */
     fun cancel(account: String, offer: Int)
 
     /**

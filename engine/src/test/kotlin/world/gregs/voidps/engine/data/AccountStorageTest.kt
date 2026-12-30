@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -138,6 +139,57 @@ internal class AccountStorageTest : KoinMock() {
             worlds.send("account", "bob")
         }
         verify(exactly = 1) { worlds.send("kick", "bob") }
+    }
+
+    @Test
+    fun `Player who enters another world while the account is claimed is logged out`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        coEvery { worlds.claim("bob", edit = true) } returnsMany listOf(Worlds.Claim.Leaving) + List(12) { Worlds.Claim.Online } + Worlds.Claim.Granted
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
+
+        assertTrue(storage.edit("bob", none, password))
+
+        // Again after a second as the first could have been lost
+        verify(exactly = 2) { worlds.send("kick", "bob") }
+    }
+
+    @Test
+    fun `Changes from the lobby aren't saved once another world has the account`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        coEvery { worlds.claim("bob", edit = true) } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Granted, Worlds.Claim.Held)
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
+
+        assertFalse(storage.editLobby("bob", password))
+        // They've been on another world and left again
+        assertFalse(storage.editLobby("bob", password))
+        assertEquals(0, writes)
+        verify(exactly = 1) { worlds.release("bob") }
+        verify(exactly = 0) { worlds.send("kick", any()) }
+
+        assertTrue(storage.editLobby("bob", password))
+        assertEquals("new", saved["bob"]?.password)
+    }
+
+    @Test
+    fun `Player who was saved for the last time is edited in storage`() = runTest {
+        val player = login()
+        player["logged_out"] = true
+        assertTrue(storage.edit("bob", { it.passwordHash = "first" }) { fail("Not saved yet") })
+        assertFalse(saveQueue.saving("bob"))
+
+        saveQueue.save(player)
+        player["logout_saved"] = true
+        assertTrue(storage.edit("bob", none) { it.copy(password = it.password + "_second") })
+        saveQueue.run()
+        assertEquals("first_second", saved["bob"]?.password)
+
+        assertTrue(storage.edit("bob", none, password))
+        saveQueue.save(player)
+        saveQueue.run()
+        runBlocking { saveQueue.direct().join() }
+
+        assertEquals("new", saved["bob"]?.password)
+        assertEquals("new", definitions.getByAccount("bob")?.passwordHash)
     }
 
     @Test

@@ -104,26 +104,22 @@ class LoginServer(
         val xtea = packet.decryptXtea(isaacKeys)
         val username = AccountNames.normalise(xtea.readString())
         if (toLobby) {
-            if (authenticate(write, username, password, hostname)) {
-                connectLobby(read, write, isaacKeys, username, password, hostname)
-            }
+            val passwordHash = authenticate(write, username, password, hostname) ?: return
+            connectLobby(read, write, isaacKeys, username, passwordHash, hostname)
             return
         }
         xtea.readUByte() // social login
         val displayMode = xtea.readUByte().toInt()
-        if (!validate(write, username, password, hostname)) {
-            return
-        }
+        val passwordHash = validate(write, username, password, hostname) ?: return
         val client = createClient(write, isaacKeys, hostname)
         client.onDisconnected {
             online.remove(username.lowercase())
             read.cancel()
         }
-        val passwordHash = passwordManager.encrypt(username, password)
         login(read, client, username, passwordHash, displayMode)
     }
 
-    private suspend fun connectLobby(read: ByteReadChannel, write: ByteWriteChannel, isaacKeys: IntArray, username: String, password: String, hostname: String) {
+    private suspend fun connectLobby(read: ByteReadChannel, write: ByteWriteChannel, isaacKeys: IntArray, username: String, passwordHash: String, hostname: String) {
         val name = username.lowercase()
         val client = createClient(write, isaacKeys, hostname)
         val connection = LobbyConnection(client)
@@ -136,7 +132,6 @@ class LoginServer(
             read.cancel()
         }
         try {
-            val passwordHash = passwordManager.encrypt(username, password)
             login(read, client) { accounts.loadLobby(client, username, passwordHash) }
         } finally {
             lobby.remove(name, connection)
@@ -153,39 +148,41 @@ class LoginServer(
         connection.closed.await()
     }
 
-    suspend fun validate(write: ByteWriteChannel, username: String, password: String, hostname: String): Boolean {
-        if (!authenticate(write, username, password, hostname)) {
-            return false
-        }
+    private suspend fun validate(write: ByteWriteChannel, username: String, password: String, hostname: String): String? {
+        val passwordHash = authenticate(write, username, password, hostname) ?: return null
         val name = username.lowercase()
         if (!synchronized(online) { online.add(name) }) {
             write.finish(Response.ACCOUNT_ONLINE)
-            return false
+            return null
         }
         if (online.size >= loginLimit) {
             online.remove(name)
             write.finish(Response.WORLD_FULL)
-            return false
+            return null
         }
-        return true
+        return passwordHash
     }
 
-    private suspend fun authenticate(write: ByteWriteChannel, username: String, password: String, hostname: String): Boolean {
+    /**
+     * @return the hash [password] was checked against, which could be changed before they're logged in, or null if it's wrong
+     */
+    private suspend fun authenticate(write: ByteWriteChannel, username: String, password: String, hostname: String): String? {
         if (attempts.blocked(username, hostname)) {
             write.finish(Response.LOGIN_ATTEMPTS_EXCEEDED)
-            return false
+            return null
         }
         accounts.refresh(username)
-        val response = passwordManager.validate(username, password)
+        val passwordHash = accounts.password(username)
+        val response = passwordManager.validate(username, password, passwordHash)
         if (response == Response.INVALID_CREDENTIALS) {
             attempts.failed(username, hostname)
         }
         if (response != Response.SUCCESS) {
             write.finish(response)
-            return false
+            return null
         }
         attempts.succeeded(username)
-        return true
+        return passwordHash ?: passwordManager.encrypt(password)
     }
 
     private fun createClient(write: ByteWriteChannel, isaacKeys: IntArray, hostname: String): Client {

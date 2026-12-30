@@ -135,7 +135,7 @@ interface Worlds {
 
         override fun world(account: String): Int? = null
 
-        override suspend fun claim(account: String, edit: Boolean) = Claim.Granted
+        override suspend fun claim(account: String, edit: Boolean) = if (edit) Claim.Held else Claim.Granted
 
         override fun leaving(account: String) {
         }

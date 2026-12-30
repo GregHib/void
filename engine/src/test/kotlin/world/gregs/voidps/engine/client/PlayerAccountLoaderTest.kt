@@ -393,6 +393,21 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     }
 
     @Test
+    fun `Account registered while logging in with its name isn't replaced`() = runTest {
+        Settings.load(mapOf("development.accountCreation" to "true"))
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("Newbie") } returns Worlds.Claim.Granted
+        createResult = false
+
+        assertNull(loader.load(client, "Newbie", "hash", 2))
+
+        coVerify { client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN) }
+        coVerify(exactly = 0) { queue.await() }
+        verify { worlds.release("Newbie") }
+    }
+
+    @Test
     fun `Password changed by another world while waiting is refused`() = runTest {
         playerSave = save().copy(password = "new")
         val client: Client = mockk(relaxed = true)

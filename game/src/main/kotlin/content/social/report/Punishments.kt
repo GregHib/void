@@ -106,7 +106,7 @@ class Punishments(
 
     private suspend fun apply(name: String, type: Punishment, hours: Int, rule: Rule?): Int? {
         val player = Players.findByAccount(name)
-        if (player != null) {
+        if (player != null && !player["logout_saved", false]) {
             val marks = punish(player, type, hours, rule)
             if (!player["logged_out", false]) {
                 // Logging out saves them as well, others would only have it until the server stops unexpectedly

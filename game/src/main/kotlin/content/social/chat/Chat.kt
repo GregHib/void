@@ -15,7 +15,10 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.update.view.Viewport.Companion.VIEW_RADIUS
+import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.RemotePlayers
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.rights
@@ -28,7 +31,7 @@ import world.gregs.voidps.network.login.protocol.encode.privateChatFrom
 import world.gregs.voidps.network.login.protocol.encode.privateChatTo
 import world.gregs.voidps.network.login.protocol.encode.publicChat
 
-class Chat(val huffman: Huffman) : Script {
+class Chat(val huffman: Huffman, val worlds: Worlds) : Script {
 
     init {
         playerDespawn {
@@ -51,6 +54,7 @@ class Chat(val huffman: Huffman) : Script {
             }
             AuditLog.event(player, "told", target, message)
             ChatHistory.add(player, "private", message)
+            shareHistory(player, listOf(target), "private", message)
             val compressed = huffman.compress(message)
             player.client?.privateChatTo(target.name, compressed)
             target.client?.privateChatFrom(player.name, player.rights.ordinal, compressed)
@@ -106,12 +110,22 @@ class Chat(val huffman: Huffman) : Script {
                     }
                     AuditLog.event(player, "clan_said", clan, text)
                     ChatHistory.add(player, "clan", text)
+                    shareHistory(player, clan.members, "clan", text)
                     val compressed = huffman.compress(text)
                     clan.members.filterNot { it.ignores(player) }.forEach { member ->
                         member.client?.clanChat(player.name, member.clan!!.name, player.rights.ordinal, compressed)
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Tells the worlds of [receivers] what they were sent, in case they report it
+     */
+    private fun shareHistory(player: Player, receivers: List<Player>, type: String, text: String) {
+        for (world in receivers.mapNotNullTo(mutableSetOf()) { RemotePlayers.shared(it)?.world }) {
+            worlds.send("said", player.accountName, type, text, world = world)
         }
     }
 }

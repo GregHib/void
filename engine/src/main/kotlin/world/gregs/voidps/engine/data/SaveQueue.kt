@@ -42,7 +42,7 @@ class SaveQueue(
     }
 
     fun direct(): Job {
-        val online = Players.filter { !it.contains("bot") || saveBots }.map { player ->
+        val online = Players.filter { (!it.contains("bot") || saveBots) && !it["logout_saved", false] }.map { player ->
             player.copy().also { if (player.contains("bot")) bots.add(it.name) }
         }
         val names = online.mapTo(HashSet()) { it.name }
@@ -161,7 +161,13 @@ class SaveQueue(
         }
     }
 
+    /**
+     * Does nothing once they've been saved for the last time, as the account could have been changed since
+     */
     fun save(player: Player) {
+        if (player["logout_saved", false]) {
+            return
+        }
         val bot = player.contains("bot")
         if (bot && !saveBots) {
             return
