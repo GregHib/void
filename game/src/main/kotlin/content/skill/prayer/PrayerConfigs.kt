@@ -24,6 +24,7 @@ fun Character.praying(name: String): Boolean = when (this) {
     is NPC -> when (name) {
         "protect_from_melee" -> transformId.endsWith("_melee")
         "protect_from_magic" -> transformId.endsWith("_magic")
+        "turmoil" -> this["turmoil", false]
         "protect_from_missiles" -> transformId.endsWith("_ranged") || transformId.endsWith("_range")
         else -> false
     }

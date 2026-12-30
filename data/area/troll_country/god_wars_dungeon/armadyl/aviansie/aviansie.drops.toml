@@ -4,7 +4,6 @@ drops = [
     { table = "aviansie_primary" },
     { table = "aviansie_secondary" },
     { table = "hard_clue_scroll", roll = 128 },
-    { table = "aviansie_tertiary" },
 ]
 
 [aviansie_primary]
@@ -36,10 +35,4 @@ drops = [
     { table = "gem_drop_table", chance = 12 },
     { id = "adamant_bar_noted", amount = 4, chance = 32 },
     { id = "uncut_dragonstone" },
-]
-
-[aviansie_tertiary]
-roll = 5000
-drops = [
-    { id = "frozen_key_piece_armadyl", chance = 200 },
 ]

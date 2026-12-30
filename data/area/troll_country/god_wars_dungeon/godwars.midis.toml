@@ -69,3 +69,22 @@ id = 3325
 
 [nex_glacies_dont_fail]
 id = 3327
+
+# Threats heard at the frozen door: https://runescape.wiki/w/Transcript:Nex
+[nex_mortals]
+id = 3163
+
+[nex_revenge]
+id = 3164
+
+[nex_imprison]
+id = 3165
+
+[nex_power_of_shadow]
+id = 3166
+
+[nex_oppose_us]
+id = 3167
+
+[nex_know_despair]
+id = 3168

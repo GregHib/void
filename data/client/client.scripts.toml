@@ -301,6 +301,10 @@ id = 2336
 [godwars_overlay_updateposition]
 id = 2337
 
+# Makes room for the Zaros kill count
+[godwars_overlay_ancient_prison]
+id = 1171
+
 [clan_set_rank]
 id = 204
 params = [

@@ -30,6 +30,18 @@ object Hit {
     private val logger = InlineLogger()
 
     /**
+     * Some creatures can't be hurt by vengeance or deflect curses
+     * https://runescape.wiki/w/Deflection_curses?oldid=3844954
+     */
+    fun blocksReflect(creature: Character, target: Character): Boolean {
+        if (creature !is NPC || !creature.def["immune_deflect", false]) {
+            return false
+        }
+        target.message("You are unable to reflect damage back to this creature.")
+        return true
+    }
+
+    /**
      * @return true if [chance] of hitting was successful
      */
     fun success(source: Character, target: Character, offensiveType: String, weapon: Item, special: Boolean, defensiveType: String = offensiveType): Boolean = random.nextDouble() < chance(source, target, offensiveType, weapon, special, defensiveType)
@@ -223,6 +235,9 @@ fun Character.directHit(source: Character, damage: Int, type: String = "damage",
 private fun absorbed(source: Character, target: Character, type: String, damage: Int): Int {
     if (damage <= 200 || type == "instant_kill" || source["insta_kill", false] || !Settings["combat.damageSoak", true]) {
         return 0
+    }
+    if (target["nex_siphoning", false]) {
+        return 0 // Heals her by all of it
     }
     val style = if (Hit.meleeType(type)) "melee" else type
     return floor((damage - 200) * (target["absorb_$style", 10] / 100.0)).toInt()
