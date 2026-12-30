@@ -24,6 +24,7 @@ val quests = setOf(
     "pirates_treasure",
     "ernest_the_chicken",
     // members
+    "all_fired_up",
     "biohazard",
     "creature_of_fenkenstrain",
     "druidic_ritual",

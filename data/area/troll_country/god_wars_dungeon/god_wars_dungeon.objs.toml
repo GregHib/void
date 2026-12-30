@@ -72,6 +72,14 @@ examine = "Looks like it might be moveable, if I am strong enough."
 id = 26305
 examine = "Maybe I can crawl through here."
 
+[godwars_handholds_bottom]
+id = 26323
+examine = "They're rather icy, but it might be possible to climb them anyway."
+
+[godwars_handholds_top]
+id = 26324
+examine = "They're rather icy, but it might be possible to climb them anyway."
+
 [godwars_knight_base]
 id = 26446
 

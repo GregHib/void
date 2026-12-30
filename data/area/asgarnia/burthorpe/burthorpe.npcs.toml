@@ -265,8 +265,10 @@ examine = "Nice but dim."
 
 [doronbol_2]
 id = 8057
+dialogue = "cat"
 examine = "A dog-like cat with a wonky tail."
 
 [doronbol_3]
 id = 8058
+dialogue = "cat"
 examine = "A dog-like cat with a wonky tail."

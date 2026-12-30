@@ -78,10 +78,12 @@ examine = "A little troll who has no name."
 
 [egg_2]
 id = 8061
+dialogue = "old"
 examine = "She looks rather kindly, for a troll."
 
 [egg_3]
 id = 8062
+dialogue = "old"
 examine = "She looks rather kindly, for a troll."
 
 [troll_spectator]

@@ -294,9 +294,11 @@ id = 8049
 
 [crate_wilderness_2]
 id = 8059
+dialogue = "old"
 
 [crate_wilderness_3]
 id = 8060
+dialogue = "old"
 
 [rogue_wilderness_2]
 id = 8122

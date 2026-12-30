@@ -31,6 +31,7 @@ import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.entity.obj.stepAway
 import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.equips
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.engine.map.collision.canFit
@@ -138,7 +139,7 @@ class Firemaking : Script {
             fireLit = true
             player.start("action_delay", 4)
             player.message("The fire catches and the logs begin to burn.", ChatType.Filter)
-            player.exp(Skill.Firemaking, row.int("xp") / 10.0)
+            player.exp(Skill.Firemaking, row.int("xp") / 10.0 * player.firemakingBonus())
             spawnFire(player, floorItem.tile, row)
             if (bow != null && floorItem.id == "oak_logs") {
                 player.barbarianTaskDone("bow")
@@ -201,5 +202,17 @@ class Firemaking : Script {
         val obj = GameObjects.add("fire_$colour", tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, rotation = 0, ticks = life)
         FloorItems.add(tile, "ashes", revealTicks = life, disappearTicks = 60, owner = "")
         player.stepAway(obj, tile)
+    }
+
+    companion object {
+        /**
+         * Experience multiplier from the beacon network rewards, worth slightly more as a pair
+         * https://web.archive.org/web/20110201/http://www.runescape.com/kbase/viewarticle.ws?article_id=790
+         */
+        fun Player.firemakingBonus(): Double = when {
+            equips("ring_of_fire") && equips("flame_gloves") -> 1.05
+            equips("ring_of_fire") || equips("flame_gloves") -> 1.02
+            else -> 1.0
+        }
     }
 }

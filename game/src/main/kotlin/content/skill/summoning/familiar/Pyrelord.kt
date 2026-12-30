@@ -4,6 +4,7 @@ import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.skill.firemaking.Firemaking.Companion.firemakingBonus
 import content.skill.summoning.FamiliarSpecialMoves
 import content.skill.summoning.castFamiliarSpecial
 import content.skill.summoning.follower
@@ -115,7 +116,7 @@ class Pyrelord(val stepValidator: StepValidator) : Script {
             if (!FloorItems.remove(logs)) {
                 return@itemOnNPCOperate
             }
-            exp(Skill.Firemaking, row.int("xp") / 10.0 + 10)
+            exp(Skill.Firemaking, row.int("xp") / 10.0 * firemakingBonus() + 10)
             val colour = row.string("colour")
             val life = 100 + random.nextInt(100)
             GameObjects.add("fire_$colour", target.tile, shape = ObjectShape.CENTRE_PIECE_STRAIGHT, rotation = 0, ticks = life)

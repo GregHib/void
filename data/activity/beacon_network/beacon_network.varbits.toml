@@ -1,0 +1,389 @@
+# Swaps the keepers over to their post-quest selves, Stubthumb has a third with his hat on
+[beacon_keepers]
+id = 5134
+persist = true
+format = "list"
+values = [ "strangers", "allies", "hatted" ]
+
+[beacon_blaze_introduction]
+id = 5135
+persist = true
+format = "boolean"
+
+[ring_of_fire_earned]
+id = 5136
+persist = true
+format = "boolean"
+
+[ring_of_fire_claimed]
+id = 5139
+persist = true
+format = "boolean"
+
+[flame_gloves_earned]
+id = 5137
+persist = true
+format = "boolean"
+
+[flame_gloves_claimed]
+id = 5140
+persist = true
+format = "boolean"
+
+[inferno_adze_earned]
+id = 5138
+persist = true
+format = "boolean"
+
+[inferno_adze_claimed]
+id = 5141
+persist = true
+format = "boolean"
+
+[beacon_skip_log_warning]
+id = 5143
+persist = true
+format = "boolean"
+
+[beacon_skip_keeper_warning]
+id = 5144
+persist = true
+format = "boolean"
+
+# The beacon the network map is being viewed from
+[beacon_map_location]
+id = 5145
+format = "int"
+
+[beacon_river_salve_state]
+id = 5146
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_rag_and_bone_man_state]
+id = 5147
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_jolly_boar_inn_state]
+id = 5148
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_varrock_palace_state]
+id = 5149
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_grand_exchange_state]
+id = 5150
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_edgeville_state]
+id = 5151
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_monastery_state]
+id = 5152
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_goblin_village_state]
+id = 5153
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_burthorpe_state]
+id = 5154
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_death_plateau_state]
+id = 5155
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_trollheim_state]
+id = 5156
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_god_wars_state]
+id = 5157
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_chaos_temple_state]
+id = 5158
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_frozen_waste_plateau_state]
+id = 5159
+persist = true
+format = "list"
+values = [ "empty", "loaded", "lit", "dying", "warning", "emergency" ]
+
+[beacon_burthorpe_repaired]
+id = 5160
+persist = true
+format = "boolean"
+
+[beacon_death_plateau_repaired]
+id = 5161
+persist = true
+format = "boolean"
+
+[beacon_god_wars_repaired]
+id = 5163
+persist = true
+format = "boolean"
+
+[beacon_chaos_temple_repaired]
+id = 5164
+persist = true
+format = "boolean"
+
+[beacon_ube_fruit]
+id = 5165
+persist = true
+format = "boolean"
+
+[beacon_stubthumb_hat]
+id = 5166
+persist = true
+format = "boolean"
+
+[beacon_crate_eel]
+id = 5167
+persist = true
+format = "boolean"
+
+[beacon_river_salve_macaw]
+id = 5168
+persist = true
+format = "boolean"
+
+[beacon_rag_and_bone_man_macaw]
+id = 5169
+persist = true
+format = "boolean"
+
+[beacon_jolly_boar_inn_macaw]
+id = 5170
+persist = true
+format = "boolean"
+
+[beacon_varrock_palace_macaw]
+id = 5171
+persist = true
+format = "boolean"
+
+[beacon_grand_exchange_macaw]
+id = 5172
+persist = true
+format = "boolean"
+
+[beacon_edgeville_macaw]
+id = 5173
+persist = true
+format = "boolean"
+
+[beacon_monastery_macaw]
+id = 5174
+persist = true
+format = "boolean"
+
+[beacon_goblin_village_macaw]
+id = 5175
+persist = true
+format = "boolean"
+
+[beacon_burthorpe_macaw]
+id = 5176
+persist = true
+format = "boolean"
+
+[beacon_death_plateau_macaw]
+id = 5177
+persist = true
+format = "boolean"
+
+[beacon_trollheim_macaw]
+id = 5178
+persist = true
+format = "boolean"
+
+[beacon_god_wars_macaw]
+id = 5179
+persist = true
+format = "boolean"
+
+[beacon_river_salve_bonus]
+id = 5180
+persist = true
+format = "boolean"
+
+[beacon_rag_and_bone_man_bonus]
+id = 5181
+persist = true
+format = "boolean"
+
+[beacon_jolly_boar_inn_bonus]
+id = 5182
+persist = true
+format = "boolean"
+
+[beacon_varrock_palace_bonus]
+id = 5183
+persist = true
+format = "boolean"
+
+[beacon_grand_exchange_bonus]
+id = 5184
+persist = true
+format = "boolean"
+
+[beacon_edgeville_bonus]
+id = 5185
+persist = true
+format = "boolean"
+
+[beacon_monastery_bonus]
+id = 5186
+persist = true
+format = "boolean"
+
+[beacon_goblin_village_bonus]
+id = 5187
+persist = true
+format = "boolean"
+
+[beacon_burthorpe_bonus]
+id = 5188
+persist = true
+format = "boolean"
+
+[beacon_death_plateau_bonus]
+id = 5189
+persist = true
+format = "boolean"
+
+[beacon_trollheim_bonus]
+id = 5190
+persist = true
+format = "boolean"
+
+[beacon_god_wars_bonus]
+id = 5191
+persist = true
+format = "boolean"
+
+[beacon_chaos_temple_bonus]
+id = 5192
+persist = true
+format = "boolean"
+
+[beacon_frozen_waste_plateau_bonus]
+id = 5193
+persist = true
+format = "boolean"
+
+[beacon_chest_river_salve_logs]
+id = 8166
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_rag_and_bone_man_logs]
+id = 8167
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_jolly_boar_inn_logs]
+id = 8168
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_varrock_palace_logs]
+id = 8169
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_grand_exchange_logs]
+id = 8170
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_edgeville_logs]
+id = 8171
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_monastery_logs]
+id = 8172
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_goblin_village_logs]
+id = 8173
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_burthorpe_logs]
+id = 8174
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_death_plateau_logs]
+id = 8175
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_trollheim_logs]
+id = 8176
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_god_wars_logs]
+id = 8177
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_chaos_temple_logs]
+id = 8178
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]
+
+[beacon_chest_frozen_waste_plateau_logs]
+id = 8179
+persist = true
+format = "list"
+values = [ "empty", "logs", "oak_logs", "willow_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs", "maple_logs", "mahogany_logs", "teak_logs", "yew_logs", "magic_logs" ]

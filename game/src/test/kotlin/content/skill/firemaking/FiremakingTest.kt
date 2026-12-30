@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import set
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
@@ -17,7 +18,9 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.entity.obj.ObjectShape
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 
@@ -145,5 +148,29 @@ internal class FiremakingTest : WorldTest() {
         player.inventory.add("tinderbox")
         player.inventory.add("logs")
         return player
+    }
+
+    @Test
+    fun `Beacon network rewards increase experience`() {
+        for ((items, expected) in listOf(
+            emptyList<String>() to 40.0,
+            listOf("ring_of_fire") to 40.8,
+            listOf("flame_gloves") to 40.8,
+            listOf("ring_of_fire", "flame_gloves") to 42.0,
+        )) {
+            val player = createPlayer(emptyTile)
+            player.levels.set(Skill.Firemaking, 99)
+            for (item in items) {
+                player.equipment.set(if (item == "ring_of_fire") EquipSlot.Ring.index else EquipSlot.Hands.index, item)
+            }
+            player.inventory.add("tinderbox")
+            player.inventory.add("logs")
+
+            player.itemOnItem(0, 1)
+            tick(5)
+
+            assertEquals(expected, player.experience.get(Skill.Firemaking), 0.01)
+            GameObjects.reset()
+        }
     }
 }
