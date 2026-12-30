@@ -35,6 +35,7 @@ class Ranged : Script {
             if (character.specialAttack && SpecialAttack.drain(character)) {
                 val id: String = character.weapon.def.getOrNull("special") ?: return
                 CombatApi.special(character, target, id)
+                Ammo.remove(character, target, ammo, required)
                 return
             }
             if (style != "sling") {

@@ -5,6 +5,7 @@ drops = [
     { table = "skeletal_wyvern_secondary" },
     { table = "skeletal_wyvern_tertiary" },
     { table = "hard_clue_scroll", roll = 128 },
+    { table = "skeletal_wyvern_charms", members = true },
 ]
 
 [skeletal_wyvern_primary]
@@ -51,4 +52,13 @@ drops = [
     { id = "granite_legs", chance = 20 },
     { id = "skeletal_wyvern_tail_bone", chance = 2500 },
     { id = "starved_ancient_effigy", chance = 58 },
+]
+
+[skeletal_wyvern_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", amount = 2, chance = 68 },
+    { id = "green_charm", amount = 2, chance = 34 },
+    { id = "crimson_charm", amount = 2, chance = 546 },
+    { id = "blue_charm", amount = 2, chance = 14 },
 ]

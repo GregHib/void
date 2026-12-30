@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
 import world.gregs.voidps.cache.config.data.InventoryDefinition
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.InventoryDefinitions
@@ -18,6 +20,7 @@ import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.restrict.NoRestrictions
 import world.gregs.voidps.engine.inv.stack.ItemDependentStack
 import world.gregs.voidps.type.Tile
+import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -346,5 +349,16 @@ class DropTablesTest {
         Assertions.assertEquals("item", drop.id)
         Assertions.assertEquals(1..5, drop.amount)
         Assertions.assertEquals(5, drop.chance)
+    }
+
+    @Test
+    fun `Amounts with a minimum above the maximum fail to load`(@TempDir directory: File) {
+        ItemDefinitions.clear()
+        val file = directory.resolve("inverted.drops.toml")
+        file.writeText("[inverted_drop_table]\ndrops = [\n    { id = \"coins\", min = 100, max = 2 },\n]\n")
+
+        assertThrows<IllegalArgumentException> {
+            DropTables().load(listOf(file.path))
+        }
     }
 }

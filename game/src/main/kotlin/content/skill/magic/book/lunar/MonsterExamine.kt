@@ -23,7 +23,7 @@ class MonsterExamine(val combatDefinitions: CombatDefinitions) : Script {
             close("monster_stat_spy")
         }
 
-        onNPCApproach("lunar_spellbook:monster_examine", "*") { (target) ->
+        onNPCApproach("lunar_spellbook:monster_examine,dungeoneering_spellbook:monster_examine", "*") { (target) ->
             approachRange(8)
             if (hasClock("action_delay")) {
                 return@onNPCApproach

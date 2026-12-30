@@ -24,9 +24,9 @@ class TaskSystem : Script {
                 variables.data["introducing_explorer_jack_task"] = "completed"
                 sendVariable("introducing_explorer_jack_task")
             }
-            // Migrate the invalid "incomplete" value this script used to write
-            if (this["unstable_foundations", ""] == "incomplete") {
-                set("unstable_foundations", "started")
+            // The client treats anyone who hasn't finished it as being in the tutorial, blocking chat filters and closing tabs
+            if (!inTutorial) {
+                set("unstable_foundations", "completed")
             }
             // Not persisted and only set by area events, which don't fire outside lumbridge and draynor on login
             set("task_area", "dnd_activities")
@@ -40,12 +40,12 @@ class TaskSystem : Script {
             if (contains("task_dont_show_again")) {
                 sendVariable("task_dont_show_again")
             }
-            if (!questCompleted("unstable_foundations")) {
+            if (get("introducing_explorer_jack_task", "unstarted") != "completed") {
                 set("task_pinned", 3520) // Talk to explorer jack
                 set("task_pin_slot", 1)
-                set("task_slot_selected", 1)
-                set("unstable_foundations", "started")
             }
+            // The client opens the pinned task by itself, without selecting it
+            set("task_slot_selected", get("task_pin_slot", 0))
         }
 
         entered("lumbridge") {
@@ -233,8 +233,11 @@ class TaskSystem : Script {
         }
         val before = player["task_progress_current", 0]
         refreshSlots(player)
-        val total = player.inc("task_progress_overall")
-        player.message("You have now completed $total ${"Task".plural(total)} in total.")
+        // Explorer Jack's introduction isn't in any of the task list's areas, so it doesn't count
+        if (area < 8) {
+            val total = player.inc("task_progress_overall")
+            player.message("You have now completed $total ${"Task".plural(total)} in total.")
+        }
         val after = player["task_progress_current", 0]
         val maximum = player["task_progress_total", -1]
         if (before != after && after == maximum) {

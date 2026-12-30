@@ -1,9 +1,12 @@
 package content.skill.magic.spell
 
 import content.area.wilderness.daemonheim.DungeoneeringParty
+import content.area.wilderness.inWilderness
+import content.area.wilderness.wildernessLevel
 import content.quest.quest
 import content.quest.questCompleted
 import content.skill.dungeoneering.dungeonMap
+import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.ItemOption
@@ -25,6 +28,9 @@ import world.gregs.voidps.engine.timer.epochSeconds
 import java.util.concurrent.TimeUnit
 
 class Teleports : Script {
+
+    private val restricted = listOf("modern", "ancient", "lunar", "scroll", "tablet", "jewellery", "ectophial", "skull_sceptre", "pharaohs_sceptre")
+    private val dragonstone = listOf("amulet_of_glory", "combat_bracelet", "skills_necklace", "ring_of_wealth")
 
     init {
         interfaceOption("Cast", "*_spellbook:*_teleport") {
@@ -52,17 +58,7 @@ class Teleports : Script {
             }
             weakQueue("home_teleport", total) {
                 start("teleport_delay", 1)
-                if (component == "lumbridge_home_teleport") {
-                    tele(Areas["lumbridge_teleport"].random())
-                    set("click_your_heels_three_times_task", true)
-                    startHomeTeleportCooldown()
-                } else if (component == "edgeville_home_teleport") {
-                    tele(Areas["edgeville_home_teleport"].random())
-                    startHomeTeleportCooldown()
-                } else if (component == "lunar_home_teleport") {
-                    tele(Areas["lunar_home_teleport"].random())
-                    startHomeTeleportCooldown()
-                } else if (component == "home_teleport") {
+                if (component == "home_teleport") {
                     val map = dungeonMap
                     if (map == null) {
                         // Failsafe in-case someone gets stuck outside dungeoneering
@@ -71,30 +67,36 @@ class Teleports : Script {
                     } else {
                         tele(map.startTile())
                     }
+                    return@weakQueue
+                }
+                // Lumbridge's home and regular teleport share an area
+                tele(Areas[if (component == "lumbridge_home_teleport") "lumbridge_teleport" else component].random())
+                if (component == "lumbridge_home_teleport") {
+                    set("click_your_heels_three_times_task", true)
+                }
+                start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+            }
+        }
+
+        // Registered under the book's type because takeOff is keyed by type, not spell.
+        for (book in listOf("modern", "ancient", "lunar")) {
+            teleportTakeOff(book) {
+                if (!it.endsWith("_home_teleport")) {
+                    return@teleportTakeOff true
+                }
+                val seconds = remaining("home_teleport_timeout", epochSeconds())
+                if (seconds > 0) {
+                    val remaining = TimeUnit.SECONDS.toMinutes(seconds.toLong())
+                    message("You have to wait $remaining ${"minute".plural(remaining)} before trying this again.")
+                    false
+                } else {
+                    !hasClock("teleport_delay")
                 }
             }
         }
 
-        // Registered under the book's type ("modern") because takeOff is keyed by type, not spell.
-        teleportTakeOff("modern") {
-            if (it != "lumbridge_home_teleport") {
-                return@teleportTakeOff true
-            }
-            canUseHomeTeleport()
-        }
-
-        teleportTakeOff("ancient") {
-            if (it != "edgeville_home_teleport") {
-                return@teleportTakeOff true
-            }
-            canUseHomeTeleport()
-        }
-
-        teleportTakeOff("lunar") {
-            if (it != "lunar_home_teleport") {
-                return@teleportTakeOff true
-            }
-            canUseHomeTeleport()
+        for (type in restricted) {
+            teleportTakeOff(type) { !blocked(this, it) }
         }
 
         itemOption("Read", "*_teleport", handler = ::teleport)
@@ -132,6 +134,20 @@ class Teleports : Script {
 
     private fun Player.startHomeTeleportCooldown() {
         start("home_teleport_timeout", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
+    }
+
+    private fun blocked(player: Player, item: String): Boolean {
+        if (player.teleBlocked) {
+            player.message("A magical force has stopped you from teleporting.")
+            return true
+        }
+        // Charged dragonstone jewellery works up to level 30
+        val limit = if (dragonstone.any { item.startsWith(it) }) 30 else 20
+        if (player.inWilderness && player.wildernessLevel > limit) {
+            player.message("A mysterious force prevents you from teleporting.") // Wording unconfirmed for 2011
+            return true
+        }
+        return false
     }
 
     fun removeItem(player: Player, item: String): Boolean = player.inventory.remove(item)

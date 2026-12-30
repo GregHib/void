@@ -5,6 +5,7 @@ drops = [
     { table = "turoth_secondary" },
     { table = "hard_clue_scroll", roll = 128 },
     { table = "turoth_tertiary" },
+    { table = "turoth_charms", members = true },
 ]
 
 [turoth_secondary]
@@ -34,4 +35,13 @@ drops = [
     { id = "leaf_bladed_sword", chance = 10 },
     { id = "mystic_robe_bottom_light", chance = 10 },
     { id = "starved_ancient_effigy", chance = 29 },
+]
+
+[turoth_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 74 },
+    { id = "green_charm", chance = 221 },
+    { id = "crimson_charm", chance = 55 },
+    { id = "blue_charm", chance = 11 },
 ]

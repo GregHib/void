@@ -514,6 +514,9 @@ id = 60
 [.ice_plateau_teleport]
 id = 50
 
+[.tele_group_ice_plateau]
+id = 61
+
 [.energy_transfer]
 id = 27
 

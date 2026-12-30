@@ -17,17 +17,24 @@ class PlayerVariables(
 
     override fun set(key: String, value: Any, refresh: Boolean) {
         val variable = VariableDefinitions.get(key)
+        // Always send, even when unchanged, as the client doesn't necessarily hold the same value as the server.
+        // e.g. varcs start as -1 and can be changed by client scripts
         if (value == variable?.defaultValue) {
-            clear(key, refresh)
+            if (clear(key, refresh) == null && refresh) {
+                send(key)
+            }
             return
         }
         val map = if (variable.persist) data else temp
         val previous = map[key]
         if (previous == value) {
+            if (refresh) {
+                send(key)
+            }
             return
         }
         map[key] = value
-        if (refresh && variable != null && variable.transmit) {
+        if (refresh) {
             send(key)
         }
         VariableApi.set(player, key, previous, value)
@@ -59,10 +66,8 @@ class PlayerVariables(
                 continue
             }
             val value = data[key]
-            if (value != null) {
-                if (value != variable.defaultValue) {
-                    variable.send(client, value)
-                }
+            if (value != null && value != variable.defaultValue) {
+                variable.send(client, value)
                 continue
             }
             // The client assumes zero for anything unsent, but non-zero defaults (such as -1) must be sent
