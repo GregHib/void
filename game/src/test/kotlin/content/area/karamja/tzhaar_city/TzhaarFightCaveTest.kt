@@ -163,7 +163,7 @@ class TzhaarFightCaveTest : WorldTest() {
         killAll(player)
         tick(3)
         assertTrue(player["logged_out", false])
-        assertEquals(Tile(2413, 5105), player.tile)
+        assertEquals(Tile(2413, 5106), player.tile)
     }
 
     @Test

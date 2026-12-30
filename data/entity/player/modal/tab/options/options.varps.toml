@@ -3,3 +3,13 @@ id = 427
 format = "boolean"
 default = true
 persist = true
+
+[single_mouse_button]
+id = 170
+format = "boolean"
+persist = true
+
+[chat_effects_disabled]
+id = 171
+format = "boolean"
+persist = true

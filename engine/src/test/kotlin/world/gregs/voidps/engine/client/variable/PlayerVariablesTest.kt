@@ -105,6 +105,64 @@ internal class PlayerVariablesTest {
         verify(exactly = 1) { client.sendVarp(1112, 0) }
     }
 
+    @Test
+    fun `Send all sends stored non-zero default`() {
+        // Given
+        val variable = VariableDefinition.VarpDefinition(1112, IntValues, -1, true, true)
+        data[KEY] = -1
+        VariableDefinitions.set(mapOf(KEY to variable))
+        // When
+        variables.sendAll()
+        // Then
+        verify(exactly = 1) { client.sendVarp(1112, -1) }
+    }
+
+    @Test
+    fun `Setting an unstored default sends it`() {
+        // Given
+        val variable = VariableDefinition.VarpDefinition(1110, IntValues, 0, true, true)
+        VariableDefinitions.set(mapOf(KEY to variable))
+        // When
+        variables.set(KEY, 0)
+        // Then
+        verify(exactly = 1) { client.sendVarp(1110, 0) }
+    }
+
+    @Test
+    fun `Setting a stored value back to default sends it once`() {
+        // Given
+        val variable = VariableDefinition.VarpDefinition(1110, IntValues, 0, true, true)
+        data[KEY] = 5
+        VariableDefinitions.set(mapOf(KEY to variable))
+        // When
+        variables.set(KEY, 0)
+        // Then
+        verify(exactly = 1) { client.sendVarp(1110, 0) }
+    }
+
+    @Test
+    fun `Setting an unchanged value sends it again`() {
+        // Given
+        val variable = VariableDefinition.VarpDefinition(1110, IntValues, 0, true, true)
+        data[KEY] = 5
+        VariableDefinitions.set(mapOf(KEY to variable))
+        // When
+        variables.set(KEY, 5)
+        // Then
+        verify(exactly = 1) { client.sendVarp(1110, 5) }
+    }
+
+    @Test
+    fun `Setting without refresh doesn't send`() {
+        // Given
+        val variable = VariableDefinition.VarpDefinition(1110, IntValues, 0, true, true)
+        VariableDefinitions.set(mapOf(KEY to variable))
+        // When
+        variables.set(KEY, 0, refresh = false)
+        // Then
+        verify(exactly = 0) { client.sendVarp(any(), any()) }
+    }
+
     companion object {
         private const val KEY = "key"
     }

@@ -168,7 +168,7 @@ class Poison : Script {
             return
         }
         val id = if (poisoned(weapon.id)) weapon.id else source.ammo
-        val poison = 20 + id.count { it == '+' } * 10
+        val poison = if (id.endsWith("_kp")) 40 else 20 + id.count { it == '+' } * 10
         if (type == "range" && random.nextDouble() < 0.125) {
             source.poison(target, poison)
         } else if (Hit.meleeType(type) && random.nextDouble() < 0.25) {
@@ -176,5 +176,5 @@ class Poison : Script {
         }
     }
 
-    fun poisoned(id: String) = id.endsWith("_p") || id.endsWith("_p+") || id.endsWith("_p++")
+    fun poisoned(id: String) = id.endsWith("_p") || id.endsWith("_p+") || id.endsWith("_p++") || id.endsWith("_kp")
 }

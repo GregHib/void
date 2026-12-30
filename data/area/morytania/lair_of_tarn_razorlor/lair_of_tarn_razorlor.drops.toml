@@ -60,6 +60,7 @@ drops = [
     { id = "bones" },
     { table = "terror_dog_secondary" },
     { table = "hard_clue_scroll", roll = 128 },
+    { table = "terror_dog_charms", members = true },
 ]
 
 [terror_dog_secondary]
@@ -94,6 +95,7 @@ drops = [
     { id = "big_bones" },
     { table = "terror_dog_secondary" },
     { table = "terror_dog_2_tertiary" },
+    { table = "terror_dog_2_charms", members = true },
 ]
 
 [terror_dog_2_tertiary]
@@ -102,4 +104,22 @@ drops = [
     { table = "hard_clue_scroll", chance = 39 },
     { id = "long_bone", chance = 12 },
     { id = "curved_bone" },
+]
+
+[terror_dog_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 72 },
+    { id = "green_charm", chance = 36 },
+    { id = "crimson_charm", chance = 36 },
+    { id = "blue_charm", chance = 50 },
+]
+
+[terror_dog_2_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 67 },
+    { id = "green_charm", chance = 34 },
+    { id = "crimson_charm", chance = 34 },
+    { id = "blue_charm", chance = 47 },
 ]

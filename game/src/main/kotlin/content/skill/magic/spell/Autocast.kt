@@ -20,6 +20,10 @@ class Autocast : Script {
         }
 
         slotChanged("worn_equipment", EquipSlot.Weapon) {
+            // Degrading isn't a change of weapon
+            if (it.item.id == it.fromItem.id || it.item.id == it.fromItem.def.getOrNull("degrade")) {
+                return@slotChanged
+            }
             clear("autocast")
         }
     }

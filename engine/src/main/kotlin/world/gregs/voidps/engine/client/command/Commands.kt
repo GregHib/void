@@ -3,6 +3,7 @@ package world.gregs.voidps.engine.client.command
 import com.github.michaelbull.logging.InlineLogger
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.splitSafe
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -43,6 +44,10 @@ open class Commands {
             }
             return
         }
+        if (!player.hasRights(metadata.rights) && arguments.indices.any { signature.args[it].key == "player-name" }) {
+            player.message("You can only use '${metadata.name}' on yourself.", ChatType.Console)
+            return
+        }
         try {
             signature.handler.invoke(player, arguments)
         } catch (e: Exception) {
@@ -50,6 +55,11 @@ open class Commands {
             logger.error(e) { "Error in command '${metadata.name}'" }
         }
     }
+
+    /**
+     * Whether [player] has the rights for a [command], or it's one the server lets everyone use on themselves
+     */
+    fun allowed(player: Player, command: Command): Boolean = player.hasRights(command.rights) || Settings["development.playerCommands", ""].split(',').any { it.trim() == command.name }
 
     /**
      * Find a command given [commandName], [PlayerRights], an exact name match or [alias].
@@ -71,7 +81,7 @@ open class Commands {
             player.message("Unknown command: $commandName.", ChatType.Console)
             return null
         }
-        if (!player.hasRights(metadata.rights)) {
+        if (!allowed(player, metadata)) {
             player.message("Unauthorized command: ${metadata.name}; ${metadata.rights.name} rights required.", ChatType.Console)
             return null
         }
@@ -89,7 +99,7 @@ open class Commands {
 
         // Match commands
         if (parts.size == 1) {
-            val filtered = commands.filter { (key, cmd) -> player.hasRights(cmd.rights) && key.startsWith(parts[0], ignoreCase = true) }
+            val filtered = commands.filter { (key, cmd) -> allowed(player, cmd) && key.startsWith(parts[0], ignoreCase = true) }
             printMatches(filtered.keys, player)
             val match = (if (filtered.size == 1) filtered.keys.firstOrNull() else longestCommonPrefix(filtered.keys)) ?: return
             player.message(match, ChatType.ConsoleSet)

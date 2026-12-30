@@ -64,6 +64,9 @@ data class DungeonRoom(val tile: Tile, val isCritical: Boolean) {
     private fun spawnKeys(player: Player, dungeon: DungeonMap) {
         val keySpots = findObjects(dungeon, setOf("rand_invis_key_location"))
         if (keySpots.isEmpty()) {
+            if (keys.isEmpty()) {
+                return
+            }
             if (type == DungeonRoomType.Base) {
                 val tile = dungeon.startTile()
                 for (key in keys) {

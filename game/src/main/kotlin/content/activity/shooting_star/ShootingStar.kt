@@ -57,7 +57,7 @@ class ShootingStar : Script {
         }
 
         timerStart("mining") {
-            val target = (mode as? Interact)?.target as GameObject
+            val target = (mode as? Interact)?.target as? GameObject ?: return@timerStart Timer.CONTINUE
             if (target.id.startsWith("crashed_star")) {
                 if (ShootingStarHandler.isEarlyBird()) {
                     message("Congratulations! You were the first person to find this star!")

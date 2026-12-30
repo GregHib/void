@@ -26,6 +26,10 @@ data class BotInteractObject(
     val x: Int? = null,
     val y: Int? = null,
     val condition: Condition? = null,
+    /**
+     * Breaks off from fighting or walking to interact, instead of waiting for the bot to be idle
+     */
+    val interrupt: Boolean = false,
 ) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         if (condition != null && !condition.check(bot.player)) {
@@ -43,7 +47,7 @@ data class BotInteractObject(
         // E.g. being walked through a barrier, clicking again now would be rejected as an invalid interaction
         bot.player.delayed -> BehaviourState.Running
         bot.mode is PlayerOnObjectInteract -> if (success == null) BehaviourState.Success else BehaviourState.Running
-        bot.mode is EmptyMode -> search(bot, world)
+        interrupt || bot.mode is EmptyMode -> search(bot, world)
         else -> null
     }
 

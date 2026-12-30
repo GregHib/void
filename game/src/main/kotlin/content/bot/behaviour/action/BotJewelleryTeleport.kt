@@ -39,7 +39,7 @@ data class BotJewelleryTeleport(
             return BehaviourState.Failed(Reason.Invalid("$item not equipped for jewellery teleport."))
         }
         val areaDef = Areas.getOrNull(area)?.area ?: return BehaviourState.Failed(Reason.Invalid("Unknown area '$area'."))
-        if (!jewelleryTeleport(player, "equipment", slot, areaDef)) {
+        if (!jewelleryTeleport(player, "worn_equipment", slot, areaDef)) {
             return BehaviourState.Wait(1, BehaviourState.Running)
         }
         return when {

@@ -11,7 +11,6 @@ tags = ["multi_combat", "no_cannon"]
 [bork_legion_spawn]
 x = [3093, 3106]
 y = [5531, 5540]
-tags = ["multi_combat"]
 
 [chaos_tunnels_resource_dungeon]
 x = [1216, 1279]

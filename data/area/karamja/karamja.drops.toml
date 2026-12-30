@@ -4,6 +4,7 @@ drops = [
     { table = "harpie_bug_swarm_secondary" },
     { table = "medium_clue_scroll", roll = 128 },
     { table = "harpie_bug_swarm_tertiary" },
+    { table = "harpie_bug_swarm_charms", members = true },
 ]
 
 [harpie_bug_swarm_secondary]
@@ -287,4 +288,13 @@ drops = [
     { id = "steel_bolts", amount = 17, chance = 3 },
     { id = "black_dagger", chance = 3 },
     { table = "herb_drop_table", chance = 12 },
+]
+
+[harpie_bug_swarm_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 15 },
+    { id = "green_charm", chance = 60 },
+    { id = "crimson_charm", chance = 4 },
+    { id = "blue_charm", chance = 1 },
 ]
