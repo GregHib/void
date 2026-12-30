@@ -43,7 +43,8 @@ internal class FishingTest : WorldTest() {
     @Test
     fun `Sacred clay harpoons catch fish with a harpoon's animation`() {
         setRandom(object : FakeRandom() {
-            override fun nextInt(until: Int): Int = 0
+            // Enormous fish roll out of 1000 or more
+            override fun nextInt(until: Int): Int = if (until >= 1000) 1 else 0
         })
         for (harpoon in listOf("sacred_clay_harpoon", "volatile_clay_harpoon")) {
             val player = createPlayer(emptyTile)
