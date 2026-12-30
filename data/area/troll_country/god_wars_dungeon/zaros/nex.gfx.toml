@@ -1,0 +1,57 @@
+[nex_siphon]
+id = 1201
+
+[nex_power_of_zaros]
+id = 1204
+
+[nex_smoke_cast]
+id = 1214
+
+[nex_summon]
+id = 1215
+
+[nex_dash]
+id = 1216
+
+[nex_awaken]
+id = 1217
+
+[nex_drag]
+id = 2767
+
+# Lands 1.1 seconds after casting up close and 2.3 seconds far away: https://youtu.be/xPP02AVuXxM?t=30
+[nex_smoke_travel]
+id = 306
+delay = 30
+height = 41
+time_offset = 20
+multiplier = 8
+curve = 16
+
+[nex_smoke_impact]
+id = 471
+height = 100
+
+[nex_shadow_travel]
+id = 380
+delay = 30
+height = 41
+time_offset = 20
+multiplier = 8
+curve = 16
+
+[nex_blood_travel]
+id = 374
+delay = 30
+height = 41
+time_offset = 20
+multiplier = 8
+curve = 16
+
+[nex_ice_travel]
+id = 362
+delay = 30
+height = 41
+time_offset = 20
+multiplier = 8
+curve = 16

@@ -1,0 +1,9 @@
+[zaros_killcount]
+id = 8725
+persist = true
+format = "int"
+
+[godwars_prison_hole_rope]
+id = 8726
+persist = true
+format = "boolean"

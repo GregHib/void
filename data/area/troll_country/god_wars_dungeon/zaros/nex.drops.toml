@@ -1,0 +1,77 @@
+# https://runescape.wiki/w/Nex?oldid=3909232, the last revision before her drops were changed on the 21st of February
+[nex_drop_table]
+type = "all"
+drops = [
+    { table = "big_bones" },
+    { table = "nex_secondary" },
+    { table = "nex_charms" },
+]
+
+# Jagex wouldn't share the drop rates: https://runescape.wiki/w/Update:Game_update_FAQ_(10_January_2011)
+# Ancient ceremonial robes only come from the mages: https://web.archive.org/web/20110110214012/http://www.runescape.com/kbase/guid/ancient_prison
+# Around 1/1024 for each piece of armour and the bow, going by players' drop logs from the 20th of February
+# https://web.archive.org/web/20110220195550/http://forum.tip.it:80/topic/287441-nex/page__st__80
+# TODO the other chances are estimated from the wiki's common, uncommon and rare
+[nex_secondary]
+roll = 1016
+drops = [
+    { id = "onyx_bolts_e", amount = 250, chance = 64 },
+    { id = "coins", min = 19940, max = 20000, chance = 64 },
+    { id = "saradomin_brew_4_noted", amount = 30, chance = 64 },
+    { id = "super_restore_4_noted", amount = 30, chance = 64 },
+    { id = "pure_essence_noted", amount = 4000, chance = 64 },
+    { id = "magic_logs_noted", amount = 200, chance = 64 },
+    { id = "coal_noted", amount = 500, chance = 64 },
+    { id = "runite_ore_noted", amount = 30, chance = 32 },
+    { id = "runite_ore_noted", amount = 50, chance = 32 },
+    { id = "green_dragonhide_noted", amount = 200, chance = 64 },
+    { id = "green_dragonhide_body_noted", amount = 200, chance = 32 },
+    { id = "rune_kiteshield", min = 1, max = 2, chance = 32 },
+    { id = "rune_javelin", amount = 50, chance = 32 },
+    { id = "grimy_avantoe_noted", amount = 50, chance = 32 },
+    { id = "grimy_dwarf_weed_noted", amount = 50, chance = 32 },
+    { id = "grimy_torstol_noted", amount = 10, chance = 32 },
+    { id = "grimy_ranarr_noted", amount = 40, chance = 32 },
+    { id = "grimy_kwuarm_noted", amount = 40, chance = 32 },
+    { id = "magic_seed", amount = 5, chance = 32 },
+    { id = "torstol_seed", min = 4, max = 5, chance = 32 },
+    { id = "blood_rune", amount = 500, chance = 32 },
+    { id = "raw_shark_noted", amount = 500, chance = 32 },
+    { id = "law_rune", amount = 42, chance = 16 },
+    { id = "law_rune", amount = 54, chance = 16 },
+    { id = "torva_full_helm", chance = 1 },
+    { id = "torva_platebody", chance = 1 },
+    { id = "torva_platelegs", chance = 1 },
+    { id = "pernix_cowl", chance = 1 },
+    { id = "pernix_body", chance = 1 },
+    { id = "pernix_chaps", chance = 1 },
+    { id = "virtus_mask", chance = 1 },
+    { id = "virtus_robe_top", chance = 1 },
+    { id = "virtus_robe_legs", chance = 1 },
+    { id = "zaryte_bow", chance = 1 },
+    { id = "onyx", chance = 2 },
+    { table = "rare_drop_table", chance = 12 },
+]
+
+# Twenty at a time: https://runescape.wiki/w/Talk:Nex?oldid=4106138
+# TODO chances of each colour aren't known
+[nex_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", amount = 20, chance = 200 },
+    { id = "green_charm", amount = 20, chance = 200 },
+    { id = "crimson_charm", amount = 20, chance = 200 },
+    { id = "blue_charm", amount = 20, chance = 200 },
+]
+
+# https://runescape.wiki/w/Fumus?oldid=3755465
+# TODO chances are estimated
+[nex_mage_drop_table]
+roll = 1024
+drops = [
+    { id = "ancient_ceremonial_mask", chance = 6 },
+    { id = "ancient_ceremonial_top", chance = 6 },
+    { id = "ancient_ceremonial_legs", chance = 6 },
+    { id = "ancient_ceremonial_gloves", chance = 6 },
+    { id = "ancient_ceremonial_boots", chance = 6 },
+]

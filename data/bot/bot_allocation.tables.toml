@@ -5,6 +5,8 @@ mode_default = "capacity"
 count = "int"
 count_default = 0
 count_setting = "string" # Optional settings key that overrides count.
+enabled_setting = "string" # Optional settings key which has to be true for any bots to spawn.
+fill_areas = "list<string>" # Bots only make up the numbers here, real players count towards the target and bots leave as they join.
 spawn_seconds = "int"
 spawn_seconds_default = 60
 spawn_seconds_setting = "string" # Optional settings key that overrides spawn_seconds.
@@ -128,3 +130,15 @@ roles = [
     "bot_roles.castle_wars_saradomin_skirmisher_centre_ranged",
     "bot_roles.castle_wars_zamorak_skirmisher_centre_ranged",
 ]
+
+[.nex]
+mode = "weighted"
+count = 8
+count_setting = "bots.boss.nex.count"
+enabled_setting = "bots.boss.nex.enabled"
+spawn_seconds = 1
+spawn_areas = ["zaros_chamber_teleport"]
+fill_areas = ["zaros_chamber", "nex_chamber"]
+refill = true
+restock_areas = ["zaros_chamber"]
+roles = ["bot_roles.nex_ranger"]

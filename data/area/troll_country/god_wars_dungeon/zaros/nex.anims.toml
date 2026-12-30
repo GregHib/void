@@ -1,0 +1,43 @@
+[nex_dash]
+id = 6321
+
+[nex_power_of_zaros]
+id = 6326
+
+[nex_melee]
+id = 6354
+
+[nex_awaken]
+id = 6355
+
+[nex_siphon]
+id = 6948
+
+# Her body disappears before the animation ends, as the wrath hits: https://youtu.be/K4wxNdm3NK8?t=490
+[nex_death]
+id = 6951
+ticks = 5
+
+[nex_defend]
+id = 6983
+
+[nex_summon]
+id = 6984
+
+[nex_fly]
+id = 6985
+
+[nex_cast]
+id = 6986
+
+[nex_cast_multi]
+id = 6987
+
+[nex_drag]
+id = 14386
+
+[nex_thrown_back]
+id = 10070
+
+[nex_spiked]
+id = 1113

@@ -708,9 +708,9 @@ multiple = "I killed # servants of the god Zamorak, all called K'ril Tsutsaroth.
 [.mithril_dragon]
 multiple = "I killed # mithril dragons."
 
-#[.nex]
-#single = "I killed a devastating creature of Zaros, Nex."
-#multiple = "I killed <count> devastating creatures of Zaros, all named Nex."
+[.nex]
+single = "I killed a devastating creature of Zaros, Nex."
+multiple = "I killed <count> devastating creatures of Zaros, all named Nex."
 
 [.desert_phoenix]
 single = "I killed a phoenix, a bird of fire."

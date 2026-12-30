@@ -10,6 +10,7 @@ import content.bot.allocation.BotWeightedSpawn
 import content.entity.combat.killer
 import content.minigame.castle_wars.CastleWars
 import content.quest.questJournal
+import content.skill.magic.jewellery.teleport
 import kotlinx.coroutines.*
 import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.GameLoop
@@ -38,11 +39,14 @@ import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.sex
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.beastOfBurden
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.timer.*
 import world.gregs.voidps.network.client.DummyClient
 import world.gregs.voidps.network.login.protocol.visual.update.player.BodyColour
 import world.gregs.voidps.network.login.protocol.visual.update.player.BodyPart
+import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -86,6 +90,16 @@ class BotCommands(
      */
     private val paused = mutableSetOf<String>()
 
+    /**
+     * Stand-in bots on their way out, no longer controlled but still logged in
+     */
+    private val leaving = mutableListOf<Bot>()
+
+    /**
+     * Game tick a real player was last in one of an allocation's fill areas
+     */
+    private val lastFilled = mutableMapOf<String, Int>()
+
     init {
         worldTimerStart("bot_allocations") { TimeUnit.SECONDS.toTicks(1) }
 
@@ -104,6 +118,11 @@ class BotCommands(
             val bot = bot
             val allocation = BotSpawns.getOrNull(bot.allocation ?: return@playerDeath) ?: return@playerDeath
             val role = allocation.role(bot.role ?: return@playerDeath) ?: return@playerDeath
+            if (bot.standIn) {
+                it.dropItems = false
+                it.teleport = spawnTile(allocation)
+                beastOfBurden.clear()
+            }
             val account = accountName
             World.queue("respawn_role_$account", initialDelay = 10) {
                 val target = Players.findByAccount(account) ?: return@queue
@@ -116,7 +135,8 @@ class BotCommands(
             if (!isBot || dead) return@entered
             val bot = bot
             val allocation = BotSpawns.getOrNull(bot.allocation ?: return@entered) ?: return@entered
-            if (area.name !in allocation.config.restockAreas) return@entered
+            // Those still logging in are about to be given everything anyway
+            if (area.name !in allocation.config.restockAreas || bot in pending) return@entered
             val role = allocation.role(bot.role ?: return@entered) ?: return@entered
             refresh(bot, allocation, role)
         }
@@ -189,6 +209,10 @@ class BotCommands(
         var start = false
         for (allocation in BotSpawns.all) {
             if (allocation.count <= 0) {
+                if (allocation.config.fillAreas.isNotEmpty() && allocation.id !in paused) {
+                    members(allocation.id).forEach(::leave)
+                    start = start || leaving.isNotEmpty()
+                }
                 continue
             }
             // First spawn after one interval, as with a regular timer
@@ -213,6 +237,10 @@ class BotCommands(
         if (allocation == null) {
             player.message("Unknown bot allocation '$id'. Options: ${BotSpawns.ids.joinToString()}.", ChatType.Console)
             return
+        }
+        if (allocation.config.fillAreas.isNotEmpty()) {
+            // Keep them even if there aren't any real players to fight alongside
+            paused.add(id)
         }
         GlobalScope.launch {
             repeat(count) {
@@ -298,6 +326,7 @@ class BotCommands(
     @Suppress("UNUSED_PARAMETER")
     fun clear(player: Player, args: List<String>) {
         val count = args.getOrNull(0)?.toIntOrNull() ?: MAX_PLAYERS
+        paused.removeIf { BotSpawns.getOrNull(it)?.config?.fillAreas?.isNotEmpty() == true }
         removeBots(count) { true }
     }
 
@@ -366,15 +395,18 @@ class BotCommands(
      * @return whether any allocation still needs spawning
      */
     private fun spawnAllocations(): Boolean {
-        var active = false
+        var active = logoutLeaving()
         for (allocation in BotSpawns.all) {
-            val count = allocation.count
+            var count = allocation.count
             if (count <= 0) {
                 continue
             }
             if (allocation.id in paused) {
                 active = true
                 continue
+            }
+            if (allocation.config.fillAreas.isNotEmpty()) {
+                count = makeRoom(allocation)
             }
             if (allocation.config.refill) {
                 active = true
@@ -395,6 +427,65 @@ class BotCommands(
         return active
     }
 
+    /**
+     * Have stand-in bots leave until there are only enough to make up the numbers, everyone goes once no real players have been around for a while.
+     * @return how many bots there should be
+     */
+    private fun makeRoom(allocation: BotSpawnStrategy): Int {
+        val members = members(allocation.id)
+        val players = allocation.config.fillAreas.sumOf { id ->
+            val area = Areas[id]
+            area.toZones().sumOf { zone -> Players.at(zone).count { !it.isBot && it.tile in area } }
+        }
+        val count = when {
+            players > 0 -> {
+                lastFilled[allocation.id] = GameLoop.tick
+                (allocation.count - players).coerceAtLeast(0)
+            }
+            GameLoop.tick - (lastFilled[allocation.id] ?: Int.MIN_VALUE / 2) < STAND_IN_TICKS -> members.size
+            else -> 0
+        }
+        val spawnAreas = allocation.config.spawnAreas.map { Areas[it] }
+        members
+            .filter { it in manager.bots }
+            .sortedWith(compareBy({ bot -> spawnAreas.none { bot.tile in it } }, { it.player.inventory.count }))
+            .take((members.size - count).coerceAtLeast(0))
+            .forEach(::leave)
+        return count
+    }
+
+    private fun leave(bot: Bot) {
+        if (manager.remove(bot)) {
+            bot.player.beastOfBurden.clear()
+            leaving.add(bot)
+        }
+    }
+
+    /**
+     * Logs out bots which are leaving, those still in a fight teleport back to where they came from first.
+     * @return whether there are any left to log out
+     */
+    private fun logoutLeaving(): Boolean {
+        leaving.removeIf { it.player["logged_out", false] || Players.indexed(it.player.index) != it.player }
+        for (bot in leaving) {
+            val player = bot.player
+            val allocation = BotSpawns.getOrNull(bot.allocation ?: continue) ?: continue
+            if (player.dead || player.delayed) {
+                continue
+            }
+            if (allocation.config.spawnAreas.none { player.tile in Areas[it] }) {
+                player.teleport(spawnTile(allocation), "modern", force = true)
+                continue
+            }
+            Script.launch {
+                accounts.logout(player, true)
+            }
+        }
+        return leaving.isNotEmpty()
+    }
+
+    private fun spawnTile(allocation: BotSpawnStrategy): Tile = Areas[allocation.config.spawnAreas.random(random)].random()
+
     private fun members(allocation: String): List<Bot> = manager.bots.filter { it.allocation == allocation } + pending.filter { it.allocation == allocation }
 
     /**
@@ -405,11 +496,12 @@ class BotCommands(
         GlobalScope.launch(Contexts.Game) {
             counter++
             val name = (if (allocation.config.saved) pickSavedBot() else null) ?: pickBotName()
-            val tile = Areas[allocation.config.spawnAreas.random(random)].random()
+            val tile = spawnTile(allocation)
             val saved = saveQueue.loadBot(name)?.toPlayer()
             val player = saved ?: Player(tile = tile, accountName = name)
             val bot = player.initBot()
             bot.allocation = allocation.id
+            bot.standIn = allocation.config.fillAreas.isNotEmpty()
             // Allocate before suspending so bots spawned together are counted
             val role = forced ?: allocation.allocate(members(allocation.id))
             bot.role = role?.id
@@ -535,6 +627,9 @@ class BotCommands(
 
     companion object {
         private const val LOOT_PENDING_TICKS = 60
+
+        // Long enough for someone who died to come back, a guess
+        private const val STAND_IN_TICKS = 200
         private const val CASTLE_WARS = "castle_wars"
         private val DIFFICULTIES = mapOf("easy" to "low", "mid" to "mid", "hard" to "high", "elite" to "elite")
         private val MATCH_SIZES = mapOf("1v1" to 1, "2v2" to 2, "3v3" to 3, "5v5" to 5)

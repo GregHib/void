@@ -1,5 +1,6 @@
 package content.skill.melee.armour
 
+import content.entity.combat.Target
 import content.entity.combat.hit.directHit
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -26,7 +27,7 @@ class RingOfRecoil : Script {
             val charges = equipment.charges(this, EquipSlot.Ring.index)
             val deflect = (10 + (damage / 10)).coerceAtMost(charges)
             if (equipment.discharge(this, EquipSlot.Ring.index, deflect)) {
-                source.directHit(deflect, "deflect", source = this)
+                source.directHit(Target.damageLimitModifiers(this, source, deflect, "deflect"), "deflect", source = this)
             }
         }
 
