@@ -933,6 +933,27 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `A familiar doesn't come back to somebody who logged out of a game`() {
+        val (blue, _) = start()
+        join(StealingCreation.controller(blue)!!, "blue")
+        blue.levels.set(Skill.Summoning, 99)
+        blue.experience.set(Skill.Summoning, 14_000_000.0)
+        blue.inventory.add("sacred_clay_pouch_class_1")
+        blue.itemOption("Summon", "sacred_clay_pouch_class_1")
+        tick(2)
+        val familiar = blue.follower!!
+        assertTrue(blue["familiar_details_minutes_remaining", 0] > 0)
+
+        runTest { get<AccountManager>().logout(blue, false) }
+        tick(3)
+
+        // What's saved is what brings a familiar back at login
+        assertEquals(0, blue["familiar_details_minutes_remaining", 0])
+        assertEquals(0, blue["familiar_details_seconds_remaining", 0])
+        assertEquals(-1, familiar.index)
+    }
+
+    @Test
     fun `A familiar summoned as the game ends doesn't leave with its owner`() {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!

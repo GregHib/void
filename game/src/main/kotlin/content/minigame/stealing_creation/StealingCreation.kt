@@ -698,6 +698,9 @@ class StealingCreation : Script {
             if (player.follower != null) {
                 player.dismissFamiliar()
             }
+            // Dismissing only forgets these a tick later, too late for somebody logging out, who'd have it back when they return
+            player["familiar_details_minutes_remaining"] = 0
+            player["familiar_details_seconds_remaining"] = 0
             player.get<Death.OnDeath>("stealing_creation_death")?.teleport = Areas["stealing_creation_portal"].random()
             player.clear("stealing_creation_death")
             player.clear("stealing_creation_falling")
