@@ -28,19 +28,32 @@ id = 1757
 [gop_yellow_projectile]
 id = 1758
 
-# These are for different strengths/rc levels?
-#1759: collection of green lines and spheres
-#1760: collection of yellow lines and spheres
-#1761: collection of green lines and spheres
-#1762: collection of yellow lines and spheres
-#1763: collection of green lines and spheres
-#1764: collection of yellow lines and spheres
-#1765: collection of green lines and spheres
-#1766: collection of yellow lines and spheres
-#1767: collection of green lines and spheres
-#1768: collection of yellow lines and spheres
-#1769: collection of green lines and spheres
-#1770: collection of yellow lines and spheres
+# Not seen in recordings of the live game, but everyone recorded was level 50 Runecrafting.
+# Guessed to be for higher levels as they move orbs faster https://www.runehq.com/minigame/the-great-orb-project
+# There is also an unused smaller size, repel 1759 (green) and 1760 (yellow), attract 1765 (green) and 1766 (yellow)
+[gop_repell_medium_green]
+id = 1761
+
+[gop_repell_medium_yellow]
+id = 1762
+
+[gop_attract_medium_green]
+id = 1767
+
+[gop_attract_medium_yellow]
+id = 1768
+
+[gop_repell_large_green]
+id = 1763
+
+[gop_repell_large_yellow]
+id = 1764
+
+[gop_attract_large_green]
+id = 1769
+
+[gop_attract_large_yellow]
+id = 1770
 
 [teleport_rc_guild]
 id = 1771

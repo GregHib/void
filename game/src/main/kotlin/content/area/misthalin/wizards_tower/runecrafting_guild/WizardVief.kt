@@ -28,7 +28,15 @@ class WizardVief : Script {
 
     private suspend fun Player.talk() {
         when (get("gop_team", "")) {
-            "green" -> npc<Quiz>("So, you've decided to help 'Wizard' Acantha? I had thought a runecrafter of your calibre would be smart enough to see through her errors. No matter.")
+            "green" -> {
+                npc<Quiz>("So, you've decided to help 'Wizard' Acantha? I had thought a runecrafter of your calibre would be smart enough to see through her errors. No matter.")
+                choice {
+                    option("I want to quit the team.") {
+                        clear("gop_team")
+                    }
+                    option("Never mind.")
+                }
+            }
             "yellow" -> {
                 npc<Quiz>("The portal will open any moment. Are you ready?")
                 choice("Select an Option") {

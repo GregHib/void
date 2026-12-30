@@ -40,16 +40,16 @@ class RunecraftingGuildMap : Script {
     }
 
     private fun Player.reveal(item: Item) {
-        if (!item.id.endsWith("talisman")) {
+        val type = item.id.removeSuffix("_talisman")
+        val text = Tables.stringOrNull("rc_guild_map.$type.text")
+        if (!item.id.endsWith("_talisman") || text == null) {
             message("You can only use an altar talisman on the map.")
             return
         }
-        val type = item.id.removeSuffix("_talisman")
         val elements = setOf("air", "body", "mind", "earth", "water", "fire", "chaos", "law", "blood", "nature", "death", "cosmic")
         for (element in elements) {
             interfaces.sendVisibility("rc_guild_map", element, type == "omni" || type == element)
         }
-        val message = Tables.string("rc_guild_map.$type.text")
-        interfaces.sendText("rc_guild_map", "info_txt", message)
+        interfaces.sendText("rc_guild_map", "info_txt", text)
     }
 }

@@ -7,7 +7,9 @@ import dialogueContinue
 import dialogueOption
 import intEntry
 import interfaceOption
+import itemOption
 import npcOption
+import objectOption
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
@@ -21,12 +23,16 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 internal class RunecraftingGuildTest : WorldTest() {
@@ -128,7 +134,7 @@ internal class RunecraftingGuildTest : WorldTest() {
         player.intEntry(60)
         assertTrue(player.containsMessage("You may only buy a maximum of 50 items at a time."))
         player.interfaceOption("rc_guild_rewards", "confirm", "Confirm")
-        assertEquals(50, player.inventory.count("rune_essence_noted"))
+        assertEquals(50, player.inventory.count("pure_essence_noted"))
         assertEquals(125, player.inventory.count("runecrafting_guild_token"))
     }
 
@@ -140,6 +146,65 @@ internal class RunecraftingGuildTest : WorldTest() {
         assertTrue(player.containsMessage("You do not have enough tokens to buy that item."))
         assertFalse(player.inventory.contains("air_talisman"))
         assertEquals(49, player.inventory.count("runecrafting_guild_token"))
+    }
+
+    @Test
+    fun `Entering the guild requires Rune Mysteries`() {
+        val player = createPlayer(Tile(3106, 3160, 1), "novice")
+        player.experience.set(Skill.Runecrafting, 101_333.0)
+        val portal = GameObjects.find(Tile(3107, 3160, 1), "portal_runecrafting_guild")
+        player.objectOption(portal, "Enter")
+        tick(10)
+        assertEquals(1, player.tile.level)
+        player.dialogueContinue()
+        player["rune_mysteries"] = "completed"
+        player.objectOption(portal, "Enter")
+        tick(10)
+        assertEquals(2, player.tile.level)
+    }
+
+    @Test
+    fun `Any wizard in the guild can remove a player from their team`() {
+        val wizard = createNPC("wizard_runecrafting_guild_3", Tile(1692, 5475, 2))
+        val player = createPlayer(Tile(1692, 5474, 2), "quitter")
+        GreatOrbProject.join(player, "yellow")
+        player.npcOption(wizard, "Talk-to")
+        tick(2)
+        player.dialogueContinue()
+        player.dialogueOption(1)
+        tick()
+        assertEquals("", player["gop_team", ""])
+        assertFalse(player.inventory.contains("yellow_repeller"))
+    }
+
+    @Test
+    fun `The map shows where every altar talisman leads`() {
+        val talismans = Tables.get("rc_guild_rewards").rows().map { it.item("item") }.filter { it.endsWith("_talisman") }
+        for (talisman in talismans + "omni_talisman") {
+            assertNotNull(Tables.stringOrNull("rc_guild_map.${talisman.removeSuffix("_talisman")}.text"), talisman)
+        }
+    }
+
+    @Test
+    fun `Ava's attractor can be removed`() {
+        val player = createPlayer(Tile(3222, 3222), "ranger")
+        player.equipment.set(EquipSlot.Cape.index, "avas_attractor")
+        player.itemOption("Remove", "avas_attractor", id = "worn_equipment", component = "cape_slot", inventory = "worn_equipment", slot = EquipSlot.Cape.index)
+        tick()
+        assertTrue(player.equipped(EquipSlot.Cape).isEmpty())
+    }
+
+    @Test
+    fun `Wands only stop other weapons being wielded`() {
+        val player = createPlayer(Tile(1700, 5467, 2), "dresser")
+        GreatOrbProject.join(player, "yellow")
+        player.inventory.add("gold_ring")
+        player.inventory.add("bronze_dagger")
+        player.itemOption("Wear", "gold_ring")
+        player.itemOption("Wield", "bronze_dagger")
+        tick()
+        assertEquals("gold_ring", player.equipped(EquipSlot.Ring).id)
+        assertEquals("yellow_attractor", player.equipped(EquipSlot.Weapon).id)
     }
 
     @TestFactory

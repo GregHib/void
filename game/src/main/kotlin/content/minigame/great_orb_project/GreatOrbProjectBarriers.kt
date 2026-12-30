@@ -43,6 +43,11 @@ class GreatOrbProjectBarriers : Script {
             message("You cannot create a barrier this close to the altar.") // https://youtu.be/Uaii7rWxnP4?t=263
             return
         }
+        // Where players arrive is where the portal to the next altar opens https://runescape.wiki/w/The_Great_Orb_Project?oldid=4845590
+        if (tile.distanceTo(game.current.tile("arrival")) <= 1) {
+            message("You cannot create a barrier this close to the portal.") // TODO proper message
+            return
+        }
         if (hasClock("gop_barrier_delay")) {
             return
         }
@@ -93,6 +98,12 @@ class GreatOrbProjectBarriers : Script {
         areaGfx("gop_barrier_remove_$colour", barrier.tile)
         game.barriers.remove(barrier)
         GameObjects.remove(barrier)
+        // Objects are equal by value, so the owner would otherwise remove a later barrier built on the same tile
+        for (player in game.players) {
+            if (player.get<GameObject>("gop_barrier") == barrier) {
+                player.clear("gop_barrier")
+            }
+        }
         GreatOrbProject.addActivity(this, ACTIVITY)
     }
 

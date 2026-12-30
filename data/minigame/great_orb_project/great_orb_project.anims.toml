@@ -5,6 +5,10 @@
  [rcguild_player_attract_ready]
  id = 10132
 
+ # Name guessed, lasts as long as the higher level repel gfx
+ [rcguild_player_wand_repel]
+ id = 10172
+
  [rcguild_player_wand_attract]
  id = 10173
 

@@ -21,6 +21,15 @@ class WizardRunecraftingGuild : Script {
 
     private suspend fun Player.talk() {
         npc<Happy>("Hello!")
+        if (get("gop_team", "") != "") {
+            choice {
+                option("I want to quit the team.") {
+                    clear("gop_team")
+                }
+                option("Never mind.")
+            }
+            return
+        }
         choice {
             option<Happy>("I want to join the orb project!") {
                 npc<Neutral>("You can speak to Wizard Acantha or Wizard Vief if you want to join a particular team. Or if you like I could assign you to whichever team has fewer members.")

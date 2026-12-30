@@ -58,11 +58,11 @@ class Equipping : Script {
                 message("<red>You can't remove that hat during the game.")
                 return@itemOption
             }
-            if (item.id.endsWith("_repeller")) {
+            if (slot == EquipSlot.Weapon.index && item.id.endsWith("_repeller")) {
                 message("<red>You cannot remove the repeller wand, except by replacing it with the attractor wand.")
                 return@itemOption
             }
-            if (item.id.endsWith("_attractor")) {
+            if (slot == EquipSlot.Weapon.index && item.id.endsWith("_attractor")) {
                 message("<red>You cannot remove the attractor wand, except by replacing it with the repeller wand.")
                 return@itemOption
             }
@@ -130,11 +130,11 @@ class Equipping : Script {
             player.message("You need Matthias to provide you with a bird before you can wear that.")
             return
         }
-        if (player.equipped(EquipSlot.Weapon).id.endsWith("_repeller") && !item.id.endsWith("_attractor")) {
+        if (item.slot == EquipSlot.Weapon && player.equipped(EquipSlot.Weapon).id.endsWith("_repeller") && !item.id.endsWith("_attractor")) {
             player.message("<red>You cannot remove the repeller wand, except by replacing it with the attractor wand.")
             return
         }
-        if (player.equipped(EquipSlot.Weapon).id.endsWith("_attractor") && !item.id.endsWith("_repeller")) {
+        if (item.slot == EquipSlot.Weapon && player.equipped(EquipSlot.Weapon).id.endsWith("_attractor") && !item.id.endsWith("_repeller")) {
             player.message("<red>You cannot remove the attractor wand, except by replacing it with the repeller wand.")
             return
         }

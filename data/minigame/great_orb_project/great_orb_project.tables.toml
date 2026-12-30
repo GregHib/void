@@ -57,3 +57,38 @@ winner_model = 41480
 
 [.green]
 winner_model = 41479
+
+# Wands by lowest Runecrafting level, only the first is from recordings of the live game as everyone was level 50.
+# The rest are guessed, with levels an even split of 50 to 99
+# tiles is how far an orb moves every two ticks, and in total for a click on an opposing orb
+[great_orb_project_wands]
+level = "int"
+tiles = "int"
+attract_anim = "string"
+repel_anim = "string"
+attract_gfx = "string"
+repel_gfx = "string"
+
+[.slow]
+level = 1
+tiles = 2
+attract_anim = "rcguild_player_attract_ready"
+repel_anim = "rcguild_player_attract_ready"
+attract_gfx = "gop_attract"
+repel_gfx = "gop_repell"
+
+[.medium]
+level = 66
+tiles = 3
+attract_anim = "rcguild_player_wand_attract"
+repel_anim = "rcguild_player_wand_repel"
+attract_gfx = "gop_attract_medium"
+repel_gfx = "gop_repell_medium"
+
+[.fast]
+level = 83
+tiles = 4
+attract_anim = "rcguild_player_wand_attract"
+repel_anim = "rcguild_player_wand_repel"
+attract_gfx = "gop_attract_large"
+repel_gfx = "gop_repell_large"

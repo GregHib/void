@@ -48,7 +48,15 @@ class WizardAcantha : Script {
                     }
                 }
             }
-            "yellow" -> npc<Quiz>("So, you've decided to help 'Wizard' Vief?")
+            "yellow" -> {
+                npc<Quiz>("So, you've decided to help 'Wizard' Vief?")
+                choice {
+                    option("I want to quit the team.") {
+                        clear("gop_team")
+                    }
+                    option("Never mind.")
+                }
+            }
             else -> {
                 npc<Happy>("You look slightly more intelligent than the rest of these goons. Will you help me?")
                 choice {

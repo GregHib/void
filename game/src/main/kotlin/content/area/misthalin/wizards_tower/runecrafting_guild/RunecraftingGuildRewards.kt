@@ -5,8 +5,10 @@ import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.inventoryFull
 import world.gregs.voidps.engine.inv.inventory
@@ -62,7 +64,7 @@ class RunecraftingGuildRewards : Script {
         val cost = reward.int("cost")
         inventory.transaction {
             remove("runecrafting_guild_token", cost * amount)
-            add(reward.item("item"), amount)
+            add(rewardItem(reward), amount)
         }
         when (inventory.transaction.error) {
             is TransactionError.Deficient -> message("You do not have enough tokens to buy that item.")
@@ -73,6 +75,12 @@ class RunecraftingGuildRewards : Script {
             }
             else -> {}
         }
+    }
+
+    // Members get pure essence https://runescape.wiki/w/The_Great_Orb_Project?oldid=4845590
+    private fun rewardItem(reward: RowDefinition): String {
+        val item = reward.item("item")
+        return if (item == "rune_essence_noted" && World.members) "pure_essence_noted" else item
     }
 
     private fun Player.buy(component: String, amount: Int) {
@@ -86,9 +94,10 @@ class RunecraftingGuildRewards : Script {
             message("You do not have enough tokens to buy that item.") // https://youtu.be/01EWnc60K6o?t=512
             return
         }
-        val def = ItemDefinitions.get(reward.item("item"))
+        val def = ItemDefinitions.get(rewardItem(reward))
         set("gop_reward", component)
-        set("gop_reward_item", def.id)
+        // The client looks prices up by the listed item, which is rune essence on every world
+        set("gop_reward_item", ItemDefinitions.get(reward.item("item")).id)
         set("gop_reward_amount", amount)
         interfaces.sendText("rc_guild_rewards", "reward_text", "${def.name} ($amount)")
     }

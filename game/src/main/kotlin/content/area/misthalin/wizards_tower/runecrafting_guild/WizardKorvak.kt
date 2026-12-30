@@ -46,6 +46,11 @@ class WizardKorvak : Script {
                     npc<Frustrated>("That may be true, but why are the altars in Gielinor cracked, then?")
                     npc<Confused>("wizard_vief", "Er...I'm going to leave you guys to it.")
                 }
+                if (get("gop_team", "") != "") {
+                    option("I want to quit the team.") {
+                        clear("gop_team")
+                    }
+                }
                 option("Never mind.")
             }
         }

@@ -5,6 +5,7 @@ import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
+import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -47,6 +48,10 @@ class RunecraftingGuild(val teleports: ObjectTeleports) : Script {
         }
         if (!hasMax(Skill.Runecrafting, 50)) {
             statement("You must have level 50 Runecrafting to go through this portal.")
+            return Teleport.CANCEL
+        }
+        if (!questCompleted("rune_mysteries")) {
+            statement("You need to have completed Rune Mysteries to go through this portal.") // TODO proper message
             return Teleport.CANCEL
         }
         anim("teleport_rc_guild")

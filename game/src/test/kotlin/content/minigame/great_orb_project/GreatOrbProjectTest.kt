@@ -160,6 +160,34 @@ internal class GreatOrbProjectTest : WorldTest() {
         assertEquals(Tile(2838, 4834), orb.tile)
     }
 
+    @TestFactory
+    fun `Orbs move faster with a higher Runecrafting level`(): List<DynamicTest> {
+        startRound()
+        return listOf(50 to 2, 65 to 2, 66 to 3, 82 to 3, 83 to 4, 99 to 4).map { (level, tiles) ->
+            DynamicTest.dynamicTest("Level $level") {
+                keepActive()
+                val player = yellow.first()
+                player.levels.set(Skill.Runecrafting, level)
+                player["gop_wand"] = "repeller"
+                val opposing = place("green_orb", Tile(2838, 4831))
+                player.tele(Tile(2838, 4830))
+                tick()
+                player.npcOption(opposing, "Repel")
+                tick(6)
+                assertEquals(Tile(2838, 4831 + tiles), opposing.tile)
+                player["gop_wand"] = "attractor"
+                val own = place("yellow_orb", Tile(2839, 4830))
+                player.tele(Tile(2839, 4838))
+                tick()
+                player.npcOption(own, "Attract")
+                tickIf(10) { own.tile.y == 4830 }
+                val start = own.tile.y
+                tick(2)
+                assertEquals(tiles, own.tile.y - start)
+            }
+        }
+    }
+
     @Test
     fun `Orbs beside the altar are absorbed and replaced`() {
         startRound()
@@ -269,6 +297,43 @@ internal class GreatOrbProjectTest : WorldTest() {
         tick(4)
         assertTrue(player.containsMessage("You cannot create a barrier this close to the altar."))
         assertNull(GameObjects.getShape(Tile(2842, 4832), ObjectShape.CENTRE_PIECE_STRAIGHT))
+    }
+
+    @Test
+    fun `A removed barrier doesn't make its owner remove a teammate's`() {
+        startRound()
+        val (first, second) = yellow
+        val tile = Tile(2838, 4832)
+        first.tele(tile)
+        tick()
+        first.itemOption("Make-barrier", "yellow_barrier_generator")
+        tick(3)
+        second.tele(tile.add(0, -1))
+        tick()
+        second.objectOption(GameObjects.find(tile, "gop_barrier_yellow"), "Destroy")
+        tick(3)
+        second.tele(tile)
+        tick(5)
+        second.itemOption("Make-barrier", "yellow_barrier_generator")
+        tick(3)
+        first.tele(Tile(2838, 4829))
+        tick(5)
+        first.itemOption("Make-barrier", "yellow_barrier_generator")
+        tick(3)
+        assertNotNull(GameObjects.findOrNull(tile, "gop_barrier_yellow"))
+    }
+
+    @Test
+    fun `Barriers can't be made next to where the portal opens`() {
+        startRound()
+        val player = yellow.first()
+        val tile = arrival.add(1, -1)
+        player.tele(tile)
+        tick()
+        player.itemOption("Make-barrier", "yellow_barrier_generator")
+        tick(3)
+        assertTrue(player.containsMessage("You cannot create a barrier this close to the portal."))
+        assertNull(GameObjects.getShape(tile, ObjectShape.CENTRE_PIECE_STRAIGHT))
     }
 
     @Test

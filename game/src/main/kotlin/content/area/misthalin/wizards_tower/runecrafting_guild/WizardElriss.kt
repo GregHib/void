@@ -20,12 +20,21 @@ class WizardElriss : Script {
                 whatIsThisPlace()
                 whatCanIDoHere()
                 whoIsOutside()
+                if (get("gop_team", "") != "") {
+                    quitTeam()
+                }
                 neverMind()
             }
         }
 
         npcOperate("Exchange", "wizard_elriss") {
             open("rc_guild_rewards")
+        }
+    }
+
+    private fun ChoiceOption.quitTeam() {
+        option("I want to quit the team.") {
+            clear("gop_team")
         }
     }
 

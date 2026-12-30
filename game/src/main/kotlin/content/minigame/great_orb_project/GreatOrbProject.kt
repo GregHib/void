@@ -58,7 +58,7 @@ class GreatOrbProject : Script {
             leave()
         }
 
-        destroyed("*_repeller,*_attractor,*_barrier_generator") {
+        destroyed("yellow_repeller,green_repeller,yellow_attractor,green_attractor,yellow_barrier_generator,green_barrier_generator") {
             leave()
         }
 
