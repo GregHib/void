@@ -149,8 +149,9 @@ class BirdSnare : Script {
 
     private fun Player.collapse(npc: NPC, target: GameObject, drop: Boolean) {
         dec("trap_count")
-        NPCs.remove(npc)
+        // Object first, else the npc's despawn handler treats the trap as collapsed
         GameObjects.remove(target)
+        NPCs.remove(npc)
         if (drop) {
             drop(target.tile, "bird_snare")
         }

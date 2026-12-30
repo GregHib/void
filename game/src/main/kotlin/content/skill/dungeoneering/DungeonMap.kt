@@ -209,7 +209,7 @@ class DungeonMap(
 
     fun startTile() = tile(start()).add(8, 8)
 
-    fun room(x: Int, y: Int): DungeonRoom? = grid[y * width + x]
+    fun room(x: Int, y: Int): DungeonRoom? = if (x in 0 until width && y in 0 until height) grid[y * width + x] else null
 
     fun room(tile: Tile): DungeonRoom? {
         val offset = tile.minus(region.tile)

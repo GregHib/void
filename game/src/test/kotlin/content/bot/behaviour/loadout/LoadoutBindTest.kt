@@ -45,6 +45,18 @@ class LoadoutBindTest {
     private fun Map<EquipSlot, BotItem>.ids(slot: EquipSlot) = getValue(slot).ids
 
     @Test
+    fun `Arrows match the bow worn but not other weapons`() {
+        level(player, Skill.Ranged, 99)
+        level(player, Skill.Attack, 99)
+        val arrows = EquipSlot.Ammo to LoadoutSlot(gear = gear("arrows", "mithril_arrow", "steel_arrow"))
+        val archer = loadout(EquipSlot.Weapon to LoadoutSlot(gear = gear("bows", "oak_shortbow")), arrows).bind(player) { _, _ -> true }
+        assertEquals(setOf("steel_arrow"), archer.ids(EquipSlot.Ammo))
+        // Switches to a bow later on
+        val melee = loadout(EquipSlot.Weapon to LoadoutSlot(gear = weapons), arrows).bind(player) { _, _ -> true }
+        assertEquals(setOf("mithril_arrow"), melee.ids(EquipSlot.Ammo))
+    }
+
+    @Test
     fun `Best owned item wins over a better unowned one`() {
         level(player, Skill.Attack, 99)
         player.inventory.add("steel_scimitar")

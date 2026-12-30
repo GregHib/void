@@ -16,7 +16,7 @@ import world.gregs.voidps.engine.timer.epochSeconds
 class Vengeance : Script {
 
     init {
-        interfaceOption("Cast", "lunar_spellbook:vengeance") {
+        interfaceOption("Cast", "lunar_spellbook:vengeance,dungeoneering_spellbook:vengeance") {
             val spell = it.component
             if (contains("vengeance")) {
                 message("You already have vengeance cast.")

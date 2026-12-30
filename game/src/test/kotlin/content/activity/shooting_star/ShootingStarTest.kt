@@ -4,6 +4,7 @@ import WorldTest
 import content.entity.player.bank.bank
 import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -47,5 +48,14 @@ internal class ShootingStarTest : WorldTest() {
         assertEquals("crashed_star_tier_8", GameObjects.getLayer(tile, ObjectLayer.GROUND)?.id)
         assertEquals(0, ShootingStarHandler.totalCollected) // counter reset, never runs away negative
         assertEquals(0, player.inventory.count("stardust")) // none carried while maxed out
+    }
+
+    @Test
+    fun `Mining timer can start without an object being interacted with`() {
+        val player = createPlayer(emptyTile)
+
+        player.softTimers.start("mining")
+
+        assertTrue(player.softTimers.contains("mining"))
     }
 }

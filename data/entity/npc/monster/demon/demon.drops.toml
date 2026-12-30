@@ -137,10 +137,10 @@ drops = [
 [lesser_demon_charms]
 roll = 100000
 drops = [
-    { id = "gold_charm", chance = 1808 },
-    { id = "green_charm", chance = 771 },
-    { id = "crimson_charm", chance = 2866 },
-    { id = "blue_charm", chance = 612 },
+    { id = "gold_charm", chance = 9630 },
+    { id = "green_charm", chance = 4820 },
+    { id = "crimson_charm", chance = 19300 },
+    { id = "blue_charm", chance = 642 },
 ]
 
 [greater_demon_charms]

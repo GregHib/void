@@ -89,7 +89,7 @@ class ShopOpen(val inventoryDefinitions: InventoryDefinitions) : Script {
 
     fun fillShop(inventory: Inventory, shopId: String) {
         val definition = inventoryDefinitions.get(shopId)
-        if (!definition.contains("shop")) {
+        if (!definition.contains("shop") && !shopId.endsWith("_sample")) {
             logger.warn { "Invalid shop definition $shopId" }
         }
         for (index in 0 until definition.length) {

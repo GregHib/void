@@ -92,11 +92,11 @@ id = 31
 [.runedraw_totalscore_l]
 id = 32
 
-[.com_33]
-id = "33-34"
-
 [.ahoy_runedraw_close_button]
-id = 35
+id = 33
+
+[.com_34]
+id = 34
 
 [ahoy_windspeed]
 id = 10

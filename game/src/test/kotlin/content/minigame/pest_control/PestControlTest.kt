@@ -364,6 +364,7 @@ class PestControlTest : WorldTest() {
         tick(2)
         match.actPests()
         tick(35)
+        tickIf(limit = 300) { shifter.get("max_hit", 0) == 0 || torcher.get("max_hit", 0) == 0 } // Only set by a hit which isn't a miss
         assertTrue(shifter.get("max_hit", 0) > 0, "Shifter must make a normal swing")
         assertTrue(torcher.get("max_hit", 0) > 0, "Torcher must make a ranged magic attack")
         assertTrue(match.knight.levels.get(Skill.Constitution) < 2000)
@@ -673,6 +674,7 @@ class PestControlTest : WorldTest() {
         player.tele(match.at(Tile(2674, 2589)))
         val brawler = match.spawn("brawler_level_51", pestSpawns[1])
         tick(18)
+        tickIf(limit = 300) { brawler.get("max_hit", 0) == 0 } // Only set by a hit which isn't a miss
         assertTrue(match.local(brawler.tile).x < pestSpawns[1].x, "Brawler must walk west out of the portal approach: ${match.local(brawler.tile)}")
         assertTrue(brawler.get("max_hit", 0) > 0, "Brawler must reach and attack the player: ${match.local(brawler.tile)} -> ${match.local(player.tile)}")
     }
@@ -685,6 +687,7 @@ class PestControlTest : WorldTest() {
         match.barriers.forEach { it.damage(200) }
         val torcher = match.spawn("torcher_level_33", pestSpawns[1])
         tick(60)
+        tickIf(limit = 300) { match.knight.levels.get(Skill.Constitution) == 2000 } // Until a hit isn't a miss
         assertTrue(match.local(torcher.tile).x < 2673, "Torcher must leave the portal area: ${match.local(torcher.tile)}")
         assertTrue(torcher.get("max_hit", 0) > 0, "Torcher must attack the knight through normal combat")
         assertTrue(match.knight.levels.get(Skill.Constitution) < 2000)

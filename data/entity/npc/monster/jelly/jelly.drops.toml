@@ -5,6 +5,7 @@ drops = [
     { table = "jelly_secondary" },
     { table = "hard_clue_scroll", roll = 128 },
     { table = "jelly_tertiary" },
+    { table = "jelly_charms", members = true },
 ]
 
 [jelly_secondary]
@@ -35,4 +36,13 @@ drops = [
 roll = 5000
 drops = [
     { id = "starved_ancient_effigy", chance = 29 },
+]
+
+[jelly_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 67 },
+    { id = "green_charm", chance = 233 },
+    { id = "crimson_charm", chance = 33 },
+    { id = "blue_charm", chance = 7 },
 ]

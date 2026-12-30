@@ -79,7 +79,7 @@ class Interfaces(
     }
 
     fun refresh() {
-        for (id in interfaces.values) {
+        for (id in interfaces.values.toList()) {
             sendOpen(id)
             notifyRefresh(id)
         }
@@ -104,20 +104,10 @@ class Interfaces(
     }
 
     private fun closeChildrenOf(parent: String) {
-        val it = interfaces.iterator()
-        val children = mutableListOf<String>()
-        while (it.hasNext()) {
-            val (_, id) = it.next()
-            if (getParent(id) == parent) {
-                it.remove()
-                sendClose(id)
-                InterfaceApi.close(player, id)
-                player.queue.clearWeak()
-                children.add(id)
-            }
-        }
+        // Close handlers can open and close other interfaces
+        val children = interfaces.values.filter { getParent(it) == parent }
         for (child in children) {
-            closeChildrenOf(child)
+            close(child)
         }
     }
 

@@ -1,7 +1,6 @@
 [dark_beast_drop_table]
 type = "all"
 drops = [
-    { id = "bones" },
     { id = "big_bones" },
     { table = "dark_beast_secondary" },
     { table = "dark_beast_tertiary" },

@@ -40,6 +40,31 @@ drops = [
     { id = "kingly_impling_jar", chance = 1 }, # Made-up
 ]
 
+# https://oldschool.runescape.wiki/w/Impling#Puro-Puro
+[impling_low_tier_puro_puro]
+roll = 100
+drops = [
+    { id = "baby_impling_jar", chance = 20 },
+    { id = "young_impling_jar", chance = 20 },
+    { id = "gourmet_impling_jar", chance = 20 },
+    { id = "earth_impling_jar", chance = 20 },
+    { id = "essence_impling_jar", chance = 10 },
+    { id = "eclectic_impling_jar", chance = 10 },
+]
+
+[impling_mid_tier_puro_puro]
+roll = 100
+drops = [
+    { id = "gourmet_impling_jar", chance = 10 },
+    { id = "earth_impling_jar", chance = 10 },
+    { id = "essence_impling_jar", chance = 20 },
+    { id = "eclectic_impling_jar", chance = 37 },
+    { id = "nature_impling_jar", chance = 20 },
+    { id = "magpie_impling_jar", chance = 2 },
+    { id = "ninja_impling_jar", chance = 1 },
+]
+
+# TODO pirate, zombie and kingly impling rates aren't documented
 [impling_high_tier_puro_puro]
 roll = 301
 drops = [
@@ -51,6 +76,15 @@ drops = [
     { id = "kingly_impling_jar", chance = 1 }, # Made-up
 ]
 
+# One extra spawn so there's always a spirit, zombie or kingly impling about
+# TODO OSRS doesn't have these in Puro-Puro, rates are made-up
+[impling_rare_tier_puro_puro]
+roll = 10
+drops = [
+    { id = "spirit_impling_jar", chance = 6 },
+    { id = "zombie_impling_jar", chance = 3 },
+    { id = "kingly_impling_jar", chance = 1 },
+]
 
 [baby_impling_jar_drop_table]
 type = "all"
