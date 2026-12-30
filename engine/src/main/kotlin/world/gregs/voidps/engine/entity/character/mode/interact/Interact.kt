@@ -117,6 +117,12 @@ open class Interact(
             clear()
             return
         }
+        val frozen = character is Player && character.hasClock("frozen")
+        if (frozen && character.suspension == null && !arrived(approachRange ?: -1)) {
+            character.cantReach()
+            clear()
+            return
+        }
         // Steps are only left over without moving when a step is blocked
         if (character.hasClock("movement_delay") || character.visuals.moved || character.steps.isNotEmpty() || arrived(approachRange ?: -1) || character.suspension != null) {
             return
