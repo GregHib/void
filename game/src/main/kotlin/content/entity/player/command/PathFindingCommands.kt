@@ -5,6 +5,7 @@ import content.bot.BotManager
 import content.bot.behaviour.BehaviourFrame
 import content.bot.behaviour.NavigationGraphLoader
 import content.bot.behaviour.action.BotGoTo
+import content.bot.behaviour.navigation.NodeSearch
 import content.bot.behaviour.setup.Resolver
 import content.bot.bot
 import content.bot.isBot
@@ -71,11 +72,35 @@ class PathFindingCommands(val patrols: PatrolDefinitions) : Script {
                 }
             }
 
+            // Starting points of a bot's route within 20 steps, then everywhere, compared to a path to each of 5 nearby tiles
+            val search = NodeSearch(Collisions.map)
+            var tiles = 0
+            val timeNear = measureTimeMillis {
+                repeat(10_000) {
+                    search.search(start, 20) { _, _ -> tiles++ }
+                }
+            }
+            val timeFar = measureTimeMillis {
+                repeat(1_000) {
+                    search.search(start) { _, _ -> tiles++ }
+                }
+            }
+            val timeEach = measureTimeMillis {
+                repeat(10_000) {
+                    for (offset in 2..10 step 2) {
+                        pf.findPath(0, start.x, start.y, start.x + offset, start.y - offset)
+                    }
+                }
+            }
+
             println("Durations: ")
             println("Short path: ${timeShort / 1000.0}s")
             println("Medium path: ${timeMedium}ms")
             println("Long path: ${timeLong}ms")
             println("Invalid path: ${timeInvalid}ms")
+            println("Nearby search: ${timeNear}ms")
+            println("Full search: ${timeFar}ms ($tiles tiles)")
+            println("5 nearby paths: ${timeEach}ms")
         }
 
         adminCommand("show_col", desc = "Show nearby collision") {
@@ -136,11 +161,12 @@ class PathFindingCommands(val patrols: PatrolDefinitions) : Script {
 
         adminCommand("walk_to_bank") {
             val graph = NavigationGraphLoader.graph
+            val search = NodeSearch(Collisions.map)
             val output = mutableListOf<Int>()
             println(
                 "Path took ${
                     measureNanoTime {
-                        graph.findNearest(this, output, "bank")
+                        graph.findNearest(this, output, "bank", search)
                     }
                 }ns",
             )

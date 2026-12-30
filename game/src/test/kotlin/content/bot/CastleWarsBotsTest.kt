@@ -772,6 +772,7 @@ class CastleWarsBotsTest : WorldTest() {
             other["auto_retaliate"] = false
         }
         until(600, bots) { hunter.tile !in Areas["castle_wars_zamorak_gate"] }
+        settle(hunter, bots)
         decoy.tele(hunter.tile.add(1, 0))
         until(20, bots) { hunter.target != decoy }
         assertTrue(CastleWarsFlag.takeFlag(carrier, "saradomin"))
@@ -1252,11 +1253,11 @@ class CastleWarsBotsTest : WorldTest() {
     }
 
     /**
-     * Waits for [bot] to finish scattering across the area it arrived in, so enemies placed relative to it aren't left behind as it walks off
+     * Waits for [bot] to finish its route and scattering across the area it arrived in, so enemies placed relative to it aren't left behind as it walks off
      */
     private fun settle(bot: Player, bots: List<Player>) {
         tick(2)
-        until(100, bots) { bot.contains("go_to_spreading") }
+        until(100, bots) { bot.bot.frames.size > 1 || bot.bot.frame().action() is BotGoTo }
     }
 
     private fun until(limit: Int, bots: List<Player>, block: () -> Boolean) {

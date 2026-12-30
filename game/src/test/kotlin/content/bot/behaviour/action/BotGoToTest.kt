@@ -123,6 +123,32 @@ class BotGoToTest {
     }
 
     @Test
+    fun `Routes starting far away walk to the start first`() {
+        assertEquals(listOf(BotWalkTo(1250, 1234), BotCloseInterface), route(Tile(1250, 1234)))
+    }
+
+    @Test
+    fun `Routes starting nearby don't walk to the start first`() {
+        assertEquals(listOf(BotCloseInterface), route(Tile(1244, 1234)))
+    }
+
+    @Test
+    fun `Routes which can start anywhere don't walk to the start first`() {
+        assertEquals(listOf(BotCloseInterface), route(null))
+    }
+
+    private fun route(start: Tile?): List<BotAction> {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(999, 999, 999, 999))))
+        val world = FakeWorld(
+            find = { _, list, _ -> list.add(1) },
+            actions = { listOf(BotCloseInterface) },
+            startTile = { start },
+        )
+        BotGoTo("home").update(bot, world, BehaviourFrame(FakeBehaviour()))
+        return bot.frame().behaviour.actions
+    }
+
+    @Test
     fun `Update returns running if bot not in empty mode`() {
         Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(999, 999, 999, 999))))
 

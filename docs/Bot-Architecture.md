@@ -117,6 +117,12 @@ Edges with unmet requirements aren't evaluated.
 
 Edges are written in `*.nav-edges.toml` config files.
 
+## Starting points
+
+Routes start from the nodes a bot can walk to, found by `NodeSearch` spreading outwards from the bot's tile without passing through walls, fences or closed doors. Each costs the number of steps to it, so a node just over a fence counts as the walk around rather than the distance across.
+
+Nodes within 20 steps are tried first. Only if none have a route to the destination is everywhere the bot can walk to (up to 64 tiles away) searched.
+
 # Shortcuts
 
 An activity only evaluated as virtual starting points to navigate from.

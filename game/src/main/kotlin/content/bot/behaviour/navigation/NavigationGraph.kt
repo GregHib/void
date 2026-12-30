@@ -8,6 +8,7 @@ import content.bot.behaviour.condition.Condition
 import content.bot.behaviour.requirements
 import content.bot.bot
 import content.bot.isBot
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
 import world.gregs.config.Config
 import world.gregs.config.ConfigReader
 import world.gregs.voidps.engine.data.definition.Areas
@@ -24,6 +25,7 @@ import java.util.PriorityQueue
  *  - Node metadata such as tiles and area tags.
  */
 class NavigationGraph(
+    private val startNodes: IntArray = intArrayOf(),
     private val endNodes: IntArray = intArrayOf(),
     private val edgeWeights: IntArray = intArrayOf(),
     private val edgeConditions: Array<List<Condition>?> = emptyArray(),
@@ -35,6 +37,17 @@ class NavigationGraph(
     var nodeCount: Int = 0,
 ) {
 
+    /**
+     * Nodes by tile id, 0 (the virtual node) for tiles without one
+     */
+    private val nodes = Int2IntOpenHashMap(tiles.size)
+
+    init {
+        for (index in 1 until tiles.size) {
+            nodes.put(tiles[index], index)
+        }
+    }
+
     fun shortcut(edge: Int) = shortcuts[edge]
 
     fun actions(edge: Int): List<BotAction>? = actions[edge]
@@ -45,6 +58,14 @@ class NavigationGraph(
 
     fun tile(node: Int): Tile = Tile(tiles[node])
 
+    /**
+     * Tile [edge] is travelled from, null for shortcuts as they can be used anywhere
+     */
+    fun startTile(edge: Int): Tile? {
+        val node = startNodes[edge]
+        return if (node == 0) null else Tile(tiles[node])
+    }
+
     fun endTile(edge: Int): Tile {
         val nodeIndex = endNodes[edge]
         return Tile(tiles[nodeIndex])
@@ -53,37 +74,32 @@ class NavigationGraph(
     /**
      * Find a path to the nearest area with a [tag].
      */
-    fun findNearest(player: Player, output: MutableList<Int>, tag: String, walkDistance: (Tile) -> Int? = { player.tile.distanceTo(it) }): Boolean {
-        val start = startingPoints(player, walkDistance)
-        return find(player, output, start, target = {
-            tags[it]?.contains(tag) ?: false
-        })
+    fun findNearest(player: Player, output: MutableList<Int>, tag: String, search: NodeSearch): Boolean = find(player, output, search) {
+        tags[it]?.contains(tag) ?: false
     }
 
     /**
      * Find a path to [area].
      */
-    fun find(player: Player, output: MutableList<Int>, area: String, walkDistance: (Tile) -> Int? = { player.tile.distanceTo(it) }): Boolean {
-        val start = startingPoints(player, walkDistance)
-        return find(player, output, start, target = { Tile(tiles[it]) in Areas[area] })
+    fun find(player: Player, output: MutableList<Int>, area: String, search: NodeSearch): Boolean = find(player, output, search) {
+        Tile(tiles[it]) in Areas[area]
     }
 
     /**
-     * Nodes within 10 tiles of [player] costing the [walkDistance] to get to them, plus any usable shortcuts.
-     * Nodes without a [walkDistance] are unreachable (e.g. on the other side of a wall) and are left out.
+     * Only looks for starting points further away when there's no route from those nearby, as it's a much larger [search]
      */
-    internal fun startingPoints(player: Player, walkDistance: (Tile) -> Int? = { player.tile.distanceTo(it) }): Set<Node> = buildSet {
-        // Append all nodes within 10 tiles
-        for (index in 1 until tiles.size) {
-            val tile = Tile(tiles[index])
-            if (player.tile.level != tile.level) {
-                continue
+    private fun find(player: Player, output: MutableList<Int>, search: NodeSearch, target: (Int) -> Boolean): Boolean = find(player, output, startingPoints(player, search, NEARBY_STEPS), target) ||
+        find(player, output, startingPoints(player, search), target)
+
+    /**
+     * Nodes [player] can walk to within [limit] steps costing the number of steps to them, plus any usable shortcuts.
+     */
+    internal fun startingPoints(player: Player, search: NodeSearch, limit: Int = Int.MAX_VALUE): Set<Node> = buildSet {
+        search.search(player.tile, limit) { tile, distance ->
+            val node = nodes.get(tile)
+            if (node != 0) {
+                add(Node(node, distance))
             }
-            if (player.tile.distanceTo(tile) > 10) {
-                continue
-            }
-            val distance = walkDistance(tile) ?: continue
-            add(Node(index, distance))
         }
         // Check for shortcuts (i.e. item teleports)
         val blocked = if (player.isBot) player.bot.blocked else emptySet()
@@ -176,6 +192,7 @@ class NavigationGraph(
         val tags = mutableListOf<Set<String>?>()
 
         // Edges
+        val startNodes = mutableListOf<Int>()
         val endNodes = mutableListOf<Int>()
         val weights = mutableListOf<Int>()
         val conditions = mutableListOf<List<Condition>?>()
@@ -231,6 +248,7 @@ class NavigationGraph(
             nodes.add(end)
             edges.getOrPut(start) { mutableListOf() }.add(edgeIndex)
             weights.add(weight)
+            startNodes.add(start)
             endNodes.add(end)
             this.conditions.add(conditions)
             this.actions.add(actions)
@@ -238,6 +256,7 @@ class NavigationGraph(
         }
 
         fun build() = NavigationGraph(
+            startNodes = startNodes.toIntArray(),
             endNodes = endNodes.toIntArray(),
             edgeWeights = weights.toIntArray(),
             edgeConditions = conditions.toTypedArray(),
@@ -263,6 +282,11 @@ class NavigationGraph(
     }
 
     companion object {
+        /**
+         * Number of steps to first look for starting points within
+         */
+        private const val NEARBY_STEPS = 20
+
         fun loadGraph(edges: List<Edge>, shortcuts: List<NavigationShortcut>): NavigationGraph {
             val builder = Builder()
             for (edge in edges) {
