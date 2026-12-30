@@ -21,7 +21,7 @@ private const val UNDERSTAND_LEVEL = 14
  */
 suspend fun Player.talkToDog(row: RowDefinition, dog: NPC) {
     val breed = row.dogBreed() ?: return
-    val stageKey = if (row.stageForNpc(dog.id) == PetStage.Baby) "baby" else "grown"
+    val stageKey = if (row.stageForNpc(dog.petNpc()) == PetStage.Baby) "baby" else "grown"
 
     val rows = Tables.get("pet_talks").rows().filter {
         val stages = it.stringList("stage")

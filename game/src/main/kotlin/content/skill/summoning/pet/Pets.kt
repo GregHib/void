@@ -4,6 +4,7 @@ import content.quest.questCompleted
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.carriesItem
@@ -91,6 +92,9 @@ fun petRowForItem(itemId: String): RowDefinition? = Tables.get("pets").rows().fi
 fun petRowForNpc(npcId: String): RowDefinition? = Tables.get("pets").rows().firstOrNull {
     npcId == it.npcOrNull("baby_npc") || npcId == it.npcOrNull("grown_npc") || npcId == it.npcOrNull("overgrown_npc")
 }
+
+/** The follower npc a pet roaming a menagerie is another version of, or its own id for every other npc */
+fun NPC.petNpc(): String = Tables.get("menagerie_pets").rows().firstOrNull { it.npcOrNull("roaming") == id }?.rowId ?: id
 
 fun allPetRows(): List<RowDefinition> = Tables.get("pets").rows()
 

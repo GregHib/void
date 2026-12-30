@@ -9,6 +9,7 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.inv.item.addOrDrop
+import content.quest.questCompleted
 import content.skill.construction.HouseRooms.newHouse
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
@@ -74,14 +75,16 @@ class EstateAgent : Script {
         chooseRow("house_locations") { row ->
             val name = row.rowId.toSentenceCase()
             if (get("house_location", "") == row.rowId) {
-                npc<Neutral>("Your house is already in $name!") // TODO proper messages
+                // https://rsprox.net/download/2545
+                npc<Neutral>("Your house is already there!")
                 return@chooseRow
             }
             if (!pay(row)) {
                 return@chooseRow
             }
             set("house_location", row.rowId)
-            npc<Happy>("Your house has been moved to $name.") // TODO proper messages
+            // https://rsprox.net/download/2541
+            npc<Happy>("Your house has been moved to $name.")
         }
     }
 
@@ -89,14 +92,15 @@ class EstateAgent : Script {
         npc<Neutral>("Certainly. My magic can rebuild the house in a completely new style! What style would you like?")
         chooseRow("house_styles") { row ->
             if (get("house_style", "basic_wood") == row.rowId) {
-                npc<Neutral>("Your house is already built in that style!") // TODO proper messages
+                // https://rsprox.net/download/2541
+                npc<Neutral>("Your house is already in that style!")
                 return@chooseRow
             }
             if (!pay(row)) {
                 return@chooseRow
             }
             set("house_style", row.rowId)
-            npc<Happy>("Your house has been redecorated.") // TODO proper messages
+            npc<Happy>("Your house has been redecorated.")
         }
     }
 
@@ -131,8 +135,13 @@ class EstateAgent : Script {
             npc<Sad>("I'm afraid you need a Construction level of $level for that.") // TODO proper messages
             return false
         }
+        val quest = row.stringOrNull("quest")
+        if (quest != null && !questCompleted(quest)) {
+            npc<Sad>("I'm afraid you need to complete ${quest.toSentenceCase()} for that.") // TODO proper messages
+            return false
+        }
         val cost = row.int("cost")
-        if (!inventory.remove("coins", cost)) {
+        if (cost > 0 && !inventory.remove("coins", cost)) {
             player<Sad>("I haven't got ${cost.toDigitGroupString()} coins on me.")
             npc<Neutral>("Well come back when you have it then.")
             return false

@@ -44,7 +44,8 @@ class HouseJester : Script {
     init {
         objectOperate("Activate", "jester") { (target) ->
             if (get("house_build_mode", false)) {
-                message("You cannot summon a jester while in building mode.") // TODO proper message
+                // https://rsprox.net/download/2742
+                message("You cannot summon the jester while in building mode.")
                 return@objectOperate
             }
             val owner = houseOwner() ?: return@objectOperate

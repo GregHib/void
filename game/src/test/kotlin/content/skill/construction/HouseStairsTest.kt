@@ -444,7 +444,7 @@ class HouseStairsTest : WorldTest() {
 
         assertNull(player["house_preview_room"])
         assertEquals(100000, player.inventory.count("coins"))
-        assertTrue(player.containsMessage("That room can only be built on the ground floor."))
+        assertTrue(player.containsMessage("That room can only be built on ground level."))
     }
 
     @Test
@@ -496,7 +496,7 @@ class HouseStairsTest : WorldTest() {
         player.addHalls()
         player.enterPortal(2)
 
-        player.use(player.find(upperHall, "oak_staircase_down"), "Remove-room")
+        player.use(player.find(hall, "oak_staircase"), "Remove-room")
         player.skipDialogues()
         player.dialogueOption("line2")
 

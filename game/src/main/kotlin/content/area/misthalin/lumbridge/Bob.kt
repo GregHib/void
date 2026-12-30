@@ -11,9 +11,8 @@ import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.skill.Skill
-import world.gregs.voidps.engine.entity.character.player.skill.level.Interpolation.interpolate
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.inv.charges
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
@@ -43,7 +42,7 @@ class Bob : Script {
                 npc<Quiz>("Sorry friend, but I can't do anything with that.")
                 return@itemOnNPCOperate
             }
-            val cost = repairCost(this, item)
+            val cost = repairPrice(item)
             npc<Neutral>("That'll cost you $cost gold coins to fix, are you sure?")
             choice {
                 option("Yes I'm sure!") {
@@ -63,10 +62,19 @@ class Bob : Script {
         }
     }
 
-    fun repairCost(player: Player, item: Item): Int {
-        val cost = item.def.cost
-        val max = (cost * 0.6).toInt()
-        val min = (cost * 0.4).toInt()
-        return interpolate(player.levels.get(Skill.Smithing), max, min, 0, 99)
+    companion object {
+        /**
+         * Coins to repair [item] based on how far it has degraded, each [smithing] level takes half a percent off.
+         * https://runescape.wiki/w/Barrows_equipment?oldid=3807554
+         */
+        fun Player.repairPrice(item: Item, smithing: Int = 0): Int {
+            val full = Tables.int("repairable_items.${item.id}.price").toLong()
+            // Barrows equipment degrades in quarters named by the condition they start at, each with its own charges
+            val quarters = (item.id.substringAfterLast("_").toIntOrNull() ?: 0) / 25
+            val charges = item.def["charges", 1]
+            val condition = if (quarters == 0) 0 else item.charges(this) + charges * (quarters - 1)
+            val price = full * (charges * 4 - condition) * (200 - smithing) / (charges * 4 * 200)
+            return price.toInt().coerceAtLeast(1)
+        }
     }
 }

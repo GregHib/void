@@ -9,6 +9,7 @@ import content.entity.player.dialogue.type.ChoiceOption
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.modal.CharacterStyle.onStyle
+import content.skill.construction.HouseBedroom.Companion.canRestyle
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.client.ui.closeMenu
@@ -74,6 +75,9 @@ class Thessalia : Script {
 
         interfaceOption(id = "thessalias_makeovers:styles") { (_, itemSlot) ->
             val part = get("makeover_body_part", "top")
+            if (!canRestyle(part)) {
+                return@interfaceOption
+            }
             val previous = fullBodyChest(get("makeover_top", 0), male)
             if ((part == "arms" || part == "wrists") && previous) {
                 return@interfaceOption
@@ -99,6 +103,9 @@ class Thessalia : Script {
                 "top", "arms" -> "makeover_colour_top"
                 "legs" -> "makeover_colour_legs"
                 else -> return@interfaceOption
+            }
+            if (!canRestyle(if (part == "legs") "colour_legs" else "colour_top")) {
+                return@interfaceOption
             }
             set(colour, EnumDefinitions.get("colour_$part").int(itemSlot / 2))
         }

@@ -1,5 +1,7 @@
 package content.skill.construction
 
+import content.entity.effect.toxin.curePoison
+import content.entity.effect.toxin.poisoned
 import content.entity.obj.door.Door
 import content.entity.obj.door.DoubleDoor
 import content.entity.obj.door.closeDoor
@@ -9,6 +11,8 @@ import content.quest.exitInstance
 import content.quest.instance
 import content.quest.setInstanceLogout
 import content.quest.smallInstance
+import content.skill.construction.HouseChallenge.Companion.stopChallenge
+import content.skill.construction.HouseChallenge.Companion.updateDungeon
 import content.skill.construction.HouseGrid.roomZone
 import content.skill.construction.HouseHangman.Companion.despawnHangman
 import content.skill.construction.HouseHotspots.houseFurnitureIds
@@ -16,19 +20,25 @@ import content.skill.construction.HouseHotspots.houseFurnitureRooms
 import content.skill.construction.HouseLoader.loadHouse
 import content.skill.construction.HouseMenagerie.Companion.despawnHousePets
 import content.skill.construction.HouseMenagerie.Companion.spawnHousePets
+import content.skill.construction.HousePortalChamber.Companion.movePortals
 import content.skill.construction.HousePortalChamber.Companion.stopScrying
 import content.skill.construction.HouseRooms.hasHouse
 import content.skill.construction.HouseRooms.houseRoomIds
 import content.skill.construction.HouseRooms.houseRoomPositions
 import content.skill.construction.HouseRooms.newHouse
+import content.skill.construction.HouseServant.Companion.removeServant
+import content.skill.construction.HouseServant.Companion.spawnServant
+import content.skill.construction.HouseThroneRoom.Companion.releaseCages
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Tables
+import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -74,7 +84,7 @@ class House : Script {
 
         val doors = "basic_wood_door_left_closed,basic_wood_door_right_closed,large_door_45_closed,large_door_47_closed," +
             "whitewashed_stone_door_left_closed,whitewashed_stone_door_right_closed,fremennik_wood_door_left_closed,fremennik_wood_door_right_closed," +
-            "tropical_wood_door_left_closed,tropical_wood_door_right_closed,fancy_stone_door_left_closed,fancy_stone_door_right_closed"
+            "tropical_wood_door_left_closed,tropical_wood_door_right_closed,fancy_stone_door_left_closed,fancy_stone_door_right_closed,door_621_closed,door_622_closed"
 
         objectOperate("Open", doors) { (target) ->
             openHouseDoor(target)
@@ -86,6 +96,9 @@ class House : Script {
 
         playerDespawn {
             if (inOwnHouse()) {
+                stopChallenge()
+                releaseCages()
+                removeServant()
                 despawnHousePets()
                 expelGuests()
             }
@@ -95,12 +108,25 @@ class House : Script {
             val owner = houseOwner() ?: return@playerDeath
             val base = houseBase() ?: return@playerDeath
             death.dropItems = false
-            death.teleport = get("house_ring_exit") ?: owner.houseSpawn(base)
+            freeFromCage()
+            val ring: Tile? = get("house_ring_exit")
+            if (ring != null) {
+                death.teleport = ring
+                return@playerDeath
+            }
+            death.teleport = if (inc("house_deaths") > INDOOR_DEATHS) {
+                Tables.tile("house_locations.${owner["house_location", ""]}.exit")
+            } else {
+                owner.houseSpawn(base)
+            }
         }
     }
 
     companion object {
         private const val BLOCKED = CollisionFlag.FLOOR or CollisionFlag.FLOOR_DECORATION or CollisionFlag.OBJECT
+
+        // Deaths in one visit which are respawned from inside the house, after which players are sent outside. Guessed
+        private const val INDOOR_DEATHS = 3
 
         // Items which can't leave the house
         private val houseItems = listOf(
@@ -114,7 +140,23 @@ class House : Script {
             "hoop",
             "dart",
             "bow_and_arrow",
-        )
+            "kettle",
+            "full_kettle",
+            "hot_kettle",
+            "tea_leaves",
+            "empty_cup_player_owned_house",
+            "porcelain_cup_white",
+            "porcelain_cup_gold",
+            "beer_player_owned_house",
+            "beer_glass_player_owned_house",
+            "asgarnian_ale_player_owned_house",
+            "greenmans_ale_player_owned_house",
+            "dragon_bitter_player_owned_house",
+            "cider_player_owned_house",
+            "chefs_delight_player_owned_house",
+        ) + listOf("clay", "white", "gold").flatMap { type ->
+            listOf("teapot_$type", "teapot_with_leaves_$type", "cup_of_tea_$type", "cup_of_tea_${type}_milky") + (1..4).map { "pot_of_tea_${type}_$it" }
+        }
 
         /**
          * Whether furniture and rooms can be built without levels, tools, materials or coins
@@ -216,14 +258,16 @@ class House : Script {
          */
         fun Player.createHouse(buildMode: Boolean): Tile {
             leaveHouse(teleport = false)
-            set("house_build_mode", buildMode)
+            setBuildMode(buildMode)
             if (!hasHouse()) {
                 newHouse()
             }
+            movePortals()
             val instance = smallInstance()
             loadHouse(instance.tile.zone, buildMode)
             val tile = arrival(this, instance)
             spawnHousePets(instance.tile.zone)
+            spawnServant(tile)
             return tile
         }
 
@@ -233,7 +277,20 @@ class House : Script {
         fun Player.arrival(owner: Player, instance: Region): Tile {
             setInstanceLogout(Tables.tile("house_locations.${owner["house_location", ""]}.exit"))
             set("house_owner", owner.accountName)
+            jingle(Tables.string("house_styles.${owner["house_style", "basic_wood"]}.jingle"))
             return owner.houseSpawn(instance.tile.zone)
+        }
+
+        /**
+         * Familiars can't be summoned in building mode, but ones already following the player stay
+         */
+        fun Player.setBuildMode(enabled: Boolean) {
+            set("house_build_mode", enabled)
+            if (enabled) {
+                set("no_summoning_message", "You can't summon familiars while in building mode.") // TODO proper message
+            } else {
+                clear("no_summoning_message")
+            }
         }
 
         suspend fun Player.houseLoading() {
@@ -243,14 +300,27 @@ class House : Script {
         }
 
         fun Player.leaveHouse(teleport: Boolean = true) {
+            if (inOwnHouse()) {
+                stopChallenge()
+                releaseCages()
+            }
             val owner: String = remove("house_owner") ?: return
+            clear("house_deaths")
+            clear("no_summoning_message")
+            // https://runescape.wiki/w/Portal_chamber?oldid=3562999
+            if (poisoned) {
+                curePoison()
+            }
             stopScrying()
+            freeFromCage()
+            updateDungeon()
             despawnHangman()
             removeHouseItems()
             if (hasOpen("house_options")) {
                 open("options")
             }
             if (owner == accountName) {
+                removeServant()
                 despawnHousePets()
                 expelGuests()
             }
@@ -258,6 +328,15 @@ class House : Script {
                 exitInstance()
             } else {
                 clearInstance()
+            }
+        }
+
+        /**
+         * Lets the player move again after being trapped in a throne room cage
+         */
+        private fun Player.freeFromCage() {
+            if (remove<Int>("house_caged") != null) {
+                stop("movement_delay")
             }
         }
 

@@ -1,0 +1,39 @@
+# Run by the client when a style is clicked, updating the preview and its tick
+
+[makeover_preview_hair]
+id = 2831
+params = [
+  "option, always 1",
+  "look id",
+  "body part, 0 for male hair, 1 for beards and 7 for female hair",
+]
+
+[makeover_preview_hair_colour]
+id = 2832
+params = [
+  "option, always 1",
+  "colour index",
+]
+
+[makeover_preview_clothes]
+id = 1514
+params = [
+  "option, always 1",
+  "look id",
+  "body part, 2 to 5 for male tops, arms, wrists and legs, 9 to 12 for female",
+]
+
+[makeover_preview_clothes_colour]
+id = 1515
+params = [
+  "option, always 1",
+  "colour index",
+  "1 for tops and 2 for legs",
+]
+
+[makeover_preview_shoes]
+id = 1507
+params = [
+  "option, always 1",
+  "look id",
+]

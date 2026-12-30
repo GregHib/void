@@ -49,19 +49,70 @@ object HouseHotspots {
     }
 
     /**
-     * Removes the furniture built in the room at [position], or only that built on [hotspot], resetting their hotspots variants
+     * Displayed items given back when the furniture in the room at [position], or only that built on [hotspot], is removed
+     */
+    fun Player.returnedItems(position: Int, hotspot: String? = null): List<String> {
+        val rooms = houseFurnitureRooms
+        val hotspots = houseFurnitureHotspots
+        val ids = houseFurnitureIds
+        return rooms.indices.filter { rooms[it] == position && (hotspot == null || hotspots[it] == hotspot) }
+            .flatMap { Tables.itemListOrNull("house_furniture.${ids[it]}.returns") ?: emptyList() }
+    }
+
+    /**
+     * Removes the furniture built in the room at [position], or only that built on [hotspot]
      */
     fun Player.removeHouseFurniture(position: Int, hotspot: String? = null) {
         val rooms = houseFurnitureRooms
         val hotspots = houseFurnitureHotspots
         val keep = rooms.indices.filter { rooms[it] != position || (hotspot != null && hotspots[it] != hotspot) }
-        for (index in rooms.indices - keep.toSet()) {
-            val variant = Tables.stringOrNull("house_hotspots.${hotspots[index]}.variant") ?: continue
-            clear(variant)
-        }
         val ids = houseFurnitureIds
+        // Statues which are removed have to be started again, but are kept when it's their whole room which is removed
+        // https://youtu.be/NU0SQKrqsVQ?t=18
+        if (hotspot != null && (rooms.indices - keep.toSet()).any { Tables.stringOrNull("house_furniture.${ids[it]}.variant") == "dahmaroc_statue" }) {
+            clear("dahmaroc_statue")
+        }
         set("house_furniture_rooms", keep.map { rooms[it] })
         set("house_furniture_hotspots", keep.map { hotspots[it] })
         set("house_furniture_ids", keep.map { ids[it] })
     }
+
+    /**
+     * Index of the house_portals destination + 1 the portal on [hotspot] in the room at [position] is directed to, 0 when undirected
+     */
+    fun Player.portalDirection(position: Int, hotspot: String): Int {
+        val rooms = portalRooms
+        val hotspots = portalHotspots
+        val index = rooms.indices.firstOrNull { rooms[it] == position && hotspots[it] == hotspot } ?: return 0
+        return portalDirections[index]
+    }
+
+    fun Player.directPortal(position: Int, hotspot: String, direction: Int) {
+        clearPortals(position, hotspot)
+        set("house_portal_rooms", portalRooms + position)
+        set("house_portal_hotspots", portalHotspots + hotspot)
+        set("house_portal_directions", portalDirections + direction)
+    }
+
+    /**
+     * Forgets the directions of all the portals in the room at [position], or only the one on [hotspot]
+     */
+    fun Player.clearPortals(position: Int, hotspot: String? = null) {
+        val rooms = portalRooms
+        val hotspots = portalHotspots
+        val directions = portalDirections
+        val keep = rooms.indices.filter { rooms[it] != position || (hotspot != null && hotspots[it] != hotspot) }
+        set("house_portal_rooms", keep.map { rooms[it] })
+        set("house_portal_hotspots", keep.map { hotspots[it] })
+        set("house_portal_directions", keep.map { directions[it] })
+    }
+
+    private val Player.portalRooms: List<Int>
+        get() = get("house_portal_rooms") ?: emptyList()
+
+    private val Player.portalHotspots: List<String>
+        get() = get("house_portal_hotspots") ?: emptyList()
+
+    private val Player.portalDirections: List<Int>
+        get() = get("house_portal_directions") ?: emptyList()
 }

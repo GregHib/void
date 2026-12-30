@@ -10,7 +10,7 @@ Ongoing list of game content added to keep people aware of what exists and what 
 - Thieving 90% - [Missing black-jacking a few other small bits](https://github.com/GregHib/void/issues/485#issuecomment-3323593516)
 - Hunter 75% - [Missing rabbit snaring, penguin hunting and charm sprites](https://github.com/GregHib/void/issues/750)
 - Dungeoneering 5% - [Only basic frozen floors playable](https://github.com/GregHib/void/pull/1206)
-- Construction 75% - No dungeons
+- Construction 95% - Replica statue pieces need the Shattered Heart D&D
 - Cooking 98% - No ale brewing
 - Fishing 99%
 - Summoning 95% - [No loneliness](https://github.com/GregHib/void/issues/894)

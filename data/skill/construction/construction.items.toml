@@ -271,6 +271,7 @@ limit = 1000
 tradeable = false
 weight = 0.15
 empty = "empty_cup_player_owned_house"
+excess = "empty_cup_player_owned_house"
 examine = "A nice cup of nettle tea."
 kept = "Reclaim"
 
@@ -280,6 +281,7 @@ limit = 1000
 tradeable = false
 weight = 0.15
 empty = "empty_cup_player_owned_house"
+excess = "empty_cup_player_owned_house"
 examine = "A milky cup of nettle tea."
 kept = "Reclaim"
 
@@ -296,6 +298,7 @@ limit = 1000
 tradeable = false
 weight = 0.15
 empty = "porcelain_cup_white"
+excess = "porcelain_cup_white"
 examine = "Some nettle tea in a porcelain cup."
 kept = "Reclaim"
 
@@ -305,6 +308,7 @@ limit = 1000
 tradeable = false
 weight = 0.15
 empty = "porcelain_cup_white"
+excess = "porcelain_cup_white"
 examine = "Some milky nettle tea in a porcelain cup."
 kept = "Reclaim"
 
@@ -321,6 +325,7 @@ limit = 1000
 tradeable = false
 weight = 0.15
 empty = "porcelain_cup_gold"
+excess = "porcelain_cup_gold"
 examine = "Some nettle tea in a porcelain cup."
 kept = "Reclaim"
 
@@ -330,6 +335,7 @@ limit = 1000
 tradeable = false
 weight = 0.15
 empty = "porcelain_cup_gold"
+excess = "porcelain_cup_gold"
 examine = "Some milky nettle tea in a porcelain cup."
 kept = "Reclaim"
 

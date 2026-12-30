@@ -1,0 +1,142 @@
+# Max hits from https://runescape.wiki/w/Dungeon_(player-owned_house)?oldid=3926141, https://runescape.wiki/w/Treasure_room?oldid=3893378 and https://runescape.wiki/w/Dungeon_pit?oldid=3881946
+[poh_skeleton]
+clone = "skeleton_unarmed"
+
+[poh_skeleton.melee]
+clone = "skeleton_unarmed.melee"
+target_hit = { offense = "crush", max = 30 }
+
+[poh_guard_dog]
+clone = "guard_dog"
+
+[poh_guard_dog.melee]
+clone = "guard_dog.melee"
+target_hit = { offense = "stab", max = 50 }
+
+[huge_spider]
+clone = "giant_spider"
+
+[huge_spider.melee]
+clone = "giant_spider.melee"
+target_hit = { offense = "stab", max = 99 }
+
+[poh_hellhound]
+clone = "hellhound"
+
+[poh_hellhound.melee]
+clone = "hellhound.melee"
+target_hit = { offense = "stab", max = 118 }
+
+[poh_baby_red_dragon]
+clone = "baby_dragon"
+
+[poh_baby_red_dragon.melee]
+clone = "baby_dragon.melee"
+target_hit = { offense = "slash", max = 70 }
+
+[poh_troll]
+defend_anim = "troll_defend"
+defend_sound = "thrower_troll_defend"
+death_anim = "troll_death"
+death_sound = "troll_death"
+
+[poh_troll.melee]
+range = 1
+anim = "troll_attack"
+target_hit = { offense = "crush", max = 240 }
+
+[poh_demon]
+clone = "greater_demon"
+
+[poh_demon.melee]
+clone = "greater_demon.melee"
+target_hit = { offense = "slash", max = 82 }
+
+[poh_kalphite_soldier]
+clone = "kalphite_worker"
+
+[poh_kalphite_soldier.melee]
+clone = "kalphite_worker.melee"
+target_hit = { offense = "crush", max = 80 }
+
+[poh_dagannoth]
+clone = "dagannoth_large"
+
+[poh_dagannoth.melee]
+clone = "dagannoth_large.melee"
+target_hit = { offense = "stab", max = 120 } # guessed
+
+[poh_tok_xil]
+clone = "tok_xil"
+
+[poh_tok_xil.melee]
+clone = "tok_xil.melee"
+target_hit = { offense = "crush", max = 192 }
+
+[poh_tok_xil.range]
+clone = "tok_xil.range"
+target_hit = { offense = "range", max = 187 }
+
+[rocnar]
+defend_anim = "oub_monster_block"
+defend_sound = "poh_oub_monster_hit"
+death_anim = "oub_monster_death"
+death_sound = "poh_oub_monster_death"
+
+[rocnar.melee]
+range = 1
+anim = "oub_monster_attack"
+target_sound = "poh_oub_monster_attack"
+target_hit = { offense = "crush", max = 120 }
+
+[poh_pit_dog]
+clone = "guard_dog"
+
+[poh_pit_dog.melee]
+clone = "guard_dog.melee"
+target_hit = { offense = "stab", max = 54 }
+
+[poh_pit_ogre]
+clone = "ogre"
+
+[poh_pit_ogre.melee]
+clone = "ogre.melee"
+target_hit = { offense = "crush", max = 79 }
+
+[poh_pit_rock_protector]
+defend_anim = "protector_defend"
+death_anim = "protector_death"
+
+[poh_pit_rock_protector.melee]
+range = 1
+anim = "protector_attack"
+target_hit = { offense = "crush", max = 120 }
+
+[poh_pit_scabarite]
+clone = "scabaras_lancer"
+
+[poh_pit_scabarite.melee]
+clone = "scabaras_lancer.melee"
+target_hit = { offense = "crush", max = 204 }
+
+[poh_pit_black_demon]
+clone = "black_demon"
+
+[poh_pit_black_demon.melee]
+clone = "black_demon.melee"
+target_hit = { offense = "slash", max = 162 }
+
+[poh_pit_iron_dragon]
+clone = "iron_dragon"
+
+[poh_pit_iron_dragon.melee]
+clone = "iron_dragon.melee"
+target_hit = { offense = "slash", max = 250 }
+
+[poh_pit_iron_dragon.dragonfire]
+clone = "iron_dragon.dragonfire"
+target_hit = { offense = "dragonfire", special = true, max = 550 }
+
+[poh_pit_iron_dragon.fireball]
+clone = "iron_dragon.fireball"
+target_hit = { offense = "dragonfire", special = true, max = 550 }

@@ -1,0 +1,64 @@
+# https://oldschool.runescape.wiki/w/Rusty_sword
+[rusty_sword_repair]
+roll = 100
+drops = [
+    { id = "iron_longsword", chance = 37 },
+    { id = "iron_sword", chance = 20 },
+    { id = "bronze_sword", chance = 17 },
+    { id = "bronze_longsword", chance = 7 },
+    { id = "steel_sword", chance = 6 },
+    { id = "steel_longsword", chance = 4 },
+    { id = "mithril_longsword", chance = 4 },
+    { id = "black_sword", chance = 3 },
+    { id = "black_longsword", chance = 2 },
+]
+
+# https://oldschool.runescape.wiki/w/Broken_arrow
+[broken_arrow_repair]
+roll = 100
+drops = [
+    { id = "iron_arrow", chance = 57 },
+    { id = "bronze_arrow", chance = 24 },
+    { id = "steel_arrow", chance = 10 },
+    { id = "headless_arrow", chance = 5 },
+    { id = "mithril_arrow", chance = 4 },
+]
+
+# https://oldschool.runescape.wiki/w/Broken_staff
+[broken_staff_repair]
+roll = 100
+drops = [
+    { id = "staff", chance = 57 },
+    { id = "magic_staff", chance = 26 },
+    { id = "staff_of_water", chance = 5 },
+    { id = "staff_of_air", chance = 4 },
+    { id = "staff_of_earth", chance = 4 },
+    { id = "staff_of_fire", chance = 4 },
+]
+
+# https://oldschool.runescape.wiki/w/Damaged_armour
+[damaged_armour_repair]
+roll = 100
+drops = [
+    { id = "iron_platebody", chance = 57 },
+    { id = "bronze_platebody", chance = 24 },
+    { id = "steel_platebody", chance = 10 },
+    { id = "black_platebody", chance = 5 },
+    { id = "mithril_platebody", chance = 4 },
+]
+
+# https://oldschool.runescape.wiki/w/Broken_armour
+[broken_armour_repair]
+roll = 200
+drops = [
+    { id = "iron_platelegs", chance = 57 },
+    { id = "iron_plateskirt", chance = 57 },
+    { id = "bronze_platelegs", chance = 24 },
+    { id = "bronze_plateskirt", chance = 24 },
+    { id = "steel_platelegs", chance = 10 },
+    { id = "steel_plateskirt", chance = 10 },
+    { id = "black_platelegs", chance = 5 },
+    { id = "black_plateskirt", chance = 5 },
+    { id = "mithril_platelegs", chance = 4 },
+    { id = "mithril_plateskirt", chance = 4 },
+]

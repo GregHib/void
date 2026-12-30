@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.Teleport
+import world.gregs.voidps.engine.entity.character.player.name
 
 class HousePortal : Script {
     init {
@@ -114,8 +115,13 @@ class HousePortal : Script {
 
     private suspend fun Player.visitFriend(location: String) {
         val owner = Players.find(nameEntry("Enter name:"))
-        if (owner == null || !owner.inOwnHouse()) {
+        if (owner == null) {
             message("That player is offline, or has privacy mode enabled.")
+            return
+        }
+        if (!owner.inOwnHouse()) {
+            // https://youtu.be/elFU7Ksjcn0?t=3
+            message("They do not seem to be at home.")
             return
         }
         val actual = owner["house_location", ""]
@@ -124,7 +130,8 @@ class HousePortal : Script {
             return
         }
         if (owner["house_build_mode", false]) {
-            message("The owner currently has build mode turned on.") // TODO proper messages
+            // https://rsprox.net/download/2530
+            message("${owner.name} is in building mode at the moment.")
             return
         }
         if (owner["house_locked", false]) {
