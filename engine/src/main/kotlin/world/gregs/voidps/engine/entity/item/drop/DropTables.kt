@@ -188,6 +188,7 @@ class DropTables {
             return ReferenceTable(table, roll, chance ?: -1, predicate)
         }
         require(id == "nothing" || !ItemDefinitions.loaded || ItemDefinitions.getOrNull(id) != null) { "Unable to find item with id '$id'." }
+        require(min <= max) { "Drop '$id' has a minimum amount $min above its maximum $max. ${exception()}" }
         return ItemDrop(
             id = id,
             amount = min..max,

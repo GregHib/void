@@ -13,6 +13,7 @@ import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.cache.definition.data.NPCDefinition
 import world.gregs.voidps.engine.client.update.view.Viewport
 import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.move.target.TargetStrategy
@@ -175,6 +176,66 @@ internal class MovementTest : KoinMock() {
         assertFalse(player.visuals.moved)
         assertEquals(-1, player.visuals.walkStep)
         assertEquals(-1, player.visuals.runStep)
+    }
+
+    @Test
+    fun `Blocked ticks are counted until a step is taken`() {
+        val movement = Movement(player)
+        every { stepValidator.canTravel(any(), any(), any(), any(), any(), any(), any(), any()) } returns false
+        player.steps.queueSteps(listOf(Tile(10, 10)))
+        repeat(3) {
+            movement.tick()
+        }
+        assertEquals(3, player.steps.blockedTicks)
+
+        // Queueing again isn't progress
+        player.steps.queueStep(Tile(1, 1))
+        movement.tick()
+        assertEquals(4, player.steps.blockedTicks)
+
+        // Not attempting to move
+        player.start("movement_delay", -1)
+        movement.tick()
+        assertEquals(4, player.steps.blockedTicks)
+        player.stop("movement_delay")
+
+        every { stepValidator.canTravel(any(), any(), any(), any(), any(), any(), any(), any()) } returns true
+        movement.tick()
+        assertEquals(0, player.steps.blockedTicks)
+    }
+
+    @Test
+    fun `Blocked ticks are reset by clearing steps or starting a new movement`() {
+        val movement = Movement(player)
+        every { stepValidator.canTravel(any(), any(), any(), any(), any(), any(), any(), any()) } returns false
+        player.steps.queueSteps(listOf(Tile(10, 10)))
+        movement.tick()
+        player.steps.clear()
+        assertEquals(0, player.steps.blockedTicks)
+
+        player.steps.queueSteps(listOf(Tile(10, 10)))
+        movement.tick()
+        Movement(player).start()
+        assertEquals(0, player.steps.blockedTicks)
+    }
+
+    @Test
+    fun `Failed run step after a walk step isn't blocked`() {
+        val movement = Movement(player)
+        every { stepValidator.canTravel(any(), any(), any(), any(), any(), any(), any(), any()) } returnsMany listOf(true, false)
+        player.steps.queueSteps(listOf(Tile(10, 10)))
+        player.running = true
+        movement.tick()
+        assertTrue(player.visuals.moved)
+        assertFalse(player.steps.blocked)
+    }
+
+    @Test
+    fun `Step onto the current tile isn't blocked`() {
+        val movement = Movement(player)
+        player.steps.queueStep(player.tile)
+        movement.tick()
+        assertFalse(player.steps.blocked)
     }
 
     @Test

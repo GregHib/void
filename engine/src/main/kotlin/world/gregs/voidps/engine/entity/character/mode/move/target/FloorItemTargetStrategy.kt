@@ -18,7 +18,7 @@ data class FloorItemTargetStrategy(
     override val sizeY: Int = 1
 
     override fun reached(character: Character): Boolean {
-        if (character.tile.within(tile, 1) && (character.steps.isEmpty() || character.hasClock("movement_delay"))) {
+        if (character.tile.within(tile, 1) && (character.steps.isEmpty() || character.steps.blocked || character.hasClock("movement_delay"))) {
             return super.reached(character) || DefaultTargetStrategy.reached(character)
         }
         return DefaultTargetStrategy.reached(character)

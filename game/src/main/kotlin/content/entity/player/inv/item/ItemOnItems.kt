@@ -156,7 +156,7 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
         }
         val definition = overlaps.first()
         val stackable = definition.maximum == -1 && definition.remove.all { inventory.stackable(it.id) } && definition.one.all { inventory.stackable(it.id) }
-        return stackable || maximum == 1 || player["selecting_amount", false] || player.underAttack
+        return stackable || maximum <= 1 || player["selecting_amount", false] || player.underAttack
     }
 
     fun getMaximum(overlaps: List<ItemOnItemDefinition>, player: Player): Int {
@@ -189,6 +189,9 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
         for (item in def.remove) {
             remove(item.id, item.amount)
             if (failed) {
+                if (def.requires.isEmpty() && def.requiresMessage.isNotEmpty()) {
+                    return def.requiresMessage // Nothing else is required so it's about the ingredients
+                }
                 return "You don't have enough ${item.def.name.lowercase().plural(item.amount)} to ${def.type} this."
             }
         }

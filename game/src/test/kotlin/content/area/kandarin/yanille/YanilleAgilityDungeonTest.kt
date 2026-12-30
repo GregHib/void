@@ -15,6 +15,17 @@ import world.gregs.voidps.type.setRandom
 class YanilleAgilityDungeonTest : WorldTest() {
 
     @Test
+    fun `Climb up out of the dungeon`() {
+        val player = createPlayer(Tile(2594, 9486))
+        val ladder = GameObjects.find(Tile(2594, 9485), "ladder_from_cellar_directional")
+
+        player.objectOption(ladder, "Climb-up")
+        tick(5)
+
+        assertEquals(Tile(2594, 3086), player.tile)
+    }
+
+    @Test
     fun `Swing south across yanille dungeon monkey bars`() {
         val player = createPlayer(Tile(2598, 9494))
         player.levels.set(Skill.Agility, 57)

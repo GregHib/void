@@ -23,7 +23,7 @@ import world.gregs.voidps.type.random
 
 class BonesTo : Script {
     init {
-        interfaceOption("Cast", "modern_spellbook:bones_to_*") {
+        interfaceOption("Cast", "modern_spellbook:bones_to_*,dungeoneering_spellbook:bones_to_bananas") {
             if (hasClock("action_delay")) {
                 return@interfaceOption
             }

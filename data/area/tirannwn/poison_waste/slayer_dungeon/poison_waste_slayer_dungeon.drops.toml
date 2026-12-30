@@ -43,6 +43,7 @@ drops = [
     { id = "big_bones" },
     { table = "warped_tortoise_secondary" },
     { table = "warped_tortoise_tertiary" },
+    { table = "warped_tortoise_charms", members = true },
 ]
 
 [warped_tortoise_secondary]
@@ -78,4 +79,13 @@ drops = [
     { id = "long_bone", chance = 12 },
     { id = "curved_bone" },
     { id = "starved_ancient_effigy", chance = 29 },
+]
+
+[warped_tortoise_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 81 },
+    { id = "green_charm", chance = 40 },
+    { id = "crimson_charm", chance = 27 },
+    { id = "blue_charm", chance = 32 },
 ]

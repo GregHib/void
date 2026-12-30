@@ -27,9 +27,9 @@ class TaskSystem : Script {
                 variables.data["introducing_explorer_jack_task"] = "completed"
                 sendVariable("introducing_explorer_jack_task")
             }
-            // Migrate the invalid "incomplete" value this script used to write
-            if (this["unstable_foundations", ""] == "incomplete") {
-                set("unstable_foundations", "started")
+            // The client treats anyone who hasn't finished it as being in the tutorial, blocking chat filters and closing tabs
+            if (!inTutorial) {
+                set("unstable_foundations", "completed")
             }
             updateArea()
         }
@@ -42,12 +42,12 @@ class TaskSystem : Script {
             if (contains("task_dont_show_again")) {
                 sendVariable("task_dont_show_again")
             }
-            if (!questCompleted("unstable_foundations")) {
+            if (get("introducing_explorer_jack_task", "unstarted") != "completed") {
                 set("task_pinned", 3520) // Talk to explorer jack
                 set("task_pin_slot", 1)
-                set("task_slot_selected", 1)
-                set("unstable_foundations", "started")
             }
+            // The client opens the pinned task by itself, without selecting it
+            set("task_slot_selected", get("task_pin_slot", 0))
         }
 
         for (area in areas.keys) {
@@ -213,10 +213,13 @@ class TaskSystem : Script {
             player.message("You have completed the Task '${definition["task_name", ""]}'!")
         }
         refreshSlots(player)
-        val total = player.inc("task_progress_overall")
-        player.message("You have now completed $total ${"Task".plural(total)} in total.")
-        if (total == MUSIC_TASKS) {
-            player.unlockTrack("the_task_at_hand")
+        // Explorer Jack's introduction isn't in any of the task list's areas, so it doesn't count
+        if (area < 8) {
+            val total = player.inc("task_progress_overall")
+            player.message("You have now completed $total ${"Task".plural(total)} in total.")
+            if (total == MUSIC_TASKS) {
+                player.unlockTrack("the_task_at_hand")
+            }
         }
         val set = definition["task_sprite_offset", -1]
         val reward = Tables.get("task_rewards").rows().firstOrNull { it.int("area") == set && it.int("difficulty") == difficulty } ?: return

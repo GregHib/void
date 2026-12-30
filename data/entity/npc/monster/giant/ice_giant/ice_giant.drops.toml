@@ -4,6 +4,7 @@ drops = [
     { table = "big_bones" },
     { table = "ice_giant_secondary" },
     { table = "ice_giant_tertiary" },
+    { table = "ice_giant_charms", members = true },
 ]
 
 [ice_giant_secondary]
@@ -51,4 +52,13 @@ drops = [
     { id = "giant_champions_scroll", members = true },
     { id = "curved_bone", members = true },
     { id = "starved_ancient_effigy", chance = 29 },
+]
+
+[ice_giant_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 433 },
+    { id = "green_charm", chance = 14 },
+    { id = "crimson_charm", chance = 27 },
+    { id = "blue_charm", chance = 3 },
 ]

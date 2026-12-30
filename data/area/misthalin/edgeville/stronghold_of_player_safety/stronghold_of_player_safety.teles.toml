@@ -75,8 +75,3 @@ to = { x = 3077, y = 4235 }
 option = "Leave"
 tile = { x = 3082, y = 4228 }
 to = { x = 3074, y = 3456 }
-
-[stronghold_of_player_safety_jail_door_locked_2]
-option = "Open"
-tile = { x = 3178, y = 4266 }
-to = { x = 3177, y = 4269, level = 2 }

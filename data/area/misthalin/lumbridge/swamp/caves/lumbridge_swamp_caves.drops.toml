@@ -37,6 +37,7 @@ type = "all"
 drops = [
     { table = "wall_beast_secondary" },
     { table = "wall_beast_tertiary" },
+    { table = "wall_beast_charms", members = true },
 ]
 
 [cave_goblin_drop_table]
@@ -107,4 +108,13 @@ roll = 5000
 drops = [
     { table = "medium_clue_scroll", chance = 29 },
     { id = "starved_ancient_effigy", chance = 10 },
+]
+
+[wall_beast_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 156 },
+    { id = "green_charm", chance = 78 },
+    { id = "crimson_charm", chance = 195 },
+    { id = "blue_charm", chance = 8 },
 ]

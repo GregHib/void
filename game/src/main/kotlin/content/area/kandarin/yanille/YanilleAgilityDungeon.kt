@@ -86,16 +86,6 @@ class YanilleAgilityDungeon : Script {
             tele(Tile(2616, 9571))
         }
 
-        objectOperate("Climb-up", "tithe_roof_g") { (target) ->
-            if (target.tile.x == 2594 && target.tile.y == 9485 && target.tile.level == 0) {
-                face(Direction.SOUTH)
-                anim("climb_up")
-                delay(2)
-                tele(Tile(2594, 3086))
-                face(Direction.SOUTH)
-            }
-        }
-
         objectOperate("Pray", "prayer_altar_chaos_yanille_agility_dungeon") {
             prayAtAltar()
             springTrapdoor()

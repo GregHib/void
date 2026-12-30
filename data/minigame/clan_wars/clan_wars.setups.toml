@@ -43,7 +43,7 @@ produces = [
 weight = -10
 requires = [
     { combat_level = { min = 30 } },
-    { area = { id = "clan_wars_teleport" } },
+    { area = { id = "clan_wars" } },
 ]
 actions = [
     { object = { option = "Enter", id = "clan_wars_portal_ffa_dangerous", radius = 15, success = { any = [{ interface_open = { id = "warning_clan_wars_ffa_safe" } }, { area = { id = "clan_wars_ffa_dangerous_lobby" } }, { area = { id = "clan_wars_ffa_dangerous_arena" } }] } } },
