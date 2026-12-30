@@ -4,6 +4,7 @@ import content.area.wilderness.inMultiCombat
 import content.area.wilderness.inSingleCombat
 import content.entity.effect.stunned
 import content.entity.player.combat.special.specialAttack
+import content.minigame.bounty_hunter.hunts
 import content.skill.magic.Magic
 import content.skill.melee.weapon.*
 import world.gregs.voidps.engine.Script
@@ -221,8 +222,10 @@ class Combat(val combatDefinitions: CombatDefinitions) :
                 }
                 player.message("---- Swing ($id) -> ($targetId) -----")
             }
-            // In multi-combat every new attacker starts combat, even when the target is already under attack
-            if (!target.hasClock("under_attack") || (target.inMultiCombat && character !in target.attackers)) {
+            // In multi-combat every new attacker starts combat, even when the target is already under attack,
+            // elsewhere only a bounty target can take over someone's fight
+            val joining = if (target.inMultiCombat) character !in target.attackers else target.attacker != character && character.hunts(target)
+            if (!target.hasClock("under_attack") || joining) {
                 if (character is Player) {
                     CombatApi.start(character, target)
                 } else if (character is NPC) {
