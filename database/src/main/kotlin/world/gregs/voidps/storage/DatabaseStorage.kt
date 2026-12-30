@@ -22,6 +22,7 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.storage.DatabaseWorlds.Companion.locking
 import world.gregs.voidps.type.Tile
+import java.sql.Connection
 import java.util.*
 import java.util.concurrent.TimeUnit
 
@@ -32,7 +33,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
     private val logger = InlineLogger()
     private val variableNames = setOf("clan_name", "display_name", "clan_join_rank", "clan_talk_rank", "clan_kick_rank", "clan_loot_rank", "coin_share_setting")
 
-    override fun names(): Map<String, AccountDefinition> = transaction {
+    override fun names(): Map<String, AccountDefinition> = reading {
         val display = VariablesTable.alias("display_name")
         val history = VariablesTable.alias("name_history")
         AccountsTable
@@ -61,11 +62,11 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             }
     }
 
-    override fun name(accountName: String): AccountDefinition? = transaction {
+    override fun name(accountName: String): AccountDefinition? = reading {
         val account = AccountsTable
             .select(AccountsTable.id, AccountsTable.name, AccountsTable.passwordHash)
             .where { LowerCase(AccountsTable.name) eq accountName.lowercase() }
-            .singleOrNull() ?: return@transaction null
+            .singleOrNull() ?: return@reading null
         val variables = VariablesTable
             .select(VariablesTable.name, VariablesTable.string, VariablesTable.stringList)
             .where { (VariablesTable.playerId eq account[AccountsTable.id]) and (VariablesTable.name inList listOf("display_name", "name_history")) }
@@ -79,7 +80,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         )
     }
 
-    override fun clans(): Map<String, Clan> = transaction {
+    override fun clans(): Map<String, Clan> = reading {
         val names = CustomFunction<List<String>>("ARRAY_AGG", ArrayColumnType(VarCharColumnType()), VariablesTable.name).alias("variable_names")
         val strings = CustomFunction<List<String>>("ARRAY_AGG", ArrayColumnType(VarCharColumnType()), VariablesTable.string).alias("string_values")
         val booleans = CustomFunction<List<Boolean>>("ARRAY_AGG", ArrayColumnType(VarCharColumnType()), VariablesTable.boolean).alias("bool_values")
@@ -106,7 +107,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             }
     }
 
-    override fun offers(days: Int): OpenOffers = transaction {
+    override fun offers(days: Int): OpenOffers = reading {
         val buyByItem: MutableMap<String, TreeMap<Int, MutableList<OpenOffer>>> = mutableMapOf()
         val sellByItem: MutableMap<String, TreeMap<Int, MutableList<OpenOffer>>> = mutableMapOf()
         val offers = OpenOffers(sellByItem, buyByItem)
@@ -175,7 +176,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         }
     }
 
-    override fun claims(): Map<Int, Claim> = transaction {
+    override fun claims(): Map<Int, Claim> = reading {
         ClaimsTable.selectAll().associate { row ->
             val id = row[ClaimsTable.offerId]
             val amount = row[ClaimsTable.amount]
@@ -184,7 +185,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         }
     }
 
-    override fun priceHistory(): Map<String, PriceHistory> = transaction {
+    override fun priceHistory(): Map<String, PriceHistory> = reading {
         val history = mutableMapOf<String, PriceHistory>()
         ItemHistoryTable.selectAll().forEach { row ->
             val item = row[ItemHistoryTable.item]
@@ -221,6 +222,12 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             locking { write(held(accounts, world)) }
         }
     }
+
+    /**
+     * Sees everything as it was at one moment without conflicting with accounts being saved or created, which would make
+     * either of them fail when it's busy
+     */
+    private fun <T> reading(block: Transaction.() -> T): T = transaction(Connection.TRANSACTION_REPEATABLE_READ) { block() }
 
     private fun write(accounts: List<PlayerSave>) {
         if (accounts.isEmpty()) {
@@ -292,14 +299,16 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
 
     override fun create(account: PlayerSave): Boolean {
         try {
-            return transaction {
+            return locking {
                 val lower = account.name.lowercase()
+                // Names can differ in case, which the unique index doesn't stop
+                exec("SELECT pg_advisory_xact_lock(hashtext(?))", listOf(TextColumnType() to lower)) {}
                 val existing = AccountsTable
                     .select(AccountsTable.id)
                     .where { LowerCase(AccountsTable.name) eq lower }
                     .count()
                 if (existing > 0) {
-                    return@transaction false
+                    return@locking false
                 }
                 val list = listOf(account)
                 saveAccounts(list)
@@ -311,14 +320,14 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
                 true
             }
         } catch (e: ExposedSQLException) {
-            if (e.sqlState == UNIQUE_VIOLATION || e.sqlState == SERIALIZATION_FAILURE) {
+            if (e.sqlState == UNIQUE_VIOLATION) {
                 return false
             }
             throw e
         }
     }
 
-    override fun exists(accountName: String): Boolean = transaction {
+    override fun exists(accountName: String): Boolean = reading {
         val lower = accountName.lowercase()
         AccountsTable
             .select(AccountsTable.id)
@@ -326,12 +335,12 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             .count() > 0
     }
 
-    override fun load(accountName: String): PlayerSave? = transaction {
+    override fun load(accountName: String): PlayerSave? = reading {
         val lower = accountName.lowercase()
         val playerRow = AccountsTable
             .selectAll()
             .where { LowerCase(AccountsTable.name) eq lower }
-            .singleOrNull() ?: return@transaction null
+            .singleOrNull() ?: return@reading null
         val playerId = playerRow[AccountsTable.id]
         val experience = loadExperience(playerId)
         val blocked = playerRow[AccountsTable.blockedSkills]
@@ -347,7 +356,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         val kills = loadKills(playerId)
         val records = loadRecords(playerId)
         val recentEvents = loadRecentEvents(playerId)
-        return@transaction PlayerSave(
+        return@reading PlayerSave(
             name = playerRow[AccountsTable.name],
             password = playerRow[AccountsTable.passwordHash],
             tile = Tile(playerRow[AccountsTable.tile]),
@@ -595,7 +604,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
      * Loads every table once and groups the rows by player, rather than querying each child table
      * per account (a dozen queries per player).
      */
-    override fun accounts(): List<PlayerSave> = transaction {
+    override fun accounts(): List<PlayerSave> = reading {
         val experience = ExperienceTable.selectAll().associate { it[ExperienceTable.playerId] to experience(it) }
         val levels = LevelsTable.selectAll().associate { it[LevelsTable.playerId] to levels(it) }
         val variables = VariablesTable.selectAll().groupBy({ it[VariablesTable.playerId] }, { it[VariablesTable.name] to variable(it) })
@@ -799,7 +808,6 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         }
 
         private const val UNIQUE_VIOLATION = "23505"
-        private const val SERIALIZATION_FAILURE = "40001"
 
         internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, NamesTable, LoginAttemptsTable, ExchangeLeaderTable, ExchangeRequestsTable, ExchangeFillsTable, ExchangeLimitsTable, ExchangePricesTable)
 
