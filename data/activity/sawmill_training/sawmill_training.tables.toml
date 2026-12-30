@@ -1,0 +1,89 @@
+# https://runescape.wiki/w/Sawmill_training?oldid=3678029
+[sawmill_cuts]
+planks = "list<item>"
+xp = "int"
+chance = "range"
+second_chance = "range"
+minimum = "int"
+maximum = "int"
+per_cut = "int"
+
+# The minimum and maximum are the planks a job can ask for, tooth planks are worked out from groove planks.
+# Chances are of not ruining each side, fitted so 27 planks give the amounts listed for levels 80 to 99
+[.straight]
+planks = ["short_plank", "long_plank"]
+xp = 150
+chance = [47, 243]
+second_chance = [47, 243]
+minimum = 10
+maximum = 65
+per_cut = 1
+
+[.diagonal]
+planks = ["diagonal_cut_plank", "diagonal_cut_plank"]
+xp = 180
+chance = [134, 253]
+second_chance = [134, 253]
+minimum = 10
+maximum = 80
+per_cut = 2
+
+[.curve]
+planks = ["curved_plank"]
+xp = 220
+chance = [8, 220]
+minimum = 10
+maximum = 60
+per_cut = 1
+
+[.tooth_and_groove]
+planks = ["tooth_plank", "groove_plank"]
+xp = 250
+chance = [71, 205]
+second_chance = [81, 215]
+minimum = 10
+maximum = 60
+per_cut = 1
+
+# Cuts are how many planks a job takes if none are ruined. Guessed from the jobs in recordings:
+# large jobs of 108, 110, 115 and 123 cuts and a quick job of 60.
+[sawmill_jobs]
+cuts = "int"
+xp = "int"
+
+[.quick]
+cuts = 60
+xp = 4395
+
+[.large]
+cuts = 115
+xp = 8580
+
+[sawmill_planks]
+row_id = "item"
+type = "string"
+limit = "int"
+
+[.short_plank]
+type = "short"
+limit = 63
+
+[.long_plank]
+type = "long"
+limit = 63
+
+[.diagonal_cut_plank]
+type = "diagonal"
+limit = 127
+
+[.tooth_plank]
+type = "tooth"
+limit = 63
+
+[.groove_plank]
+type = "groove"
+limit = 63
+
+[.curved_plank]
+type = "curved"
+limit = 63

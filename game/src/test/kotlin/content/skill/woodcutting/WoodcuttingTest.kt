@@ -12,7 +12,9 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 internal class WoodcuttingTest : WorldTest() {
 
@@ -30,6 +32,25 @@ internal class WoodcuttingTest : WorldTest() {
         assertTrue(player.inventory.contains("logs"))
         assertTrue(player.experience.get(Skill.Woodcutting) > 0)
         assertNotEquals(tree.id, GameObjects.getLayer(tile, ObjectLayer.GROUND)?.id)
+    }
+
+    @Test
+    fun `Lumberjack clothes give extra experience`() {
+        val player = createPlayer(emptyTile)
+        assertEquals(1.0, Woodcutting.lumberjackBonus(player))
+        player.equipment.set(EquipSlot.Hat.index, "lumberjack_hat")
+        assertEquals(1.004, Woodcutting.lumberjackBonus(player), 0.00001)
+        player.equipment.set(EquipSlot.Chest.index, "lumberjack_top")
+        player.equipment.set(EquipSlot.Legs.index, "lumberjack_legs")
+        assertEquals(1.018, Woodcutting.lumberjackBonus(player), 0.00001)
+        player.equipment.set(EquipSlot.Feet.index, "lumberjack_boots")
+        assertEquals(1.025, Woodcutting.lumberjackBonus(player), 0.00001)
+
+        player.levels.set(Skill.Woodcutting, 100)
+        player.inventory.add("bronze_hatchet")
+        player.objectOption(createObject("tree", emptyTile.addY(1)), "Chop down")
+        tickIf { !player.inventory.contains("logs") }
+        assertEquals(25.6, player.experience.get(Skill.Woodcutting), 0.06)
     }
 
     @Test

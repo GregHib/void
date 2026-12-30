@@ -1,0 +1,76 @@
+[sawmill_pick_up]
+id = 8908
+
+[sawmill_load_hopper]
+id = 12398
+
+[sawmill_hopper_logs]
+id = 12401
+
+[sawmill_conveyor_logs]
+id = 12395
+
+# Ticks are when to start the next loop, as cuts are every two ticks they're rounded to an even number
+[saw_straight_cut]
+id = 12361
+ticks = 2
+
+[saw_straight_cut_loop]
+id = 12377
+ticks = 2
+
+[saw_diagonal_cut]
+id = 12362
+ticks = 4
+
+[saw_diagonal_cut_loop]
+id = 12378
+ticks = 4
+
+[saw_curve_cut]
+id = 12363
+ticks = 4
+
+[saw_curve_cut_loop]
+id = 12379
+ticks = 4
+
+[saw_tooth_and_groove_cut]
+id = 12364
+ticks = 4
+
+[saw_tooth_and_groove_cut_loop]
+id = 12380
+ticks = 4
+
+[crystal_saw_straight_cut]
+id = 12365
+ticks = 2
+
+[crystal_saw_straight_cut_loop]
+id = 12381
+ticks = 2
+
+[crystal_saw_diagonal_cut]
+id = 12366
+ticks = 4
+
+[crystal_saw_diagonal_cut_loop]
+id = 12382
+ticks = 4
+
+[crystal_saw_curve_cut]
+id = 12367
+ticks = 4
+
+[crystal_saw_curve_cut_loop]
+id = 12383
+ticks = 4
+
+[crystal_saw_tooth_and_groove_cut]
+id = 12368
+ticks = 4
+
+[crystal_saw_tooth_and_groove_cut_loop]
+id = 12384
+ticks = 4

@@ -1,0 +1,71 @@
+# Examines: https://runescape.wiki/w/Transcript:Examine/Scenery
+[sawmill_job_board]
+id = 46296
+examine = "I can see the available jobs here."
+
+[sawmill_log_stack]
+id = 46297
+examine = "Phew! These look heavy."
+
+[sawmill_conveyor_belt]
+id = 46298
+examine = "What's powering it?"
+
+[sawmill_conveyor_belt_2]
+id = 46299
+examine = "What's powering it?"
+
+[sawmill_workbench]
+id = 46300
+examine = "A place to cut planks."
+
+[sawmill_cart]
+id = 46303
+examine = "A cart containing finished planks."
+
+[sawmill_hopper]
+id = 46304
+examine = "Logs go in, planks come out. It's like magic!"
+
+[sawmill_plank_stack]
+id = 46309
+
+[sawmill_plank_stack_empty]
+id = 46310
+examine = "This is where the finished planks end up."
+
+[sawmill_plank_stack_1]
+id = 46311
+examine = "A small stack of completed planks."
+
+[sawmill_plank_stack_2]
+id = 46312
+examine = "A small stack of completed planks."
+
+[sawmill_plank_stack_3]
+id = 46313
+examine = "A stack of completed planks."
+
+[sawmill_plank_stack_4]
+id = 46314
+examine = "A stack of completed planks."
+
+[sawmill_plank_stack_5]
+id = 46315
+examine = "A large stack of completed planks."
+
+[sawmill_plank_stack_6]
+id = 46316
+examine = "A large stack of completed planks."
+
+[sawmill_saw_crate]
+id = 46317
+examine = "An old crate full of saws."
+
+[sawmill_woodcutting_notes]
+id = 46285
+examine = "There's a poster here titled 'Sawmill Work Experience'."
+
+[sawmill_stool]
+id = 46284
+examine = "A wooden stool."

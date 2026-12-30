@@ -1,0 +1,114 @@
+# Planks needed for the job, stored as (planks / 5) - 1. Holds the quick job on offer until one is taken.
+[sawmill_target_short]
+id = 4208
+format = "int"
+persist = true
+
+[sawmill_target_long]
+id = 4209
+format = "int"
+persist = true
+
+[sawmill_target_diagonal]
+id = 4210
+format = "int"
+persist = true
+
+[sawmill_target_tooth]
+id = 4211
+format = "int"
+persist = true
+
+[sawmill_target_groove]
+id = 4212
+format = "int"
+persist = true
+
+[sawmill_target_curved]
+id = 4213
+format = "int"
+persist = true
+
+# Planks waiting at the end of the conveyor belt
+[sawmill_planks]
+id = 4214
+format = "int"
+persist = true
+
+[sawmill_job]
+id = 4215
+format = "boolean"
+persist = true
+
+[sawmill_large_job]
+id = 5007
+format = "boolean"
+persist = true
+
+# Planks in the cart
+[sawmill_cart_short]
+id = 4216
+format = "int"
+persist = true
+
+[sawmill_cart_long]
+id = 4217
+format = "int"
+persist = true
+
+[sawmill_cart_diagonal]
+id = 4218
+format = "int"
+persist = true
+
+[sawmill_cart_tooth]
+id = 4219
+format = "int"
+persist = true
+
+[sawmill_cart_groove]
+id = 4220
+format = "int"
+persist = true
+
+[sawmill_cart_curved]
+id = 5008
+format = "int"
+persist = true
+
+# The large job on offer, stored the same as the targets
+[sawmill_large_short]
+id = 5009
+format = "int"
+persist = true
+
+[sawmill_large_long]
+id = 5010
+format = "int"
+persist = true
+
+[sawmill_large_diagonal]
+id = 5011
+format = "int"
+persist = true
+
+[sawmill_large_tooth]
+id = 6507
+format = "int"
+persist = true
+
+[sawmill_large_groove]
+id = 6508
+format = "int"
+persist = true
+
+[sawmill_large_curved]
+id = 6509
+format = "int"
+persist = true
+
+# Whether there are jobs up on the board
+[sawmill_offers]
+id = 6510
+format = "boolean"
+persist = true

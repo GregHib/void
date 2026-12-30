@@ -271,6 +271,3 @@ id = 772
 id = 10
 inventory = "returned_lent_items"
 
-[loan_return_side]
-id = 771
-
