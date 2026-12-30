@@ -24,7 +24,7 @@ data class BotLoadout(val options: List<Pair<Loadout, Int>>) : Condition(90) {
             }
             val id = player.equipped(slot).id
             val candidates = spec.candidates
-            if (!candidates.contains(id) && !(id.isEmpty() && candidates.contains("empty"))) {
+            if (!spec.item(candidates.toSet()).matches(id) && !(id.isEmpty() && candidates.contains("empty"))) {
                 return false
             }
         }

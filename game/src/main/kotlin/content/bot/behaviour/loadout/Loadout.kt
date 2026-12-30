@@ -108,7 +108,7 @@ data class Loadout(
      */
     fun bind(player: Player, obtain: (id: String, amount: Int) -> Boolean): Map<EquipSlot, BotItem> = select(
         player,
-        owned = { id, amount -> player.ownsItem(id, amount) },
+        owned = { id, amount -> owns(player, id, amount) },
         obtain = obtain,
     )
 
@@ -117,9 +117,23 @@ data class Loadout(
      */
     fun bindInventory(player: Player, obtain: (id: String, amount: Int) -> Boolean): List<BotItem> = selectInventory(
         player,
-        owned = { id, amount -> player.ownsItem(id, amount) },
+        owned = { id, amount -> owns(player, id, amount) },
         obtain = obtain,
     )
+
+    /**
+     * Whether [player] has [id], whether it has been used already or not
+     */
+    private fun owns(player: Player, id: String, amount: Int): Boolean {
+        if (player.ownsItem(id, amount)) {
+            return true
+        }
+        if (ItemDefinitions.getOrNull(id)?.contains("deplete") != true) {
+            return false
+        }
+        val item = BotItem(setOf(id))
+        return listOf(player.equipment, player.inventory, player.bank).any { inventory -> inventory.items.any { item.matches(it.id) } }
+    }
 
     /**
      * Every item which could be carried, with all candidates for each [inventory] entry

@@ -9,7 +9,6 @@ import content.bot.behaviour.condition.BotItem
 import content.bot.behaviour.condition.Condition
 import world.gregs.voidps.engine.client.instruction.InterfaceHandler
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
-import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.item.slot
@@ -50,14 +49,14 @@ data class BotSwitchSetup(
     private fun swapNextSlot(player: Player, world: BotWorld): SwapResult {
         for ((slot, entry) in equipment) {
             val worn = player.equipped(slot)
-            if (matches(entry, worn.id)) continue
+            if (entry.matches(worn.id)) continue
             val inv = player.inventory
             var invSlot = -1
             var invItemId = -1
             for (index in inv.indices) {
                 val item = inv[index]
                 if (item.slot != slot) continue
-                if (!matches(entry, item.id)) continue
+                if (!entry.matches(item.id)) continue
                 invSlot = index
                 invItemId = item.def.id
                 break
@@ -67,14 +66,6 @@ data class BotSwitchSetup(
         }
         return SwapResult.NONE
     }
-
-    /**
-     * Barrows armour turns into another item as soon as it's worn in combat
-     */
-    private fun matches(entry: BotItem, id: String) = entry.ids.contains(id) ||
-        (id.isNotEmpty() && entry.ids.any { generateSequence(it, ::degraded).contains(id) })
-
-    private fun degraded(id: String): String? = ItemDefinitions.get(id).getOrNull<String>("degrade")?.takeIf { it != "destroy" && !it.endsWith("_broken") }
 
     private fun dispatchEquip(player: Player, world: BotWorld, slot: EquipSlot, invSlot: Int, invItemId: Int): SwapResult {
         val componentDef = InterfaceDefinitions.getComponent("inventory", "inventory") ?: return SwapResult.Failed
