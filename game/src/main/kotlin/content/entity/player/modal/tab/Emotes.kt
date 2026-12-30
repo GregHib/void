@@ -48,6 +48,10 @@ class Emotes : Script {
         }
 
         interfaceOption(id = "emotes:*") {
+            if (get("gop_playing", false)) {
+                message("<red>You might miss out on the game if you start messing around.")
+                return@interfaceOption
+            }
             val id = it.option.toSnakeCase()
             val componentId = InterfaceDefinitions.getComponent(it.id, it.component)!!
             if (componentId.index > 23 && !unlocked(id, it.option)) {

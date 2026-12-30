@@ -1,2 +1,62 @@
-[barrier]
+[gop_barrier_set_green]
+id = 1749
+
+[gop_barrier_set_yellow]
+id = 1750
+
+[gop_barrier_remove_green]
+id = 1751
+
+[gop_barrier_remove_yellow]
 id = 1752
+
+[gop_attract_green]
+id = 1753
+
+[gop_repell_green]
+id = 1754
+
+[gop_attract_yellow]
+id = 1755
+
+[gop_repell_yellow]
+id = 1756
+
+[gop_green_projectile]
+id = 1757
+
+[gop_yellow_projectile]
+id = 1758
+
+# Not seen in recordings of the live game, but everyone recorded was level 50 Runecrafting.
+# Guessed to be for higher levels as they move orbs faster https://www.runehq.com/minigame/the-great-orb-project
+# There is also an unused smaller size, repel 1759 (green) and 1760 (yellow), attract 1765 (green) and 1766 (yellow)
+[gop_repell_medium_green]
+id = 1761
+
+[gop_repell_medium_yellow]
+id = 1762
+
+[gop_attract_medium_green]
+id = 1767
+
+[gop_attract_medium_yellow]
+id = 1768
+
+[gop_repell_large_green]
+id = 1763
+
+[gop_repell_large_yellow]
+id = 1764
+
+[gop_attract_large_green]
+id = 1769
+
+[gop_attract_large_yellow]
+id = 1770
+
+[teleport_rc_guild]
+id = 1771
+
+[teleport_land_rc_guild]
+id = 1772

@@ -1,0 +1,94 @@
+# The altars in the order they're visited
+# arrival is where players enter the temple and also where the portal to the next altar opens
+[great_orb_project_altars]
+altar = "tile"
+arrival = "tile"
+rune_model = "int"
+members = "boolean"
+
+[.air]
+altar = { x = 2843, y = 4833 }
+arrival = { x = 2841, y = 4829 }
+rune_model = 2405
+
+[.mind]
+altar = { x = 2785, y = 4840 }
+arrival = { x = 2793, y = 4828 }
+rune_model = 2481
+
+[.water]
+altar = { x = 3483, y = 4835 }
+arrival = { x = 3494, y = 4832 }
+rune_model = 2652
+
+[.earth]
+altar = { x = 2657, y = 4840 }
+arrival = { x = 2655, y = 4830 }
+rune_model = 2737
+
+[.fire]
+altar = { x = 2584, y = 4837 }
+arrival = { x = 2577, y = 4846 }
+rune_model = 2399
+
+[.body]
+altar = { x = 2522, y = 4839 }
+arrival = { x = 2521, y = 4834 }
+rune_model = 2340
+
+[.chaos]
+altar = { x = 2270, y = 4841 }
+# Guessed, players normally arrive upstairs
+arrival = { x = 2271, y = 4838 }
+rune_model = 2707
+members = true
+
+[.nature]
+altar = { x = 2399, y = 4840 }
+arrival = { x = 2400, y = 4835 }
+rune_model = 2734
+members = true
+
+[great_orb_project_teams]
+winner_model = "int"
+
+[.yellow]
+winner_model = 41480
+
+[.green]
+winner_model = 41479
+
+# Wands by lowest Runecrafting level, only the first is from recordings of the live game as everyone was level 50.
+# The rest are guessed, with levels an even split of 50 to 99
+# tiles is how far an orb moves every two ticks, and in total for a click on an opposing orb
+[great_orb_project_wands]
+level = "int"
+tiles = "int"
+attract_anim = "string"
+repel_anim = "string"
+attract_gfx = "string"
+repel_gfx = "string"
+
+[.slow]
+level = 1
+tiles = 2
+attract_anim = "rcguild_player_attract_ready"
+repel_anim = "rcguild_player_attract_ready"
+attract_gfx = "gop_attract"
+repel_gfx = "gop_repell"
+
+[.medium]
+level = 66
+tiles = 3
+attract_anim = "rcguild_player_wand_attract"
+repel_anim = "rcguild_player_wand_repel"
+attract_gfx = "gop_attract_medium"
+repel_gfx = "gop_repell_medium"
+
+[.fast]
+level = 83
+tiles = 4
+attract_anim = "rcguild_player_wand_attract"
+repel_anim = "rcguild_player_wand_repel"
+attract_gfx = "gop_attract_large"
+repel_gfx = "gop_repell_large"

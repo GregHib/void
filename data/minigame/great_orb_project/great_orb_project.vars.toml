@@ -1,0 +1,17 @@
+# Epoch seconds until a player who abandoned a game can join another
+[gop_penalty]
+format = "int"
+persist = true
+
+# Whether a senior wizard has explained the rules
+[gop_rules_explained]
+format = "boolean"
+persist = true
+
+# What the player's game is currently doing: waiting, countdown, portal, round, interval or finished
+[gop_stage]
+format = "string"
+
+# Whether the player's game has left the guild for the first altar
+[gop_playing]
+format = "boolean"

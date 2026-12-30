@@ -1,0 +1,55 @@
+[gop_wand]
+id = 5093
+format = "list"
+values = [
+    "none",
+    "attractor",
+    "repeller",
+    "hidden",
+]
+
+[gop_activity]
+id = 6457
+format = "int" # max 1000
+
+[gop_team]
+id = 5095
+format = "list"
+values = ["", "yellow", "green"]
+
+[gop_activity_warned]
+id = 6458
+format = "boolean"
+
+# Whether the player has moved an orb at each altar this game
+[gop_contributed_air]
+id = 5096
+format = "boolean"
+
+[gop_contributed_mind]
+id = 5097
+format = "boolean"
+
+[gop_contributed_water]
+id = 5098
+format = "boolean"
+
+[gop_contributed_earth]
+id = 5099
+format = "boolean"
+
+[gop_contributed_fire]
+id = 5100
+format = "boolean"
+
+[gop_contributed_body]
+id = 5101
+format = "boolean"
+
+[gop_contributed_chaos]
+id = 5102
+format = "boolean"
+
+[gop_contributed_nature]
+id = 5103
+format = "boolean"

@@ -82,7 +82,7 @@ class Runecrafting : Script {
                     message("You need pure essence to bind $combination runes.")
                 }
                 TransactionError.None -> {
-                    exp(Skill.Runecrafting, (combo.int("${item.id}_xp") / 10.0) * successes)
+                    exp(Skill.Runecrafting, (combo.int("${item.id}_xp") / 10.0) * successes * experienceMultiplier(this))
                     if (bindingNecklace && equipment.discharge(this, EquipSlot.Amulet.index)) {
                         val charge = equipment.charges(this, EquipSlot.Amulet.index)
                         if (charge > 0) {
@@ -124,7 +124,7 @@ class Runecrafting : Script {
                 player.message("You don't have any rune essences to bind.")
             }
             TransactionError.None -> {
-                player.exp(Skill.Runecrafting, (rune.int("xp") / 10.0) * essence)
+                player.exp(Skill.Runecrafting, (rune.int("xp") / 10.0) * essence * experienceMultiplier(player))
                 player.anim("bind_runes")
                 player.gfx("bind_runes")
                 player.sound("bind_runes")
@@ -134,6 +134,9 @@ class Runecrafting : Script {
         }
         player.softTimers.stop("runecrafting")
     }
+
+    // Doubled at any altar during the Great Orb Project https://runescape.wiki/w/The_Great_Orb_Project
+    private fun experienceMultiplier(player: Player) = if (player["gop_playing", false]) 2 else 1
 
     private fun multiplier(player: Player, list: List<Int>?): Int {
         val sorted = list?.withIndex()?.sortedByDescending { it.index } ?: return 1

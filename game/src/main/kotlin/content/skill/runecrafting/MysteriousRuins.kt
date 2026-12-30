@@ -44,7 +44,9 @@ class MysteriousRuins(val teleports: ObjectTeleports) : Script {
         }
 
         itemOnObjectOperate("*_talisman", "*_altar_ruins") { (target, item) ->
-            if (target.id != "${item.id.removeSuffix("_talisman")}_altar_ruins") {
+            val type = item.id.removeSuffix("_talisman")
+            if (target.id != "${type}_altar_ruins" && type != "omni") {
+                // TODO proper message
                 return@itemOnObjectOperate
             }
             message("You hold the ${item.id.toSentenceCase()} towards the mysterious ruins.")
@@ -62,6 +64,10 @@ class MysteriousRuins(val teleports: ObjectTeleports) : Script {
         }
 
         objTeleportTakeOff("Enter", "*_altar_portal") { target, option ->
+            if (get("gop_playing", false)) {
+                quitGreatOrbProject()
+                return@objTeleportTakeOff Teleport.CANCEL
+            }
             if (target.id == "chaos_altar_portal" && !hasClock("chaos_altar_skip")) {
                 statement("Warning! This portal will teleport you into the Wilderness.")
                 choice("Are you sure you wish to use this portal?") {
@@ -95,6 +101,18 @@ class MysteriousRuins(val teleports: ObjectTeleports) : Script {
                 return@objTeleportTakeOff Teleport.CANCEL
             }
             return@objTeleportTakeOff Teleport.CONTINUE
+        }
+    }
+
+    private suspend fun Player.quitGreatOrbProject() {
+        statement("You will quit the game and be teleported back to the guild if you leave through this portal.")
+        choice {
+            option("Leave anyway.") {
+                clear("gop_team")
+            }
+            option("Stay.") {
+                message("You decide to stay in the temple.", ChatType.Filter)
+            }
         }
     }
 

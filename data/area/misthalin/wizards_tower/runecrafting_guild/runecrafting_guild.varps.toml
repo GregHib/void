@@ -1,0 +1,4 @@
+# The reward shop refreshes its prices when this changes
+[gop_reward_item]
+id = 1278
+format = "int"

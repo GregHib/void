@@ -1,0 +1,7 @@
+[gop_reward_amount]
+format = "int"
+
+# Whether Wizard Elriss has welcomed the player to the guild
+[runecrafting_guild_welcomed]
+format = "boolean"
+persist = true

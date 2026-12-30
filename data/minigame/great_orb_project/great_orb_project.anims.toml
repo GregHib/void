@@ -1,0 +1,143 @@
+
+ # 10113 teleport land hist_player_teleport_rev
+ # 10114 portal land hist_player_exit_portal
+
+ [rcguild_player_attract_ready]
+ id = 10132
+
+ # Name guessed, lasts as long as the higher level repel gfx
+ [rcguild_player_wand_repel]
+ id = 10172
+
+ [rcguild_player_wand_attract]
+ id = 10173
+
+ [teleport_rc_guild]
+ id = 10180
+
+ [teleport_land_rc_guild] # Def not correct anims, should be hands up!
+ id = 10182
+
+ [set_barrier]
+ id = 10184
+
+ [remove_barrier]
+ id = 10186
+
+ [distract]
+ id = 10202
+
+# The names below are from the live game
+[rcguild_orb_despawn]
+id = 10135
+
+[rcguild_orb_spawn]
+id = 10137
+
+[rcguild_timer_32]
+id = 10139
+
+[rcguild_timer_31]
+id = 10140
+
+[rcguild_timer_30]
+id = 10141
+
+[rcguild_timer_29]
+id = 10142
+
+[rcguild_timer_28]
+id = 10143
+
+[rcguild_timer_27]
+id = 10144
+
+[rcguild_timer_26]
+id = 10145
+
+[rcguild_timer_25]
+id = 10146
+
+[rcguild_timer_24]
+id = 10147
+
+[rcguild_timer_23]
+id = 10148
+
+[rcguild_timer_22]
+id = 10149
+
+[rcguild_timer_21]
+id = 10150
+
+[rcguild_timer_20]
+id = 10151
+
+[rcguild_timer_19]
+id = 10152
+
+[rcguild_timer_18]
+id = 10153
+
+[rcguild_timer_17]
+id = 10154
+
+[rcguild_timer_16]
+id = 10155
+
+[rcguild_timer_15]
+id = 10156
+
+[rcguild_timer_14]
+id = 10157
+
+[rcguild_timer_13]
+id = 10158
+
+[rcguild_timer_12]
+id = 10159
+
+[rcguild_timer_11]
+id = 10160
+
+[rcguild_timer_10]
+id = 10161
+
+[rcguild_timer_9]
+id = 10162
+
+[rcguild_timer_8]
+id = 10163
+
+[rcguild_timer_7]
+id = 10164
+
+[rcguild_timer_6]
+id = 10165
+
+[rcguild_timer_5]
+id = 10166
+
+[rcguild_timer_4]
+id = 10167
+
+[rcguild_timer_3]
+id = 10168
+
+[rcguild_timer_2]
+id = 10169
+
+[rcguild_timer_1]
+id = 10170
+
+[rcguild_timer_30sec_1]
+id = 10217
+
+[rcguild_timer_30sec_2]
+id = 10218
+
+[rcguild_timer_30sec_3]
+id = 10219
+
+[rcguild_timer_30sec_4]
+id = 10220

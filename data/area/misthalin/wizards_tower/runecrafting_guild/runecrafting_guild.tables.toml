@@ -1,0 +1,198 @@
+[rc_guild_map]
+text = "string"
+
+[.air]
+text = "South-west of Varrock"
+
+[.earth]
+text = "North-east of Varrock"
+
+[.mind]
+text = "Near Goblin Village."
+
+[.fire]
+text = "Near the entrance to the Duel Arena."
+
+[.cosmic]
+text = "Located in Zanaris. Zanaris can be reached through Lumbridge Swamp."
+
+[.nature]
+text = "North-east of Shilo Village."
+
+[.chaos]
+text = "South-east of the Dark Warriors' Fortress."
+
+[.law]
+text = "Located on Entrana."
+
+[.death]
+text = "Located in the Light Temple. Reached via the Underground Pass."
+
+[.blood]
+text = "Morytania, beneath the Hollows/Meiyerditch."
+
+[.body]
+text = "Near Barbarian Village."
+
+[.water]
+text = "In Lumbridge Swamp."
+
+[.omni]
+text = "All the altars of Gielinor."
+
+# Token costs from enum 1680, keyed by the interface component
+[rc_guild_rewards]
+item = "item"
+cost = "int"
+
+[.air_talisman]
+item = "air_talisman"
+cost = 50
+
+[.mind_talisman]
+item = "mind_talisman"
+cost = 50
+
+[.water_talisman]
+item = "water_talisman"
+cost = 50
+
+[.earth_talisman]
+item = "earth_talisman"
+cost = 50
+
+[.fire_talisman]
+item = "fire_talisman"
+cost = 50
+
+[.body_talisman]
+item = "body_talisman"
+cost = 50
+
+[.cosmic_talisman]
+item = "cosmic_talisman"
+cost = 125
+
+[.chaos_talisman]
+item = "chaos_talisman"
+cost = 125
+
+[.nature_talisman]
+item = "nature_talisman"
+cost = 125
+
+[.law_talisman]
+item = "law_talisman"
+cost = 125
+
+[.hat_blue]
+item = "runecrafter_hat_blue_goggles_on"
+cost = 1000
+
+[.robe_blue]
+item = "runecrafter_robe_blue"
+cost = 1000
+
+[.bottoms_blue]
+item = "runecrafter_skirt_blue"
+cost = 1000
+
+[.gloves_blue]
+item = "runecrafter_gloves_blue"
+cost = 1000
+
+[.hat_yellow]
+item = "runecrafter_hat_yellow_goggles_on"
+cost = 1000
+
+[.robe_yellow]
+item = "runecrafter_robe_yellow"
+cost = 1000
+
+[.bottoms_yellow]
+item = "runecrafter_skirt_yellow"
+cost = 1000
+
+[.gloves_yellow]
+item = "runecrafter_gloves_yellow"
+cost = 1000
+
+[.hat_green]
+item = "runecrafter_hat_green_goggles_on"
+cost = 1000
+
+[.robe_green]
+item = "runecrafter_robe_green"
+cost = 1000
+
+[.bottoms_green]
+item = "runecrafter_skirt_green"
+cost = 1000
+
+[.gloves_green]
+item = "runecrafter_gloves_green"
+cost = 1000
+
+[.air_teleport]
+item = "air_altar_teleport"
+cost = 30
+
+[.mind_teleport]
+item = "mind_altar_teleport"
+cost = 32
+
+[.water_teleport]
+item = "water_altar_teleport"
+cost = 34
+
+[.earth_teleport]
+item = "earth_altar_teleport"
+cost = 36
+
+[.fire_teleport]
+item = "fire_altar_teleport"
+cost = 37
+
+[.body_teleport]
+item = "body_altar_teleport"
+cost = 38
+
+[.cosmic_teleport]
+item = "cosmic_altar_teleport"
+cost = 39
+
+[.chaos_teleport]
+item = "chaos_altar_teleport"
+cost = 40
+
+[.nature_teleport]
+item = "nature_altar_teleport"
+cost = 42
+
+[.law_teleport]
+item = "law_altar_teleport"
+cost = 43
+
+[.astral_teleport]
+item = "astral_altar_teleport"
+cost = 41
+
+[.death_teleport]
+item = "death_altar_teleport"
+cost = 44
+
+[.blood_teleport]
+item = "blood_altar_teleport"
+cost = 45
+
+[.guild_teleport]
+item = "runecrafting_guild_teleport"
+cost = 15
+
+[.staff_blank]
+item = "runecrafting_staff"
+cost = 10000
+
+[.rune_essence]
+item = "rune_essence_noted"
+cost = 1

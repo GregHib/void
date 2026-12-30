@@ -54,6 +54,18 @@ class Equipping : Script {
                 equipment.clear(slot)
                 return@itemOption
             }
+            if (item.id.startsWith("runecrafter_hat_the_great_orb_project_")) {
+                message("<red>You can't remove that hat during the game.")
+                return@itemOption
+            }
+            if (slot == EquipSlot.Weapon.index && item.id.endsWith("_repeller")) {
+                message("<red>You cannot remove the repeller wand, except by replacing it with the attractor wand.")
+                return@itemOption
+            }
+            if (slot == EquipSlot.Weapon.index && item.id.endsWith("_attractor")) {
+                message("<red>You cannot remove the attractor wand, except by replacing it with the repeller wand.")
+                return@itemOption
+            }
             if (item.id == "rubber_chicken" || item.id == "easter_carrot") {
                 options.remove("Whack")
             }
@@ -106,12 +118,24 @@ class Equipping : Script {
             player.message("You can't wear any armour in the fencing ring.")
             return
         }
+        if (item.slot == EquipSlot.Hat && player.equipped(EquipSlot.Hat).id.startsWith("runecrafter_hat_the_great_orb_project_")) {
+            player.message("<red>You can't remove that hat during the game.")
+            return
+        }
         if (item.id.endsWith("goblin_mail")) {
             player.message("That armour is too small for a human.")
             return
         }
         if (item.id.startsWith("falconers_glove")) {
             player.message("You need Matthias to provide you with a bird before you can wear that.")
+            return
+        }
+        if (item.slot == EquipSlot.Weapon && player.equipped(EquipSlot.Weapon).id.endsWith("_repeller") && !item.id.endsWith("_attractor")) {
+            player.message("<red>You cannot remove the repeller wand, except by replacing it with the attractor wand.")
+            return
+        }
+        if (item.slot == EquipSlot.Weapon && player.equipped(EquipSlot.Weapon).id.endsWith("_attractor") && !item.id.endsWith("_repeller")) {
+            player.message("<red>You cannot remove the attractor wand, except by replacing it with the repeller wand.")
             return
         }
         if ((item.slot == EquipSlot.Weapon || item.slot == EquipSlot.Shield) && player.equipped(EquipSlot.Weapon).id.startsWith("falconers_glove")) {

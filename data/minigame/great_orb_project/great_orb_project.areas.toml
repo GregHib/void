@@ -1,0 +1,40 @@
+# Part of each rune temple orbs appear in
+[great_orb_project_air]
+x = [2838, 2850]
+y = [4826, 4841]
+level = 0
+
+[great_orb_project_mind]
+x = [2776, 2796]
+y = [4834, 4846]
+level = 0
+
+[great_orb_project_water]
+x = [3476, 3492]
+y = [4830, 4843]
+level = 0
+
+[great_orb_project_earth]
+x = [2651, 2665]
+y = [4831, 4846]
+level = 0
+
+[great_orb_project_fire]
+x = [2578, 2591]
+y = [4833, 4845]
+level = 0
+
+[great_orb_project_body]
+x = [2515, 2530]
+y = [4834, 4846]
+level = 0
+
+[great_orb_project_chaos]
+x = [2262, 2279]
+y = [4837, 4846]
+level = 0
+
+[great_orb_project_nature]
+x = [2392, 2408]
+y = [4835, 4846]
+level = 0
