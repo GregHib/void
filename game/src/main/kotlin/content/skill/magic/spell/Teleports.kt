@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit
 class Teleports : Script {
 
     private val restricted = listOf("modern", "ancient", "lunar", "scroll", "tablet", "jewellery", "ectophial", "skull_sceptre", "pharaohs_sceptre")
-    private val dragonstone = listOf("amulet_of_glory", "combat_bracelet", "skills_necklace", "ring_of_wealth")
+    private val level30 = listOf("amulet_of_glory", "combat_bracelet", "skills_necklace", "ring_of_wealth", "ring_of_life")
 
     init {
         interfaceOption("Cast", "*_spellbook:*_teleport") {
@@ -141,8 +141,8 @@ class Teleports : Script {
             player.message("A magical force has stopped you from teleporting.")
             return true
         }
-        // Charged dragonstone jewellery works up to level 30
-        val limit = if (dragonstone.any { item.startsWith(it) }) 30 else 20
+        // Charged dragonstone jewellery and the ring of life work up to level 30
+        val limit = if (level30.any { item.startsWith(it) }) 30 else 20
         if (player.inWilderness && player.wildernessLevel > limit) {
             player.message("A mysterious force prevents you from teleporting.") // Wording unconfirmed for 2011
             return true
