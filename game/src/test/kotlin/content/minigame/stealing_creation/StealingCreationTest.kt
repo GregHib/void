@@ -354,6 +354,67 @@ internal class StealingCreationTest : WorldTest() {
     }
 
     @Test
+    fun `Everything carried and worn lands where a player falls for their killer alone, then everyone`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(3))
+        red.running = true
+        red.inventory.add("sacred_clay_class_1", 3)
+        red.inventory.add("arrows_class_5", 60)
+        red.equipment.set(EquipSlot.Weapon.index, "staff_class_3")
+        red.walk(middle.addX(-8))
+        tick(2)
+        val hit = red.tile
+
+        red.damage(10_000, source = blue)
+        tick()
+        // Still had a step to finish
+        val fell = red.tile
+        assertNotEquals(hit, fell)
+        tickIf(10) { red.dead }
+
+        assertTrue(FloorItems.at(hit).isEmpty())
+        val dropped = FloorItems.at(fell).toList()
+        assertEquals(mapOf("sacred_clay_class_1" to 3, "arrows_class_5" to 60, "staff_class_3" to 1), dropped.groupBy { it.id }.mapValues { (_, items) -> items.sumOf { it.amount } })
+        assertTrue(dropped.all { it.owner == blue.accountName })
+        // Only the cape stays on
+        assertTrue(red.inventory.isEmpty())
+        assertEquals(listOf("cape_stealing_creation_red"), red.equipment.items.filter { it.isNotEmpty() }.map { it.id })
+
+        // A minute for the killer and another for anyone
+        tick(98)
+        assertTrue(dropped.all { it.owner == blue.accountName })
+        tick(4)
+        assertTrue(FloorItems.at(fell).containsAll(dropped))
+        assertTrue(dropped.all { it.owner == null })
+        tick(100)
+        assertTrue(FloorItems.at(fell).isEmpty())
+    }
+
+    @Test
+    fun `Protect item keeps the most valuable thing carried or worn`() {
+        val (blue, red) = start()
+        val npc = StealingCreation.controller(blue)!!
+        val middle = StealingCreation.origin(npc).add(30, 30)
+        blue.tele(middle)
+        red.tele(middle.addX(1))
+        red.inventory.add("sacred_clay_class_5", 2)
+        red.inventory.add("arrows_class_5", 60)
+        red.equipment.set(EquipSlot.Weapon.index, "staff_class_3")
+        red.addVarbit(red.getActivePrayerVarKey(), "protect_item")
+        tick()
+        val fell = red.tile
+
+        red.damage(10_000, source = blue)
+        tick(10)
+
+        assertEquals(listOf("staff_class_3"), red.inventory.items.filter { it.isNotEmpty() }.map { it.id })
+        assertEquals(mapOf("sacred_clay_class_5" to 2, "arrows_class_5" to 60), FloorItems.at(fell).groupBy { it.id }.mapValues { (_, items) -> items.sumOf { it.amount } })
+    }
+
+    @Test
     fun `Killed players drop their items but admins drop nothing`() {
         val (blue, red) = start()
         val npc = StealingCreation.controller(blue)!!

@@ -126,12 +126,12 @@ class StealingCreation : Script {
         set("stealing_creation_falling", true)
         // The kill counts and what they carried lies where they fell once they have
         val player = this
-        val fell = tile
         val protect = praying("protect_item")
         npc.queue("stealing_creation_drop_$index", DEATH_TICKS) {
             if (controller(player) == npc && player["stealing_creation_falling", false]) {
                 player.creditKill(npc, killer)
-                player.drop(fell, killer, protect)
+                // Someone killed on the move goes on another step or two, and what they carried lies with them rather than where they were hit
+                player.drop(player["death_tile", player.tile], killer, protect)
             }
         }
     }
@@ -139,8 +139,8 @@ class StealingCreation : Script {
     companion object {
         const val PLOTS = 64
 
-        // How long the death animation plays before a player is moved
-        private const val DEATH_TICKS = 5
+        // Until the player has fallen and is moved, the kill was scored and their items appeared on that same tick in a recorded game
+        private const val DEATH_TICKS = 6
 
         // A minute before anyone but the killer can see what was dropped
         private const val REVEAL_TICKS = 100
