@@ -47,8 +47,8 @@ class Energy : Script {
             if (runEnergy >= MAX_RUN_ENERGY) {
                 return@timerTick Timer.CANCEL
             }
-            // Energy only recovers when not running; drains the tick before restores run
-            if (get("last_energy_drain", -1) == GameLoop.tick - 1) {
+            // Energy only recovers when not running; movement drains the tick before restores run, scripts the same tick
+            if (get("last_energy_drain", -1) >= GameLoop.tick - 1) {
                 return@timerTick Timer.CONTINUE
             }
             runEnergy += getRestoreAmount(this)

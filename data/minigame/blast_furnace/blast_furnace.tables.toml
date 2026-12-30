@@ -1,0 +1,138 @@
+[blast_furnace_ores]
+row_id = "item"
+npc = "npc"
+# Bars the ore is made into, the first one there's enough coal and level for is used
+bars = "list<item>"
+# Tenths of a coin Ordan charges for each note, 0 if he doesn't sell the ore
+# https://web.archive.org/web/20110925152744/http://www.tip.it/runescape/?page=blast_furnace.htm
+unnote = "int"
+# What the dwarven miners call it
+name = "string"
+
+[.coal]
+npc = "coal_blast_furnace"
+unnote = 225
+name = "coal"
+
+[.copper_ore]
+npc = "copper_ore_blast_furnace"
+bars = ["bronze_bar"]
+unnote = 100
+name = "copper"
+
+[.tin_ore]
+npc = "tin_ore_blast_furnace"
+bars = ["bronze_bar"]
+unnote = 100
+name = "tin"
+
+[.iron_ore]
+npc = "iron_ore_blast_furnace"
+bars = ["steel_bar", "iron_bar"]
+unnote = 85
+name = "iron"
+
+[.silver_ore]
+npc = "silver_ore_blast_furnace"
+bars = ["silver_bar"]
+unnote = 375
+name = "silver"
+
+[.gold_ore]
+npc = "gold_ore_blast_furnace"
+bars = ["gold_bar"]
+unnote = 750
+name = "gold"
+
+[.mithril_ore]
+npc = "mithril_ore_blast_furnace"
+bars = ["mithril_bar"]
+unnote = 810
+name = "mithril"
+
+[.adamantite_ore]
+npc = "adamantite_ore_blast_furnace"
+bars = ["adamant_bar"]
+
+[.runite_ore]
+npc = "runite_ore_blast_furnace"
+bars = ["rune_bar"]
+
+[blast_furnace_miners]
+loaded = "npc"
+unloaded = "npc"
+
+[.first]
+loaded = "dwarven_miner_loaded_1"
+unloaded = "dwarven_miner"
+
+[.second]
+loaded = "dwarven_miner_loaded_2"
+unloaded = "dwarven_miner_unloaded_2"
+
+[.third]
+loaded = "dwarven_miner_loaded_3"
+unloaded = "dwarven_miner_unloaded_3"
+
+# Parts which can break, "<obj>_broken" takes their place
+[blast_furnace_parts]
+row_id = "obj"
+tile = "tile"
+
+[.blast_furnace_drive_belt]
+tile = { x = 1944, y = 4967 }
+
+[.blast_furnace_cogs]
+tile = { x = 1945, y = 4967 }
+
+[.blast_furnace_pot_pipe]
+tile = { x = 1943, y = 4961 }
+
+[.blast_furnace_pump_pipe]
+tile = { x = 1947, y = 4961 }
+
+# Parts which move while someone pedals
+[blast_furnace_gears]
+obj = "obj"
+tile = "tile"
+anim = "string"
+
+[.belt_south]
+obj = "blast_furnace_conveyor_belt_2"
+tile = { x = 1943, y = 4965 }
+anim = "blast_furnace_belt"
+
+[.belt_middle]
+obj = "blast_furnace_conveyor_belt_2"
+tile = { x = 1943, y = 4966 }
+anim = "blast_furnace_belt"
+
+[.belt_north]
+obj = "blast_furnace_conveyor_belt"
+tile = { x = 1943, y = 4967 }
+anim = "blast_furnace_belt"
+
+[.drive_belt_north]
+obj = "blast_furnace_drive_belt"
+tile = { x = 1944, y = 4967 }
+anim = "blast_furnace_cogs"
+
+[.cogs_north]
+obj = "blast_furnace_cogs"
+tile = { x = 1945, y = 4967 }
+anim = "blast_furnace_cogs"
+
+[.gear_box]
+obj = "blast_furnace_gear_box"
+tile = { x = 1945, y = 4966 }
+anim = "blast_furnace_cogs"
+
+[.drive_belt_south]
+obj = "blast_furnace_drive_belt_2"
+tile = { x = 1944, y = 4965 }
+anim = "blast_furnace_cogs"
+
+[.cogs_south]
+obj = "blast_furnace_cogs_2"
+tile = { x = 1945, y = 4965 }
+anim = "blast_furnace_cogs"

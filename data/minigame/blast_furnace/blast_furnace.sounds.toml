@@ -1,0 +1,32 @@
+[blast_furnace_collect_coke]
+id = 1049
+
+[blast_furnace_cooldown]
+id = 1051
+
+[blast_furnace_drive_breaks]
+id = 1053
+
+[blast_furnace_ore_in_furnace]
+id = 1054
+
+[blast_furnace_overheat]
+id = 1055
+
+[blast_furnace_pedal]
+id = 1056
+
+[blast_furnace_pipe_breaks]
+id = 1057
+
+[blast_furnace_pump]
+id = 1058
+
+[blast_furnace_refuel_stove]
+id = 1059
+
+[blast_furnace_repair]
+id = 1060
+
+[blast_furnace_smelt]
+id = 1061

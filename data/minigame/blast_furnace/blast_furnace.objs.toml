@@ -1,0 +1,111 @@
+# 7757 blast furnace, 11679 factory
+[blast_furnace_stairs_down]
+id = 9084
+examine = "They go down to the blast furnace."
+
+[blast_furnace_stairs_up]
+id = 9138
+examine = "They lead out of the factory."
+
+[blast_furnace_stove_low]
+id = 9085
+examine = "There's not much coke in the stove."
+
+[blast_furnace_stove_medium]
+id = 9086
+examine = "There's a fair amount of coke in the stove."
+
+[blast_furnace_stove_full]
+id = 9087
+examine = "There's lots of coke in the stove."
+
+[blast_furnace_coke]
+id = 9088
+examine = "A big pile of refined coal."
+
+[blast_furnace_gauge]
+id = 9089
+examine = "You can read the furnace temperature here."
+
+[blast_furnace_pump]
+id = 9090
+examine = "Used to pump hot air through the furnace."
+
+# Shown as one of the four below by the blast_furnace_dispenser varbit
+[blast_furnace_dispenser]
+id = 9092
+
+[blast_furnace_dispenser_empty]
+id = 9093
+examine = "Your bars will come out here."
+
+[blast_furnace_dispenser_pouring]
+id = 9094
+examine = "Your bars will come out here."
+
+[blast_furnace_dispenser_hot]
+id = 9095
+examine = "The bars are glowing hot!"
+
+[blast_furnace_dispenser_cooled]
+id = 9096
+examine = "Your bars are ready to take."
+
+[blast_furnace_pedals]
+id = 9097
+examine = "They power the conveyor belt."
+
+[blast_furnace_melting_pot]
+id = 9098
+examine = "The foreman refers to it as 'Bertha'."
+
+[blast_furnace_conveyor_belt]
+id = 9100
+examine = "Ore rides this into the blast furnace."
+
+[blast_furnace_conveyor_belt_2]
+id = 9101
+examine = "Ore rides this into the blast furnace."
+
+[blast_furnace_drive_belt]
+id = 9102
+examine = "It keeps the conveyor belt running."
+
+[blast_furnace_drive_belt_broken]
+id = 9103
+examine = "Fix it, quick!"
+
+[blast_furnace_cogs]
+id = 9104
+examine = "They keep the conveyor belt running."
+
+[blast_furnace_cogs_broken]
+id = 9105
+examine = "Fix them, quick!"
+
+[blast_furnace_gear_box]
+id = 9106
+
+[blast_furnace_drive_belt_2]
+id = 9107
+examine = "It keeps the conveyor belt running."
+
+[blast_furnace_cogs_2]
+id = 9108
+examine = "They keep the conveyor belt running."
+
+[blast_furnace_pot_pipe]
+id = 9116
+examine = "Hot air circulates through these."
+
+[blast_furnace_pot_pipe_broken]
+id = 9117
+examine = "Quick, fix them!"
+
+[blast_furnace_pump_pipe]
+id = 9120
+examine = "Hot air circulates through these."
+
+[blast_furnace_pump_pipe_broken]
+id = 9121
+examine = "Quick, fix them!"

@@ -1,0 +1,96 @@
+# Client scripts 2040 and 2041 on the bar stock interface read the bars, coal and coal_required
+[blast_furnace_dispenser]
+id = 936
+format = "list"
+values = ["empty", "pouring", "hot", "cooled"]
+persist = true
+
+[blast_furnace_coal_required]
+id = 940
+format = "int"
+persist = true
+
+[blast_furnace_bronze_bar]
+id = 941
+format = "int"
+persist = true
+
+[blast_furnace_iron_bar]
+id = 942
+format = "int"
+persist = true
+
+[blast_furnace_steel_bar]
+id = 943
+format = "int"
+persist = true
+
+[blast_furnace_mithril_bar]
+id = 944
+format = "int"
+persist = true
+
+[blast_furnace_adamant_bar]
+id = 945
+format = "int"
+persist = true
+
+[blast_furnace_rune_bar]
+id = 946
+format = "int"
+persist = true
+
+[blast_furnace_gold_bar]
+id = 947
+format = "int"
+persist = true
+
+[blast_furnace_silver_bar]
+id = 948
+format = "int"
+persist = true
+
+[blast_furnace_coal]
+id = 949
+format = "int"
+persist = true
+
+[blast_furnace_tin_ore]
+id = 950
+format = "int"
+persist = true
+
+[blast_furnace_iron_ore]
+id = 951
+format = "int"
+persist = true
+
+[blast_furnace_mithril_ore]
+id = 952
+format = "int"
+persist = true
+
+[blast_furnace_adamantite_ore]
+id = 953
+format = "int"
+persist = true
+
+[blast_furnace_runite_ore]
+id = 954
+format = "int"
+persist = true
+
+[blast_furnace_gold_ore]
+id = 955
+format = "int"
+persist = true
+
+[blast_furnace_silver_ore]
+id = 956
+format = "int"
+persist = true
+
+[blast_furnace_copper_ore]
+id = 959
+format = "int"
+persist = true
