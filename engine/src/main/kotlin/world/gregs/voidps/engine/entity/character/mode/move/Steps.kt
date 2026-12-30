@@ -124,6 +124,9 @@ class Steps(
         private const val MAX_STEPS = 25
         private const val SINGLE_STEP = 1
 
-        fun smartPathing(character: Character) = character is Player || (character as? NPC)?.id?.endsWith("_familiar") == true
+        /**
+         * Players, familiars and npcs marked `pathfinds` are routed around obstacles, other npcs walk straight at their target
+         */
+        fun smartPathing(character: Character) = character is Player || (character is NPC && (character.id.endsWith("_familiar") || character.def.contains("pathfinds")))
     }
 }

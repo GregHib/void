@@ -15,13 +15,18 @@ interface Dialogues {
             handlers[i] = handler
         }
     }
-    fun continueItemDialogue(handler: Player.(String) -> Unit) {
+
+    /**
+     * Handles the item picked in an item search, [search] is the player's "item_search" variable when the search was
+     * opened by something other than the Grand Exchange
+     */
+    fun continueItemDialogue(search: String = "", handler: Player.(String) -> Unit) {
         Script.checkLoading()
-        itemHandler = handler
+        itemHandlers[search] = handler
     }
 
     companion object : AutoCloseable {
-        private var itemHandler: (Player.(String) -> Unit)? = null
+        private val itemHandlers = Object2ObjectOpenHashMap<String, Player.(String) -> Unit>(2)
         private val handlers = Object2ObjectOpenHashMap<String, Player.(String) -> Unit>(30)
 
         fun continueDialogue(player: Player, id: String) {
@@ -29,12 +34,12 @@ interface Dialogues {
         }
 
         fun continueItem(player: Player, item: String) {
-            itemHandler?.invoke(player, item)
+            itemHandlers[player["item_search", ""]]?.invoke(player, item)
         }
 
         override fun close() {
             handlers.clear()
-            itemHandler = null
+            itemHandlers.clear()
         }
     }
 }

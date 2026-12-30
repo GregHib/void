@@ -1,5 +1,6 @@
 package content.entity
 
+import content.minigame.mobilising_armies.MobilisingArmiesGame
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
@@ -56,14 +57,14 @@ class Examines : Script {
 
         instruction<ExamineNpc> { player ->
             val definition = NPCDefinitions.get(npcId)
-            if (definition.contains("examine")) {
+            if (definition.contains("examine") && !MobilisingArmiesGame.examine(player, definition["examine"])) {
                 player.message(definition["examine"], ChatType.Game)
             }
         }
 
         instruction<ExamineObject> { player ->
             val definition = ObjectDefinitions.get(objectId)
-            if (definition.contains("examine")) {
+            if (definition.contains("examine") && !MobilisingArmiesGame.examine(player, definition["examine"])) {
                 player.message(definition["examine"], ChatType.Game)
             }
         }

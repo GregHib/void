@@ -2,6 +2,7 @@ package content.entity
 
 import content.area.misthalin.Border
 import content.minigame.conquest.ConquestBoard.Companion.conquestClick
+import content.minigame.mobilising_armies.Squads.Companion.squadClick
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
@@ -59,6 +60,10 @@ class Movement : Script {
                 if (!minimap) {
                     player.conquestClick(player.tile.copy(x, y))
                 }
+                return@instruction
+            }
+            if (player.contains("mobilising_armies_game")) {
+                player.squadClick(player.tile.copy(x, y))
                 return@instruction
             }
             val blocked: String? = player["no_movement_message"]

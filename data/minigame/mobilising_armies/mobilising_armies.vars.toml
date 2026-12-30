@@ -1,0 +1,111 @@
+# Special units owned, at most five in total
+[mobilising_armies_cannon]
+format = "int"
+persist = true
+
+[mobilising_armies_glider]
+format = "int"
+persist = true
+
+[mobilising_armies_chinchompa]
+format = "int"
+persist = true
+
+[mobilising_armies_distractor]
+format = "int"
+persist = true
+
+[mobilising_armies_barricade]
+format = "int"
+persist = true
+
+# The officer whose reward shop or Spoils of War is open
+[mobilising_armies_officer]
+format = "string"
+
+# Rank prefix chosen from an officer: 0 none, 1 Junior Cadet, 2 Serjeant, 3 Commander, 4 War-chief
+[mobilising_armies_prefix]
+format = "int"
+persist = true
+
+[mobilising_armies_locator_charges]
+format = "int"
+persist = true
+
+# One bit per item of each quest kit's contents still inside it
+[mobilising_armies_quest_kit_basic_items]
+format = "int"
+persist = true
+
+[mobilising_armies_quest_kit_medium_items]
+format = "int"
+persist = true
+
+[mobilising_armies_quest_kit_advanced_items]
+format = "int"
+persist = true
+
+[mobilising_armies_quest_kit_elite_items]
+format = "int"
+persist = true
+
+# The quest kit item being looked in
+[mobilising_armies_quest_kit_open]
+format = "string"
+
+# The controller npc of the battle being commanded
+[mobilising_armies_game]
+format = "int"
+
+# Waiting in a briefing room for the next game of the scenario
+[mobilising_armies_waiting]
+format = "boolean"
+
+# Left out of a full game, more likely to join the next
+[mobilising_armies_priority]
+format = "int"
+
+# Rank gained since the hour began (epoch seconds), at most mobilisingArmies.rankPerHour
+[mobilising_armies_rank_hour]
+format = "int"
+persist = true
+
+[mobilising_armies_rank_gained]
+format = "int"
+persist = true
+
+# How well the player commands and how many battles that is worked out from, never shown to them (see MobilisingArmiesRating)
+[mobilising_armies_rating]
+format = "int"
+persist = true
+
+[mobilising_armies_rated_games]
+format = "int"
+persist = true
+
+# How well a bot plays, a row of mobilising_armies_bots
+[mobilising_armies_bot_difficulty]
+format = "string"
+
+# Junior Cadet Mal's tutorial: gliders owned before he lent his own for the battle
+[mobilising_armies_tutorial_gliders]
+format = "int"
+
+[mobilising_armies_tutorial_lent]
+format = "boolean"
+
+# The tutorial battle was just won, he speaks as soon as the player is back
+[mobilising_armies_tutorial_won]
+format = "boolean"
+
+# He has shown the Investment Credit Exchange, the next talk opens it for real
+[mobilising_armies_tutorial_invest_shown]
+format = "boolean"
+
+# The commodities list was opened by his explanation, he asks for one when it closes
+[mobilising_armies_tutorial_list]
+format = "boolean"
+
+# The camera is on his tour of the command centre
+[mobilising_armies_tutorial_tour]
+format = "boolean"

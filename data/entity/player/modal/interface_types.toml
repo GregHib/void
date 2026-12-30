@@ -133,6 +133,12 @@ parent = "chat_box"
 index = 13
 permanent = false
 
+# The layer under the dialogue boxes: what is open here is covered by a dialogue and shows again when it closes
+[chat_overlay]
+parent = "chat_box"
+index = 11
+permanent = false
+
 [dialogue_box_small]
 parent = "chat_box"
 index = 12

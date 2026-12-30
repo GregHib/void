@@ -1,0 +1,39 @@
+# Holds the locator up and fades away
+[teleport_locator]
+id = 11871
+ticks = 5
+
+[mobilising_armies_locator_fail]
+id = 11873
+
+[mobilising_armies_squad_attack_elf]
+id = 11840
+
+[mobilising_armies_squad_attack_dwarf]
+id = 11841
+
+[mobilising_armies_squad_attack_goblin]
+id = 11842
+
+[mobilising_armies_squad_defend_elf]
+id = 11827
+
+[mobilising_armies_squad_defend_dwarf]
+id = 11828
+
+[mobilising_armies_squad_defend_goblin]
+id = 11829
+
+[mobilising_armies_squad_death]
+id = 11844
+ticks = 6
+
+[mobilising_armies_squad_distracted]
+id = 11845
+
+# Castle turret mage casting (mob_wizard_on_castles_fire_proj)
+[mobilising_armies_turret_fire]
+id = 11860
+
+[mobilising_armies_catapult_fire]
+id = 11882

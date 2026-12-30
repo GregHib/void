@@ -32,7 +32,7 @@ class DecoderTest {
         FriendAdd("friends_name"), // 10
         IgnoreAdd("ignore_name"), // 14
         null, // 13
-        null, // 40
+        InteractInterfaceTile(12345, 7654, 0, 42350, 5432, 6543), // 40
         ChatTypeChange(123), // 31
         ClanChatJoin("clan chat"), // 50
         ClanChatKick("clan chat"), // 64
@@ -70,7 +70,7 @@ class DecoderTest {
         null, // 69
         null, // 75
         null, // 30
-        null, // 55
+        MovedCamera(14768, 23456), // 55
         ExamineNpc(12345), // 68
         InteractNPC(12345, 1), // 63
         InteractNPC(12345, 2), // 29

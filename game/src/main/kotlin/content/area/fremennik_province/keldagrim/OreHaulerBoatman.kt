@@ -76,7 +76,7 @@ class OreHaulerBoatman : Script {
                 }
             }
             option<Neutral>("No, I'll hang on to these myself.")
-            if (equipped(EquipSlot.Ring).id == "ring_of_charos_a") {
+            if (equipped(EquipSlot.Ring).id.startsWith("ring_of_charos_a")) {
                 option("[Charm] It all seems a bit expensive, really.") {
                     player<Quiz>("It all seems a bit expensive, really.")
                     npc<Neutral>("I don't know... it's just what Dondakan told me, if someone wanted me to ship their gold.")

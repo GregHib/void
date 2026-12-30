@@ -31,3 +31,242 @@ id = 43863
 
 [mobilising_armies_officer_tower_door_opened]
 id = 43864
+
+[mobilising_armies_basement_door]
+id = 43776
+
+[mobilising_armies_briefing_room_entrance]
+id = 43901
+
+[mobilising_armies_special_units_table]
+id = 43804
+
+[mobilising_armies_special_units_table_2]
+id = 43805
+
+[mobilising_armies_roster_board]
+id = 43767
+
+[mobilising_armies_map_table]
+id = 43829
+
+[mobilising_armies_map_table_2]
+id = 43830
+
+[mobilising_armies_scoreboard]
+id = 43797
+
+[mobilising_armies_briefing_room_scoreboard]
+id = 43798
+
+[mobilising_armies_rescued_tzhaar]
+id = 43635
+
+[mobilising_armies_rescued_tzhaar_2]
+id = 43636
+
+[mobilising_armies_rescued_tzhaar_3]
+id = 43637
+
+[mobilising_armies_rescued_tzhaar_4]
+id = 43638
+
+[mobilising_armies_rescued_tzhaar_5]
+id = 43639
+
+[mobilising_armies_rescued_tzhaar_6]
+id = 43640
+
+[mobilising_armies_rescued_tzhaar_7]
+id = 43641
+
+[mobilising_armies_rescued_tzhaar_8]
+id = 43642
+
+[mobilising_armies_rescued_tzhaar_9]
+id = 43643
+
+[mobilising_armies_tzhaar]
+id = 43661
+
+[mobilising_armies_fiery_fissure]
+id = 43662
+
+[mobilising_armies_cave_entrance]
+id = 43666
+
+[mobilising_armies_cave_entrance_2]
+id = 43667
+
+[mobilising_armies_volcano_mouth]
+id = 43668
+
+[mobilising_armies_cargo_boat]
+id = 43669
+
+[mobilising_armies_castle_wall]
+id = 43726
+
+[mobilising_armies_castle_wall_2]
+id = 43727
+
+[mobilising_armies_castle_wall_3]
+id = 43728
+
+[mobilising_armies_castle_wall_4]
+id = 43729
+
+[mobilising_armies_castle_turret]
+id = 43730
+
+[mobilising_armies_castle_turret_2]
+id = 43731
+
+[mobilising_armies_castle_turret_3]
+id = 43732
+
+[mobilising_armies_catapult]
+id = 43744
+
+[mobilising_armies_catapult_2]
+id = 43745
+
+[mobilising_armies_catapult_3]
+id = 43746
+
+[mobilising_armies_catapult_4]
+id = 43747
+
+[mobilising_armies_pile_of_wood]
+id = 43748
+
+[mobilising_armies_pile_of_wheels]
+id = 43749
+
+[mobilising_armies_pile_of_metal]
+id = 43750
+
+[mobilising_armies_pile_of_ropes]
+id = 43751
+
+[mobilising_armies_pile_of_rocks]
+id = 43752
+
+[mobilising_armies_shipwreck]
+id = 43753
+
+[mobilising_armies_special_terrain]
+id = 43663
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_2]
+id = 43664
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_3]
+id = 43665
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_4]
+id = 43699
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_5]
+id = 43700
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_6]
+id = 43701
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_7]
+id = 43702
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_8]
+id = 43703
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_9]
+id = 43704
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_10]
+id = 43705
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_11]
+id = 43706
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_12]
+id = 43707
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_13]
+id = 43708
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_14]
+id = 43709
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_15]
+id = 43710
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_16]
+id = 43711
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_17]
+id = 43712
+examine = "Placing a squad here should give them a bonus in battle."
+
+[mobilising_armies_special_terrain_18]
+id = 43713
+examine = "Placing a squad here should give them a bonus in battle."
+
+# Barricade special unit: a wall of fire
+[mobilising_armies_barricade]
+id = 43778
+
+[mobilising_armies_barricade_end]
+id = 43779
+
+# Castle walls crumbling in four stages, the last is broken through
+[mobilising_armies_castle_wall_stage_1]
+id = 43714
+
+[mobilising_armies_castle_wall_3_stage_1]
+id = 43715
+
+[mobilising_armies_castle_wall_2_stage_1]
+id = 43716
+
+[mobilising_armies_castle_wall_stage_2]
+id = 43717
+
+[mobilising_armies_castle_wall_3_stage_2]
+id = 43718
+
+[mobilising_armies_castle_wall_2_stage_2]
+id = 43719
+
+[mobilising_armies_castle_wall_stage_3]
+id = 43720
+
+[mobilising_armies_castle_wall_3_stage_3]
+id = 43721
+
+[mobilising_armies_castle_wall_2_stage_3]
+id = 43722
+
+[mobilising_armies_castle_wall_stage_4]
+id = 43723
+
+[mobilising_armies_castle_wall_3_stage_4]
+id = 43724
+
+[mobilising_armies_castle_wall_2_stage_4]
+id = 43725

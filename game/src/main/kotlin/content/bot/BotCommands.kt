@@ -61,7 +61,6 @@ class BotCommands(
     val bots = mutableListOf<Player>()
     val names = mutableListOf<String>()
     private val allNames = mutableSetOf<String>()
-    private val loading = mutableSetOf<String>()
 
     var counter = 0
     private val provisioner = BotProvisioner(manager::activity)
@@ -405,6 +404,7 @@ class BotCommands(
         GlobalScope.launch(Contexts.Game) {
             counter++
             val name = (if (allocation.config.saved) pickSavedBot() else null) ?: pickBotName()
+            manager.loading.add(name)
             val tile = Areas[allocation.config.spawnAreas.random(random)].random()
             val saved = saveQueue.loadBot(name)?.toPlayer()
             val player = saved ?: Player(tile = tile, accountName = name)
@@ -443,7 +443,7 @@ class BotCommands(
                 player.running = true
             } finally {
                 pending.remove(bot)
-                loading.remove(name)
+                manager.loading.remove(name)
             }
         }
     }
@@ -470,9 +470,8 @@ class BotCommands(
             return null
         }
         val name = saveQueue.savedBotNames()
-            .filter { isBotName(it) && Players.findByAccount(it) == null && it !in loading }
+            .filter { isBotName(it) && Players.findByAccount(it) == null && it !in manager.loading }
             .randomOrNull(random) ?: return null
-        loading.add(name)
         // Stop the same name being picked randomly
         val prefix = Settings["bots.namePrefix", ""].trim('"')
         names.removeIf { "$prefix$it".equals(name, ignoreCase = true) }
@@ -500,11 +499,17 @@ class BotCommands(
     }
 
     private fun pickBotName(): String {
-        if (Settings["bots.numberedNames", false]) return "Bot $counter"
+        val online = Players.mapTo(mutableSetOf()) { it.accountName }
+        if (Settings["bots.numberedNames", false]) {
+            while ("Bot $counter" in online) {
+                counter++
+            }
+            return "Bot $counter"
+        }
         val prefix = Settings["bots.namePrefix", ""].trim('"')
         val length = 12 - prefix.length
-        val short = names.filter { it.length < length }
-        val selected = short.randomOrNull(random) ?: names.removeAt(random.nextInt(names.size))
+        val free = names.filter { "$prefix$it" !in online }
+        val selected = free.filter { it.length < length }.randomOrNull(random) ?: free.random(random)
         names.remove(selected)
         return "$prefix$selected"
     }

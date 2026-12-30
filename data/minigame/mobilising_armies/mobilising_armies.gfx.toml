@@ -1,0 +1,51 @@
+# Special units (animations mob_gnome_cannon_*, mob_exploding_chinchompa_*, mob_dragon_distraction, mob_kamikaze_*)
+[mobilising_armies_cannon_south]
+id = 2052
+
+[mobilising_armies_cannon_north]
+id = 2053
+
+[mobilising_armies_cannon_east]
+id = 2054
+
+[mobilising_armies_cannon_west]
+id = 2055
+
+[mobilising_armies_chinchompa]
+id = 2059
+
+[mobilising_armies_chinchompa_explode]
+id = 2058
+
+[mobilising_armies_distractor]
+id = 1275
+
+[mobilising_armies_glider]
+id = 1280
+
+[mobilising_armies_glider_explosion]
+id = 2051
+
+# Siege (animations mob_wizard_projectile, mob_catapult_projectile, mob_catapult_projectile_impact_*)
+# TODO estimate: heights and flight times
+[mobilising_armies_turret_bolt]
+id = 2057
+height = 120
+end_height = 20
+
+[mobilising_armies_catapult_rock]
+id = 2063
+height = 60
+curve = 20
+
+[mobilising_armies_catapult_impact_north]
+id = 2064
+
+[mobilising_armies_catapult_impact_south]
+id = 2065
+
+[mobilising_armies_catapult_impact_east]
+id = 2066
+
+[mobilising_armies_catapult_impact_west]
+id = 2067

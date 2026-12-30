@@ -1,0 +1,1125 @@
+# ticks_per_tile: heavy squads cover about 0.45 tiles a tick and light squads 0.7-1 (footage, August 2010)
+# Squad stats from Squad Recruitment (clientscript 2561), model is the squad contract's varc 945 value (clientscript 2566)
+[mobilising_armies_squads]
+race = "string"
+class = "string"
+combat = "int"
+life_points = "int"
+discipline = "int"
+model = "int"
+contract = "item"
+defeated = "item"
+ticks_per_tile = "int"
+
+[.dwarf_light]
+race = "dwarf"
+class = "light"
+combat = 175
+life_points = 5300
+discipline = 60
+model = 0
+contract = "dwarf_squad_light"
+defeated = "dwarf_squad_light_defeated"
+ticks_per_tile = 1
+
+[.goblin_light]
+race = "goblin"
+class = "light"
+combat = 175
+life_points = 4800
+discipline = 110
+model = 1
+contract = "goblin_squad_light"
+defeated = "goblin_squad_light_defeated"
+ticks_per_tile = 1
+
+[.elf_light]
+race = "elf"
+class = "light"
+combat = 225
+life_points = 4800
+discipline = 60
+model = 2
+contract = "elf_squad_light"
+defeated = "elf_squad_light_defeated"
+ticks_per_tile = 1
+
+[.dwarf_heavy]
+race = "dwarf"
+class = "heavy"
+combat = 350
+life_points = 10100
+discipline = 60
+model = 3
+contract = "dwarf_squad_heavy"
+defeated = "dwarf_squad_heavy_defeated"
+ticks_per_tile = 2
+
+[.goblin_heavy]
+race = "goblin"
+class = "heavy"
+combat = 350
+life_points = 9600
+discipline = 110
+model = 4
+contract = "goblin_squad_heavy"
+defeated = "goblin_squad_heavy_defeated"
+ticks_per_tile = 2
+
+[.elf_heavy]
+race = "elf"
+class = "heavy"
+combat = 400
+life_points = 9600
+discipline = 60
+model = 5
+contract = "elf_squad_heavy"
+defeated = "elf_squad_heavy_defeated"
+ticks_per_tile = 2
+
+# Squad descriptions (enum 2386), recruiter is the npc hiring that race
+# beats is the race it has the advantage over
+[mobilising_armies_races]
+id = "int"
+name = "string"
+description = "string"
+beats = "string"
+
+[.dwarf]
+id = 1
+name = "Dwarf"
+description = "Small folk, found in the dark depths. Not averse to getting a tan."
+beats = "goblin"
+
+[.goblin]
+id = 2
+name = "Goblin"
+description = "Green, mean, fighting machines with an unsavoury smell."
+beats = "elf"
+
+[.elf]
+id = 3
+name = "Elf"
+description = "An uncommon sight, mercenary elves are familiar with battle."
+beats = "dwarf"
+
+# Squad contract costs: hire price from clientscript 2561, resupply price from clientscript 2599, ten contracts at most
+[mobilising_armies_costs]
+amount = "int"
+
+[.hire]
+amount = 100
+
+[.resupply]
+amount = 50
+
+[.squad_limit]
+amount = 10
+
+[.special_unit_limit]
+amount = 5
+
+# https://runescape.wiki/w/Mobilising_Armies?oldid=3858186 maximum investment credits
+[.investment_limit]
+amount = 500000
+
+# Special unit prices (enum 2454, in the order the client numbers them) and what each does in a battle
+# delay is the ticks from placing a unit to it striking, for the distractor how long it lasts
+# reach is the tiles a cannon fires, around a chinchompa or distractor that are caught, and the length of a barricade
+# light and heavy are the life points a squad of that class loses
+# Footage, 2010-2012: cannon 1,104-1,934 a squad about 1.6 seconds after it is placed; chinchompa 1,171-1,533 on light and
+# 680-844 on heavy squads up to 2 tiles away after 6-7 seconds; glider 1,382 and about 1,718 on heavy squads after 2-5 seconds;
+# distractor 22-26 seconds
+# The delays are when the units' own animations strike: the cannon's shot, the chinchompa's blast, the glider's dive (6 ticks)
+# and the distractor's whole flight (37 ticks)
+# TODO estimate: cannon reach, glider damage on light squads (scaled like the chinchompa's), distractor reach, barricade length
+[mobilising_armies_special_units]
+id = "int"
+cost = "int"
+delay = "int"
+reach = "int"
+light_min = "int"
+light_max = "int"
+heavy_min = "int"
+heavy_max = "int"
+
+[.cannon]
+id = 1
+cost = 300
+delay = 3
+reach = 10
+light_min = 1100
+light_max = 1950
+heavy_min = 1100
+heavy_max = 1950
+
+[.glider]
+id = 2
+cost = 400
+delay = 6
+reach = 0
+light_min = 2400
+light_max = 2950
+heavy_min = 1400
+heavy_max = 1700
+
+[.chinchompa]
+id = 3
+cost = 500
+delay = 10
+reach = 2
+light_min = 1171
+light_max = 1533
+heavy_min = 680
+heavy_max = 844
+
+[.distractor]
+id = 4
+cost = 600
+delay = 37
+reach = 4
+light_min = 0
+light_max = 0
+heavy_min = 0
+heavy_max = 0
+
+[.barricade]
+id = 5
+cost = 200
+delay = 0
+reach = 7
+light_min = 0
+light_max = 0
+heavy_min = 0
+heavy_max = 0
+
+# Formations (enum 2403) and the rank they unlock at https://runescape.wiki/w/Mobilising_Armies?oldid=3858186
+# across and forward place the ten squads from the command tent: across is tiles to the right when facing the map centre,
+# forward is tiles beyond the back row. Squads stand 2 tiles apart (footage, August 2010)
+# Wedge, Wall, Flank, Eager, Spread and Block are the Formation Options previews (footage, February 2011)
+# TODO estimate: Grid (4/3/3 or 3/3/3/1, the preview was unclear), Lefty and Righty (never shown)
+[mobilising_armies_formations]
+id = "int"
+rank = "int"
+across = "list<int>"
+forward = "list<int>"
+
+[.wedge]
+id = 1
+rank = 0
+across = [0, -1, 1, -2, 0, 2, -3, -1, 1, 3]
+forward = [6, 4, 4, 2, 2, 2, 0, 0, 0, 0]
+
+[.wall]
+id = 2
+rank = 0
+across = [-9, -7, -5, -3, -1, 1, 3, 5, 7, 9]
+forward = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[.flank]
+id = 3
+rank = 0
+across = [-6, 6, -6, 6, -6, 6, -6, 6, -6, 6]
+forward = [8, 8, 6, 6, 4, 4, 2, 2, 0, 0]
+
+[.eager]
+id = 4
+rank = 51
+across = [-3, -1, 1, 3, -5, -3, -1, 1, 3, 5]
+forward = [2, 2, 2, 2, 0, 0, 0, 0, 0, 0]
+
+[.spread]
+id = 5
+rank = 101
+across = [-6, 0, 6, -9, -2, 2, 9, -6, 0, 6]
+forward = [8, 8, 8, 4, 3, 3, 4, 0, 0, 0]
+
+[.lefty]
+id = 6
+rank = 201
+across = [-10, -8, -6, -4, -2, -10, -8, -6, -4, -2]
+forward = [2, 2, 2, 2, 2, 0, 0, 0, 0, 0]
+
+[.righty]
+id = 7
+rank = 201
+across = [2, 4, 6, 8, 10, 2, 4, 6, 8, 10]
+forward = [2, 2, 2, 2, 2, 0, 0, 0, 0, 0]
+
+[.block]
+id = 8
+rank = 301
+across = [-2, 0, 2, -2, 0, 2, -2, 0, 2, 0]
+forward = [6, 6, 6, 4, 4, 4, 2, 2, 2, 0]
+
+[.grid]
+id = 9
+rank = 401
+across = [-3, -1, 1, 3, -2, 0, 2, -2, 0, 2]
+forward = [4, 4, 4, 4, 2, 2, 2, 0, 0, 0]
+
+# Rank tiers: most credits that can be staked on a scenario (clientscript 2687), reward credit modifier and the officer who trades at that rank
+# base is the least reward credits a battle pays, on top of which everything else is counted: 100, 400 and 500 in footage
+# TODO estimate: base of 200 and 300, the one result of July 2009 at Rank 219 would need 400
+[mobilising_armies_ranks]
+rank = "int"
+stake = "int"
+modifier = "int"
+base = "int"
+officer = "string"
+
+[.tier_0]
+rank = 0
+stake = 10000
+modifier = 110
+base = 100
+officer = "serjeant_cole"
+
+[.tier_1]
+rank = 100
+stake = 12500
+modifier = 120
+base = 200
+officer = "commander_loman"
+
+[.tier_2]
+rank = 200
+stake = 15000
+modifier = 130
+base = 300
+officer = "war_chief_reeves"
+
+[.tier_3]
+rank = 300
+stake = 17500
+modifier = 140
+base = 400
+officer = "lord_marshal_brogan"
+
+[.tier_4]
+rank = 400
+stake = 20000
+modifier = 150
+base = 500
+officer = "lord_marshal_brogan"
+
+# Reward credits added or taken for how long a battle lasted, by whole minutes played; the last goes for every minute after.
+# Footage of 2009-2018, minutes left on the overlay: 26 -6,000, 25 -5,000, 24 -3,000, 23 -2,000, 22 to 20 nothing, 19 +1,000
+# TODO estimate: 29 and 28 (-10,000 if a squad defeated in Hoard pays 70), 27, 18 to 14 and, from one result of July 2009,
+# +2,000 from 13 on
+[mobilising_armies_time_modifiers]
+modifiers = "list<int>"
+
+[.minutes]
+modifiers = [-10000, -10000, -8000, -6000, -5000, -3000, -2000, 0, 0, 0, 1000, 1000, 1000, 1000, 1000, 1000, 2000]
+
+# Scenarios in unlock order. teams are the seats of a game, tents their command tents in the same order.
+# conditions and story are the Scenario options text (footage, February 2011)
+# kill_modifier and objective_modifier are the percentage of the stake paid for winning as the last army or by the objective,
+# kill_reward the reward credits for each squad defeated (breakdown pages and results in footage, 2009-2018)
+# TODO estimate: Hoard and Rescue, copied from Siege; no win of either and no breakdown page is recorded
+[mobilising_armies_scenarios]
+id = "int"
+name = "string"
+teams = "list<string>"
+tents = "list<tile>"
+region = "int"
+briefing_room = "tile"
+conditions = "string"
+story = "string"
+kill_modifier = "int"
+objective_modifier = "int"
+kill_reward = "int"
+
+[.conflict]
+id = 1
+name = "Conflict"
+teams = ["red", "blue"]
+tents = [
+    { x = 3999, y = 5826 },
+    { x = 3999, y = 5882 },
+]
+region = 15963
+briefing_room = { x = 4000, y = 5921 }
+conditions = "Winning conditions:<br>Just one - kill your opponent.<br><br>Special tasks:<br>None."
+story = "Story:<br>Friendly 'war-games' exercises have gone bad, with two commanders falling out over a bet. Fight for your lives!"
+kill_modifier = 150
+objective_modifier = 150
+kill_reward = 120
+
+[.siege]
+id = 2
+name = "Siege"
+teams = ["red", "green", "blue", "yellow"]
+tents = [
+    { x = 4125, y = 5826 },
+    { x = 4102, y = 5860 },
+    { x = 4123, y = 5885 },
+    { x = 4156, y = 5857 },
+]
+region = 16475
+briefing_room = { x = 4128, y = 5921 }
+conditions = "Winning conditions:<br>Primary - Break into the castle.<br>Secondary - Eradicate opponents." # TODO proper message: the special tasks text was cut off in footage
+story = "Story:<br>News has spread of a craggy island in the south seas, upon which stands a castle. Heavily fortified, it is rumoured to protect a rogue knight who was exiled for treason against the King of Falador." # TODO proper message: the rest was cut off in footage
+kill_modifier = 120
+objective_modifier = 150
+kill_reward = 70
+
+[.hoard]
+id = 3
+name = "Hoard"
+teams = ["red", "green", "blue", "yellow"]
+tents = [
+    { x = 3847, y = 5827 },
+    { x = 3847, y = 5886 },
+    { x = 3897, y = 5885 },
+    { x = 3897, y = 5827 },
+]
+region = 15451
+briefing_room = { x = 3872, y = 5921 }
+# https://runescape.wiki/w/File:Scenario_options_-_Hoard.png from July 2009, the top of each part is the same in footage of 2012
+conditions = "Winning conditions:<br>Primary: Gather 100,000 gold.<br>Secondary: Eradicate opponents.<br><br>Special tasks:<br>You can use the 'Collect gold' command to collect gold from the caves. You may also attack enemy squads while they are collecting, stealing their gold if you are successful. If a squad is collecting gold, it is more likely to receive damage when attacked. The gold in the caves will eventually run out, but it is replenished after a few minutes."
+story = "Story:<br>Legend tells of a huge dragon, living alone on an island far out to sea. It is said to bed down on a marvellous hoard of gold. Scouts have discovered that the dragon is not only real but asleep, so now is the best time to steal that gold! Use your troops to gather as much loot as possible while defending your booty. You'll also be able to defeat other squads to collect their gold."
+kill_modifier = 120
+objective_modifier = 150
+kill_reward = 70
+
+[.rescue]
+id = 4
+name = "Rescue"
+teams = ["red", "green", "blue", "yellow"]
+tents = [
+    { x = 3744, y = 5828 },
+    { x = 3716, y = 5853 },
+    { x = 3747, y = 5883 },
+    { x = 3771, y = 5853 },
+]
+region = 14939
+briefing_room = { x = 3744, y = 5921 }
+conditions = "Winning conditions:<br>Primary - Rescue 28 TzHaar.<br>Secondary - Eradicate opponents.<br><br>Special tasks:<br>Rescue TzHaar from the fissures or steal them from enemy landers." # TODO proper message
+# https://runescape.wiki/w/Mobilising_Armies/Rescue?oldid=26344307
+story = "Story:<br>Since the discovery of this archipelago, explorers have been finding all sorts of wonders. When a team arrived on one geologically unstable island, they found a colony of estranged TzHaar. The team were surprised to be approached by this usually self-sufficient race, who appealed for help in abandoning their island home. Apparently, the island is rapidly cooling and liable to sink into the ocean: the TzHaar are far from exceptional swimmers!"
+kill_modifier = 120
+objective_modifier = 150
+kill_reward = 70
+
+# Battle rules. A round is every squad in a fight striking once (footage: 5 ticks)
+# back_row is how far the back row of a formation stands from the command tent (footage: 6-7 tiles)
+# Damage is a random share of the attacker's combat stat between damage_min and damage_max percent, no splat is above 990
+# terrain_attack is the percentage a squad standing on special terrain deals: Junior Cadet Mal says it does extra damage and
+# the wiki "up to double" (https://runescape.wiki/w/Mobilising_Armies/Conflict?oldid=3847857). In footage a heavy dwarf squad
+# (combat 350) on special terrain does 148-308 a round to another in the open, so damage_min and damage_max are half of that
+# terrain is the percentage taken by a squad standing on special terrain (footage: 0-56 from heavy dwarves in the open)
+# TODO estimate: advantage, disadvantage, first_strike, flank and rear percentages; the wiki names the bonuses without numbers
+# TODO estimate: block is the percentage of strikes that do no damage, zeros are common in footage
+# Rank needs rank_minutes played and rank_orders orders other than Move and Explore, rank_win and rank_played are the points
+# https://runescape.wiki/w/Mobilising_Armies?oldid=3858186
+[mobilising_armies_battle]
+amount = "int"
+
+[.round_ticks]
+amount = 5
+
+# Ticks a defeated squad takes to fall and vanish: gone by the next round in footage, the animation lasts six
+[.death_ticks]
+amount = 5
+
+[.back_row]
+amount = 7
+
+[.damage_min]
+amount = 21
+
+[.damage_max]
+amount = 44
+
+[.damage_cap]
+amount = 990
+
+[.block]
+amount = 15
+
+[.advantage]
+amount = 150
+
+[.disadvantage]
+amount = 75
+
+[.terrain]
+amount = 30
+
+[.terrain_attack]
+amount = 200
+
+[.first_strike]
+amount = 125
+
+[.front]
+amount = 100
+
+[.flank]
+amount = 115
+
+[.rear]
+amount = 130
+
+[.rank_minutes]
+amount = 4
+
+[.rank_orders]
+amount = 10
+
+[.rank_win]
+amount = 2
+
+[.rank_played]
+amount = 1
+
+[.loss_modifier]
+amount = 100
+
+# Exploring: a squad wanders up to explore_wander tiles at a time and every explore_ticks has explore_chance percent of
+# something happening (footage, August 2010: events 7 seconds apart at the quickest, 12 in 260 seconds)
+# TODO estimate: explore_wander, explore_chance
+[.explore_ticks]
+amount = 11
+
+[.explore_chance]
+amount = 33
+
+[.explore_wander]
+amount = 8
+
+# TODO estimate: the zoom step the battle camera starts on
+[.camera_zoom]
+amount = 3
+
+# TODO estimate: days since their last battle for which a player has "played recently" and stays on the scoreboards
+[.scoreboard_days]
+amount = 14
+
+# Tutorial progress (varbit 6348) at which Junior Cadet Mal's training is over
+[.tutorial_finished]
+amount = 28
+
+# What happens to an exploring squad, message follows "POS: Elf squad (heavy) (red) " or "NEG: ..." (footage, August 2010)
+# weight is how often each was seen in one squad's 12 events; item is a find from mobilising_armies_explore_loot
+# TODO estimate: taking a break does nothing but tell the commander
+[mobilising_armies_explore]
+weight = "int"
+good = "boolean"
+life_points = "int"
+combat = "int"
+discipline = "int"
+message = "string"
+
+[.potion]
+weight = 5
+good = true
+life_points = 500
+combat = 0
+discipline = 0
+message = "found a healing potion. +500 life points"
+
+[.brawl]
+weight = 2
+good = false
+life_points = 0
+combat = -5
+discipline = 0
+message = "had a brawl: -5 Combat"
+
+[.lazy]
+weight = 2
+good = false
+life_points = 0
+combat = 0
+discipline = -5
+message = "are getting lazy: -5 Discipline"
+
+[.break]
+weight = 1
+good = false
+life_points = 0
+combat = 0
+discipline = 0
+message = "decided to take a break."
+
+[.bad_food]
+weight = 1
+good = false
+life_points = -200
+combat = 0
+discipline = 0
+message = "ate bad food: -200 life points"
+
+[.item]
+weight = 1
+good = true
+life_points = 0
+combat = 0
+discipline = 0
+message = ""
+
+# Items found exploring: dwarves find ores, gems and coins, goblins seeds and coins, elves logs and white berries
+# https://runescape.wiki/w/Mobilising_Armies?oldid=3858186 ; footage of August 2010 shows goblins finding pure essence
+# TODO estimate: amounts (the most of each found at once), pure essence for elves
+[mobilising_armies_explore_loot]
+items = "list<string>"
+amounts = "list<int>"
+
+[.dwarf]
+items = ["tin_ore", "coal", "uncut_opal", "uncut_jade", "uncut_red_topaz", "coins"]
+amounts = [10, 10, 2, 2, 1, 200]
+
+[.goblin]
+items = ["cabbage_seed", "tomato_seed", "pure_essence", "coins"]
+amounts = [10, 10, 20, 200]
+
+[.elf]
+items = ["willow_logs", "white_berries", "pure_essence"]
+amounts = [10, 5, 20]
+
+# Siege. Footage, 2009-2010: about 37 catapult shots break into the castle, a wall under attack shows no life points,
+# the turret mages strike each stack of squads by the walls for 275-539 a round, the catapult appears about 3 seconds after
+# its last part and fires on every fourth rock
+# castle_* is the castle's place on the island's map, turrets included
+# TODO estimate: wall_life (a side of the castle; ten heavy squads batter through in about six minutes) and with it
+# catapult_damage, catapult_life, mage_range (tiles from the castle)
+# TODO estimate: batter_min and batter_max, the percentages of its combat stat a squad takes off a wall or catapult
+[mobilising_armies_siege]
+amount = "int"
+
+[.wall_life]
+amount = 288600
+
+[.batter_min]
+amount = 43
+
+[.batter_max]
+amount = 89
+
+[.catapult_damage]
+amount = 7800
+
+[.catapult_life]
+amount = 15000
+
+[.build_ticks]
+amount = 5
+
+[.rocks]
+amount = 4
+
+[.mage_min]
+amount = 275
+
+[.mage_max]
+amount = 539
+
+[.mage_range]
+amount = 3
+
+[.castle_x]
+amount = 4124
+
+[.castle_y]
+amount = 5852
+
+[.castle_width]
+amount = 9
+
+[.castle_height]
+amount = 8
+
+# Where each army lines up, hands over and has its catapult in Siege, as tiles of the island's map (footage, 2009-2011:
+# measured off the minimap, where a squad's dot is the middle of its two-by-two and the castle is drawn in outline)
+# start is the middle of a formation's back row: blue's wedge has its axis at x 4127-4128 and its back row at y 5875
+# with the tent at 4123,5885, green's starting block is centred on 4110,5857, yellow's wedge lies along y 5855-5856
+# deliver is the tile a squad carrying a part or a rock stands on for it to count, the squad stays there; from it to the
+# pile of rocks it used red's squads walked 7 east and 5 north, blue's 8 east and 6 south, green's 6 east and 8 south
+# catapult is the south-west tile of the catapult, which stands against the delivering squads on the tent's side, and
+# rotation turns it to throw at the castle (unrotated it throws south in the client)
+# TODO estimate: red's start (no footage of red lining up, one tile behind deliver as for blue and green); all of
+# yellow's but the axis (no footage of yellow hauling: deliver is 8 and 9 tiles from its two piles of rocks like blue's
+# and green's, the back row was read as x 4147-4150); every catapult may be a tile to the side; rotation, footage is
+# too coarse to tell a catapult's front from its back
+[mobilising_armies_siege_armies]
+start = "tile"
+deliver = "tile"
+catapult = "tile"
+rotation = "int"
+
+[.red]
+start = { x = 4128, y = 5832 }
+deliver = { x = 4128, y = 5833 }
+catapult = { x = 4128, y = 5830 }
+rotation = 2
+
+[.green]
+start = { x = 4106, y = 5856 }
+deliver = { x = 4107, y = 5856 }
+catapult = { x = 4104, y = 5856 }
+rotation = 3
+
+[.blue]
+start = { x = 4127, y = 5875 }
+deliver = { x = 4129, y = 5874 }
+catapult = { x = 4128, y = 5876 }
+rotation = 0
+
+[.yellow]
+start = { x = 4149, y = 5855 }
+deliver = { x = 4150, y = 5855 }
+catapult = { x = 4152, y = 5855 }
+rotation = 1
+
+# What squads collect in Siege, by the pile it comes from: "Elf squad (light) (blue) picked up some <name>.", the line
+# when a part reaches the army's catapult and the line when it had that part already (footage, 2009-2010)
+[mobilising_armies_siege_parts]
+name = "string"
+delivered = "string"
+extra = "string"
+
+[.wheels]
+name = "catapult wheels"
+delivered = "The catapult wheels were collected."
+extra = "More catapult wheels have been delivered, but no more are required."
+
+[.metal]
+name = "catapult limbs"
+delivered = "The catapult limbs were collected."
+extra = "More catapult limbs have been delivered, but no more are required." # TODO proper message: only the lines for wheels and wood were filmed
+
+[.wood]
+name = "wood"
+delivered = "The catapult wood was collected."
+extra = "More catapult wood has been delivered, but no more is required."
+
+[.ropes]
+name = "rope"
+delivered = "The catapult rope was collected."
+extra = "More catapult rope has been delivered, but no more is required." # TODO proper message: only the lines for wheels and wood were filmed
+
+[.rocks]
+name = "rocks for ammo"
+delivered = ""
+extra = ""
+
+# Hoard. Footage, 2009 and 2012: an army's gold goes up once a round in hundreds, about 1,200 a round for ten light squads
+# standing between a cave and its boat; a cave held about 37,500 gold and filled up again about three minutes after it ran dry
+# https://runescape.wiki/w/Mobilising_Armies/Hoard?oldid=3819762 5,000 gold lost when a collecting squad is defeated, 2,500
+# gained by defeating one with a squad, 500 lost "from time to time" while attacked
+# squads is how many an army needs at a cave before any gold moves (official game guide, December 2010)
+# light_* and heavy_* are the hundreds of gold a squad takes from the cave at once, it is loaded onto the boat a round later
+# reach is how many tiles from the cave a squad can work
+# TODO estimate: light_*, heavy_* (no footage of heavy squads alone), reach, collector_damage (percentage of damage a
+# collecting squad takes), attack_loss_chance (percent a round for each collecting squad that was hurt)
+[mobilising_armies_hoard]
+amount = "int"
+
+[.target]
+amount = 100000
+
+[.cave_gold]
+amount = 37500
+
+[.refill_ticks]
+amount = 300
+
+[.squads]
+amount = 2
+
+[.light_min]
+amount = 2
+
+[.light_max]
+amount = 3
+
+[.heavy_min]
+amount = 2
+
+[.heavy_max]
+amount = 3
+
+[.reach]
+amount = 2
+
+[.collector_damage]
+amount = 125
+
+[.defeat_loss]
+amount = 5000
+
+[.defeat_gain]
+amount = 2500
+
+[.attack_loss]
+amount = 500
+
+[.attack_loss_chance]
+amount = 10
+
+# Rescue. Official game guide, December 2010: the first army to save 28 TzHaar wins, squads rescue them from the fissures
+# or steal them from an enemy's stock by its command tent and lander. No footage of the scenario is known.
+# TODO estimate: respawn_ticks (ticks until another TzHaar climbs out of a fissure one was rescued from), reach (tiles from
+# a fissure or stock a squad picks up from), deliver_range (tiles from its own stock a squad hands over at)
+[mobilising_armies_rescue]
+amount = "int"
+
+[.target]
+amount = 28
+
+[.respawn_ticks]
+amount = 100
+
+[.reach]
+amount = 1
+
+[.deliver_range]
+amount = 2
+
+# Where each army's rescued TzHaar stand, in up to three huddles of nine; squads hand over and steal at the first
+# TODO estimate: beside the command tent in front of the lander
+[mobilising_armies_rescue_stock]
+tiles = "list<tile>"
+
+[.red]
+tiles = [
+    { x = 3746, y = 5828 },
+    { x = 3748, y = 5828 },
+    { x = 3750, y = 5828 },
+]
+
+[.green]
+tiles = [
+    { x = 3716, y = 5855 },
+    { x = 3716, y = 5857 },
+    { x = 3716, y = 5859 },
+]
+
+[.blue]
+tiles = [
+    { x = 3744, y = 5882 },
+    { x = 3742, y = 5882 },
+    { x = 3740, y = 5882 },
+]
+
+[.yellow]
+tiles = [
+    { x = 3770, y = 5855 },
+    { x = 3770, y = 5857 },
+    { x = 3770, y = 5859 },
+]
+
+# The rescued TzHaar objects: huddles of one to nine (seen in the client)
+[mobilising_armies_rescue_huddles]
+objects = "list<string>"
+
+[.sizes]
+objects = ["mobilising_armies_rescued_tzhaar", "mobilising_armies_rescued_tzhaar_2", "mobilising_armies_rescued_tzhaar_3", "mobilising_armies_rescued_tzhaar_4", "mobilising_armies_rescued_tzhaar_5", "mobilising_armies_rescued_tzhaar_6", "mobilising_armies_rescued_tzhaar_7", "mobilising_armies_rescued_tzhaar_8", "mobilising_armies_rescued_tzhaar_9"]
+
+# Lines squads shout overhead when ordered (footage 2009-2011)
+[mobilising_armies_shouts]
+lines = "list<string>"
+
+[.move]
+lines = ["Time to move.", "Move it.", "Quick march!", "Off we go.", "We like to move it.", "We're on our way to conquer."]
+
+[.attack]
+lines = ["Cut them down.", "Steady, men.", "Take them out.", "Slay them.", "This enemy will perish.", "Charge!", "Hunt them down!", "Find them and slay them.", "The enemy is over there!"]
+
+[.retaliate]
+lines = ["Attacking back!", "Retaliating!"]
+
+[.explore]
+lines = ["I'll explore over there.", "Oooh, what's that over there?", "Oooh. What's that?", "Hunt the treasure down!", "Arrr, buried treasure be mine.", "I spy with my little eye...", "Ah, buried treasure!"]
+
+[.defeat]
+lines = ["Argh! Run away!", "Fleeee!"]
+
+[.surrender]
+lines = ["We surrender."]
+
+[.wall_order]
+lines = ["Foul bricks, beware.", "That wall, over there!", "Assault the walls!", "Battering rams at the ready.", "We're off to slay a wall."]
+
+[.wall]
+lines = ["Bring down the wall!", "Pull the wall down.", "Battering rams unleash.", "Die, evil wall!", "Take that wall!"]
+
+[.collect]
+lines = ["Collecting", "Collecting rocks.", "Gettin' me rocks.", "Getting some ammo.", "Picking up ammo.", "Put your back into it."]
+
+[.haul]
+lines = ["Coming back from collection.", "Bringing back the stuff.", "Returning with the stuff.", "Here, rocky rockies!", "Got the rocks.", "Returning with the ammo.", "Rocks on the way."]
+
+[.distracted]
+lines = ["Look at that!", "It's so big!", "Oooh. What's that?"]
+
+# Hoard (footage, 2009 and 2012)
+[.hoard_order]
+lines = ["We're off to the dragon cave.", "Let's get some of the hoard.", "Going to collect treasure."]
+
+[.hoard_collect]
+lines = ["Collecting gold!", "Collecting gold!", "My precious!", "My shinies!"]
+
+[.hoard_transfer]
+lines = ["Transferring the treasure.", "Transferring the treasure.", "It's all ours."]
+
+[.hoard_empty]
+lines = ["No gold at this cave.", "No more gold left."]
+
+# Battle quick chat phrases in the order of the panel's buttons (enum 2448)
+[mobilising_armies_phrases]
+lines = "list<string>"
+
+[.battle]
+lines = ["Good luck everyone.", "Prepare for annihilation!", "For this scenario I've invested...", "I'm of Rank...", "All your squads are belong to me!", "Run away!", "Well played.", "Noooo!", "I've almost won!", "I'm about to be defeated.", "This is a long battle.", "This will all be over soon.", "Fear my goblins!", "Fear my elves!", "Fear my dwarves!", "Yes!", "This is my favourite scenario.", "This is my least favourite scenario.", "That was so close!", "I'm comin' ta getcha!"]
+
+# Junior Cadet Mal's battle, by the tutorial progress (varbit 6348) each step is shown at. Both texts are from footage
+# of July 2009: his line in the chat box and the panel in the corner of the screen.
+# TODO estimate: the varbit value of each step, the client only tells that he stands at the camp gate up to 12
+[mobilising_armies_tutorial_battle]
+step = "int"
+tabs = "int"
+gliders = "int"
+mal = "string"
+instructions = "string"
+
+[.camera]
+step = 2
+gliders = 0
+tabs = 1
+mal = "Let's see if we can solve this together. First, we need to find your squads. At the moment, yours are coloured red."
+instructions = "To change your view of the battlefield, use the Camera tab on your side interface. You can also use the keyboard arrow keys to move your view. Hold the 'Ctrl' button while pressing the arrow keys to rotate the view, or 'Shift' and the up/down arrow keys to change the camera's zoom.<br><br>Use the camera controls to find your squads and then click on one (they're the red ones)."
+
+[.move]
+step = 4
+gliders = 0
+tabs = 2
+mal = "I hope they'll receive our commands. Best we try getting one to move."
+instructions = "To move a squad, either click on the ground at your desired destination or, using the 'Squad Commands' tab, click on the 'Move' button and then your desired destination.<br><br>You'll find that there are two classes of squad: heavy squads (slow but strong in combat) and light squads (fast but weaker in combat). Their squad class is displayed in their name, on the 'Squad Commands' tab and by the shade of their armour."
+
+[.explore]
+step = 6
+gliders = 0
+tabs = 2
+mal = "A good start! Do you think that, if we start a squad exploring, we'll find any of the stolen equipment?"
+instructions = "To command a squad to explore, go to the 'Squad Commands' tab and click on the 'Explore' button.<br><br>Once a unit starts exploring, it will search for special treasure and bonuses - including potions that restore your squads health - until ordered to do otherwise."
+
+[.attack]
+step = 8
+gliders = 0
+tabs = 2
+mal = "Oh no, the mercenaries are on our case! We need to attack and eliminate them to retrieve our stolen supplies. Your squads will retaliate when attacked but, to get the best out of them, you need to issue a direct order."
+instructions = "To attack, you can either select your squad and right-click 'Attack-Squad' on an enemy, or go to the 'Squad Commands' tab, select the 'Attack' option and then click on an enemy squad. In this case, the enemy units are blue and mainly around the west of the map. Squads deal extra damage when attacking from behind or from special terrain -"
+
+[.special]
+step = 10
+tabs = 3
+gliders = 1
+mal = "It seems our squads need all the help they can get. A gnome glider should do some damage."
+instructions = "In Mobilising Armies you will often use 'special units'. Using the 'Special Units' tab, click on the 'Glider' button followed by an enemy unit."
+
+[.finish]
+step = 12
+tabs = 3
+gliders = 5
+mal = "Excellent! If we can just finish off the remaining enemy squads then it's crisis solved. We've got more gnome gliders to help you out with that."
+instructions = "Finish off the remaining enemy squads using what you've learnt so far. Keep the combat triangle in mind - as you can see on the top-left overlay, certain races of squad have an advantage over others.<br><br>In future scenarios, you'll find other exciting commands and tasks to perform, but you've got the basics now."
+
+# Where the tutorial battle's squads start, on a copy of the Conflict island
+# TODO estimate: the island and every tile, footage shows grass and sand with the sea to the west and south and the mercenaries "mainly around the west of the map".
+[mobilising_armies_tutorial_squads]
+team = "string"
+type = "string"
+tile = "tile"
+
+[.red_dwarf]
+team = "red"
+type = "dwarf_light"
+tile = { x = 4003, y = 5848 }
+
+[.red_goblin]
+team = "red"
+type = "goblin_light"
+tile = { x = 4006, y = 5848 }
+
+[.red_elf]
+team = "red"
+type = "elf_light"
+tile = { x = 4009, y = 5848 }
+
+[.blue_elf]
+team = "blue"
+type = "elf_light"
+tile = { x = 3984, y = 5860 }
+
+[.blue_dwarf]
+team = "blue"
+type = "dwarf_light"
+tile = { x = 3986, y = 5865 }
+
+[.blue_goblin]
+team = "blue"
+type = "goblin_light"
+tile = { x = 3983, y = 5868 }
+
+[mobilising_armies_tutorial]
+amount = "int"
+
+# Where the view starts in the tutorial battle, the squads have to be looked for
+# TODO estimate
+[.camera_x]
+amount = 3996
+
+[.camera_y]
+amount = 5858
+
+# Ticks between the first Explore order and the mercenaries turning up (footage: about 10 seconds)
+[.mercenaries_ticks]
+amount = 16
+
+# Investment credits Junior Cadet Mal adds for the first ten squads (footage, July 2009)
+[.squad_credits]
+amount = 1000
+
+# Investment credits he adds for special units: 4,000 on release day, 2,000 in the later transcript
+[.special_unit_credits]
+amount = 2000
+
+# Junior Cadet Mal's extra lessons, in the order of the Extra Lessons list: each is open once the one before is done
+# (clientscript 2477 colours them by tutorial progress 28-38). Every page as filmed on 8 July 2009, but that Rank no longer
+# unlocks "better squad levels", which went in August 2009; "horde" is the game's own spelling.
+# scenario is the island a lesson is shown on, squad where a red squad stands on it
+# The view goes to each of views (looking at targets, from heights above the ground) as the page in view_pages opens, from
+# the second one on it glides there
+# TODO estimate: views, heights, targets and squad, set by eye against the same footage
+[mobilising_armies_lessons]
+step = "int"
+title = "string"
+scenario = "string"
+squad = "tile"
+view_pages = "list<int>"
+views = "list<tile>"
+heights = "list<int>"
+targets = "list<tile>"
+lines = "list<string>"
+
+[.rewards]
+step = 28
+title = "Rewards"
+view_pages = [4, 7]
+views = [
+    { x = 2409, y = 2841 },
+    { x = 2408, y = 2833 },
+]
+heights = [1500, 1500]
+targets = [
+    { x = 2422, y = 2830 },
+    { x = 2422, y = 2829 },
+]
+lines = [
+    "Your reward comes in the form of 'reward credits'. The number of credits you receive is based on the investment you contributed before the game, and your successes in battle.",
+    "Each time you complete a game of Mobilising Armies, your reward credits increase and you can choose whether to spend or save them.",
+    "By completing a game, you also earn 2 rank points for winning, and 1 point for losing. These cannot be spent like credits, but, the higher your Rank, the bigger and better the rewards that are available for purchase.",
+    "To exchange your reward credits, you should visit the officers' tower.",
+    "To begin with, you can only access the basement floor of the officers' tower, but, as your Rank increases, you'll be able to access the higher levels and the better rewards they contain.",
+    "When talking to the various officers here, you'll have several ways to spend your reward credits.",
+    "One is 'spoils of war'. These are the resources that have been gathered after a battle. You take your allocation by picking from a selection of materials, money or items.",
+    "As your Rank increases, you'll also be able to unlock better formations.",
+    "Reward items can also be purchased with reward credits to help your skills and adventuring outside of Mobilising Armies. I'll leave them as a surprise.",
+]
+
+[.extra_information]
+step = 30
+title = "Extra Information"
+lines = [
+    "There are a few extra things you should keep in mind. First off, you can reach the command centre by a variety of means: a level 10 teleport in the standard spellbook, the ring of duelling, and a spirit tree just outside of the entrance.",
+    "You'd be wise to complete all of your battles, otherwise your squads will desert you, taking all of the items they found while exploring.",
+    "If you're wondering what commodities can be invested, just ask me.",
+    "If you attack another unit from behind or while standing on certain terrain, you'll perform extra damage.",
+]
+
+[.siege]
+step = 32
+title = "Extra Scenario - Siege"
+scenario = "siege"
+squad = { x = 4117, y = 5830 }
+view_pages = [1, 2, 4, 6, 7]
+views = [
+    { x = 4137, y = 5844 },
+    { x = 4130, y = 5842 },
+    { x = 4117, y = 5847 },
+    { x = 4119, y = 5844 },
+    { x = 4137, y = 5848 },
+]
+heights = [1100, 900, 700, 700, 700]
+targets = [
+    { x = 4128, y = 5854 },
+    { x = 4128, y = 5855 },
+    { x = 4110, y = 5833 },
+    { x = 4118, y = 5829 },
+    { x = 4135, y = 5836 },
+]
+lines = [
+    "To win this scenario, you must successfully breach the castle or defeat all the other armies.",
+    "To breach the castle, you must attack the walls directly or build a catapult.",
+    "To attack the walls, you should click on 'Attack Wall/Catapult' and then one of the castle walls. You can also attack enemy catapults in this way.",
+    "To build a catapult, you should use the 'Collect' command to gather wheels, wood, rope and catapult limbs from nearby shipwrecks.",
+    "You'll find a few shipwrecks on the island's coastline.",
+    "Once you have all the parts necessary to build a catapult, one will be constructed for you to begin using. Start loading it with rocks by using the 'Collect' command on the rocks.",
+    "Once you have collected four rocks, the catapult will fire. You'll also find you can attack and destroy enemy catapults by clicking on the 'Attack Wall/Catapult' command in your Squad Commands tab.",
+]
+
+[.hoard]
+step = 34
+title = "Extra Scenario - Hoard"
+scenario = "hoard"
+squad = { x = 3856, y = 5882 }
+view_pages = [1, 3, 5, 6]
+views = [
+    { x = 3860, y = 5845 },
+    { x = 3870, y = 5862 },
+    { x = 3861, y = 5880 },
+    { x = 3885, y = 5884 },
+]
+heights = [3400, 1300, 900, 1200]
+targets = [
+    { x = 3866, y = 5861 },
+    { x = 3869, y = 5872 },
+    { x = 3868, y = 5873 },
+    { x = 3868, y = 5877 },
+]
+lines = [
+    "In this scenario, you'll find a volcano where a legendary dragon sleeps: while it does, you can steal gold from its horde.",
+    "You can win the scenario by being the first to reach 100,000 gold or by killing all enemy squads.",
+    "Gold can be collected from these caves.",
+    "This is done by clicking on the 'Collect Gold' button and then the target cave.",
+    "You need to have at least two squads collecting from any one cave for you to receive gold. The caves will also eventually run out, although they are soon replenished.",
+    "You'll find that squads collecting gold become more susceptible to damage. You can also get gold by killing enemy squads that are collecting from caves.",
+]
+
+[.rescue]
+step = 36
+title = "Extra Scenario - Rescue"
+scenario = "rescue"
+squad = { x = 3755, y = 5832 }
+view_pages = [1, 3, 4]
+views = [
+    { x = 3751, y = 5858 },
+    { x = 3734, y = 5857 },
+    { x = 3744, y = 5846 },
+]
+heights = [1500, 1500, 800]
+targets = [
+    { x = 3741, y = 5847 },
+    { x = 3742, y = 5848 },
+    { x = 3750, y = 5828 },
+]
+lines = [
+    "You can win this scenario by being the first to save 28 TzHaar from the rising sea or by defeating all the other armies.",
+    "The TzHaar are trying to escape from their unstable home before the island sinks into the sea.",
+    "To save these TzHaar from a grisly death, you have a new command: 'Rescue'. Click this button and then the TzHaar you wish to rescue.",
+    "You can also steal TzHaar from your opponents' landers by clicking on the 'Steal' button and then an enemy's stock of TzHaar. By being the first to save 28 TzHaar, you'll get a larger reward.",
+]

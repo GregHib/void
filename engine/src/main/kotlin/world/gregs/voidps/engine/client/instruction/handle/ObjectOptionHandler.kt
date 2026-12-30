@@ -25,7 +25,9 @@ class ObjectOptionHandler : InstructionHandler<InteractObject>() {
         val tile = player.tile.copy(x = x, y = y)
         val target = getObject(tile, objectId)
         if (target == null) {
-            logger.warn { "Invalid object $objectId $tile" }
+            if (!stale(player, tile, objectId, option)) {
+                logger.warn { "Invalid object $objectId $tile" }
+            }
             return false
         }
         val definition = ObjectDefinitions.resolve(target.def, player)
@@ -42,6 +44,23 @@ class ObjectOptionHandler : InstructionHandler<InteractObject>() {
         }
         player.closeInterfaces()
         player.interactObject(target, selectedOption)
+        return true
+    }
+
+    /**
+     * A character interacting from afar acts the moment it clicks, often on an object the server replaced a moment
+     * before its client heard: the option it chose is used on whatever stands on that tile now.
+     * @return whether the click was one of those, on a tile with or without an object left
+     */
+    private fun stale(player: Player, tile: Tile, objectId: Int, option: Int): Boolean {
+        if (!player["remote_interact", false]) {
+            return false
+        }
+        val definition = ObjectDefinitions.getOrNull(objectId) ?: return false
+        val selected = ObjectDefinitions.resolve(definition, player).options?.getOrNull(option - 1) ?: return false
+        val target = GameObjects.at(tile).firstOrNull() ?: return true
+        player.closeInterfaces()
+        player.interactObject(target, selected)
         return true
     }
 

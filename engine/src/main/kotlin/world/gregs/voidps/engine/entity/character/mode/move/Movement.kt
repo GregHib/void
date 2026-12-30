@@ -50,7 +50,9 @@ open class Movement(
         val tile = strategy.destination(character)
         val pathfinds = Steps.smartPathing(character)
         if (pathfinds && !tile.noCollision) {
-            val route = pathFinder.findPath(character, strategy, shape)
+            // Npcs that find their own way have nobody to click them past what they can't step over, so their routes
+            // go round everything that blocks a step rather than only what blocks a player's route
+            val route = (if (character is NPC) stepPathFinder else pathFinder).findPath(character, strategy, shape)
             character.steps.queueRoute(route, tile, tile.noCollision, noRun = strategy.forceWalk(character))
         } else if (tile != Tile.EMPTY) {
             character.steps.queueStep(tile, tile.noCollision, noRun = strategy.forceWalk(character))
@@ -254,6 +256,7 @@ open class Movement(
     }
 
     companion object {
+        private val stepPathFinder: PathFinder by lazy { PathFinder(flags = Collisions.map, useRouteBlockerFlags = false) }
 
         /**
          * Ticks in a row a walking npc, or a bot walking or approaching a target, can be blocked for before giving up

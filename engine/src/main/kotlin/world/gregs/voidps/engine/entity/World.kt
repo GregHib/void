@@ -74,12 +74,23 @@ object World : Entity, VariableStore, Runnable, KoinComponent {
         actions.clear()
     }
 
+    /**
+     * Whether players are being despawned because the server is closing rather than by logging out
+     */
+    var shuttingDown = false
+        private set
+
     fun shutdown() {
-        // Don't want to do Players.clear() otherwise don't know who to save.
-        for (player in Players) {
-            player["logged_out"] = true
-            Despawn.player(player)
+        shuttingDown = true
+        try {
+            // Don't want to do Players.clear() otherwise don't know who to save.
+            for (player in Players) {
+                player["logged_out"] = true
+                Despawn.player(player)
+            }
+            Despawn.world()
+        } finally {
+            shuttingDown = false
         }
-        Despawn.world()
     }
 }

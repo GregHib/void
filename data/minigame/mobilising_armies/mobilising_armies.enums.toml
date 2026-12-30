@@ -1,0 +1,88 @@
+# Commodities Junior Cadet Mal accepts, by list position and by item (clientscripts 2642, 2646)
+[mobilising_armies_commodities]
+id = 1939
+
+[mobilising_armies_commodity_index]
+id = 1941
+
+# Reward shop stock of each officer (clientscript 2480)
+[mobilising_armies_stock_serjeant_cole]
+id = 2378
+
+[mobilising_armies_stock_commander_loman]
+id = 2379
+
+[mobilising_armies_stock_war_chief_reeves]
+id = 2380
+
+[mobilising_armies_stock_lord_marshal_brogan]
+id = 2381
+
+# Reward credits to imbue each ring
+[mobilising_armies_imbue_costs]
+id = 2382
+
+# Spoils of War sets of five items (clientscript 2521)
+[mobilising_armies_spoils_1882]
+id = 1882
+
+[mobilising_armies_spoils_1883]
+id = 1883
+
+[mobilising_armies_spoils_1884]
+id = 1884
+
+[mobilising_armies_spoils_1886]
+id = 1886
+
+[mobilising_armies_spoils_1887]
+id = 1887
+
+[mobilising_armies_spoils_1891]
+id = 1891
+
+[mobilising_armies_spoils_1899]
+id = 1899
+
+[mobilising_armies_spoils_1900]
+id = 1900
+
+[mobilising_armies_spoils_1902]
+id = 1902
+
+[mobilising_armies_spoils_1908]
+id = 1908
+
+[mobilising_armies_spoils_1909]
+id = 1909
+
+[mobilising_armies_spoils_1911]
+id = 1911
+
+[mobilising_armies_spoils_1927]
+id = 1927
+
+[mobilising_armies_spoils_1928]
+id = 1928
+
+[mobilising_armies_spoils_1929]
+id = 1929
+
+[mobilising_armies_spoils_1931]
+id = 1931
+
+[mobilising_armies_spoils_1932]
+id = 1932
+
+# Quest kit contents (clientscript 2567)
+[mobilising_armies_quest_kit_basic]
+id = 1991
+
+[mobilising_armies_quest_kit_medium]
+id = 1995
+
+[mobilising_armies_quest_kit_advanced]
+id = 1998
+
+[mobilising_armies_quest_kit_elite]
+id = 1999

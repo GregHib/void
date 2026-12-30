@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.entity.character.CharacterIndexMap
 import world.gregs.voidps.engine.entity.character.CharacterSearch
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.Zone
+import world.gregs.voidps.type.random
 
 object Players : Iterable<Player>, CharacterSearch<Player> {
     private val players = mutableListOf<Player>()
@@ -134,7 +135,7 @@ object Players : Iterable<Player>, CharacterSearch<Player> {
         map.clear()
     }
 
-    fun shuffle() = players.shuffle()
+    fun shuffle() = players.shuffle(random)
 
     override fun iterator(): Iterator<Player> = players.iterator()
 }

@@ -41,6 +41,7 @@ class InterfaceHandler(
                 id == "poh_bookcase" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "battlestaff_enchant" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "farming_equipment_store" || id == "farming_equipment_store_side" -> {}
+                id == "mobilising_armies_reward_shop" || id == "mobilising_armies_shop_side" || id == "mobilising_armies_reward_spoils" || id == "mobilising_armies_quest_kit" || id == "mobilising_armies_locator" -> {}
                 else -> {
                     val inventory = getInventory(player, id, component, componentDefinition) ?: return null
                     item = getInventoryItem(player, id, componentDefinition, inventory, itemId, itemSlot) ?: return null

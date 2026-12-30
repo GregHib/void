@@ -65,7 +65,7 @@ class Seaman : Script {
     }
 
     private val Player.charmed: Boolean
-        get() = equipped(EquipSlot.Ring).id == "ring_of_charos_a"
+        get() = equipped(EquipSlot.Ring).id.startsWith("ring_of_charos_a")
 }
 
 // TODO dragon slayer dialog

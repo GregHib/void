@@ -1,0 +1,100 @@
+[mobilising_armies_locator_refresh]
+id = 2489
+
+[mobilising_armies_spoils_load]
+id = 2521
+
+[mobilising_armies_quest_kit_refresh]
+id = 2568
+
+[mobilising_armies_scenario_players]
+id = 2485
+
+[mobilising_armies_scenario_map]
+id = 2502
+
+[mobilising_armies_formation_text]
+id = 2503
+
+[mobilising_armies_scenario_text]
+id = 2504
+
+[mobilising_armies_camera_reset]
+id = 2619
+
+[mobilising_armies_command_status]
+id = 2627
+
+[mobilising_armies_command_head]
+id = 2637
+
+[mobilising_armies_command_weight]
+id = 2638
+
+[mobilising_armies_unit_head_1]
+id = 2528
+
+[mobilising_armies_unit_head_2]
+id = 2530
+
+[mobilising_armies_unit_head_3]
+id = 2532
+
+[mobilising_armies_unit_head_4]
+id = 2534
+
+[mobilising_armies_unit_head_5]
+id = 2536
+
+[mobilising_armies_unit_head_6]
+id = 2538
+
+[mobilising_armies_unit_head_7]
+id = 2540
+
+[mobilising_armies_unit_head_8]
+id = 2542
+
+[mobilising_armies_unit_head_9]
+id = 2544
+
+[mobilising_armies_unit_head_10]
+id = 2546
+
+[mobilising_armies_unit_cross_1]
+id = 2548
+
+[mobilising_armies_unit_cross_2]
+id = 2549
+
+[mobilising_armies_unit_cross_3]
+id = 2550
+
+[mobilising_armies_unit_cross_4]
+id = 2551
+
+[mobilising_armies_unit_cross_5]
+id = 2552
+
+[mobilising_armies_unit_cross_6]
+id = 2553
+
+[mobilising_armies_unit_cross_7]
+id = 2554
+
+[mobilising_armies_unit_cross_8]
+id = 2555
+
+[mobilising_armies_unit_cross_9]
+id = 2556
+
+[mobilising_armies_unit_cross_10]
+id = 2557
+
+# Sets the six wanted items of the Investment Credit Exchange
+[mobilising_armies_wanted_items]
+id = 2493
+
+# Wanted items of the tutorial's Investment Credit Exchange
+[mobilising_armies_tutorial_wanted_items]
+id = 2494

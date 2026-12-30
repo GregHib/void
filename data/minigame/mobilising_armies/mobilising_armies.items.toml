@@ -304,7 +304,7 @@ tradeable = false
 bank_stacks = false
 weight = 0.1
 slot = "Weapon"
-destroy = "You can craft another using divination."
+destroy = "You can purchase another from the Mobilising Armies recruitment room." # TODO proper message
 examine = "Helps me to get to useful resources."
 kept = "Reclaim"
 
@@ -314,7 +314,7 @@ tradeable = false
 bank_stacks = false
 weight = 0.1
 slot = "Weapon"
-destroy = "You can craft another using divination."
+destroy = "You can purchase another from the Mobilising Armies recruitment room." # https://runescape.wiki/w/Poor_locator?oldid=3584408
 examine = "Helps me to get to useful resources."
 kept = "Reclaim"
 
@@ -324,7 +324,7 @@ tradeable = false
 bank_stacks = false
 weight = 0.1
 slot = "Weapon"
-destroy = "You can craft another using divination."
+destroy = "You'll have to buy another from the Mobilising Armies Command Centre." # https://runescape.wiki/w/Good_locator?oldid=3574654
 examine = "Helps me to get to useful resources."
 kept = "Reclaim"
 
@@ -334,7 +334,7 @@ tradeable = false
 bank_stacks = false
 weight = 0.1
 slot = "Weapon"
-destroy = "You can craft another using divination."
+destroy = "You can purchase another from the Mobilising Armies recruitment room." # https://runescape.wiki/w/Superior_locator?oldid=3800879
 examine = "Helps me to get to useful resources."
 kept = "Reclaim"
 
@@ -343,7 +343,7 @@ id = 15009
 tradeable = false
 weight = 0.004
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Wilderness"
 
 [sapphire_ring_i]
@@ -351,7 +351,7 @@ id = 15010
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [emerald_ring_i]
@@ -359,7 +359,7 @@ id = 15011
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [ruby_ring_i]
@@ -367,7 +367,7 @@ id = 15012
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [diamond_ring_i]
@@ -375,7 +375,7 @@ id = 15013
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [dragonstone_ring_i]
@@ -383,7 +383,7 @@ id = 15014
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [lunar_ring_i]
@@ -391,7 +391,7 @@ id = 15015
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A mysterious ring, imbued at Soul Wars."
+examine = "A mysterious ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [ring_of_charos_ai]
@@ -399,7 +399,7 @@ id = 15016
 tradeable = false
 weight = 0.005
 slot = "Ring"
-destroy = "To remove the effect and revert to a ring of Charos, visit the Soul Wars reward shop. Are you sure you wish to destroy the imbued ring of Charos?"
+destroy = "To remove the effect and revert to a ring of Charos, visit the Mobilising Armies reward shop. Are you sure you wish to destroy the imbued ring of Charos?"
 examine = "This ring has been activated and imbued."
 kept = "Reclaim"
 
@@ -408,7 +408,7 @@ id = 15017
 tradeable = false
 weight = 0.006
 slot = "Ring"
-examine = "A valuable ring, imbued at Soul Wars."
+examine = "A valuable ring, imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [seers_ring_i]
@@ -416,7 +416,7 @@ id = 15018
 tradeable = false
 weight = 0.004
 slot = "Ring"
-examine = "A mysterious ring that has been imbued at Soul Wars."
+examine = "A mysterious ring that has been imbued at Mobilising Armies."
 kept = "Reclaim"
 
 [archers_ring_i]

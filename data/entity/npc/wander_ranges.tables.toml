@@ -22180,18 +22180,17 @@ max_range = 30
 [.arianwyn_2]
 max_range = 10
 
-[.serjeant_cole]
+[.serjeant_cole_camp]
 wander_range = 0
 
-[.commander_loman]
+[.commander_loman_camp]
 wander_range = 0
 
-[.war_chief_reeves]
+[.war_chief_reeves_camp]
 wander_range = 0
 
-#[.8928]
-#wander_range = 0
-#max_range = 0
+[.lord_marshal_brogan_camp]
+wander_range = 0
 
 #[.8929]
 #wander_range = 0
@@ -22240,13 +22239,14 @@ wander_range = 0
 #wander_range = 0
 #max_range = 0
 
-#[.8942]
-#wander_range = 0
-#max_range = 2
+[.dwarven_recruiter_camp]
+wander_range = 0
 
-#[.8944]
-#wander_range = 0
-#max_range = 2
+[.elven_recruiter_camp]
+wander_range = 0
+
+[.goblin_recruiter_camp]
+wander_range = 0
 
 [.arianwyn_lletya]
 wander_range = 0

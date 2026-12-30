@@ -1,0 +1,313 @@
+# Counts shown on the special unit contract (clientscript 2560)
+[mobilising_armies_contract_cannon]
+id = 828
+format = "int"
+
+[mobilising_armies_contract_glider]
+id = 829
+format = "int"
+
+[mobilising_armies_contract_chinchompa]
+id = 830
+format = "int"
+
+[mobilising_armies_contract_distractor]
+id = 831
+format = "int"
+
+[mobilising_armies_contract_barricade]
+id = 832
+format = "int"
+
+# Squad Recruitment: 0 light, 1 heavy, transmitting it redraws the screen (clientscript 2561)
+[mobilising_armies_recruit_class]
+id = 844
+format = "list"
+values = [ "light", "heavy" ]
+
+# Squad Recruitment: 1 dwarf, 2 goblin, 3 elf
+[mobilising_armies_recruit_race]
+id = 845
+format = "list"
+values = [ "none", "dwarf", "goblin", "elf" ]
+
+# Special units table: quantity owned (clientscript 2510)
+[mobilising_armies_owned_cannon]
+id = 852
+format = "int"
+
+[mobilising_armies_owned_glider]
+id = 853
+format = "int"
+
+[mobilising_armies_owned_chinchompa]
+id = 854
+format = "int"
+
+[mobilising_armies_owned_distractor]
+id = 855
+format = "int"
+
+[mobilising_armies_owned_barricade]
+id = 856
+format = "int"
+
+# Squad contract model: 0-2 light dwarf, goblin, elf; 3-5 heavy (clientscript 2566)
+[mobilising_armies_contract_model]
+id = 945
+format = "int"
+
+# Resource Locator: charges left and locator tier 1-4 (clientscript 2490)
+[mobilising_armies_locator_display_charges]
+id = 826
+format = "int"
+
+[mobilising_armies_locator_tier]
+id = 827
+format = "int"
+
+# Quest kit: whether each item is still in the kit (clientscript 2568)
+[mobilising_armies_quest_kit_item_1]
+id = 857
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_2]
+id = 858
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_3]
+id = 859
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_4]
+id = 860
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_5]
+id = 861
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_6]
+id = 862
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_7]
+id = 863
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_8]
+id = 864
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_9]
+id = 865
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_10]
+id = 866
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_11]
+id = 867
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_12]
+id = 868
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_13]
+id = 869
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_14]
+id = 870
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_15]
+id = 871
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_16]
+id = 872
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_17]
+id = 873
+format = "boolean"
+
+[mobilising_armies_quest_kit_item_18]
+id = 874
+format = "boolean"
+
+# Enum listing the reward shop's stock or the Spoils of War on offer (clientscripts 2480, 2521)
+[mobilising_armies_shop_enum]
+id = 875
+format = "int"
+
+# Spoils of War: amount of each item on offer (clientscript 2521)
+[mobilising_armies_spoils_amount_1]
+id = 876
+format = "int"
+
+[mobilising_armies_spoils_amount_2]
+id = 877
+format = "int"
+
+[mobilising_armies_spoils_amount_3]
+id = 878
+format = "int"
+
+[mobilising_armies_spoils_amount_4]
+id = 879
+format = "int"
+
+[mobilising_armies_spoils_amount_5]
+id = 880
+format = "int"
+
+# Set, the gameframe leaves the arrow keys to the battle's camera buttons (seen in the client)
+[camera_control_mode]
+id = 173
+format = "boolean"
+
+# Battle camera: zoom step 0-4, the tile it is centred on and the region it may not leave (clientscripts 2611-2616)
+[mobilising_armies_camera_zoom]
+id = 833
+format = "int"
+
+[mobilising_armies_camera_coord]
+id = 834
+format = "int"
+
+[mobilising_armies_camera_map_x]
+id = 835
+format = "int"
+
+[mobilising_armies_camera_map_y]
+id = 836
+format = "int"
+
+# Formation and scenario the lobby screens are showing (clientscripts 2502, 2503)
+[mobilising_armies_client_formation]
+id = 837
+format = "int"
+
+[mobilising_armies_client_scenario]
+id = 838
+format = "int"
+
+# Players waiting in each scenario's briefing room (clientscript 2486), only room level 1 exists since August 2009
+[mobilising_armies_players_conflict]
+id = 882
+format = "int"
+
+[mobilising_armies_players_siege]
+id = 887
+format = "int"
+
+[mobilising_armies_players_hoard]
+id = 892
+format = "int"
+
+[mobilising_armies_players_rescue]
+id = 897
+format = "int"
+
+# Squad Commands tab: race 1 dwarf, 2 goblin, 3 elf; weight 0 light, 1 heavy (clientscripts 2637, 2638)
+[mobilising_armies_command_head]
+id = 902
+format = "int"
+
+[mobilising_armies_command_weight]
+id = 903
+format = "int"
+
+# Squad Commands tab: 0 idle, 2 busy doing the mode: 21 retaliating, 22 moving, 23 attacking (clientscript 2628)
+[mobilising_armies_command_status]
+id = 906
+format = "int"
+
+[mobilising_armies_command_mode]
+id = 907
+format = "int"
+
+[mobilising_armies_unit_head_1]
+id = 908
+format = "int"
+
+[mobilising_armies_unit_head_2]
+id = 909
+format = "int"
+
+[mobilising_armies_unit_head_3]
+id = 910
+format = "int"
+
+[mobilising_armies_unit_head_4]
+id = 911
+format = "int"
+
+[mobilising_armies_unit_head_5]
+id = 912
+format = "int"
+
+[mobilising_armies_unit_head_6]
+id = 913
+format = "int"
+
+[mobilising_armies_unit_head_7]
+id = 914
+format = "int"
+
+[mobilising_armies_unit_head_8]
+id = 915
+format = "int"
+
+[mobilising_armies_unit_head_9]
+id = 916
+format = "int"
+
+[mobilising_armies_unit_head_10]
+id = 917
+format = "int"
+
+# My Squads tab: colour 1-4 of the team that defeated the squad (clientscripts 2548-2557)
+[mobilising_armies_unit_cross_1]
+id = 918
+format = "int"
+
+[mobilising_armies_unit_cross_2]
+id = 919
+format = "int"
+
+[mobilising_armies_unit_cross_3]
+id = 920
+format = "int"
+
+[mobilising_armies_unit_cross_4]
+id = 921
+format = "int"
+
+[mobilising_armies_unit_cross_5]
+id = 922
+format = "int"
+
+[mobilising_armies_unit_cross_6]
+id = 923
+format = "int"
+
+[mobilising_armies_unit_cross_7]
+id = 924
+format = "int"
+
+[mobilising_armies_unit_cross_8]
+id = 925
+format = "int"
+
+[mobilising_armies_unit_cross_9]
+id = 926
+format = "int"
+
+[mobilising_armies_unit_cross_10]
+id = 927
+format = "int"

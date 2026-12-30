@@ -1,3 +1,2626 @@
 [prefixes]
 id = 865
 
+# Roster board: rank, reward credits and investment credits
+[mobilising_armies_player_scores]
+id = 35
+type = "main_screen"
+
+[.model]
+id = 0
+
+[.rank]
+id = 1
+
+[.reward_credits]
+id = 2
+
+[.investment_credits]
+id = 3
+
+[.rank_explanation]
+id = 4
+
+[.reward_explanation]
+id = 5
+
+[.invest_explanation]
+id = 6
+
+[.summary]
+id = 7
+
+[.title]
+id = 8
+
+[.content_layer]
+id = 9
+
+[.close]
+id = 10
+
+# Battle status: time, squads, kills and the scenario objective
+[mobilising_armies_status_overlay]
+id = 37
+type = "game_screen_overlay"
+
+[.layer1]
+id = 0
+
+[.component_2]
+id = 2
+
+[.layer2]
+id = 3
+
+[.layer3]
+id = 4
+
+[.layer4]
+id = 5
+
+[.component_6]
+id = 6
+
+[.component_7]
+id = 7
+
+[.component_8]
+id = 8
+
+[.component_9]
+id = 9
+
+[.component_10]
+id = 10
+
+[.component_11]
+id = 11
+
+[.component_12]
+id = 12
+
+[.n]
+id = 13
+
+[.e]
+id = 14
+
+[.w]
+id = 15
+
+[.s]
+id = 16
+
+[.plus]
+id = 17
+
+[.minus]
+id = 18
+
+[.goto_text]
+id = 19
+
+[.component_21]
+id = 21
+
+[.stats_layer]
+id = 22
+
+[.text_layer]
+id = 23
+
+[.title_time]
+id = 24
+
+[.title_players]
+id = 25
+
+[.title_squads]
+id = 26
+
+[.title_team]
+id = 27
+
+[.title_spec]
+id = 28
+
+[.title_killcount]
+id = 29
+
+[.remaining_players]
+id = 30
+
+[.remaining_squads]
+id = 31
+
+[.remaining_time]
+id = 32
+
+[.team]
+id = 33
+
+[.killcount]
+id = 34
+
+[.tally_spec]
+id = 35
+
+[.tooltip_bound]
+id = 40
+
+[.tooltip]
+id = 41
+
+[.camera]
+id = 42
+
+[.tutorial_layer]
+id = 44
+
+[.box]
+id = 46
+
+[.tutorial_text]
+id = 48
+
+[.terrain_images]
+id = 49
+
+[.combat_triangle]
+id = 54
+
+[mobilising_armies_rescue_scenario]
+id = 38
+type = "overlay"
+
+[.layer_1]
+id = 0
+
+[.main_text]
+id = 5
+
+[.team]
+id = 6
+
+[.layer_2]
+id = 7
+
+# Battle side tabs, which tab slot each one replaces is a guess
+[mobilising_armies_side_units]
+id = 39
+type = "inventory_tab"
+
+[.squad1]
+id = 0
+
+[.tooltip]
+id = 1
+
+[.next_unit]
+id = 2
+
+[.squad2]
+id = 3
+
+[.content_layer]
+id = 4
+
+[.next_unit_text]
+id = 5
+
+[.unit10]
+id = 6
+
+[.text_10]
+id = 7
+
+[.race_10]
+id = 8
+
+[.unit10_button]
+id = 10
+
+[.unit10_hand]
+id = 11
+
+[.unit8]
+id = 12
+
+[.text_8]
+id = 13
+
+[.race_8]
+id = 14
+
+[.unit8_button]
+id = 16
+
+[.unit8_hand]
+id = 17
+
+[.unit9]
+id = 18
+
+[.text_9]
+id = 19
+
+[.race_9]
+id = 20
+
+[.unit9_button]
+id = 22
+
+[.unit9_hand]
+id = 23
+
+[.unit7]
+id = 24
+
+[.text_7]
+id = 25
+
+[.race_7]
+id = 26
+
+[.unit7_button]
+id = 28
+
+[.unit7_hand]
+id = 29
+
+[.unit6]
+id = 30
+
+[.text_6]
+id = 31
+
+[.race_6]
+id = 32
+
+[.unit6_button]
+id = 34
+
+[.unit6_hand]
+id = 35
+
+[.unit4]
+id = 36
+
+[.text_4]
+id = 37
+
+[.race_4]
+id = 39
+
+[.unit4_button]
+id = 40
+
+[.unit4_hand]
+id = 41
+
+[.unit5]
+id = 42
+
+[.text_5]
+id = 43
+
+[.race_5]
+id = 44
+
+[.unit5_button]
+id = 46
+
+[.unit5_hand]
+id = 47
+
+[.unit3]
+id = 48
+
+[.text_3]
+id = 49
+
+[.race_3]
+id = 50
+
+[.unit3_button]
+id = 52
+
+[.unit3_hand]
+id = 53
+
+[.squad3]
+id = 54
+
+[.squad4]
+id = 55
+
+[.squad5]
+id = 56
+
+[.squad6]
+id = 57
+
+[.squad7]
+id = 58
+
+[.squad8]
+id = 59
+
+[.squad9]
+id = 60
+
+[.squad10]
+id = 61
+
+[.unit2]
+id = 62
+
+[.text_2]
+id = 63
+
+[.race_2]
+id = 64
+
+[.unit2_button]
+id = 66
+
+[.unit2_hand]
+id = 67
+
+[.unit1]
+id = 68
+
+[.text_1]
+id = 69
+
+[.race_1]
+id = 70
+
+[.unit1_button]
+id = 72
+
+[.unit1_hand]
+id = 73
+
+[.top_title]
+id = 74
+
+[.tooltip_bound]
+id = 75
+
+# Officer reward shop, stock drawn from the enum in varc 875 (clientscript 2480)
+# Reward shop, the stock is drawn from the enum in varc 875 whenever the inventory is sent (clientscript 2480)
+[mobilising_armies_reward_shop]
+id = 41
+type = "main_screen"
+
+[.close_button]
+id = 7
+
+[.shop_title]
+id = 14
+
+[.main_stock]
+id = 15
+options = { Value = 0, "Buy 1" = 1, Examine = 2 }
+
+[.text_16]
+id = 16
+
+[.glory_value]
+id = 17
+
+[mobilising_armies_scenario_scores]
+id = 42
+type = "main_screen"
+
+[.model]
+id = 0
+
+[.mob_colour1]
+id = 1
+
+[.mob_colour2]
+id = 2
+
+[.mob_colour3]
+id = 3
+
+[.mob_colour4]
+id = 4
+
+[.mob_squad1]
+id = 5
+
+[.mob_squad2]
+id = 6
+
+[.mob_squad3]
+id = 7
+
+[.mob_squad4]
+id = 8
+
+[.mob_kill1]
+id = 9
+
+[.mob_kill2]
+id = 10
+
+[.mob_kill3]
+id = 11
+
+[.mob_kill4]
+id = 12
+
+[.text_13]
+id = 13
+
+[.text_14]
+id = 14
+
+[.summary]
+id = 15
+
+[.title]
+id = 16
+
+[.content_layer]
+id = 17
+
+[.text_18]
+id = 18
+
+[.mob_spear]
+id = 19
+
+[.mob_status1]
+id = 20
+
+[.mob_status2]
+id = 21
+
+[.mob_status3]
+id = 22
+
+[.mob_status4]
+id = 23
+
+[.close_button]
+id = 26
+
+[mobilising_armies_formation]
+id = 45
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.button1]
+id = 2
+options = { Select = 0 }
+
+[.button2]
+id = 3
+options = { Select = 0 }
+
+[.button3]
+id = 4
+options = { Select = 0 }
+
+[.button4]
+id = 5
+options = { Select = 0 }
+
+[.button5]
+id = 6
+options = { Select = 0 }
+
+[.button6]
+id = 7
+options = { Select = 0 }
+
+[.button7]
+id = 8
+options = { Select = 0 }
+
+[.button8]
+id = 9
+options = { Select = 0 }
+
+[.button9]
+id = 10
+options = { Select = 0 }
+
+[.close_button]
+id = 23
+
+[.title]
+id = 24
+
+[.content_layer]
+id = 25
+
+[.okbutton]
+id = 26
+
+[.text_27]
+id = 27
+
+[.formation_layer]
+id = 28
+
+[.formation_model]
+id = 29
+
+[.text1]
+id = 30
+options = { Select = 0 }
+
+[.text2]
+id = 31
+options = { Select = 0 }
+
+[.text3]
+id = 32
+options = { Select = 0 }
+
+[.text4]
+id = 33
+options = { Select = 0 }
+
+[.text5]
+id = 34
+options = { Select = 0 }
+
+[.text6]
+id = 35
+options = { Select = 0 }
+
+[.text7]
+id = 36
+options = { Select = 0 }
+
+[.text8]
+id = 37
+options = { Select = 0 }
+
+[.text9]
+id = 38
+options = { Select = 0 }
+
+[.formations]
+id = 39
+
+[mobilising_armies_waiting_room]
+id = 46
+type = "overlay"
+
+[.layer_1]
+id = 0
+
+[.players]
+id = 10
+
+[.time]
+id = 11
+
+[.scenario_name]
+id = 12
+
+[.players_title]
+id = 13
+
+[.time_title]
+id = 14
+
+[.scenario_title]
+id = 15
+
+[mobilising_armies_scenario_options]
+id = 291
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.options_layer]
+id = 7
+
+[.close_button]
+id = 25
+
+[.title]
+id = 26
+
+[.base_layer]
+id = 27
+
+[.summary]
+id = 28
+
+[.back_text]
+id = 29
+
+[.next_text]
+id = 30
+
+[.next_button]
+id = 31
+
+[.back_button]
+id = 32
+
+[.formation_text]
+id = 33
+
+[.formation_title]
+id = 34
+
+[.map_layer]
+id = 35
+
+[.formation_button]
+id = 36
+
+[.component_55]
+id = 55
+
+[.component_56]
+id = 56
+
+[.component_57]
+id = 57
+
+[.component_58]
+id = 58
+
+[.summary_layer]
+id = 68
+
+[.scroll_bar]
+id = 69
+
+[.scroll_summary]
+id = 70
+
+[.text_layer]
+id = 72
+
+[.text]
+id = 73
+
+# Squad Contract Management (clientscripts 2569-2605)
+[mobilising_armies_squad_exchange]
+id = 292
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.close]
+id = 13
+
+[.title]
+id = 14
+
+[.content]
+id = 15
+
+[.squad_1]
+id = 16
+
+[.squad_2]
+id = 17
+
+[.squad_3]
+id = 18
+
+[.squad_4]
+id = 19
+
+[.squad_5]
+id = 20
+
+[.squad_6]
+id = 21
+
+[.squad_7]
+id = 22
+
+[.squad_8]
+id = 23
+
+[.squad_9]
+id = 24
+
+[.squad_10]
+id = 25
+
+[.list_squad1]
+id = 27
+
+[.squad_cost1]
+id = 28
+
+[.list_squad10]
+id = 34
+
+[.squad_cost10]
+id = 35
+
+[.list_squad9]
+id = 41
+
+[.squad_cost9]
+id = 42
+
+[.list_squad8]
+id = 48
+
+[.squad_cost8]
+id = 49
+
+[.list_squad7]
+id = 55
+
+[.squad_cost7]
+id = 56
+
+[.list_squad6]
+id = 62
+
+[.squad_cost6]
+id = 63
+
+[.list_squad5]
+id = 69
+
+[.squad_cost5]
+id = 70
+
+[.list_squad4]
+id = 76
+
+[.squad_cost4]
+id = 77
+
+[.list_squad3]
+id = 83
+
+[.squad_cost3]
+id = 84
+
+[.list_squad2]
+id = 90
+
+[.squad_cost2]
+id = 91
+
+[.squad_details]
+id = 96
+
+[.squad_name]
+id = 99
+
+[.total_text]
+id = 100
+
+[.total]
+id = 101
+
+[.dwarf]
+id = 102
+
+[.elf]
+id = 103
+
+[.goblin]
+id = 104
+
+[.light]
+id = 110
+
+[.heavy]
+id = 111
+
+[.resupply]
+id = 113
+
+[.resupply_text]
+id = 114
+
+[.class_text]
+id = 116
+
+[.race_text]
+id = 117
+
+[.bottom_bar]
+id = 118
+
+[.resupply_all]
+id = 119
+
+[.reset]
+id = 120
+
+[.apply]
+id = 122
+
+[.resupply_all_text]
+id = 124
+
+[.total_layer]
+id = 125
+
+[.grand_total_text]
+id = 126
+
+[.grand_total_title]
+id = 127
+
+[.investment_total_text]
+id = 128
+
+[.confirm_layer]
+id = 130
+
+[.confirm_text]
+id = 132
+
+[.confirm_cancel]
+id = 133
+
+[.confirm_reset]
+id = 134
+
+[.confirm_resupply_all]
+id = 135
+
+[.confirm_resupply_all_text]
+id = 136
+
+[.confirm_apply]
+id = 137
+
+[.confirm_apply_text]
+id = 138
+
+[.confirm_reset_text]
+id = 139
+
+[.cancel_text]
+id = 140
+
+[mobilising_armies_tutorial_invest]
+id = 653
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.offer_title]
+id = 1
+
+[.side_lay]
+id = 3
+
+[.invest]
+id = 4
+
+[.explanation]
+id = 5
+
+[.specials]
+id = 6
+
+[.tooltip]
+id = 7
+
+[.title]
+id = 24
+
+[.content]
+id = 25
+
+[.item_price1]
+id = 33
+
+[.item_price2]
+id = 34
+
+[.item_price3]
+id = 35
+
+[.item_price4]
+id = 36
+
+[.item_price5]
+id = 37
+
+[.item_price6]
+id = 38
+
+[.special_title]
+id = 39
+
+[.special_desc]
+id = 40
+
+[.buy_title]
+id = 41
+
+[.invest_total_title]
+id = 42
+
+[.invested_field]
+id = 43
+
+[.text_44]
+id = 44
+
+[.product_field]
+id = 45
+
+# Special units table (clientscripts 2510-2520)
+[mobilising_armies_special_units]
+id = 654
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.unit_title]
+id = 1
+
+[.desc_title]
+id = 2
+
+[.already_title]
+id = 3
+
+[.cost_title]
+id = 4
+
+[.quantity_title]
+id = 5
+
+[.total_cost_title]
+id = 6
+
+[.cannon_layer]
+id = 7
+
+[.desc1]
+id = 8
+
+[.cannon_quantity]
+id = 9
+
+[.cannon_cost]
+id = 10
+
+[.cannon_total]
+id = 11
+
+[.quantity_field1]
+id = 13
+
+[.cannon_subtract]
+id = 14
+
+[.cannon_add]
+id = 15
+
+[.glider_layer]
+id = 17
+
+[.mine_layer]
+id = 19
+
+[.distract_layer]
+id = 21
+
+[.barricade_layer]
+id = 23
+
+[.close]
+id = 36
+
+[.title]
+id = 37
+
+[.content_layer]
+id = 38
+
+[.buy]
+id = 39
+
+[.buy_text]
+id = 40
+
+[.desc4]
+id = 41
+
+[.distractor_quantity]
+id = 42
+
+[.distractor_cost]
+id = 43
+
+[.distractor_total]
+id = 44
+
+[.quantity_field4]
+id = 45
+
+[.distractor_subtract]
+id = 46
+
+[.distractor_add]
+id = 47
+
+[.desc3]
+id = 49
+
+[.chinchompa_quantity]
+id = 50
+
+[.chinchompa_cost]
+id = 51
+
+[.chinchompa_total]
+id = 52
+
+[.quantity_field3]
+id = 53
+
+[.chinchompa_subtract]
+id = 54
+
+[.chinchompa_add]
+id = 55
+
+[.desc2]
+id = 57
+
+[.glider_quantity]
+id = 58
+
+[.glider_cost]
+id = 59
+
+[.glider_total]
+id = 60
+
+[.quantity_field2]
+id = 61
+
+[.glider_subtract]
+id = 62
+
+[.glider_add]
+id = 63
+
+[.desc5]
+id = 66
+
+[.barricade_quantity]
+id = 67
+
+[.barricade_cost]
+id = 68
+
+[.barricade_total]
+id = 69
+
+[.quantity_field5]
+id = 70
+
+[.barricade_subtract]
+id = 71
+
+[.barricade_add]
+id = 72
+
+[.grand_total_qty]
+id = 74
+
+[.grand_total]
+id = 75
+
+[.invest_remainder]
+id = 76
+
+[.invest_remainder_qty]
+id = 77
+
+# The scenario and formation buttons are given their "Select" option by the client (clientscripts 2484, 2496)
+[mobilising_armies_scenario_select]
+id = 655
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.close_button]
+id = 17
+
+[.title]
+id = 19
+
+[.content_layer]
+id = 20
+
+[.instruction]
+id = 21
+
+[.rescue_layer]
+id = 22
+
+[.button4]
+id = 24
+options = { Select = 0 }
+
+[.text4]
+id = 25
+
+[.text_26]
+id = 26
+
+[.siege_layer]
+id = 27
+
+[.button2]
+id = 29
+options = { Select = 0 }
+
+[.text2]
+id = 30
+
+[.text_31]
+id = 31
+
+[.conflict_layer]
+id = 32
+
+[.hoard_layer]
+id = 33
+
+[.button3]
+id = 35
+options = { Select = 0 }
+
+[.text3]
+id = 37
+
+[.text_38]
+id = 38
+
+[.button1]
+id = 40
+options = { Select = 0 }
+
+[.text1]
+id = 41
+
+[.text_42]
+id = 42
+
+# Inventory beside the Investment Credit Exchange
+[mobilising_armies_invest_side]
+id = 656
+type = "overlay_tab"
+
+[.items]
+id = 0
+inventory = "inventory"
+options = { Offer = 0, Offer-5 = 1, Offer-10 = 2, Offer-All = 3, Offer-X = 4, Examine = 9 } # TODO proper option names
+
+[mobilising_armies_side_forfeit]
+id = 840
+type = "worn_equipment_tab"
+
+[.desc_layer]
+id = 0
+
+[.component_1]
+id = 1
+
+[.forfeit_button]
+id = 2
+
+[.title]
+id = 3
+
+[.confirm_layer]
+id = 4
+
+[.title_3]
+id = 5
+
+[.confirm]
+id = 6
+
+[.title_1]
+id = 7
+
+[.decline]
+id = 8
+
+[.title_2]
+id = 9
+
+[.desc]
+id = 10
+
+[mobilising_armies_quest_kit_side]
+id = 841
+type = "overlay_tab"
+
+[.side_lay]
+id = 0
+inventory = "inventory"
+options = { Store = 0, Examine = 9 } # TODO proper option names
+
+[mobilising_armies_quest_kit]
+id = 842
+type = "main_screen"
+
+[.closebutton]
+id = 12
+
+[.quest_kit_title]
+id = 13
+
+[.divider]
+id = 14
+
+[.divider_1]
+id = 15
+
+[.background]
+id = 16
+
+[.content]
+id = 17
+options = { Withdraw = 0, Examine = 1 }
+
+[.text_18]
+id = 18
+
+# Squad contract, text from varcstrs 1701/1702 and the model from varc 945 (clientscript 2566)
+[mobilising_armies_squad_contract]
+id = 843
+type = "main_screen"
+
+[.back]
+id = 0
+
+[.top]
+id = 1
+
+[.bottom]
+id = 2
+
+[.text_layer]
+id = 3
+
+[.close_button]
+id = 4
+
+[.content]
+id = 5
+
+[.title]
+id = 6
+
+[.unit_stats]
+id = 7
+
+[.unit_desc]
+id = 8
+
+[.combat_triangle]
+id = 9
+
+[.squad_model]
+id = 18
+
+[mobilising_armies_locator]
+id = 844
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.content_layer]
+id = 1
+
+[.herb1]
+id = 2
+
+[.herbtext1]
+id = 3
+
+[.herb2]
+id = 4
+
+[.herbtext2]
+id = 5
+
+[.fish1]
+id = 6
+
+[.fishtext1]
+id = 7
+
+[.fish2]
+id = 8
+
+[.fishtext2]
+id = 9
+
+[.ore_layer]
+id = 10
+
+[.wood_layer]
+id = 11
+
+[.other]
+id = 12
+
+[.wood1]
+id = 13
+
+[.wood2]
+id = 14
+
+[.wood3]
+id = 15
+
+[.wood4]
+id = 16
+
+[.wood5]
+id = 17
+
+[.wood6]
+id = 18
+
+[.wood7]
+id = 19
+
+[.wood8]
+id = 20
+
+[.woodtext1]
+id = 21
+
+[.woodtext2]
+id = 22
+
+[.woodtext3]
+id = 23
+
+[.woodtext4]
+id = 24
+
+[.woodtext5]
+id = 25
+
+[.woodtext6]
+id = 26
+
+[.woodtext7]
+id = 27
+
+[.woodtext8]
+id = 28
+
+[.ore1]
+id = 29
+
+[.ore2]
+id = 30
+
+[.ore3]
+id = 31
+
+[.ore4]
+id = 32
+
+[.ore5]
+id = 33
+
+[.ore6]
+id = 34
+
+[.ore7]
+id = 35
+
+[.ore8]
+id = 36
+
+[.ore9]
+id = 37
+
+[.oretext1]
+id = 38
+
+[.oretext2]
+id = 39
+
+[.oretext3]
+id = 40
+
+[.oretext4]
+id = 41
+
+[.oretext5]
+id = 42
+
+[.oretext6]
+id = 43
+
+[.oretext7]
+id = 44
+
+[.oretext8]
+id = 45
+
+[.oretext9]
+id = 46
+
+[.charges]
+id = 47
+
+[.tab_2]
+id = 49
+
+[.tab_1]
+id = 51
+
+[.close_button]
+id = 60
+
+[.title]
+id = 70
+
+# Special unit contract, counts from varcs 828-832 (clientscript 2560)
+[mobilising_armies_special_unit_contract]
+id = 845
+type = "main_screen"
+
+[.back]
+id = 0
+
+[.top]
+id = 1
+
+[.bottom]
+id = 2
+
+[.text_layer]
+id = 3
+
+[.close_button]
+id = 4
+
+[.content]
+id = 5
+
+[.title]
+id = 6
+
+[.name_cannon]
+id = 7
+
+[.num1]
+id = 9
+
+[.text1]
+id = 10
+
+[.name_glider]
+id = 11
+
+[.num2]
+id = 13
+
+[.text2]
+id = 14
+
+[.name_chompa]
+id = 15
+
+[.num3]
+id = 17
+
+[.text3]
+id = 18
+
+[.name_distract]
+id = 19
+
+[.num4]
+id = 21
+
+[.text4]
+id = 22
+
+[.text_23]
+id = 23
+
+[.num5]
+id = 25
+
+[.text5]
+id = 26
+
+[mobilising_armies_siege_scenario]
+id = 847
+type = "overlay"
+
+[.layer_1]
+id = 0
+
+[.main_text]
+id = 9
+
+[.team]
+id = 10
+
+[.layer_2]
+id = 12
+
+[mobilising_armies_reward_spoils]
+id = 848
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.items]
+id = 1
+
+[.spoils]
+id = 2
+options = { Select = 0, Examine = 1 }
+
+[.close_button]
+id = 15
+
+[.title]
+id = 16
+
+[.content]
+id = 17
+
+[.names]
+id = 18
+
+[.text1]
+id = 19
+
+[.text2]
+id = 20
+
+[.text3]
+id = 21
+
+[.text4]
+id = 22
+
+[.text5]
+id = 23
+
+[.radio]
+id = 24
+
+[.radio1]
+id = 26
+
+[.radio2]
+id = 27
+
+[.radio3]
+id = 28
+
+[.radio4]
+id = 29
+
+[.radio5]
+id = 30
+
+[.buy_text]
+id = 31
+
+[.explanation]
+id = 32
+
+[.glory_points]
+id = 33
+
+[.points_title]
+id = 34
+
+[.cost_glory]
+id = 35
+
+[.cost_title]
+id = 36
+
+[.buy_button]
+id = 37
+
+[mobilising_armies_chat]
+id = 850
+type = "chat_overlay"
+
+[.background]
+id = 0
+
+[.button_layer]
+id = 1
+
+[.buttons]
+id = 2
+
+[.scrollbar_buttons]
+id = 3
+
+[.text1]
+id = 4
+
+[.text2]
+id = 5
+
+[.text3]
+id = 6
+
+[.text4]
+id = 7
+
+[.text5]
+id = 8
+
+[.text6]
+id = 9
+
+[.text7]
+id = 10
+
+[.text8]
+id = 11
+
+[.text9]
+id = 12
+
+[.text10]
+id = 13
+
+[.text11]
+id = 14
+
+[.text12]
+id = 15
+
+[.text13]
+id = 16
+
+[.text14]
+id = 17
+
+[.text15]
+id = 18
+
+[.text16]
+id = 19
+
+[.text17]
+id = 20
+
+[.text18]
+id = 21
+
+[.text19]
+id = 22
+
+[.text20]
+id = 23
+
+[.summary]
+id = 24
+
+[.string1]
+id = 25
+
+[.string2]
+id = 26
+
+[.string3]
+id = 27
+
+[.string4]
+id = 28
+
+[.string5]
+id = 29
+
+[.string6]
+id = 30
+
+[.string7]
+id = 31
+
+[.string8]
+id = 32
+
+[.string9]
+id = 33
+
+[.string10]
+id = 34
+
+[.string11]
+id = 35
+
+[.string12]
+id = 36
+
+[.string13]
+id = 37
+
+[.string14]
+id = 38
+
+[.string15]
+id = 39
+
+[.string16]
+id = 40
+
+[.string17]
+id = 41
+
+[.string18]
+id = 42
+
+[.string19]
+id = 43
+
+[.string20]
+id = 44
+
+[.scrollbar]
+id = 45
+
+[.text]
+id = 46
+
+[.text_layer]
+id = 47
+
+[.arrowbutton]
+id = 48
+
+[mobilising_armies_scoreboard]
+id = 851
+type = "main_screen"
+
+[.model]
+id = 0
+
+[.mob_name1]
+id = 1
+
+[.mob_name2]
+id = 2
+
+[.mob_name3]
+id = 3
+
+[.mob_name4]
+id = 4
+
+[.mob_name5]
+id = 5
+
+[.mob_name6]
+id = 6
+
+[.mob_name7]
+id = 7
+
+[.mob_name8]
+id = 8
+
+[.mob_name9]
+id = 9
+
+[.mob_name10]
+id = 10
+
+[.last_ten]
+id = 11
+
+[.title]
+id = 12
+
+[.content_layer]
+id = 13
+
+[.mob_score1]
+id = 14
+
+[.mob_score2]
+id = 15
+
+[.mob_score3]
+id = 16
+
+[.mob_score4]
+id = 17
+
+[.mob_score5]
+id = 18
+
+[.mob_score6]
+id = 19
+
+[.mob_score7]
+id = 20
+
+[.mob_score8]
+id = 21
+
+[.mob_score9]
+id = 22
+
+[.mob_score10]
+id = 23
+
+[.close]
+id = 24
+
+[mobilising_armies_scenario_investment]
+id = 852
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.additional_parts]
+id = 7
+
+[.invest_limit]
+id = 8
+
+[.close_button]
+id = 37
+
+[.title]
+id = 38
+
+[.base_layer]
+id = 39
+
+[.offercount_10]
+id = 41
+
+[.offercount_100]
+id = 43
+
+[.offercount_all]
+id = 45
+
+[.offercount_0]
+id = 47
+
+[.offercount_500]
+id = 49
+
+[.offercount_1k]
+id = 51
+
+[.offercount_10k]
+id = 53
+
+[.offercount_set]
+id = 55
+
+[.invest_total]
+id = 62
+
+[.text_63]
+id = 63
+
+[.invest_text]
+id = 66
+
+[.text_67]
+id = 67
+
+[.model2]
+id = 70
+
+[.model3]
+id = 71
+
+[.invest_total_layer]
+id = 72
+
+[.component_73]
+id = 73
+
+[.play_button]
+id = 74
+
+[.back_button]
+id = 75
+
+[.confirm_play_text]
+id = 76
+
+[.buttonlayer]
+id = 77
+
+[.back_text]
+id = 78
+
+[.play_text]
+id = 79
+
+[.confirm_layer]
+id = 80
+
+[.confirm_text]
+id = 81
+
+[.confirm_play]
+id = 82
+
+[.confirm_invest]
+id = 83
+
+[.confirm_invest_text]
+id = 84
+
+[mobilising_armies_side_camera]
+id = 853
+type = "task_system_tab"
+
+[.minus]
+id = 0
+
+[.plus]
+id = 1
+
+[.s]
+id = 2
+
+[.w]
+id = 3
+
+[.e]
+id = 4
+
+[.n]
+id = 5
+
+[.goto_text]
+id = 6
+
+[.player_location]
+id = 8
+
+[.content_layer]
+id = 9
+
+[.layer_1]
+id = 10
+
+[.layer_3]
+id = 11
+
+[.layer_4]
+id = 12
+
+[.layer_5]
+id = 13
+
+[.layer_6]
+id = 14
+
+[.layer_7]
+id = 15
+
+[.goto_button]
+id = 16
+
+[.reset]
+id = 17
+
+[.title]
+id = 18
+
+[.title_main]
+id = 19
+
+[.title_angle]
+id = 20
+
+[.map_title]
+id = 21
+
+[.map_layer]
+id = 22
+
+[.tooltip_bound]
+id = 23
+
+[.tooltip]
+id = 24
+
+# Extra Lessons list (clientscript 2477)
+[mobilising_armies_tutorial]
+id = 854
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.rewards]
+id = 1
+
+[.extra_information]
+id = 2
+
+[.siege]
+id = 3
+
+[.hoard]
+id = 4
+
+[.rescue]
+id = 5
+
+[.close]
+id = 20
+
+[.title]
+id = 21
+
+[mobilising_armies_side_special]
+id = 855
+type = "quest_journals_tab"
+
+[.buttons]
+id = 0
+
+[.cannon_n]
+id = 1
+
+[.cannon_e]
+id = 2
+
+[.cannon_s]
+id = 3
+
+[.cannon_w]
+id = 7
+
+[.barricade1]
+id = 9
+
+[.barricade2]
+id = 11
+
+[.barricade3]
+id = 13
+
+[.barricade4]
+id = 15
+
+[.distract]
+id = 17
+
+[.glider]
+id = 19
+
+[.cannon_title]
+id = 21
+
+[.cannon_num]
+id = 22
+
+[.cannon_n_text]
+id = 23
+
+[.cannon_s_text]
+id = 24
+
+[.cannon_e_text]
+id = 25
+
+[.cannon_w_text]
+id = 26
+
+[.barricade_num]
+id = 27
+
+[.text_28]
+id = 28
+
+[.distract_num]
+id = 29
+
+[.text_30]
+id = 30
+
+[.glider_layer]
+id = 31
+
+[.mine_layer]
+id = 32
+
+[.mine]
+id = 33
+
+[.mine_num]
+id = 34
+
+[.text_35]
+id = 35
+
+[.distract_layer]
+id = 37
+
+[.barricade_layer]
+id = 38
+
+[.cannon_layer]
+id = 39
+
+[.glider_num]
+id = 40
+
+[.text_41]
+id = 41
+
+[.top_title]
+id = 42
+
+[.tooltip_bound]
+id = 45
+
+[.tooltip]
+id = 46
+
+[mobilising_armies_results]
+id = 857
+type = "main_screen"
+
+[.main_lay]
+id = 1
+
+[.breakdown_layer]
+id = 2
+
+[.flag1]
+id = 3
+
+[.flag2]
+id = 4
+
+[.close_button]
+id = 5
+
+[.content_layer]
+id = 6
+
+[.main_title]
+id = 7
+
+[.reward]
+id = 8
+
+[.show_breakdown]
+id = 9
+
+[.result]
+id = 10
+
+[.reasoning]
+id = 11
+
+[.show_main]
+id = 12
+
+[mobilising_armies_conflict_scenario]
+id = 858
+type = "overlay"
+
+[.layer_1]
+id = 0
+
+[.main_text]
+id = 3
+
+[.team]
+id = 4
+
+[.layer_2]
+id = 6
+
+[mobilising_armies_side_command]
+id = 859
+type = "stats_tab"
+
+[.button4_icon_rescue]
+id = 3
+
+[.button4_icon_wall]
+id = 4
+
+[.button4_icon_cave_collect]
+id = 5
+
+[.title]
+id = 9
+
+[.weight_txt]
+id = 10
+
+[.unit_status]
+id = 11
+
+[.top_title]
+id = 12
+
+[.button1]
+id = 13
+
+[.button2]
+id = 14
+
+[.button3]
+id = 15
+
+[.button4]
+id = 16
+
+[.button5]
+id = 17
+
+[.button5_steal]
+id = 18
+
+[.button5_collect]
+id = 19
+
+[.unit_race]
+id = 24
+
+[.status_graphic]
+id = 25
+
+[.weight_graphic]
+id = 26
+
+[.text]
+id = 27
+
+[.command_title]
+id = 28
+
+[.command_desc]
+id = 29
+
+# Commodity list drawn by the client from enum 1939 (clientscripts 2639-2646)
+[mobilising_armies_commodities]
+id = 860
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.close_button]
+id = 8
+
+[.title]
+id = 18
+
+[.title_1]
+id = 19
+
+[.next_prev]
+id = 20
+
+[.bank]
+id = 21
+
+[.scrollbar]
+id = 22
+
+[.main_stock]
+id = 23
+
+[.page]
+id = 24
+
+[.bank_text]
+id = 25
+
+[.search]
+id = 26
+
+[.search_txt]
+id = 28
+
+[mobilising_armies_hoard_scenario]
+id = 861
+type = "overlay"
+
+[.layer_1]
+id = 0
+
+[.main_text]
+id = 2
+
+[.team]
+id = 4
+
+[.layer_2]
+id = 6
+
+# Investment Credit Exchange
+[mobilising_armies_invest]
+id = 862
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.offer_title]
+id = 1
+
+[.offer]
+id = 3
+inventory = "mobilising_armies_offer"
+options = { Remove = 0, Remove-5 = 1, Remove-10 = 2, Remove-All = 3, Remove-X = 4, Examine = 9 } # TODO proper option names
+
+[.exchange]
+id = 4
+
+[.invest_total_title]
+id = 5
+
+[.credits]
+id = 6
+
+[.text_7]
+id = 7
+
+[.offer_value]
+id = 8
+
+[.explanation]
+id = 9
+
+[.wanted_items]
+id = 10
+
+[.tooltip]
+id = 11
+
+[.close]
+id = 27
+
+[.title]
+id = 28
+
+[.content]
+id = 29
+
+[.confirm_layer]
+id = 30
+
+[.text_layer]
+id = 40
+
+[.text_41]
+id = 41
+
+[.text_42]
+id = 42
+
+[.confirm_offer_value]
+id = 43
+
+[.invest_total_title_1]
+id = 44
+
+[.confirm_credits]
+id = 45
+
+[.confirm_exchange]
+id = 46
+
+[.confirm_cancel]
+id = 47
+
+[.cancel_txt]
+id = 48
+
+[.buy_title_1]
+id = 49
+
+[.special_item1]
+id = 50
+
+[.special_item2]
+id = 51
+
+[.special_item3]
+id = 52
+
+[.special_item4]
+id = 53
+
+[.special_item5]
+id = 54
+
+[.special_item6]
+id = 55
+
+[.item_price1]
+id = 57
+
+[.item_price2]
+id = 58
+
+[.item_price3]
+id = 59
+
+[.item_price4]
+id = 60
+
+[.item_price5]
+id = 61
+
+[.item_price6]
+id = 62
+
+[.special_title]
+id = 63
+
+[.special_desc]
+id = 64
+
+[.buy_title]
+id = 65
+
+# Squad Recruitment (clientscripts 2561-2565)
+[mobilising_armies_squad_buy]
+id = 863
+type = "main_screen"
+
+[.background]
+id = 0
+
+[.race_title]
+id = 1
+
+[.desc_title]
+id = 2
+
+[.stats]
+id = 3
+
+[.combat_title]
+id = 4
+
+[.combat_field]
+id = 5
+
+[.health_title]
+id = 6
+
+[.hitpoints_field]
+id = 7
+
+[.discipline_title]
+id = 8
+
+[.discipline_field]
+id = 9
+
+[.quantity]
+id = 10
+
+[.class]
+id = 11
+
+[.layer_1]
+id = 12
+
+[.cost_title]
+id = 13
+
+[.remainder_field]
+id = 14
+
+[.cost_field]
+id = 15
+
+[.investment_title]
+id = 16
+
+[.buy]
+id = 17
+
+[.buy_title]
+id = 18
+
+[.light_title]
+id = 25
+
+[.heavy_title]
+id = 26
+
+[.light]
+id = 27
+
+[.heavy]
+id = 28
+
+[.weight_title]
+id = 29
+
+[.quantity_field]
+id = 30
+
+[.subtract]
+id = 31
+
+[.add]
+id = 32
+
+[.quantity_title]
+id = 33
+
+[.squad_model]
+id = 34
+
+[.content_layer]
+id = 35
+
+[.combat_triangle]
+id = 36
+
+[.close]
+id = 55
+
+[.title]
+id = 56
+
+[.race_field]
+id = 57
+
+[.desc_field]
+id = 58
+
+[.text_59]
+id = 59
+
+[mobilising_armies_shop_side]
+id = 881
+type = "overlay_tab"
+
+[.inventory_layer]
+id = 0
+options = { Value = 0, "Sell 1" = 1, "Sell X" = 2, Examine = 3 }

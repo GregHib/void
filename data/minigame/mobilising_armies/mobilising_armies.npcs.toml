@@ -77,3 +77,451 @@ examine = "There to ensure everyone gets to battle."
 [junior_cadet_mina]
 id = 8969
 examine = "She knows what's going on."
+
+# The camp's npcs morph on the tutorial varbit 6348: hidden until it reaches 14, Junior Cadet Mal gains an option at 20, 22 and 28
+[junior_cadet_mal_tutorial]
+id = 8915
+
+[junior_cadet_mal_camp]
+id = 8916
+
+[junior_cadet_mal_intro]
+id = 8917
+examine = "He always seems to be rushed off his feet."
+
+[junior_cadet_mal_talk]
+id = 8918
+examine = "He always seems to be rushed off his feet."
+
+[junior_cadet_mal_commodities]
+id = 8919
+examine = "He always seems to be rushed off his feet."
+
+[junior_cadet_mal_invest]
+id = 8920
+examine = "He always seems to be rushed off his feet."
+
+[serjeant_cole_camp]
+id = 8922
+
+[commander_loman_camp]
+id = 8924
+
+[war_chief_reeves_camp]
+id = 8926
+
+[lord_marshal_brogan_camp]
+id = 8928
+
+[junior_cadet_nirol_camp]
+id = 8933
+
+[junior_cadet_boff_camp]
+id = 8935
+
+[junior_cadet_grimeface_camp]
+id = 8936
+
+[junior_cadet_finda_camp]
+id = 8938
+
+[junior_cadet_bertol_camp]
+id = 8940
+
+[dwarven_recruiter_camp]
+id = 8942
+
+[elven_recruiter_camp]
+id = 8944
+
+[goblin_recruiter_camp]
+id = 8946
+
+# Tutorial battle squads
+[dwarf_squad_light_red_tutorial]
+id = 8729
+solid = false
+pathfinds = true
+
+[elf_squad_light_red_tutorial]
+id = 8730
+solid = false
+pathfinds = true
+
+[goblin_squad_light_red_tutorial]
+id = 8731
+solid = false
+pathfinds = true
+
+[dwarf_squad_light_blue_tutorial]
+id = 8732
+solid = false
+pathfinds = true
+
+[elf_squad_light_blue_tutorial]
+id = 8733
+solid = false
+pathfinds = true
+
+[goblin_squad_light_blue_tutorial]
+id = 8734
+solid = false
+pathfinds = true
+
+# Examining your own squad is filmed (September 2010), the others' lines are from https://runescape.wiki/w/Elf_squad_(heavy)_(blue)
+# and the like, which don't say whose squad it was
+# Squads can stand on the same tiles so none of them block movement
+# Heavy squads take two ticks over a tile, which the client draws as one unbroken step when told that they crawl
+# Squads morph on the viewer's team varbit 6352 into a "Select" form for their own colour and an "Attack-Squad" form for the rest
+# Combat, life points and discipline are in mobilising_armies_squads (clientscript 2561)
+[goblin_squad_heavy_red]
+id = 8735
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+crawl = true
+
+[goblin_squad_heavy_red_enemy]
+id = 9070
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_heavy_red_own]
+id = 9071
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_heavy_green]
+id = 8740
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+crawl = true
+
+[goblin_squad_heavy_green_enemy]
+id = 9080
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_heavy_green_own]
+id = 9081
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_heavy_blue]
+id = 8745
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+crawl = true
+
+[goblin_squad_heavy_blue_enemy]
+id = 9090
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_heavy_blue_own]
+id = 9091
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_heavy_yellow]
+id = 8750
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+crawl = true
+
+[goblin_squad_heavy_yellow_enemy]
+id = 9100
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_heavy_yellow_own]
+id = 9101
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_light_red]
+id = 8755
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+
+[dwarf_squad_light_red_enemy]
+id = 9010
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_light_red_own]
+id = 9011
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_light_green]
+id = 8760
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+
+[dwarf_squad_light_green_enemy]
+id = 9020
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_light_green_own]
+id = 9021
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_light_blue]
+id = 8765
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+
+[dwarf_squad_light_blue_enemy]
+id = 9030
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_light_blue_own]
+id = 9031
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_light_yellow]
+id = 8770
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+
+[dwarf_squad_light_yellow_enemy]
+id = 9040
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_light_yellow_own]
+id = 9041
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_light_red]
+id = 8775
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+
+[goblin_squad_light_red_enemy]
+id = 9110
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_light_red_own]
+id = 9111
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_light_green]
+id = 8780
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+
+[goblin_squad_light_green_enemy]
+id = 9120
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_light_green_own]
+id = 9121
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_light_blue]
+id = 8785
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+
+[goblin_squad_light_blue_enemy]
+id = 9130
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_light_blue_own]
+id = 9131
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[goblin_squad_light_yellow]
+id = 8790
+examine = "Green, mean, fighting machines with an unsavoury smell."
+solid = false
+pathfinds = true
+
+[goblin_squad_light_yellow_enemy]
+id = 9140
+examine = "Green, mean, fighting machines with an unsavoury smell."
+
+[goblin_squad_light_yellow_own]
+id = 9141
+examine = "A goblin squad." # TODO proper message: as filmed for elves
+
+[elf_squad_heavy_red]
+id = 8875
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+crawl = true
+
+[elf_squad_heavy_red_enemy]
+id = 8795
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_heavy_red_own]
+id = 8796
+examine = "An elf squad."
+
+[elf_squad_heavy_green]
+id = 8880
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+crawl = true
+
+[elf_squad_heavy_green_enemy]
+id = 8805
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_heavy_green_own]
+id = 8806
+examine = "An elf squad."
+
+[elf_squad_heavy_blue]
+id = 8885
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+crawl = true
+
+[elf_squad_heavy_blue_enemy]
+id = 8815
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_heavy_blue_own]
+id = 8816
+examine = "An elf squad."
+
+[elf_squad_heavy_yellow]
+id = 8890
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+crawl = true
+
+[elf_squad_heavy_yellow_enemy]
+id = 8825
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_heavy_yellow_own]
+id = 8826
+examine = "An elf squad."
+
+[elf_squad_light_red]
+id = 8895
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+
+[elf_squad_light_red_enemy]
+id = 8835
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_light_red_own]
+id = 8836
+examine = "An elf squad."
+
+[elf_squad_light_green]
+id = 8900
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+
+[elf_squad_light_green_enemy]
+id = 8845
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_light_green_own]
+id = 8846
+examine = "An elf squad."
+
+[elf_squad_light_blue]
+id = 8905
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+
+[elf_squad_light_blue_enemy]
+id = 8855
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_light_blue_own]
+id = 8856
+examine = "An elf squad."
+
+[elf_squad_light_yellow]
+id = 8910
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+solid = false
+pathfinds = true
+
+[elf_squad_light_yellow_enemy]
+id = 8865
+examine = "An uncommon sight, mercenary elves are familiar with battle."
+
+[elf_squad_light_yellow_own]
+id = 8866
+examine = "An elf squad."
+
+[dwarf_squad_heavy_red]
+id = 9050
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+crawl = true
+
+[dwarf_squad_heavy_red_enemy]
+id = 8970
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_heavy_red_own]
+id = 8971
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_heavy_green]
+id = 9055
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+crawl = true
+
+[dwarf_squad_heavy_green_enemy]
+id = 8980
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_heavy_green_own]
+id = 8981
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_heavy_blue]
+id = 9060
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+crawl = true
+
+[dwarf_squad_heavy_blue_enemy]
+id = 8990
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_heavy_blue_own]
+id = 8991
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+[dwarf_squad_heavy_yellow]
+id = 9065
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+solid = false
+pathfinds = true
+crawl = true
+
+[dwarf_squad_heavy_yellow_enemy]
+id = 9000
+examine = "Small folk, found in the dark depths. Not averse to getting a tan."
+
+[dwarf_squad_heavy_yellow_own]
+id = 9001
+examine = "A dwarf squad." # TODO proper message: as filmed for elves
+
+# Unseen keeper of a battle's clock and scores
+[mobilising_armies_game_controller]
+id = 8742

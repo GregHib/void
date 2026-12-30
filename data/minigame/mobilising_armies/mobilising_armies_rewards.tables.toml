@@ -1,0 +1,461 @@
+# Officers of A.R.M.S.: the rank needed to reach each, his reward shop stock (enums 2378-2381), the price of his Spoils of War and
+# the sets of five spoils he offers. The enums don't say whose they are: 1883 was seen at Serjeant Cole and 1932 at Lord Marshal Brogan
+# in footage, the rest are split in id order (TODO estimate).
+# Prices https://runescape.wiki/w/Mobilising_Armies/Rewards?oldid=3858186
+[mobilising_armies_officers]
+tier = "int"
+rank = "int"
+stock = "string"
+spoils_cost = "int"
+spoils = "list<string>"
+
+[.serjeant_cole]
+tier = 1
+rank = 0
+stock = "mobilising_armies_stock_serjeant_cole"
+spoils_cost = 10000
+spoils = [ "mobilising_armies_spoils_1882", "mobilising_armies_spoils_1883", "mobilising_armies_spoils_1884", "mobilising_armies_spoils_1886", "mobilising_armies_spoils_1887" ]
+
+[.commander_loman]
+tier = 2
+rank = 100
+stock = "mobilising_armies_stock_commander_loman"
+spoils_cost = 30000
+spoils = [ "mobilising_armies_spoils_1891", "mobilising_armies_spoils_1899", "mobilising_armies_spoils_1900", "mobilising_armies_spoils_1902" ]
+
+[.war_chief_reeves]
+tier = 3
+rank = 200
+stock = "mobilising_armies_stock_war_chief_reeves"
+spoils_cost = 50000
+spoils = [ "mobilising_armies_spoils_1908", "mobilising_armies_spoils_1909", "mobilising_armies_spoils_1911" ]
+
+[.lord_marshal_brogan]
+tier = 4
+rank = 300
+stock = "mobilising_armies_stock_lord_marshal_brogan"
+spoils_cost = 80000
+spoils = [ "mobilising_armies_spoils_1927", "mobilising_armies_spoils_1928", "mobilising_armies_spoils_1929", "mobilising_armies_spoils_1931", "mobilising_armies_spoils_1932" ]
+
+# Rank prefixes in the order of the player title enum 1093, each officer grants those below his own tier
+[mobilising_armies_prefixes]
+id = "int"
+name = "string"
+
+[.junior_cadet]
+id = 1
+name = "Junior Cadet"
+
+[.serjeant]
+id = 2
+name = "Serjeant"
+
+[.commander]
+id = 3
+name = "Commander"
+
+[.war_chief]
+id = 4
+name = "War-chief"
+
+# Rings each officer imbues, listed in the order of his menu; the prices are in enum 2382
+[mobilising_armies_imbues]
+ring = "item"
+imbued = "item"
+officer = "string"
+name = "string"
+
+[.gold]
+ring = "gold_ring"
+imbued = "gold_ring_i"
+officer = "serjeant_cole"
+name = "Gold ring"
+
+[.emerald]
+ring = "emerald_ring"
+imbued = "emerald_ring_i"
+officer = "commander_loman"
+name = "Emerald ring"
+
+[.sapphire]
+ring = "sapphire_ring"
+imbued = "sapphire_ring_i"
+officer = "commander_loman"
+name = "Sapphire ring"
+
+[.ruby]
+ring = "ruby_ring"
+imbued = "ruby_ring_i"
+officer = "commander_loman"
+name = "Ruby ring"
+
+[.diamond]
+ring = "diamond_ring"
+imbued = "diamond_ring_i"
+officer = "commander_loman"
+name = "Diamond ring"
+
+[.lunar]
+ring = "lunar_ring"
+imbued = "lunar_ring_i"
+officer = "war_chief_reeves"
+name = "Lunar ring"
+
+[.charos]
+ring = "ring_of_charos_a"
+imbued = "ring_of_charos_ai"
+officer = "war_chief_reeves"
+name = "Ring of Charos"
+
+[.dragonstone]
+ring = "dragonstone_ring"
+imbued = "dragonstone_ring_i"
+officer = "war_chief_reeves"
+name = "Dragonstone ring"
+
+[.onyx]
+ring = "onyx_ring"
+imbued = "onyx_ring_i"
+officer = "lord_marshal_brogan"
+name = "Onyx ring"
+
+[.archers]
+ring = "archers_ring"
+imbued = "archers_ring_i"
+officer = "lord_marshal_brogan"
+name = "Archer's ring"
+
+[.seers]
+ring = "seers_ring"
+imbued = "seers_ring_i"
+officer = "lord_marshal_brogan"
+name = "Seer's ring"
+
+[.warrior]
+ring = "warrior_ring"
+imbued = "warrior_ring_i"
+officer = "lord_marshal_brogan"
+name = "Warrior ring"
+
+[.berserker]
+ring = "berserker_ring"
+imbued = "berserker_ring_i"
+officer = "lord_marshal_brogan"
+name = "Berserker ring"
+
+# Reward shop: share of the price paid back for an item, in percent https://runescape.wiki/w/Mobilising_Armies/Rewards?oldid=3858186
+[mobilising_armies_sell_back]
+percent = "int"
+
+[.uniform]
+percent = 100
+
+[.locator]
+percent = 80
+
+[.quest_kit]
+percent = 80
+
+# Locators by tier, 50 charges https://runescape.wiki/w/Inferior_locator?oldid=3724649
+[mobilising_armies_locators]
+tier = "int"
+
+[.inferior_locator]
+tier = 1
+
+[.poor_locator]
+tier = 2
+
+[.good_locator]
+tier = 3
+
+[.superior_locator]
+tier = 4
+
+[mobilising_armies_locator]
+amount = "int"
+
+[.charges]
+amount = 50
+
+# TODO estimate: one teleport in this many fails, how often is unknown
+[.fail_chance]
+amount = 20
+
+# Quest kit contents (clientscript 2567)
+[mobilising_armies_quest_kits]
+contents = "string"
+
+[.quest_kit_basic]
+contents = "mobilising_armies_quest_kit_basic"
+
+[.quest_kit_medium]
+contents = "mobilising_armies_quest_kit_medium"
+
+[.quest_kit_advanced]
+contents = "mobilising_armies_quest_kit_advanced"
+
+[.quest_kit_elite]
+contents = "mobilising_armies_quest_kit_elite"
+
+# Resource Locator buttons: the locator tier that reaches each resource (clientscript 2490), whether the warning is shown first
+# (TODO estimate: resources with a Wilderness, desert or Ape Atoll place) and the places it teleports to.
+# Places from https://runescape.wiki/w/Inferior_locator?oldid=3724649 https://runescape.wiki/w/Poor_locator?oldid=3584408
+# https://runescape.wiki/w/Good_locator?oldid=3574654 https://runescape.wiki/w/Superior_locator?oldid=3800879
+# The wiki names places, not tiles: each tile is a guess beside that resource.
+# Missing: the Lunar Isle mine (silver, gold).
+[mobilising_armies_locator_spots]
+tier = "int"
+dangerous = "boolean"
+tiles = "list<tile>"
+
+# Copper ore
+[.ore1]
+tier = 1
+dangerous = false
+tiles = [
+    { x = 2906, y = 3361 }, # west of Falador
+    { x = 3286, y = 3361 }, # south-east Varrock
+    { x = 2872, y = 10116 }, # Keldagrim
+    { x = 3228, y = 3145 }, # Lumbridge Swamp
+    { x = 2474, y = 3256 }, # west of Battlefield
+]
+
+# Tin ore
+[.ore2]
+tier = 1
+dangerous = false
+tiles = [
+    { x = 2907, y = 3362 }, # west of Falador
+    { x = 3287, y = 3366 }, # south-east Varrock
+    { x = 2862, y = 10169 }, # Keldagrim
+    { x = 3223, y = 3145 }, # Lumbridge Swamp
+    { x = 2478, y = 3233 }, # west of Battlefield
+    { x = 3079, y = 3420 }, # Gunnarsgrunn
+]
+
+# Iron ore
+[.ore3]
+tier = 1
+dangerous = true
+tiles = [
+    { x = 2904, y = 3355 }, # west of Falador
+    { x = 3284, y = 3367 }, # south-east Varrock
+    { x = 2830, y = 10153 }, # Keldagrim
+    { x = 2724, y = 3690 }, # Keldagrim entrance
+    { x = 2601, y = 3232 }, # north of Monastery
+    { x = 3284, y = 3016 }, # Desert Mining Camp
+    { x = 2692, y = 3329 }, # south-west of Legends' Guild
+    { x = 3103, y = 3569 }, # wilderness north of Mage of Zamorak
+]
+
+# Silver ore
+[.ore4]
+tier = 2
+dangerous = false
+tiles = [
+    { x = 3175, y = 3364 }, # Champions' Guild
+    { x = 2684, y = 3701 }, # Rellekka mine
+    { x = 2460, y = 5170 }, # TzHaar City
+    { x = 3292, y = 3300 }, # Al Kharid
+    { x = 3367, y = 9750 }, # Digsite Dungeon
+]
+
+# Clay
+[.ore5]
+tier = 2
+dangerous = false
+tiles = [
+    { x = 2338, y = 3644 }, # Piscatoris
+    { x = 2684, y = 3706 }, # Rellekka
+    { x = 3178, y = 3370 }, # south-west Varrock
+]
+
+# Gold ore
+[.ore6]
+tier = 3
+dangerous = false
+tiles = [
+    { x = 2974, y = 3233 }, # Rimmington
+    { x = 2937, y = 3279 }, # Crafting Guild
+    { x = 3320, y = 2874 }, # north-west of Agility Pyramid
+    { x = 2730, y = 3224 }, # Brimhaven
+    { x = 2862, y = 9575 }, # TzHaar entrance
+]
+
+# Mithril ore
+[.ore7]
+tier = 3
+dangerous = true
+tiles = [
+    { x = 3145, y = 3144 }, # Lumbridge Swamp
+    { x = 3302, y = 3304 }, # Al Kharid
+    { x = 3049, y = 9737 }, # Mining Guild
+    { x = 2850, y = 3030 }, # north of Shilo Village
+    { x = 2821, y = 3243 }, # Crandor
+    { x = 3023, y = 3799 }, # Hobgoblin mine
+    { x = 3056, y = 3943 }, # Pirates mine
+]
+
+# Adamantite ore
+[.ore8]
+tier = 4
+dangerous = true
+tiles = [
+    { x = 2401, y = 10189 }, # Jatizso
+    { x = 2278, y = 3158 }, # west of Lletya
+    { x = 2835, y = 3243 }, # south Crandor
+    { x = 3299, y = 3316 }, # Al Kharid
+    { x = 3020, y = 3793 }, # Bandit camp mining site
+    { x = 3054, y = 3943 }, # Pirates' Hideout
+]
+
+# Runite ore
+[.ore9]
+tier = 4
+dangerous = true
+tiles = [
+    { x = 2374, y = 3849 }, # Fremennik Isles
+    { x = 2936, y = 9883 }, # Heroes' Guild
+    { x = 1992, y = 4663 }, # Mourner Tunnels
+    { x = 3045, y = 10264 }, # Lava Maze Dungeon
+    { x = 3058, y = 3884 }, # wilderness runite mine
+]
+
+# Oak logs
+[.wood1]
+tier = 1
+dangerous = false
+tiles = [
+    { x = 2492, y = 3173 }, # west of Tree Gnome Village
+    { x = 2619, y = 3224 }, # Monastery / Tower of Life
+    { x = 2580, y = 3274 }, # south of Ardougne castle
+    { x = 3292, y = 3483 }, # Lumber Yard
+    { x = 2454, y = 3441 }, # Gnome Stronghold spirit tree
+]
+
+# Willow logs
+[.wood2]
+tier = 1
+dangerous = false
+tiles = [
+    { x = 2475, y = 3184 }, # west of Tree Gnome Village
+    { x = 2702, y = 3298 }, # Ardougne market / Witchaven
+    { x = 2651, y = 2960 }, # south of Rantz
+    { x = 3019, y = 3173 }, # south-east of Port Sarim jail
+    { x = 3086, y = 3230 }, # Draynor
+    { x = 2920, y = 3297 }, # north of Crafting Guild
+]
+
+# Maple logs
+[.wood3]
+tier = 2
+dangerous = false
+tiles = [
+    { x = 2721, y = 3588 }, # north-west of Sinclair Mansion
+    { x = 2707, y = 3367 }, # west of Legends' Guild
+    { x = 2591, y = 3595 }, # Lighthouse bridge
+    { x = 2728, y = 3480 }, # Seers' courthouse
+]
+
+# Special logs: achey, teak and eucalyptus
+[.wood4]
+tier = 2
+dangerous = true
+tiles = [
+    { x = 2365, y = 3072 }, # south-west of Castle Wars
+    { x = 2599, y = 2974 }, # west of Rantz
+    { x = 2334, y = 3047 }, # south-west of Castle Wars
+    { x = 3509, y = 3072 }, # south-east of Uzer
+    { x = 2772, y = 2697 }, # Ape Atoll
+    { x = 2470, y = 2843 }, # west of Oo'glog
+    { x = 2519, y = 2871 }, # north-west of Oo'glog
+]
+
+# Yew logs
+[.wood5]
+tier = 3
+dangerous = false
+tiles = [
+    { x = 2314, y = 3608 }, # Piscatoris hunting area
+    { x = 3252, y = 3363 }, # east of Varrock stone circle
+    { x = 2704, y = 3463 }, # Seers' church
+    { x = 3248, y = 3200 }, # south of Lumbridge church
+    { x = 2216, y = 3142 }, # east of Tyras Camp
+    { x = 2735, y = 3333 }, # south-east of Legends' Guild
+]
+
+# Magic logs
+[.wood6]
+tier = 4
+dangerous = false
+tiles = [
+    { x = 2285, y = 3139 }, # south-west of Lletya
+    { x = 3355, y = 3310 }, # Mage Training Arena
+    { x = 2690, y = 3423 }, # east of Ranging Guild
+    { x = 2489, y = 3413 }, # Gnome Stronghold agility course
+    { x = 2431, y = 3409 }, # Gnome Stronghold tree patch
+]
+
+# Herblore secondaries 1
+[.herb1]
+tier = 1
+dangerous = true
+tiles = [
+    { x = 2417, y = 3512 }, # swamp toads Gnome Stronghold
+    { x = 2925, y = 3405 }, # swamp toads lake south of Taverley
+    { x = 3415, y = 2920 }, # desert goats Nardah
+    { x = 3175, y = 3050 }, # desert goats south-west of Kalphite Hive
+    { x = 2529, y = 9465 }, # nightshade Skavid cave
+    { x = 2785, y = 3475 }, # unicorns east of Camelot
+    { x = 2766, y = 3611 }, # black unicorns east of Rellekka
+    { x = 3498, y = 3371 }, # Mort Myre south of boat
+    { x = 3185, y = 3170 }, # swamp tar Lumbridge Swamp
+    { x = 3180, y = 9885 }, # red spiders Varrock Sewers
+    { x = 3125, y = 9955 }, # red spiders Edgeville Dungeon
+]
+
+# Herblore secondaries 2
+[.herb2]
+tier = 3
+dangerous = true
+tiles = [
+    { x = 2553, y = 3755 }, # snape grass Waterbirth
+    { x = 2905, y = 3295 }, # snape grass Hobgoblin Peninsula
+    { x = 2512, y = 3085 }, # jangerberries Grew's island
+    { x = 2933, y = 3515 }, # wine of Zamorak
+    { x = 2900, y = 9805 }, # blue dragon scales
+    { x = 3469, y = 9489 }, # potato cactus Kalphite Lair
+    { x = 2220, y = 3161 }, # white berries Isafdar
+    { x = 3215, y = 3800 }, # white berries Red Dragon Isle
+]
+
+# Fish 1
+[.fish1]
+tier = 1
+dangerous = false
+tiles = [
+    { x = 3258, y = 3205 }, # Lumbridge east of church
+    { x = 3240, y = 3245 }, # Lumbridge goblin house
+    { x = 3243, y = 3152 }, # Lumbridge Swamp
+    { x = 2684, y = 3595 }, # south of Rellekka
+    { x = 3163, y = 3269 }, # lake north of HAM
+    { x = 3107, y = 3433 }, # Gunnarsgrunn
+    { x = 3087, y = 3229 }, # Draynor
+    { x = 2997, y = 3158 }, # north of Mudskipper Point
+]
+
+# Fish 2
+[.fish2]
+tier = 3
+dangerous = false
+tiles = [
+    { x = 2997, y = 3158 }, # north of Mudskipper Point
+    { x = 2924, y = 3178 }, # Karamja docks
+    { x = 3107, y = 3433 }, # Gunnarsgrunn
+    { x = 3240, y = 3245 }, # Lumbridge goblin house
+    { x = 2565, y = 3370 }, # chaos druid tower
+    { x = 2640, y = 3440 }, # Fishing Contest entrance
+    { x = 3087, y = 3229 }, # Draynor
+    { x = 2460, y = 3148 }, # west of Tree Gnome Village
+]
