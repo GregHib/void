@@ -26,6 +26,7 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.copy
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
@@ -130,6 +131,12 @@ class BotCommands(
                 if (index != -1 && !dead && !inWilderness) {
                     refresh(bot, allocation, role)
                 }
+            }
+        }
+
+        variableSet("bot_logging_out") { _, _, to ->
+            if (to == true && isBot) {
+                logOut(bot)
             }
         }
 
@@ -449,16 +456,70 @@ class BotCommands(
                 }
                 manager.add(bot)
                 if (role != null) {
-                    bot.pinned = role.activity
-                    bot.available.clear()
-                    bot.available.add(role.activity)
-                    bot.blocked.remove(role.activity)
-                    manager.assign(bot, role.activity)
+                    start(bot, role)
                 }
                 player.running = true
             } finally {
                 pending.remove(bot)
                 loading.remove(name)
+            }
+        }
+    }
+
+    private fun start(bot: Bot, role: BotRole) {
+        bot.pinned = role.activity
+        bot.available.clear()
+        bot.available.add(role.activity)
+        bot.blocked.remove(role.activity)
+        manager.assign(bot, role.activity)
+    }
+
+    /**
+     * Log a role [bot] out for about a minute, without another being spawned in its place.
+     */
+    private fun logOut(bot: Bot) {
+        val player = bot.player
+        GlobalScope.launch(Contexts.Game) {
+            accounts.logout(player, safely = true)
+            if (!player["logged_out", false]) {
+                player.clear("bot_logging_out")
+                return@launch
+            }
+            pending.add(bot)
+            manager.remove(bot)
+            World.queue("bot_login_${player.accountName}", initialDelay = random.nextInt(80, 140)) {
+                logIn(bot)
+            }
+        }
+    }
+
+    /**
+     * Log [bot] back in as it was when it left, bots aren't always saved.
+     */
+    private fun logIn(bot: Bot) {
+        GlobalScope.launch(Contexts.Game) {
+            val player = bot.player.copy().toPlayer()
+            val returned = player.initBot()
+            returned.allocation = bot.allocation
+            returned.role = bot.role
+            returned.loadout = bot.loadout
+            returned.buildLevels = bot.buildLevels
+            pending.add(returned)
+            pending.remove(bot)
+            try {
+                loader.connect(player, DummyClient(), viewport = Settings["development.bots.live", false])
+                if (player.index == -1) {
+                    return@launch
+                }
+                player.viewport?.loaded = true
+                bot.player.get<String>("current_loadout")?.let { player["current_loadout"] = it }
+                player.start("bot_logged_out", TimeUnit.MINUTES.toTicks(5))
+                manager.add(returned)
+                val role = BotSpawns.getOrNull(bot.allocation ?: return@launch)?.role(bot.role ?: return@launch) ?: return@launch
+                start(returned, role)
+                player.running = true
+            } finally {
+                pending.remove(returned)
             }
         }
     }

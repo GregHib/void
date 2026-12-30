@@ -476,7 +476,7 @@ data class PlayerSave(
     }
 }
 
-internal fun Player.copy() = PlayerSave(
+fun Player.copy() = PlayerSave(
     name = accountName,
     password = passwordHash,
     tile = tile,

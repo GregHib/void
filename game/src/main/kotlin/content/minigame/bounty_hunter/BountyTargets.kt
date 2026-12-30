@@ -57,6 +57,12 @@ class BountyTargets : Script {
 
         playerDespawn {
             val target = target(this) ?: return@playerDespawn
+            if (isBot && target.isBot) {
+                // Bots don't wait for each other
+                clear("bounty_target")
+                abandoned(target)
+                return@playerDespawn
+            }
             target.start("bounty_target_away", target["bounty_target_patience", TimeUnit.MINUTES.toTicks(10)])
             clearArrow(target)
             showTarget(target)
@@ -220,7 +226,10 @@ class BountyTargets : Script {
 
     private fun huntsBot(player: Player) = player.inWilderness && !player.dead && !player.underAttack && target(player)?.isBot == true
 
-    private fun available(player: Player) = player.bountyHunter && player.inWilderness && !player.dead && !player.contains("bounty_target") && player["bounty_bullseye", 0] >= half
+    /**
+     * Bots who logged out to escape would otherwise be hunted by the same one again
+     */
+    private fun available(player: Player) = player.bountyHunter && player.inWilderness && !player.dead && !player.contains("bounty_target") && player["bounty_bullseye", 0] >= half && !player.hasClock("bot_logged_out")
 
     private fun pair(player: Player, target: Player) {
         player["bounty_target"] = target.accountName

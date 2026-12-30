@@ -9,10 +9,13 @@ import content.bot.behaviour.BotWorld
 import content.bot.behaviour.Reason
 import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.condition.Condition
+import content.bot.isBot
 import content.entity.combat.attackers
+import content.entity.combat.underAttack
 import content.entity.effect.frozen
 import content.entity.effect.frozenImmune
 import content.minigame.bounty_hunter.fleeing
+import content.minigame.bounty_hunter.hunts
 import content.skill.magic.book.modern.teleBlocked
 import content.skill.magic.jewellery.jewelleryTeleport
 import content.skill.magic.spell.spell
@@ -22,6 +25,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.move.running
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.Spiral
@@ -33,6 +37,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 /**
  * Gets away from a fight and all the way back to [area] if [condition] holds, teleporting if it's possible or running if not.
  * [fallback] is where to go instead when that's where teleports lead, or if [area] is behind a lever which can't be used.
+ * As that leaves them a long way to run while teleblocked, they log out for a while once they've shaken off other bots.
  * Unlike [BotRetreat] being attacked doesn't stop it, only being frozen makes a bot turn around and fight.
  */
 data class BotFlee(val area: String, val condition: Condition, val fallback: String = area) : BotAction {
@@ -65,6 +70,10 @@ data class BotFlee(val area: String, val condition: Condition, val fallback: Str
         if (player.inWilderness) {
             if (teleport(player, world)) {
                 bot.travel = null
+                return BehaviourState.Running
+            }
+            if (canLogOut(player)) {
+                player["bot_logging_out"] = true
                 return BehaviourState.Running
             }
             val pursuer = pursuer(bot, world)
@@ -111,6 +120,17 @@ data class BotFlee(val area: String, val condition: Condition, val fallback: Str
     }
 
     /**
+     * Whether to get rid of the bots chasing [player] by logging out, which would be unfair on anyone else
+     */
+    private fun canLogOut(player: Player): Boolean {
+        if (area == fallback || !player.teleBlocked || player.underAttack || player.hasClock("bot_logged_out")) {
+            return false
+        }
+        val chasing = Players.filter { it != player && (it.combatTarget() == player || it.hunts(player)) }
+        return chasing.all { it.isBot } && chasing.any { it.tile.within(player.tile, CHASE_RANGE) }
+    }
+
+    /**
      * The closest player chasing [bot] who can be attacked back
      */
     private fun pursuer(bot: Bot, world: BotWorld): Player? {
@@ -143,5 +163,6 @@ data class BotFlee(val area: String, val condition: Condition, val fallback: Str
         private const val TABLET_LEVEL = 20
         private const val TABLET = "varrock_teleport"
         private const val SPELL_RANGE = 10
+        private const val CHASE_RANGE = 30
     }
 }

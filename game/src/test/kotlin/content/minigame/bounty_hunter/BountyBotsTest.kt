@@ -33,6 +33,7 @@ import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
 import content.entity.player.effect.skulled
 import content.skill.magic.book.modern.teleBlock
+import content.skill.magic.book.modern.teleBlockCounter
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
 import content.skill.summoning.follower
@@ -50,6 +51,7 @@ import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.Teleport
@@ -66,6 +68,7 @@ import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.network.client.DummyClient
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -715,6 +718,58 @@ class BountyBotsTest : WorldTest() {
         assertEquals(10, bot.inventory.count("shark"))
         assertEquals(23, bot.beastOfBurden.count("shark"))
         assertTrue(bot.inWilderness)
+    }
+
+    @Test
+    fun `Blocked mage bank bots log out for a while to get rid of other bots`() {
+        val bot = blocked()
+        bot.client = DummyClient()
+        val chaser = bot("bounty_hybrid_120", bot.tile.addX(12), start = false)
+        chaser["bounty_target"] = bot.accountName
+        bot["bounty_target"] = chaser.accountName
+        start(bot)
+        tickIf(20) { Players.findByAccount(bot.accountName) != null }
+        assertFalse(chaser.contains("bounty_target"))
+        tick(70)
+        assertNull(Players.findByAccount(bot.accountName))
+        tickIf(100) { Players.findByAccount(bot.accountName)?.bot?.frames.isNullOrEmpty() }
+        val returned = Players.findByAccount(bot.accountName)!!
+        assertEquals(bot.tile, returned.tile)
+        assertEquals(bot.teleBlockCounter, returned.teleBlockCounter)
+        assertEquals(bot.levels.get(Skill.Constitution), returned.levels.get(Skill.Constitution))
+        assertEquals(bot.equipment.items.toList(), returned.equipment.items.toList())
+        assertEquals(bot.inventory.items.toList(), returned.inventory.items.toList())
+        assertEquals("bounty_mage_bank_hybrid_120", returned.bot.role)
+        tick(5)
+        assertEquals("pack_yak_familiar", returned.follower?.id)
+        assertTrue(returned.bot.travel!!.destination in Areas["edgeville_bank"])
+        returned["bounty_bullseye"] = 60
+        chaser["bounty_bullseye"] = 60
+        tick(101)
+        assertFalse(chaser.contains("bounty_target"))
+    }
+
+    @Test
+    fun `Blocked mage bank bots don't log out on players`() {
+        val bot = blocked()
+        val player = fighter(bot.tile.addX(12), "chaser")
+        player["bounty_target"] = bot.accountName
+        val chaser = bot("bounty_hybrid_120", bot.tile.addX(13), start = false)
+        chaser["bounty_target"] = bot.accountName
+        start(bot)
+        tick(10)
+        assertTrue(bot in Players)
+        player.clear("bounty_target")
+        chaser.tele(bot.tile.addX(5))
+        tickIf(10) { bot in Players }
+    }
+
+    private fun blocked(): Player {
+        val bot = bot("bounty_mage_bank_hybrid_120", Tile(3121, 3953), start = false)
+        bot.inventory.remove("shark", bot.inventory.count("shark"))
+        bot.beastOfBurden.clear()
+        fighter(Tile(3000, 3700), "blocker").teleBlock(bot, 400)
+        return bot
     }
 
     private fun hunted(tile: Tile, name: String, bot: Player): Player {
