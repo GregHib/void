@@ -894,17 +894,22 @@ class BountyWorldTest : WorldTest() {
     }
 
     @Test
-    fun `Lever only leads into the wilderness`() {
+    fun `Levers lead to the deserted keep and back to Edgeville`() {
         val player = fighter(Tile(3153, 3924), "lever_puller")
-        player.objectOption(GameObjects.find(Tile(3153, 3923), "lever_deserted_keep"), "Pull")
+        val lever = GameObjects.find(Tile(3153, 3923), "lever_deserted_keep")
+        player.objectOption(lever, "Pull")
         tick(10)
-        assertEquals(Tile(3153, 3923), player.tile)
+        assertTrue(player.tile in Areas["edgeville_teleport"], player.tile.toString())
         player["wilderness_lever_warning"] = false
         player.tele(Tile(3090, 3475))
         tick()
         player.objectOption(GameObjects.find(Tile(3090, 3474), "lever_ardougne_edgeville"), "Pull")
         tick(10)
         assertEquals(Tile(3154, 3924), player.tile)
+        settings["world.bounty"] = "false"
+        player.objectOption(lever, "Pull")
+        tick(10)
+        assertEquals(Tile(2562, 3311), player.tile)
     }
 
     @Test
