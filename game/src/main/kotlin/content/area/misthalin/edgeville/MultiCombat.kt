@@ -2,16 +2,14 @@ package content.area.misthalin.edgeville
 
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.area.wilderness.inMultiCombat
-import content.quest.instanceOffset
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.definition.Areas
-import world.gregs.voidps.type.Tile
 
 class MultiCombat : Script {
 
     init {
         npcSpawn {
-            if (multiCombat(tile)) {
+            if (Areas.get(tile.zone).any { tile in it.area && it.tags.contains("multi_combat") }) {
                 this["in_multi_combat"] = true
             }
         }
@@ -25,19 +23,15 @@ class MultiCombat : Script {
         }
 
         entered("*") {
-            val offset = instanceOffset()
-            if (inDungeoneering || multiCombat(tile.minus(offset))) {
+            if (inDungeoneering || it.tags.contains("multi_combat")) {
                 set("in_multi_combat", true)
             }
         }
 
         exited("*") {
-            val offset = instanceOffset()
-            if (inMultiCombat && !inDungeoneering && !multiCombat(tile.minus(offset))) {
+            if (inMultiCombat && !inDungeoneering && it.tags.contains("multi_combat")) {
                 clear("in_multi_combat")
             }
         }
     }
-
-    private fun multiCombat(tile: Tile) = Areas.get(tile.zone).any { tile in it.area && it.tags.contains("multi_combat") }
 }
