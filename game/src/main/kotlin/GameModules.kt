@@ -6,6 +6,7 @@ import content.entity.obj.ObjectTeleportLoader
 import content.entity.player.modal.book.BooksLoader
 import content.entity.world.music.MusicTrackLoader
 import content.social.trade.exchange.GrandExchange
+import content.social.trade.exchange.SharedGrandExchange
 import content.social.trade.exchange.history.ExchangeHistory
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
@@ -35,7 +36,7 @@ fun gameModule(files: ConfigFiles) = module {
     single { InstructionHandlers(InterfaceHandler(get())) }
     val loadExchange = Settings["grandExchange.enabled", true]
     single(createdAtStart = true) {
-        if (loadExchange) get<Storage>().offers(Settings["grandExchange.offers.activeDays", 0]) else OpenOffers()
+        if (loadExchange && !Settings["world.shared", false]) get<Storage>().offers(Settings["grandExchange.offers.activeDays", 0]) else OpenOffers()
     }
     single(createdAtStart = true) {
         if (loadExchange) {
@@ -44,7 +45,11 @@ fun gameModule(files: ConfigFiles) = module {
             ExchangeHistory(mutableMapOf())
         }
     }
-    single(createdAtStart = true) {
+    single<GrandExchange>(createdAtStart = true) {
+        val market = get<Worlds>().exchange()
+        if (loadExchange && market != null) {
+            return@single SharedGrandExchange(market, get(), get(), get(), get())
+        }
         GrandExchange(get(), get(), if (loadExchange) get<Storage>().claims().toMutableMap() else mutableMapOf(), get(), get(), loaded = loadExchange)
     }
     single {
@@ -83,13 +88,16 @@ fun gameModule(files: ConfigFiles) = module {
 
 private fun Scope.sharedWorlds(): Worlds {
     check(Settings["storage.type", "files"] == "database") { "Accounts can only be shared between worlds using database storage." }
+    check(!Settings["storage.disabled", false]) { "Accounts can't be shared between worlds without saving them." }
     get<Storage>() // Connects to the database
+    val exchange = listOf("enabled", "tax", "tax.limit", "instantOffer", "buyLimit.hours", "offers.activeDays", "priceLimit").joinToString { Settings["grandExchange.$it", ""] }
     val settings = mapOf(
         "version" to SHARED_WORLDS_VERSION.toString(),
         "cache" to get<Cache>().versionTable.contentHashCode().toString(),
         "security.game.modulus" to Settings["security.game.modulus"].hashCode().toString(),
         "security.file.modulus" to Settings["security.file.modulus"].hashCode().toString(),
         "world.experienceRate" to Settings["world.experienceRate", 1.0].toString(),
+        "grandExchange" to exchange,
         "world.itemDropRate" to Settings["world.itemDropRate", 1.0].toString(),
     )
     val listing: () -> WorldListing = { worldList().single() }

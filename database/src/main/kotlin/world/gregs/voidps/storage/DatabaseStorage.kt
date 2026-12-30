@@ -5,7 +5,9 @@ import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.jetbrains.exposed.exceptions.ExposedSQLException
 import org.jetbrains.exposed.sql.*
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.lessEq
 import org.jetbrains.exposed.sql.transactions.transaction
 import world.gregs.voidps.engine.data.AbuseReport
 import world.gregs.voidps.engine.data.PlayerSave
@@ -17,6 +19,7 @@ import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.storage.DatabaseWorlds.Companion.locking
 import world.gregs.voidps.type.Tile
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -209,10 +212,18 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         history
     }
 
-    override fun save(accounts: List<PlayerSave>): Unit = transaction {
-        val accounts = held(accounts)
+    override fun save(accounts: List<PlayerSave>) {
+        if (world == null) {
+            transaction { write(accounts) }
+        } else {
+            // Sessions are locked while saving, so worlds don't need to be isolated from each other's accounts as well
+            locking { write(held(accounts, world)) }
+        }
+    }
+
+    private fun write(accounts: List<PlayerSave>) {
         if (accounts.isEmpty()) {
-            return@transaction
+            return
         }
         saveAccounts(accounts)
         val names = accounts.map { it.name }
@@ -226,11 +237,11 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
     /**
      * Accounts another world has claimed since, because this one stopped responding, are newer than what's here
      */
-    private fun held(accounts: List<PlayerSave>): List<PlayerSave> {
-        val world = world ?: return accounts
+    private fun held(accounts: List<PlayerSave>, world: Int): List<PlayerSave> {
         val held = SessionsTable
             .select(SessionsTable.account)
             .where { (SessionsTable.world eq world) and (SessionsTable.account inList accounts.map { it.name.lowercase() }) }
+            .orderBy(SessionsTable.account)
             .forUpdate()
             .mapTo(HashSet()) { it[SessionsTable.account] }
         val (saved, dropped) = accounts.partition { it.name.lowercase() in held || it.name.startsWith(DatabaseWorlds.botPrefix(world)) }
@@ -238,6 +249,16 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             logger.warn { "Not saving accounts used by another world: ${dropped.joinToString { it.name }}" }
         }
         return saved
+    }
+
+    /**
+     * Fills can be forgotten in the same transaction which saves what the player received from them
+     */
+    private fun removeFills(accounts: List<PlayerSave>) {
+        for (save in accounts) {
+            val last = save.variables["exchange_fill"] as? Int ?: continue
+            ExchangeFillsTable.deleteWhere { (account eq save.name.lowercase()) and (number lessEq last) }
+        }
     }
 
     private fun saveSections(accounts: List<PlayerSave>, playerIds: Map<String, Int>) {
@@ -250,6 +271,9 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         saveKills(accounts, playerIds)
         saveRecords(accounts, playerIds)
         saveRecentEvents(accounts, playerIds)
+        if (world != null) {
+            removeFills(accounts)
+        }
     }
 
     override fun saveReport(report: AbuseReport): Unit = transaction {
@@ -776,7 +800,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         private const val UNIQUE_VIOLATION = "23505"
         private const val SERIALIZATION_FAILURE = "40001"
 
-        internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, LoginAttemptsTable)
+        internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, LoginAttemptsTable, ExchangeLeaderTable, ExchangeRequestsTable, ExchangeFillsTable, ExchangeLimitsTable, ExchangePricesTable)
 
         private const val TYPE_STRING = 0.toByte()
         private const val TYPE_INT = 1.toByte()

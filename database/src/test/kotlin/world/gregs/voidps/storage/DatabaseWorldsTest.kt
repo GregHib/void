@@ -46,7 +46,7 @@ class DatabaseWorldsTest : DatabaseTest {
 
         first.release("bob")
 
-        assertEquals(Claim.Granted, second.claim("bob"))
+        assertEquals(Claim.Granted, eventually { second.claim("bob").takeIf { it != Claim.Online } })
         assertEquals(Claim.Online, first.claim("bob"))
     }
 

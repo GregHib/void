@@ -1,0 +1,4 @@
+# Number of the last result of a grand exchange offer received from other worlds
+[exchange_fill]
+format = "int"
+persist = true

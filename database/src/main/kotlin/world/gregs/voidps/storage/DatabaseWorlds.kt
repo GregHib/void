@@ -23,6 +23,7 @@ import org.postgresql.PGConnection
 import world.gregs.voidps.engine.data.SharedPlayer
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.Worlds.Claim
+import world.gregs.voidps.engine.data.exchange.ExchangeMarket
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.LoginAttempts
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
@@ -76,6 +77,8 @@ class DatabaseWorlds(
     @Volatile
     private var listener: Connection? = null
 
+    private val market = DatabaseMarket(worldId, this, scope, game)
+
     override val shared = true
 
     override fun start() {
@@ -92,7 +95,10 @@ class DatabaseWorlds(
             WorldsTable.upsert { write(it, own, now) }
             SessionsTable.deleteWhere { world eq worldId }
         }
-        runBlocking { refresh() }
+        runBlocking {
+            refresh()
+            market.heartbeat()
+        }
         scope.launch { heartbeats() }
         scope.launch { listen() }
         logger.info { "Sharing accounts with ${others.size} other worlds." }
@@ -108,6 +114,8 @@ class DatabaseWorlds(
             }
         }
     }
+
+    override fun exchange(): ExchangeMarket = market
 
     override fun list(): List<WorldListing> = others + listing()
 
@@ -238,6 +246,7 @@ class DatabaseWorlds(
             }
         }
         refresh()
+        market.heartbeat(present)
         val missing = present.filter { sessions[it] != worldId }
         if (missing.isNotEmpty()) {
             withContext(game) {
@@ -383,7 +392,7 @@ class DatabaseWorlds(
         statement[settings] = this@DatabaseWorlds.settings.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" }
     }
 
-    private fun expired(world: Int, now: Long): Boolean {
+    internal fun expired(world: Int, now: Long): Boolean {
         val heartbeat = WorldsTable.select(WorldsTable.heartbeat).where { WorldsTable.id eq world }.singleOrNull()?.get(WorldsTable.heartbeat) ?: return true
         return now - heartbeat >= EXPIRY_MS
     }

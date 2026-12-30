@@ -1,6 +1,7 @@
 package world.gregs.voidps.engine.data
 
 import world.gregs.voidps.engine.client.worldList
+import world.gregs.voidps.engine.data.exchange.ExchangeMarket
 import world.gregs.voidps.network.login.LoginAttempts
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
 
@@ -72,6 +73,11 @@ interface Worlds {
 
     fun loginAttempts(): LoginAttempts
 
+    /**
+     * Grand Exchange with the offers of every world, if accounts are shared
+     */
+    fun exchange(): ExchangeMarket?
+
     enum class Claim {
         /** Session is now held by this world */
         Granted,
@@ -125,5 +131,7 @@ interface Worlds {
         override fun botAccount(name: String) = name
 
         override fun loginAttempts() = LoginAttempts()
+
+        override fun exchange(): ExchangeMarket? = null
     }
 }

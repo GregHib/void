@@ -25,10 +25,14 @@ class OpenOffers(
     val size: Int
         get() = activity.size
 
-    fun removeInactive(days: Int) {
+    /**
+     * @return ids of the offers removed
+     */
+    fun removeInactive(days: Int): List<Int> {
         if (days <= 0) {
-            return
+            return emptyList()
         }
+        val removed = mutableListOf<Int>()
         val now = epochMilliseconds()
         val it = activity.iterator()
         while (it.hasNext()) {
@@ -39,7 +43,9 @@ class OpenOffers(
             }
             it.remove()
             remove(activity.id, activity.item, activity.price.absoluteValue, activity.price < 0)
+            removed.add(activity.id)
         }
+        return removed
     }
 
     fun active(offer: ExchangeOffer): Boolean {
@@ -97,6 +103,39 @@ class OpenOffers(
         val existing = activity.firstOrNull { it.id == id } ?: return
         activity.remove(existing)
         activity.add(existing.copy(lastActive = now))
+    }
+
+    /**
+     * Keeps every offer of [account] active
+     */
+    fun touch(account: String, now: Long = epochMilliseconds()) {
+        for (byPrice in sellByItem.values + buyByItem.values) {
+            for (offer in byPrice.values.flatten()) {
+                if (offer.account.equals(account, ignoreCase = true)) {
+                    offer.lastActive = now
+                    touch(offer.id, now)
+                }
+            }
+        }
+    }
+
+    fun find(id: Int): ExchangeChanges.Open? {
+        val activity = activity.firstOrNull { it.id == id } ?: return null
+        val sell = activity.price < 0 || activity.price == 0 && selling(activity.item)[0]?.any { it.id == id } == true
+        val price = activity.price.absoluteValue
+        val offer = (if (sell) selling(activity.item) else buying(activity.item))[price]?.firstOrNull { it.id == id } ?: return null
+        return ExchangeChanges.Open(offer, activity.item, price, sell)
+    }
+
+    /**
+     * Replaces every offer with those of [other]
+     */
+    fun replace(other: OpenOffers) {
+        clear()
+        counter = other.counter
+        activity.addAll(other.activity)
+        sellByItem.putAll(other.sellByItem)
+        buyByItem.putAll(other.buyByItem)
     }
 
     fun selling(item: String): TreeMap<Int, MutableList<OpenOffer>> = sellByItem[item] ?: TreeMap()

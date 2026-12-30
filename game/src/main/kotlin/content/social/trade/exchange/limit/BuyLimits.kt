@@ -3,6 +3,7 @@ package content.social.trade.exchange.limit
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
+import world.gregs.voidps.engine.data.exchange.ExchangeLimit
 import world.gregs.voidps.engine.timer.epochMilliseconds
 import java.util.concurrent.TimeUnit
 
@@ -32,17 +33,15 @@ class BuyLimits {
         return limit - (limits["${account}_$item"]?.amount ?: 0)
     }
 
+    fun get(account: String, item: String): ExchangeLimit? = limits["${account}_$item"]?.let { ExchangeLimit(account, item, it.amount, it.timestamp) }
+
     fun tick() {
         val hours = Settings["grandExchange.buyLimit.hours", 4]
         if (hours <= 0) {
             return
         }
         val now = epochMilliseconds()
-        for ((player, limit) in limits) {
-            if (TimeUnit.MILLISECONDS.toHours(now - limit.timestamp) >= hours) {
-                limits.remove(player)
-            }
-        }
+        limits.values.removeIf { TimeUnit.MILLISECONDS.toHours(now - it.timestamp) >= hours }
     }
 
     fun clear() {

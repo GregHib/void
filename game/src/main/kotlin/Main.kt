@@ -1,4 +1,6 @@
 import com.github.michaelbull.logging.InlineLogger
+import content.social.trade.exchange.GrandExchange
+import content.social.trade.exchange.SharedGrandExchange
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -107,6 +109,7 @@ object Main {
 
         val worlds: Worlds = get()
         try {
+            (get<GrandExchange>() as? SharedGrandExchange)?.let { worlds.exchange()?.start(it) }
             worlds.start()
         } catch (ex: Exception) {
             logger.error(ex) { "Error joining other worlds." }
