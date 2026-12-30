@@ -11,6 +11,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
@@ -18,10 +20,13 @@ import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
 import org.jetbrains.exposed.sql.statements.UpdateBuilder
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.postgresql.PGConnection
+import world.gregs.voidps.engine.data.SharedPlayer
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.Worlds.Claim
+import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.LoginAttempts
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
+import java.sql.Connection
 import java.sql.DriverManager
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
@@ -63,11 +68,19 @@ class DatabaseWorlds(
     @Volatile
     private var sessions: Map<String, Int> = emptyMap()
 
+    // Changes are applied in the order they were read
+    private val changes = Mutex()
+    private var players: Map<String, SharedPlayer> = emptyMap()
+    private var changed: ((String, SharedPlayer?) -> Unit)? = null
+
+    @Volatile
+    private var listener: Connection? = null
+
     override val shared = true
 
     override fun start() {
         val own = listing()
-        transaction {
+        locking {
             val now = now()
             for (row in WorldsTable.selectAll().where { WorldsTable.id neq worldId }) {
                 if (now - row[WorldsTable.heartbeat] < EXPIRY_MS) {
@@ -87,8 +100,9 @@ class DatabaseWorlds(
 
     override fun stop() {
         scope.cancel()
+        listener?.close()
         runBlocking(ordered) {
-            transaction {
+            locking {
                 SessionsTable.deleteWhere { world eq worldId }
                 WorldsTable.deleteWhere { WorldsTable.id eq worldId }
             }
@@ -101,7 +115,7 @@ class DatabaseWorlds(
 
     override suspend fun claim(account: String): Claim = withContext(ordered) {
         val name = account.lowercase()
-        val claim = transaction {
+        val claim = locking {
             val now = now()
             val row = SessionsTable.selectAll().where { SessionsTable.account eq name }.forUpdate().singleOrNull()
             val holder = row?.get(SessionsTable.world)
@@ -111,14 +125,15 @@ class DatabaseWorlds(
                     it[world] = worldId
                     it[since] = now
                 }
-                holder == worldId && !row[SessionsTable.leaving] -> return@transaction Claim.Held
+                holder == worldId && !row[SessionsTable.leaving] -> return@locking Claim.Held
                 holder == worldId || expired(holder!!, now) -> SessionsTable.update({ SessionsTable.account eq name }) {
                     it[world] = worldId
                     it[leaving] = false
+                    it[variables] = emptyList()
                     it[since] = now
                 }
-                row[SessionsTable.leaving] -> return@transaction Claim.Leaving
-                else -> return@transaction Claim.Online
+                row[SessionsTable.leaving] -> return@locking Claim.Leaving
+                else -> return@locking Claim.Online
             }
             Claim.Granted
         }
@@ -135,14 +150,34 @@ class DatabaseWorlds(
     }
 
     override fun release(account: String) = change(account) { name ->
-        SessionsTable.deleteWhere { (SessionsTable.account eq name) and (world eq worldId) }
+        if (SessionsTable.deleteWhere { (SessionsTable.account eq name) and (world eq worldId) } > 0) {
+            notify(PLAYER, name)
+        }
         sessions = sessions - name
     }
 
-    private fun change(account: String, block: (String) -> Unit) {
+    override fun share(player: SharedPlayer) = change(player.account) { name ->
+        val updated = SessionsTable.update({ (SessionsTable.account eq name) and (SessionsTable.world eq worldId) }) {
+            it[variables] = player.variables.map { (key, value) -> "$key=$value" }
+            it[lobby] = player.lobby
+            it[friends] = player.friends.keys.toList()
+            it[ranks] = player.friends.values.map { rank -> rank.name }
+            it[ignores] = player.ignores
+            it[channel] = player.channel
+        }
+        if (updated > 0) {
+            notify(PLAYER, name)
+        }
+    }
+
+    override fun changed(handler: (account: String, player: SharedPlayer?) -> Unit) {
+        changed = handler
+    }
+
+    private fun change(account: String, block: Transaction.(String) -> Unit) {
         scope.launch(ordered) {
             try {
-                transaction { block(account.lowercase()) }
+                locking { block(account.lowercase()) }
             } catch (e: Exception) {
                 // Heartbeats clear up sessions nobody is using
                 logger.error(e) { "Error updating the session of $account." }
@@ -151,16 +186,21 @@ class DatabaseWorlds(
     }
 
     override fun send(type: String, vararg args: String, world: Int) {
-        val payload = (listOf(world.toString(), worldId.toString(), type) + args).joinToString(SEPARATOR)
         scope.launch(ordered) {
             try {
-                transaction {
-                    exec("SELECT pg_notify('$CHANNEL', ?)", listOf(TextColumnType() to payload)) {}
-                }
+                locking { notify(type, *args, world = world) }
             } catch (e: Exception) {
                 logger.error(e) { "Error sending $type to other worlds." }
             }
         }
+    }
+
+    /**
+     * Delivered to other worlds when the transaction is committed
+     */
+    private fun Transaction.notify(type: String, vararg args: String, world: Int = 0) {
+        val payload = (listOf(world.toString(), worldId.toString(), type) + args).joinToString(SEPARATOR)
+        exec("SELECT pg_notify('$CHANNEL', ?)", listOf(TextColumnType() to payload)) {}
     }
 
     override fun receive(type: String, handler: (args: List<String>) -> Unit) {
@@ -186,7 +226,7 @@ class DatabaseWorlds(
         // Before reading sessions, otherwise anyone who logged in since would look like they'd lost theirs
         val (own, present) = withContext(game) { listing() to present() }
         withContext(ordered) {
-            transaction {
+            locking {
                 val now = now()
                 WorldsTable.upsert { write(it, own, now) }
                 val unused = SessionsTable
@@ -196,8 +236,8 @@ class DatabaseWorlds(
                     .filter { it !in present && !saving(it) }
                 SessionsTable.deleteWhere { (world eq worldId) and (account inList unused) }
             }
-            refresh()
         }
+        refresh()
         val missing = present.filter { sessions[it] != worldId }
         if (missing.isNotEmpty()) {
             withContext(game) {
@@ -209,7 +249,12 @@ class DatabaseWorlds(
         }
     }
 
-    private fun refresh() = transaction {
+    private suspend fun refresh() = changes.withLock {
+        val current = withContext(ordered) { load() }
+        apply(players.keys - current.keys, current.filter { (account, player) -> players[account] != player })
+    }
+
+    private fun load(): Map<String, SharedPlayer> = locking {
         val now = now()
         others = WorldsTable.selectAll()
             .where { (WorldsTable.id neq worldId) and (WorldsTable.heartbeat greater now - EXPIRY_MS) }
@@ -224,7 +269,60 @@ class DatabaseWorlds(
                     location = it[WorldsTable.location],
                 )
             }
-        sessions = SessionsTable.selectAll().associate { it[SessionsTable.account] to it[SessionsTable.world] }
+        val rows = SessionsTable.selectAll().toList()
+        sessions = rows.associate { it[SessionsTable.account] to it[SessionsTable.world] }
+        val worlds = others.map { it.id }
+        rows.filter { it[SessionsTable.world] in worlds }.mapNotNull(::player).associateBy { it.account }
+    }
+
+    /**
+     * @return null if they haven't entered the world or lobby yet
+     */
+    private fun player(row: ResultRow): SharedPlayer? {
+        val variables = row[SessionsTable.variables].associate { it.substringBefore('=') to it.substringAfter('=') }
+        if (variables.isEmpty()) {
+            return null
+        }
+        return SharedPlayer(
+            account = row[SessionsTable.account],
+            world = row[SessionsTable.world],
+            lobby = row[SessionsTable.lobby],
+            variables = variables,
+            friends = row[SessionsTable.friends].zip(row[SessionsTable.ranks]) { friend, rank -> friend to ClanRank.valueOf(rank) }.toMap(),
+            ignores = row[SessionsTable.ignores],
+            channel = row[SessionsTable.channel],
+        )
+    }
+
+    private suspend fun apply(removed: Set<String>, updated: Map<String, SharedPlayer>) {
+        players = players - removed + updated
+        val changed = changed ?: return
+        if (removed.isEmpty() && updated.isEmpty()) {
+            return
+        }
+        withContext(game) {
+            for (account in removed) {
+                changed(account, null)
+            }
+            for ((account, player) in updated) {
+                changed(account, player)
+            }
+        }
+    }
+
+    private suspend fun playerChanged(account: String) = changes.withLock {
+        val player = withContext(ordered) {
+            locking {
+                val row = SessionsTable.selectAll().where { (SessionsTable.account eq account) and (SessionsTable.world neq worldId) }.singleOrNull()
+                sessions = if (row == null) sessions.filterNot { (key, world) -> key == account && world != worldId } else sessions + (account to row[SessionsTable.world])
+                row?.let(::player)
+            }
+        }
+        if (player != null) {
+            apply(emptySet(), mapOf(account to player))
+        } else if (account in players) {
+            apply(setOf(account), emptyMap())
+        }
     }
 
     private suspend fun listen() {
@@ -235,6 +333,7 @@ class DatabaseWorlds(
                     this["password"] = password
                 }
                 DriverManager.getConnection(url, properties).use { connection ->
+                    listener = connection
                     connection.createStatement().use { it.execute("LISTEN $CHANNEL") }
                     val notifications = connection.unwrap(PGConnection::class.java)
                     while (scope.isActive) {
@@ -258,6 +357,9 @@ class DatabaseWorlds(
         val from = parts[1].toInt()
         if (from == worldId || target != 0 && target != worldId) {
             return
+        }
+        if (parts[2] == PLAYER) {
+            return playerChanged(parts[3])
         }
         val handler = handlers[parts[2]] ?: return
         withContext(game) {
@@ -287,11 +389,17 @@ class DatabaseWorlds(
     }
 
     companion object {
+        /**
+         * Sessions are locked by row, the default isolation would only fail changes to other accounts made at the same time
+         */
+        internal fun <T> locking(block: Transaction.() -> T): T = transaction(Connection.TRANSACTION_READ_COMMITTED) { block() }
+
         internal const val EXPIRY_MS = 60_000L
         private const val HEARTBEAT_MS = 10_000L
         private const val LISTEN_MS = 1_000
         private const val RECONNECT_MS = 1_000L
         private const val CHANNEL = "worlds"
+        private const val PLAYER = "player"
         private const val SEPARATOR = "\u001F"
 
         /**

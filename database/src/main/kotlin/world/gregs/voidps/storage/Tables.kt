@@ -244,6 +244,14 @@ internal object SessionsTable : Table("shared_world_sessions") {
     val leaving = bool("leaving").default(false)
     val since = long("since")
 
+    // Empty until they've entered the lobby or world
+    val variables = array<String>("variables").default(emptyList())
+    val lobby = bool("lobby").default(false)
+    val friends = array<String>("friends").default(emptyList())
+    val ranks = array<String>("ranks").default(emptyList())
+    val ignores = array<String>("ignores").default(emptyList())
+    val channel = varchar("channel", 254).default("")
+
     override val primaryKey = PrimaryKey(account, name = "pk_shared_world_session")
 }
 

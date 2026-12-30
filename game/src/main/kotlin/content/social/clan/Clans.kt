@@ -1,7 +1,8 @@
 package content.social.clan
 
+import content.social.friend.worldId
+import content.social.friend.worldName
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -40,8 +41,8 @@ object ClanLootShare {
 object ClanMember {
     fun of(player: Player, rank: ClanRank) = Member(
         player.name,
-        Lobby.worldId(player),
+        player.worldId,
         rank.value,
-        Lobby.worldName(player),
+        player.worldName,
     )
 }

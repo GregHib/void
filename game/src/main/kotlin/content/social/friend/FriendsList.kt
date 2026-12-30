@@ -11,6 +11,7 @@ import content.social.ignore.ignores
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.*
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -82,6 +83,7 @@ class FriendsList(
             }
 
             player.friends[account.accountName] = ClanRank.Friend
+            player.inc("friends_changed")
             if (player.privateStatus == "friends") {
                 friendsName.updateFriend(player, online = true)
             }
@@ -107,6 +109,7 @@ class FriendsList(
             }
 
             player.friends.remove(account.accountName)
+            player.inc("friends_changed")
             if (player.privateStatus == "friends") {
                 friendsName.updateFriend(player, online = false)
             }
@@ -148,7 +151,9 @@ class FriendsList(
                         member.client?.appendClanChat(ClanMember.of(player, ClanRank.Anyone))
                     }
                 }
-                if (player.accountName != clan.owner || player.isAdmin()) {
+                if (player in RemotePlayers) {
+                    get<Worlds>().send("left_channel", player.accountName)
+                } else if (player.accountName != clan.owner || player.isAdmin()) {
                     player.sendFriends()
                 }
                 ClanLootShare.update(player, clan, lootShare = false)
@@ -195,7 +200,7 @@ class FriendsList(
     fun friends(player: Player, it: Player) = player.friend(it) || it.isAdmin()
 
     fun notifyBefriends(player: Player, online: Boolean, notify: (Player, String) -> Boolean = friends(player)) {
-        (Players + Lobby)
+        (Players + Lobby + RemotePlayers)
             .filter { it.friend(player) && notify(it, player.privateStatus) }
             .forEach { friend ->
                 friend.updateFriend(
@@ -203,8 +208,8 @@ class FriendsList(
                         name = player.name,
                         previousName = player.previousName,
                         rank = (friend.friends[player.accountName] ?: ClanRank.Friend).value,
-                        world = if (online) Lobby.worldId(player) else 0,
-                        worldName = Lobby.worldName(player),
+                        world = if (online) player.worldId else 0,
+                        worldName = player.worldName,
                     ),
                 )
             }
@@ -217,8 +222,8 @@ class FriendsList(
                 name = friend.name,
                 previousName = friend.previousName,
                 rank = (player.friends[friend.accountName] ?: ClanRank.Friend).value,
-                world = if (online) Lobby.worldId(friend) else 0,
-                worldName = Lobby.worldName(friend),
+                world = if (online) friend.worldId else 0,
+                worldName = friend.worldName,
             ),
         )
     }

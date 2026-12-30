@@ -106,6 +106,7 @@ class ClanChat(
                 return@instruction
             }
             player.friends[account.accountName] = rank
+            player.inc("friends_changed")
             player.updateFriend(account)
             if (clan.members.any { it.accountName == account.accountName }) {
                 val target = findOnline(name) ?: return@instruction
@@ -168,7 +169,7 @@ class ClanChat(
     fun display(player: Player, clan: Clan) {
         player.client?.updateClanChat(clan.ownerDisplayName, clan.name, clan.kickRank.value, clan.members.map { ClanMember.of(it, clan.getRank(it)) })
         player.message("Now talking in clan channel ${clan.name}", ChatType.ClanChat)
-        if (player !in Lobby) {
+        if (!player.inLobby) {
             player.message("To talk, start each line of chat with the / symbol.", ChatType.ClanChat)
         }
         updateMembers(player, clan)

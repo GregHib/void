@@ -7,13 +7,15 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.hasMenuOpen
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.entity.character.player.RemotePlayers
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.leaveClanChat
 import world.gregs.voidps.network.login.protocol.encode.updateClanChat
 
-class ClanSetup : Script {
+class ClanSetup(val worlds: Worlds) : Script {
 
     init {
         interfaceOption("Clan Setup", "clan_chat:settings") {
@@ -49,7 +51,7 @@ class ClanSetup : Script {
             clan.joinRank = rank
             set("clan_join_rank", rank.name)
             interfaces.sendText(it.id, it.component, it.option)
-            for (member in clan.members) {
+            for (member in clan.members.toList()) {
                 if (!clan.hasRank(member, rank)) {
                     FriendsList.leaveClan(member, true)
                 }
@@ -154,6 +156,9 @@ class ClanSetup : Script {
                 member.clear("clan_chat")
                 member.message("You have been kicked from the channel.", ChatType.ClanChat)
                 member.client?.leaveClanChat()
+                if (member in RemotePlayers) {
+                    worlds.send("left_channel", member.accountName)
+                }
             }
             clan.members.clear()
         }

@@ -56,6 +56,16 @@ interface Worlds {
     fun receive(type: String, handler: (args: List<String>) -> Unit)
 
     /**
+     * Tells other worlds about someone using this one, until their account is released
+     */
+    fun share(player: SharedPlayer)
+
+    /**
+     * Handles someone starting to use, changing on or leaving (null) another world on the game thread
+     */
+    fun changed(handler: (account: String, player: SharedPlayer?) -> Unit)
+
+    /**
      * Account name for a bot called [name], every world has its own bots so they can't share accounts
      */
     fun botAccount(name: String): String
@@ -104,6 +114,12 @@ interface Worlds {
         }
 
         override fun receive(type: String, handler: (args: List<String>) -> Unit) {
+        }
+
+        override fun share(player: SharedPlayer) {
+        }
+
+        override fun changed(handler: (account: String, player: SharedPlayer?) -> Unit) {
         }
 
         override fun botAccount(name: String) = name

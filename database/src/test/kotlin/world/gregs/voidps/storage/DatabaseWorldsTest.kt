@@ -13,6 +13,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import world.gregs.voidps.engine.data.PlayerSave
+import world.gregs.voidps.engine.data.SharedPlayer
 import world.gregs.voidps.engine.data.Worlds.Claim
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
@@ -170,7 +171,7 @@ class DatabaseWorldsTest : DatabaseTest {
     fun `Messages reach the worlds they're for`() = runBlocking {
         val received = (1..3).associateWith { CopyOnWriteArrayList<List<String>>() }
         val worlds = (1..3).map { id -> world(id).also { it.receive("test") { args -> received.getValue(id).add(args) } } }
-        eventually { Unit.takeIf { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") { it.next() && it.getInt(1) >= 3 } }!! } }
+        listening(3)
 
         worlds[0].send("test", "it's", "everyone")
         worlds[0].send("test", "only 3", world = 3)
@@ -179,6 +180,43 @@ class DatabaseWorldsTest : DatabaseTest {
         assertEquals(listOf(listOf("it's", "everyone"), listOf("only 3")), received.getValue(3).toList())
         assertEquals(listOf(listOf("it's", "everyone")), received.getValue(2).toList())
         assertTrue(received.getValue(1).isEmpty())
+    }
+
+    @Test
+    fun `Players are shared with other worlds until they leave`() = runBlocking {
+        val first = world(1)
+        val changes = CopyOnWriteArrayList<Pair<String, SharedPlayer?>>()
+        world(2, changed = { account, player -> changes.add(account to player) })
+        listening(2)
+        val player = SharedPlayer("bob", 1, lobby = false, mapOf("display_name" to "B=b", "clan_name" to ""), mapOf("jim" to ClanRank.Captain), listOf("sam"), "jim")
+
+        first.claim("bob")
+        first.share(player)
+        eventually { Unit.takeIf { changes.size == 1 } }
+        first.share(player.copy(channel = ""))
+        eventually { Unit.takeIf { changes.size == 2 } }
+        first.release("bob")
+        eventually { Unit.takeIf { changes.size == 3 } }
+
+        assertEquals(listOf("bob" to player, "bob" to player.copy(channel = ""), "bob" to null), changes.toList())
+    }
+
+    @Test
+    fun `Players already on other worlds are known when joining`() = runBlocking {
+        val first = world(1)
+        val player = SharedPlayer("bob", 1, lobby = true, mapOf("previous_name" to ""), emptyMap(), emptyList(), "")
+        first.claim("bob")
+        first.claim("jim") // Hasn't entered yet
+        first.share(player)
+        eventually { Unit.takeIf { transaction { SessionsTable.selectAll().any { it[SessionsTable.lobby] } } } }
+        val changes = CopyOnWriteArrayList<Pair<String, SharedPlayer?>>()
+
+        val second = world(2, changed = { account, shared -> changes.add(account to shared) })
+        assertEquals(listOf<Pair<String, SharedPlayer?>>("bob" to player), changes.toList())
+
+        silence(1)
+        second.heartbeat()
+        assertEquals("bob" to null, changes.last())
     }
 
     @Test
@@ -199,7 +237,7 @@ class DatabaseWorldsTest : DatabaseTest {
         assertTrue(second.blocked("jim", "1.1.1.1"))
     }
 
-    private fun world(id: Int, settings: Map<String, String> = mapOf("rate" to "1.0", "keys" to "a")) = DatabaseWorlds(
+    private fun world(id: Int, settings: Map<String, String> = mapOf("rate" to "1.0", "keys" to "a"), changed: (String, SharedPlayer?) -> Unit = { _, _ -> }) = DatabaseWorlds(
         worldId = id,
         settings = settings,
         url = DatabaseTest.url,
@@ -210,12 +248,17 @@ class DatabaseWorldsTest : DatabaseTest {
         present = { present[id] ?: emptySet() },
         saving = { it in saving },
     ).also {
+        it.changed(changed)
         it.start()
         worlds.add(it)
     }
 
     private fun silence(id: Int) = transaction {
         WorldsTable.update({ WorldsTable.id eq id }) { it[heartbeat] = 0 }
+    }
+
+    private suspend fun listening(count: Int) = eventually {
+        Unit.takeIf { transaction { exec("SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") { it.next() && it.getInt(1) >= count } }!! }
     }
 
     /**

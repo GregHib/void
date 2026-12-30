@@ -3,8 +3,8 @@ package world.gregs.voidps.storage
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.less
-import org.jetbrains.exposed.sql.transactions.transaction
 import world.gregs.voidps.network.login.LoginAttempts
+import world.gregs.voidps.storage.DatabaseWorlds.Companion.locking
 import world.gregs.voidps.storage.DatabaseWorlds.Companion.now
 
 /**
@@ -16,12 +16,12 @@ internal class DatabaseLoginAttempts(
     private val window: Long = 5 * 60_000L,
 ) : LoginAttempts() {
 
-    override fun blocked(account: String, address: String): Boolean = transaction {
+    override fun blocked(account: String, address: String): Boolean = locking {
         val now = now()
         exceeded(accountKey(account), accountLimit, now) || exceeded(addressKey(address), addressLimit, now)
     }
 
-    override fun failed(account: String, address: String) = transaction {
+    override fun failed(account: String, address: String) = locking {
         val now = now()
         LoginAttemptsTable.deleteWhere { start less now - window }
         for (key in listOf(accountKey(account), addressKey(address))) {
@@ -39,7 +39,7 @@ internal class DatabaseLoginAttempts(
     }
 
     override fun succeeded(account: String) {
-        transaction {
+        locking {
             LoginAttemptsTable.deleteWhere { key eq accountKey(account) }
         }
     }

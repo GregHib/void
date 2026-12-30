@@ -4,6 +4,8 @@ import content.social.chat.privateStatus
 import content.social.friend.findOnline
 import content.social.friend.friend
 import content.social.friend.updateFriend
+import content.social.friend.worldId
+import content.social.friend.worldName
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
@@ -56,6 +58,7 @@ class IgnoreList(val accounts: AccountDefinitions) : Script {
             }
 
             player.ignores.add(account.accountName)
+            player.inc("friends_changed")
             player.sendIgnore(account)
             val other = findOnline(name)
             if (other != null && other.friend(player) && !other.isAdmin()) {
@@ -81,12 +84,13 @@ class IgnoreList(val accounts: AccountDefinitions) : Script {
 
             val name = account.displayName
             player.ignores.remove(account.accountName)
+            player.inc("friends_changed")
             if (player.privateStatus != "on") {
                 return@instruction
             }
             val other = findOnline(name)
             if (other != null && (other.friend(player) || other.isAdmin())) {
-                other.updateFriend(Friend(player.name, player.previousName, world = Lobby.worldId(player), worldName = Lobby.worldName(player)))
+                other.updateFriend(Friend(player.name, player.previousName, world = player.worldId, worldName = player.worldName))
             }
         }
     }
