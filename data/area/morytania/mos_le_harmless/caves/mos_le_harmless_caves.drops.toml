@@ -10,6 +10,7 @@ drops = [
     { id = "big_bones" },
     { table = "cave_horror_secondary" },
     { table = "cave_horror_tertiary" },
+    { table = "cave_horror_charms", members = true },
 ]
 
 [cave_horror_secondary]
@@ -44,4 +45,13 @@ drops = [
     { id = "curved_bone" },
     { id = "foot_bone", chance = 1253 },
     { id = "starved_ancient_effigy", chance = 10 },
+]
+
+[cave_horror_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 38 },
+    { id = "green_charm", chance = 19 },
+    { id = "crimson_charm", chance = 133 },
+    { id = "blue_charm", chance = 4 },
 ]

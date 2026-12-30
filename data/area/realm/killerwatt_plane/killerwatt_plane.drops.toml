@@ -4,6 +4,7 @@ drops = [
     { id = "ashes" },
     { table = "killerwatt_secondary" },
     { table = "killerwatt_tertiary" },
+    { table = "killerwatt_charms", members = true },
 ]
 
 [killerwatt_secondary]
@@ -39,4 +40,13 @@ roll = 5000
 drops = [
     { id = "mystic_fire_staff", chance = 10 },
     { id = "starved_ancient_effigy", chance = 10 },
+]
+
+[killerwatt_charms]
+roll = 1000
+drops = [
+    { id = "gold_charm", chance = 192 },
+    { id = "green_charm", chance = 14 },
+    { id = "crimson_charm", chance = 14 },
+    { id = "blue_charm", chance = 3 },
 ]
