@@ -294,10 +294,11 @@ object Target {
 
     fun isMetalDragon(target: Character): Boolean = target is NPC && (target.id == "bronze_dragon" || target.id == "iron_dragon" || target.id == "steel_dragon")
 
-    // TODO other staves and npcs
+    // TODO other npcs
     fun isFirey(target: Character): Boolean {
         if (target is Player) {
-            return target.equipped(EquipSlot.Weapon).id == "staff_of_fire"
+            val staff = target.equipped(EquipSlot.Weapon).id
+            return staff == "staff_of_fire" || staff.endsWith("fire_battlestaff") || staff.endsWith("lava_battlestaff") || staff.endsWith("steam_battlestaff") || staff == "mystic_fire_staff" || staff == "mystic_lava_staff" || staff == "mystic_steam_staff"
         } else if (target is NPC) {
             return target.categories.contains("dragons") || target.id.startsWith("fire_elemental") || target.id.startsWith("fire_giant") || target.id.startsWith("pyrefiend")
         }
@@ -318,10 +319,12 @@ object Target {
                     return 160
                 }
             }
-            if (source.id == "corporeal_beast" && (Hit.meleeType(type) || type == "magic")) {
-                if (target is Player && Equipment.isCorpbaneWeapon(weapon.id) && target.combatStyle == "stab") {
-                    return damage
-                }
+        }
+        // Everything but magic and stabbing with a spear, or the effect of ruby bolts, does half damage
+        // https://runescape.wiki/w/Corporeal_Beast?oldid=3871812
+        if (source is Player && target is NPC && target.id == "corporeal_beast" && !source.hasClock("blood_forfeit")) {
+            val stab = type == "stab" || (type == "melee" && source.combatStyle == "stab")
+            if (type == "range" || (Hit.meleeType(type) && !(stab && Equipment.isSpear(weapon.id)))) {
                 return damage / 2
             }
         }

@@ -18,7 +18,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
  */
 object LoadoutFixtures {
 
-    data class Spec(val id: String, val slot: EquipSlot, val skill: Skill? = null, val level: Int = 0, val twoHanded: Boolean = false, val useSkill: Skill? = null, val useLevel: Int = 0)
+    data class Spec(val id: String, val slot: EquipSlot, val skill: Skill? = null, val level: Int = 0, val twoHanded: Boolean = false, val useSkill: Skill? = null, val useLevel: Int = 0, val ammoGroup: Int = -1)
 
     val specs = listOf(
         Spec("rune_scimitar", EquipSlot.Weapon, Skill.Attack, 40),
@@ -34,6 +34,9 @@ object LoadoutFixtures {
         Spec("rune_pickaxe", EquipSlot.Weapon, Skill.Attack, 40, useSkill = Skill.Mining, useLevel = 41),
         Spec("iron_pickaxe", EquipSlot.Weapon, useSkill = Skill.Mining, useLevel = 1),
         Spec("bronze_pickaxe", EquipSlot.Weapon),
+        Spec("oak_shortbow", EquipSlot.Weapon, Skill.Ranged, 5, twoHanded = true, ammoGroup = 62),
+        Spec("mithril_arrow", EquipSlot.Ammo, Skill.Ranged, 20),
+        Spec("steel_arrow", EquipSlot.Ammo, Skill.Ranged, 5),
     )
 
     fun define(extra: List<Spec> = emptyList()) {
@@ -53,6 +56,9 @@ object LoadoutFixtures {
             if (spec.useSkill != null) {
                 params[Params.id("use_skill_1")] = spec.useSkill.ordinal
                 params[Params.id("use_level_1")] = spec.useLevel
+            }
+            if (spec.ammoGroup != -1) {
+                params[Params.id("ammo_group")] = spec.ammoGroup
             }
             ItemDefinition(id = index, stringId = spec.id, params = params.ifEmpty { null })
         }

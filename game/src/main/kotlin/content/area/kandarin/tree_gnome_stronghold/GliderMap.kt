@@ -16,6 +16,10 @@ class GliderMap : Script {
                 message("You're already there.")
                 return@interfaceOption
             }
+            // https://runescape.wiki/w/Captain_Dalbur?oldid=3918606
+            if (current != "ta_quir_priw" && it.component != "ta_quir_priw") {
+                return@interfaceOption
+            }
             if (it.component == "lemantolly_undri" && !questCompleted("one_small_favour")) {
                 return@interfaceOption
             }
@@ -37,7 +41,11 @@ class GliderMap : Script {
         }
 
         interfaceOpened("glider_map") {
-            interfaces.sendVisibility("glider_map", "lemantolly_undri", questCompleted("one_small_favour"))
+            val hub = get("glider_location", "ta_quir_priw") == "ta_quir_priw"
+            for (outpost in listOf("sindarpos", "lemanto_andra", "kar_hewo", "gandius")) {
+                interfaces.sendVisibility("glider_map", outpost, hub)
+            }
+            interfaces.sendVisibility("glider_map", "lemantolly_undri", hub && questCompleted("one_small_favour"))
         }
     }
 }

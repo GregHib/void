@@ -1,5 +1,6 @@
 package content.skill.magic.book.modern
 
+import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.entity.player.dialogue.type.choice
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
@@ -27,7 +28,7 @@ import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 
 class Alchemy : Script {
     init {
-        onItem("modern_spellbook:*_level_alchemy") { item, id ->
+        onItem("modern_spellbook:*_level_alchemy,dungeoneering_spellbook:*_level_alchemy") { item, id ->
             if (tile in Areas["mage_training_arena_alchemists_playground"]) {
                 message("You can only alch items from the cupboards!")
                 return@onItem
@@ -67,7 +68,7 @@ class Alchemy : Script {
         player.inventory.transaction {
             removeItems(player, spell)
             remove(item.id)
-            add("coins", coins)
+            add(if (player.inDungeoneering) "rusty_coins" else "coins", coins)
         }
         when (player.inventory.transaction.error) {
             is TransactionError.Deficient -> return

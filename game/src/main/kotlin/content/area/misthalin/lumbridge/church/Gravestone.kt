@@ -2,6 +2,7 @@ package content.area.misthalin.lumbridge.church
 
 import content.entity.player.modal.map.MapMarkers
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -26,6 +27,8 @@ object Gravestone {
         gravestone.anim(if (grave == "memorial_plaque") "gravestone_fall_plaque" else "gravestone_fall")
         gravestone["player_name"] = player.name
         gravestone["player_male"] = player.male
+        // The degrade timer starts during add, before "player_name" is set, so can't send this itself
+        player.sendScript("gravestone_set_timer", seconds / 60 * 100)
         player["gravestone_time"] = epochSeconds() + seconds
         player["gravestone_tile"] = tile
         MapMarkers.add(player, tile, "grave")

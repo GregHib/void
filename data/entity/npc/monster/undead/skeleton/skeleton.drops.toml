@@ -1,7 +1,6 @@
 [skeleton_drop_table]
 type = "all"
 drops = [
-    { id = "big_bones" },
     { table = "bones" },
     { table = "skeleton_charms", members = true },
     { table = "skeleton_secondary" },
@@ -11,7 +10,6 @@ drops = [
 [skeleton_unarmed_drop_table]
 type = "all"
 drops = [
-    { id = "big_bones" },
     { id = "bones" },
     { table = "skeleton_unarmed_secondary" },
     { table = "skeleton_unarmed_tertiary" },
@@ -60,7 +58,6 @@ drops = [
 [skeleton_armed_drop_table]
 type = "all"
 drops = [
-    { id = "big_bones" },
     { id = "bones" },
     { table = "skeleton_armed_secondary" },
     { table = "skeleton_armed_tertiary" },

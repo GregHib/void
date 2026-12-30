@@ -25,9 +25,9 @@ persist = true
 format = "int"
 
 # Runedraw state (transient — reset each time the game starts).
-[ahoy_runedraw_held]
+[ahoy_runedraw_outcome]
 persist = false
-format = "int"
+format = "string"
 
 [ahoy_player_runedraw_turn]
 persist = false

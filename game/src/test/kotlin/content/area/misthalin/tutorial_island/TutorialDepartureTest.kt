@@ -44,6 +44,7 @@ class TutorialDepartureTest : WorldTest() {
 
         assertFalse(player.inTutorial)
         assertTrue(player["tutorial_complete", false])
+        assertEquals("completed", player["unstable_foundations", ""])
         assertTrue(player.inventory.contains("bronze_hatchet"), "starter kit missing")
         // The spell does the travelling, landing in the lumbridge_teleport area.
         assertTrue(player.tile.x in 3221..3222 && player.tile.y in 3217..3220, "expected Lumbridge, was ${player.tile}")

@@ -7,7 +7,7 @@ import world.gregs.voidps.engine.entity.character.mode.Rest
 class Resting : Script {
 
     init {
-        interfaceOption("Rest", id = "energy_orb:*") {
+        interfaceOption("Rest", id = "energy_orb:*,options:run") {
             if (get("stealing_creation_fog", false)) {
                 message("You cannot rest in this form")
             } else if (get("movement", "walk") == "rest") {

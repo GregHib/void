@@ -21,6 +21,7 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SmeltingTest : WorldTest() {
@@ -79,6 +80,7 @@ class SmeltingTest : WorldTest() {
         player.skillCreation("Steel bar", 2)
         tick(8)
 
+        assertFalse(player.softTimers.contains("smelting"))
         assertEquals(1, player.inventory.count("iron_ore"))
         assertEquals(1, player.inventory.count("coal"))
         assertEquals(1, player.inventory.count("steel_bar"))

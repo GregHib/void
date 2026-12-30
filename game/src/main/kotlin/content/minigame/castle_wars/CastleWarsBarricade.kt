@@ -5,7 +5,6 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
 import org.rsmod.game.pathfinder.flag.CollisionFlag
-import world.gregs.voidps.engine.GameLoop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.message
@@ -58,23 +57,16 @@ class CastleWarsBarricade : Script {
                 message("You can't set up a barricade here.")
                 return@itemOption
             }
-            if (placed[tile]?.first == GameLoop.tick) {
-                message("You can't set up a barricade here.")
-                return@itemOption
-            }
             val team = equipped(EquipSlot.Cape).id.removeSuffix("_cloak_castle_wars")
-            placed.values.removeIf { it.first != GameLoop.tick }
             val existing = NPCs.count { it.id == "castle_wars_barricade_$team" && !it.dead }
-            val pending = placed.values.count { it.second == team }
             val maxBarricades = Settings["castleWars.barricadeTeamLimit", 10]
-            if (existing + pending >= maxBarricades) {
+            if (existing >= maxBarricades) {
                 message("Your team has already set up $maxBarricades defensive barricades.")
                 return@itemOption
             }
             if (!inventory.remove("barricade_castle_wars")) {
                 return@itemOption
             }
-            placed[tile] = GameLoop.tick to team
             stopAction()
             anim("castle_wars_barricade_setup")
             NPCs.add("castle_wars_barricade_$team", tile)
@@ -139,11 +131,6 @@ class CastleWarsBarricade : Script {
     }
 
     private fun blocked(tile: Tile) = BLOCKED_AREAS.any { tile in Areas[it] }
-
-    /**
-     * Barricades placed this tick by tile, which aren't spawned yet, with their team
-     */
-    private val placed = mutableMapOf<Tile, Pair<Int, String>>()
 
     companion object {
         private const val BURN_TICKS = 10

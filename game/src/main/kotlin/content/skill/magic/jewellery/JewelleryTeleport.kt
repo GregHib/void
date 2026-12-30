@@ -13,9 +13,12 @@ fun jewelleryTeleport(player: Player, inventory: String, slot: Int, area: Area):
 fun Player.teleport(tile: Tile, type: String, force: Boolean = false) = Teleport.teleport(this, tile, type, force = force)
 
 fun itemTeleport(player: Player, inventory: String, slot: Int, area: Area, type: String): Boolean {
-    if (player.queue.contains(ActionPriority.Strong) || !player.inventories.inventory(inventory).discharge(player, slot)) {
+    val items = player.inventories.inventory(inventory)
+    val item = items[slot].id
+    // Checked before discharging so a blocked teleport doesn't cost a charge
+    if (player.queue.contains(ActionPriority.Strong) || !Teleport.takeOff(player, type, item) || !items.discharge(player, slot)) {
         return false
     }
     val tile = area.random(player) ?: return false
-    return Teleport.teleport(player, tile, type, force = true)
+    return Teleport.teleport(player, tile, type, spell = item, force = true)
 }

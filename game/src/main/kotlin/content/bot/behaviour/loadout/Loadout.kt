@@ -199,7 +199,8 @@ data class Loadout(
         val shield = slots[EquipSlot.Shield]
         val excludeTwoHanded = shield != null && !shield.optional
         var twoHanded = false
-        // Weapon first as a two-handed weapon removes the shield
+        var weapon: GearItem? = null
+        // Weapon first as a two-handed weapon removes the shield, and weak bows can't fire strong arrows
         for ((slot, spec) in slots.entries.sortedBy { if (it.key == EquipSlot.Weapon) 0 else 1 }) {
             val gear = spec.gear
             if (gear == null) {
@@ -210,7 +211,7 @@ data class Loadout(
                 continue
             }
             val chosen = choose(spec, gear, fillOptional, owned, obtain, skip) { item ->
-                (!excludeTwoHanded || !item.twoHanded) && item.canEquip(player) && (!spec.usable || item.canUse(player))
+                (!excludeTwoHanded || !item.twoHanded) && item.canEquip(player) && (!spec.usable || item.canUse(player)) && (slot != EquipSlot.Ammo || fires(weapon, item))
             }
             if (chosen == null) {
                 if (!spec.optional) {
@@ -219,13 +220,24 @@ data class Loadout(
                 }
                 continue
             }
-            if (slot == EquipSlot.Weapon && chosen.twoHanded) {
-                twoHanded = true
+            if (slot == EquipSlot.Weapon) {
+                weapon = chosen
+                twoHanded = chosen.twoHanded
             }
             selected[slot] = spec.item(setOf(chosen.id))
         }
         return selected
     }
+
+    /**
+     * Whether [weapon] is strong enough to fire [ammo], see [content.skill.ranged.ammo.Ammo]
+     * Weapons which don't fire anything are worn by bots which switch to a bow later on
+     */
+    private fun fires(weapon: GearItem?, ammo: GearItem) = weapon == null ||
+        ItemDefinitions.getOrNull(weapon.id)?.contains("ammo_group") != true ||
+        rangedLevel(ammo) <= rangedLevel(weapon)
+
+    private fun rangedLevel(item: GearItem) = item.requirements.firstOrNull { it.first == Skill.Ranged }?.second ?: 1
 
     /**
      * Pick a concrete item for each [inventory] gear entry by the levels needed to use it rather than equip it, explicit entries are kept as is

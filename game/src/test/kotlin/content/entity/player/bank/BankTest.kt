@@ -30,6 +30,31 @@ internal class BankTest : WorldTest() {
     private val bankBooth = "36786"
 
     @Test
+    fun `Spaces used are sent on login`() {
+        val client: Client = mockk(relaxed = true)
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.VarcEncoderKt")
+        try {
+            createPlayer { (it.variables as PlayerVariables).client = client }
+            verify(atLeast = 1) {
+                client.sendVarc(1038, 0)
+                client.sendVarc(192, 0)
+            }
+
+            createPlayer {
+                it.bank.add("coins", 25)
+                it.bank.add("abyssal_whip")
+                (it.variables as PlayerVariables).client = client
+            }
+            verify(atLeast = 1) {
+                client.sendVarc(1038, 1)
+                client.sendVarc(192, 2)
+            }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.VarcEncoderKt")
+        }
+    }
+
+    @Test
     fun `Deposit coins and swords`() {
         val player = createPlayer(emptyTile)
         val bank = createObject(bankBooth, emptyTile.addY(4))

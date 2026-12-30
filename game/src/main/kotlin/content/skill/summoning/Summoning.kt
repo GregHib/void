@@ -70,9 +70,12 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
 
     val familiarNpc = NPCs.add(familiar.stringId, tile)
     familiarNpc.mode = Follow(familiarNpc, this)
-    queue("summon_familiar", 2) {
-        follower = familiarNpc
-        familiarNpc.ownerIndex = index
+    follower = familiarNpc
+    familiarNpc.ownerIndex = index
+    queue("summon_familiar", 1) {
+        if (follower != familiarNpc) {
+            return@queue
+        }
         familiarNpc.anim("${familiarNpc.id.removeSuffix("_familiar")}_spawn")
         familiarNpc.gfx("summon_familiar_size_${familiarNpc.size}")
         // Tells the cast button on familiar_details how many points this familiar's special costs.
@@ -99,6 +102,8 @@ fun Player.summonFamiliar(familiar: NPCDefinition, restart: Boolean) {
 fun Player.dismissFamiliar(removeNpc: Boolean = true) {
     dropBeastOfBurdenItems()
     removeFamiliarFarmingBoost()
+    // The squirrel ears minions share the follower slot; does nothing for other followers
+    timers.stop("squirrel_minions")
     if (removeNpc) {
         NPCs.remove(follower)
     }

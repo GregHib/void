@@ -52,7 +52,7 @@ spawn_seconds = 10
 spawn_seconds_setting = "bots.combat.clan_wars_ffa_dangerous.spawnSeconds"
 spawn_areas = ["clan_wars_teleport"]
 refill = true
-restock_areas = ["clan_wars_teleport"]
+restock_areas = ["clan_wars"]
 roles = [
     "bot_roles.clan_wars_dangerous_melee",
     "bot_roles.clan_wars_dangerous_ranged",

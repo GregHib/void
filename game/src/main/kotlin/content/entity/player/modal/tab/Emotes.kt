@@ -10,6 +10,8 @@ import net.pearx.kasechange.toSnakeCase
 import world.gregs.voidps.cache.definition.Params
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.remaining
+import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.jingle
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -79,7 +81,7 @@ class Emotes : Script {
                         jingle(id)
                     }
                     gfx("emote_$id")
-                    animDelay("emote_$id")
+                    emoteDelay("emote_$id")
                 }
             }
         }
@@ -160,56 +162,69 @@ class Emotes : Script {
         return true
     }
 
+    /**
+     * Stops the player from moving until the emote ends, then they carry on to where they were going
+     * https://youtu.be/YyS0R7h-3Wo?t=16
+     */
+    private suspend fun Player.emoteDelay(id: String) {
+        val ticks = anim(id)
+        // -1 blocks movement for good, e.g. duels without movement
+        if (get("movement_delay", 0) != -1 && remaining("movement_delay") < ticks) {
+            start("movement_delay", ticks)
+        }
+        delay(ticks)
+    }
+
     suspend fun Player.playEnhancedEmote(type: String) {
-        animDelay("emote_enhanced_$type")
+        emoteDelay("emote_enhanced_$type")
     }
 
     suspend fun Player.playEnhancedYawnEmote() {
         gfx("emote_enhanced_yawn")
-        animDelay("emote_enhanced_yawn")
+        emoteDelay("emote_enhanced_yawn")
     }
 
     suspend fun Player.playGiveThanksEmote() {
         gfx("emote_give_thanks")
-        animDelay("emote_turkey_transform")
+        emoteDelay("emote_turkey_transform")
         transform("turkey")
-        animDelay("emote_turkey_dance")
+        emoteDelay("emote_turkey_dance")
         gfx("emote_give_thanks")
         clearTransform()
-        animDelay("emote_turkey_return")
+        emoteDelay("emote_turkey_return")
     }
 
     suspend fun Player.playSealOfApprovalEmote() {
         gfx("emote_seal_of_approval")
-        animDelay("emote_seal_of_approval")
+        emoteDelay("emote_seal_of_approval")
         transform("seal")
-        animDelay("emote_seal_clap")
-        animDelay("emote_seal_return")
+        emoteDelay("emote_seal_clap")
+        emoteDelay("emote_seal_return")
         gfx("emote_seal_of_approval")
         clearTransform()
-        animDelay("emote_seal_stand")
+        emoteDelay("emote_seal_stand")
     }
 
     suspend fun Player.playSkillCapeEmote(skill: String) {
         gfx("emote_$skill")
-        animDelay("emote_$skill")
+        emoteDelay("emote_$skill")
     }
 
     suspend fun Player.playDungeoneeringCapeEmote() {
         gfx("emote_dungeoneering_start")
-        animDelay("emote_dungeoneering_start")
+        emoteDelay("emote_dungeoneering_start")
         when (random.nextInt(3)) {
             0 -> {
                 transform("primal_warrior")
-                animDelay("emote_dungeoneering_melee")
+                emoteDelay("emote_dungeoneering_melee")
             }
             1 -> {
                 transform("celestial_mage")
-                animDelay("emote_dungeoneering_mage")
+                emoteDelay("emote_dungeoneering_mage")
             }
             2 -> {
                 transform("sagittarian_ranger")
-                animDelay("emote_dungeoneering_range")
+                emoteDelay("emote_dungeoneering_range")
             }
         }
         clearTransform()
@@ -222,14 +237,14 @@ class Emotes : Script {
         var tile = tile.add(direction.rotate(1))
         var rotation = this.tile.delta(tile).toDirection().rotate(2).inverse()
         areaGfx("emote_dung_master_hobgoblin", tile, rotation = rotation)
-        animDelay("emote_dung_master_bow")
+        emoteDelay("emote_dung_master_bow")
 
         transform("celestial_mage")
         gfx("emote_dung_master_spell")
         tile = this.tile.add(direction.rotate(7))
         rotation = this.tile.delta(tile).toDirection().rotate(4).inverse()
         areaGfx("emote_dung_master_gravecreeper", tile, rotation = rotation)
-        animDelay("emote_dung_master_spell")
+        emoteDelay("emote_dung_master_spell")
 
         transform("primal_warrior")
         gfx("emote_dung_master_return")
@@ -239,7 +254,7 @@ class Emotes : Script {
         tile = this.tile.add(direction.inverse())
         rotation = direction.rotate(3)
         areaGfx("emote_dung_master_cursebearer", tile, rotation = rotation)
-        animDelay("emote_dung_master_sword")
+        emoteDelay("emote_dung_master_sword")
 
         clearTransform()
     }

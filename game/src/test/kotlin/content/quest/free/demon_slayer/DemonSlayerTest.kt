@@ -214,7 +214,6 @@ class DemonSlayerTest : WorldTest() {
         tick(3)
         val instance = player.instance()
         NPCs.remove(NPCs.find(player.tile.regionLevel, "delrith"))
-        NPCs.run()
 
         player.tele(player.tile.add(0, 12))
         tick(3)
