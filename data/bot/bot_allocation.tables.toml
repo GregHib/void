@@ -140,7 +140,7 @@ spawn_seconds_setting = "bots.minigame.bounty_world.spawnSeconds"
 spawn_areas = ["edgeville_teleport"]
 refill = true
 starter_items = [["coins", 76000], ["varrock_teleport", 5]]
-restock_areas = ["edgeville_bank"]
+restock_areas = ["edgeville_bank", "mage_bank"]
 roles = [
     "bot_roles.bounty_melee_20",
     "bot_roles.bounty_melee_30",
@@ -193,4 +193,7 @@ roles = [
     "bot_roles.bounty_melee_50_team",
     "bot_roles.bounty_ranged_80_team",
     "bot_roles.bounty_melee_110_team",
+    "bot_roles.bounty_mage_bank_hybrid_120",
+    "bot_roles.bounty_mage_bank_tribrid_127",
+    "bot_roles.bounty_mage_bank_magic_110",
 ]

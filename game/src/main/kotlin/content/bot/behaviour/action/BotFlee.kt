@@ -12,6 +12,7 @@ import content.bot.behaviour.condition.Condition
 import content.entity.combat.attackers
 import content.entity.effect.frozen
 import content.entity.effect.frozenImmune
+import content.minigame.bounty_hunter.fleeing
 import content.skill.magic.book.modern.teleBlocked
 import content.skill.magic.jewellery.jewelleryTeleport
 import content.skill.magic.spell.spell
@@ -31,9 +32,10 @@ import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 
 /**
  * Gets away from a fight and all the way back to [area] if [condition] holds, teleporting if it's possible or running if not.
+ * [fallback] is where to go instead when that's where teleports lead, or if [area] is behind a lever which can't be used.
  * Unlike [BotRetreat] being attacked doesn't stop it, only being frozen makes a bot turn around and fight.
  */
-data class BotFlee(val area: String, val condition: Condition) : BotAction {
+data class BotFlee(val area: String, val condition: Condition, val fallback: String = area) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         if (!condition.check(bot.player)) {
             return BehaviourState.Success
@@ -51,10 +53,14 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
         if (player.dead || player.delayed || player.queue.contains("teleport")) {
             return BehaviourState.Running
         }
-        val area = Areas.getOrNull(area)?.area ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$area'."))
+        val id = destination(player)
+        val area = Areas.getOrNull(id)?.area ?: return BehaviourState.Failed(Reason.Invalid("No areas found with id '$id'."))
         if (player.tile in area) {
             bot.travel = null
-            return BehaviourState.Success
+            return if (player.fleeing) BehaviourState.Running else BehaviourState.Success
+        }
+        if (bot.travel?.destination?.let { it !in area } == true) {
+            bot.travel = null
         }
         if (player.inWilderness) {
             if (teleport(player, world)) {
@@ -74,6 +80,12 @@ data class BotFlee(val area: String, val condition: Condition) : BotAction {
             bot.travel = null
         }
         return BehaviourState.Running
+    }
+
+    private fun destination(player: Player): String = when {
+        area == fallback -> area
+        player.inWilderness -> if (player.teleBlocked || player.wildernessLevel <= JEWELLERY_LEVEL) fallback else area
+        else -> listOf(area, fallback).minBy { Areas[it].first().distanceTo(player.tile) }
     }
 
     private fun teleport(player: Player, world: BotWorld): Boolean {

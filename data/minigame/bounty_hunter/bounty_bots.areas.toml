@@ -1,5 +1,5 @@
 # Places bots wander between while looking for a fight. Bots of a high level also go to those closer to Edgeville,
-# teams only go to multi combat areas
+# teams only go to multi combat areas and those of the Mage Bank stay near its lever
 
 [bounty_spot_low_1]
 x = [3060, 3064]
@@ -124,12 +124,12 @@ tags = ["bounty_spot_high"]
 [bounty_spot_high_8]
 x = [3119, 3123]
 y = [3951, 3955]
-tags = ["bounty_spot_high"]
+tags = ["bounty_spot_high", "bounty_spot_mage_bank"]
 
 [bounty_spot_high_9]
 x = [3172, 3176]
 y = [3934, 3938]
-tags = ["bounty_spot_high"]
+tags = ["bounty_spot_high", "bounty_spot_mage_bank"]
 
 [bounty_spot_high_10]
 x = [3244, 3248]
@@ -145,3 +145,23 @@ tags = ["bounty_spot_high", "bounty_spot_multi_high"]
 x = [3086, 3090]
 y = [9950, 9954]
 tags = ["bounty_spot_low"]
+
+[bounty_spot_mage_bank_1]
+x = [3096, 3099]
+y = [3959, 3962]
+tags = ["bounty_spot_mage_bank"]
+
+[bounty_spot_mage_bank_2]
+x = [3104, 3107]
+y = [3961, 3962]
+tags = ["bounty_spot_mage_bank"]
+
+[bounty_spot_mage_bank_3]
+x = [3084, 3088]
+y = [3950, 3953]
+tags = ["bounty_spot_mage_bank"]
+
+[bounty_spot_mage_bank_4]
+x = [3074, 3078]
+y = [3948, 3952]
+tags = ["bounty_spot_mage_bank"]

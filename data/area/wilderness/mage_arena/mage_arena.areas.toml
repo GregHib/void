@@ -3,6 +3,11 @@ x = [2496, 2559]
 y = [4672, 4735]
 tags = ["multi_combat"]
 
+# In front of the banker
+[mage_bank]
+x = [2536, 2537]
+y = [4713, 4715]
+
 [mage_arena]
 x = [3092, 3122]
 y = [3919, 3948]

@@ -12,6 +12,7 @@ builds = "list<pair<string, int>>" # Weighted bot_builds rows, e.g. [["bot_build
 combat_style = "string"
 team_size = "int" # Bots with this role travel and fight in teams of this size.
 team_size_default = 1
+disabled_warnings = "list<string>" # Variables of warnings bots with this role have turned off, such as to use a lever.
 
 [.clan_wars_safe_zerker]
 activity = "clan_wars_ffa_safe_zerker"
@@ -477,7 +478,7 @@ builds = [["bot_builds.ranged_low", 1], ["bot_builds.ranged_mid", 3], ["bot_buil
 combat_style = "rapid"
 
 # Bounty world bots in bands of about ten combat levels so everyone has others in range to fight.
-# The weights add up to 60, the default count, as the shares are only exact then. Hybrids get more common with the level.
+# Shares of the total are only exact for multiples of 69, what the weights add up to. Hybrids get more common with the level.
 # Bots from the same team role stick together in multi combat areas.
 [.bounty_melee_20]
 activity = "bounty_melee_low"
@@ -743,6 +744,28 @@ weight = 3
 team_size = 3
 builds = [["bot_builds.bounty_melee_110", 1]]
 combat_style = "slash"
+
+# Fight around the Mage Bank, reached with the lever in Edgeville. They have the summoning level for a pack yak full of food.
+[.bounty_mage_bank_hybrid_120]
+activity = "bounty_mage_bank_hybrid"
+weight = 4
+builds = [["bot_builds.bounty_mage_bank_hybrid_120", 1]]
+combat_style = "slash"
+disabled_warnings = ["wilderness_lever_warning"]
+
+[.bounty_mage_bank_tribrid_127]
+activity = "bounty_mage_bank_tribrid"
+weight = 3
+builds = [["bot_builds.bounty_mage_bank_tribrid_127", 1]]
+combat_style = "slash"
+disabled_warnings = ["wilderness_lever_warning"]
+
+[.bounty_mage_bank_magic_110]
+activity = "bounty_mage_bank_magic"
+weight = 2
+builds = [["bot_builds.bounty_mage_bank_magic_110", 1]]
+combat_style = "accurate"
+disabled_warnings = ["wilderness_lever_warning"]
 
 [bot_builds]
 # Unique id of the build row.
@@ -1346,3 +1369,31 @@ ranged = [90, 99]
 prayer = [99, 99]
 magic = [96, 99]
 summoning = [72, 99]
+
+[.bounty_mage_bank_hybrid_120]
+attack = [82, 86]
+strength = [94, 97]
+defence = [70, 74]
+constitution = [98, 99]
+prayer = [95, 97]
+magic = [96, 99]
+summoning = [96, 97]
+
+[.bounty_mage_bank_tribrid_127]
+attack = [96, 99]
+strength = [99, 99]
+defence = [75, 99]
+constitution = [96, 99]
+ranged = [90, 99]
+prayer = [99, 99]
+magic = [96, 99]
+summoning = [96, 99]
+
+[.bounty_mage_bank_magic_110]
+attack = [75, 78]
+strength = [66, 70]
+defence = [80, 88]
+constitution = [98, 99]
+prayer = [95, 98]
+magic = [99, 99]
+summoning = [96, 97]

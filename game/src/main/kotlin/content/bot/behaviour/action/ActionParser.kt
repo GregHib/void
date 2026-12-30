@@ -226,14 +226,25 @@ sealed class ActionParser {
 
     object HuntParser : ActionParser() {
         override val required = setOf("spots", "target", "success")
+        override val optional = setOf("leash")
 
-        override fun parse(map: Map<String, Any>): BotAction = BotHunt(map["spots"] as String, map["target"] as String, requirement(map, "success").single())
+        override fun parse(map: Map<String, Any>): BotAction = BotHunt(map["spots"] as String, map["target"] as String, requirement(map, "success").single(), map["leash"] as? Int ?: 0)
     }
 
     object FleeParser : ActionParser() {
         override val required = setOf("area", "if")
+        override val optional = setOf("fallback")
 
-        override fun parse(map: Map<String, Any>): BotAction = BotFlee(map["area"] as String, requirement(map, "if").single())
+        override fun parse(map: Map<String, Any>): BotAction {
+            val area = map["area"] as String
+            return BotFlee(area, requirement(map, "if").single(), map["fallback"] as? String ?: area)
+        }
+    }
+
+    object TakeFamiliarItemsParser : ActionParser() {
+        override val required = setOf("food")
+
+        override fun parse(map: Map<String, Any>): BotAction = BotTakeFamiliarItems(map["food"] as Int)
     }
 
     object InterfaceParser : ActionParser() {
@@ -499,6 +510,7 @@ sealed class ActionParser {
             "retreat" to RetreatParser,
             "hunt" to HuntParser,
             "flee" to FleeParser,
+            "take_familiar_items" to TakeFamiliarItemsParser,
             "interface_close" to CloseInterfaceParser,
             "continue" to DialogueParser,
             "enter" to EnterParser,

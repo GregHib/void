@@ -93,6 +93,7 @@ object BotSpawns {
             builds = builds,
             combatStyle = row.stringOrNull("combat_style"),
             teamSize = row.intOrNull("team_size") ?: 1,
+            disabledWarnings = row.stringListOrNull("disabled_warnings").orEmpty(),
         )
     }
 

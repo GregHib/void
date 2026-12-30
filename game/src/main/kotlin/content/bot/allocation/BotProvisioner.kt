@@ -12,13 +12,19 @@ import content.bot.behaviour.loadout.botItem
 import content.entity.player.combat.special.MAX_SPECIAL_ATTACK
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.combat.special.specialAttackEnergy
+import content.skill.summoning.ensureBeastOfBurdenInventory
+import content.skill.summoning.follower
+import content.skill.summoning.summonFamiliar
 import world.gregs.voidps.engine.client.variable.stop
+import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.inv.beastOfBurden
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.ClearItem.clear
 
 /**
@@ -36,6 +42,9 @@ class BotProvisioner(private val activity: (String) -> BotActivity?) {
         bot.role = role.id
         bot.buildLevels = role.pickBuild()?.roll() ?: emptyMap()
         bot.loadout = null
+        for (warning in role.disabledWarnings) {
+            bot.player[warning] = false
+        }
         restore(bot, role, items)
     }
 
@@ -78,6 +87,25 @@ class BotProvisioner(private val activity: (String) -> BotActivity?) {
         }
         if (loadout != null) {
             carrySwaps(player, loadout)
+            bringFamiliar(player, loadout)
+        }
+    }
+
+    /**
+     * Summon the loadout's familiar unless it's already there and fill it up
+     */
+    private fun bringFamiliar(player: Player, loadout: Loadout) {
+        val familiar = loadout.familiar ?: return
+        player.levels.clear(Skill.Summoning)
+        if (player.follower?.id != familiar) {
+            player.summonFamiliar(NPCDefinitions.get(familiar), false)
+        }
+        player.ensureBeastOfBurdenInventory()
+        player.beastOfBurden.transaction {
+            clear()
+            for (slot in loadout.burden) {
+                add(slot.candidates.first(), slot.min ?: 1)
+            }
         }
     }
 

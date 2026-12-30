@@ -2,12 +2,14 @@
 
 package content.bot
 
+import content.area.wilderness.inWilderness
 import content.bot.allocation.BotProvisioner
 import content.bot.allocation.BotRole
 import content.bot.allocation.BotSpawnStrategy
 import content.bot.allocation.BotSpawns
 import content.bot.allocation.BotWeightedSpawn
 import content.entity.combat.killer
+import content.minigame.bounty_hunter.fleeing
 import content.minigame.castle_wars.CastleWars
 import content.quest.questJournal
 import kotlinx.coroutines.*
@@ -19,6 +21,7 @@ import world.gregs.voidps.engine.client.command.adminCommand
 import world.gregs.voidps.engine.client.command.intArg
 import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.SaveQueue
@@ -118,7 +121,16 @@ class BotCommands(
             val allocation = BotSpawns.getOrNull(bot.allocation ?: return@entered) ?: return@entered
             if (area.name !in allocation.config.restockAreas) return@entered
             val role = allocation.role(bot.role ?: return@entered) ?: return@entered
-            refresh(bot, allocation, role)
+            if (!fleeing) {
+                refresh(bot, allocation, role)
+                return@entered
+            }
+            // They can still be attacked for a moment
+            World.queue("restock_role_$accountName", initialDelay = remaining("bounty_fleeing")) {
+                if (index != -1 && !dead && !inWilderness) {
+                    refresh(bot, allocation, role)
+                }
+            }
         }
 
         playerDeath {

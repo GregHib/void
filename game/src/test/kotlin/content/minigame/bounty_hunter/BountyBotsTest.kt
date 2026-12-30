@@ -35,6 +35,7 @@ import content.entity.player.effect.skulled
 import content.skill.magic.book.modern.teleBlock
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
+import content.skill.summoning.follower
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -60,6 +61,8 @@ import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasRe
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.beastOfBurden
+import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
@@ -76,6 +79,8 @@ class BountyBotsTest : WorldTest() {
 
     private val allocation: BotWeightedSpawn
         get() = BotSpawns.get("bounty_world") as BotWeightedSpawn
+
+    private fun nearMageBank(player: Player) = Areas.tagged("bounty_spot_mage_bank").any { player.tile in it.area }
 
     // Single combat, level 2
     private val low = Tile(3090, 3531)
@@ -126,7 +131,7 @@ class BountyBotsTest : WorldTest() {
     fun `Bots of every ten combat levels are spawned before any repeat`() {
         val counts = allocation.roles.associate { it.id to 0 }.toMutableMap()
         val levels = mutableSetOf<String>()
-        repeat(19) {
+        repeat(22) {
             val role = allocation.allocate(counts)!!
             counts[role.id] = counts.getValue(role.id) + 1
             levels.add(role.builds.single().first.id.substringAfterLast("_"))
@@ -320,10 +325,11 @@ class BountyBotsTest : WorldTest() {
     @Test
     fun `Hybrids are half of the highest levels and none of the lowest`() {
         val counts = allocation.roles.associate { it.id to 0 }.toMutableMap()
-        repeat(60) {
+        repeat(69) {
             val role = allocation.allocate(counts)!!
             counts[role.id] = counts.getValue(role.id) + 1
         }
+        counts.keys.removeIf { "mage_bank" in it }
         fun share(levels: IntRange): Int {
             val bots = counts.filterKeys { Regex("\\d+").find(it)!!.value.toInt() in levels }
             return bots.filterKeys { "brid" in it }.values.sum() * 100 / bots.values.sum()
@@ -600,6 +606,117 @@ class BountyBotsTest : WorldTest() {
         }
     }
 
+    @Test
+    fun `The share of mage bank bots grows with the number of bots`() {
+        val counts = allocation.roles.associate { it.id to 0 }.toMutableMap()
+        val shares = (1..100).associateWith {
+            val role = allocation.allocate(counts)!!
+            counts[role.id] = counts.getValue(role.id) + 1
+            counts.filterKeys { "mage_bank" in it }.values.sum()
+        }
+        assertEquals(3, shares[20])
+        assertEquals(6, shares[60])
+        assertEquals(12, shares[100])
+    }
+
+    @Test
+    fun `Mage bank bots take the lever in Edgeville`() {
+        val bot = bot("bounty_mage_bank_hybrid_120", Areas["edgeville_teleport"].random())
+        val visited = mutableSetOf<Tile>()
+        tickIf(250) {
+            visited.add(bot.tile)
+            !nearMageBank(bot)
+        }
+        assertTrue(Tile(3154, 3924) in visited)
+        assertTrue(nearMageBank(bot)) { bot.tile.toString() }
+    }
+
+    @Test
+    fun `Other bots walk to the deep wilderness`() {
+        val bot = bot("bounty_hybrid_120", Tile(3093, 3476), start = false)
+        val route = mutableListOf<Int>()
+        val world = BotGameWorld()
+        assertTrue(world.find(bot, route, Tile(3174, 3936)))
+        assertFalse(route.any { world.graph.endTile(it) == Tile(3154, 3924) })
+    }
+
+    @Test
+    fun `Bots cut through the webs on both sides of the mage bank lever`() {
+        val world = BotGameWorld()
+        for (role in listOf("bounty_mage_bank_hybrid_120", "bounty_mage_bank_magic_110")) {
+            for ((from, to) in listOf(Tile(3104, 3962) to Areas["mage_bank"].first(), Tile(2539, 4712) to Tile(3098, 3960))) {
+                val player = bot(role, from, start = false)
+                val travel = BotTravel.to(player.bot, world, to)
+                var ticks = 0
+                val frame = BehaviourFrame(manager.activity("bounty_melee_high")!!)
+                while (ticks++ < 100 && travel.update(player.bot, world, frame) == BehaviourState.Running) {
+                    tick()
+                }
+                assertTrue(player.tile.distanceTo(to) in 0..1) { "Got to ${player.tile} instead of $to" }
+                // For the next one to cut through as well
+                tick(101)
+            }
+        }
+    }
+
+    @Test
+    fun `Losing mage bank bots restock once they can't be attacked anymore`() {
+        val bot = bot("bounty_mage_bank_hybrid_120", Tile(3090, 3956), start = false)
+        val enemy = hunted(Tile(3091, 3957), "enemy", bot)
+        enemy.playerOption(bot, "Attack")
+        tick(3)
+        bot.inventory.remove("shark", bot.inventory.count("shark"))
+        bot.beastOfBurden.clear()
+        bot.levels.set(Skill.Constitution, 400)
+        start(bot)
+        tickIf(30) { bot.tile !in Areas["mage_bank"] }
+        assertTrue(bot.tile in Areas["mage_bank"]) { bot.tile.toString() }
+        assertTrue(bot.fleeing)
+        assertEquals(0, bot.inventory.count("shark"))
+        tickIf(20) { bot.inventory.count("shark") == 0 }
+        assertFalse(bot.fleeing)
+        assertEquals(11, bot.inventory.count("shark"))
+        assertEquals(30, bot.beastOfBurden.count("shark"))
+    }
+
+    @Test
+    fun `Mage bank bots run for Edgeville while levers are blocked`() {
+        val bot = bot("bounty_mage_bank_hybrid_120", Tile(3121, 3953), start = false)
+        bot.inventory.remove("shark", bot.inventory.count("shark"))
+        bot.beastOfBurden.clear()
+        start(bot)
+        tickIf(20) { bot.bot.travel == null }
+        assertTrue(bot.bot.travel!!.destination in Areas["mage_bank"])
+        fighter(Tile(3000, 3700), "blocker").teleBlock(bot, 200)
+        tick(2)
+        assertTrue(bot.bot.travel!!.destination in Areas["edgeville_bank"])
+    }
+
+    @Test
+    fun `Mage bank bots only leave to hunt down players`() {
+        val bot = bot("bounty_mage_bank_hybrid_120", Tile(3121, 3953))
+        val other = bot("bounty_hybrid_120", low, start = false)
+        bot["bounty_target"] = other.accountName
+        tick(3)
+        assertNull(bot.bot.quarry)
+        bot["bounty_target"] = fighter(low.addY(2), "player").accountName
+        tick(3)
+        assertEquals("player", bot.bot.quarry?.accountName)
+    }
+
+    @Test
+    fun `Bots take food from their pack yak once they run low`() {
+        val bot = bot("bounty_mage_bank_tribrid_127", Tile(3121, 3953))
+        tick(3)
+        assertEquals("pack_yak_familiar", bot.follower?.id)
+        assertEquals(30, bot.beastOfBurden.count("shark"))
+        bot.inventory.remove("shark", 7)
+        tick(5)
+        assertEquals(10, bot.inventory.count("shark"))
+        assertEquals(23, bot.beastOfBurden.count("shark"))
+        assertTrue(bot.inWilderness)
+    }
+
     private fun hunted(tile: Tile, name: String, bot: Player): Player {
         val enemy = fighter(tile, name)
         enemy["bounty_target"] = bot.accountName
@@ -744,12 +861,18 @@ class BountyBotsTest : WorldTest() {
         bot.allocation = allocation.id
         provisioner.provision(bot, role, allocation.config.starterItems)
         if (start) {
-            manager.add(bot)
-            bot.pinned = role.activity
-            bot.available.clear()
-            bot.available.add(role.activity)
-            manager.assign(bot, role.activity)
+            start(player)
         }
         return player
+    }
+
+    private fun start(player: Player) {
+        val bot = player.bot
+        val activity = allocation.role(bot.role!!)!!.activity
+        manager.add(bot)
+        bot.pinned = activity
+        bot.available.clear()
+        bot.available.add(activity)
+        manager.assign(bot, activity)
     }
 }

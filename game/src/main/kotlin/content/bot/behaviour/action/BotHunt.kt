@@ -6,6 +6,7 @@ import content.bot.behaviour.BehaviourState
 import content.bot.behaviour.BotWorld
 import content.bot.behaviour.condition.BotTarget.Companion.combatTarget
 import content.bot.behaviour.condition.Condition
+import content.bot.isBot
 import content.entity.player.effect.energy.energyPercent
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.client.variable.start
@@ -21,8 +22,9 @@ import world.gregs.voidps.type.random
 /**
  * Tracks down the player named by the variable [target], keeps up with the leader of its team,
  * or otherwise wanders between the areas tagged [spots] until [success], usually finding somebody to fight.
+ * With a [leash] other bots are only tracked down when they're within that many tiles, players always are.
  */
-data class BotHunt(val spots: String, val target: String, val success: Condition) : BotAction {
+data class BotHunt(val spots: String, val target: String, val success: Condition, val leash: Int = 0) : BotAction {
     override fun start(bot: Bot, world: BotWorld, frame: BehaviourFrame): BehaviourState {
         bot.travel = null
         return BehaviourState.Running
@@ -56,6 +58,9 @@ data class BotHunt(val spots: String, val target: String, val success: Condition
 
     private fun quarry(player: Player): Player? {
         val target = Players.findByAccount(player[target] ?: return null) ?: return null
+        if (leash > 0 && target.isBot && !player.tile.within(target.tile, leash)) {
+            return null
+        }
         return target.takeIf { !it.dead && it["in_wilderness", false] }
     }
 

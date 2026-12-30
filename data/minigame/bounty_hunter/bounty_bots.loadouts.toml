@@ -531,3 +531,83 @@ inventory = [
 style = "ranged"
 weapon = { id = "rune_crossbow" }
 chest = { id = "karils_top" }
+
+# The lever to the Mage Bank is behind webs which a staff can't cut
+[bounty_mage_bank_hybrid]
+style = "melee"
+swaps = ["bounty_hybrid_magic"]
+weapon = { gear = "bounty_melee_high_weapons" }
+hat = { id = "helm_of_neitiznot" }
+chest = { gear = "bounty_hybrid_bodies" }
+legs = { gear = "bounty_hybrid_legs" }
+shield = { gear = "bounty_melee_high_shields" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_glory_4" }
+cape = { id = "obsidian_cape" }
+hands = { gear = "bounty_melee_hands", optional = true }
+ring = { gear = "bounty_rings", optional = true }
+familiar = "pack_yak_familiar"
+burden = [{ id = "shark", min = 30 }]
+inventory = [
+    { id = "super_strength_4", min = 1 },
+    { id = "super_restore_4", min = 3 },
+    { id = "saradomin_brew_4", min = 3 },
+    { id = "dragon_claws", min = 1, equippable = true },
+    { id = "knife", min = 1 },
+    { id = "shark", min = 11 },
+]
+
+[bounty_mage_bank_tribrid]
+style = "melee"
+swaps = ["bounty_tribrid_magic", "bounty_tribrid_ranged"]
+weapon = { gear = "bounty_melee_high_weapons" }
+hat = { id = "helm_of_neitiznot" }
+chest = { gear = "bounty_hybrid_bodies" }
+legs = { gear = "bounty_hybrid_legs" }
+shield = { gear = "bounty_melee_high_shields" }
+feet = { id = "dragon_boots" }
+amulet = { id = "amulet_of_glory_4" }
+cape = { id = "obsidian_cape" }
+hands = { gear = "bounty_melee_hands", optional = true }
+ring = { gear = "bounty_rings", optional = true }
+familiar = "pack_yak_familiar"
+burden = [{ id = "shark", min = 30 }]
+inventory = [
+    { id = "super_strength_4", min = 1 },
+    { id = "super_restore_4", min = 2 },
+    { id = "saradomin_brew_4", min = 3 },
+    { id = "dragon_claws", min = 1, equippable = true },
+    { id = "knife", min = 1 },
+    { id = "shark", min = 10 },
+]
+ammo = { id = "runite_bolts", min = 500 }
+
+[bounty_mage_bank_magic]
+variance = 2
+weapon = { id = "mystic_fire_staff" }
+shield = { gear = "bounty_magic_shields", optional = true }
+hat = { gear = "bounty_magic_high_hats" }
+chest = { gear = "bounty_magic_high_bodies" }
+legs = { gear = "bounty_magic_high_legs" }
+hands = { gear = "bounty_magic_hands", optional = true }
+feet = { gear = "bounty_magic_feet", optional = true }
+amulet = { gear = "bounty_amulets", optional = true }
+cape = { gear = "bounty_magic_capes", optional = true }
+familiar = "pack_yak_familiar"
+burden = [{ id = "shark", min = 30 }]
+inventory = [
+    { id = "super_magic_potion_4", min = 1 },
+    { id = "super_restore_4", min = 3 },
+    { id = "saradomin_brew_4", min = 3 },
+    { id = "law_rune", min = 100 },
+    { id = "nature_rune", min = 400 },
+    { id = "blood_rune", min = 1000 },
+    { id = "death_rune", min = 1000 },
+    { id = "chaos_rune", min = 1000 },
+    { id = "air_rune", min = 5000 },
+    { id = "water_rune", min = 1000 },
+    { id = "earth_rune", min = 1000 },
+    { id = "dragon_claws", min = 1, equippable = true },
+    { id = "knife", min = 1 },
+    { id = "shark", min = 9 },
+]
