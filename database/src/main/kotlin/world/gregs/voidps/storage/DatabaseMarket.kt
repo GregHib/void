@@ -125,14 +125,21 @@ internal class DatabaseMarket(
         val taken = withContext(ordered) { lead() }
         if (taken != null) {
             val (limits, prices) = taken
-            withContext(game) {
-                requests.clear()
-                polled.clear()
-                loaded = term
-                if (prices.isNotEmpty()) {
-                    world.prices(prices)
+            try {
+                withContext(game) {
+                    requests.clear()
+                    polled.clear()
+                    loaded = term
+                    if (prices.isNotEmpty()) {
+                        world.prices(prices)
+                    }
+                    world.lead(limits)
                 }
-                world.lead(limits)
+            } catch (e: Exception) {
+                // Otherwise the next heartbeat wouldn't try again
+                term = 0
+                follow()
+                throw e
             }
             logger.info { "Matching the exchange offers of every world." }
         } else if (previous != 0 && term == 0) {

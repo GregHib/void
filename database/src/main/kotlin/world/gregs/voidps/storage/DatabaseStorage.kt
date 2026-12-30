@@ -13,6 +13,7 @@ import world.gregs.voidps.engine.data.AbuseReport
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.RecentEvent
 import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.exchange.*
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -244,7 +245,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             .orderBy(SessionsTable.account)
             .forUpdate()
             .mapTo(HashSet()) { it[SessionsTable.account] }
-        val (saved, dropped) = accounts.partition { it.name.lowercase() in held || it.name.startsWith(DatabaseWorlds.botPrefix(world)) }
+        val (saved, dropped) = accounts.partition { it.name.lowercase() in held || it.name.startsWith(Worlds.botPrefix(world)) }
         if (dropped.isNotEmpty()) {
             logger.warn { "Not saving accounts used by another world: ${dropped.joinToString { it.name }}" }
         }
@@ -800,7 +801,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
         private const val UNIQUE_VIOLATION = "23505"
         private const val SERIALIZATION_FAILURE = "40001"
 
-        internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, LoginAttemptsTable, ExchangeLeaderTable, ExchangeRequestsTable, ExchangeFillsTable, ExchangeLimitsTable, ExchangePricesTable)
+        internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, NamesTable, LoginAttemptsTable, ExchangeLeaderTable, ExchangeRequestsTable, ExchangeFillsTable, ExchangeLimitsTable, ExchangePricesTable)
 
         private const val TYPE_STRING = 0.toByte()
         private const val TYPE_INT = 1.toByte()

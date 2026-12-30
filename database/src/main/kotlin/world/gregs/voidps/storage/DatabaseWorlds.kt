@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.less
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.neq
 import org.jetbrains.exposed.sql.statements.UpdateBuilder
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.postgresql.PGConnection
@@ -252,7 +254,49 @@ class DatabaseWorlds(
         handlers[type] = handler
     }
 
-    override fun botAccount(name: String) = "${botPrefix(worldId)}$name"
+    override fun botAccount(name: String) = "${Worlds.botPrefix(worldId)}$name"
+
+    override suspend fun reserveName(name: String, account: String): Boolean {
+        val display = name.lowercase()
+        val owner = account.lowercase()
+        val reserved = withContext(Dispatchers.IO) {
+            locking {
+                val now = now()
+                NamesTable.deleteWhere { since less now - NAME_EXPIRY_MS }
+                NamesTable.insertIgnore {
+                    it[NamesTable.name] = display
+                    it[NamesTable.account] = owner
+                    it[since] = now
+                }
+                val holder = NamesTable.selectAll().where { NamesTable.name eq display }.forUpdate().single()[NamesTable.account]
+                if (holder != owner) {
+                    return@locking false
+                }
+                val free = !nameUsed(display, owner)
+                if (free) {
+                    // Only the last one asked for is kept
+                    NamesTable.deleteWhere { (NamesTable.account eq owner) and (NamesTable.name neq display) }
+                } else {
+                    NamesTable.deleteWhere { NamesTable.name eq display }
+                }
+                free
+            }
+        }
+        withContext(game) {}
+        return reserved
+    }
+
+    /**
+     * Whether an account other than [owner] was saved with [name], bots can have the same as a player
+     */
+    private fun nameUsed(name: String, owner: String): Boolean {
+        val accounts = AccountsTable.select(AccountsTable.name).where { LowerCase(AccountsTable.name) eq name }.map { it[AccountsTable.name] }
+        val displays = VariablesTable.join(AccountsTable, JoinType.INNER, VariablesTable.playerId, AccountsTable.id)
+            .select(AccountsTable.name)
+            .where { (VariablesTable.name eq "display_name") and (LowerCase(VariablesTable.string) eq name) }
+            .map { it[AccountsTable.name] }
+        return (accounts + displays).any { it.lowercase() != owner && !Worlds.isBotAccount(it) }
+    }
 
     override fun loginAttempts(): LoginAttempts = DatabaseLoginAttempts()
 
@@ -382,9 +426,13 @@ class DatabaseWorlds(
         var next: Connection? = first
         while (scope.isActive) {
             try {
+                val reconnected = next == null
                 (next ?: connect().also { locked = false }).use { connection ->
                     next = null
                     connection.createStatement().use { it.execute("LISTEN $CHANNEL") }
+                    if (reconnected) {
+                        withContext(game) { handlers[Worlds.RECONNECTED]?.invoke(emptyList()) }
+                    }
                     val notifications = connection.unwrap(PGConnection::class.java)
                     while (scope.isActive) {
                         if (!locked) {
@@ -448,6 +496,7 @@ class DatabaseWorlds(
         internal fun <T> locking(block: Transaction.() -> T): T = transaction(Connection.TRANSACTION_READ_COMMITTED) { block() }
 
         internal const val EXPIRY_MS = 60_000L
+        private const val NAME_EXPIRY_MS = 24 * 60 * 60_000L
         private const val HEARTBEAT_MS = 10_000L
         private const val LISTEN_MS = 1_000
         private const val RECONNECT_MS = 1_000L
@@ -457,11 +506,6 @@ class DatabaseWorlds(
         private const val LOCK_RETRY_MS = 100L
         private const val PLAYER = "player"
         private const val SEPARATOR = "\u001F"
-
-        /**
-         * Longer than any username a player could log in with
-         */
-        internal fun botPrefix(world: Int) = "shared_bot_$world:"
 
         /**
          * The database's clock, as worlds could be on machines with different ones

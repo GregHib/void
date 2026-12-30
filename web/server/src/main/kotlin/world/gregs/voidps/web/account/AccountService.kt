@@ -117,7 +117,7 @@ class AccountService(
         if (!DisplayNames.valid(display)) {
             throw ApiException.Validation("displayName", "Display name must be 1-12 letters, numbers or spaces.")
         }
-        if (definitions.taken(display, except = accountName)) {
+        if (definitions.taken(display, except = accountName) || !worlds.reserveName(display, accountName)) {
             throw nameTaken()
         }
         val edited = storage.edit(

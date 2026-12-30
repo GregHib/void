@@ -21,6 +21,7 @@ import world.gregs.voidps.type.Tile
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -59,6 +60,21 @@ class DatabaseMarketTest : DatabaseTest {
 
         val all = ids.await() + List(300) { second.market.id() }
         assertEquals(all.size, all.toSet().size)
+    }
+
+    @Test
+    fun `World which fails to take over tries again`() = runBlocking<Unit> {
+        val first = World(1)
+        val second = World(2)
+        first.silence()
+        second.broken = true
+        assertFailsWith<IllegalStateException> { second.heartbeat() }
+        assertFalse(second.leading)
+
+        second.broken = false
+        second.heartbeat()
+
+        assertTrue(second.leading)
     }
 
     @Test
@@ -243,6 +259,7 @@ class DatabaseMarketTest : DatabaseTest {
         @Volatile
         var leading = false
         var limits = emptyList<ExchangeLimit>()
+        var broken = false
         val filled = CopyOnWriteArrayList<String>()
         val active = CopyOnWriteArrayList<String>()
         val prices = ConcurrentHashMap<String, Int>()
@@ -288,6 +305,7 @@ class DatabaseMarketTest : DatabaseTest {
         }
 
         override fun lead(limits: List<ExchangeLimit>) {
+            check(!broken) { "Unable to load offers" }
             this.limits = limits
             leading = true
         }

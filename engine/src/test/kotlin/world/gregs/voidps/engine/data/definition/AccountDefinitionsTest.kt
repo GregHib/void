@@ -90,6 +90,19 @@ class AccountDefinitionsTest {
     }
 
     @Test
+    fun `Bots don't hide players with the same name`() {
+        val storage: Storage = mockk(relaxed = true)
+        every { storage.names() } returns linkedMapOf("bob" to definition("Bob", "Bob", hash = "hash"), "shared_bot_2:bob" to definition("shared_bot_2:Bob", "Bob", hash = ""))
+        every { storage.clans() } returns linkedMapOf("bob" to clan("Bob", "Bob"), "shared_bot_2:bob" to clan("shared_bot_2:Bob", "Bob"))
+
+        definitions.load(storage)
+        definitions.merge(storage.names(), storage.clans()) { false }
+
+        assertEquals("Bob", definitions.getByAccount("bob")?.accountName)
+        assertEquals("Bob", definitions.clan("bob")?.owner)
+    }
+
+    @Test
     fun `Merge adds new definitions and display names`() {
         val definition = definition("new_account", "Newbie", hash = "hash")
 

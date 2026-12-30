@@ -147,6 +147,17 @@ class SharedGrandExchangeTest : WorldTest() {
     }
 
     @Test
+    fun `Fills are collected whatever the case of the name`() {
+        val capital = createPlayer(name = "Zed")
+        capital.offers[0] = ExchangeOffer(7, "abyssal_whip", 1, 100, OfferState.OpenBuy)
+        market.fills.add(ExchangeFill(7, "Zed", 1, 100, number = 1))
+
+        exchange.filled("zed")
+
+        assertEquals(1, capital.inventories.inventory("collection_box_0").count("abyssal_whip"))
+    }
+
+    @Test
     fun `Fills which don't fit are collected later`() {
         player.offers[0] = exchange.sell(player, Item("abyssal_whip", 2), 100)
         place()

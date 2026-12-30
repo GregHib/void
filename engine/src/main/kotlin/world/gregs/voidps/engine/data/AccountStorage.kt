@@ -42,7 +42,7 @@ class AccountStorage(
 
     private suspend fun change(name: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
         if (withContext(gameContext) { editLive(name, online, offline) }) {
-            worlds.send("account", name)
+            saveQueue.announce(name)
             return true
         }
         val claimed = claim(name)
@@ -60,7 +60,7 @@ class AccountStorage(
                 update(save)
             }
         }
-        worlds.send("account", name)
+        saveQueue.announce(name)
         return true
     }
 

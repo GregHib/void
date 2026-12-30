@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.client.ui.hasMenuOpen
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.AccountStorage
 import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -21,7 +22,11 @@ import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.leaveClanChat
 import world.gregs.voidps.network.login.protocol.encode.updateClanChat
 
-class ClanSetup(val accounts: AccountStorage, val worlds: Worlds) : Script {
+class ClanSetup(
+    val accounts: AccountStorage,
+    val worlds: Worlds,
+    val definitions: AccountDefinitions,
+) : Script {
 
     // Offline accounts are loaded, changed and saved again so changes made at the same time would overwrite each other
     private val saving = Mutex()
@@ -147,6 +152,27 @@ class ClanSetup(val accounts: AccountStorage, val worlds: Worlds) : Script {
             }
             clan.members.clear()
         }
+
+        worlds.receive("channel_setting") { (owner, variable, value) ->
+            change(definitions.clan(definitions.getByAccount(owner)?.displayName ?: return@receive) ?: return@receive, variable, value)
+        }
+    }
+
+    /**
+     * Applies a setting changed on another world while the owner was offline, members were told by that world
+     */
+    private fun change(clan: Clan, variable: String, value: String) {
+        when (variable) {
+            "clan_name" -> clan.name = value
+            "clan_join_rank" -> clan.joinRank = ClanRank.valueOf(value)
+            "clan_talk_rank" -> clan.talkRank = ClanRank.valueOf(value)
+            "clan_kick_rank" -> clan.kickRank = ClanRank.valueOf(value)
+            "clan_loot_rank" -> {
+                clan.lootRank = ClanRank.valueOf(value)
+                ClanLootShare.checkRank(clan)
+            }
+            "coin_share_setting" -> clan.coinShare = value.toBoolean()
+        }
     }
 
     /**
@@ -165,6 +191,7 @@ class ClanSetup(val accounts: AccountStorage, val worlds: Worlds) : Script {
                     online = { it[variable] = value },
                     offline = { it.copy(variables = it.variables + (variable to value)) },
                 )
+                worlds.send("channel_setting", clan.owner, variable, value.toString())
             }
         }
     }

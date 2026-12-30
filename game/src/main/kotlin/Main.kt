@@ -90,6 +90,17 @@ object Main {
             exitProcess(1)
         }
 
+        // Other worlds, before the web server as accounts can't be changed until this world has joined
+        val worlds: Worlds = get()
+        try {
+            (get<GrandExchange>() as? SharedGrandExchange)?.let { worlds.exchange()?.start(it) }
+            worlds.start()
+        } catch (ex: Exception) {
+            logger.error(ex) { "Error joining other worlds." }
+            server.stop()
+            exitProcess(1)
+        }
+
         // Web server
         var site: WebServer? = null
         if (!ci && Settings["web.server.enabled", true]) {
@@ -105,16 +116,6 @@ object Main {
                 return
             }
             AuditLog.info("web online")
-        }
-
-        val worlds: Worlds = get()
-        try {
-            (get<GrandExchange>() as? SharedGrandExchange)?.let { worlds.exchange()?.start(it) }
-            worlds.start()
-        } catch (ex: Exception) {
-            logger.error(ex) { "Error joining other worlds." }
-            server.stop()
-            exitProcess(1)
         }
 
         // Login server

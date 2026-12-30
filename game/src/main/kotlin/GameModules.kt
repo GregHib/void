@@ -16,12 +16,15 @@ import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.client.instruction.InstructionHandlers
 import world.gregs.voidps.engine.client.instruction.InterfaceHandler
 import world.gregs.voidps.engine.client.worldList
+import world.gregs.voidps.engine.data.AccountLocks
 import world.gregs.voidps.engine.data.ConfigFiles
+import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.Reports
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.data.exchange.OpenOffers
 import world.gregs.voidps.engine.data.file.FileStorage
 import world.gregs.voidps.engine.data.load.Loader
@@ -106,7 +109,11 @@ private fun Scope.sharedWorlds(): Worlds {
     val present: () -> Set<String> = {
         (Players.filter { !it.contains("bot") } + Lobby).mapTo(HashSet()) { it.accountName.lowercase() }
     }
-    val saving: (String) -> Boolean = { account -> get<SaveQueue>().saving(account) }
+    val saving: (String) -> Boolean = { account ->
+        // Sessions are lowercase
+        val name = get<AccountDefinitions>().getByAccount(account)?.accountName ?: account
+        get<SaveQueue>().saving(name) || get<LobbyStorage>().saving(name) || get<AccountLocks>().locked(name)
+    }
     return Class.forName("world.gregs.voidps.storage.DatabaseWorlds").constructors.first().newInstance(
         Settings.world,
         settings,

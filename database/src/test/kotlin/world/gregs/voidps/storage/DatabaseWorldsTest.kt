@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.SharedPlayer
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.Worlds.Claim
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
@@ -230,6 +231,40 @@ class DatabaseWorldsTest : DatabaseTest {
         silence(1)
         second.heartbeat()
         assertEquals("bob" to null, changes.last())
+    }
+
+    @Test
+    fun `Names are only given to one account`() = runBlocking<Unit> {
+        val first = world(1)
+        val second = world(2)
+        first.claim("saved")
+        DatabaseStorage(1).save(listOf(save("saved").copy(variables = mapOf("display_name" to "Shown")), save(first.botAccount("Robot")).copy(variables = mapOf("display_name" to "Robot"))))
+
+        for (i in 0 until 20) {
+            val given = listOf(first to "a$i", second to "b$i").map { (world, account) -> async(Dispatchers.Default) { world.reserveName("Name$i", account) } }.awaitAll()
+            assertEquals(1, given.count { it }, "$given")
+        }
+        assertFalse(first.reserveName("SHOWN", "bob"))
+        assertFalse(second.reserveName("Saved", "bob"))
+        assertTrue(first.reserveName("shown", "Saved"))
+        assertTrue(first.reserveName("robot", "bob"))
+
+        assertFalse(second.reserveName("Robot", "jim"))
+        assertTrue(first.reserveName("Other", "bob"))
+        assertTrue(second.reserveName("Robot", "jim"))
+    }
+
+    @Test
+    fun `Told when messages could have been missed`() = runBlocking {
+        val world = world(1)
+        var reconnected = 0
+        world.receive(Worlds.RECONNECTED) { reconnected++ }
+        listening(1)
+        assertEquals(0, reconnected)
+
+        transaction { exec("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE 'LISTEN%'") {} }
+
+        eventually { Unit.takeIf { reconnected == 1 } }
     }
 
     @Test

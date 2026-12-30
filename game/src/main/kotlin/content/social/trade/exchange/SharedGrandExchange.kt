@@ -113,7 +113,7 @@ class SharedGrandExchange(
     }
 
     override fun filled(account: String) {
-        collect(Players.findByAccount(account) ?: return, login = false)
+        collect(Players.firstOrNull { it.accountName.equals(account, ignoreCase = true) } ?: return, login = false)
     }
 
     private fun collect(player: Player, login: Boolean) {

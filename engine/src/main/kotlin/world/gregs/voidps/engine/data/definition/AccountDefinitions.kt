@@ -1,6 +1,7 @@
 package world.gregs.voidps.engine.data.definition
 
 import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.RemotePlayers
@@ -90,12 +91,19 @@ class AccountDefinitions(
     fun load(storage: Storage = get()): AccountDefinitions {
         timedLoad("account") {
             for ((_, definition) in storage.names()) {
+                if (Worlds.isBotAccount(definition.accountName)) {
+                    // Can have the same name as a player
+                    continue
+                }
                 definitions[definition.displayName.lowercase()] = definition
             }
             for (def in definitions.values) {
                 displayNames[def.accountName.lowercase()] = def.displayName
             }
             for (clan in storage.clans().values) {
+                if (Worlds.isBotAccount(clan.owner)) {
+                    continue
+                }
                 clans[clan.ownerDisplayName.lowercase()] = clan
             }
             definitions.size
@@ -118,11 +126,11 @@ class AccountDefinitions(
     ): Int {
         var count = 0
         for ((_, stored) in names) {
-            if (skip(stored.accountName)) {
+            if (Worlds.isBotAccount(stored.accountName) || skip(stored.accountName)) {
                 continue
             }
             // Players on other worlds could have changed their name since they were last saved
-            val name = RemotePlayers.findByAccount(stored.accountName)?.name ?: stored.displayName
+            val name = RemotePlayers.findByAccount(stored.accountName)?.get<String>("display_name") ?: stored.displayName
             val definition = if (name == stored.displayName) stored else stored.copy(displayName = name, previousName = stored.displayName)
             val existing = getByAccount(definition.accountName)
             if (existing == null) {
@@ -142,7 +150,7 @@ class AccountDefinitions(
             count++
         }
         for (clan in clanUpdates.values) {
-            if (skip(clan.owner)) {
+            if (Worlds.isBotAccount(clan.owner) || skip(clan.owner)) {
                 continue
             }
             val name = clan.ownerDisplayName.lowercase()

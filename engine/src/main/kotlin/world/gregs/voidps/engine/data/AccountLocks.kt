@@ -17,6 +17,8 @@ class AccountLocks {
         }
     }
 
+    fun locked(accountName: String) = accountName.lowercase() in locked
+
     fun unlock(accountName: String) {
         locked.remove(accountName.lowercase())
     }

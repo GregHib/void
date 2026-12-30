@@ -22,6 +22,7 @@ class SaveQueue(
     private val failing = ConcurrentHashMap<String, Long>()
     private val bots = ConcurrentHashMap.newKeySet<String>()
     private val leaving = ConcurrentHashMap.newKeySet<String>()
+    private val changed = ConcurrentHashMap.newKeySet<String>()
     private val logger = InlineLogger()
     private var job: Job? = null
 
@@ -148,6 +149,9 @@ class SaveQueue(
                 if (current !== account) {
                     return@computeIfPresent current
                 }
+                if (changed.remove(name)) {
+                    worlds.send("account", name)
+                }
                 // Before it stops counting as saving, as then it can be claimed again
                 if (leaving.remove(name)) {
                     worlds.release(name)
@@ -199,6 +203,16 @@ class SaveQueue(
     }
 
     fun saving(name: String) = pending.containsKey(name)
+
+    /**
+     * Tells other worlds that account [name] has changed, once it has been written as they read it from storage
+     */
+    fun announce(name: String) {
+        changed.add(name)
+        if (!saving(name) && changed.remove(name)) {
+            worlds.send("account", name)
+        }
+    }
 
     /**
      * Applies [change] to a save waiting to be written so it isn't lost when that save reaches storage

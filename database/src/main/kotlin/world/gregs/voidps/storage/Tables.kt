@@ -255,6 +255,17 @@ internal object SessionsTable : Table("shared_world_sessions") {
     override val primaryKey = PrimaryKey(account, name = "pk_shared_world_session")
 }
 
+/**
+ * Display names given out recently, which might not have been saved with their accounts yet
+ */
+internal object NamesTable : Table("shared_world_names") {
+    val name = varchar("name", 254)
+    val account = varchar("account", 254)
+    val since = long("since")
+
+    override val primaryKey = PrimaryKey(name, name = "pk_shared_world_name")
+}
+
 internal object LoginAttemptsTable : Table("shared_world_login_attempts") {
     val key = varchar("key", 300)
     val count = integer("count")

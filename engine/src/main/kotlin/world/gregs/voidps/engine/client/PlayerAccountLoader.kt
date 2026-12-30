@@ -2,6 +2,7 @@ package world.gregs.voidps.engine.client
 
 import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
@@ -12,12 +13,14 @@ import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.AccountLocks
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.LobbyStorage
+import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.copy
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.data.definition.DisplayNames
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
@@ -40,6 +43,7 @@ import world.gregs.voidps.network.login.protocol.encode.login
 import world.gregs.voidps.network.login.protocol.encode.loginLobby
 import world.gregs.voidps.network.login.protocol.encode.sendWorldList
 import world.gregs.voidps.network.login.registration.RegistrationResponse
+import world.gregs.voidps.network.login.registration.RegistrationValidator
 import java.util.concurrent.TimeUnit
 
 /**
@@ -88,8 +92,7 @@ class PlayerAccountLoader(
 
     private suspend fun loadWorld(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
         val save = storage.load(username)
-        if (save != null && banned(save.variables)) {
-            client.disconnect(Response.ACCOUNT_DISABLED)
+        if (save != null && !allowed(client, save, passwordHash)) {
             return null
         }
         var player = save?.toPlayer()
@@ -99,9 +102,15 @@ class PlayerAccountLoader(
                 return null
             }
             player = accounts.create(username, passwordHash)
-            // Other worlds only know about accounts which have been saved
-            if (worlds.shared && storage.create(player.copy())) {
-                worlds.send("account", username)
+            if (worlds.shared) {
+                if (!reserveName(player)) {
+                    client.disconnect(Response.INVALID_CREDENTIALS)
+                    return null
+                }
+                // Other worlds only know about accounts which have been saved
+                if (storage.create(player.copy())) {
+                    worlds.send("account", username)
+                }
             }
         }
         if (worlds.shared) {
@@ -184,8 +193,7 @@ class PlayerAccountLoader(
             client.disconnect(Response.COULD_NOT_COMPLETE_LOGIN)
             return null
         }
-        if (banned(save.variables)) {
-            client.disconnect(Response.ACCOUNT_DISABLED)
+        if (!allowed(client, save, passwordHash)) {
             return null
         }
         val player = save.toPlayer()
@@ -194,6 +202,22 @@ class PlayerAccountLoader(
         }
         connectLobby(player, client)
         return player.instructions
+    }
+
+    /**
+     * @param passwordHash the password was checked against, which another world can have changed while waiting for the save
+     * @return false if the [client] was turned away
+     */
+    private suspend fun allowed(client: Client, save: PlayerSave, passwordHash: String): Boolean {
+        if (worlds.shared && save.password != passwordHash) {
+            client.disconnect(Response.INVALID_CREDENTIALS)
+            return false
+        }
+        if (banned(save.variables)) {
+            client.disconnect(Response.ACCOUNT_DISABLED)
+            return false
+        }
+        return true
     }
 
     private suspend fun connectLobby(player: Player, client: Client) {
@@ -300,7 +324,8 @@ class PlayerAccountLoader(
         if (!worlds.shared) {
             return
         }
-        val definition = storage.name(username) ?: return
+        // Other worlds' messages arrive on the game thread, which can't wait for the database
+        val definition = withContext(Dispatchers.IO) { storage.name(username) } ?: return
         withContext(gameContext) {
             accountDefinitions.merge(mapOf(username to definition), emptyMap()) { account ->
                 saveQueue.saving(account) || Players.findByAccount(account) != null || Lobby.any { it.accountName == account }
@@ -365,6 +390,19 @@ class PlayerAccountLoader(
             player
         } ?: return RegistrationResponse.EMAIL_IN_USE
         try {
+            val placeholder = player.name
+            val reserved = !worlds.shared || reserveName(player)
+            if (!reserved || player.name != placeholder) {
+                withContext(gameContext) {
+                    accountDefinitions.remove(name)
+                    if (reserved) {
+                        accountDefinitions.add(player)
+                    }
+                }
+            }
+            if (!reserved) {
+                return RegistrationResponse.EMAIL_IN_USE
+            }
             if (!storage.create(player.copy())) {
                 withContext(gameContext) {
                     accountDefinitions.remove(name)
@@ -382,6 +420,23 @@ class PlayerAccountLoader(
         AuditLog.info("registered $name from $hostname")
         logger.info { "Account registered for $name." }
         return RegistrationResponse.SUCCESS
+    }
+
+    /**
+     * Gives players who are yet to pick a name another placeholder if theirs is used on another world
+     * @return false if the name [player] should have belongs to someone else
+     */
+    private suspend fun reserveName(player: Player): Boolean {
+        val tried = mutableSetOf<String>()
+        while (!worlds.reserveName(player.name, player.accountName)) {
+            if (!player["choose_name", false]) {
+                return false
+            }
+            tried.add(player.name.lowercase())
+            val base = DisplayNames.sanitise(RegistrationValidator.localPart(player.accountName))
+            player["display_name"] = DisplayNames.unique(base) { it.lowercase() in tried || accountDefinitions.taken(it) }
+        }
+        return true
     }
 
     private fun banned(variables: Map<String, Any>): Boolean {

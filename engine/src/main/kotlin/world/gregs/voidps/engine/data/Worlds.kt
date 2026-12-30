@@ -52,7 +52,7 @@ interface Worlds {
     fun send(type: String, vararg args: String, world: Int = 0)
 
     /**
-     * Handles messages of a [type] from other worlds on the game thread
+     * Handles messages of a [type] from other worlds on the game thread, or [RECONNECTED] when some could have been missed
      */
     fun receive(type: String, handler: (args: List<String>) -> Unit)
 
@@ -70,6 +70,13 @@ interface Worlds {
      * Account name for a bot called [name], every world has its own bots so they can't share accounts
      */
     fun botAccount(name: String): String
+
+    /**
+     * Keeps display [name] for [account], so nobody on another world can take it before both worlds know.
+     * Continues on the game thread.
+     * @return false if another account has it
+     */
+    suspend fun reserveName(name: String, account: String): Boolean
 
     fun loginAttempts(): LoginAttempts
 
@@ -90,6 +97,18 @@ interface Worlds {
 
         /** Account is in use on another world */
         Online,
+    }
+
+    companion object {
+        const val RECONNECTED = "reconnected"
+        private const val BOT_PREFIX = "shared_bot_"
+
+        /**
+         * Longer than any username a player could log in with
+         */
+        fun botPrefix(world: Int) = "$BOT_PREFIX$world:"
+
+        fun isBotAccount(account: String) = account.startsWith(BOT_PREFIX) && ':' in account
     }
 
     /**
@@ -129,6 +148,8 @@ interface Worlds {
         }
 
         override fun botAccount(name: String) = name
+
+        override suspend fun reserveName(name: String, account: String) = true
 
         override fun loginAttempts() = LoginAttempts()
 

@@ -13,9 +13,9 @@ import world.gregs.voidps.engine.data.definition.DisplayNames
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
+import world.gregs.voidps.engine.entity.character.player.claimName
 import world.gregs.voidps.engine.entity.character.player.flagAppearance
 import world.gregs.voidps.engine.entity.character.player.name
-import world.gregs.voidps.engine.entity.character.player.nameTaken
 import world.gregs.voidps.engine.entity.character.player.rename
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -95,7 +95,7 @@ class Introduction : Script {
                 statement("Display names must be 1-12 characters long and may only contain letters, numbers and single spaces.")
                 continue
             }
-            if (nameTaken(chosen)) {
+            if (!claimName(chosen)) {
                 statement("The name '$chosen' is already taken. Please choose another.")
                 continue
             }

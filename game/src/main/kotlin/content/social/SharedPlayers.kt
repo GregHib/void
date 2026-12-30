@@ -1,6 +1,7 @@
 package content.social
 
 import content.bot.isBot
+import content.social.clan.ClanLootShare
 import content.social.clan.ClanMember
 import content.social.clan.clan
 import content.social.friend.findOnline
@@ -10,6 +11,7 @@ import content.social.friend.updateFriend
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.SharedPlayer
 import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.*
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -67,7 +69,8 @@ class SharedPlayers(
         if (!worlds.shared || player.isBot || player !in Lobby && Players.indexed(player.index) !== player) {
             return
         }
-        val variables = mutableMapOf("previous_name" to player.previousName)
+        // Sessions are lowercase, but friends and channels are listed by the name the account was created with
+        val variables = mutableMapOf("account_name" to player.accountName, "previous_name" to player.previousName)
         for (key in keys) {
             variables[key] = player[key] ?: continue
         }
@@ -94,8 +97,7 @@ class SharedPlayers(
         val joined = player == null
         val name = player?.name
         if (player == null) {
-            // Sessions are lowercase, but friends and channels are listed by the name the account was created with
-            player = Player(accountName = accounts.getByAccount(shared.account)?.accountName ?: shared.account)
+            player = Player(accountName = shared.variables["account_name"] ?: shared.account)
             player.client = RelayClient { opcode, type, packet ->
                 worlds.send("packet", shared.account, opcode.toString(), type.toString(), Base64.getEncoder().encodeToString(packet), world = shared.world)
             }
@@ -118,7 +120,12 @@ class SharedPlayers(
         if (definition != null && definition.displayName != player.name) {
             accounts.update(shared.account, player.name, definition.displayName)
         }
+        val lootRank = accounts.clan(player.name)?.lootRank
         accounts.refreshClan(player)
+        val clan = accounts.clan(player.name)
+        if (clan != null && clan.lootRank != lootRank) {
+            ClanLootShare.checkRank(clan)
+        }
         channel(player, shared.channel)
         if (joined || name != player.name) {
             tellFriends(player, name)
@@ -130,7 +137,8 @@ class SharedPlayers(
      * @param previous name the [player] had before if it changed
      */
     private fun tellFriends(player: Player, previous: String?) {
-        val definition = accounts.getByAccount(player.accountName) ?: return
+        // The account might not be known here yet if it was only just created
+        val definition = AccountDefinition(player.accountName, player.name, player.previousName, "")
         for (friend in Players + Lobby) {
             if (!friend.friend(player)) {
                 continue

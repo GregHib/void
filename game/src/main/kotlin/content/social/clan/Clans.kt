@@ -34,6 +34,18 @@ var Player.chatType: String
     set(value) = set("chat_type", value)
 
 object ClanLootShare {
+    /**
+     * Stops members on this world who don't have the rank any more from sharing, other worlds do so for theirs
+     */
+    fun checkRank(clan: Clan) {
+        for (member in clan.members) {
+            if (clan.hasRank(member, clan.lootRank) || !member["loot_share", false]) {
+                continue
+            }
+            update(member, clan, lootShare = false)
+        }
+    }
+
     fun update(player: Player, clan: Clan, lootShare: Boolean) {
         player["loot_share"] = lootShare
         player["coin_share"] = clan.coinShare

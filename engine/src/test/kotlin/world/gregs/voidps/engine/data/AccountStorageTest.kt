@@ -125,6 +125,7 @@ internal class AccountStorageTest : KoinMock() {
     fun `Account is logged out of another world before it's edited`() = runTest {
         val worlds: Worlds = mockk(relaxed = true)
         coEvery { worlds.claim("bob") } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Online, Worlds.Claim.Leaving, Worlds.Claim.Granted)
+        saveQueue = SaveQueue(files, worlds = worlds)
         storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(), UnconfinedTestDispatcher(), worlds)
 
         assertTrue(storage.edit("bob", none, password))
@@ -201,6 +202,21 @@ internal class AccountStorageTest : KoinMock() {
         assertEquals(1, edits)
         assertEquals("new", saved["bob"]?.password)
         assertFalse(saveQueue.saving("bob"))
+    }
+
+    @Test
+    fun `Other worlds are told once a waiting save is written`() = runTest {
+        val worlds: Worlds = mockk(relaxed = true)
+        saveQueue = SaveQueue(files, scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler)), worlds = worlds)
+        storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, UnconfinedTestDispatcher(testScheduler), UnconfinedTestDispatcher(testScheduler), worlds)
+        saveQueue.save(Player(accountName = "bob", passwordHash = "old"))
+
+        assertTrue(storage.edit("bob", none, password))
+        verify(exactly = 0) { worlds.send("account", any()) }
+
+        saveQueue.run()
+        assertEquals("new", saved["bob"]?.password)
+        verify(exactly = 1) { worlds.send("account", "bob") }
     }
 
     @Test

@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.Contexts
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Players
+import world.gregs.voidps.engine.entity.character.player.RemotePlayers
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -38,7 +39,7 @@ class AccountDefinitionsReloader(
     /**
      * Loads account data on the io dispatcher and merges it on the game thread.
      * Players online or in the lobby and accounts with pending saves are skipped as their
-     * in-memory state may be newer than storage.
+     * in-memory state may be newer than storage, as are the friends chats of players on other worlds.
      * @return false if a reload is already in progress
      */
     fun reload(onComplete: (Int) -> Unit = {}): Boolean {
@@ -50,7 +51,7 @@ class AccountDefinitionsReloader(
             val names = storage.names()
             val clans = storage.clans()
             withContext(game) {
-                val count = definitions.merge(names, clans) { account ->
+                val count = definitions.merge(names, clans.filterValues { RemotePlayers.findByAccount(it.owner) == null }) { account ->
                     online.contains(account.lowercase()) || saveQueue.saving(account)
                 }
                 reloading.set(false)

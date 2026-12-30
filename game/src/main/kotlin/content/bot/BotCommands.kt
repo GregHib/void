@@ -56,7 +56,7 @@ class BotCommands(
     val manager: BotManager,
     val accounts: AccountManager,
     private val saveQueue: SaveQueue,
-    accountDefinitions: AccountDefinitions,
+    private val accountDefinitions: AccountDefinitions,
     private val worlds: Worlds,
 ) : Script {
 
@@ -511,7 +511,7 @@ class BotCommands(
         if (Settings["bots.numberedNames", false]) return "Bot $counter"
         val prefix = Settings["bots.namePrefix", ""].trim('"')
         val length = 12 - prefix.length
-        val short = names.filter { it.length < length }
+        val short = names.filter { it.length < length && !(worlds.shared && accountDefinitions.get("$prefix$it") != null) }
         val selected = short.randomOrNull(random) ?: names.removeAt(random.nextInt(names.size))
         names.remove(selected)
         return "$prefix$selected"

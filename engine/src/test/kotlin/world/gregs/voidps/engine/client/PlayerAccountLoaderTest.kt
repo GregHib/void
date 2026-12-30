@@ -317,8 +317,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val worlds = shareAccounts()
         coEvery { worlds.claim("name") } returns Worlds.Claim.Online
 
-        assertNull(loader.load(client, "name", "pass", 2))
-        assertNull(loader.loadLobby(client, "name", "pass"))
+        assertNull(loader.load(client, "name", "hash", 2))
+        assertNull(loader.loadLobby(client, "name", "hash"))
 
         coVerify(exactly = 2) { client.disconnect(Response.ACCOUNT_ONLINE) }
         verify(exactly = 0) { worlds.release(any()) }
@@ -331,7 +331,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val worlds = shareAccounts()
         coEvery { worlds.claim("name") } returnsMany listOf(Worlds.Claim.Online, Worlds.Claim.Leaving, Worlds.Claim.Leaving, Worlds.Claim.Granted)
 
-        assertNotNull(loader.loadLobby(client, "name", "pass"))
+        assertNotNull(loader.loadLobby(client, "name", "hash"))
     }
 
     @Test
@@ -341,7 +341,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val worlds = shareAccounts()
         coEvery { worlds.claim("name") } returns Worlds.Claim.Leaving
 
-        assertNull(loader.load(client, "name", "pass", 2))
+        assertNull(loader.load(client, "name", "hash", 2))
 
         coVerify { client.disconnect(Response.TRANSFERRING_PROFILE, 0) }
     }
@@ -353,8 +353,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val worlds = shareAccounts()
         coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
 
-        assertNull(loader.load(client, "name", "pass", 2))
-        assertNull(loader.loadLobby(client, "name", "pass"))
+        assertNull(loader.load(client, "name", "hash", 2))
+        assertNull(loader.loadLobby(client, "name", "hash"))
 
         verify(exactly = 2) { worlds.release("name") }
     }
@@ -368,8 +368,8 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val worlds = shareAccounts()
         coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
 
-        assertFailsWith<IOException> { loader.load(client, "name", "pass", 2) }
-        assertFailsWith<IOException> { loader.loadLobby(client, "name", "pass") }
+        assertFailsWith<IOException> { loader.load(client, "name", "hash", 2) }
+        assertFailsWith<IOException> { loader.loadLobby(client, "name", "hash") }
 
         verify(exactly = 2) { worlds.release("name") }
         assertTrue(locks.tryLock("name"))
@@ -389,6 +389,37 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     }
 
     @Test
+    fun `Password changed by another world while waiting is refused`() = runTest {
+        playerSave = save().copy(password = "new")
+        val client: Client = mockk(relaxed = true)
+        val worlds = shareAccounts()
+        coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
+
+        assertNull(loader.load(client, "name", "hash", 2))
+        assertNull(loader.loadLobby(client, "name", "hash"))
+
+        coVerify(exactly = 2) { client.disconnect(Response.INVALID_CREDENTIALS) }
+        verify(exactly = 2) { worlds.release("name") }
+    }
+
+    @Test
+    fun `Names used on another world aren't given to new accounts`() = runTest {
+        val worlds = shareAccounts()
+        coEvery { worlds.reserveName("Bob", any()) } returns false
+        coEvery { worlds.reserveName("Bob2", any()) } returns false
+
+        assertEquals(RegistrationResponse.EMAIL_IN_USE, loader.create("Bob", "hash", displayName = null, hostname = "localhost"))
+        assertNull(definitions.getByAccount("bob"))
+        assertEquals(RegistrationResponse.EMAIL_IN_USE, loader.create("jim@example.com", "hash", displayName = "Bob", hostname = "localhost"))
+        assertTrue(saved.isEmpty())
+
+        assertEquals(RegistrationResponse.SUCCESS, loader.create("bob@example.com", "hash", displayName = null, hostname = "localhost"))
+        assertEquals("Bob3", saved["bob@example.com"]?.variables?.get("display_name"))
+        assertEquals("bob@example.com", definitions.get("Bob3")?.accountName)
+        assertNull(definitions.get("Bob"))
+    }
+
+    @Test
     fun `Slow claim is still used`() = runTest {
         playerSave = save()
         val client: Client = mockk(relaxed = true)
@@ -398,7 +429,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
             Worlds.Claim.Granted
         }
 
-        assertNotNull(loader.loadLobby(client, "name", "pass"))
+        assertNotNull(loader.loadLobby(client, "name", "hash"))
         verify(exactly = 0) { worlds.release(any()) }
     }
 
@@ -410,7 +441,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
         locks.lock("name")
 
-        assertNull(loader.loadLobby(client, "name", "pass"))
+        assertNull(loader.loadLobby(client, "name", "hash"))
         coVerify(exactly = 0) { worlds.claim(any()) }
         coVerify { client.disconnect(Response.TRANSFERRING_PROFILE, 0) }
 
@@ -418,7 +449,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
             delay(200)
             locks.unlock("name")
         }
-        assertNotNull(loader.loadLobby(client, "name", "pass"))
+        assertNotNull(loader.loadLobby(client, "name", "hash"))
     }
 
     @Test
@@ -429,7 +460,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         every { client.onDisconnecting(capture(leave)) } just Runs
         val worlds = shareAccounts()
         coEvery { worlds.claim("name") } returns Worlds.Claim.Granted
-        loader.loadLobby(client, "name", "pass")
+        loader.loadLobby(client, "name", "hash")
         locks.lock("name")
 
         val left = launch { leave.captured() }
@@ -447,6 +478,7 @@ internal class PlayerAccountLoaderTest : KoinMock() {
         val worlds: Worlds = mockk(relaxed = true)
         every { worlds.shared } returns true
         every { worlds.list() } returns worldList()
+        coEvery { worlds.reserveName(any(), any()) } returns true
         loader = PlayerAccountLoader(queue, storage, accounts, saveQueue, definitions, UnconfinedTestDispatcher(), lobbyStorage, worlds, locks)
         return worlds
     }

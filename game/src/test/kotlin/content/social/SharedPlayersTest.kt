@@ -18,6 +18,7 @@ import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.client.instruction.*
 import world.gregs.voidps.network.login.protocol.encode.*
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -167,7 +168,7 @@ internal class SharedPlayersTest : WorldTest() {
         player.friends["Remote"] = ClanRank.Friend
         val accounts = get<AccountDefinitions>()
         accounts.add(Player(accountName = "Remote"))
-        val shared = SharedPlayer("remote", 2, false, mapOf("previous_name" to "", "clan_name" to "channel"), emptyMap(), emptyList(), "")
+        val shared = SharedPlayer("remote", 2, false, mapOf("account_name" to "Remote", "previous_name" to "", "clan_name" to "channel"), emptyMap(), emptyList(), "")
         players.update(shared)
         assertEquals("Remote", accounts.getByAccount("remote")?.displayName)
 
@@ -189,6 +190,24 @@ internal class SharedPlayersTest : WorldTest() {
         remote("owner", variables = mapOf("clan_name" to "channel", "coin_share_setting" to "true"))
 
         assertTrue(get<AccountDefinitions>().clan("owner")!!.coinShare)
+    }
+
+    @Test
+    fun `Members here stop sharing loot when the owner raises the rank`() {
+        val (player, client) = createClient("player")
+        val shared = SharedPlayer("owner", 2, false, mapOf("account_name" to "owner", "clan_name" to "channel", "clan_loot_rank" to "Anyone"), emptyMap(), emptyList(), "")
+        get<AccountDefinitions>().add(Player(accountName = "owner"))
+        players.update(shared)
+        player.instructions.trySend(ClanChatJoin("owner"))
+        tick()
+        player["loot_share"] = true
+
+        players.update(shared.copy(variables = shared.variables + ("private_status" to "off")))
+        assertTrue(player["loot_share", false])
+
+        players.update(shared.copy(variables = shared.variables + ("clan_loot_rank" to "Captain")))
+        assertFalse(player["loot_share", false])
+        verify { client.message("LootShare is no longer active.", any(), any(), any(), any()) }
     }
 
     private fun remote(
