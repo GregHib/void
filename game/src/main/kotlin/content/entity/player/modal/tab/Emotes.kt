@@ -4,7 +4,6 @@ import content.entity.effect.clearTransform
 import content.entity.effect.transform
 import content.entity.gfx.areaGfx
 import content.entity.player.dialogue.type.statement
-import content.minigame.great_orb_project.GreatOrbProject
 import content.quest.questCompleted
 import content.quest.questStage
 import net.pearx.kasechange.toSnakeCase
@@ -49,7 +48,7 @@ class Emotes : Script {
         }
 
         interfaceOption(id = "emotes:*") {
-            if (GreatOrbProject.playing(this)) {
+            if (get("gop_playing", false)) {
                 message("<red>You might miss out on the game if you start messing around.")
                 return@interfaceOption
             }

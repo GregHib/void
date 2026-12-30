@@ -3,7 +3,6 @@ package content.minigame.great_orb_project
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.type.npc
 import content.entity.player.inv.item.addOrDrop
-import content.minigame.great_orb_project.GreatOrbProjectGame.Companion.opponent
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHints
 import world.gregs.voidps.engine.client.message
@@ -32,7 +31,7 @@ import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.engine.timer.Timer
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import world.gregs.voidps.type.random
+import world.gregs.voidps.type.Tile
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
@@ -41,30 +40,32 @@ import kotlin.math.max
  * Timings, messages and dialogue are from recordings of the live game, unless noted otherwise.
  */
 class GreatOrbProject : Script {
+    private val games = mutableListOf<GreatOrbProjectGame>()
+
     init {
         // Tablets, spells and jewellery can't be used to leave a game
-        blockTeleports("You can't teleport out of the Great Orb Project.") { playing(this) } // TODO proper message
+        blockTeleports("You can't teleport out of the Great Orb Project.") { get("gop_playing", false) } // TODO proper message
 
         exited("runecrafting_guild") {
-            val game = game(this) ?: return@exited
-            if (!game.inTemple(tile)) {
-                leave(this)
-            }
+            exitGuild()
         }
 
         playerSpawn {
-            if (hasEquipment(this)) {
-                removeEquipment(this)
-                returnToGuild(this)
-            }
+            returnEquipment()
         }
 
         playerDespawn {
-            leave(this)
+            leave()
         }
 
         destroyed("*_repeller,*_attractor,*_barrier_generator") {
-            leave(this)
+            leave()
+        }
+
+        variableSet("gop_team") { _, _, to ->
+            if (to == null) {
+                leave()
+            }
         }
 
         npcSpawn("wizard_elriss") {
@@ -78,9 +79,7 @@ class GreatOrbProject : Script {
         }
 
         npcTimerTick("great_orb_project") {
-            for (game in games.toList()) {
-                tick(game)
-            }
+            tickGames()
             tickLobby()
             Timer.CONTINUE
         }
@@ -92,11 +91,29 @@ class GreatOrbProject : Script {
         }
     }
 
+    private fun Player.exitGuild() {
+        val game: GreatOrbProjectGame = get("gop_game") ?: return
+        if (!game.inTemple(tile)) {
+            leave()
+        }
+    }
+
+    /**
+     * Players who were still in a game when the server stopped
+     */
+    private fun Player.returnEquipment() {
+        if (!equipped(EquipSlot.Hat).id.startsWith("runecrafter_hat_the_great_orb_project_")) {
+            return
+        }
+        removeEquipment()
+        returnToGuild()
+    }
+
     private fun tickLobby() {
-        if (!lobby.ready()) {
+        if (!ready()) {
             if (lobby.clock != 0) {
                 lobby.clock = 0
-                GreatOrbProjectOverlay.update(lobby)
+                setStage(lobby, "waiting")
             }
             return
         }
@@ -106,76 +123,107 @@ class GreatOrbProject : Script {
                 return
             }
             lobby.clock = LOBBY_TICKS
-            GreatOrbProjectOverlay.update(lobby)
+            setStage(lobby, "countdown")
             return
         }
         lobby.clock--
-        GreatOrbProjectOverlay.updateClock(lobby)
         if (lobby.clock > 0) {
             return
         }
         val game = lobby
         lobby = GreatOrbProjectGame()
         games.add(game)
-        GreatOrbProjectPortals.open(game)
+        for (player in game.players) {
+            player["gop_playing"] = true
+        }
+        openPortal(game)
     }
 
-    private fun GreatOrbProjectGame.ready() = yellow.size >= minTeamSize && green.size >= minTeamSize && yellow.size - green.size in -1..1
+    private fun ready() = lobby.yellow.size >= minTeamSize && lobby.green.size >= minTeamSize && lobby.yellow.size - lobby.green.size in -1..1
 
-    private fun tick(game: GreatOrbProjectGame) {
-        game.clock++
-        when (game.clock) {
-            ROUND_START -> startRound(game)
-            PORTAL_CLOSE -> GreatOrbProjectPortals.close(game)
-            ROUND_END - 2 -> game.orbs.forEach { it.anim("rcguild_orb_spawn") }
-            ROUND_END - 1 -> clearOrbs(game)
-            ROUND_END -> endRound(game)
-            ROUND_END + 2 -> clearBarriers(game)
-            NEXT_PORTAL -> if (game.altar == game.altars.lastIndex) {
-                end(game)
-            } else {
-                GreatOrbProjectPortals.open(game)
+    private fun tickGames() {
+        for (game in games.toList()) {
+            game.clock++
+            when (game.clock) {
+                ROUND_START -> startRound(game)
+                PORTAL_CLOSE -> closePortal(game)
+                ROUND_END - 2 -> game.orbs.forEach { it.anim("rcguild_orb_spawn") }
+                ROUND_END - 1 -> clearOrbs(game)
+                ROUND_END -> endRound(game)
+                ROUND_END + 2 -> clearBarriers(game)
+                NEXT_PORTAL -> if (game.altar == game.altars.lastIndex) {
+                    end(game)
+                } else {
+                    openPortal(game)
+                }
             }
         }
-        if (game.inRound) {
-            GreatOrbProjectOverlay.updateClock(game)
+    }
+
+    private fun setStage(game: GreatOrbProjectGame, stage: String) {
+        for (player in game.players) {
+            player["gop_stage"] = stage
         }
+    }
+
+    /**
+     * Opens the portal to the next altar from the current one, or from the guild for the first
+     */
+    private fun openPortal(game: GreatOrbProjectGame) {
+        val portal = if (game.started) {
+            NPCs.add("rcguild_portal", game.current.tile("arrival"))
+        } else {
+            // Where the floor is marked, the live game's tile is behind a bookcase in this revision
+            NPCs.add("rcguild_portal_teleporter", Tile(1696, 5473, 2))
+        }
+        portal["gop_game"] = game
+        game.portal = portal
+        game.altar++
+        game.clock = 0
+        setStage(game, "portal")
+    }
+
+    private fun closePortal(game: GreatOrbProjectGame) {
+        NPCs.remove(game.portal)
+        game.portal = null
     }
 
     private fun startRound(game: GreatOrbProjectGame) {
         game.yellowScore = 0
         game.greenScore = 0
-        for (i in 0 until ORBS_PER_TEAM) {
-            GreatOrbProjectOrbs.spawn(game, "yellow")
-            GreatOrbProjectOrbs.spawn(game, "green")
+        repeat(ORBS_PER_TEAM) {
+            game.spawnOrb("yellow")
+            game.spawnOrb("green")
         }
-        GreatOrbProjectOverlay.update(game)
+        setStage(game, "round")
     }
 
     private fun endRound(game: GreatOrbProjectGame) {
-        game.winners.add(
-            when {
-                game.yellowScore > game.greenScore -> "yellow"
-                game.greenScore > game.yellowScore -> "green"
-                else -> ""
-            },
-        )
-        val type = if (World.members) "pure_essence" else "rune_essence"
-        for (player in game.players) {
-            val team = player["gop_team", ""]
-            val essence = max(0, game.score(team) - game.score(opponent(team)) / 2) + 1
-            repeat(essence) {
-                player.addOrDrop(type)
-            }
+        val winner = when {
+            game.yellowScore > game.greenScore -> "yellow"
+            game.greenScore > game.yellowScore -> "green"
+            else -> ""
         }
-        GreatOrbProjectOverlay.update(game)
+        game.winners.add(winner)
+        for (player in game.players) {
+            player.giveEssence(game)
+        }
+        setStage(game, "interval")
+    }
+
+    private fun Player.giveEssence(game: GreatOrbProjectGame) {
+        val type = if (World.members) "pure_essence" else "rune_essence"
+        val team = get("gop_team", "")
+        val essence = max(0, game.score(team) - game.score(game.opponent(team)) / 2) + 1
+        repeat(essence) {
+            addOrDrop(type)
+        }
     }
 
     private fun Player.drainActivity(): Int {
-        val game = game(this)
-        if (game == null) {
-            removeEquipment(this)
-            reset(this)
+        val game: GreatOrbProjectGame? = get("gop_game")
+        if (game == null || (game != lobby && game !in games)) {
+            reset()
             return Timer.CANCEL
         }
         if (!game.inRound) {
@@ -186,15 +234,7 @@ class GreatOrbProject : Script {
         val activity = max(0, get("gop_activity", MAX_ACTIVITY) - ACTIVITY_DRAIN)
         set("gop_activity", activity)
         if (activity == 0) {
-            closeInterfaces()
-            strongQueue("gop_inactive", 1) {
-                if (game(this) != game) {
-                    return@strongQueue
-                }
-                leave(this, abandon = false)
-                delay(5)
-                npc<Angry>("wizard_elriss", "Hmph! If you're not going to take part in the project then you shall not share in the rewards!")
-            }
+            kick(game)
             return Timer.CANCEL
         }
         if (activity <= LOW_ACTIVITY && !get("gop_activity_warned", false)) {
@@ -204,17 +244,136 @@ class GreatOrbProject : Script {
         return Timer.CONTINUE
     }
 
+    private fun Player.kick(game: GreatOrbProjectGame) {
+        closeInterfaces()
+        strongQueue("gop_inactive", 1) {
+            if (get<GreatOrbProjectGame>("gop_game") != game) {
+                return@strongQueue
+            }
+            leave(abandon = false)
+            delay(5)
+            npc<Angry>("wizard_elriss", "Hmph! If you're not going to take part in the project then you shall not share in the rewards!")
+        }
+    }
+
+    /**
+     * Removes a player from their team, those who [abandon] a game after it has started have to wait before joining another
+     */
+    private fun Player.leave(abandon: Boolean = true) {
+        val game: GreatOrbProjectGame = get("gop_game") ?: return
+        if (abandon && game.started) {
+            penalise(game)
+        }
+        removeFromTeam(game)
+        if (game.started && (game.players.size < minTeamSize * 2 || game.yellow.isEmpty() || game.green.isEmpty())) {
+            end(game)
+        }
+    }
+
+    // Starts at 10 minutes, 15 for members, and shortens to 1 as the game goes on https://runescape.wiki/w/The_Great_Orb_Project
+    private fun Player.penalise(game: GreatOrbProjectGame) {
+        val longest = TimeUnit.MINUTES.toSeconds(if (World.members) 15 else 10).toInt()
+        val shortest = TimeUnit.MINUTES.toSeconds(1).toInt()
+        // Guessed that it shortens evenly with each altar
+        val seconds = longest - (longest - shortest) * game.altar / game.altars.lastIndex
+        start("gop_penalty", seconds, epochSeconds())
+    }
+
+    private fun end(game: GreatOrbProjectGame) {
+        if (!games.remove(game)) {
+            return
+        }
+        clearOrbs(game)
+        clearBarriers(game)
+        val finished = game.winners.size == game.altars.size
+        for (player in game.players) {
+            if (!finished) {
+                player.message("You did not have enough players to continue the game.")
+            }
+            // Frees up space for the tokens before they're given
+            player.removeEquipment()
+            player.returnToGuild()
+            player["gop_stage"] = "finished"
+            player.removeFromTeam(game)
+        }
+        closePortal(game)
+    }
+
+    private fun Player.removeFromTeam(game: GreatOrbProjectGame) {
+        game.yellow.remove(this)
+        game.green.remove(this)
+        reset()
+        returnToGuild()
+    }
+
+    private fun Player.returnToGuild() {
+        val temples = Tables.get("great_orb_project_altars").rows()
+        if (tile in Areas["runecrafting_guild"] || temples.none { it.tile("altar").region == tile.region }) {
+            return
+        }
+        tele(1696, 5464, 2)
+    }
+
+    private fun clearOrbs(game: GreatOrbProjectGame) {
+        for (orb in game.orbs) {
+            NPCs.remove(orb)
+        }
+        game.orbs.clear()
+    }
+
+    private fun clearBarriers(game: GreatOrbProjectGame) {
+        for (barrier in game.barriers) {
+            GameObjects.remove(barrier)
+        }
+        game.barriers.clear()
+    }
+
+    private fun Player.removeEquipment() {
+        equipment.transaction {
+            removeToLimit("green_repeller")
+            removeToLimit("yellow_repeller")
+            removeToLimit("green_attractor")
+            removeToLimit("yellow_attractor")
+            removeToLimit("runecrafter_hat_the_great_orb_project_green")
+            removeToLimit("runecrafter_hat_the_great_orb_project_yellow")
+        }
+        inventory.transaction {
+            removeToLimit("green_repeller")
+            removeToLimit("yellow_repeller")
+            removeToLimit("green_attractor")
+            removeToLimit("yellow_attractor")
+            removeToLimit("green_barrier_generator")
+            removeToLimit("yellow_barrier_generator")
+        }
+    }
+
+    private fun Player.reset() {
+        // Cleared first as clearing the team would otherwise count as leaving
+        clear("gop_game")
+        removeEquipment()
+        softTimers.stop("gop_activity")
+        close("rc_guild_overlay")
+        clearHints()
+        for (altar in Tables.get("great_orb_project_altars").rows()) {
+            clear("gop_contributed_${altar.rowId}")
+        }
+        clear("gop_team")
+        clear("gop_stage")
+        clear("gop_playing")
+        clear("gop_activity")
+        clear("gop_activity_warned")
+        clear("gop_barrier")
+        clear("gop_wand")
+    }
+
     companion object {
-        /**
-         * Ticks after the portal to an altar opens
-         */
+        // Ticks after the portal to an altar opens
         const val ROUND_START = 25
-        const val PORTAL_CLOSE = 75
         const val ROUND_END = 225
+        private const val PORTAL_CLOSE = 75
         private const val NEXT_PORTAL = 235
 
         private const val LOBBY_TICKS = 100
-        private const val MAX_TEAM_SIZE = 5 // https://runescape.wiki/w/The_Great_Orb_Project
         private const val ORBS_PER_TEAM = 3
         private const val ACTIVITY_TICKS = 5
         private const val ACTIVITY_DRAIN = 30
@@ -223,37 +382,13 @@ class GreatOrbProject : Script {
 
         private val minTeamSize by Settings.int("greatOrbProject.minTeamSize", 2)
 
-        private var lobby = GreatOrbProjectGame()
-        private val games = mutableListOf<GreatOrbProjectGame>()
-
-        fun game(player: Player): GreatOrbProjectGame? = when (player) {
-            in lobby.yellow, in lobby.green -> lobby
-            else -> games.firstOrNull { player in it.yellow || player in it.green }
-        }
-
         /**
-         * Whether [player] is in a game which has left the guild for the first altar
+         * The game waiting for players to join
          */
-        fun playing(player: Player) = game(player)?.started == true
+        var lobby = GreatOrbProjectGame()
+            private set
 
         fun cantJoin(player: Player): Boolean = player.inventory.spaces < 2 || player.equipped(EquipSlot.Hat).isNotEmpty() || player.equipped(EquipSlot.Weapon).isNotEmpty()
-
-        /**
-         * Teams can't have more members than each other
-         */
-        fun full(team: String): Boolean {
-            val size = lobby.team(team).size
-            return size >= MAX_TEAM_SIZE || size > lobby.team(opponent(team)).size
-        }
-
-        /**
-         * The team with the fewest members
-         */
-        fun smallestTeam(): String = when {
-            lobby.yellow.size < lobby.green.size -> "yellow"
-            lobby.green.size < lobby.yellow.size -> "green"
-            else -> if (random.nextBoolean()) "yellow" else "green"
-        }
 
         fun penalised(player: Player): Boolean {
             if (!player.hasClock("gop_penalty", epochSeconds())) {
@@ -265,7 +400,7 @@ class GreatOrbProject : Script {
         }
 
         fun join(player: Player, team: String): Boolean {
-            if (game(player) != null || full(team)) {
+            if (player.contains("gop_game") || lobby.full(team)) {
                 return false
             }
             player.inventory.transaction {
@@ -280,6 +415,7 @@ class GreatOrbProject : Script {
                 set(EquipSlot.Weapon.index, Item("${team}_attractor"))
             }
             lobby.team(team).add(player)
+            player["gop_game"] = lobby
             player["gop_team"] = team
             player["gop_activity"] = MAX_ACTIVITY
             player.softTimers.start("gop_activity")
@@ -287,115 +423,8 @@ class GreatOrbProject : Script {
             return true
         }
 
-        /**
-         * Removes a player from their team, those who [abandon] a game after it has started have to wait before joining another
-         */
-        fun leave(player: Player, abandon: Boolean = true) {
-            val game = game(player) ?: return
-            if (abandon && game.started) {
-                penalise(player, game)
-            }
-            remove(player, game)
-            if (game.started && (game.players.size < minTeamSize * 2 || game.yellow.isEmpty() || game.green.isEmpty())) {
-                end(game)
-            }
-        }
-
         fun addActivity(player: Player, amount: Int) {
             player["gop_activity"] = (player["gop_activity", 0] + amount).coerceAtMost(MAX_ACTIVITY)
-        }
-
-        // Starts at 10 minutes, 15 for members, and shortens to 1 as the game goes on https://runescape.wiki/w/The_Great_Orb_Project
-        private fun penalise(player: Player, game: GreatOrbProjectGame) {
-            val longest = TimeUnit.MINUTES.toSeconds(if (World.members) 15 else 10).toInt()
-            val shortest = TimeUnit.MINUTES.toSeconds(1).toInt()
-            // Assumed to shorten evenly with each altar
-            val seconds = longest - (longest - shortest) * game.altar / game.altars.lastIndex
-            player.start("gop_penalty", seconds, epochSeconds())
-        }
-
-        private fun end(game: GreatOrbProjectGame) {
-            if (!games.remove(game)) {
-                return
-            }
-            clearOrbs(game)
-            clearBarriers(game)
-            GreatOrbProjectPortals.remove(game)
-            val finished = game.winners.size == game.altars.size
-            for (player in game.players) {
-                if (!finished) {
-                    player.message("You did not have enough players to continue the game.")
-                }
-                // Frees up space for the tokens before they're given
-                removeEquipment(player)
-                returnToGuild(player)
-                GreatOrbProjectRewards.give(player, game)
-                remove(player, game)
-            }
-        }
-
-        private fun remove(player: Player, game: GreatOrbProjectGame) {
-            game.yellow.remove(player)
-            game.green.remove(player)
-            removeEquipment(player)
-            reset(player)
-            returnToGuild(player)
-        }
-
-        private fun returnToGuild(player: Player) {
-            val temples = Tables.get("great_orb_project_altars").rows()
-            if (player.tile !in Areas["runecrafting_guild"] && temples.any { it.tile("altar").region == player.tile.region }) {
-                player.tele(1696, 5464, 2)
-            }
-        }
-
-        private fun clearOrbs(game: GreatOrbProjectGame) {
-            for (orb in game.orbs) {
-                NPCs.remove(orb)
-            }
-            game.orbs.clear()
-        }
-
-        private fun clearBarriers(game: GreatOrbProjectGame) {
-            for (barrier in game.barriers) {
-                GameObjects.remove(barrier)
-            }
-            game.barriers.clear()
-        }
-
-        private fun hasEquipment(player: Player) = player.equipped(EquipSlot.Hat).id.startsWith("runecrafter_hat_the_great_orb_project_")
-
-        private fun removeEquipment(player: Player) {
-            player.equipment.transaction {
-                removeToLimit("green_repeller")
-                removeToLimit("yellow_repeller")
-                removeToLimit("green_attractor")
-                removeToLimit("yellow_attractor")
-                removeToLimit("runecrafter_hat_the_great_orb_project_green")
-                removeToLimit("runecrafter_hat_the_great_orb_project_yellow")
-            }
-            player.inventory.transaction {
-                removeToLimit("green_repeller")
-                removeToLimit("yellow_repeller")
-                removeToLimit("green_attractor")
-                removeToLimit("yellow_attractor")
-                removeToLimit("green_barrier_generator")
-                removeToLimit("yellow_barrier_generator")
-            }
-        }
-
-        private fun reset(player: Player) {
-            player.softTimers.stop("gop_activity")
-            player.close("rc_guild_overlay")
-            player.clearHints()
-            for (altar in Tables.get("great_orb_project_altars").rows()) {
-                player.clear("gop_contributed_${altar.rowId}")
-            }
-            player.clear("gop_team")
-            player.clear("gop_activity")
-            player.clear("gop_activity_warned")
-            player.clear("gop_barrier")
-            player.clear("gop_wand")
         }
     }
 }

@@ -1,7 +1,6 @@
 package content.minigame.great_orb_project
 
 import content.entity.gfx.areaGfx
-import content.minigame.great_orb_project.GreatOrbProjectOrbs.Companion.altarDistance
 import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -35,19 +34,19 @@ class GreatOrbProjectBarriers : Script {
     }
 
     private fun Player.make() {
-        val game = GreatOrbProject.game(this)
+        val game: GreatOrbProjectGame? = get("gop_game")
         if (game == null || !game.inRound || !game.inTemple(tile) || GameObjects.getShape(tile, ObjectShape.CENTRE_PIECE_STRAIGHT) != null) {
             message("You cannot create a barrier here.")
             return
         }
-        if (altarDistance(game, tile) <= 1) {
+        if (game.altarDistance(tile) <= 1) {
             message("You cannot create a barrier this close to the altar.") // https://youtu.be/Uaii7rWxnP4?t=263
             return
         }
         if (hasClock("gop_barrier_delay")) {
             return
         }
-        start("gop_barrier_delay", 7)
+        start("gop_barrier_delay", 7) // Guessed
         val team = get("gop_team", "")
         val barrier: GameObject? = get("gop_barrier")
         if (barrier != null && game.barriers.remove(barrier)) {
@@ -57,7 +56,7 @@ class GreatOrbProjectBarriers : Script {
         areaGfx("gop_barrier_set_$team", tile)
         val tile = tile
         queue("gop_barrier", 2) {
-            if (GreatOrbProject.game(this) != game || !game.inRound || GameObjects.getShape(tile, ObjectShape.CENTRE_PIECE_STRAIGHT) != null) {
+            if (get<GreatOrbProjectGame>("gop_game") != game || !game.inRound || GameObjects.getShape(tile, ObjectShape.CENTRE_PIECE_STRAIGHT) != null) {
                 return@queue
             }
             val placed = GameObjects.add("gop_barrier_$team", tile)
@@ -68,7 +67,7 @@ class GreatOrbProjectBarriers : Script {
     }
 
     private suspend fun Player.pass(barrier: GameObject) {
-        if (GreatOrbProject.game(this) == null) {
+        if (!contains("gop_game")) {
             return
         }
         val destination = barrier.tile.add(barrier.tile.delta(tile))
@@ -80,7 +79,7 @@ class GreatOrbProjectBarriers : Script {
     }
 
     private fun Player.destroy(barrier: GameObject) {
-        val game = GreatOrbProject.game(this) ?: return
+        val game: GreatOrbProjectGame = get("gop_game") ?: return
         if (barrier !in game.barriers) {
             return
         }

@@ -48,3 +48,12 @@ altar = { x = 2399, y = 4840 }
 arrival = { x = 2400, y = 4835 }
 rune_model = 2734
 members = true
+
+[great_orb_project_teams]
+winner_model = "int"
+
+[.yellow]
+winner_model = 41480
+
+[.green]
+winner_model = 41479

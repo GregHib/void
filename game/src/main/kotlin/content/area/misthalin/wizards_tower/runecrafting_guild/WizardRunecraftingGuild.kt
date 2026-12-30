@@ -11,25 +11,29 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class WizardRunecraftingGuild : Script {
     init {
         npcOperate("Talk-to", "wizard_runecrafting_guild*") {
-            npc<Happy>("Hello!")
-            choice {
-                option<Happy>("I want to join the orb project!") {
-                    npc<Neutral>("You can speak to Wizard Acantha or Wizard Vief if you want to join a particular team. Or if you like I could assign you to whichever team has fewer members.")
-                    choice {
-                        option<Neutral>("Please assign me to a team.") {
-                            join()
-                        }
-                        option<Neutral>("I'll talk to one of the wizards.") {
-                            npc<Happy>("Okay!")
-                        }
-                    }
-                }
-                option<Neutral>("Never mind.")
-            }
+            talk()
         }
 
         npcOperate("Join-game", "wizard_runecrafting_guild*") {
             join()
+        }
+    }
+
+    private suspend fun Player.talk() {
+        npc<Happy>("Hello!")
+        choice {
+            option<Happy>("I want to join the orb project!") {
+                npc<Neutral>("You can speak to Wizard Acantha or Wizard Vief if you want to join a particular team. Or if you like I could assign you to whichever team has fewer members.")
+                choice {
+                    option<Neutral>("Please assign me to a team.") {
+                        join()
+                    }
+                    option<Neutral>("I'll talk to one of the wizards.") {
+                        npc<Happy>("Okay!")
+                    }
+                }
+            }
+            option<Neutral>("Never mind.")
         }
     }
 
@@ -49,7 +53,7 @@ class WizardRunecraftingGuild : Script {
             npc<Neutral>("You need your head, right hand and two free inventory slots, or you won't be able to hold the necessary equipment.")
             return
         }
-        val team = GreatOrbProject.smallestTeam()
+        val team = GreatOrbProject.lobby.smallestTeam()
         if (!GreatOrbProject.join(this, team)) {
             npc<Neutral>("Both teams have enough helpers for the moment.") // TODO proper message
             return

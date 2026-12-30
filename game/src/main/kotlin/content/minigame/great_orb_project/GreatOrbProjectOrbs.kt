@@ -3,11 +3,9 @@ package content.minigame.great_orb_project
 import content.entity.player.equip.Equipping
 import content.entity.proj.shoot
 import content.minigame.great_orb_project.GreatOrbProject.Companion.ROUND_END
-import content.minigame.great_orb_project.GreatOrbProjectGame.Companion.ALTAR_SIZE
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.handle.interactNpc
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.interact.Interact
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -15,10 +13,8 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.inv.inventory
-import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import world.gregs.voidps.type.Tile
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -73,7 +69,7 @@ class GreatOrbProjectOrbs : Script {
      */
     private suspend fun Player.move(orb: NPC, attract: Boolean) {
         val interact = mode as? Interact ?: return
-        val game = GreatOrbProject.game(this) ?: return
+        val game: GreatOrbProjectGame = get("gop_game") ?: return
         val team = get("gop_team", "")
         val colour = orb.id.removeSuffix("_orb")
         if (orb !in game.orbs) {
@@ -136,8 +132,8 @@ class GreatOrbProjectOrbs : Script {
     }
 
     private fun NPC.absorb() {
-        val game = get<GreatOrbProjectGame>("gop_game") ?: return
-        if (contains("gop_absorbed") || this !in game.orbs || altarDistance(game, tile) > 1) {
+        val game: GreatOrbProjectGame = get("gop_game") ?: return
+        if (contains("gop_absorbed") || this !in game.orbs || game.altarDistance(tile) > 1) {
             return
         }
         set("gop_absorbed", true)
@@ -154,8 +150,8 @@ class GreatOrbProjectOrbs : Script {
             } else {
                 game.greenScore++
             }
-            GreatOrbProjectOverlay.updateScore(game)
-            spawn(game, colour)
+            set("gop_scored", true)
+            game.spawnOrb(colour)
             delay(2)
             if (game.orbs.remove(this@absorb)) {
                 NPCs.remove(this@absorb)
@@ -166,30 +162,8 @@ class GreatOrbProjectOrbs : Script {
     companion object {
         private const val RANGE = 7
         private const val ORB_STEPS = 2
-        private const val SPAWN_DISTANCE = 3
         private const val UNRESPONSIVE_TICKS = 50
         private const val ACTIVITY = 15
         private const val OPPONENT_ACTIVITY = 75
-
-        fun spawn(game: GreatOrbProjectGame, colour: String) {
-            val tile = spawnTile(game) ?: return
-            val orb = NPCs.add("${colour}_orb", tile)
-            orb["gop_game"] = game
-            orb.anim("rcguild_orb_spawn")
-            game.orbs.add(orb)
-        }
-
-        private fun spawnTile(game: GreatOrbProjectGame): Tile? {
-            val area = Areas["great_orb_project_${game.current.rowId}"]
-            repeat(100) {
-                val tile = area.random() ?: return null
-                if (altarDistance(game, tile) >= SPAWN_DISTANCE && game.orbs.none { it.tile == tile }) {
-                    return tile
-                }
-            }
-            return null
-        }
-
-        fun altarDistance(game: GreatOrbProjectGame, tile: Tile) = tile.distanceTo(game.current.tile("altar"), ALTAR_SIZE, ALTAR_SIZE)
     }
 }

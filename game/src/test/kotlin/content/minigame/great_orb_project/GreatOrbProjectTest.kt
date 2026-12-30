@@ -5,6 +5,10 @@ import containsMessage
 import dialogueContinue
 import dialogueOption
 import interfaceOption
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import itemOption
 import npcOption
 import objectOption
@@ -16,7 +20,9 @@ import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
@@ -33,6 +39,10 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.canFit
 import world.gregs.voidps.engine.timer.epochSeconds
+import world.gregs.voidps.network.client.Client
+import world.gregs.voidps.network.login.protocol.encode.animateInterface
+import world.gregs.voidps.network.login.protocol.encode.interfaceText
+import world.gregs.voidps.network.login.protocol.encode.interfaceVisibility
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
@@ -70,7 +80,7 @@ internal class GreatOrbProjectTest : WorldTest() {
         assertEquals("yellow", player["gop_team", ""])
         assertEquals(1000, player["gop_activity", 0])
         assertTrue(player.interfaces.contains("rc_guild_overlay"))
-        assertFalse(GreatOrbProject.playing(player))
+        assertFalse(player["gop_playing", false])
     }
 
     @Test
@@ -79,7 +89,7 @@ internal class GreatOrbProjectTest : WorldTest() {
         assertNull(portal())
         tickIf { portal() == null }
         val player = yellow.first()
-        assertTrue(GreatOrbProject.playing(player))
+        assertTrue(player["gop_playing", false])
         tick(2)
         assertTrue(player.dialogue!!.startsWith("dialogue_npc_chat"))
         player.npcOption(portal()!!, "Enter")
@@ -98,7 +108,7 @@ internal class GreatOrbProjectTest : WorldTest() {
     @Test
     fun `Leaving the lobby stops the countdown without a penalty`() {
         tick(10)
-        GreatOrbProject.leave(green.first())
+        green.first().clear("gop_team")
         tick(120)
         assertNull(portal())
         assertFalse(green.first().hasClock("gop_penalty", epochSeconds()))
@@ -160,10 +170,36 @@ internal class GreatOrbProjectTest : WorldTest() {
         player["gop_wand"] = "repeller"
         player.npcOption(orb, "Repel")
         tickIf(20) { NPCs.contains(orb) }
-        val game = GreatOrbProject.game(player)!!
+        val game = game(player)!!
         assertEquals(1, game.yellowScore)
         assertEquals(0, game.greenScore)
         assertEquals(3, orbs("yellow_orb").size)
+    }
+
+    @Test
+    fun `Overlay shows the stage, clock and scores`() {
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        try {
+            val player = yellow.first()
+            val client: Client = mockk(relaxed = true)
+            player.client = client
+            tick(2)
+            verify(exactly = 1) { client.interfaceText(component("text"), "Waiting for portal to open.") }
+            verify { client.animateInterface(component("yellow_clock"), AnimationDefinitions.get("rcguild_timer_31").id) }
+            startRound()
+            verify(exactly = 1) { client.interfaceText(component("text"), "Waiting for orbs to appear.") }
+            verify { client.interfaceVisibility(component("text_layer"), true) }
+            verify(exactly = 1) { client.animateInterface(component("yellow_clock"), AnimationDefinitions.get("rcguild_timer_30sec_1").id) }
+            val orb = place("green_orb", Tile(2844, 4830))
+            player.tele(Tile(2844, 4828))
+            tick()
+            player["gop_wand"] = "repeller"
+            player.npcOption(orb, "Repel")
+            tickIf(20) { NPCs.contains(orb) }
+            verify(exactly = 1) { client.interfaceText(component("green_team_score"), "1") }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        }
     }
 
     @Test
@@ -278,7 +314,7 @@ internal class GreatOrbProjectTest : WorldTest() {
     @Test
     fun `Winning a round gives essence and moves on to the next altar`() {
         startRound()
-        val game = GreatOrbProject.game(yellow.first())!!
+        val game = game(yellow.first())!!
         game.yellowScore = 5
         game.greenScore = 2
         tickIf(220) {
@@ -303,7 +339,7 @@ internal class GreatOrbProjectTest : WorldTest() {
     @Test
     fun `Ending early rewards tokens and penalises the player who left`() {
         startRound()
-        val game = GreatOrbProject.game(yellow.first())!!
+        val game = game(yellow.first())!!
         game.winners.add("yellow")
         for (player in yellow + green) {
             player["gop_contributed_air"] = true
@@ -334,14 +370,14 @@ internal class GreatOrbProjectTest : WorldTest() {
     @Test
     fun `A full game visits every altar then rewards tokens`() {
         startRound()
-        val game = GreatOrbProject.game(yellow.first())!!
+        val game = game(yellow.first())!!
         tickIf(8 * 235 + 10) {
             if (game.inRound) {
                 game.yellowScore = 3
                 keepActive()
                 yellow.first()["gop_contributed_${game.current.rowId}"] = true
             }
-            GreatOrbProject.game(yellow.first()) != null
+            game(yellow.first()) != null
         }
         assertEquals(8, game.winners.size)
         assertEquals(8 * 100 + 200, yellow.first().inventory.count("runecrafting_guild_token"))
@@ -356,10 +392,10 @@ internal class GreatOrbProjectTest : WorldTest() {
         startRound()
         val player = yellow.first()
         Despawn.player(player)
-        assertNull(GreatOrbProject.game(player))
+        assertNull(game(player))
         assertTrue(player.tile in Areas["runecrafting_guild"])
         assertTrue(player.hasClock("gop_penalty", epochSeconds()))
-        assertNull(GreatOrbProject.game(green.first()))
+        assertNull(game(green.first()))
     }
 
     @Test
@@ -411,6 +447,10 @@ internal class GreatOrbProjectTest : WorldTest() {
         return player
     }
 
+    private fun component(id: String) = InterfaceDefinitions.getComponent("rc_guild_overlay", id)!!.id
+
+    private fun game(player: Player): GreatOrbProjectGame? = player["gop_game"]
+
     private fun portal() = NPCs.firstOrNull { it.id == "rcguild_portal_teleporter" }
 
     private fun orbs(id: String) = NPCs.filter { it.id == id }
@@ -422,7 +462,7 @@ internal class GreatOrbProjectTest : WorldTest() {
             player.tele(arrival)
         }
         tick(25)
-        assertTrue(GreatOrbProject.game(yellow.first())!!.inRound)
+        assertTrue(game(yellow.first())!!.inRound)
     }
 
     private fun keepActive() {

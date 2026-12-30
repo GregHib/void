@@ -18,55 +18,59 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class WizardVief : Script {
     init {
         npcOperate("Talk-to", "wizard_vief") {
-            when (get("gop_team", "")) {
-                "green" -> npc<Quiz>("So, you've decided to help 'Wizard' Acantha? I had thought a runecrafter of your calibre would be smart enough to see through her errors. No matter.")
-                "yellow" -> {
-                    npc<Quiz>("The portal will open any moment. Are you ready?")
-                    choice("Select an Option") {
-                        option<Happy>("I'm ready!") {
-                            npc<Happy>("Excellent. I knew I could count on you.")
-                        }
-                        option<Neutral>("No. What am I supposed to do?") {
-                            explain()
-                        }
-                        option("I want to quit the team.") {
-                            GreatOrbProject.leave(this)
-                        }
+            talk()
+        }
+
+        npcOperate("Join", "wizard_vief") {
+            join()
+        }
+    }
+
+    private suspend fun Player.talk() {
+        when (get("gop_team", "")) {
+            "green" -> npc<Quiz>("So, you've decided to help 'Wizard' Acantha? I had thought a runecrafter of your calibre would be smart enough to see through her errors. No matter.")
+            "yellow" -> {
+                npc<Quiz>("The portal will open any moment. Are you ready?")
+                choice("Select an Option") {
+                    option<Happy>("I'm ready!") {
+                        npc<Happy>("Excellent. I knew I could count on you.")
+                    }
+                    option<Neutral>("No. What am I supposed to do?") {
+                        explain()
+                    }
+                    option("I want to quit the team.") {
+                        clear("gop_team")
                     }
                 }
-                else -> {
-                    npc<Happy>("Ah! You'll help me, won't you?")
-                    choice {
-                        option<Happy>("Yes, I'll help.") {
-                            join()
-                        }
-                        no()
-                        option<Quiz>("Help with what?") {
-                            npc<Happy>("You must join The GREAT Orb Project! It's a wonderful name, isn't it? All my idea.")
-                            npc<Quiz>(" Oh, I'm sorry. Haven't I told you what to do yet?")
-                            choice("Choose an option:") {
-                                option<Neutral>("Yes, you told me what to do.") {
-                                    npc<Neutral>("Excellent.")
-                                }
-                                option<Neutral>("Wizard Elriss told me what to do.") {
-                                    npc<Neutral>("Well, that's something, but I should make sure you have the details right. Remember, you need to get the yellow orbs into the altar. Got that? The yellow ones. Keep the green ones away.")
-                                    menu()
-                                }
-                                option<Neutral>("Wizard Acantha told me what to do.") {
-                                    npc<Angry>("You listened to her? You idiot!")
-                                }
-                                option<Neutral>("No. What am I supposed to do?") {
-                                    explain()
-                                }
+            }
+            else -> {
+                npc<Happy>("Ah! You'll help me, won't you?")
+                choice {
+                    option<Happy>("Yes, I'll help.") {
+                        join()
+                    }
+                    no()
+                    option<Quiz>("Help with what?") {
+                        npc<Happy>("You must join The GREAT Orb Project! It's a wonderful name, isn't it? All my idea.")
+                        npc<Quiz>(" Oh, I'm sorry. Haven't I told you what to do yet?")
+                        choice("Choose an option:") {
+                            option<Neutral>("Yes, you told me what to do.") {
+                                npc<Neutral>("Excellent.")
+                            }
+                            option<Neutral>("Wizard Elriss told me what to do.") {
+                                npc<Neutral>("Well, that's something, but I should make sure you have the details right. Remember, you need to get the yellow orbs into the altar. Got that? The yellow ones. Keep the green ones away.")
+                                menu()
+                            }
+                            option<Neutral>("Wizard Acantha told me what to do.") {
+                                npc<Angry>("You listened to her? You idiot!")
+                            }
+                            option<Neutral>("No. What am I supposed to do?") {
+                                explain()
                             }
                         }
                     }
                 }
             }
-        }
-
-        npcOperate("Join", "wizard_vief") {
-            join()
         }
     }
 
@@ -141,7 +145,7 @@ class WizardVief : Script {
         if (GreatOrbProject.penalised(this)) {
             return
         }
-        if (GreatOrbProject.full("yellow")) {
+        if (GreatOrbProject.lobby.full("yellow")) {
             npc<Neutral>("I have enough helpers for the moment. I suppose you could speak to Wizard Acantha to see if she needs help.") // TODO proper message
             return
         }

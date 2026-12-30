@@ -80,7 +80,7 @@ internal class RunecraftingGuildTest : WorldTest() {
         val second = createPlayer(Tile(1700, 5467, 2), "second")
         assertTrue(GreatOrbProject.join(first, "yellow"))
         assertFalse(GreatOrbProject.join(second, "yellow"))
-        assertEquals("green", GreatOrbProject.smallestTeam())
+        assertEquals("green", GreatOrbProject.lobby.smallestTeam())
         assertTrue(GreatOrbProject.join(second, "green"))
     }
 

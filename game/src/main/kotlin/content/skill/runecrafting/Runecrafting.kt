@@ -1,7 +1,6 @@
 package content.skill.runecrafting
 
 import com.github.michaelbull.logging.InlineLogger
-import content.minigame.great_orb_project.GreatOrbProject
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -137,7 +136,7 @@ class Runecrafting : Script {
     }
 
     // Doubled at any altar during the Great Orb Project https://runescape.wiki/w/The_Great_Orb_Project
-    private fun experienceMultiplier(player: Player) = if (GreatOrbProject.playing(player)) 2 else 1
+    private fun experienceMultiplier(player: Player) = if (player["gop_playing", false]) 2 else 1
 
     private fun multiplier(player: Player, list: List<Int>?): Int {
         val sorted = list?.withIndex()?.sortedByDescending { it.index } ?: return 1

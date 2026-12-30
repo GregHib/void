@@ -3,8 +3,6 @@ package content.skill.runecrafting
 import content.entity.obj.ObjectTeleports
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.statement
-import content.minigame.great_orb_project.GreatOrbProject
-import content.minigame.great_orb_project.GreatOrbProjectPortals
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -66,8 +64,8 @@ class MysteriousRuins(val teleports: ObjectTeleports) : Script {
         }
 
         objTeleportTakeOff("Enter", "*_altar_portal") { target, option ->
-            if (GreatOrbProject.playing(this)) {
-                GreatOrbProjectPortals.quit(this)
+            if (get("gop_playing", false)) {
+                quitGreatOrbProject()
                 return@objTeleportTakeOff Teleport.CANCEL
             }
             if (target.id == "chaos_altar_portal" && !hasClock("chaos_altar_skip")) {
@@ -103,6 +101,18 @@ class MysteriousRuins(val teleports: ObjectTeleports) : Script {
                 return@objTeleportTakeOff Teleport.CANCEL
             }
             return@objTeleportTakeOff Teleport.CONTINUE
+        }
+    }
+
+    private suspend fun Player.quitGreatOrbProject() {
+        statement("You will quit the game and be teleported back to the guild if you leave through this portal.")
+        choice {
+            option("Leave anyway.") {
+                clear("gop_team")
+            }
+            option("Stay.") {
+                message("You decide to stay in the temple.", ChatType.Filter)
+            }
         }
     }
 

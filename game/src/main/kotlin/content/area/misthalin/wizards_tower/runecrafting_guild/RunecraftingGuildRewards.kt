@@ -16,9 +16,6 @@ import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 
 class RunecraftingGuildRewards : Script {
     init {
-        // https://youtu.be/01EWnc60K6o?t=510
-        // message("You may only buy a maximum of 50 items at a time.")
-        // message("You do not have enough tokens to buy that item.")
         interfaceOpened("rc_guild_rewards") {
             tab(Tab.Inventory)
             sendTokens()
@@ -35,12 +32,7 @@ class RunecraftingGuildRewards : Script {
         }
 
         interfaceOption("Buy X", "rc_guild_rewards:*") {
-            var amount = intEntry("Enter amount:")
-            if (amount > 50) {
-                message("You may only buy a maximum of 50 items at a time.") // https://youtu.be/01EWnc60K6o?t=501
-                amount = 50
-            }
-            buy(it.component, amount)
+            buyX(it.component)
         }
 
         interfaceOption("Confirm", "rc_guild_rewards:confirm") {
@@ -50,6 +42,15 @@ class RunecraftingGuildRewards : Script {
 
     private fun Player.sendTokens() {
         interfaces.sendText("rc_guild_rewards", "token_text", "Tokens: ${inventory.count("runecrafting_guild_token")}")
+    }
+
+    private suspend fun Player.buyX(component: String) {
+        var amount = intEntry("Enter amount:")
+        if (amount > 50) {
+            message("You may only buy a maximum of 50 items at a time.") // https://youtu.be/01EWnc60K6o?t=501
+            amount = 50
+        }
+        buy(component, amount)
     }
 
     private fun Player.confirm() {

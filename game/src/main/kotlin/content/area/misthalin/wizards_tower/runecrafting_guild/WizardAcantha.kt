@@ -21,60 +21,68 @@ import world.gregs.voidps.engine.entity.character.player.Player
 class WizardAcantha : Script {
     init {
         npcOperate("Talk-to", "wizard_acantha") {
-            when (get("gop_team", "")) {
-                "green" -> {
-                    npc<Quiz>("The portal will open any moment. Are you ready?")
-                    choice("Select an Option") {
-                        option<Happy>("I'm ready!") {
-                            npc<Happy>("Good, preparation is the key to success. Keep those yellow orbs away.")
-                        }
-                        option("No. What am I supposed to do?") {
-                            player<Confused>("Sure. What am I supposed to do?")
-                            explain()
-                        }
-                        option("I want to quit the team.") {
-                            player<Scared>("I want to quit the team.")
-                            npc<Neutral>("The youth of today, they can't commit to anything.")
-                            GreatOrbProject.leave(this)
-                        }
-                    }
-                }
-                "yellow" -> npc<Quiz>("So, you've decided to help 'Wizard' Vief?")
-                else -> {
-                    npc<Happy>("You look slightly more intelligent than the rest of these goons. Will you help me?")
-                    choice {
-                        option<Happy>("Yes, I'll help.") {
-                            join()
-                        }
-                        no()
-                        helpWithWhat()
-                    }
-                }
-            }
+            talk()
         }
 
         npcOperate("Join", "wizard_acantha") {
-            if (get("gop_team", "") != "") {
-                npc<Confused>("What do you think you're up to? You're already on a team.")
-                return@npcOperate
-            }
-            if (!get("gop_rules_explained", false)) {
-                npc<Angry>("How do you expect to be of any use to my team if you don't know what you're doing? Settle down and let me explain what's going on.")
-                player<Confused>("Sure. What am I supposed to do?")
-                explain()
-                return@npcOperate
-            }
-            choice("Are you sure you want to join?") {
-                option("Yes.") {
-                    if (cantJoin()) {
-                        return@option
+            askToJoin()
+        }
+    }
+
+    private suspend fun Player.talk() {
+        when (get("gop_team", "")) {
+            "green" -> {
+                npc<Quiz>("The portal will open any moment. Are you ready?")
+                choice("Select an Option") {
+                    option<Happy>("I'm ready!") {
+                        npc<Happy>("Good, preparation is the key to success. Keep those yellow orbs away.")
                     }
-                    if (GreatOrbProject.join(this, "green")) {
-                        npc<Happy>("You have chosen...wisely. Green orbs will save the altars.")
+                    option("No. What am I supposed to do?") {
+                        player<Confused>("Sure. What am I supposed to do?")
+                        explain()
+                    }
+                    option("I want to quit the team.") {
+                        player<Scared>("I want to quit the team.")
+                        npc<Neutral>("The youth of today, they can't commit to anything.")
+                        clear("gop_team")
                     }
                 }
-                no()
             }
+            "yellow" -> npc<Quiz>("So, you've decided to help 'Wizard' Vief?")
+            else -> {
+                npc<Happy>("You look slightly more intelligent than the rest of these goons. Will you help me?")
+                choice {
+                    option<Happy>("Yes, I'll help.") {
+                        join()
+                    }
+                    no()
+                    helpWithWhat()
+                }
+            }
+        }
+    }
+
+    private suspend fun Player.askToJoin() {
+        if (get("gop_team", "") != "") {
+            npc<Confused>("What do you think you're up to? You're already on a team.")
+            return
+        }
+        if (!get("gop_rules_explained", false)) {
+            npc<Angry>("How do you expect to be of any use to my team if you don't know what you're doing? Settle down and let me explain what's going on.")
+            player<Confused>("Sure. What am I supposed to do?")
+            explain()
+            return
+        }
+        choice("Are you sure you want to join?") {
+            option("Yes.") {
+                if (cantJoin()) {
+                    return@option
+                }
+                if (GreatOrbProject.join(this, "green")) {
+                    npc<Happy>("You have chosen...wisely. Green orbs will save the altars.")
+                }
+            }
+            no()
         }
     }
 
@@ -96,7 +104,7 @@ class WizardAcantha : Script {
         if (GreatOrbProject.penalised(this)) {
             return true
         }
-        if (GreatOrbProject.full("green")) {
+        if (GreatOrbProject.lobby.full("green")) {
             npc<Neutral>("I'm glad you see things my way and want to keep the yellow orbs out. I have enough helpers for the moment, however. I suppose you could speak to 'Wizard' Vief to see if he needs help. Just remember: green is good!")
             choice {
                 option<Sad>("Oh, okay.")
