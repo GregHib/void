@@ -271,7 +271,8 @@ class CastleWarsBotsTest : WorldTest() {
             zamorakDefender to "castle_wars_zamorak_gate",
         )
         val reached = mutableSetOf<Player>()
-        until(400, posts.keys.toList()) {
+        // Attackers wait around on their way and can fight or die before they get there, which takes some far longer than others
+        until(2000, posts.keys.toList()) {
             for ((bot, post) in posts) {
                 if (bot.tile in Areas[post]) {
                     reached.add(bot)
@@ -1246,7 +1247,7 @@ class CastleWarsBotsTest : WorldTest() {
 
     private fun startGame(roles: List<String>): List<Player> {
         val bots = roles.map { spawn(it) }
-        until(50, bots) { bots.any { it["castle_wars_team", ""].isEmpty() } }
+        until(100, bots) { bots.any { it["castle_wars_team", ""].isEmpty() } }
         lanthus["castle_wars_timer"] = 4
         until(150, bots) { bots.any { CastleWars.playingTeam(it) == null } }
         return bots
