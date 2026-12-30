@@ -1,9 +1,3 @@
-[ape_atoll_multi_area]
-x = [2688, 2815]
-y = [2688, 2815]
-level = 0
-tags = ["multi_combat"]
-
 [ape_atoll]
 x = [2688, 2815]
 y = [2688, 2815]
