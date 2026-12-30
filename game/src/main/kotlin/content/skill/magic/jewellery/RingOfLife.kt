@@ -32,7 +32,7 @@ class RingOfLife : Script {
             if (to > threshold) {
                 return@levelChanged
             }
-            if (inWilderness && wildernessLevel >= 30) {
+            if (inWilderness && wildernessLevel > 30) {
                 return@levelChanged
             }
             if (teleBlocked) {
@@ -40,13 +40,15 @@ class RingOfLife : Script {
             }
             activateRingOfLife(this)
         }
+
+        // Used up as the teleport starts so a blocked teleport doesn't cost the ring
+        teleportRemoveItems("jewellery") {
+            it != "ring_of_life" || (equipped(EquipSlot.Ring).id == it && equipment.discharge(this, EquipSlot.Ring.index))
+        }
     }
 
     private fun activateRingOfLife(player: Player) {
-        if (!player.equipment.discharge(player, EquipSlot.Ring.index)) {
-            return
-        }
         val destination = player["respawn_tile", Tile(Settings["world.home.x", 0], Settings["world.home.y", 0])]
-        Teleport.teleport(player, destination, "jewellery")
+        Teleport.teleport(player, destination, "jewellery", spell = "ring_of_life")
     }
 }
