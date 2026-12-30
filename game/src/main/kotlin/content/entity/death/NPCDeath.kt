@@ -128,7 +128,7 @@ class NPCDeath(
                     FloorItems.add(tile, item.id, item.amount, charges = item.charges(), revealTicks = if (item.tradeable) FloorItems.IMMEDIATE else FloorItems.NEVER)
                 }
             }
-        } else if (npc.inMultiCombat && killer is Player && killer["loot_share", false]) {
+        } else if (npc.inMultiCombat && killer is Player && killer["loot_share", false] && killer.clan != null) {
             shareLoot(killer, npc, tile, drops)
         } else {
             val player = killer as? Player

@@ -1,10 +1,22 @@
 package content.social.report
 
 import WorldTest
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import org.koin.test.get
+import world.gregs.voidps.engine.client.PlayerAccountLoader
+import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.network.login.protocol.encode.WorldListing
+import world.gregs.voidps.network.login.registration.RegistrationResponse
+import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal class PunishmentsTest : WorldTest() {
@@ -78,5 +90,84 @@ internal class PunishmentsTest : WorldTest() {
 
         player.permBan()
         assertTrue(player.isBanned)
+    }
+
+    @Test
+    fun `Player on another world is punished there`() = runTest {
+        val worlds = worlds()
+        createAccount("offender")
+        every { worlds.world("offender") } returns 2
+        every { worlds.send("punish", *anyVararg(), world = 2) } answers {
+            received.getValue("punished").invoke(listOf("1", "4"))
+        }
+
+        assertEquals(4, punishments(worlds).punish("offender", Punishment.Mute, 5, Rule.Scamming))
+
+        verify(exactly = 1) { worlds.send("punish", "16", "1", "offender", "Mute", "5", "${Rule.Scamming.id}", world = 2) }
+        assertNull(get<Storage>().load("offender")!!.variables["muted_until"])
+    }
+
+    @Test
+    fun `Account is punished here if its world doesn't have it or doesn't answer`() = runTest {
+        val worlds = worlds()
+        createAccount("offender")
+        every { worlds.world("offender") } returns 2
+        val punishments = punishments(worlds)
+
+        assertEquals(0, punishments.punish("offender", Punishment.Mute))
+        assertTrue(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
+
+        every { worlds.send("punish", *anyVararg(), world = 2) } answers {
+            received.getValue("punished").invoke(listOf("2", "-1"))
+        }
+        assertEquals(1, punishments.punish("offender", Punishment.Unmute))
+        assertFalse(get<Storage>().load("offender")!!.variables.containsKey("muted_until"))
+    }
+
+    @Test
+    fun `World which stopped isn't asked`() = runTest {
+        val worlds = worlds()
+        createAccount("offender")
+        every { worlds.world("offender") } returns 3
+
+        assertEquals(0, punishments(worlds).punish("offender", Punishment.Ban))
+
+        verify(exactly = 0) { worlds.send(any(), *anyVararg(), world = any()) }
+    }
+
+    @Test
+    fun `Another world can punish players here`() = runTest {
+        val worlds = worlds()
+        punishments(worlds)
+        val player = createPlayer(name = "offender")
+
+        received.getValue("punish").invoke(listOf("2", "7", "offender", "Mute", "5", "${Rule.Scamming.id}"))
+        assertTrue(player.isMuted)
+        assertTrue(player.activeBlackMarks().single().startsWith("${Rule.Scamming.id}:"))
+        verify { worlds.send("punished", "7", "0", world = 2) }
+
+        received.getValue("punish").invoke(listOf("2", "8", "offender", "Ban", "5", ""))
+        assertTrue(player.isBanned)
+        assertTrue(player["logged_out", false])
+
+        received.getValue("punish").invoke(listOf("2", "9", "stranger", "Mute", "5", ""))
+        verify { worlds.send("punished", "9", "-1", world = 2) }
+    }
+
+    private val received = mutableMapOf<String, (List<String>) -> Unit>()
+
+    private fun worlds(): Worlds {
+        val worlds: Worlds = mockk(relaxed = true)
+        every { worlds.receive(any(), any()) } answers { received[firstArg()] = secondArg() }
+        every { worlds.list() } returns listOf(WorldListing(2, 0), WorldListing(16, 0))
+        return worlds
+    }
+
+    private fun punishments(worlds: Worlds) = Punishments(get(), get(), get(), worlds)
+
+    private suspend fun createAccount(name: String) {
+        get<AccountDefinitions>().remove(name)
+        File(settings["storage.players.path"] as String, "$name.toml").delete()
+        assertEquals(RegistrationResponse.SUCCESS, get<PlayerAccountLoader>().create(name, "hash", displayName = null, "localhost"))
     }
 }

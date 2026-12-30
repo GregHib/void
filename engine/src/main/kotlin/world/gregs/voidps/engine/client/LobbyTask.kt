@@ -26,13 +26,17 @@ class LobbyTask(
 
     override fun run() {
         for (player in Lobby) {
+            var changed = false
             for (i in 0 until InstructionTask.MAX_INSTRUCTIONS) {
                 val instruction = player.instructions.tryReceive().getOrNull() ?: break
                 try {
-                    handle(player, instruction)
+                    changed = handle(player, instruction) || changed
                 } catch (e: Throwable) {
                     logger.error(e) { "Error in lobby instruction $instruction" }
                 }
+            }
+            if (changed) {
+                storage.save(player)
             }
             val client = player.client ?: continue
             if (player.hasClock("lobby_timeout")) {
@@ -44,14 +48,18 @@ class LobbyTask(
         }
     }
 
-    private fun handle(player: Player, instruction: Instruction) {
+    /**
+     * @return whether [player] might have to be saved
+     */
+    private fun handle(player: Player, instruction: Instruction): Boolean {
         when (instruction) {
             is LobbyWorldListRefresh -> player.client?.sendWorldList(worlds.list(), instruction.checksum)
             is FriendAdd, is FriendDelete, is IgnoreAdd, is IgnoreDelete, is LobbyOnlineStatus, is ClanChatJoin -> {
                 handlers.handle(player, instruction)
-                storage.save(player)
+                return true
             }
             is ChatPrivate, is ChatPublic, is ClanChatKick, is ReportAbuse -> handlers.handle(player, instruction)
         }
+        return false
     }
 }

@@ -141,10 +141,28 @@ internal class LootShareTest : WorldTest() {
     }
 
     @Test
+    fun `Loot share left on without a channel still drops items`() = runTest {
+        mockkStatic("content.area.wilderness.WildernessKt")
+        val (player, _) = createClient("player", emptyTile)
+        player["loot_share"] = true
+        player.equipment.set(EquipSlot.Weapon.index, "dragon_longsword")
+        player.experience.set(Skill.Attack, Experience.MAXIMUM_EXPERIENCE)
+        val npc = createNPC("giant_rat", emptyTile.addY(1))
+        every { npc.inMultiCombat } returns true
+
+        player.interfaceOption("combat_styles", "style1", "Select")
+        player.npcOption(npc, "Attack")
+        tickIf { npc.levels.get(Skill.Constitution) > 0 }
+        val tile = npc["death_tile", npc.tile]
+        tick(7)
+
+        assertNotNull(FloorItems.firstOrNull(tile, "bones"))
+    }
+
+    @Test
     fun `Killing rat with loot share in multi combat gives messages`() = runTest {
         mockkStatic("content.area.wilderness.WildernessKt")
         val (player, client) = createClient("player", emptyTile)
-        player["loot_share"] = true
         player.equipment.set(EquipSlot.Weapon.index, "dragon_longsword")
         player.experience.set(Skill.Attack, Experience.MAXIMUM_EXPERIENCE)
         val member = createPlayer(emptyTile)
@@ -154,6 +172,7 @@ internal class LootShareTest : WorldTest() {
         }
         val clan = player.clan!!
         clan.lootRank = ClanRank.Anyone
+        player["loot_share"] = true
         member.instructions.send(ClanChatJoin("player"))
         tick()
         member["loot_share"] = true

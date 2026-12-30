@@ -376,6 +376,22 @@ internal class PlayerAccountLoaderTest : KoinMock() {
     }
 
     @Test
+    fun `Name typed in a different case waits for the same account`() = runTest {
+        definitions.add(Player(accountName = "name"))
+        saveQueue.save(Player(accountName = "name"))
+        playerSave = save()
+        val client: Client = mockk(relaxed = true)
+
+        assertNull(loader.load(client, "Name", "pass", 2))
+        assertNull(loader.loadLobby(client, "NAME", "pass"))
+
+        coVerify(exactly = 2) {
+            lobbyStorage.await("name")
+            client.disconnect(Response.TRANSFERRING_PROFILE, 0)
+        }
+    }
+
+    @Test
     fun `Lobby login doesn't enter the world`() = runTest {
         val client: Client = mockk(relaxed = true)
         playerSave = save()
