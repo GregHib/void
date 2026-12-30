@@ -22,6 +22,9 @@ id = 4435
 [rocks_climb_down]
 id = 740
 
+[human_jump_hurdle]
+id = 1603
+
 [rock_jump]
 id = 1604
 
