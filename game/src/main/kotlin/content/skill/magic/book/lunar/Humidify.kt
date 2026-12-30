@@ -16,7 +16,7 @@ import world.gregs.voidps.engine.inv.transact.operation.ReplaceItem.replace
 class Humidify : Script {
 
     init {
-        interfaceOption("Cast", "lunar_spellbook:humidify") {
+        interfaceOption("Cast", "lunar_spellbook:humidify,dungeoneering_spellbook:humidify") {
             val spell = it.component
             if (hasClock("action_delay")) {
                 return@interfaceOption

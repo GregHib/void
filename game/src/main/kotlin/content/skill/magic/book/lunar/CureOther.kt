@@ -16,13 +16,13 @@ import world.gregs.voidps.engine.entity.character.sound
 class CureOther : Script {
 
     init {
-        onPlayerApproach("lunar_spellbook:cure_other") { (target) ->
+        onPlayerApproach("lunar_spellbook:cure_other,dungeoneering_spellbook:cure_other") { (target) ->
             approachRange(2)
             if (!target.poisoned) {
                 message("This player is not poisoned.")
                 return@onPlayerApproach
             }
-            if (!get("accept_aid", true)) {
+            if (!target["accept_aid", true]) {
                 noAid()
                 return@onPlayerApproach
             }

@@ -28,7 +28,7 @@ class HealGroup : Script {
             anim("lunar_cast")
             sound(spell)
             val group = Players
-                .filter { other -> other != this && other.tile.within(tile, 1) && other.levels.getOffset(Skill.Constitution) < 0 && get("accept_aid", true) }
+                .filter { other -> other != this && other.tile.within(tile, 1) && other.levels.getOffset(Skill.Constitution) < 0 && other["accept_aid", true] }
                 .take(5)
             group.forEach { target ->
                 target.gfx(spell)
