@@ -1,8 +1,11 @@
 package content.social.report
 
 import WorldTest
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import org.koin.test.get
+import world.gregs.voidps.engine.data.SaveQueue
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -63,6 +66,18 @@ internal class PunishmentsTest : WorldTest() {
         player.ban()
 
         assertEquals(1, player.blackMarks)
+    }
+
+    @Test
+    fun `Punished player is saved straight away`() = runTest {
+        settings["storage.disabled"] = "false"
+        val player = createPlayer(name = "offender")
+        val saveQueue = SaveQueue(mockk(relaxed = true))
+
+        Punishments(get(), get(), get(), saveQueue).punish("offender", Punishment.Mute)
+
+        assertTrue(player.isMuted)
+        assertTrue(saveQueue.saving("offender"))
     }
 
     @Test

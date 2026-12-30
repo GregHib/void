@@ -2,6 +2,7 @@ package content.social.report
 
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.AccountStorage
+import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -23,6 +24,7 @@ class Punishments(
     private val storage: AccountStorage,
     private val accounts: AccountDefinitions,
     private val manager: AccountManager,
+    private val saveQueue: SaveQueue,
 ) {
 
     /**
@@ -35,7 +37,12 @@ class Punishments(
         val name = account(displayName) ?: return null
         val player = Players.findByAccount(name)
         if (player != null) {
-            return punish(player, type, hours, rule)
+            val marks = punish(player, type, hours, rule)
+            if (!player["logged_out", false]) {
+                // Logging out saves them as well, others would only have it until the server stops unexpectedly
+                saveQueue.save(player)
+            }
+            return marks
         }
         var marks = 0
         val found = storage.edit(name, online = { marks = punish(it, type, hours, rule) }) { save ->
