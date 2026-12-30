@@ -5,6 +5,7 @@ import content.area.wilderness.wildernessLevel
 import content.skill.magic.book.modern.teleBlocked
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Teleport
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
@@ -22,6 +23,10 @@ class RingOfLife : Script {
                 return@levelChanged
             }
             if (equipped(EquipSlot.Ring).id != "ring_of_life") {
+                return@levelChanged
+            }
+            // Teleports are blocked during Fist of Guthix so the ring would be used up for nothing
+            if (contains("fist_of_guthix_match") || tile in Areas["fist_of_guthix_waiting_room"]) {
                 return@levelChanged
             }
             if (equipped(EquipSlot.Amulet).id == "phoenix_necklace") {

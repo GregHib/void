@@ -1,6 +1,7 @@
 package content.skill.runecrafting
 
 import com.github.michaelbull.logging.InlineLogger
+import content.minigame.fist_of_guthix.FogWares
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -124,7 +125,8 @@ class Runecrafting : Script {
                 player.message("You don't have any rune essences to bind.")
             }
             TransactionError.None -> {
-                player.exp(Skill.Runecrafting, (rune.int("xp") / 10.0) * essence)
+                val doubled = FogWares.use(player, "${id.removeSuffix("_rune")}_runecrafting_gloves", essence)
+                player.exp(Skill.Runecrafting, (rune.int("xp") / 10.0) * (essence + doubled))
                 player.anim("bind_runes")
                 player.gfx("bind_runes")
                 player.sound("bind_runes")

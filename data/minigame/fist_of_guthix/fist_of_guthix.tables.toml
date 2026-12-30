@@ -1,0 +1,182 @@
+# Prices are the ones printed on the shop's interface (732)
+[fist_of_guthix_rewards]
+cost = "int"
+recharge = "int"
+worn_out = "item"
+
+[.druidic_mage_top_100]
+cost = 300
+recharge = 30
+worn_out = "druidic_mage_top_0"
+
+[.druidic_mage_bottom_100]
+cost = 200
+recharge = 20
+worn_out = "druidic_mage_bottom_0"
+
+[.druidic_mage_hood_100]
+cost = 100
+recharge = 10
+worn_out = "druidic_mage_hood_0"
+
+[.combat_robe_top_100]
+cost = 150
+recharge = 15
+worn_out = "combat_robe_top_0"
+
+[.combat_robe_bottom_100]
+cost = 100
+recharge = 10
+worn_out = "combat_robe_bottom_0"
+
+[.combat_hood_100]
+cost = 50
+recharge = 5
+worn_out = "combat_hood_0"
+
+[.battle_robe_top_100]
+cost = 1500
+recharge = 150
+worn_out = "battle_robe_top_0"
+
+[.battle_robe_bottom_100]
+cost = 1000
+recharge = 100
+worn_out = "battle_robe_bottom_0"
+
+[.battle_hood_100]
+cost = 250
+recharge = 25
+worn_out = "battle_hood_0"
+
+[.green_dragonhide_coif_normal]
+cost = 150
+recharge = 15
+worn_out = "green_dragonhide_coif_0"
+
+[.blue_dragonhide_coif_normal]
+cost = 200
+recharge = 20
+worn_out = "blue_dragonhide_coif_0"
+
+[.red_dragonhide_coif_normal]
+cost = 300
+recharge = 30
+worn_out = "red_dragonhide_coif_0"
+
+[.black_dragonhide_coif_normal]
+cost = 500
+recharge = 50
+worn_out = "black_dragonhide_coif_0"
+
+[.bronze_gauntlets]
+cost = 15
+recharge = 3
+worn_out = "worn_out_bronze_gauntlets"
+
+[.iron_gauntlets]
+cost = 30
+recharge = 5
+worn_out = "worn_out_iron_gauntlets"
+
+[.steel_gauntlets]
+cost = 50
+recharge = 8
+worn_out = "worn_out_steel_gauntlets"
+
+[.black_gauntlets]
+cost = 75
+recharge = 13
+worn_out = "black_gauntlets_worn_out"
+
+[.mithril_gauntlets]
+cost = 100
+recharge = 17
+worn_out = "worn_out_mithril_gauntlets"
+
+[.adamant_gauntlets]
+cost = 150
+recharge = 25
+worn_out = "worn_out_adamant_gauntlets"
+
+[.rune_gauntlets]
+cost = 200
+recharge = 35
+worn_out = "worn_out_rune_gauntlets"
+
+[.dragon_gauntlets]
+cost = 300
+recharge = 50
+worn_out = "dragon_gauntlets_worn_out"
+
+[.adamant_spikeshield_100]
+cost = 50
+recharge = 5
+worn_out = "adamant_spikeshield_0"
+
+[.adamant_berserker_shield_100]
+cost = 100
+recharge = 10
+worn_out = "adamant_berserker_shield_0"
+
+[.rune_spikeshield_100]
+cost = 200
+recharge = 20
+worn_out = "rune_spikeshield_0"
+
+[.rune_berserker_shield_100]
+cost = 300
+recharge = 30
+worn_out = "rune_berserker_shield_0"
+
+[.irit_gloves]
+cost = 75
+
+[.avantoe_gloves]
+cost = 100
+
+[.kwuarm_gloves]
+cost = 200
+
+[.cadantine_gloves]
+cost = 200
+
+[.swordfish_gloves]
+cost = 200
+
+[.shark_gloves]
+cost = 200
+
+[.dragon_slayer_gloves]
+cost = 200
+
+[.air_runecrafting_gloves]
+cost = 75
+
+[.water_runecrafting_gloves]
+cost = 75
+
+[.earth_runecrafting_gloves]
+cost = 75
+
+# Opposite stone dispensers, players always start a round facing each other from across the arena
+# https://runescape.wiki/w/Fist_of_Guthix?oldid=5080457
+[fist_of_guthix_starts]
+first = "tile"
+second = "tile"
+
+[.west_east]
+first = { x = 1627, y = 5697 }
+second = { x = 1699, y = 5695 }
+
+[.south_west_north_east]
+first = { x = 1635, y = 5673 }
+second = { x = 1686, y = 5715 }
+
+[.north_west_south_east]
+first = { x = 1638, y = 5720 }
+second = { x = 1693, y = 5676 }
+
+[.south_north]
+first = { x = 1661, y = 5661 }
+second = { x = 1661, y = 5730 }

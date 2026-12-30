@@ -5,6 +5,7 @@ import content.entity.combat.hit.hit
 import content.entity.gfx.areaGfx
 import content.entity.player.bank.bank
 import content.entity.proj.shoot
+import content.minigame.fist_of_guthix.FogRestrictions.Companion.competing
 import org.rsmod.game.pathfinder.StepValidator
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -128,6 +129,10 @@ class FamiliarUtilitySpecials : Script {
             "void_spinner_familiar",
             "void_torcher_familiar",
         ) {
+            if (competing) {
+                message("You are not here to do this.")
+                return@instant false
+            }
             queue("call_to_arms", 1) {
                 anim("call_to_arms")
                 gfx("call_to_arms")

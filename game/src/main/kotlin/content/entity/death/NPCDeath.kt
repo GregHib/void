@@ -9,6 +9,7 @@ import content.entity.combat.killer
 import content.entity.effect.clearTransform
 import content.entity.player.inv.item.tradeable
 import content.entity.player.logEvent
+import content.minigame.fist_of_guthix.FogWares
 import content.skill.slayer.*
 import content.skill.slayer.SlayerChallenge.Companion.isChallengeTarget
 import content.social.clan.clan
@@ -112,6 +113,7 @@ class NPCDeath(
             .reversed()
             .map { it.toItem() }
             .filter { World.members || !it.def.members }
+            .map { if (killer is Player) FogWares.replaceHerb(killer, npc, it) else it }
             .toMutableList()
         AuditLog.event(npc, "dropped", *drops.toTypedArray())
         if (killer is Player && killer.inDungeoneering) {
@@ -217,7 +219,8 @@ class NPCDeath(
             logger.warn { "No slayer exp found for slain monster: $npc" }
             return
         }
-        player.exp(Skill.Slayer, slayerExp)
+        val bonus = if (onTask && npc.categories.any { it.endsWith("dragons") }) 1.0 + FogWares.use(player, "dragon_slayer_gloves") * 0.15 else 1.0
+        player.exp(Skill.Slayer, slayerExp * bonus)
         if (!onTask) {
             return
         }

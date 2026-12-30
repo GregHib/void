@@ -6,5 +6,6 @@ values = {
   none = 0,
   barbarian_assault = 1,
   stealing_creation = 2,
+  fist_of_guthix_hunter = 2,
   fist_of_guthix = 3,
 }

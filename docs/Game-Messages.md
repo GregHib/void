@@ -126,6 +126,19 @@ Reference links to evidence of exact wording.
 `You cannot attack with the stone!`
 `You forfeit and lose the game.`
 `You can only attack your opponent!` |[youtube](https://www.youtube.com/watch?v=WoAI_a0Zw40)|
+`The second round of the game is about to begin.` | [youtube](https://youtu.be/suDefmvoGrI?t=397) |
+`Please pick up a stone!` | [youtube](https://youtu.be/suDefmvoGrI?t=396) |
+`Please wait...` | [youtube](https://youtu.be/ZiG1y4tLTSY?t=190) |
+`Not enough players.` | [youtube](https://youtu.be/ZiG1y4tLTSY?t=196) |
+`You feel some of your life drain as you enter through the barrier.` | [youtube](https://youtu.be/suDefmvoGrI?t=408) |
+`You have recently left a portal house and have to wait a while before going through the barrier again.` | [youtube](https://youtu.be/suDefmvoGrI?t=457) |
+`The ancient teleport fails and you find yourself back out in the arena.` | [youtube](https://youtu.be/R5FhT4vKgHY?t=337) |
+`You teleport to the centre of the arena.` | [youtube](https://youtu.be/N2v0VC0J35M?t=93) |
+`Congratulations, you won! You had 658 charges and your opponent had 584.` | [youtube](https://youtu.be/N2v0VC0J35M?t=109) |
+`You have gained 18 rating and 7 tokens.` | [youtube](https://youtu.be/N2v0VC0J35M?t=109) |
+`You lost. You had 513 charges and your opponent had 662.` | [youtube](https://youtu.be/N2v0VC0J35M?t=184) |
+`You have lost 3 rating and been awarded 1 Fist of Guthix token for good effort.` | [youtube](https://youtu.be/N2v0VC0J35M?t=184) |
+`Your opponent has left, so the game is ending.` | [youtube](https://youtu.be/R5FhT4vKgHY?t=768) |
 
 # Canoes
 

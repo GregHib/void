@@ -27,6 +27,11 @@ object World : Entity, VariableStore, Runnable, KoinComponent {
 
     val members by Settings.bool("world.members", false)
 
+    /** Players are being removed because the server is stopping, not because they chose to leave */
+    @Volatile
+    var stopping = false
+        private set
+
     fun start(files: ConfigFiles) {
         loadItemSpawns(files.list(Settings["spawns.items"]))
         loadObjectSpawns(files.list(Settings["spawns.objects"]))
@@ -75,11 +80,16 @@ object World : Entity, VariableStore, Runnable, KoinComponent {
     }
 
     fun shutdown() {
-        // Don't want to do Players.clear() otherwise don't know who to save.
-        for (player in Players) {
-            player["logged_out"] = true
-            Despawn.player(player)
+        stopping = true
+        try {
+            // Don't want to do Players.clear() otherwise don't know who to save.
+            for (player in Players) {
+                player["logged_out"] = true
+                Despawn.player(player)
+            }
+            Despawn.world()
+        } finally {
+            stopping = false
         }
-        Despawn.world()
     }
 }

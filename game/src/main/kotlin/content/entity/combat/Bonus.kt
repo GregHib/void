@@ -2,6 +2,7 @@ package content.entity.combat
 
 import content.entity.combat.hit.Hit
 import content.skill.melee.weapon.attackStyle
+import content.skill.slayer.categories
 import content.skill.slayer.isTask
 import content.skill.slayer.slayerTask
 import content.skill.slayer.undead
@@ -36,6 +37,9 @@ object Bonus {
         if (source.slayerTask == "nothing" || !source.isTask(target)) {
             return value
         }
+        // https://runescape.wiki/w/Dragon_slayer_gloves?oldid=4996165
+        val gloves = !damage && target is NPC && source.equipped(EquipSlot.Hands).id == "dragon_slayer_gloves" && target.categories.any { it.endsWith("dragons") }
+        val value = if (gloves) (value * 1.1).toInt() else value
         val helm = source.equipped(EquipSlot.Hat).id
         if (Hit.meleeType(type) && (helm.startsWith("black_mask") || helm.startsWith("slayer_helmet") || helm.startsWith("full_slayer_helmet"))) {
             return (value * (7.0 / 6.0)).toInt()

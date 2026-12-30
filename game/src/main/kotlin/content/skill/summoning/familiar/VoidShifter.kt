@@ -4,6 +4,7 @@ import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.minigame.fist_of_guthix.FogRestrictions.Companion.competing
 import content.skill.summoning.follower
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -16,7 +17,7 @@ class VoidShifter : Script {
         // Emergency shift - once the owner's life points drop below 10% the shifter yanks them to the
         // safety of the Void Knights' Outpost (the same courtyard its Call to Arms teleports to).
         levelChanged(Skill.Constitution) { skill, _, to ->
-            if (follower?.id == "void_shifter_familiar" && to > 0 && to < levels.getMax(skill) / 10) {
+            if (follower?.id == "void_shifter_familiar" && to > 0 && to < levels.getMax(skill) / 10 && !competing) {
                 tele(2659, 2658, 0)
                 message("Your void shifter teleports you to safety.")
             }

@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import content.entity.combat.Bonus
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.equip.Equipment
+import content.minigame.fist_of_guthix.FogWares
+import content.minigame.fist_of_guthix.fogMatch
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.Weapon
 import content.skill.melee.weapon.weapon
@@ -101,6 +103,7 @@ object Hit {
         if (offense) {
             rating = Bonus.slayerModifier(source, target, type, rating, damage = false)
             rating = Weapon.specialRatingModifiers(source, type, weapon, special, rating)
+            rating = FogWares.bindingModifier(source, type, rating)
         } else if (target is Player) {
             // Iron/steel titan and wolpertinger passives make their owner harder to hit.
             rating = (rating * target.familiarDefenceMultiplier(type, meleeType(type))).toInt()
@@ -118,9 +121,9 @@ object Hit {
     }
 
     private fun effectiveLevel(character: Character, skill: Skill, type: String, accuracy: Boolean): Int {
-        var level = character.levels.get(skill)
+        var level = level(character, skill)
         if (!accuracy && type == "magic" && character is Player) {
-            level = (level * 0.3 + floor(character.levels.get(Skill.Magic) * 0.7)).toInt()
+            level = (level * 0.3 + floor(level(character, Skill.Magic) * 0.7)).toInt()
         }
         level = Prayer.effectiveLevelModifier(character, skill, accuracy, level)
         if (skill == Skill.Magic && Equipment.hasVoidEffect(character)) {
@@ -136,6 +139,11 @@ object Hit {
             logger.debug { message }
         }
         return level
+    }
+
+    private fun level(character: Character, skill: Skill): Int {
+        val level = character.levels.get(skill)
+        return (character as? Player)?.fogMatch?.weaken(character, level) ?: level
     }
 
     fun meleeType(type: String) = type == "melee" || type == "stab" || type == "crush" || type == "slash" || type == "typeless_stab" || type == "typeless_crush" || type == "typeless_slash"

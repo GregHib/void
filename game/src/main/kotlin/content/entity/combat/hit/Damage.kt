@@ -6,6 +6,7 @@ import content.entity.combat.Target
 import content.entity.player.combat.special.specialAttack
 import content.entity.player.effect.Dragonfire
 import content.entity.player.equip.Equipment
+import content.minigame.fist_of_guthix.fogMatch
 import content.skill.magic.spell.Spell
 import content.skill.magic.spell.spell
 import content.skill.melee.armour.barrows.BarrowsArmour
@@ -119,6 +120,9 @@ object Damage {
 
     private fun effectiveLevel(character: Character, skill: Skill): Int {
         var level = character.levels.get(skill)
+        if (character is Player) {
+            level = character.fogMatch?.weaken(character, level) ?: level
+        }
         if (skill != Skill.Magic) {
             level = Prayer.effectiveLevelModifier(character, skill, false, level)
         }

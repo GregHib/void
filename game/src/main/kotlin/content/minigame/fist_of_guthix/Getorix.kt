@@ -30,10 +30,6 @@ class Getorix : Script {
                 npc<Angry>("Don't argue, just go and talk to her. And be polite.")
             }
         }
-
-        objectOperate("Enter", "fist_of_guthix_lobby_passageway", handler = ::enterPassageway)
-        objectOperate("Go-through", "fist_of_guthix_lobby_passageway", handler = ::enterPassageway)
-        objectOperate("Pass-through", "fist_of_guthix_lobby_passageway", handler = ::enterPassageway)
     }
 
     private suspend fun Player.postFiara() {
@@ -129,14 +125,6 @@ class Getorix : Script {
                 }
             }
             option<Neutral>("I'd better get going.")
-        }
-    }
-
-    private suspend fun enterPassageway(player: Player, @Suppress("UNUSED_PARAMETER") interact: world.gregs.voidps.engine.entity.character.mode.interact.PlayerOnObjectInteract) {
-        with(player) {
-            if (!hasCompletedFiaraWhatIsThisPlaceDialogue()) {
-                npc<Angry>("getorix", "You cannot go in there unless you've talked to Lady Fiara!")
-            }
         }
     }
 

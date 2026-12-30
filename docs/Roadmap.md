@@ -17,7 +17,6 @@ General long term direction, see the [project board](https://github.com/users/Gr
 - Pest Control
 - Clue Scrolls
 - Soul Wars
-- Fist of Guthix
 
 ## Recently Completed
 
