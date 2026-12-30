@@ -52,6 +52,7 @@ import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level.hasRequirements
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.add
@@ -107,6 +108,11 @@ class BountyBotsTest : WorldTest() {
                 assertEquals(expected, food, role.id)
                 for (slot in listOf(EquipSlot.Weapon, EquipSlot.Chest, EquipSlot.Legs, EquipSlot.Feet)) {
                     assertTrue(player.equipped(slot).isNotEmpty()) { "${role.id} has no $slot" }
+                }
+                for (item in player.inventory.items) {
+                    if (item.isNotEmpty() && item.def.contains("special_energy")) {
+                        assertTrue(player.hasRequirements(item)) { "${role.id} can't wield ${item.id}" }
+                    }
                 }
             }
         }
@@ -343,6 +349,32 @@ class BountyBotsTest : WorldTest() {
                 tick()
             }
             assertEquals(weapon, bot.equipped(EquipSlot.Weapon).id)
+            manager.remove(bot.bot)
+            Players.remove(bot)
+            Players.remove(enemy)
+        }
+    }
+
+    @Test
+    fun `Bots without the level for a dragon dagger finish with a granite maul`() {
+        for (role in listOf("bounty_melee_50", "bounty_melee_60", "bounty_pure_40")) {
+            val bot = bot(role, low)
+            assertTrue(bot.inventory.contains("granite_maul")) { role }
+            val weapon = bot.equipped(EquipSlot.Weapon).id
+            val shield = bot.equipped(EquipSlot.Shield).id
+            val enemy = hunted(low.addX(1), "enemy_$role", bot)
+            enemy.experience.set(Skill.Constitution, Level.experience(Skill.Constitution, 990))
+            tickIf(80) {
+                enemy.levels.set(Skill.Constitution, 420)
+                bot.specialAttackEnergy == MAX_SPECIAL_ATTACK
+            }
+            assertTrue(bot.specialAttackEnergy < MAX_SPECIAL_ATTACK) { role }
+            repeat(12) {
+                enemy.levels.set(Skill.Constitution, 990)
+                tick()
+            }
+            assertEquals(weapon, bot.equipped(EquipSlot.Weapon).id, role)
+            assertEquals(shield, bot.equipped(EquipSlot.Shield).id, role)
             manager.remove(bot.bot)
             Players.remove(bot)
             Players.remove(enemy)

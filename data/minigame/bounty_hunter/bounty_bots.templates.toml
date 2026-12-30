@@ -28,6 +28,8 @@ reactive = [
     { drink_potion = { item = "strength_potion_*", skill = "strength", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "strength", min_percent = 100 } }] } } },
     { drink_potion = { item = "attack_potion_*", skill = "attack", if = { all = [{ target = { skill_percent = { id = "constitution", min_percent = 0 } } }, { skill_percent = { id = "attack", min_percent = 100 } }] } } },
     { spec_attack = { weapon = "$finisher", if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
+    # What those without the attack level for a dragon dagger carry
+    { spec_attack = { weapon = "granite_maul", if = { target = { skill_percent = { id = "constitution", max_percent = 45 } } } } },
     { spec_attack = { if = { all = [{ target = { skill_percent = { id = "constitution", max_percent = 45 } } }, { equipment = { weapon = { id = "armadyl_godsword,saradomin_godsword,zamorak_godsword" } } }] } } },
     # Magic can't be reached with melee once it has frozen them, and goes straight through metal armour
     { switch_loadout = { counter_attacker = true, cooldown = 6, swaps_per_tick = 4 } },

@@ -44,7 +44,7 @@ inventory = [
     { id = "super_strength_4", min = 1 },
     { id = "super_defence_4", min = 1 },
     { id = "prayer_potion_4", min = 2 },
-    { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { gear = "bounty_melee_finishers", min = 1, equippable = true },
     { id = "swordfish", min = 14 },
 ]
 
@@ -156,7 +156,7 @@ inventory = [
     { id = "super_attack_4", min = 1 },
     { id = "super_strength_4", min = 1 },
     { id = "prayer_potion_4", min = 1 },
-    { id = "dragon_dagger_p++", min = 1, equippable = true },
+    { gear = "bounty_melee_finishers", min = 1, equippable = true },
     { id = "swordfish", min = 16 },
 ]
 
@@ -340,7 +340,7 @@ inventory = [
     { id = "water_rune", min = 2000 },
     { id = "earth_rune", min = 2000 },
     { id = "fire_rune", min = 2000 },
-    { id = "dragon_dagger_p++", min = 1, equippable = true, optional = true },
+    { gear = "bounty_daggers", min = 1, equippable = true, optional = true },
     { id = "swordfish", min = 14 },
 ]
 

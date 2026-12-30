@@ -510,3 +510,15 @@ items = [
     "abyssal_whip",
     "dragon_scimitar",
 ]
+
+# Carried to finish off a weak target with a special attack
+[bounty_melee_finishers]
+items = [
+    "dragon_dagger_p++",
+    "granite_maul",
+]
+
+[bounty_daggers]
+items = [
+    "dragon_dagger_p++",
+]
