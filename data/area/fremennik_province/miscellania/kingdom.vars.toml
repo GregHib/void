@@ -1,0 +1,8 @@
+# Days since 1970 when the subjects were last paid
+[kingdom_last_day]
+format = "int"
+persist = true
+
+# Managing with NPC Contact, the coffers can't be reached
+[kingdom_remote]
+format = "boolean"

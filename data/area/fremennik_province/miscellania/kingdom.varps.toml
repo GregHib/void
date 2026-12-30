@@ -1,0 +1,4 @@
+# Subjects without a job, shown by client script 1395
+[kingdom_idle]
+id = 1888
+format = "int"

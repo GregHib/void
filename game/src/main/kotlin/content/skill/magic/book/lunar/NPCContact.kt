@@ -1,5 +1,7 @@
 package content.skill.magic.book.lunar
 
+import content.area.fremennik_province.miscellania.AdvisorGhrim.Companion.advise
+import content.area.fremennik_province.miscellania.Kingdom
 import content.area.kandarin.ardougne.larryHideAndSeekChat
 import content.area.wilderness.abyss.darkMageChat
 import content.skill.magic.spell.removeSpellItems
@@ -29,7 +31,6 @@ class NPCContact : Script {
     private val hidden = listOf(
         "honest_jimmy",
         "bert",
-        "advisor_ghrim",
         "spria",
         "lanthus",
         "achtryn",
@@ -46,6 +47,7 @@ class NPCContact : Script {
         "lapalok",
         "dark_mage",
         "larry",
+        "advisor_ghrim",
     )
 
     init {
@@ -70,6 +72,10 @@ class NPCContact : Script {
                 interfaces.sendVisibility("npc_contact", "${npc}_head", false)
                 interfaces.sendVisibility("npc_contact", "${npc}_name", false)
             }
+            if (!Kingdom.regent(this)) {
+                interfaces.sendVisibility("npc_contact", "advisor_ghrim_head", false)
+                interfaces.sendVisibility("npc_contact", "advisor_ghrim_name", false)
+            }
             // The cache reuses Murphy's slot; replace him with the Abyss's dark mage
             val component = InterfaceDefinitions.getComponent("npc_contact", "dark_mage_head")
             if (component != null) {
@@ -84,6 +90,7 @@ class NPCContact : Script {
                 close("npc_contact")
                 return@interfaceOption
             }
+            val contactable = if (Kingdom.regent(this)) contactable else contactable - "advisor_ghrim"
             val contact = if (npc == "random") contactable[random.nextInt(contactable.size)] else npc
             if (contact !in contactable) {
                 return@interfaceOption
@@ -113,6 +120,10 @@ class NPCContact : Script {
             "turael", "mazchna", "vannaka", "chaeldar", "sumona", "duradel", "lapalok" -> slayerMasterChat(baseSlayerMaster(id))
             "dark_mage" -> darkMageChat()
             "larry" -> larryHideAndSeekChat()
+            "advisor_ghrim" -> {
+                set("kingdom_remote", true)
+                advise()
+            }
         }
     }
 }

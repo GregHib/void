@@ -1,0 +1,92 @@
+[kingdom_management]
+id = 391
+type = "main_screen"
+
+[.mining_add]
+id = 41
+
+[.mining_remove]
+id = 43
+
+[.herbs_add]
+id = 55
+
+[.herbs_remove]
+id = 56
+
+[.wood_add]
+id = 68
+
+[.wood_remove]
+id = 69
+
+[.fishing_add]
+id = 85
+
+[.fishing_remove]
+id = 86
+
+[.deposit]
+id = 116
+
+[.withdraw]
+id = 117
+
+[.cooked_text]
+id = 119
+
+[.cooked]
+id = 120
+
+[.hardwood_add]
+id = 122
+
+[.hardwood_remove]
+id = 123
+
+[.type_mahogany]
+id = 134
+
+[.type_teak]
+id = 135
+
+[.type_both]
+id = 136
+
+[.type_mahogany_text]
+id = 137
+
+[.type_teak_text]
+id = 138
+
+[.type_both_text]
+id = 139
+
+[.farm_add]
+id = 143
+
+[.farm_remove]
+id = 144
+
+[.crop_herbs]
+id = 155
+
+[.crop_herbs_text]
+id = 156
+
+[.crop_flax]
+id = 157
+
+[.crop_flax_text]
+id = 158
+
+[kingdom_resources]
+id = 392
+type = "main_screen"
+
+[.items]
+id = 1
+inventory = "misc_resources_collected"
+width = 10
+height = 9
+options = { Examine = 9 }

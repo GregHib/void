@@ -80,6 +80,10 @@ harpoon = ["raw_swordfish", "raw_tuna"]
 cage = ["raw_lobster"]
 harpoon = ["raw_swordfish", "raw_tuna"]
 
+[.fishing_spot_miscellania]
+cage = ["raw_lobster"]
+harpoon = ["raw_swordfish", "raw_tuna"]
+
 [.fishing_spot_jatizso]
 cage = ["raw_lobster"]
 harpoon = ["raw_swordfish", "raw_tuna"]

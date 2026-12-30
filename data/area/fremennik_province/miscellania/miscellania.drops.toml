@@ -8,6 +8,11 @@ drops = [
     { id = "garlic" },
 ]
 
+[miscellania_fish_stall_drop_table]
+drops = [
+    { table = "fish_stall_drop_table", roll = 20 },
+]
+
 [rabbit_drop_table]
 type = "all"
 drops = [

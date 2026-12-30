@@ -1,0 +1,93 @@
+# Kingdom management, https://runescape.wiki/w/Managing_Miscellania?oldid=3745236
+
+# Work done by the subjects which hasn't been collected yet
+[kingdom_points]
+id = 71
+format = "int"
+persist = true
+
+# Out of 127, 32 (25%) is as low as it falls by itself
+[kingdom_approval]
+id = 72
+format = "int"
+default = 32
+persist = true
+
+[kingdom_coffers]
+id = 74
+format = "int"
+persist = true
+
+[kingdom_killed_villager]
+id = 79
+format = "boolean"
+persist = true
+
+# Subjects working on each job
+[kingdom_wood]
+id = 81
+format = "int"
+persist = true
+
+[kingdom_herbs]
+id = 82
+format = "int"
+persist = true
+
+[kingdom_fishing]
+id = 83
+format = "int"
+persist = true
+
+[kingdom_mining]
+id = 84
+format = "int"
+persist = true
+
+[kingdom_hardwood]
+id = 2131
+format = "int"
+persist = true
+
+[kingdom_farm]
+id = 2132
+format = "int"
+persist = true
+
+[kingdom_fishing_cooked]
+id = 135
+format = "boolean"
+persist = true
+
+[kingdom_hardwood_type]
+id = 2133
+format = "list"
+values = [ "mahogany", "teak", "both" ]
+default = "mahogany"
+persist = true
+
+[kingdom_herbs_flax]
+id = 2134
+format = "boolean"
+persist = true
+
+# Steps of work done on each patch
+[kingdom_patch_weedy]
+id = 2135
+format = "int"
+
+[kingdom_patch_dry]
+id = 2136
+format = "int"
+
+[kingdom_patch_barren]
+id = 2137
+format = "int"
+
+[kingdom_patch_flax]
+id = 2138
+format = "int"
+
+[kingdom_patch_herbs]
+id = 2139
+format = "int"

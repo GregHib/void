@@ -128,7 +128,7 @@ class FremennikPostQuestTest : WorldTest() {
         player.npcOption(ghrim, "Talk-to")
         tick(2)
         player.dialogueContinue()
-        player.dialogueOption(2) // How do I manage the kingdom?
+        player.dialogueOption(3) // How do I manage the kingdom?
         player.skipDialogues()
 
         assertEquals(1, player.inventory.count("ghrims_book"))

@@ -4,6 +4,7 @@ import content.bot.chat.api.BotChatApi
 import content.entity.world.music.MusicApi
 import content.skill.prayer.PrayerApi
 import content.skill.summoning.FamiliarSpecialMoves
+import content.skill.thieving.Stole
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.get
@@ -52,6 +53,7 @@ class ContentLoader {
         Script.interfaces.add(FamiliarSpecialMoves)
         Script.interfaces.add(MusicApi)
         Script.interfaces.add(BotChatApi)
+        Script.interfaces.add(Stole)
     }
 
     private fun loadScript(name: String): Any {

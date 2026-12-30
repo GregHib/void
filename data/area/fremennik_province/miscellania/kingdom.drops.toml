@@ -1,0 +1,134 @@
+# Extras found by the subjects while working.
+# Chances: https://oldschool.runescape.wiki/w/Calculator:Miscellania_loot without the seeds which were added to Old School since 2011
+[kingdom_nests]
+roll = 100
+drops = [
+    { id = "birds_nest_seeds_1", chance = 65 },
+    { id = "birds_nest_ring", chance = 32 },
+    { id = "birds_nest_green_egg" },
+    { id = "birds_nest_blue_egg" },
+    { id = "birds_nest_red_egg" },
+]
+
+[kingdom_gems]
+roll = 58
+drops = [
+    { id = "uncut_sapphire", chance = 32 },
+    { id = "uncut_emerald", chance = 16 },
+    { id = "uncut_ruby", chance = 8 },
+    { id = "uncut_diamond", chance = 2 },
+]
+
+[kingdom_fishing_finds]
+roll = 104
+drops = [
+    { id = "uncut_sapphire", chance = 32 },
+    { id = "uncut_emerald", chance = 16 },
+    { id = "uncut_ruby", chance = 8 },
+    { id = "uncut_diamond", chance = 2 },
+    { id = "casket", chance = 32 },
+    { id = "fremennik_boots", chance = 4 },
+    { id = "gloves_fremennik", chance = 4 },
+    { id = "tooth_half_of_a_key" },
+    { id = "loop_half_of_a_key" },
+    { table = "easy_clue_scroll", chance = 4 },
+]
+
+[kingdom_herbs]
+roll = 46
+drops = [
+    { id = "grimy_tarromin", chance = 10 },
+    { id = "grimy_harralander", chance = 9 },
+    { id = "grimy_irit", chance = 6 },
+    { id = "grimy_avantoe", chance = 6 },
+    { id = "grimy_ranarr", chance = 3 },
+    { id = "grimy_kwuarm", chance = 3 },
+    { id = "grimy_cadantine", chance = 3 },
+    { id = "grimy_dwarf_weed", chance = 3 },
+    { id = "grimy_lantadyme", chance = 3 },
+]
+
+[kingdom_herb_seeds]
+roll = 1000
+drops = [
+    { id = "guam_seed", chance = 320 },
+    { id = "marrentill_seed", chance = 218 },
+    { id = "tarromin_seed", chance = 149 },
+    { id = "harralander_seed", chance = 101 },
+    { id = "ranarr_seed", chance = 69 },
+    { id = "toadflax_seed", chance = 47 },
+    { id = "irit_seed", chance = 32 },
+    { id = "avantoe_seed", chance = 22 },
+    { id = "kwuarm_seed", chance = 15 },
+    { id = "snapdragon_seed", chance = 10 },
+    { id = "cadantine_seed", chance = 7 },
+    { id = "lantadyme_seed", chance = 5 },
+    { id = "dwarf_weed_seed", chance = 3 },
+    { id = "torstol_seed", chance = 2 },
+]
+
+[kingdom_seeds]
+roll = 8818923
+drops = [
+    { id = "potato_seed", chance = 1567735 },
+    { id = "onion_seed", chance = 1180708 },
+    { id = "cabbage_seed", chance = 619972 },
+    { id = "tomato_seed", chance = 561932 },
+    { id = "barley_seed", chance = 497148 },
+    { id = "hammerstone_seed", chance = 494318 },
+    { id = "marigold_seed", chance = 409668 },
+    { id = "asgarnian_seed", chance = 369067 },
+    { id = "jute_seed", chance = 368455 },
+    { id = "redberry_seed", chance = 343409 },
+    { id = "nasturtium_seed", chance = 270351 },
+    { id = "yanillian_seed", chance = 245383 },
+    { id = "cadavaberry_seed", chance = 242164 },
+    { id = "sweetcorn_seed", chance = 197249 },
+    { id = "rosemary_seed", chance = 173977 },
+    { id = "dwellberry_seed", chance = 172110 },
+    { id = "guam_seed", chance = 135320 },
+    { id = "woad_seed", chance = 129804 },
+    { id = "krandorian_seed", chance = 122649 },
+    { id = "limpwurt_seed", chance = 103567 },
+    { id = "strawberry_seed", chance = 97042 },
+    { id = "marrentill_seed", chance = 93062 },
+    { id = "jangerberry_seed", chance = 69567 },
+    { id = "wildblood_seed", chance = 62976 },
+    { id = "tarromin_seed", chance = 62551 },
+    { id = "watermelon_seed", chance = 47071 },
+    { id = "harralander_seed", chance = 43198 },
+    { id = "whiteberry_seed", chance = 24586 },
+    { id = "toadflax_seed", chance = 19990 },
+    { id = "bittercap_mushroom_spore", chance = 19266 },
+    { id = "irit_seed", chance = 14019 },
+    { id = "belladonna_seed", chance = 11594 },
+    { id = "avantoe_seed", chance = 9229 },
+    { id = "poison_ivy_seed", chance = 9199 },
+    { id = "cactus_seed", chance = 7850 },
+    { id = "kwuarm_seed", chance = 6599 },
+    { id = "ranarr_seed", chance = 5305 },
+    { id = "snapdragon_seed", chance = 3901 },
+    { id = "cadantine_seed", chance = 2817 },
+    { id = "lantadyme_seed", chance = 2097 },
+    { id = "dwarf_weed_seed", chance = 1208 },
+    { id = "torstol_seed", chance = 810 },
+]
+
+[kingdom_tree_seeds]
+roll = 992
+drops = [
+    { id = "acorn", chance = 214 },
+    { id = "apple_tree_seed", chance = 170 },
+    { id = "willow_seed", chance = 135 },
+    { id = "banana_tree_seed", chance = 108 },
+    { id = "orange_tree_seed", chance = 85 },
+    { id = "curry_tree_seed", chance = 68 },
+    { id = "maple_seed", chance = 54 },
+    { id = "pineapple_seed", chance = 42 },
+    { id = "papaya_tree_seed", chance = 34 },
+    { id = "yew_seed", chance = 27 },
+    { id = "palm_tree_seed", chance = 22 },
+    { id = "calquat_tree_seed", chance = 17 },
+    { id = "spirit_seed", chance = 11 },
+    { id = "magic_seed", chance = 5 },
+]

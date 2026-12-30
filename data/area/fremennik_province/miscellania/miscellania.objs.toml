@@ -13,3 +13,79 @@ examine = "Always a source of good bargains."
 [misc_dummy_coalrock1]
 id = 4676
 examine = "A rocky outcrop."
+
+[miscellania_fish_stall]
+id = 4705
+empty = "viking_market_stall_empty"
+level = 42
+exp = 42.0
+restock = 12
+examine = "There's something fishy about this stall."
+
+# The King's garden, tended by Gardener Gunnhild
+[kingdom_patch_flax]
+id = 15079
+
+[kingdom_patch_flax_0]
+id = 15075
+
+[kingdom_patch_flax_1]
+id = 15076
+
+[kingdom_patch_flax_2]
+id = 15077
+
+[kingdom_patch_flax_3]
+id = 15078
+
+[kingdom_patch_herbs]
+id = 15084
+
+[kingdom_patch_herbs_0]
+id = 15080
+
+[kingdom_patch_herbs_1]
+id = 15081
+
+[kingdom_patch_herbs_2]
+id = 15082
+
+[kingdom_patch_herbs_3]
+id = 15083
+
+# The Queen's farm, tended by Farmer Fromund
+[kingdom_patch_weedy]
+id = 15067
+
+[kingdom_patch_weedy_0]
+id = 15063
+
+[kingdom_patch_weedy_1]
+id = 15064
+
+[kingdom_patch_weedy_2]
+id = 15065
+
+[kingdom_patch_weedy_3]
+id = 15066
+
+[kingdom_patch_dry]
+id = 15071
+
+[kingdom_patch_dry_0]
+id = 15068
+
+[kingdom_patch_dry_1]
+id = 15069
+
+[kingdom_patch_dry_2]
+id = 15070
+
+[kingdom_patch_barren]
+id = 15074
+
+[kingdom_patch_barren_0]
+id = 15072
+
+[kingdom_patch_barren_1]
+id = 15073
