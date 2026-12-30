@@ -12,6 +12,7 @@ import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.move.Moved
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.appearance
@@ -129,6 +130,11 @@ class AccountManager(
      */
     suspend fun logout(player: Player, safely: Boolean, toLobby: Boolean = false) {
         if (player["logged_out", false]) {
+            return
+        }
+        if (player in Lobby) {
+            player.client?.logout()
+            player.client?.disconnect()
             return
         }
         if (safely && player.delayed) {

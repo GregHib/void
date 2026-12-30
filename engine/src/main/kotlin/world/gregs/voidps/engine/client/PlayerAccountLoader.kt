@@ -67,9 +67,9 @@ class PlayerAccountLoader(
      * @return flow of instructions for the player to be controlled with
      */
     override suspend fun load(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
+        val username = storedName(username)
         try {
-            lobbyStorage.await(username)
-            if (!awaitDeparture(username) && saveQueue.saving(username)) {
+            if (!awaitDeparture(username) && (saveQueue.saving(username) || lobbyStorage.saving(username))) {
                 client.disconnect(Response.ACCOUNT_ONLINE)
                 return null
             }
@@ -106,7 +106,7 @@ class PlayerAccountLoader(
             client.disconnect(Response.GAME_UPDATE)
             return null
         }
-        lobbyStorage.await(username)
+        val username = storedName(username)
         if (!awaitDeparture(username)) {
             client.disconnect(Response.ACCOUNT_ONLINE)
             return null
@@ -142,6 +142,8 @@ class PlayerAccountLoader(
                     // While still in the lobby as others are told where they left from
                     Despawn.lobby(player)
                     Lobby.remove(player)
+                    // Others can change them too, by kicking them from a channel
+                    lobbyStorage.save(player)
                 }
             }
         }
@@ -175,11 +177,17 @@ class PlayerAccountLoader(
      * The client starts a new connection if it hasn't had a response after 5 seconds.
      */
     private suspend fun awaitDeparture(username: String): Boolean = withTimeoutOrNull(4_000L) {
+        lobbyStorage.await(username)
         while (saveQueue.saving(username) || withContext(gameContext) { Players.findByAccount(username) != null }) {
             delay(50)
         }
         true
     } ?: false
+
+    /**
+     * Players can type their name in a different case than their account was created with
+     */
+    private fun storedName(username: String) = accountDefinitions.getByAccount(username)?.accountName ?: username
 
     private fun updateLastLogin(player: Player, client: Client) {
         // The client counts days from 27 February 2002

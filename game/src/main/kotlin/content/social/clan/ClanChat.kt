@@ -159,6 +159,10 @@ class ClanChat(
             }
         }
 
+        if (player["clan_chat", ""] != clan.owner) {
+            // Channels are left without knowing about it when moving from the world to the lobby
+            player["loot_share"] = false
+        }
         player.clan = clan
         player["clan_chat"] = clan.owner
         clan.members.add(player)

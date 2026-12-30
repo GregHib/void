@@ -17,12 +17,15 @@ import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.data.exchange.Claim
 import world.gregs.voidps.engine.data.exchange.OpenOffers
 import world.gregs.voidps.engine.data.exchange.PriceHistory
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
+import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.script.KoinMock
 import world.gregs.voidps.type.Tile
+import kotlin.concurrent.thread
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -41,6 +44,7 @@ internal class AccountStorageTest : KoinMock() {
     )
 
     private lateinit var storage: AccountStorage
+    private lateinit var files: Storage
     private lateinit var saveQueue: SaveQueue
     private val saved = mutableMapOf<String, PlayerSave>()
     private var writes = 0
@@ -58,7 +62,7 @@ internal class AccountStorageTest : KoinMock() {
         Settings.load(mapOf("storage.disabled" to "false"))
         VariableDefinitions.set(mapOf("display_name" to VariableDefinition.CustomVariableDefinition(StringValues, null, persistent = true)))
         val dispatcher = UnconfinedTestDispatcher()
-        val files = object : Storage {
+        files = object : Storage {
             override fun names(): Map<String, AccountDefinition> = emptyMap()
 
             override fun clans(): Map<String, Clan> = emptyMap()
@@ -107,6 +111,7 @@ internal class AccountStorageTest : KoinMock() {
     @AfterEach
     fun teardown() {
         Players.clear()
+        Lobby.clear()
         online = null
     }
 
@@ -130,6 +135,30 @@ internal class AccountStorageTest : KoinMock() {
         assertEquals("new", definitions.getByAccount("bob")?.passwordHash)
         assertTrue(saveQueue.saving("bob"))
         assertEquals(0, writes)
+    }
+
+    @Test
+    fun `Player in the lobby is edited in memory and storage`() = runTest {
+        val player = Player(accountName = "bob", passwordHash = "old")
+        Lobby.add(player)
+        var edits = 0
+
+        assertTrue(storage.edit("bob", { edits++ }, password))
+
+        assertEquals(1, edits)
+        assertEquals("new", saved["bob"]?.password)
+        assertFalse(saveQueue.saving("bob"))
+    }
+
+    @Test
+    fun `Offline edits of an account happen one at a time`() {
+        val offline = OfflineStorage(object : Storage by files {
+            override fun load(accountName: String) = files.load(accountName).also { Thread.sleep(1) }
+        })
+        val threads = List(20) { i -> thread { offline.edit("bob") { it.copy(friends = it.friends + ("friend$i" to ClanRank.Friend)) } } }
+        threads.forEach { it.join() }
+
+        assertEquals(20, saved["bob"]?.friends?.size)
     }
 
     @Test

@@ -5,6 +5,7 @@ import content.bot.chat.BotChatModel
 import content.entity.obj.ObjectTeleportLoader
 import content.entity.player.modal.book.BooksLoader
 import content.entity.world.music.MusicTrackLoader
+import content.social.report.Punishments
 import content.social.trade.exchange.GrandExchange
 import content.social.trade.exchange.history.ExchangeHistory
 import org.koin.dsl.module
@@ -21,6 +22,7 @@ import java.io.File
 
 fun gameModule(files: ConfigFiles) = module {
     single { Reports(get()) }
+    single { Punishments(get(), get(), get()) }
     single(createdAtStart = true) { BotManager().load(files) }
     single { BotChatModel().load(files, get()) }
     single { InstructionHandlers(InterfaceHandler(get())) }

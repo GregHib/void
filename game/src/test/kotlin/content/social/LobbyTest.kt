@@ -4,12 +4,18 @@ import WorldTest
 import content.bot.Bot
 import content.social.clan.clan
 import content.social.clan.ownClan
+import content.social.report.PERMANENT
+import content.social.report.epochSeconds
+import content.social.report.isMuted
 import io.mockk.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.PlayerAccountLoader
+import world.gregs.voidps.engine.client.command.Commands
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.AccountStorage
 import world.gregs.voidps.engine.data.LobbyStorage
@@ -18,9 +24,12 @@ import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
+import world.gregs.voidps.engine.entity.character.player.rename
+import world.gregs.voidps.engine.entity.character.player.rights
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.client.Instruction
@@ -33,6 +42,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class LobbyTest : WorldTest() {
 
@@ -155,6 +165,110 @@ internal class LobbyTest : WorldTest() {
         assertEquals("off", save.variables["public_status"])
         assertEquals("friends", save.variables["private_status"])
         assertEquals("off", save.variables["trade_status"])
+    }
+
+    @Test
+    fun `Muted from the lobby`() = runBlocking<Unit> {
+        val moderator = createPlayer(name = "moderator")
+        moderator.rights = PlayerRights.Mod
+        val (_, client) = createClient("player")
+        val (idler, idlerClient) = joinLobby("idler")
+
+        Commands.call(moderator, "mute idler 5")
+        idler.send(ChatPrivate("player", "hello"))
+        tick()
+
+        assertTrue(idler.isMuted)
+        verify(exactly = 0) { client.privateChatFrom(any(), any(), any()) }
+        val variables = get<Storage>().load("idler")!!.variables
+        assertTrue(variables["muted_until"] as Int > epochSeconds())
+        assertEquals(1, (variables["black_marks"] as List<*>).size)
+
+        Commands.call(moderator, "unmute idler")
+        assertFalse(idler.isMuted)
+        leave(idlerClient)
+        assertNull(get<Storage>().load("idler")!!.variables["muted_until"])
+    }
+
+    @Test
+    fun `Reported from the lobby by a moderator`() = runBlocking<Unit> {
+        val moderator = createPlayer(name = "moderator")
+        moderator.rights = PlayerRights.Mod
+        val (idler, _) = joinLobby("idler")
+
+        moderator.send(ReportAbuse("idler", 16, 1, ""))
+        tick()
+
+        withTimeout(5_000) {
+            while (get<Storage>().load("idler")!!.variables["muted_until"] == null) {
+                delay(10)
+            }
+        }
+        assertTrue(idler.isMuted)
+    }
+
+    @Test
+    fun `Banned from the lobby`() = runBlocking<Unit> {
+        val moderator = createPlayer(name = "moderator")
+        moderator.rights = PlayerRights.Mod
+        val (_, client) = joinLobby("idler")
+
+        Commands.call(moderator, "ban idler 5")
+        leave(client)
+        get<LobbyStorage>().await("idler")
+
+        coVerify { client.disconnect() }
+        assertTrue(get<Storage>().load("idler")!!.variables["banned_until"] as Int > epochSeconds())
+    }
+
+    @Test
+    fun `Permanent mutes need enough black marks`() = runBlocking<Unit> {
+        val moderator = createPlayer(name = "moderator")
+        moderator.rights = PlayerRights.Mod
+        val (idler, _) = joinLobby("idler")
+
+        Commands.call(moderator, "perm_mute idler")
+        assertFalse(idler.isMuted)
+
+        get<AccountStorage>().edit("idler", online = { it["black_marks"] = List(10) { "7:$PERMANENT" } }) { it.copy(variables = it.variables + ("black_marks" to List(10) { "7:$PERMANENT" })) }
+        Commands.call(moderator, "perm_mute idler")
+        assertTrue(idler.isMuted)
+        assertEquals(PERMANENT, get<Storage>().load("idler")!!.variables["muted_until"])
+    }
+
+    @Test
+    fun `Renamed in the lobby`() = runBlocking<Unit> {
+        val (player, client) = createClient("player")
+        player.friends["idler"] = ClanRank.Friend
+        val (idler, _) = joinLobby("idler")
+
+        idler.rename("sleeper")
+
+        assertEquals(idler, Lobby.find("sleeper"))
+        verify { client.sendFriendsList(match { it.single().name == "sleeper" && it.single().renamed && it.single().worldName == "Lobby" }) }
+        get<AccountDefinitions>().remove("idler")
+    }
+
+    @Test
+    fun `Kicked from friends chat in the lobby`() = runBlocking<Unit> {
+        val owner = createPlayer(name = "owner")
+        owner.ownClan?.name = "channel"
+        val (idler, client) = joinLobby("idler") { it.copy(variables = it.variables + ("loot_share" to true)) }
+        owner.send(ClanChatJoin("owner"))
+        idler.send(ClanChatJoin("owner"))
+        tick()
+        get<LobbyStorage>().await("idler")
+        val joined = get<Storage>().load("idler")!!
+        assertEquals("owner", joined.variables["clan_chat"])
+        assertNull(joined.variables["loot_share"])
+
+        owner.send(ClanChatKick("idler"))
+        tick()
+        assertNull(idler.clan)
+        leave(client)
+        get<LobbyStorage>().await("idler")
+
+        assertNull(get<Storage>().load("idler")!!.variables["clan_chat"])
     }
 
     @Test

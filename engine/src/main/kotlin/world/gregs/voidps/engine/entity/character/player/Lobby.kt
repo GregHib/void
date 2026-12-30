@@ -30,6 +30,8 @@ object Lobby : Iterable<Player> {
         return players.firstOrNull { it.name.equals(displayName, ignoreCase = true) }
     }
 
+    fun findByAccount(name: String): Player? = players.firstOrNull { it.accountName == name }
+
     fun clear() = players.clear()
 
     /**

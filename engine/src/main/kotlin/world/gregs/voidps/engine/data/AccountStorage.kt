@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 
@@ -11,6 +12,7 @@ import world.gregs.voidps.engine.entity.character.player.Players
  * Changes accounts whether their player is online or offline.
  * Online players are edited in memory and queued for saving; offline accounts are edited in [storage],
  * or in the save queue if their player has only just logged out, and their [definitions] entry is kept in step.
+ * Players in the lobby are both, as only part of their account is saved from there.
  */
 class AccountStorage(
     private val storage: OfflineStorage,
@@ -27,13 +29,23 @@ class AccountStorage(
      */
     suspend fun edit(accountName: String, online: suspend (Player) -> Unit, offline: (PlayerSave) -> PlayerSave): Boolean {
         val name = definitions.getByAccount(accountName)?.accountName ?: return false
-        if (withContext(gameContext) { editLive(name, online, offline) }) {
+        var lobby: Player? = null
+        val live = withContext(gameContext) {
+            editLive(name, online, offline).also {
+                if (!it) {
+                    lobby = Lobby.findByAccount(name)
+                    lobby?.let { player -> online(player) }
+                }
+            }
+        }
+        if (live) {
             return true
         }
         val save = withContext(io) { storage.edit(name, offline) } ?: return false
         withContext(gameContext) {
             // Logged in or out while the save was being written so their copy will overwrite it
             if (!editLive(name, online, offline)) {
+                Lobby.findByAccount(name)?.takeIf { it !== lobby }?.let { online(it) }
                 update(save)
             }
         }
