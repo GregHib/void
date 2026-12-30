@@ -1,0 +1,4 @@
+# A crew member's share of the last trip, left in the net at Port Khazard until it's collected
+[trawler_rewardinv]
+id = 0
+stack = "Always"

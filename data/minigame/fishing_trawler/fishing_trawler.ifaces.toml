@@ -1,0 +1,26 @@
+[fishing_trawler_overlay]
+id = 15
+type = "game_screen_overlay"
+
+[fishing_trawler_help]
+id = 368
+
+[.close]
+id = 35
+
+[fishing_trawler_catch]
+id = 367
+
+[.close]
+id = 14
+
+[.deposit_box]
+id = 15
+
+[.deposit_text]
+id = 16
+
+[.items]
+id = 18
+inventory = "trawler_rewardinv"
+options = { Withdraw = 0, "Withdraw-All" = 1, Examine = 9 }

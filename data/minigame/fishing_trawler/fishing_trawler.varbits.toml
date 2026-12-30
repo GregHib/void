@@ -1,0 +1,7 @@
+[fishing_trawler_activity]
+id = 651
+format = "int"
+
+[fishing_trawler_activity_warning]
+id = 652
+format = "boolean"

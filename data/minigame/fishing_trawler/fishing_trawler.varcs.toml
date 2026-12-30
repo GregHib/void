@@ -1,0 +1,23 @@
+# Read by the overlay's scripts, 2437 to 2441
+
+# 1, 2 and 3 fill the water bar at 100, 125 and 150 water, anything higher at 175
+[fishing_trawler_crew_size]
+id = 816
+format = "int"
+
+[fishing_trawler_water_level]
+id = 817
+format = "int"
+
+[fishing_trawler_net_ripped]
+id = 818
+format = "boolean"
+
+# Counted in half fish
+[fishing_trawler_total_catch]
+id = 819
+format = "int"
+
+[fishing_trawler_minutes]
+id = 820
+format = "int"

@@ -1,6 +1,7 @@
 package content.skill.fletching
 
 import content.entity.player.dialogue.type.makeAmount
+import content.minigame.fishing_trawler.FishingTrawler
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -16,6 +17,9 @@ class HeadlessArrows : Script {
 
     init {
         itemOnItem("feather", "arrow_shaft") { fromItem, toItem ->
+            if (FishingTrawler.skillBlocked(this)) {
+                return@itemOnItem
+            }
             if (fromItem.amount <= 15 || toItem.amount <= 15) {
                 val amountToMake = minOf(fromItem.amount, toItem.amount)
                 makeHeadlessArrows(this, "headless_arrow", amountToMake)

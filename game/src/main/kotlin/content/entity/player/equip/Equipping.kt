@@ -140,6 +140,9 @@ class Equipping : Script {
         private fun getOtherHandSlot(slot: EquipSlot) = if (slot == EquipSlot.Shield) EquipSlot.Weapon else EquipSlot.Shield
 
         private fun updateWeaponEmote(player: Player) {
+            if (player["fishing_trawler_swimming", false]) {
+                return
+            }
             val weapon = player.equipped(EquipSlot.Weapon)
             val emote = weapon.def["render_emote", 1426]
             player.appearance.emote = emote

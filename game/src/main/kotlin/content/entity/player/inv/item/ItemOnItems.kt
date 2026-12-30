@@ -2,6 +2,7 @@ package content.entity.player.inv.item
 
 import content.entity.combat.underAttack
 import content.entity.player.dialogue.type.makeAmount
+import content.minigame.fishing_trawler.FishingTrawler
 import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -37,6 +38,9 @@ class ItemOnItems(val itemOnItemDefs: ItemOnItemDefinitions) : Script {
             val available = itemOnItemDefs.getOrNull(fromItem, toItem)?.filter { !it.members || World.members }
             if (available.isNullOrEmpty()) {
                 noInterest()
+                return@itemOnItem
+            }
+            if (available.any { it.skill == Skill.Fletching } && FishingTrawler.skillBlocked(this)) {
                 return@itemOnItem
             }
             val overlaps = available.filter { it.variable.isEmpty() || contains(it.variable) }
