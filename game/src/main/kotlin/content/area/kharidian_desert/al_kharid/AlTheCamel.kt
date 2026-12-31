@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -22,7 +23,10 @@ import java.util.concurrent.TimeUnit
 class AlTheCamel : Script {
 
     init {
-        npcOperate("Talk-to", "*camel") {
+        npcOperate("Talk-to", "*camel") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             if (equipped(EquipSlot.Amulet).id == "camulet") {
                 choice("What would you like to do?") {
                     option("Ask the camel about its dung.") {

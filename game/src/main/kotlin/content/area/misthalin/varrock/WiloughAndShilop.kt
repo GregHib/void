@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Bored
 import content.entity.player.dialogue.Confused
@@ -27,6 +28,9 @@ import world.gregs.voidps.engine.inv.remove
 class WiloughAndShilop : Script {
     init {
         npcOperate("Talk-to", "wilough,shilop") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("gertrudes_cat")) {
                 "completed" -> gertrudePostQuest(target)
                 "spoke_to_gertrude" -> lookingForInformationBranch(target)

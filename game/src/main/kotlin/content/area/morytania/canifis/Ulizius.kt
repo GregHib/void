@@ -1,5 +1,6 @@
 package content.area.morytania.canifis
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.obj.door.enterDoor
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -18,7 +19,10 @@ import world.gregs.voidps.type.Region
 
 class Ulizius : Script {
     init {
-        npcOperate("Talk-to", "ulizius") {
+        npcOperate("Talk-to", "ulizius") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Neutral>("Hello there.")
             npc<Scared>("What... Oh, don't creep up on me like that... I thought you were a Ghast!")
             canIGoThrough()

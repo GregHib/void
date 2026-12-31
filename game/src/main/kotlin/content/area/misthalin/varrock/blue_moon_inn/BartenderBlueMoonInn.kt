@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.blue_moon_inn
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.combat.hit.damage
 import content.entity.npc.shop.buy
 import content.entity.player.dialogue.Angry
@@ -23,6 +24,9 @@ class BartenderBlueMoonInn : Script {
     init {
         npcApproach("Talk-to", "bartender_blue_moon_inn") { (target) ->
             approachRange(5)
+            if (ClueScroll.challenge(this, target)) {
+                return@npcApproach
+            }
             npc<Quiz>("What can I do yer for?")
             choice {
                 option<Neutral>("A glass of your finest ale please.") {

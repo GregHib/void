@@ -1,5 +1,6 @@
 package content.area.misthalin.draynor_village
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
 import content.quest.quest
@@ -17,7 +18,10 @@ import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 class Ned : Script {
 
     init {
-        npcOperate("Talk-to", "ned") {
+        npcOperate("Talk-to", "ned") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Happy>("Why, hello there, ${if (male) "lad" else "lass"}. Me friends call me Ned. I was a man of the sea, but it's past me now. Could I be making or selling you some rope?")
             choice {
                 otherThings(this@npcOperate)

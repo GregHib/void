@@ -1,5 +1,6 @@
 package content.area.kandarin.catherby
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -10,7 +11,10 @@ import world.gregs.voidps.engine.Script
 class Arheins : Script {
 
     init {
-        npcOperate("Talk-to", "arhein") {
+        npcOperate("Talk-to", "arhein") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Neutral>("Hello! Would you like to trade?")
 
             choice {

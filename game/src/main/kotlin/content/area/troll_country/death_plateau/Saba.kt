@@ -1,5 +1,6 @@
 package content.area.troll_country.death_plateau
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -15,7 +16,10 @@ import world.gregs.voidps.engine.Script
 class Saba : Script {
 
     init {
-        npcOperate("Talk-to", "saba") {
+        npcOperate("Talk-to", "saba") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             if (!questCompleted("death_plateau")) {
                 player<Neutral>("Hello!")
                 npc<Angry>("Why won't people leave me alone?!")

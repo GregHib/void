@@ -40,14 +40,9 @@ interface Operation {
     }
 
     /**
-     * Take over an npc or object interaction, whatever the option, from its own handlers while [condition] is met
+     * Take over an object interaction, whatever the option, from its own handlers while [condition] is met
      * Also applies to approach interactions when the target has any
      */
-    fun npcIntercept(condition: Player.(PlayerOnNPCInteract) -> Boolean, handler: suspend Player.(PlayerOnNPCInteract) -> Unit) {
-        Script.checkLoading()
-        npcIntercepts.add(condition to handler)
-    }
-
     fun objectIntercept(condition: Player.(PlayerOnObjectInteract) -> Boolean, handler: suspend Player.(PlayerOnObjectInteract) -> Unit) {
         Script.checkLoading()
         objectIntercepts.add(condition to handler)
@@ -186,11 +181,9 @@ interface Operation {
         // Don't call arriveDelay before an object interaction
         val noDelays = mutableSetOf<String>()
 
-        val npcIntercepts = mutableListOf<Pair<Player.(PlayerOnNPCInteract) -> Boolean, suspend Player.(PlayerOnNPCInteract) -> Unit>>()
         val objectIntercepts = mutableListOf<Pair<Player.(PlayerOnObjectInteract) -> Boolean, suspend Player.(PlayerOnObjectInteract) -> Unit>>()
 
         override fun close() {
-            npcIntercepts.clear()
             objectIntercepts.clear()
             playerPlayer.clear()
             onPlayer.clear()

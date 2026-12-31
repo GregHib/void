@@ -1,5 +1,6 @@
 package content.area.kandarin.ardougne.witchaven
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
@@ -10,7 +11,10 @@ class Caroline : Script {
 
     init {
         // https://runescape.wiki/w/Transcript:Caroline (After Kennith's Concerns)
-        npcOperate("Talk-to", "caroline_witchaven_5") {
+        npcOperate("Talk-to", "caroline_witchaven_5") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Neutral>("Hello again, Caroline. Are you all rested after your ordeal?")
             npc<Happy>("Yes, I'm feeling much better, thank you. Kennith is doing well out on the platform too.")
             player<Happy>("I'm glad to hear it. I hope he's behaving himself!")

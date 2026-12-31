@@ -1,5 +1,6 @@
 package content.area.karamja.brimhaven
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -20,7 +21,10 @@ import world.gregs.voidps.engine.inv.remove
 
 class CapnIzzy : Script {
     init {
-        npcOperate("Talk-to", "capn_izzy_no_beard_brimhaven") {
+        npcOperate("Talk-to", "capn_izzy_no_beard_brimhaven") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Happy>("Ahoy Cap'n!")
             npc<Happy>("Ahoy there!")
             npc<Quiz>("parrot_brimhaven", "Avast ye scurvy swabs!")

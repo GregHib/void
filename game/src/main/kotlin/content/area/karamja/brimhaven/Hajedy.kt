@@ -1,5 +1,6 @@
 package content.area.karamja.brimhaven
 
+import content.activity.treasure_trails.ClueScroll
 import content.area.karamja.shilo_village.Vigroy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -12,7 +13,10 @@ import world.gregs.voidps.type.Tile
 
 class Hajedy : Script {
     init {
-        npcOperate("Talk-to", "hajedy_brimhaven") {
+        npcOperate("Talk-to", "hajedy_brimhaven") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             offerCartRide()
         }
 

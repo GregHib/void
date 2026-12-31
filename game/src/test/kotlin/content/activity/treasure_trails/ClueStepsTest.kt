@@ -2,10 +2,12 @@ package content.activity.treasure_trails
 
 import WorldTest
 import net.pearx.kasechange.toSnakeCase
+import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.StepValidator
 import org.rsmod.game.pathfinder.collision.CollisionStrategies
+import skipDialogues
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.FontDefinitions
@@ -21,7 +23,10 @@ import world.gregs.voidps.engine.entity.item.drop.ItemDrop
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.event.wildcardEquals
 import world.gregs.voidps.engine.get
+import world.gregs.voidps.engine.inv.add
+import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.collision.canFit
+import world.gregs.voidps.type.Tile
 
 /**
  * Checks every clue can be solved with what's in the world
@@ -83,6 +88,27 @@ class ClueStepsTest : WorldTest() {
             val npc = row.npc("npc")
             if (npc !in spawned) {
                 add("${row.rowId} $npc isn't spawned")
+            }
+        }
+    }
+
+    @Test
+    fun `Talking to anyone asked for responds to the clue`() = problems {
+        for (row in rows.filter { it.string("type") == "npc" }) {
+            for (id in listOf(row.npc("npc")) + (row.npcListOrNull("npc_copies") ?: emptyList())) {
+                // Transformed npcs only offer to talk once a player is far enough in a quest
+                val option = NPCDefinitions.get(id).options.firstOrNull { it?.startsWith("Talk") == true } ?: continue
+                val player = createPlayer(Tile(3221, 3218), "${row.rowId}_$id")
+                player.inventory.add(row.rowId)
+                val npc = createNPC(id, Tile(3222, 3218))
+                player.npcOption(npc, option)
+                tick(2)
+                player.skipDialogues()
+                val handed = listOfNotNull(row.itemOrNull("challenge"), row.itemOrNull("puzzle"))
+                if (handed.none { player.inventory.contains(it) } && player.inventory.contains(row.rowId)) {
+                    add("${row.rowId} $id ignores the clue")
+                }
+                NPCs.remove(npc)
             }
         }
     }

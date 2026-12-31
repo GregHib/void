@@ -1,5 +1,6 @@
 package content.area.asgarnia.port_sarim
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.buy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -20,6 +21,9 @@ class BartenderRustyAnchor : Script {
 
     init {
         npcOperate("Talk-to", "bartender_rusty_anchor_inn*") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             choice {
                 option<Quiz>("Could I buy a beer please?") {
                     npc<Neutral>("Sure, that will be 2 gold coins please.")

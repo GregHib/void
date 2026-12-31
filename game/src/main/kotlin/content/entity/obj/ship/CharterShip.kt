@@ -1,5 +1,6 @@
 package content.entity.obj.ship
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.obj.ObjectTeleports
 import content.entity.player.dialogue.*
@@ -48,6 +49,9 @@ class CharterShip(val teles: ObjectTeleports) : Script {
         }
 
         npcOperate("Talk-To", "trader_stan,trader_crewmember*") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Quiz>("Can I help you?")
             choice {
                 option("Yes, who are you?") {
