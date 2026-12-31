@@ -1,7 +1,6 @@
 [animated_bronze_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 5 },
     { table = "animated_bronze_armour_helm" },
     { table = "animated_bronze_armour_body" },
     { table = "animated_bronze_armour_legs" },
@@ -28,7 +27,6 @@ drops = [
 [animated_iron_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 10 },
     { id = "iron_full_helm" },
     { id = "iron_platebody" },
     { table = "animated_iron_armour_secondary" },
@@ -43,7 +41,6 @@ drops = [
 [animated_black_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 20 },
     { id = "black_full_helm" },
     { id = "black_platebody" },
     { id = "black_platelegs" },
@@ -52,14 +49,13 @@ drops = [
 [animated_steel_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 15 },
     { table = "animated_steel_armour_secondary" },
     { id = "steel_platebody" },
     { id = "steel_platelegs" },
 ]
 
 [animated_steel_armour_secondary]
-roll = 100
+roll = 10
 drops = [
     { id = "steel_full_helm", chance = 9 },
 ]
@@ -67,7 +63,6 @@ drops = [
 [animated_mithril_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 25 },
     { id = "mithril_full_helm" },
     { id = "mithril_platebody" },
     { id = "mithril_platelegs" },
@@ -76,7 +71,6 @@ drops = [
 [animated_adamant_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 30 },
     { id = "adamant_full_helm" },
     { id = "adamant_platebody" },
     { id = "adamant_platelegs" },
@@ -85,17 +79,17 @@ drops = [
 [animated_rune_armour_drop_table]
 type = "all"
 drops = [
-    { id = "warrior_guild_token", amount = 40 },
     { id = "rune_full_helm" },
     { id = "rune_platebody" },
     { id = "rune_platelegs" },
 ]
 
+# Noted when paying with every type of token: https://runescape.wiki/w/Cyclops?oldid=3826515
 [cyclops_drop_table]
 type = "all"
 drops = [
-    { id = "big_bones_noted" },
-    { id = "big_bones" },
+    { id = "big_bones", variable = "warriors_guild_all_tokens", equals = false, default = false },
+    { id = "big_bones_noted", amount = 2, variable = "warriors_guild_all_tokens", equals = true, default = false },
     { table = "cyclops_secondary" },
     { table = "hard_clue_scroll", roll = 170 },
     { table = "cyclops_tertiary" },
@@ -151,7 +145,7 @@ drops = [
 [cyclops_tertiary]
 roll = 5000
 drops = [
-    { id = "shoulder_bone", chance = 1250 },
+    { id = "shoulder_bone", chance = 1250, variable = "fur_n_seek_wish_list", equals = "started", default = "unstarted" },
     { id = "long_bone", chance = 12 },
     { id = "curved_bone" },
 ]

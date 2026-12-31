@@ -1,0 +1,38 @@
+[warguild_dummies_up]
+id = 1925
+
+[warguild_catapult]
+id = 1912
+
+[warguild_catapult_defend_blunt]
+id = 1915
+
+[warguild_catapult_defend_slash]
+id = 1916
+
+[warguild_catapult_defend_stab]
+id = 1917
+
+[warguild_catapult_defend_magic]
+id = 1918
+
+[warguild_take_barrel_grunt]
+id = 1929
+
+[warguild_drop_barrels]
+id = 1920
+
+[take_shotput]
+id = 1908
+
+[shotput_throw_standing]
+id = 1907
+
+[shotput_throw_step]
+id = 1906
+
+[shotput_throw_spin]
+id = 1905
+
+[shotput_land]
+id = 1901
