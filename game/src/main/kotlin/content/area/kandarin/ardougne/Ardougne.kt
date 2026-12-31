@@ -92,7 +92,7 @@ class Ardougne : Script {
         }
 
         objectOperate("Search", "alrenas_cupboard_open") {
-            if (quest("plague_city") != "unstarted" || quest("plague_city") != "started") {
+            if (quest("plague_city") == "unstarted" || quest("plague_city") == "started") {
                 message("You search the wardrobe but you find nothing.")
             } else {
                 if (inventory.contains("gas_mask")) {
