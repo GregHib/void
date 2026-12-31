@@ -953,7 +953,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         if (difficulty(player) == 0 || player.beastOfBurdenCapacity < SCROLL_CAPACITY || !player.inventory.contains("clay_deposit_scroll") || player.underAttack) {
             return null
         }
-        if (player.hasClock("stealing_creation_bot_send_failed")) {
+        if (player.hasClock("stealing_creation_bot_send_failed") || player["summoning_special_points_remaining", 0] < Item(SCROLL).def["special_points", 0]) {
             return null
         }
         val carried = player.beastOfBurden.items.count { it.isNotEmpty() }
