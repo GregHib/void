@@ -1,5 +1,6 @@
 package content.quest.member.tree_gnome_village
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.AdventurersLogs
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Bored
@@ -36,6 +37,9 @@ class KingBolren : Script {
 
     init {
         npcOperate("Talk-to", "king_bolren") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("tree_gnome_village")) {
                 "unstarted" -> introduction()
                 "started", "logs_delivered", "coordinates_obtained", "stronghold_open" -> waiting()

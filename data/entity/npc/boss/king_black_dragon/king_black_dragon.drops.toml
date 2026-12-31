@@ -53,8 +53,8 @@ drops = [
 [king_black_dragon_clues]
 roll = 10
 drops = [
-    { table = "elite_clue_scroll", chance = 4 },
-    { table = "hard_clue_scroll" }
+    { table = "hard_clue_scroll", chance = 4 },
+    { table = "elite_clue_scroll" }
 ]
 
 [king_black_dragon_charms]

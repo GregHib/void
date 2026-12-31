@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Disheartened
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -27,7 +28,10 @@ import world.gregs.voidps.engine.inv.transact.operation.ReplaceItem.replace
 class Ellis : Script {
 
     init {
-        npcOperate("Talk-to", "ellis,tanner") {
+        npcOperate("Talk-to", "ellis,tanner") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Neutral>("Greetings friend. I am a manufacturer of leather.")
             if (inventory.items.none { it.id == "cowhide" || it.id.startsWith("snake_hide") || it.id.endsWith("dragonhide") }) {
                 leather()

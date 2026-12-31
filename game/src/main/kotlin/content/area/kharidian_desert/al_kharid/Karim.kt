@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -13,7 +14,10 @@ import world.gregs.voidps.engine.inv.remove
 class Karim : Script {
 
     init {
-        npcOperate("Talk-to", "karim") {
+        npcOperate("Talk-to", "karim") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Quiz>("Would you like to buy a nice kebab? Only one gold.")
             choice {
                 option<Confused>("I think I'll give it a miss.")

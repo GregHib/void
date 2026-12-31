@@ -1,5 +1,6 @@
 package content.area.asgarnia.falador
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.AdventurersLogs
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
@@ -29,7 +30,10 @@ class Doric : Script {
     )
 
     init {
-        npcOperate("Talk-to", "doric") {
+        npcOperate("Talk-to", "doric") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("dorics_quest")) {
                 "started" -> {
                     npc<Quiz>("Have you got my materials yet, traveller?")

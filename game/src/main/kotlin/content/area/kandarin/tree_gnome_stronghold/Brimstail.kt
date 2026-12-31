@@ -1,5 +1,6 @@
 package content.area.kandarin.tree_gnome_stronghold
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -16,6 +17,9 @@ class Brimstail : Script {
 
     init {
         npcOperate("Talk-to", "brimstail") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             if (!questCompleted("rune_mysteries")) {
                 npc<Happy>("Hello adventurer, what can I do for you?")
                 player<Quiz>("What's that cute creature wandering around?")

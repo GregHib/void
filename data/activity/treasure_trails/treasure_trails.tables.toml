@@ -1,0 +1,71 @@
+# https://runescape.wiki/w/Treasure_Trails#Length
+[clue_tiers]
+row_id = "string"
+length = "range"
+rewards = "range"
+
+[.easy]
+length = [1, 5]
+rewards = [2, 4]
+
+[.medium]
+length = [1, 7]
+rewards = [3, 5]
+
+[.hard]
+length = [3, 8]
+rewards = [4, 6]
+
+[.elite]
+length = [5, 10]
+rewards = [4, 6]
+
+# https://runescape.wiki/w/Ornament_kit
+[ornament_kits]
+row_id = "item"
+item = "item"
+kit = "item"
+
+[.amulet_of_fury_or]
+item = "amulet_of_fury"
+kit = "fury_ornament_kit"
+
+[.dragon_full_helm_or]
+item = "dragon_full_helm"
+kit = "dragon_full_helm_ornament_kit_or"
+
+[.dragon_platebody_or]
+item = "dragon_platebody"
+kit = "dragon_platebody_ornament_kit_or"
+
+[.dragon_platelegs_or]
+item = "dragon_platelegs"
+kit = "dragon_platelegs_skirt_ornament_kit_or"
+
+[.dragon_plateskirt_or]
+item = "dragon_plateskirt"
+kit = "dragon_platelegs_skirt_ornament_kit_or"
+
+[.dragon_sq_shield_or]
+item = "dragon_sq_shield"
+kit = "dragon_sq_shield_ornament_kit_or"
+
+[.dragon_full_helm_sp]
+item = "dragon_full_helm"
+kit = "dragon_full_helm_ornament_kit_sp"
+
+[.dragon_platebody_sp]
+item = "dragon_platebody"
+kit = "dragon_platebody_ornament_kit_sp"
+
+[.dragon_platelegs_sp]
+item = "dragon_platelegs"
+kit = "dragon_platelegs_skirt_ornament_kit_sp"
+
+[.dragon_plateskirt_sp]
+item = "dragon_plateskirt"
+kit = "dragon_platelegs_skirt_ornament_kit_sp"
+
+[.dragon_sq_shield_sp]
+item = "dragon_sq_shield"
+kit = "dragon_sq_shield_ornament_kit_sp"

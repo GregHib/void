@@ -1,5 +1,6 @@
 package content.minigame.gnomeball
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Bored
 import content.entity.player.dialogue.Confused
@@ -34,7 +35,10 @@ class GnomeballCoach : Script {
             random.nextInt(MIN_SHOUT, MAX_SHOUT)
         }
 
-        npcOperate("Talk-to", "gnome_coach") {
+        npcOperate("Talk-to", "gnome_coach") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Angry>("Run faster! Faster!")
             player<Quiz>("Excuse me?")
             npc<Shock>("Oh, sorry, I didn't notice you there.")

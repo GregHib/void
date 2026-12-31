@@ -1,5 +1,6 @@
 package content.area.misthalin.lumbridge.castle
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.EvilLaugh
 import content.entity.player.dialogue.Neutral
@@ -24,6 +25,9 @@ class Hans(
         }
 
         npcOperate("Talk-to", "hans") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Neutral>("Hello. What are you doing here?")
             choice {
                 option<Neutral>("I'm looking for whoever is in charge of this place.") {

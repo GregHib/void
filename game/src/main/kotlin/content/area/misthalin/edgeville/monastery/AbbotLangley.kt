@@ -1,5 +1,6 @@
 package content.area.misthalin.edgeville.monastery
 
+import content.activity.treasure_trails.ClueScroll
 import content.area.misthalin.draynor_village.wise_old_man.OldMansMessage
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -16,7 +17,10 @@ import world.gregs.voidps.engine.inv.carriesItem
 
 class AbbotLangley : Script {
     init {
-        npcOperate("Talk-to", "abbot_langley") {
+        npcOperate("Talk-to", "abbot_langley") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Neutral>("Greetings traveller.")
             wiseOldManLetter()
             choice {

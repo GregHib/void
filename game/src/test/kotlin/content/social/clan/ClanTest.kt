@@ -354,8 +354,8 @@ internal class ClanTest : WorldTest() {
             "coin_share_setting" to true,
         )
         fun saved(): Map<String, Any?> = expected.keys.associateWith { if (online) owner.get<Any>(it) else storage.load("player")!!.variables[it] }
-        // Offline owners are saved in the background
-        tickIf { (saved() != expected).also { if (it) Thread.sleep(10) } }
+        // Offline owners are saved in the background, on Windows reading the file as it's replaced fails
+        tickIf { (runCatching { saved() }.getOrNull() != expected).also { if (it) Thread.sleep(10) } }
         assertEquals(expected, saved())
         assertEquals(settings, ownClan.copy(members = mutableListOf()))
         assertTrue(expected.keys.none { admin.contains(it) })

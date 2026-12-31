@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
@@ -13,7 +14,10 @@ import world.gregs.voidps.engine.entity.character.player.male
 class Zeke : Script {
 
     init {
-        npcOperate("Talk-to", "zeke") {
+        npcOperate("Talk-to", "zeke") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Neutral>("A thousand greetings, ${if (male) "sir" else "madam"}.")
             choice {
                 option("Do you want to trade?") {

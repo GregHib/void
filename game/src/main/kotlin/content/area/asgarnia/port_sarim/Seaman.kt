@@ -1,5 +1,6 @@
 package content.area.asgarnia.port_sarim
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.obj.ship.boatTravel
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -23,7 +24,10 @@ import world.gregs.voidps.type.Tile
 class Seaman : Script {
 
     init {
-        npcOperate("Talk-to", "seaman_lorris*,captain_tobias*,seaman_thresnor*") {
+        npcOperate("Talk-to", "seaman_lorris*,captain_tobias*,seaman_thresnor*") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Quiz>("Do you want to go on a trip to Karamja?")
             npc<Neutral>("The trip will cost you 30 coins.")
             choice {

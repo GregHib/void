@@ -1,5 +1,6 @@
 package content.area.karamja.musa_point
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -27,7 +28,10 @@ import world.gregs.voidps.type.Tile
 class Luthas : Script {
 
     init {
-        npcOperate("Talk-to", "luthas_musa_point") {
+        npcOperate("Talk-to", "luthas_musa_point") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             if (!get("banana_plantation_job", false)) {
                 npc<Happy>("Hello, I'm Luthas, I run the banana plantation here.")
                 introduction()

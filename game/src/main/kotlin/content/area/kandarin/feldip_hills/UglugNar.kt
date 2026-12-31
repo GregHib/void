@@ -1,5 +1,6 @@
 package content.area.kandarin.feldip_hills
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -19,6 +20,9 @@ import world.gregs.voidps.engine.inv.remove
 class UglugNar : Script {
     init {
         npcOperate("Talk-to", "uglug_nar") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("zogre_flesh_eaters")) {
                 "unstarted" -> firstMeetingMenu()
                 "investigate", "barricade", "sithik" -> repeatMeetingMenu()

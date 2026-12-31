@@ -16,6 +16,8 @@ type = "all"
 drops = [
     { table = "chaos_elemental_secondary" },
     { table = "chaos_elemental_minor" },
+    # Elite clues are at least twice as rare as hard ones, the exact rate is an estimate
+    { table = "hard_clue_scroll", roll = 150 },
     { table = "elite_clue_scroll", roll = 300 },
 ]
 

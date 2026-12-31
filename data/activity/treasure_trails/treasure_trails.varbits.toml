@@ -1,0 +1,21 @@
+# How far each of a knot's three paths are from lining up
+[celtic_knot_path_1]
+id = 7388
+format = "int"
+
+[celtic_knot_path_2]
+id = 7389
+format = "int"
+
+[celtic_knot_path_3]
+id = 7390
+format = "int"
+
+# Swaps the runes shown for others without changing the puzzle
+[celtic_knot_runes]
+id = 7387
+format = "int"
+
+[celtic_knot_pattern]
+id = 7392
+format = "int"

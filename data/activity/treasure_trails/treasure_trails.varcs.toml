@@ -1,0 +1,4 @@
+[clue_compass_spot]
+id = 1323
+format = "int"
+default = -1

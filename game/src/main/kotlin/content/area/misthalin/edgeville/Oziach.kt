@@ -1,5 +1,6 @@
 package content.area.misthalin.edgeville
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Amazed
 import content.entity.player.dialogue.Happy
@@ -22,6 +23,9 @@ class Oziach : Script {
 
     init {
         npcOperate("Talk-to", "oziach") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             npc<Happy>("What can I do for ye, mighty dragon slayer?")
             choice {
                 if (inventory.contains("draconic_visage")) {

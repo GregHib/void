@@ -6,8 +6,7 @@ str = 43
 def = 24
 mage = 24
 style = "crush"
-max_hit_melee = 50
-hunt_mode = "cowardly"
+max_hit_melee = 100
 examine = "He's playing both sides!"
 
 [double_agent_level_108]
@@ -18,10 +17,10 @@ str = 80
 def = 80
 mage = 80
 style = "crush"
-max_hit_melee = 140
+max_hit_melee = 150
+combat_def = "double_agent"
 attack_bonus = 40
 xp_bonus = 2.5
-hunt_mode = "cowardly"
 examine = "He's playing both sides!"
 
 [zamorak_wizard]
@@ -33,7 +32,6 @@ def = 24
 mage = 80
 style = "magic"
 max_hit_melee = 200
-hunt_mode = "cowardly"
 immune_poison = true
 drop_table = "zamorak_wizard"
 examine = "A servant of Zamorak."
@@ -45,4 +43,24 @@ att = 100
 str = 80
 def = 80
 mage = 80
+drop_table = "saradomin_wizard"
 examine = "A follower of Saradomin."
+
+[uri]
+id = 5141
+examine = "Uri Molotov - shaken, not stirred."
+
+[guthix_wizard_level_110]
+id = 11638
+hitpoints = 1200
+att = 100
+str = 80
+def = 80
+mage = 80
+combat_def = "guthix_wizard"
+examine = "A servant of Guthix."
+
+[guthix_wizard_level_125]
+clone = "guthix_wizard_level_110"
+id = 11639
+mage = 110

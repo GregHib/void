@@ -1,5 +1,6 @@
 package content.area.kandarin.tree_gnome_stronghold
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
 import content.quest.questCompleted
@@ -14,6 +15,9 @@ class CaptainErrdo : Script {
 
     init {
         npcOperate("Talk-to", "captain_errdo,captain_bleemadge,captain_dalbur,captain_klemfoodle") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             if (!questCompleted("the_grand_tree")) {
                 npc<Neutral>("Welcome to Gnome Air!")
                 choice {

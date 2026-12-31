@@ -10,7 +10,6 @@ type = "all"
 drops = [
     { id = "bones" },
     { table = "herb_drop_table", roll = 20 },
-    { table = "elite_clue_scroll" },
     { table = "crocodile_secondary" },
 ]
 

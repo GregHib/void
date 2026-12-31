@@ -133,7 +133,7 @@ class NPCDeath(
         } else {
             val player = killer as? Player
             for (item in drops) {
-                if (item.id.contains("clue_scroll") || item.amount <= 0) {
+                if (item.amount <= 0) {
                     continue
                 }
                 if (item.def.stackable == 0 && item.amount > 1) {

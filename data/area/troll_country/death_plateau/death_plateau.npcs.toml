@@ -72,3 +72,7 @@ combat_def = "ice_troll"
 [billy]
 id = 1093
 examine = "Billy is a baa-a-a-d goat."
+
+[saba]
+id = 1070
+examine = "A dishevelled and irritable hermit."

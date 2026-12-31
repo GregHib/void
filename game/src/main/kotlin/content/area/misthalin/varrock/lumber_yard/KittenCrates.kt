@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.lumber_yard
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.type.statement
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -8,7 +9,10 @@ import world.gregs.voidps.engine.inv.inventory
 
 class KittenCrates : Script {
     init {
-        objectOperate("Search", "gertrude_crate_empty") {
+        objectOperate("Search", "gertrude_crate_empty") { (target) ->
+            if (ClueScroll.search(this, target)) {
+                return@objectOperate
+            }
             message("You search the crate.")
             pause(1)
             message("You find nothing.")

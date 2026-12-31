@@ -7,6 +7,7 @@ import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
+import content.entity.player.inv.item.addOrDrop
 import net.pearx.kasechange.toLowerSpaceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -15,6 +16,7 @@ import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level.has
+import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.transact.TransactionError
@@ -24,7 +26,7 @@ import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.random
 import java.util.concurrent.TimeUnit
 
-class EvilTreeLeprechaun : Script {
+class EvilTreeLeprechaun(val drops: DropTables) : Script {
 
     private val logger = InlineLogger()
 
@@ -113,6 +115,9 @@ class EvilTreeLeprechaun : Script {
         this["evil_tree_rewards"] = false
         AuditLog.event(this, "evil_tree_reward", EvilTree.type, handIn)
         grantMagic(row.int("buff"), scale)
+        for (drop in drops.getValue("evil_tree_reward_clue").roll(player = this)) {
+            addOrDrop(drop.id)
+        }
         statement("You hand over $handIn kindling and receive your reward.")
     }
 

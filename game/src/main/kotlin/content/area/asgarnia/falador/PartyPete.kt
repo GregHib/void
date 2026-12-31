@@ -1,5 +1,6 @@
 package content.area.asgarnia.falador
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -17,6 +18,9 @@ class PartyPete : Script {
 
     init {
         npcOperate("Talk-to", "party_pete") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Happy>("Hi!")
             npc<Happy>("Hi! I'm Party Pete. Welcome to the Party Room!")
             menu(target)

@@ -1,5 +1,6 @@
 package content.area.kandarin.ardougne
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
@@ -39,7 +40,10 @@ class Edmond : Script {
     val region = Region(10136)
 
     init {
-        npcOperate("Talk-to", "edmond") {
+        npcOperate("Talk-to", "edmond") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("plague_city")) {
                 "unstarted" -> {
                     player<Happy>("Hello old man.")

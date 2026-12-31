@@ -23,10 +23,8 @@ class Casket(val drops: DropTables) : Script {
             }
             sound("casket_open")
             val table = drops.getValue("casket")
-            val drop = table.roll(player = this, multiplier = Settings["world.itemDropRate", 1.0]).firstOrNull()?.toItem()
-            if (drop == null || drop.isEmpty()) {
-                return@itemOption
-            }
+            // Rolls again when it's a clue the player can't have
+            val drop = generateSequence { table.roll(player = this, multiplier = Settings["world.itemDropRate", 1.0]) }.first { it.isNotEmpty() }.first().toItem()
             addOrDrop(drop.id, drop.amount)
             val name = drop.def.name.lowercase()
             val found = when {

@@ -1,0 +1,93 @@
+# Regions: https://runescape.wiki/w/Treasure_Trails/Guide/Scans
+# Where the treasure can be comes from the cache.
+[elite_clues]
+row_id = "item"
+spots = "string"
+range = "int"
+
+[.clue_scroll_elite]
+spots = "clue_scroll_elite_spots"
+range = 22
+
+[.clue_scroll_elite_2]
+spots = "clue_scroll_elite_2_spots"
+range = 16
+
+[.clue_scroll_elite_3]
+spots = "clue_scroll_elite_3_spots"
+range = 38
+
+[.clue_scroll_elite_4]
+spots = "clue_scroll_elite_4_spots"
+range = 22
+
+[.clue_scroll_elite_5]
+spots = "clue_scroll_elite_5_spots"
+range = 14
+
+[.clue_scroll_elite_6]
+spots = "clue_scroll_elite_6_spots"
+range = 38
+
+[.clue_scroll_elite_7]
+spots = "clue_scroll_elite_7_spots"
+range = 11
+
+[.clue_scroll_elite_8]
+spots = "clue_scroll_elite_8_spots"
+range = 27
+
+[.clue_scroll_elite_9]
+spots = "clue_scroll_elite_9_spots"
+range = 25
+
+[.clue_scroll_elite_10]
+spots = "clue_scroll_elite_10_spots"
+range = 11
+
+[.clue_scroll_elite_11]
+spots = "clue_scroll_elite_11_spots"
+range = 27
+
+[.clue_scroll_elite_12]
+spots = "clue_scroll_elite_12_spots"
+range = 16
+
+[.clue_scroll_elite_13]
+spots = "clue_scroll_elite_13_spots"
+range = 11
+
+[.clue_scroll_elite_14]
+spots = "clue_scroll_elite_14_spots"
+range = 16
+
+[.clue_scroll_elite_15]
+spots = "clue_scroll_elite_15_spots"
+range = 16
+
+[.clue_scroll_elite_16]
+spots = "clue_scroll_elite_16_spots"
+range = 11
+
+[.clue_scroll_elite_17]
+spots = "clue_scroll_elite_17_spots"
+range = 16
+
+[.clue_scroll_elite_18]
+spots = "clue_scroll_elite_18_spots"
+range = 14
+
+[.clue_scroll_elite_19]
+spots = "clue_scroll_elite_19_spots"
+range = 22
+
+[.clue_scroll_elite_20]
+spots = "clue_scroll_elite_20_spots"
+range = 27
+
+[.clue_scroll_elite_21]
+spots = "clue_scroll_elite_21_spots"
+range = 22
+
+[.clue_scroll_elite_22]
+spots = "clue_scroll_elite_22_spots"
