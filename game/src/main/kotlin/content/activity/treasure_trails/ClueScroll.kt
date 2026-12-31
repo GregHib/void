@@ -9,17 +9,21 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
+import world.gregs.voidps.engine.entity.character.sound
+import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 
 /**
- * People who hand over the next clue, some only after their challenge or puzzle is solved.
+ * Solving clues by talking to people or searching places.
  */
 class ClueScroll : Script {
 
@@ -68,6 +72,32 @@ class ClueScroll : Script {
             if ((challenge == null || player.question(challenge, name)) && (puzzle == null || player.puzzle(puzzle, name))) {
                 trail.complete(player, step.rowId, giver = name)
             }
+            return true
+        }
+
+        /**
+         * Search [target] for the next clue, unlocking it first if need be
+         * @return false when none of [player]'s clues lead to it
+         */
+        suspend fun search(player: Player, target: GameObject): Boolean {
+            val trail = get<TreasureTrail>()
+            val step = trail.step(player) { it.string("type") == "search" && target.tile in it.tileList("tiles") } ?: return false
+            if (player.unlock(step, target)) {
+                player.anim("take")
+                player.delay(1)
+                trail.complete(player, step.rowId)
+            }
+            return true
+        }
+
+        private fun Player.unlock(step: RowDefinition, target: GameObject): Boolean {
+            val key = step.itemOrNull("key") ?: return true
+            if (!inventory.remove(key)) {
+                message("The ${target.def(this).name.lowercase().removeSuffix("s")} is locked.")
+                return false
+            }
+            sound("unlock")
+            message("You unlock it with your key.") // TODO proper message
             return true
         }
 

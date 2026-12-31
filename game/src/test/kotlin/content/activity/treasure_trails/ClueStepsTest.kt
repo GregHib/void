@@ -3,6 +3,7 @@ package content.activity.treasure_trails
 import WorldTest
 import net.pearx.kasechange.toSnakeCase
 import npcOption
+import objectOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.rsmod.game.pathfinder.StepValidator
@@ -109,6 +110,24 @@ class ClueStepsTest : WorldTest() {
                     add("${row.rowId} $id ignores the clue")
                 }
                 NPCs.remove(npc)
+            }
+        }
+    }
+
+    @Test
+    fun `Searching anywhere asked for finds the next clue`() = problems {
+        for (row in rows.filter { it.string("type") == "search" }) {
+            for ((index, tile) in row.tileList("tiles").withIndex()) {
+                val target = GameObjects.at(tile).first { obj -> obj.def.options?.any { it == "Search" || it == "Open" } == true && !obj.def.name.contains("door", true) }
+                val start = target.tile.toCuboid(4).first { get<StepValidator>().canFit(it, CollisionStrategies.Normal, 1, 0) && ObjectTargetStrategy(target).reached(Player(tile = it)) }
+                val player = createPlayer(start, "${row.rowId}_$index")
+                player.inventory.add(row.rowId)
+                row.itemOrNull("key")?.let { player.inventory.add(it) }
+                player.objectOption(target, target.def.options!!.first { it == "Search" || it == "Open" }!!)
+                tick(4)
+                if (player.inventory.contains(row.rowId)) {
+                    add("${row.rowId} ${target.id} $tile finds nothing")
+                }
             }
         }
     }
