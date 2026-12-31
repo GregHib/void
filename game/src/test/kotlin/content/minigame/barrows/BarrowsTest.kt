@@ -15,6 +15,7 @@ import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.data.definition.VariableDefinitions
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -106,6 +107,35 @@ class BarrowsTest : WorldTest() {
     }
 
     @Test
+    fun `Chest rolls once plus once for every brother killed`() {
+        val player = createLooter("ahrim", "dharok", "guthan", "karil", "torag", "verac")
+        val maximums = mutableListOf<Int>()
+        setRandom(object : FakeRandom() {
+            override fun nextInt(from: Int, until: Int): Int {
+                maximums.add(until)
+                return until - 1
+            }
+        })
+
+        player.searchChest()
+
+        // 1/102 chance of getting any of the 24 pieces
+        assertEquals(7, maximums.count { it == 102 * 24 })
+        assertEquals(7, player.inventory.count("dragon_med_helm"))
+    }
+
+    @Test
+    fun `Chest only gives different pieces from the brothers killed`() {
+        val player = createLooter("verac")
+
+        player.searchChest()
+
+        assertEquals(1, player.inventory.count("veracs_helm"))
+        assertEquals(1, player.inventory.count("veracs_brassard"))
+        assertEquals(2, player.inventory.count)
+    }
+
+    @Test
     fun `Leaving area removes brother`() {
         setRandom(object : FakeRandom() {
             override fun nextBits(bitCount: Int): Int = bitCount
@@ -136,5 +166,24 @@ class BarrowsTest : WorldTest() {
             assertTrue(heads.containsKey(brother.rowId), "${brother.rowId} has no crypt head")
             assertTrue(heads.containsKey("${brother.rowId}_tunnels"), "${brother.rowId} has no tunnel head")
         }
+    }
+
+    private fun createLooter(vararg brothers: String): Player {
+        val player = createPlayer(Tile(3565, 3298))
+        player.tele(3552, 9694)
+        for (brother in brothers) {
+            player["${brother}_killed"] = true
+        }
+        player["barrows_kills"] = brothers.size
+        player["barrows_kill_levels"] = 1012
+        player["barrows_chest_open"] = true
+        tick()
+        return player
+    }
+
+    private fun Player.searchChest() {
+        val chest = GameObjects.find(Tile(3551, 9695), "barrows_chest")
+        objectOption(chest, "Search")
+        tick(2)
     }
 }
