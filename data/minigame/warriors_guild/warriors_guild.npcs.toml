@@ -28,14 +28,17 @@ examine = "Bank staff."
 
 [anton]
 id = 4295
+shop = "warriors_guild_armoury"
 examine = "Armour shopkeeper."
 
 [lilly]
 id = 4294
+shop = "warrior_guild_potion_shop"
 examine = "Potion shopkeeper."
 
 [lidio]
 id = 4293
+shop = "warriors_guild_food_shop"
 examine = "Food shopkeeper."
 
 [shanomi]

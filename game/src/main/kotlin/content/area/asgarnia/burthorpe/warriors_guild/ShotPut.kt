@@ -1,13 +1,10 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
-import content.entity.combat.hit.damage
+import content.entity.combat.hit.directHit
 import content.entity.player.dialogue.Angry
-import content.entity.player.dialogue.Happy
-import content.entity.player.dialogue.Neutral
-import content.entity.player.dialogue.Quiz
+import content.entity.player.dialogue.Sad
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
-import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
 import content.entity.player.effect.energy.energyPercent
@@ -15,27 +12,40 @@ import content.entity.player.effect.energy.runEnergy
 import content.entity.proj.shoot
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.variable.hasClock
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.equip.has
-import world.gregs.voidps.engine.entity.character.player.male
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Direction
+import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.random
 
 /**
  * Shot is thrown down one of two lanes; distance comes from strength, run energy, throwing style and the weight of the shot.
- * Tokens: yards + 1 for 18lb shot, yards + 3 for 22lb. https://runescape.wiki/w/Warriors%27_Guild?oldid=3293371
+ * Tokens: yards + 1 for 18lb shot, yards + 3 for 22lb. https://runescape.wiki/w/Warriors%27_Guild?oldid=3754794
  */
 class ShotPut : Script {
 
     init {
         objectOperate("Throw", "18lb_shot_pile,22lb_shot_pile") { (target) ->
-            if (has(EquipSlot.Weapon) || has(EquipSlot.Shield) || has(EquipSlot.Hands)) {
+            val weight = if (target.id == "18lb_shot_pile") 18 else 22
+            if (hasClock("warriors_guild_shot_delay")) {
+                npc<Sad>("ref", "Wait a moment, I'm nearly ready.", title = "${weight}lb Shotput Referee")
+                return@objectOperate
+            }
+            // Throwing knives are small enough to hold on to
+            val armed = has(EquipSlot.Weapon) && !equipped(EquipSlot.Weapon).id.contains("_knife")
+            if (armed || has(EquipSlot.Shield) || has(EquipSlot.Hands)) {
                 statement("To throw the shot you need your hands free!")
                 return@objectOperate
             }
@@ -46,13 +56,13 @@ class ShotPut : Script {
             // Throws are measured from the spot south of the pile
             walkToDelay(target.tile.addY(-1))
             anim("climb_down")
-            delay(2)
+            sound("take_shotput")
+            delay(3)
             face(Direction.EAST)
-            val weight = if (target.id == "18lb_shot_pile") 18 else 22
             choice("Choose your style") {
-                option("Standing throw") { throwShot("standing", weight) }
-                option("Step and throw") { throwShot("step", weight) }
-                option("Spin and throw") { throwShot("spin", weight) }
+                option("Standing throw.") { throwShot("standing", weight) }
+                option("Step and throw.") { throwShot("step", weight) }
+                option("Spin and throw.") { throwShot("spin", weight) }
             }
         }
 
@@ -67,44 +77,9 @@ class ShotPut : Script {
             }
         }
 
-        takeable("18lb_shot,22lb_shot") { _, _ ->
-            npc<Angry>("ref", "Hey! You can't take that, it's guild property. Take one from the pile.")
+        takeable("18lb_shot,22lb_shot") { item, _ ->
+            npc<Angry>("ref", "Hey! You can't take that, it's guild property. Take one from the pile.", title = "${item.id.removeSuffix("_shot")} Shot Put Referee")
             null
-        }
-
-        npcOperate("Talk-to", "ref") {
-            val title = if (male) "Sir" else "Madam"
-            npc<Neutral>("Greetings $title.")
-            choice {
-                option<Neutral>("Tell me about the Shot Put area.") {
-                    npc<Neutral>("Of course $title. There are two different weights of shot...")
-                    player<Quiz>("Shot?")
-                    npc<Neutral>("Yes $title. Shot. The iron spheres that are propelled by chemical energy stored in your body.")
-                    player<Quiz>("The... what?")
-                    npc<Neutral>("Your strength $title. The stronger you are, the further you can throw the shot, but there are other factors of course, like your technique.")
-                    player<Quiz>("What's that then?")
-                    npc<Neutral>("The style of the shot $title.")
-                    player<Quiz>("Iron has style??")
-                    statement("The Referee sighs, rolls his eyes and continues....")
-                    npc<Neutral>("$title, the style in which you throw the shot, not the style of iron.")
-                    player<Happy>("OH! You mean the spinny round thing or the chuck it straight?")
-                    npc<Neutral>("Crudely put $title, but yes. Some are more difficult than others. Experiment and see which you prefer.")
-                    player<Happy>("Thanks for the help!")
-                    npc<Neutral>("You are welcome $title.")
-                }
-                option<Quiz>("Do you have any tips for me?") {
-                    npc<Quiz>("Tips $title?")
-                    player<Neutral>("Yes, like how can I do better than everyone else.")
-                    npc<Neutral>("$title may find that a fine powder applied to the hands may give one an advantage when putting the shot.")
-                    player<Quiz>("You mean if I grind something up and put dust on my hands I'll chuck the ball further?")
-                    npc<Neutral>("Yes $title.")
-                    player<Happy>("Thanks!")
-                    npc<Neutral>("You are welcome $title.")
-                }
-                option<Neutral>("Bye!") {
-                    npc<Neutral>("Good luck $title.")
-                }
-            }
         }
     }
 
@@ -120,14 +95,11 @@ class ShotPut : Script {
         val power = levels.get(Skill.Strength) + energyPercent() + bonus + (if (dusted) 5 else 0) - weight
         val yards = ((power - 45) / 13).coerceIn(1, limit)
         message("You take a deep breath and prepare yourself.")
-        anim("warriors_guild_shot_$style")
         delay(2)
+        anim("warriors_guild_shot_$style")
+        sound("shotput_throw_$style", delay = 50)
+        delay(4)
         runEnergy -= power * (MAX_RUN_ENERGY / 1000)
-        if (random.nextInt(250) >= power) {
-            message("You fumble and drop the shot onto your toe. Ow!")
-            damage(10)
-            return
-        }
         message(
             when (style) {
                 "standing" -> "You throw the shot as hard as you can."
@@ -135,12 +107,37 @@ class ShotPut : Script {
                 else -> "You spin around and release the shot."
             },
         )
+        if (random.nextInt(250) >= power) {
+            message("You fumble and drop the shot on your toe. Ow!")
+            tile.shoot("warriors_guild_shot", tile, delay = 0, flightTime = 30, height = 25, endHeight = 12, curve = 20)
+            delay(3)
+            // Not queued, a queued hit would wait for the referee to finish talking
+            directHit(10)
+            land(tile, weight)
+            npc<Sad>("ref", "You messed that one up! Have another go.", title = "${weight}lb Shotput Referee")
+            return
+        }
         val landing = tile.addX(yards + 1)
-        val time = tile.shoot("warriors_guild_shot", landing, delay = 10, flightTime = 30 + yards * 10, height = 40, endHeight = 0, curve = 20)
-        delay(time / 30 + 1)
-        FloorItems.add(landing, "${weight}lb_shot", disappearTicks = 20, owner = this)
+        val time = tile.shoot("warriors_guild_shot", landing, delay = 0, flightTime = 15 * (yards + 1), height = 25, endHeight = 12, curve = 20)
+        delay((time / 30).coerceAtLeast(1))
+        land(landing, weight)
+        // https://runescape.wiki/w/Ref?oldid=3563670
+        NPCs.firstOrNull { it.id == "ref" && it.tile.within(landing, 1) }?.say("Oi! $name, Don't throw the ball outside the range!")
+        message(
+            if (random.nextInt(2) == 0) {
+                "The shot falls from the air like a brick, landing with a sickening thud."
+            } else {
+                "The shot crashes into the ground with a thump."
+            },
+        )
         exp(Skill.Strength, yards * random.nextInt(9, 13).toDouble())
         inc("warriors_guild_strength_tokens", yards + if (weight == 18) 1 else 3, max = 65535)
-        npc<Happy>("ref", "Well done. You threw the shot $yards yard${if (yards == 1) "" else "s"}!")
+    }
+
+    private fun Player.land(tile: Tile, weight: Int) {
+        FloorItems.add(tile, "${weight}lb_shot", disappearTicks = 20, owner = this)
+        sound("shotput_land", delay = 10)
+        // The referee clears the lane before the next throw
+        start("warriors_guild_shot_delay", 5)
     }
 }

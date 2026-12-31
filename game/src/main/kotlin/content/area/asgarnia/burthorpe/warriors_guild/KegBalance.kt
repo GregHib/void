@@ -1,11 +1,6 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
 import content.entity.combat.hit.damage
-import content.entity.player.dialogue.Drunk
-import content.entity.player.dialogue.Neutral
-import content.entity.player.dialogue.Quiz
-import content.entity.player.dialogue.type.choice
-import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
 import content.entity.player.effect.energy.MAX_RUN_ENERGY
@@ -22,6 +17,7 @@ import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.renderEmote
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.equipment
@@ -48,6 +44,8 @@ class KegBalance : Script {
     )
     private val tags = listOf("warriors_guild_tag_keg", "crate_375", "warriors_guild_tag_barrel", "warriors_guild_tag_boxes", "warriors_guild_tag_shelves")
 
+    private val ordinals = listOf("First", "Second", "Third", "Fourth", "Fifth")
+
     init {
         objectOperate("Pick-up", "warriors_guild_keg*") { (target) ->
             val keg = kegs[target.tile] ?: return@objectOperate
@@ -64,57 +62,57 @@ class KegBalance : Script {
             set("blocked_equip_slots", setOf(EquipSlot.Hat, EquipSlot.Weapon, EquipSlot.Shield, EquipSlot.Hands))
             set("blocked_equip_message", "You're too busy balancing barrels to do that!")
             anim("warriors_guild_keg_lift")
-            message("You pick up the keg and balance it on your head carefully.")
+            sound("warguild_take_barrel_grunt")
+            jimmyHeckle(this, count)
             delay(3)
+            message("You pick up the keg and balance it on your head carefully.")
             set("warriors_guild_keg_$keg", true)
             set("warriors_guild_kegs", count + 1)
             equipment.transaction { set(EquipSlot.Hat.index, Item(stacks[count])) }
-            val jimmy = NPCs.firstOrNull { it.id == "jimmy" }
             if (count == 0) {
                 renderEmote("keg_balance")
                 softTimers.start("warriors_guild_keg_balance")
                 shuffleTags(this)
                 interfaces.sendVisibility("warriors_guild", "tags", true)
-                jimmy?.say("No one's stronger than me, 'speshly not $name!")
-            } else if (count == 4) {
-                jimmy?.say("Wow! That'sh bery impr....imp...impresh.... good $name! Equalsh my record!")
-            } else {
-                jimmy?.say("Ya got no chance o' beatin' me $name!")
             }
         }
 
-        timerStart("warriors_guild_keg_balance") { 5 }
+        timerStart("warriors_guild_keg_balance") { 10 }
 
         timerTick("warriors_guild_keg_balance") {
             val count = get("warriors_guild_kegs", 0)
             if (count == 0) {
                 return@timerTick Timer.CANCEL
             }
+            exp(Skill.Strength, 1.2 * count)
             runEnergy -= MAX_RUN_ENERGY / 20
             // Guess: steady above half energy, so a full-energy game with five kegs passes the wiki's hundred tokens
             if (random.nextInt(100) >= energyPercent() * 2) {
                 dropKegs(this, hurt = true)
                 return@timerTick Timer.CANCEL
             }
-            inc("warriors_guild_balance_tokens", count * 2, max = 65535)
+            inc("warriors_guild_keg_tokens", count * 2, max = 65535)
             Timer.CONTINUE
         }
 
         objectOperate("Tag", "warriors_guild_tag_*,crate_375") { (target) ->
             val count = get("warriors_guild_kegs", 0)
             if (count == 0) {
-                message("You need to be balancing kegs to play keg tag.")
+                message("You must be balancing a keg on your head before you can start keg tag.")
                 return@objectOperate
             }
             val next = (1..5).first { !get("warriors_guild_tagged_$it", false) }
             if (get("warriors_guild_tag_$next", 0) != tags.indexOf(target.id) + 1) {
-                message("That's not the next one to tag.")
+                message("Wrong location to tag. Check at the top of your screen for the order.")
                 return@objectOperate
             }
+            anim("take")
             set("warriors_guild_tagged_$next", true)
-            // Amount is a guess, the wiki only calls it slight
-            exp(Skill.Strength, 4.0 * count)
+            message("${ordinals[next - 1]} location tagged correctly.")
             if (next == 5) {
+                message("You may start another round of tag if you wish.")
+                // Two kegs give 4 experience, scaling with the number of kegs is a guess
+                exp(Skill.Strength, 2.0 * count)
                 shuffleTags(this)
             }
         }
@@ -128,10 +126,17 @@ class KegBalance : Script {
                 equipment.clear(EquipSlot.Hat.index)
             }
         }
+    }
 
-        npcOperate("Talk-to", "jimmy") {
-            npc<Drunk>("'Ello there.")
-            jimmyMenu()
+    private fun jimmyHeckle(player: Player, count: Int) {
+        val jimmy = NPCs.firstOrNull { it.id == "jimmy" } ?: return
+        if (count == 4) {
+            jimmy.say("Wow! That'sh bery impr....imp...impresh.... good ${player.name}! Equalsh my record!")
+            return
+        }
+        when (random.nextInt(8)) {
+            in 0..2 -> jimmy.say("Ya got no chance o' beatin' me ${player.name}!")
+            in 3..5 -> jimmy.say("No one's stronger than me, 'speshly not ${player.name}!")
         }
     }
 
@@ -161,45 +166,15 @@ class KegBalance : Script {
         if (!hurt) {
             return
         }
+        // Whatever was earned is only paid when the kegs fall, walking out leaves it for the next time
+        player.inc("warriors_guild_balance_tokens", player["warriors_guild_keg_tokens", 0], max = 65535)
+        player.clear("warriors_guild_keg_tokens")
+        player.anim("warriors_guild_kegs_fall")
+        player.sound("warguild_drop_barrels")
         player.gfx("warriors_guild_kegs_fall_$count")
         player.say("Ouch!")
         player.message("Some of the barrels hit you on their way to the floor.")
-        player.damage(random.nextInt(1, count * 8 + 1))
-    }
-
-    private suspend fun Player.jimmyMenu() {
-        choice {
-            option<Neutral>("Tell me about this room.") {
-                npc<Drunk>("Well... s'like thish... Thish here'sh a shtore room right?")
-                player<Quiz>("A store room, you mean?")
-                npc<Drunk>("That'sh what I shaid! *HIC* A shtore room.... Now technic'ly shpeaking, I should be outshide guarding it...")
-                player<Quiz>("But you just nipped in to have a quick drink?")
-                npc<Drunk>("Yep... and to practish.")
-                player<Quiz>("Practish? I mean.. practise what?")
-                npc<Drunk>("Keg balancin. I'm the besht.")
-                jimmyMenu()
-            }
-            option<Neutral>("Tell me how to balance kegs.") {
-                npc<Drunk>("Yer very very shtrange. But.... you pick the keg up, and balance it on yer head, then you pick another keg up and put that on top. S'really very eashy.")
-                player<Quiz>("Eashy?")
-                npc<Drunk>("Yesh. Eashy.")
-                npc<Drunk>("But you couldn't ever balansh ash many ash meee!")
-                player<Neutral>("That sounds like a challenge, I'll show you!")
-                jimmyMenu()
-            }
-            option<Quiz>("What's with the multicoloured furniture?") {
-                npc<Drunk>("Keg tag. S'my invenshun.")
-                player<Quiz>("Keg tag? How does that work?")
-                npc<Drunk>("Eashy. Balance kegsh on yer head, then shee if you can tag the coloured shtuff in order, before you loshe control of yer kegsh.")
-                player<Quiz>("So, I put some kegs on my head, then go around tagging each of the coloured furniture in order. Sounds easy! What do I get?")
-                npc<Drunk>("Well...I could teash yer shumfin' abou' strength.")
-                player<Neutral>("Knowledge in strength. Hmm, could be useful.")
-                jimmyMenu()
-            }
-            option<Neutral>("Bye!") {
-                npc<Drunk>("Shure you wouldn't like an ickle drinkie fore yer go?")
-                player<Neutral>("No thanks, got things to do, people to see, tokens to earn...")
-            }
-        }
+        // Guess: 39 was seen from one keg and 10 from two
+        player.damage(random.nextInt(10, 41))
     }
 }

@@ -5,8 +5,7 @@ import content.entity.obj.door.enterDoor
 import content.entity.obj.door.openDoor
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
-import content.entity.player.dialogue.Quiz
-import content.entity.player.dialogue.type.choice
+import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
@@ -32,7 +31,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Time with the cyclopes is paid for with one type of token (200 to enter, 20 a minute) or all five (30 of each, 3 of each a minute).
  * Kamfreena releases cyclopes that drop the defender after the best one shown to her on the way in.
- * https://runescape.wiki/w/Warriors%27_Guild?oldid=3293371
+ * https://runescape.wiki/w/Warriors%27_Guild?oldid=3754794
  */
 class CyclopsRoom : Script {
 
@@ -52,6 +51,10 @@ class CyclopsRoom : Script {
             }
             if (tile in Areas[ROOM]) {
                 tele(OUTSIDE)
+                return@objectOperate
+            }
+            if (TYPES.none { tokens(this, it) >= SINGLE_REQUIREMENT } && TYPES.any { tokens(this, it) < ALL_REQUIREMENT }) {
+                item("warrior_guild_token", "You don't have enough Warrior Guild tokens to enter the cyclops enclosure yet. Collect at least $SINGLE_REQUIREMENT of one type of token, or $ALL_REQUIREMENT of each type, then come back.")
                 return@objectOperate
             }
             if (isCurses()) {
@@ -175,47 +178,11 @@ class CyclopsRoom : Script {
         npcDeath("cyclossus") { it.respawn = false }
 
         objectOperate("Read", "warriors_guild_signpost") {
+            if (slain == 0) {
+                statement("The cyclops and cyclossus populations have been thriving in the Warriors' Guild today, without a single death to worry about. Kamfreena is disappointed in all warriors!")
+                return@objectOperate
+            }
             statement("Kamfreena reports that $slain cyclopes have been slain in the guild today. She hopes that warriors will step up and kill more!")
-        }
-
-        npcOperate("Talk-to", "kamfreena") {
-            npc<Happy>("Why hello there! I'm Kamfreena. Like the look of my pets? I think they're eyeing you up.")
-            player<Neutral>("That was a really bad pun.")
-            npc<Neutral>("Sorry...I don't get to see the rest of the guild much stuck up here. The cyclopes don't talk much you see.")
-            player<Quiz>("Shouldn't that be cyclopses?")
-            npc<Happy>("Nope! Cyclopes is the plural of cyclops. One cyclops, many cyclopes.")
-            player<Neutral>("Oh, right, thanks.")
-            kamfreenaMenu()
-        }
-    }
-
-    private suspend fun Player.kamfreenaMenu() {
-        choice {
-            option<Quiz>("Where are they from?") {
-                npc<Neutral>("They're from the far east lands.")
-                kamfreenaMenu()
-            }
-            option<Quiz>("How did they get here?") {
-                npc<Neutral>("Ahh.. our guildmaster, Harrallak, went on an expedition there. He brought them back with him.")
-                kamfreenaMenu()
-            }
-            option<Quiz>("Why are they here?") {
-                npc<Happy>("For the warriors to train on of course! They also drop a rather nice blade.")
-                player<Quiz>("Oh? What would that be?")
-                npc<Neutral>("Defenders.")
-                player<Quiz>("Err what are they?")
-                npc<Neutral>("It's a blade you can defend with using your shield hand, like I have.")
-                player<Happy>("Wow!")
-                npc<Neutral>("The tokens you earn around the guild pay for your time in with my pets. Pay with one type of token and it's 20 a minute, or with all five types and it's just 3 of each. As you get defenders you can show them to me to earn even")
-                npc<Neutral>("better ones... but remember if you lose them you'll have to start at bronze again. I'd advise keeping a spare in your bank.")
-                player<Neutral>("Ok!")
-                npc<Neutral>("Oh, by the way, you'll need 200 tokens of one type, or 30 of every type, before I'll let you in!")
-                player<Neutral>("Right, I'd better go play some games then!")
-                kamfreenaMenu()
-            }
-            option<Neutral>("Bye!") {
-                npc<Happy>("See you back here soon I hope!")
-            }
         }
     }
 

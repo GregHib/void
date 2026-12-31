@@ -4,9 +4,11 @@ import content.skill.melee.attackAnimation
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.Areas
+import world.gregs.voidps.engine.entity.character.areaSound
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
+import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.replace
@@ -31,6 +33,7 @@ class DummyRoom : Script {
         "defensive" to listOf(Tile(2855, 3550)),
     )
     private val raised = mutableListOf<GameObject>()
+    private var popped = false
     private var round = 0
 
     init {
@@ -41,13 +44,21 @@ class DummyRoom : Script {
         npcTimerStart("warriors_guild_dummies") { DOWN_TICKS }
 
         npcTimerTick("warriors_guild_dummies") {
-            if (raised.isNotEmpty()) {
+            if (raised.isNotEmpty() && !popped) {
+                popped = true
                 for (dummy in raised) {
                     dummy.anim("warriors_guild_dummy_pop")
                 }
-                raised.clear()
                 return@npcTimerTick DOWN_TICKS
             }
+            // The next dummy is up as soon as the last one is gone
+            popped = false
+            for (dummy in raised) {
+                if (GameObjects.findOrNull(dummy.tile, dummy.id) != null) {
+                    GameObjects.remove(dummy)
+                }
+            }
+            raised.clear()
             if (Players.none { it.tile in Areas["warriors_guild_dummy_room"] }) {
                 return@npcTimerTick Timer.CONTINUE
             }
@@ -55,7 +66,10 @@ class DummyRoom : Script {
             val type = holes.keys.random(random)
             for (tile in holes.getValue(type)) {
                 val hole = GameObjects.findOrNull(tile, "warriors_guild_hole_$type") ?: continue
-                raised.add(hole.replace("warriors_guild_dummy_$type", ticks = UP_TICKS + 1))
+                val dummy = hole.replace("warriors_guild_dummy_$type")
+                dummy.anim("warriors_guild_dummy_rise")
+                areaSound("warguild_dummies_up", tile)
+                raised.add(dummy)
             }
             UP_TICKS
         }
@@ -70,8 +84,9 @@ class DummyRoom : Script {
             anim(attackAnimation())
             if (get("attack_style", "") != wanted && get("combat_style", "") != wanted) {
                 gfx("warriors_guild_stunned")
-                message("You whack the dummy with the wrong attack style.")
-                delay(5)
+                sound("stunned")
+                message("You whack the dummy while using the wrong attack style.")
+                delay(3)
                 return@objectOperate
             }
             exp(Skill.Attack, 15.0)
@@ -81,7 +96,7 @@ class DummyRoom : Script {
     }
 
     companion object {
-        private const val UP_TICKS = 10
-        private const val DOWN_TICKS = 4
+        private const val UP_TICKS = 7
+        private const val DOWN_TICKS = 1
     }
 }

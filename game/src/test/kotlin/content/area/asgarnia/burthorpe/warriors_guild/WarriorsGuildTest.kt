@@ -14,14 +14,18 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
+import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -67,7 +71,7 @@ internal class WarriorsGuildTest : WorldTest() {
         val player = createPlayer(Tile(2856, 3553), "wg-dummy")
         controller("ajjat", Tile(2851, 3553))
         val hole = Tile(2856, 3554)
-        tickIf(20) { GameObjects.findOrNull(hole, "warriors_guild_dummy_accurate") == null }
+        tickIf(150) { GameObjects.findOrNull(hole, "warriors_guild_dummy_accurate") == null }
         player["attack_style"] = "accurate"
 
         player.objectOption(GameObjects.find(hole, "warriors_guild_dummy_accurate"), "Hit")
@@ -87,7 +91,7 @@ internal class WarriorsGuildTest : WorldTest() {
         val player = createPlayer(Tile(2856, 3553), "wg-dummy-wrong")
         controller("ajjat", Tile(2851, 3553))
         val hole = Tile(2856, 3554)
-        tickIf(20) { GameObjects.findOrNull(hole, "warriors_guild_dummy_accurate") == null }
+        tickIf(150) { GameObjects.findOrNull(hole, "warriors_guild_dummy_accurate") == null }
         player["attack_style"] = "defensive"
         player["combat_style"] = "crush"
 
@@ -95,7 +99,7 @@ internal class WarriorsGuildTest : WorldTest() {
         tick(2)
 
         assertEquals(0, player.tokens("attack"))
-        assertTrue(player.containsMessage("You whack the dummy with the wrong attack style."))
+        assertTrue(player.containsMessage("You whack the dummy while using the wrong attack style."))
     }
 
     @Test
@@ -149,22 +153,11 @@ internal class WarriorsGuildTest : WorldTest() {
     }
 
     @Test
-    fun `Heavy doors need 50 strength to go through`() {
-        val player = createPlayer(Tile(2852, 3552, 1), "wg-heavy-weak")
-
-        player.objectOption(GameObjects.find(Tile(2852, 3552, 1), "heavy_door_closed"), "Open")
-        tick(5)
-
-        assertEquals(2852, player.tile.x)
-    }
-
-    @Test
     fun `Heavy doors can be passed in both directions`() {
         var index = 0
         for ((y, id) in listOf(3552 to "heavy_door_closed", 3551 to "heavy_door_2_closed")) {
             for ((start, side) in listOf(Tile(2851, y, 1) to 2853, Tile(2854, y, 1) to 2852)) {
                 val player = createPlayer(start, "wg-heavy-${index++}")
-                player.experience.set(Skill.Strength, 14_000_000.0)
 
                 player.objectOption(GameObjects.find(Tile(2852, y, 1), id), "Open")
                 tick(10)
@@ -172,6 +165,74 @@ internal class WarriorsGuildTest : WorldTest() {
                 assertEquals(side, player.tile.x, "$id from $start ended on ${player.tile}")
             }
         }
+    }
+
+    @TestFactory
+    fun `Heavy doors let one person through at a time`() = listOf(
+        3552 to "heavy_door_closed",
+        3551 to "heavy_door_2_closed",
+    ).flatMap { (y, id) ->
+        // Right against the door, a step away and from either side
+        listOf(2852 to 2852, 2851 to 2851, 2853 to 2853, 2854 to 2854, 2852 to 2853).map { (start, other) ->
+            dynamicTest("$id from $start and $other") {
+                val door = Tile(2852, y, 1)
+                val players = listOf(start, other).mapIndexed { index, x -> createPlayer(Tile(x, y, 1), "wg-$y-$start-$other-$index") }
+                val sides = players.map { if (it.tile.x > door.x) 2852 else 2853 }
+                val crossed = { players.indices.count { players[it].tile.x == sides[it] } }
+
+                for (player in players) {
+                    player.objectOption(GameObjects.find(door, id), "Open")
+                }
+                tickIf(6) { crossed() == 0 }
+                assertEquals(1, crossed())
+                tick()
+                assertEquals(1, crossed())
+
+                tick(10)
+                // Already at the door when it opened for the other player, so has to click again
+                val left = players.filterIndexed { index, player -> player.tile.x != sides[index] }
+                for (player in left) {
+                    player.objectOption(GameObjects.find(door, id), "Open")
+                }
+                tick(10)
+                assertEquals(2, crossed())
+                // Closed behind them rather than left open for others
+                assertNotNull(GameObjects.findOrNull(door, id))
+            }
+        }
+    }
+
+    @Test
+    fun `Cyclopes drop noted bones when paid with every type of token`() {
+        val tile = Tile(2850, 3541, 2)
+        val player = createPlayer(tile.addX(-1), "wg-noted")
+        player["warriors_guild_all_tokens"] = true
+        val cyclops = createNPC("cyclopse_hammer", tile)
+
+        cyclops.directHit(player, 2000)
+        tick(8)
+
+        val bones = FloorItems.at(tile).filter { it.id.startsWith("big_bones") }
+        assertEquals(listOf("big_bones_noted" to 2), bones.map { it.id to it.amount })
+    }
+
+    @Test
+    fun `Referee complains when hit by a shot`() {
+        val player = createPlayer(Tile(2861, 3553, 1), "wg-shot-ref")
+        player.experience.set(Skill.Strength, 14_000_000.0)
+        player.levels.set(Skill.Strength, 99)
+        player.inventory.add("iron_knife")
+        player.equipItem("iron_knife")
+        tick()
+        // 12 yards from the throwing spot
+        val ref = createNPC("ref", Tile(2874, 3553, 1))
+
+        player.objectOption(GameObjects.find(Tile(2861, 3554, 1), "18lb_shot_pile"), "Throw")
+        tickIf(20) { player.dialogue == null }
+        player.dialogueOption(1)
+        tickIf(20) { player.tokens("strength") == 0 }
+
+        assertEquals("Oi! ${player.name}, Don't throw the ball outside the range!", ref.visuals.say.text)
     }
 
     @Test
@@ -183,7 +244,7 @@ internal class WarriorsGuildTest : WorldTest() {
         tick()
         player.interfaceOption("warriors_guild_defence_style", "stab", "Select")
 
-        tickIf(30) { player.tokens("defence") == 0 }
+        tickIf(150) { player.tokens("defence") == 0 }
 
         assertEquals(4, player.tokens("defence"))
         assertEquals(10.0, player.experience.get(Skill.Defence))
@@ -198,10 +259,23 @@ internal class WarriorsGuildTest : WorldTest() {
         tick()
         player.interfaceOption("warriors_guild_defence_style", "magic", "Select")
 
-        tickIf(30) { !player.containsMessage("You fail to defend") }
+        tickIf(30) { !player.containsMessage("You fail defending") }
 
         assertEquals(0, player.tokens("defence"))
-        assertTrue(player.containsMessage("You fail to defend against the spiked ball."))
+        assertTrue(player.containsMessage("You fail defending against the spiky ball."))
+    }
+
+    @Test
+    fun `Standing on the target without a shield is dodged`() {
+        val player = createPlayer(Tile(2842, 3545, 1), "wg-catapult-dodge")
+        controller("gamfred", Tile(2841, 3541, 1))
+        val health = player.levels.get(Skill.Constitution)
+
+        tickIf(30) { player.dialogue == null }
+
+        assertTrue(player.containsMessage("You dodge out of the way of the missile."))
+        assertEquals(Tile(2842, 3544, 1), player.tile)
+        assertEquals(health, player.levels.get(Skill.Constitution))
     }
 
     @Test
@@ -212,13 +286,34 @@ internal class WarriorsGuildTest : WorldTest() {
         val before = player.experience.get(Skill.Strength)
 
         player.objectOption(GameObjects.find(Tile(2861, 3554, 1), "18lb_shot_pile"), "Throw")
-        tick(4)
+        tickIf(20) { player.dialogue == null }
         player.dialogueOption(1)
-        tick(12)
+        tick(16)
 
         assertEquals(13, player.tokens("strength"))
         assertEquals(before + 108.0, player.experience.get(Skill.Strength))
         assertTrue(player.runEnergy < 10000)
+    }
+
+    @Test
+    fun `Fumbled shot lands on the thrower's toe`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = until - 1
+        })
+        val player = createPlayer(Tile(2861, 3547, 1), "wg-shot-fumble")
+        val health = player.levels.get(Skill.Constitution)
+
+        player.objectOption(GameObjects.find(Tile(2861, 3548, 1), "22lb_shot_pile"), "Throw")
+        tickIf(20) { player.dialogue == null }
+        player.dialogueOption(1)
+        tick(12)
+
+        assertTrue(player.containsMessage("You throw the shot as hard as you can."))
+        assertTrue(player.containsMessage("You fumble and drop the shot on your toe. Ow!"))
+        assertEquals(health - 10, player.levels.get(Skill.Constitution))
+        assertEquals(listOf("22lb_shot"), FloorItems.at(player.tile).map { it.id })
+        assertEquals(0, player.tokens("strength"))
+        assertNotNull(player.dialogue)
     }
 
     @Test
@@ -236,7 +331,7 @@ internal class WarriorsGuildTest : WorldTest() {
     }
 
     @Test
-    fun `Balancing kegs earns balance tokens until energy runs out`() {
+    fun `Balance tokens are paid when the kegs fall`() {
         val player = createPlayer(Tile(2870, 3541, 1), "wg-kegs")
         val keg = GameObjects.at(Tile(2870, 3542, 1)).first { it.id.startsWith("warriors_guild_keg") }
 
@@ -244,15 +339,16 @@ internal class WarriorsGuildTest : WorldTest() {
         tick(5)
         assertEquals("one_barrel", player.equipped(EquipSlot.Hat).id)
 
-        tick(5)
-        assertTrue(player.tokens("balance") >= 1)
+        tick(10)
+        assertEquals(0, player.tokens("balance"))
+        assertEquals(1.2, player.experience.get(Skill.Strength), 0.01)
 
-        val tokens = player.tokens("balance")
         val health = player.levels.get(Skill.Constitution)
         player.runEnergy = 0
-        tick(6)
+        tick(10)
         assertTrue(player.equipped(EquipSlot.Hat).isEmpty())
-        assertEquals(tokens, player.tokens("balance"))
+        assertEquals(2, player.tokens("balance"))
+        assertEquals(0, player["warriors_guild_keg_tokens", 0])
         assertTrue(player.levels.get(Skill.Constitution) < health)
     }
 
@@ -268,6 +364,48 @@ internal class WarriorsGuildTest : WorldTest() {
 
         assertTrue(player.equipped(EquipSlot.Hat).isEmpty())
         assertEquals(0, player["warriors_guild_kegs", 0])
+    }
+
+    @Test
+    fun `Leaving with kegs pays nothing until the next fall`() {
+        val player = createPlayer(Tile(2870, 3541, 1), "wg-kegs-carry")
+        val keg = GameObjects.at(Tile(2870, 3542, 1)).first { it.id.startsWith("warriors_guild_keg") }
+        player.objectOption(keg, "Pick-up")
+        tick(15)
+
+        player.tele(Tile(2855, 3541, 1))
+        tick()
+
+        assertEquals(0, player.tokens("balance"))
+        assertEquals(2, player["warriors_guild_keg_tokens", 0])
+    }
+
+    @Test
+    fun `Keg tag has to be played in order for strength experience`() {
+        val player = createPlayer(Tile(2870, 3541, 1), "wg-tag")
+        val ids = listOf("warriors_guild_tag_keg", "crate_375", "warriors_guild_tag_barrel", "warriors_guild_tag_boxes", "warriors_guild_tag_shelves")
+        val locations = ids.map { id -> Areas["warriors_guild_keg_room"].flatMap { GameObjects.at(it.copy(level = 1)) }.first { it.id == id } }
+
+        player.objectOption(locations[0], "Tag")
+        tick(12)
+        assertTrue(player.containsMessage("You must be balancing a keg on your head before you can start keg tag."))
+
+        player["warriors_guild_kegs"] = 2
+        for (i in 1..5) {
+            player["warriors_guild_tag_$i"] = i
+        }
+        player.objectOption(locations[1], "Tag")
+        tick(12)
+        assertTrue(player.containsMessage("Wrong location to tag. Check at the top of your screen for the order."))
+
+        for ((index, ordinal) in listOf("First", "Second", "Third", "Fourth", "Fifth").withIndex()) {
+            assertEquals(0.0, player.experience.get(Skill.Strength))
+            player.objectOption(locations[index], "Tag")
+            tick(12)
+            assertTrue(player.containsMessage("$ordinal location tagged correctly."), ordinal)
+        }
+        assertEquals(4.0, player.experience.get(Skill.Strength))
+        assertFalse(player["warriors_guild_tagged_1", false])
     }
 
     private fun enterCyclopes(player: Player, component: String) {
@@ -315,8 +453,12 @@ internal class WarriorsGuildTest : WorldTest() {
         val player = createPlayer(Tile(2846, 3540, 2), "wg-cyclops-poor")
         player["warriors_guild_attack_tokens"] = 199
 
-        enterCyclopes(player, "attack")
+        player.objectOption(GameObjects.find(Tile(2847, 3540, 2), "door_334_closed"), "Open")
+        tick(2)
 
+        assertTrue(player.dialogue!!.startsWith("dialogue_obj"), player.dialogue)
+        assertFalse(player.hasOpen("warriors_guild_token_options"))
+        player.skipDialogues()
         assertEquals(2846, player.tile.x)
         assertEquals(199, player.tokens("attack"))
     }

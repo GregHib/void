@@ -5,11 +5,14 @@ drops = [
     { table = "warriors_guild_defenders", variable = "warriors_guild_cyclops_paid", equals = true, default = false },
 ]
 
+# More likely when paying with every type of token, by how much is a guess: https://runescape.wiki/w/Warriors%27_Guild?oldid=3754794
 [warriors_guild_defenders]
 type = "all"
 drops = [
-    { table = "warriors_guild_metal_defender", roll = 50 },
-    { table = "warriors_guild_dragon_defender", roll = 100 },
+    { table = "warriors_guild_metal_defender", roll = 50, variable = "warriors_guild_all_tokens", equals = false, default = false },
+    { table = "warriors_guild_metal_defender", roll = 40, variable = "warriors_guild_all_tokens", equals = true, default = false },
+    { table = "warriors_guild_dragon_defender", roll = 100, variable = "warriors_guild_all_tokens", equals = false, default = false },
+    { table = "warriors_guild_dragon_defender", roll = 80, variable = "warriors_guild_all_tokens", equals = true, default = false },
 ]
 
 [warriors_guild_metal_defender]
@@ -28,11 +31,12 @@ drops = [
     { id = "dragon_defender", variable = "warriors_guild_defender_tier", within_min = 7, within_max = 8, default = 0 },
 ]
 
-# https://runescape.wiki/w/Cyclossus?oldid=3293146
+# https://runescape.wiki/w/Cyclossus?oldid=3826825
 [cyclossus_drop_table]
 type = "all"
 drops = [
-    { id = "big_bones" },
+    { id = "big_bones", variable = "warriors_guild_all_tokens", equals = false, default = false },
+    { id = "big_bones_noted", amount = 2, variable = "warriors_guild_all_tokens", equals = true, default = false },
     { table = "cyclossus_main" },
     { table = "hard_clue_scroll", roll = 128 },
 ]

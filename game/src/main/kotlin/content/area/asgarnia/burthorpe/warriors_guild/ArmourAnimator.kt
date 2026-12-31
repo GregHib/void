@@ -1,9 +1,6 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
 import content.entity.player.bank.bank
-import content.entity.player.dialogue.Neutral
-import content.entity.player.dialogue.Quiz
-import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
@@ -14,7 +11,6 @@ import world.gregs.voidps.engine.client.ui.closeDialogue
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -34,11 +30,6 @@ class ArmourAnimator : Script {
                 return@itemOnObjectOperate
             }
             animate(target, metal)
-        }
-
-        npcOperate("Talk-to", "shanomi") {
-            npc<Neutral>("Greetings $name. Welcome you are in the test of combat.")
-            shanomiMenu()
         }
 
         npcCombatAttack(ARMOUR) { refreshDespawn() }
@@ -104,35 +95,6 @@ class ArmourAnimator : Script {
         npc.interactPlayer(this, "Attack")
     }
 
-    private suspend fun Player.shanomiMenu() {
-        choice {
-            option<Quiz>("What do I do here?") {
-                npc<Neutral>("A spare suit of plate armour need you will. Full helm, plate leggings and platebody. Placing it in the centre of the magical machines you will be doing. KA-POOF! The armour it attacks most furiously as if alive! Kill it")
-                npc<Neutral>("you must, yes.")
-                player<Quiz>("So I use a full set of plate armour on the centre plate of the machines and it will animate it? Then I have to kill my own armour... how bizarre!")
-                npc<Neutral>("Yes. It is as you are saying. For this earn tokens you will. Also gain experience in combat you will. Trained long and hard here have I.")
-                player<Quiz>("You're not from around here are you...?")
-                npc<Neutral>("It is as you say.")
-                player<Quiz>("So will I lose my armour?")
-                npc<Neutral>("Lose armour you will if damaged too much it becomes. Rare this is, but still possible. If kill you the armour does, also lose armour you will.")
-                player<Neutral>("So, occasionally I might lose a bit because it's being bashed about and I'll obviously lose it if I die... that it?")
-                npc<Neutral>("It is as you say.")
-                shanomiMenu()
-            }
-            option<Quiz>("Where do the machines come from?") {
-                npc<Neutral>("Make them I did, with magics.")
-                player<Quiz>("Magic, in the Warriors' Guild?")
-                npc<Neutral>("A skilled warrior also am I. Harrallak mistakes does not make. Potential in my invention he sees and opportunity grasps.")
-                player<Neutral>("I see, so you made the magical machines and Harrallak saw how they could be used in the guild to train warrior's combat... interesting. Harrallak certainly is an intelligent guy.")
-                npc<Neutral>("It is as you say.")
-                shanomiMenu()
-            }
-            option<Neutral>("Bye.") {
-                npc<Neutral>("Health be with you travelling.")
-            }
-        }
-    }
-
     private fun returnArmour(player: Player, npc: NPC) {
         for (piece in pieces(npc.id.removePrefix("animated_").removeSuffix("_armour"))) {
             if (!player.inventory.add(piece)) {
@@ -162,7 +124,7 @@ class ArmourAnimator : Script {
         val ARMOUR = METALS.joinToString(",") { "animated_${it}_armour" }
         val IDLE_TICKS = TimeUnit.MINUTES.toTicks(2)
 
-        // https://runescape.wiki/w/Warriors%27_Guild?oldid=3293371
+        // https://runescape.wiki/w/Warriors%27_Guild?oldid=3754794
         private val TOKENS = listOf(10, 20, 30, 40, 50, 60, 80)
 
         fun pieces(metal: String) = listOf("${metal}_full_helm", "${metal}_platebody", "${metal}_platelegs")

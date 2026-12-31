@@ -1,3 +1,6 @@
+[warriors_guild_dummy_rise]
+id = 4163
+
 [warriors_guild_dummy_pop]
 id = 4164
 
@@ -30,6 +33,9 @@ id = 4175
 
 [warriors_guild_keg_lift]
 id = 4180
+
+[warriors_guild_kegs_fall]
+id = 4188
 
 [warriors_guild_shot_standing]
 id = 15079

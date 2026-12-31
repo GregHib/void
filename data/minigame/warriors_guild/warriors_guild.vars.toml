@@ -8,6 +8,11 @@ format = "boolean"
 [warriors_guild_kegs]
 format = "int"
 
+# Earned whilst balancing, paid out once the kegs fall
+[warriors_guild_keg_tokens]
+format = "int"
+persist = true
+
 [warriors_guild_dummy_round]
 format = "int"
 
