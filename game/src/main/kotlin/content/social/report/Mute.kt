@@ -55,17 +55,19 @@ fun Player.sendMuteMessage() {
 class Mute(val accounts: AccountDefinitions, val punishments: Punishments) : Script {
 
     init {
-        modCommand("mute", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), desc = "Temporarily mute a player so they can't chat") { args ->
+        modCommand("mute", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), intArg("rule-id", desc = "id of the rule broken", optional = true), desc = "Temporarily mute a player so they can't chat") { args ->
             val hours = args.getOrNull(1)?.toIntOrNull() ?: 48
+            val rule = args.getOrNull(2)?.let { Rule.byId(it.toIntOrNull() ?: -1) ?: return@modCommand message("Invalid rule id '$it'.") }
             val target = findOnline(args[0]) ?: args[0]
-            punishments.punish(this, args[0], Punishment.Mute, hours) ?: return@modCommand
+            punishments.punish(this, args[0], Punishment.Mute, hours, rule) ?: return@modCommand
             message("${args[0]} has been muted for $hours hours.")
             AuditLog.event(this, "muted", target, hours)
         }
 
-        modCommand("perm_mute", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Permanently mute a player so they can't chat") { args ->
+        modCommand("perm_mute", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("rule-id", desc = "id of the rule broken", optional = true), desc = "Permanently mute a player so they can't chat") { args ->
+            val rule = args.getOrNull(1)?.let { Rule.byId(it.toIntOrNull() ?: -1) ?: return@modCommand message("Invalid rule id '$it'.") }
             val target = findOnline(args[0]) ?: args[0]
-            val marks = punishments.punish(this, args[0], Punishment.PermMute) ?: return@modCommand
+            val marks = punishments.punish(this, args[0], Punishment.PermMute, rule = rule) ?: return@modCommand
             if (marks < BLACK_MARK_LIMIT) {
                 message("${args[0]} has $marks black marks; $BLACK_MARK_LIMIT are required for a permanent mute.")
                 return@modCommand

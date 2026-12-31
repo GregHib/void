@@ -19,6 +19,7 @@ import world.gregs.voidps.engine.client.variable.StringValues
 import world.gregs.voidps.engine.data.AbuseReport
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.AccountStorage
+import world.gregs.voidps.engine.data.Offence
 import world.gregs.voidps.engine.data.OfflineStorage
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.SaveQueue
@@ -58,11 +59,13 @@ internal class AccountServiceTest {
     private lateinit var storage: AccountStorage
     private lateinit var service: AccountService
     private val saved = mutableMapOf<String, PlayerSave>()
+    private val offences = mutableListOf<Offence>()
     private var online: Player? = null
 
     @BeforeEach
     fun setup() {
         saved.clear()
+        offences.clear()
         startKoin {
             modules(module { single { definitions } })
         }
@@ -109,6 +112,12 @@ internal class AccountServiceTest {
             override fun saveReport(report: AbuseReport) {
             }
 
+            override fun offences(accountName: String): List<Offence> = offences.filter { it.account == accountName }
+
+            override fun liftOffence(id: Int, time: Int) {
+                offences.replaceAll { if (it.id == id) it.copy(lifted = time) else it }
+            }
+
             override fun create(account: PlayerSave): Boolean = false
 
             override fun exists(accountName: String): Boolean = saved.containsKey(accountName)
@@ -120,7 +129,7 @@ internal class AccountServiceTest {
         saveQueue = SaveQueue(files)
         val dispatcher = UnconfinedTestDispatcher()
         storage = AccountStorage(OfflineStorage(files), saveQueue, definitions, dispatcher, dispatcher)
-        service = AccountService(loader, storage, accounts, definitions, RegistrationLimiter(2, 60_000L) { 0L })
+        service = AccountService(loader, storage, accounts, definitions, RegistrationLimiter(2, 60_000L) { 0L }, offences = files)
     }
 
     @AfterEach
@@ -311,6 +320,76 @@ internal class AccountServiceTest {
     fun `Unknown accounts are not found`() = runTest {
         assertThrows<ApiException.NotFound> { service.password("alice", "newpass1") }
         assertThrows<ApiException.NotFound> { service.rename("alice", "Alicia") }
+    }
+
+    @Test
+    fun `Lifting an offence takes its punishment and black mark off an offline account`() = runTest {
+        offence(1, Offence.MUTE, "15:$later")
+        account("Bob", "Bob", "muted_until" to later, "banned_until" to later, "black_marks" to listOf("7:$later", "15:$later"))
+
+        service.liftOffence("Bob", 1)
+
+        val variables = saved["Bob"]!!.variables
+        assertNull(variables["muted_until"])
+        assertEquals(later, variables["banned_until"])
+        assertEquals(listOf("7:$later"), variables["black_marks"])
+        assertNotNull(offences.single().lifted)
+    }
+
+    @Test
+    fun `Lifting an offence frees an online player`() = runTest {
+        offence(1, Offence.MUTE, "15:$later")
+        val player = login("Bob")
+        player["muted_until"] = later
+        player["black_marks"] = listOf("15:${later + 1}")
+
+        service.liftOffence("Bob", 1)
+
+        assertEquals(0, player["muted_until", 0])
+        assertEquals(emptyList(), player["black_marks", emptyList<String>()])
+        assertTrue(saveQueue.saving("Bob"))
+    }
+
+    @Test
+    fun `Lifting one of two mutes keeps the other`() = runTest {
+        offence(1, Offence.MUTE, "15:$later")
+        offence(2, Offence.MUTE, "7:$later", expires = later - 100)
+        offence(3, Offence.BAN, "7:$later", expires = Int.MAX_VALUE)
+        account("Bob", "Bob", "muted_until" to later, "black_marks" to listOf("15:$later", "7:$later"))
+
+        service.liftOffence("Bob", 1)
+        service.liftOffence("Bob", 1)
+
+        assertEquals(later - 100, saved["Bob"]!!.variables["muted_until"])
+        assertEquals(listOf("7:$later"), saved["Bob"]!!.variables["black_marks"])
+    }
+
+    @Test
+    fun `Lifting a finished mute removes its black mark`() = runTest {
+        offence(1, Offence.MUTE, "15:$later", expires = 5)
+        account("Bob", "Bob", "black_marks" to listOf("15:$later"))
+
+        service.liftOffence("Bob", 1)
+
+        assertNull(saved["Bob"]!!.variables["black_marks"])
+    }
+
+    @Test
+    fun `Offences of other accounts and staff can't be lifted`() = runTest {
+        offence(1, Offence.MUTE, "15:$later", account = "Alice")
+        offence(2, Offence.MUTE, "15:$later", account = "Mod Bob")
+        account("Bob", "Bob")
+        account("Mod Bob", "Mod Bob", "rights" to "mod")
+
+        assertEquals("offence_not_found", assertThrows<ApiException.NotFound> { service.liftOffence("Bob", 1) }.code)
+        assertThrows<ApiException.Forbidden> { service.liftOffence("Mod Bob", 2) }
+        assertTrue(offences.all { it.lifted == null })
+    }
+
+    private val later = (System.currentTimeMillis() / 1000).toInt() + 10_000
+
+    private fun offence(id: Int, type: String, blackMark: String, expires: Int = later, account: String = "Bob") {
+        offences.add(Offence(account, "mod_steve", type, 15, "Scamming", 0, expires, blackMark, emptyList(), id = id))
     }
 
     @Test

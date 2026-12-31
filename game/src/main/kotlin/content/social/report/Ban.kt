@@ -30,17 +30,19 @@ fun Player.unban() {
 class Ban(val accounts: AccountDefinitions, val punishments: Punishments) : Script {
 
     init {
-        modCommand("ban", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), desc = "Temporarily ban a player from logging in") { args ->
+        modCommand("ban", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), intArg("rule-id", desc = "id of the rule broken", optional = true), desc = "Temporarily ban a player from logging in") { args ->
             val hours = args.getOrNull(1)?.toIntOrNull() ?: 48
+            val rule = args.getOrNull(2)?.let { Rule.byId(it.toIntOrNull() ?: -1) ?: return@modCommand message("Invalid rule id '$it'.") }
             val target = findOnline(args[0]) ?: args[0]
-            punishments.punish(this, args[0], Punishment.Ban, hours) ?: return@modCommand
+            punishments.punish(this, args[0], Punishment.Ban, hours, rule) ?: return@modCommand
             AuditLog.event(this, "banned", target, hours)
             message("${args[0]} has been banned for $hours hours.")
         }
 
-        modCommand("perm_ban", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Permanently ban a player from logging in") { args ->
+        modCommand("perm_ban", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("rule-id", desc = "id of the rule broken", optional = true), desc = "Permanently ban a player from logging in") { args ->
+            val rule = args.getOrNull(1)?.let { Rule.byId(it.toIntOrNull() ?: -1) ?: return@modCommand message("Invalid rule id '$it'.") }
             val target = findOnline(args[0]) ?: args[0]
-            val marks = punishments.punish(this, args[0], Punishment.PermBan) ?: return@modCommand
+            val marks = punishments.punish(this, args[0], Punishment.PermBan, rule = rule) ?: return@modCommand
             if (marks < BLACK_MARK_LIMIT) {
                 message("${args[0]} has $marks black marks; $BLACK_MARK_LIMIT are required for a permanent ban.")
                 return@modCommand

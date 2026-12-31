@@ -6,10 +6,12 @@ import com.zaxxer.hikari.HikariDataSource
 import org.jetbrains.exposed.exceptions.ExposedSQLException
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.greater
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.lessEq
 import org.jetbrains.exposed.sql.transactions.transaction
 import world.gregs.voidps.engine.data.AbuseReport
+import world.gregs.voidps.engine.data.Offence
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.RecentEvent
 import world.gregs.voidps.engine.data.Storage
@@ -296,6 +298,63 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
             it[evidence] = report.evidence
         }
     }
+
+    override fun saveOffence(offence: Offence): Unit = transaction {
+        val player = playerId(offence.account) ?: throw IllegalStateException("Unable to find account ${offence.account} to save an offence for.")
+        OffencesTable.insert {
+            it[playerId] = player
+            it[moderator] = offence.moderator
+            it[type] = offence.type
+            it[rule] = offence.rule
+            it[ruleName] = offence.ruleName
+            it[issued] = offence.issued
+            it[expires] = offence.expires
+            it[blackMark] = offence.blackMark
+            it[evidence] = offence.evidence
+            it[lifted] = offence.lifted
+        }
+    }
+
+    override fun offences(accountName: String): List<Offence> = reading {
+        (OffencesTable innerJoin AccountsTable)
+            .selectAll()
+            .where { LowerCase(AccountsTable.name) eq accountName.lowercase() }
+            .orderBy(OffencesTable.id)
+            .map { row ->
+                Offence(
+                    account = row[AccountsTable.name],
+                    moderator = row[OffencesTable.moderator],
+                    type = row[OffencesTable.type],
+                    rule = row[OffencesTable.rule],
+                    ruleName = row[OffencesTable.ruleName],
+                    issued = row[OffencesTable.issued],
+                    expires = row[OffencesTable.expires],
+                    blackMark = row[OffencesTable.blackMark],
+                    evidence = row[OffencesTable.evidence],
+                    lifted = row[OffencesTable.lifted],
+                    id = row[OffencesTable.id],
+                )
+            }
+    }
+
+    override fun endOffences(accountName: String, type: String, time: Int): Unit = transaction {
+        val player = playerId(accountName) ?: return@transaction
+        OffencesTable.update({ (OffencesTable.playerId eq player) and (OffencesTable.type eq type) and OffencesTable.lifted.isNull() and (OffencesTable.expires greater time) }) {
+            it[expires] = time
+        }
+    }
+
+    override fun liftOffence(id: Int, time: Int): Unit = transaction {
+        OffencesTable.update({ (OffencesTable.id eq id) and OffencesTable.lifted.isNull() }) {
+            it[lifted] = time
+        }
+    }
+
+    private fun playerId(accountName: String): Int? = AccountsTable
+        .select(AccountsTable.id)
+        .where { LowerCase(AccountsTable.name) eq accountName.lowercase() }
+        .singleOrNull()
+        ?.get(AccountsTable.id)
 
     override fun create(account: PlayerSave): Boolean {
         try {
@@ -809,7 +868,7 @@ class DatabaseStorage(private val world: Int? = null) : Storage {
 
         private const val UNIQUE_VIOLATION = "23505"
 
-        internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, NamesTable, LoginAttemptsTable, ExchangeLeaderTable, ExchangeRequestsTable, ExchangeFillsTable, ExchangeLimitsTable, ExchangePricesTable)
+        internal val tables = arrayOf(AccountsTable, ExperienceTable, LevelsTable, VariablesTable, InventoriesTable, OffersTable, ActiveOffersTable, PlayerHistoryTable, ClaimsTable, ItemHistoryTable, ReportsTable, OffencesTable, KillsTable, RecordsTable, RecentEventsTable, WorldsTable, SessionsTable, NamesTable, LoginAttemptsTable, ExchangeLeaderTable, ExchangeRequestsTable, ExchangeFillsTable, ExchangeLimitsTable, ExchangePricesTable)
 
         private const val TYPE_STRING = 0.toByte()
         private const val TYPE_INT = 1.toByte()

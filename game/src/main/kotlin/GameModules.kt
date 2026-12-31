@@ -35,7 +35,7 @@ import java.io.File
 
 fun gameModule(files: ConfigFiles) = module {
     single { Reports(get()) }
-    single { Punishments(get(), get(), get(), get(), get()) }
+    single { Punishments(get(), get(), get(), get(), get(), get()) }
     single(createdAtStart = true) { BotManager().load(files) }
     single { BotChatModel().load(files, get()) }
     single { InstructionHandlers(InterfaceHandler(get())) }

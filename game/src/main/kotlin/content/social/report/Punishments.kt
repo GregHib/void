@@ -1,6 +1,7 @@
 package content.social.report
 
 import com.github.michaelbull.logging.InlineLogger
+import content.social.chat.ChatHistory
 import content.social.friend.findOnline
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
@@ -11,6 +12,8 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.AccountStorage
+import world.gregs.voidps.engine.data.Offence
+import world.gregs.voidps.engine.data.Reports
 import world.gregs.voidps.engine.data.SaveQueue
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.Worlds
@@ -20,13 +23,13 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import java.util.concurrent.TimeUnit
 
-enum class Punishment(val variable: String) {
-    Ban("banned_until"),
-    PermBan("banned_until"),
-    Unban("banned_until"),
-    Mute("muted_until"),
-    PermMute("muted_until"),
-    Unmute("muted_until"),
+enum class Punishment(val variable: String, val offence: String) {
+    Ban("banned_until", Offence.BAN),
+    PermBan("banned_until", Offence.BAN),
+    Unban("banned_until", Offence.BAN),
+    Mute("muted_until", Offence.MUTE),
+    PermMute("muted_until", Offence.MUTE),
+    Unmute("muted_until", Offence.MUTE),
 }
 
 /**
@@ -38,16 +41,17 @@ class Punishments(
     private val manager: AccountManager,
     private val worlds: Worlds,
     private val saveQueue: SaveQueue,
+    private val reports: Reports,
 ) {
     private val logger = InlineLogger()
     private val replies = mutableMapOf<Int, CompletableDeferred<Int>>()
     private var requests = 0
 
     init {
-        worlds.receive("punish") { (world, id, account, type, hours, rule) ->
+        worlds.receive("punish") { (world, id, account, type, hours, rule, moderator) ->
             Script.launch {
                 val here = Players.findByAccount(account) != null || Lobby.findByAccount(account) != null
-                val marks = if (here) apply(account, Punishment.valueOf(type), hours.toInt(), rule.toIntOrNull()?.let(Rule::byId)) else null
+                val marks = if (here) apply(moderator ?: "", account, Punishment.valueOf(type), hours.toInt(), rule.toIntOrNull()?.let(Rule::byId)) else null
                 worlds.send("punished", id, (marks ?: NOT_HERE).toString(), world = world.toInt())
             }
         }
@@ -60,7 +64,7 @@ class Punishments(
     /**
      * Permanent punishments are only given to accounts with at least [BLACK_MARK_LIMIT] active black marks
      * @param hours length of a temporary punishment
-     * @param rule broken, recorded with the black mark of a temporary punishment
+     * @param rule broken, recorded with the offence, and the black mark of a temporary punishment
      * @return the number of active black marks the account already had, or null after telling the [moderator] why it failed
      */
     suspend fun punish(moderator: Player, displayName: String, type: Punishment, hours: Int = 48, rule: Rule? = null): Int? {
@@ -70,7 +74,7 @@ class Punishments(
             return null
         }
         try {
-            return ask(name, type, hours, rule) ?: apply(name, type, hours, rule)
+            return ask(moderator.accountName, name, type, hours, rule) ?: apply(moderator.accountName, name, type, hours, rule)
         } catch (e: TimeoutCancellationException) {
             // It could still be given, and giving it here as well would add a second black mark
             logger.warn { "World of $name didn't answer." }
@@ -87,7 +91,7 @@ class Punishments(
      * Asks the world the player is on to punish them, so they aren't logged out to be muted
      * @return null if they aren't on another world
      */
-    private suspend fun ask(account: String, type: Punishment, hours: Int, rule: Rule?): Int? {
+    private suspend fun ask(moderator: String, account: String, type: Punishment, hours: Int, rule: Rule?): Int? {
         val world = worlds.world(account)
         if (world == null || world == Settings.world || worlds.list().none { it.id == world }) {
             return null
@@ -95,7 +99,7 @@ class Punishments(
         val id = ++requests
         val reply = CompletableDeferred<Int>()
         replies[id] = reply
-        worlds.send("punish", Settings.world.toString(), id.toString(), account, type.name, hours.toString(), rule?.id?.toString() ?: "", world = world)
+        worlds.send("punish", Settings.world.toString(), id.toString(), account, type.name, hours.toString(), rule?.id?.toString() ?: "", moderator, world = world)
         try {
             val marks = withTimeout(REPLY_MS) { reply.await() }
             return withContext(Contexts.Game) { marks.takeIf { it != NOT_HERE } }
@@ -104,7 +108,8 @@ class Punishments(
         }
     }
 
-    private suspend fun apply(name: String, type: Punishment, hours: Int, rule: Rule?): Int? {
+    private suspend fun apply(moderator: String, name: String, type: Punishment, hours: Int, rule: Rule?): Int? {
+        val evidence = ChatHistory.recent(name)
         val player = Players.findByAccount(name)
         if (player != null && !player["logout_saved", false]) {
             val marks = punish(player, type, hours, rule)
@@ -112,15 +117,55 @@ class Punishments(
                 // Logging out saves them as well, others would only have it until the server stops unexpectedly
                 saveQueue.save(player)
             }
+            record(moderator, name, type, rule, marks, player[type.variable, 0], player["black_marks", emptyList()], evidence)
             return marks
         }
         var marks = 0
-        val found = storage.edit(name, online = { marks = punish(it, type, hours, rule) }) { save ->
+        var until = 0
+        var blackMarks = emptyList<String>()
+        val online: suspend (Player) -> Unit = {
+            marks = punish(it, type, hours, rule)
+            until = it[type.variable, 0]
+            blackMarks = it["black_marks", emptyList()]
+        }
+        val found = storage.edit(name, online) { save ->
             val variables = save.variables.toMutableMap()
             marks = punish(variables, type, hours, rule)
+            until = variables[type.variable] as? Int ?: 0
+            blackMarks = blackMarks(variables)
             save.copy(variables = variables)
         }
-        return if (found) marks else null
+        if (!found) {
+            return null
+        }
+        record(moderator, name, type, rule, marks, until, blackMarks, evidence)
+        return marks
+    }
+
+    /**
+     * Keeps the offence, or that earlier punishments were ended, for the player to see and appeal on the website
+     * @param marks active black marks the account had before
+     */
+    private fun record(moderator: String, name: String, type: Punishment, rule: Rule?, marks: Int, until: Int, blackMarks: List<String>, evidence: List<String>) {
+        val permanent = type == Punishment.PermBan || type == Punishment.PermMute
+        when (type) {
+            Punishment.Unban, Punishment.Unmute -> reports.end(name, type.offence, epochSeconds())
+            else -> if (!permanent || marks >= BLACK_MARK_LIMIT) {
+                reports.queue(
+                    Offence(
+                        account = name,
+                        moderator = moderator,
+                        type = type.offence,
+                        rule = rule?.id ?: -1,
+                        ruleName = rule?.title ?: "Moderator discretion",
+                        issued = epochSeconds(),
+                        expires = until,
+                        blackMark = if (permanent) null else blackMarks.lastOrNull(),
+                        evidence = evidence,
+                    ),
+                )
+            }
+        }
     }
 
     private fun account(displayName: String): String? {
@@ -145,7 +190,7 @@ class Punishments(
     }
 
     private fun punish(variables: MutableMap<String, Any>, type: Punishment, hours: Int, rule: Rule?): Int {
-        val marks = activeBlackMarks((variables["black_marks"] as? List<*>)?.filterIsInstance<String>() ?: emptyList())
+        val marks = activeBlackMarks(blackMarks(variables))
         when (type) {
             Punishment.Ban, Punishment.Mute -> {
                 variables[type.variable] = epochSeconds() + TimeUnit.HOURS.toSeconds(hours.toLong()).toInt()
@@ -157,7 +202,12 @@ class Punishments(
         return marks.size
     }
 
+    private fun blackMarks(variables: Map<String, Any>) = (variables["black_marks"] as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+
     private operator fun <T> List<T>.component6(): T = this[5]
+
+    // Missing from a world still on the version before offences were kept
+    private operator fun <T> List<T>.component7(): T? = getOrNull(6)
 
     private companion object {
         private const val NOT_HERE = -1

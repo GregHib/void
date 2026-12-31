@@ -1,11 +1,15 @@
 package world.gregs.voidps.web.account
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.mindrot.jbcrypt.BCrypt
 import world.gregs.voidps.engine.client.PlayerAccountLoader
 import world.gregs.voidps.engine.data.AccountManager
 import world.gregs.voidps.engine.data.AccountStorage
+import world.gregs.voidps.engine.data.Offence
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.data.definition.DisplayNames
@@ -22,6 +26,7 @@ import world.gregs.voidps.network.login.registration.RegistrationResponse
 import world.gregs.voidps.network.login.registration.RegistrationValidator
 import world.gregs.voidps.web.api.ApiException
 import world.gregs.voidps.web.api.model.AccountResponse
+import kotlin.math.abs
 
 /**
  * Creates and changes accounts on behalf of a trusted backend such as a website, applying changes to the
@@ -34,6 +39,7 @@ class AccountService(
     private val definitions: AccountDefinitions,
     private val limiter: RegistrationLimiter,
     private val worlds: Worlds = Worlds.Single,
+    private val offences: Storage? = null,
 ) {
 
     /**
@@ -148,6 +154,72 @@ class AccountService(
     }
 
     /**
+     * Takes offence [id] off the record of account [name] along with its punishment and black mark, after an appeal was accepted.
+     * Lifting it again does nothing, and any other offence of the same type carries on until it would have expired.
+     */
+    suspend fun liftOffence(name: String, id: Int) {
+        val accountName = existing(name)
+        val all = withContext(Dispatchers.IO) { offences?.offences(accountName) }.orEmpty()
+        val offence = all.firstOrNull { it.id == id } ?: throw ApiException.NotFound("offence", id.toString())
+        if (offence.lifted != null) {
+            return
+        }
+        val now = (System.currentTimeMillis() / 1000).toInt()
+        val remaining = all.filter { it.id != id && it.type == offence.type && it.lifted == null }.maxOfOrNull { it.expires } ?: 0
+        val edited = storage.edit(
+            accountName,
+            online = { player ->
+                protect(player)
+                val variables = mapOf<String, Any>("banned_until" to player["banned_until", 0], "muted_until" to player["muted_until", 0], "black_marks" to player["black_marks", emptyList<String>()])
+                val changed = lift(variables, offence, remaining, now)
+                for (key in variables.keys) {
+                    val value = changed[key]
+                    if (value == null) player.clear(key) else player[key] = value
+                }
+            },
+            offline = { save ->
+                protect(save)
+                save.copy(variables = lift(save.variables, offence, remaining, now))
+            },
+        )
+        if (!edited) {
+            throw ApiException.NotFound("account", name)
+        }
+        withContext(Dispatchers.IO) { offences?.liftOffence(id, now) }
+        AuditLog.info("$accountName offence $id lifted")
+    }
+
+    /**
+     * @param remaining when the last other offence of the same type expires
+     * @return [variables] without the black mark of [offence] and any unused ones
+     */
+    private fun lift(variables: Map<String, Any>, offence: Offence, remaining: Int, now: Int): Map<String, Any> {
+        val changed = variables.toMutableMap()
+        val key = when (offence.type) {
+            Offence.BAN -> "banned_until"
+            Offence.MUTE -> "muted_until"
+            else -> null
+        }
+        if (key != null) {
+            val until = minOf(variables[key] as? Int ?: 0, remaining)
+            if (until > now) changed[key] = until else changed.remove(key)
+        }
+        val marks = (variables["black_marks"] as? List<*>)?.filterIsInstance<String>().orEmpty()
+        val mark = marks.firstOrNull { matches(it, offence.blackMark) }
+        val left = if (mark == null) marks else marks - mark
+        if (left.isEmpty()) changed.remove("black_marks") else changed["black_marks"] = left
+        return changed
+    }
+
+    /**
+     * Players in the lobby are punished twice, once in their save, which can be a second apart
+     */
+    private fun matches(mark: String, other: String?): Boolean {
+        val expiry = other?.substringAfter(':')?.toLongOrNull() ?: return false
+        return mark.substringBefore(':') == other.substringBefore(':') && abs((mark.substringAfter(':').toLongOrNull() ?: 0L) - expiry) <= MARK_SECONDS
+    }
+
+    /**
      * The stored account name of account [name], which may differ in case or spacing
      */
     private fun existing(name: String): String = definitions.getByAccount(accountName(name))?.accountName ?: throw ApiException.NotFound("account", name)
@@ -192,6 +264,7 @@ class AccountService(
     private fun unavailable() = ApiException.Unavailable("The game server could not complete the request.")
 
     private companion object {
+        private const val MARK_SECONDS = 2L
         private val spaces = Regex(" +")
 
         /**

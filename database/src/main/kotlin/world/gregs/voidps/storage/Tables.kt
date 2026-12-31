@@ -173,6 +173,22 @@ internal object ReportsTable : Table("abuse_reports") {
     override val primaryKey = PrimaryKey(id, name = "pk_report_id")
 }
 
+internal object OffencesTable : Table("offences") {
+    val id = integer("id").autoIncrement().uniqueIndex()
+    val playerId = integer("player_id").references(AccountsTable.id).index()
+    val moderator = varchar("moderator", 254)
+    val type = text("type")
+    val rule = integer("rule")
+    val ruleName = text("rule_name")
+    val issued = integer("issued")
+    val expires = integer("expires")
+    val blackMark = text("black_mark").nullable().default(null)
+    val evidence = array<String>("evidence")
+    val lifted = integer("lifted").nullable().default(null)
+
+    override val primaryKey = PrimaryKey(id, name = "pk_offence_id")
+}
+
 internal object ItemHistoryTable : Table("grand_exchange_item_history") {
     val item = text("item")
     val timestamp = long("timestamp")
