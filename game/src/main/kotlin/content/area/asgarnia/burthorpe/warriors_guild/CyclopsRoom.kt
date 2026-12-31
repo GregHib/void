@@ -1,6 +1,7 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
 import content.entity.combat.killer
+import content.entity.obj.door.enterDoor
 import content.entity.obj.door.openDoor
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -40,6 +41,11 @@ class CyclopsRoom : Script {
     init {
         objectOperate("Open", "door_334_closed,door_335_closed") { (target) ->
             val entrance = target.tile
+            if (entrance.level == 0 && entrance.x in 2854..2855 && entrance.y == 3546) {
+                // Armour animator room
+                enterDoor(target)
+                return@objectOperate
+            }
             if (entrance.level != 2 || entrance.x != 2847 || entrance.y !in 3540..3541) {
                 openDoor(target)
                 return@objectOperate

@@ -132,8 +132,8 @@ class Equipping : Script {
             return
         }
         if (item.id == "defensive_shield") {
-            if (player.tile !in Areas["warriors_guild_catapult_target"]) {
-                player.message("You may not equip this shield outside the target area in the Warriors' Guild.")
+            if (player.tile !in Areas["warriors_guild_catapult_room"]) {
+                player.message("You may not equip this shield outside the shield defence room in the Warriors' Guild.")
                 return
             }
             if (player.has(EquipSlot.Weapon)) {

@@ -55,7 +55,7 @@ drops = [
 ]
 
 [animated_steel_armour_secondary]
-roll = 100
+roll = 10
 drops = [
     { id = "steel_full_helm", chance = 9 },
 ]
@@ -87,7 +87,6 @@ drops = [
 [cyclops_drop_table]
 type = "all"
 drops = [
-    { id = "big_bones_noted" },
     { id = "big_bones" },
     { table = "cyclops_secondary" },
     { table = "hard_clue_scroll", roll = 170 },
@@ -144,7 +143,7 @@ drops = [
 [cyclops_tertiary]
 roll = 5000
 drops = [
-    { id = "shoulder_bone", chance = 1250 },
+    { id = "shoulder_bone", chance = 1250, variable = "fur_n_seek_wish_list", equals = "started", default = "unstarted" },
     { id = "long_bone", chance = 12 },
     { id = "curved_bone" },
 ]

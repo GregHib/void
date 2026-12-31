@@ -9,6 +9,7 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
@@ -25,13 +26,15 @@ import world.gregs.voidps.type.Tile
  */
 class WarriorsGuild : Script {
 
+    private val heavyDoorStrength = 50
+
     // Component of each counter's flash sprite on the overlay
     private val flash = mapOf("balance" to 12, "strength" to 15, "combat" to 18, "defence" to 21, "attack" to 24)
 
     init {
         playerSpawn { refreshOverlay(this) }
         for (area in listOf("warriors_guild_building", "warriors_guild_cyclops_room")) {
-            entered(area) { open("warriors_guild") }
+            entered(area) { refreshOverlay(this) }
             exited(area) { refreshOverlay(this) }
         }
 
@@ -62,6 +65,29 @@ class WarriorsGuild : Script {
             } else {
                 npc<Neutral>("ghommal", "You not pass. You too weedy.")
             }
+        }
+
+        // Shield defence room
+        objectOperate("Open", "door_336_closed") { (target) ->
+            if (target.tile == Tile(2842, 3542, 1)) {
+                enterDoor(target)
+            } else {
+                openDoor(target)
+            }
+        }
+
+        // Into the shot put and keg rooms: https://oldschool.runescape.wiki/w/Heavy_door
+        // Approached rather than operated as the floor is blocked on one side of each door
+        objectApproach("Open", "heavy_door_closed,heavy_door_2_closed") { (target) ->
+            approachRange(1)
+            val leaving = tile.x > target.tile.x
+            if (!leaving && levels.getMax(Skill.Strength) < heavyDoorStrength) {
+                message("You need a Strength level of $heavyDoorStrength to open this door.") // TODO proper message
+                return@objectApproach
+            }
+            // Line up with the door first, approaching at an angle would otherwise walk back to the same side
+            walkOverDelay(if (leaving) target.tile.addX(1) else target.tile)
+            enterDoor(target)
         }
 
         objectOperate("View", "warriors_guild_dummy_scroll") {
@@ -112,6 +138,8 @@ class WarriorsGuild : Script {
     private fun refreshOverlay(player: Player) {
         if (player.tile in Areas["warriors_guild_building"] || player.tile in Areas["warriors_guild_cyclops_room"]) {
             player.open("warriors_guild")
+            // "Using ... tokens" is only relevant whilst paying for time with the cyclopes
+            player.interfaces.sendVisibility("warriors_guild", "token_type", player.tile in Areas["warriors_guild_cyclops_room"])
         } else {
             player.close("warriors_guild")
         }

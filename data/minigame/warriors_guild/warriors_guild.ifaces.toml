@@ -2,6 +2,9 @@
 id = 1057
 type = "game_screen_overlay"
 
+[.token_type]
+id = 27
+
 [.tags]
 id = 34
 

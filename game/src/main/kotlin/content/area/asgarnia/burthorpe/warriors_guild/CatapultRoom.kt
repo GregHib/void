@@ -9,7 +9,10 @@ import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
+import content.entity.player.modal.Tab
+import content.entity.player.modal.tab
 import content.entity.proj.shoot
+import content.skill.magic.spell.spellBook
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.close
@@ -47,6 +50,9 @@ class CatapultRoom : Script {
     )
     private var incoming: String? = null
 
+    // Attack, stats, equipment, friends, ignore, clan and music stay usable whilst holding the shield
+    private val disabledTabs = listOf("task_system", "quest_journals", "inventory", "prayer_list", "options", "emotes", "notes")
+
     init {
         npcSpawn("gamfred") {
             softTimers.start("warriors_guild_catapult")
@@ -77,6 +83,12 @@ class CatapultRoom : Script {
             set("blocked_equip_slots", setOf(EquipSlot.Weapon))
             set("blocked_equip_message", "You need both hands to hold the shield.")
             open("warriors_guild_defence_style")
+            set("spell_book", spellBook)
+            for (tab in disabledTabs) {
+                close(tab)
+            }
+            close(spellBook)
+            tab(Tab.WornEquipment)
         }
 
         itemRemoved("defensive_shield", "worn_equipment") {
@@ -84,14 +96,16 @@ class CatapultRoom : Script {
             clear("blocked_equip_message")
             close("warriors_guild_defence_style")
             open("worn_equipment")
+            for (tab in disabledTabs) {
+                open(tab)
+            }
+            open(get("spell_book", "modern_spellbook"))
         }
 
-        exited("warriors_guild_catapult_target") {
-            if (equipped(EquipSlot.Shield).id == "defensive_shield" && !equipment.move(EquipSlot.Shield.index, inventory)) {
-                // Gamfred hands out replacements
-                equipment.clear(EquipSlot.Shield.index)
-            }
-        }
+        // Interfaces are all reopened on login, so hand the shield back rather than disable the tabs again
+        playerSpawn { removeShield(this) }
+
+        exited("warriors_guild_catapult_room") { removeShield(this) }
 
         for (style in missiles.keys) {
             interfaceOption("Select", "warriors_guild_defence_style:$style") {
@@ -151,6 +165,13 @@ class CatapultRoom : Script {
                     npc<Happy>("Come back soon! My catapult needs more test subjects.")
                 }
             }
+        }
+    }
+
+    private fun removeShield(player: Player) {
+        if (player.equipped(EquipSlot.Shield).id == "defensive_shield" && !player.equipment.move(EquipSlot.Shield.index, player.inventory)) {
+            // Gamfred hands out replacements
+            player.equipment.clear(EquipSlot.Shield.index)
         }
     }
 

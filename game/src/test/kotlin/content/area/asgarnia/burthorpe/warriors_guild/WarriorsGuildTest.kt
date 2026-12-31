@@ -1,5 +1,6 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import content.entity.combat.hit.directHit
@@ -22,11 +23,14 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.collision.Collisions
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 
 internal class WarriorsGuildTest : WorldTest() {
 
@@ -95,25 +99,79 @@ internal class WarriorsGuildTest : WorldTest() {
     }
 
     @Test
-    fun `Shield only equips on the catapult target`() {
-        val player = createPlayer(Tile(2843, 3545, 1), "wg-shield")
+    fun `Shield equips anywhere in the defence room`() {
+        val player = createPlayer(Tile(2843, 3537, 1), "wg-shield")
         player.inventory.add("defensive_shield")
 
         player.equipItem("defensive_shield")
         tick()
         assertFalse(player.equipped(EquipSlot.Shield).id == "defensive_shield")
 
-        player.tele(Tile(2842, 3545, 1))
+        player.tele(Tile(2844, 3550, 1))
         tick()
         player.equipItem("defensive_shield")
         tick()
         assertEquals("defensive_shield", player.equipped(EquipSlot.Shield).id)
         assertTrue(player.hasOpen("warriors_guild_defence_style"))
+        for (tab in listOf("combat_styles", "stats", "friends_list", "ignore_list", "clan_chat", "music_player")) {
+            assertTrue(player.hasOpen(tab), tab)
+        }
+        for (tab in listOf("task_system", "quest_journals", "inventory", "prayer_list", "modern_spellbook", "options", "emotes", "notes")) {
+            assertFalse(player.hasOpen(tab), tab)
+        }
 
-        player.tele(Tile(2843, 3545, 1))
+        player.tele(Tile(2842, 3541, 1))
         tick()
         assertTrue(player.inventory.contains("defensive_shield"))
         assertFalse(player.hasOpen("warriors_guild_defence_style"))
+        assertTrue(player.hasOpen("inventory"))
+        assertTrue(player.hasOpen("modern_spellbook"))
+    }
+
+    @Test
+    fun `Animator room and defence room doors are walked through without opening to others`() {
+        for ((start, door, end) in listOf(
+            Triple(Tile(2854, 3546), "door_334_closed", Tile(2854, 3546).addY(-1)),
+            Triple(Tile(2842, 3541, 1), "door_336_closed", Tile(2842, 3542, 1)),
+        )) {
+            val player = createPlayer(start, "wg-$door")
+            val tile = if (door == "door_336_closed") Tile(2842, 3542, 1) else Tile(2854, 3546)
+            // Wall flags only, the tile also carries the player standing on it
+            val walls = Collisions.get(start.x, start.y, start.level) and 0xff
+
+            player.objectOption(GameObjects.find(tile, door), "Open")
+            tick(2)
+
+            assertEquals(walls, Collisions.get(start.x, start.y, start.level) and 0xff, door)
+            tick(3)
+            assertEquals(end, player.tile, door)
+        }
+    }
+
+    @Test
+    fun `Heavy doors need 50 strength to go through`() {
+        val player = createPlayer(Tile(2852, 3552, 1), "wg-heavy-weak")
+
+        player.objectOption(GameObjects.find(Tile(2852, 3552, 1), "heavy_door_closed"), "Open")
+        tick(5)
+
+        assertEquals(2852, player.tile.x)
+    }
+
+    @Test
+    fun `Heavy doors can be passed in both directions`() {
+        var index = 0
+        for ((y, id) in listOf(3552 to "heavy_door_closed", 3551 to "heavy_door_2_closed")) {
+            for ((start, side) in listOf(Tile(2851, y, 1) to 2853, Tile(2854, y, 1) to 2852)) {
+                val player = createPlayer(start, "wg-heavy-${index++}")
+                player.experience.set(Skill.Strength, 14_000_000.0)
+
+                player.objectOption(GameObjects.find(Tile(2852, y, 1), id), "Open")
+                tick(10)
+
+                assertEquals(side, player.tile.x, "$id from $start ended on ${player.tile}")
+            }
+        }
     }
 
     @Test
@@ -321,5 +379,42 @@ internal class WarriorsGuildTest : WorldTest() {
         tick(8)
 
         assertEquals(10, player.tokens("combat"))
+    }
+
+    @Test
+    fun `Animated armour drops the whole set`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+            override fun nextInt(from: Int, until: Int) = from
+        })
+        for ((index, metal) in ArmourAnimator.METALS.withIndex()) {
+            val tile = Tile(2851, 3538 + index)
+            val player = createPlayer(tile.addX(-1), "wg-drop-$metal")
+            val armour = createNPC("animated_${metal}_armour", tile)
+
+            armour.directHit(player, 2000)
+            tick(8)
+
+            val items = FloorItems.at(tile).map { it.id }
+            assertTrue(items.containsAll(ArmourAnimator.pieces(metal)), "$metal dropped $items")
+        }
+    }
+
+    @Test
+    fun `Cyclopes drop one set of big bones and no quest shoulder bone`() {
+        setRandom(object : FakeRandom() {
+            override fun nextInt(until: Int) = 0
+            override fun nextInt(from: Int, until: Int) = from
+        })
+        val tile = Tile(2850, 3541, 2)
+        val player = createPlayer(tile.addX(-1), "wg-bones")
+        val cyclops = createNPC("cyclopse_hammer", tile)
+
+        cyclops.directHit(player, 2000)
+        tick(8)
+
+        val items = FloorItems.at(tile).map { it.id }
+        assertEquals(1, items.count { it.startsWith("big_bones") }, "$items")
+        assertFalse(items.contains("shoulder_bone"), "$items")
     }
 }
