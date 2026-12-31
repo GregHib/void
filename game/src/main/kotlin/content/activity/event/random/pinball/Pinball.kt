@@ -12,6 +12,7 @@ import content.entity.player.dialogue.Quiz
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.entity.player.dialogue.type.statement
+import content.entity.world.music.playTrack
 import content.quest.closeTabs
 import content.quest.instanceOffset
 import content.quest.openTabs
@@ -86,6 +87,7 @@ class Pinball : Script {
         mysteriousOldMan()
         val offset = copyArena()
         kidnap(ARENA.add(offset))
+        playTrack("pinball_wizard")
         NPCs.add("flippa_pinball", FLIPPA.add(offset), Direction.NORTH, ticks = -1, owner = this)
         NPCs.add("tilt_pinball", TILT.add(offset), Direction.NORTH, ticks = -1, owner = this)
         closeTabs()

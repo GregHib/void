@@ -25,6 +25,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.suspend.Suspension
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class BloodPactTest : WorldTest() {
     override var loadNpcs: Boolean = true
@@ -55,6 +56,8 @@ class BloodPactTest : WorldTest() {
         player.objectOption(stairs, "Climb-down")
         player.runUntilIdle { player.quest("blood_pact") == "watched_cutscene" } // play out the cutscene
         assertEquals("watched_cutscene", player.quest("blood_pact"))
+        assertTrue(player.containsVarbit("unlocked_music_23", "the_pact"))
+        assertEquals(743, player.get("current_track", -1), "The Pact should play during the intro")
 
         val offset = player.instanceOffset()
 

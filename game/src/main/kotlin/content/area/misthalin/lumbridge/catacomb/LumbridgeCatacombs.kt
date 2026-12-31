@@ -7,6 +7,7 @@ import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
+import content.entity.world.music.playTrack
 import content.quest.*
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
@@ -39,7 +40,7 @@ class LumbridgeCatacombs : Script {
 
     init {
         objTeleportTakeOff("Climb-down", "lumbridge_catacomb_stairs") { _, _ ->
-            when (quest("blood_pact")) {
+            when (val stage = quest("blood_pact")) {
                 "unstarted" -> {
                     val xenia = NPCs.findBySpawnOrNull(Tile(3244, 3198), "xenia")
                     if (xenia != null) {
@@ -51,13 +52,12 @@ class LumbridgeCatacombs : Script {
                 "completed" -> Teleport.CONTINUE
                 else -> {
                     setInstanceLogout(Tile(3246, 3198, 0))
-                    if (quest("blood_pact") == "started") {
-                        open("fade_out")
-                        delay(1)
+                    open("fade_out")
+                    delay(1)
+                    playTrack("the_pact")
+                    if (stage == "started") {
                         cutscene()
                     } else {
-                        open("fade_out")
-                        delay(1)
                         smallInstance(Region(15446))
                         val offset = instanceOffset()
                         val destination = offset.tile(3877, 5528, 1)
