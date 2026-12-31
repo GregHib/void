@@ -1,5 +1,8 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.ClueScroll.Companion.clueTier
+import content.activity.treasure_trails.ClueScroll.Companion.nextClue
+import content.entity.player.bank.bank
 import content.entity.player.dialogue.type.item
 import content.quest.instance
 import content.quest.instanceLogout
@@ -9,10 +12,11 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.FontDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.event.wildcardEquals
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
 
-class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script {
+class ClueScrolls(val fonts: FontDefinitions) : Script {
 
     init {
         itemOption("Read", "clue_scroll_*") { (item) ->
@@ -30,7 +34,7 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
         }
 
         takeable("clue_scroll_*,*scroll_box_*,casket_easy*,casket_medium*,casket_hard*,*casket_elite") { item, _ ->
-            if (trail.onTrail(this)) {
+            if (onTrail()) {
                 message("You can only have one treasure trail at a time.") // TODO proper message
                 return@takeable null
             }
@@ -55,9 +59,14 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
         }
     }
 
+    private fun Player.onTrail(): Boolean {
+        val items = listOf("clue_scroll_*", "*scroll_box_*", "casket_easy*", "casket_medium*", "casket_hard*", "*casket_elite")
+        return (inventory.items + bank.items).any { item -> items.any { wildcardEquals(it, item.id) } }
+    }
+
     private fun Player.lost(scroll: String) {
         // Solved, banked or not the scroll the steps left are counted for
-        if (trail.onTrail(this) || get("clue_trail_scroll", "") != scroll) {
+        if (onTrail() || get("clue_trail_scroll", "") != scroll) {
             return
         }
         // Still set when this is another copy found after losing the first
@@ -71,7 +80,7 @@ class ClueScrolls(val trail: TreasureTrail, val fonts: FontDefinitions) : Script
     }
 
     private suspend fun Player.openBox(box: String, slot: Int) {
-        val clue = trail.nextClue(this, trail.tier(box))
+        val clue = nextClue(clueTier(box))
         if (inventory.replace(slot, box, clue)) {
             set("clue_trail_scroll", clue)
             item(clue, "You've found another clue!")

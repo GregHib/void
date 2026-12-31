@@ -1,5 +1,7 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.EliteClues.Companion.clueSeal
+import content.activity.treasure_trails.EliteClues.Companion.unsealClue
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendScript
@@ -15,11 +17,11 @@ import kotlin.math.sign
  * Three interlaced paths of runes which seal elite scroll boxes and caskets until all the runes match where they cross.
  * https://runescape.wiki/w/Treasure_Trails/Guide/Celtic_knots
  */
-class CelticKnot(val trail: TreasureTrail) : Script {
+class CelticKnot : Script {
 
     init {
         itemOption("Open", "puzzle_scroll_box_elite,puzzle_casket_elite") {
-            if (trail.seal(this) == "celtic_knot") {
+            if (clueSeal() == "celtic_knot") {
                 if (get("celtic_knot_pattern", 0) == 0) {
                     shuffle(this)
                 }
@@ -44,7 +46,7 @@ class CelticKnot(val trail: TreasureTrail) : Script {
             clear("celtic_knot_pattern")
             closeMenu()
             message("You succeed! The box opens.")
-            trail.unseal(this)
+            unsealClue()
         }
 
         interfaceOption("Close", "celtic_knot_*:close") {

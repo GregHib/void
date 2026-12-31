@@ -2,6 +2,7 @@ package content.activity.treasure_trails
 
 import WorldTest
 import containsMessage
+import content.activity.treasure_trails.EliteClues.Companion.clueSpot
 import interfaceOption
 import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -47,12 +48,11 @@ class EliteClueTest : WorldTest() {
 
     @Test
     fun `Spot is kept until dug up`() {
-        val trail = get<TreasureTrail>()
         val player = createPlayer(Tile(3221, 3218))
         player.inventory.add("clue_scroll_elite")
-        val spot = trail.spot(player, "clue_scroll_elite")
+        val spot = player.clueSpot("clue_scroll_elite")
         repeat(10) {
-            assertEquals(spot, trail.spot(player, "clue_scroll_elite"))
+            assertEquals(spot, player.clueSpot("clue_scroll_elite"))
         }
         player.itemOption("Scan", "clue_scroll_elite")
         assertTrue(player.containsMessage("You are too far away"))
@@ -66,7 +66,6 @@ class EliteClueTest : WorldTest() {
 
     @Test
     fun `Every spot has exactly one obstacle`() {
-        val trail = get<TreasureTrail>()
         val obstacles = mutableListOf<String>()
         for (seed in 0 until 20) {
             setRandom(Random(seed))
@@ -79,7 +78,7 @@ class EliteClueTest : WorldTest() {
             player.itemOption("Dig", "spade")
             tick(4)
             assertTrue(player.inventory.contains("clue_scroll_elite"))
-            player.tele(trail.spot(player, "clue_scroll_elite"))
+            player.tele(player.clueSpot("clue_scroll_elite"))
             tick()
             player.itemOption("Dig", "spade")
             tick(4)
@@ -133,7 +132,7 @@ class EliteClueTest : WorldTest() {
         player.itemOption("Read", "clue_scroll_elite_22")
         tick(2)
         assertTrue(player.hasOpen("clue_compass"))
-        val spot = get<TreasureTrail>().spot(player, "clue_scroll_elite_22")
+        val spot = player.clueSpot("clue_scroll_elite_22")
         val packed: Int = player["clue_compass_spot", 0]
         assertEquals(spot, Tile(packed shr 14 and 0x3fff, packed and 0x3fff, packed shr 28))
         player.interfaceOption("clue_compass", "close", "Close")
@@ -190,11 +189,10 @@ class EliteClueTest : WorldTest() {
 
     @Test
     fun `Losing a clue removes its arrow`() {
-        val trail = get<TreasureTrail>()
         val player = createPlayer(Tile(3221, 3218))
         for (dropped in listOf(true, false)) {
             player.inventory.add("clue_scroll_elite")
-            player.tele(trail.spot(player, "clue_scroll_elite"))
+            player.tele(player.clueSpot("clue_scroll_elite"))
             player.itemOption("Scan", "clue_scroll_elite")
             assertTrue(player.viewport!!.hints.any { it != 0 })
             if (dropped) {
@@ -209,17 +207,16 @@ class EliteClueTest : WorldTest() {
 
     @Test
     fun `Dropping a clue doesn't send the next one to its spot`() {
-        val trail = get<TreasureTrail>()
         val player = createPlayer(Tile(3221, 3218))
         player.inventory.add("clue_scroll_elite")
-        val spot = trail.spot(player, "clue_scroll_elite")
+        val spot = player.clueSpot("clue_scroll_elite")
         player.itemOption("Drop", "clue_scroll_elite")
         tick()
         assertFalse(player.inventory.contains("clue_scroll_elite"))
-        assertEquals(spot, trail.spot(player, "clue_scroll_elite"))
+        assertEquals(spot, player.clueSpot("clue_scroll_elite"))
 
         player.inventory.add("clue_scroll_elite_5")
-        val packed = trail.spot(player, "clue_scroll_elite_5").let { it.level shl 28 or (it.x shl 14) or it.y }
+        val packed = player.clueSpot("clue_scroll_elite_5").let { it.level shl 28 or (it.x shl 14) or it.y }
         assertTrue(EnumDefinitions.get(Tables.string("elite_clues.clue_scroll_elite_5.spots")).map!!.containsValue(packed))
     }
 

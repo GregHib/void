@@ -1,7 +1,9 @@
 package content.skill.summoning.familiar
 
+import content.activity.treasure_trails.ClueDigging.Companion.buriedClue
+import content.activity.treasure_trails.ClueDigging.Companion.unguardedClue
+import content.activity.treasure_trails.ClueScroll.Companion.completeClue
 import content.activity.treasure_trails.Sextant
-import content.activity.treasure_trails.TreasureTrail
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -22,7 +24,7 @@ import kotlin.math.abs
  * Dig up clues without needing any tools, and with a scroll without disturbing what guards them.
  * https://runescape.wiki/w/Meerkats
  */
-class Meerkats(val trail: TreasureTrail) : Script {
+class Meerkats : Script {
     init {
         npcOperate("Interact", "meerkats_familiar") { (target) ->
             if (target != follower) {
@@ -43,7 +45,7 @@ class Meerkats(val trail: TreasureTrail) : Script {
         }
 
         FamiliarSpecialMoves.instant("meerkats_familiar") {
-            val clue = trail.buried(this)
+            val clue = buriedClue()
             if (clue == null) {
                 message("The meerkats find nothing of interest.")
                 return@instant false
@@ -51,7 +53,7 @@ class Meerkats(val trail: TreasureTrail) : Script {
             follower?.anim("meerkats_dig")
             strongQueue("fetch_casket") {
                 delay(DIG_TICKS)
-                trail.complete(this, clue)
+                completeClue(clue)
             }
             true
         }
@@ -59,12 +61,12 @@ class Meerkats(val trail: TreasureTrail) : Script {
 
     private suspend fun Player.dig() {
         follower?.anim("meerkats_dig")
-        val clue = trail.buried(this)
+        val clue = buriedClue()
         delay(DIG_TICKS)
         if (clue == null) {
             message("The meerkats find nothing of interest.")
-        } else if (trail.unguarded(this, clue)) {
-            trail.complete(this, clue)
+        } else if (unguardedClue(clue)) {
+            completeClue(clue)
         }
     }
 

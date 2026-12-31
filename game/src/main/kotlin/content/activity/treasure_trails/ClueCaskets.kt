@@ -1,5 +1,6 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.ClueScroll.Companion.clueTier
 import content.entity.player.inv.item.addOrDrop
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -22,7 +23,7 @@ import world.gregs.voidps.type.random
  * The treasure at the end of a trail.
  * https://runescape.wiki/w/Treasure_Trails#Rewards
  */
-class ClueCaskets(private val trail: TreasureTrail, private val drops: DropTables, private val inventories: InventoryDefinitions) : Script {
+class ClueCaskets(private val drops: DropTables, private val inventories: InventoryDefinitions) : Script {
 
     init {
         itemOption("Open", "casket_easy*,casket_medium*,casket_hard*,casket_elite") { (item, slot) ->
@@ -31,7 +32,7 @@ class ClueCaskets(private val trail: TreasureTrail, private val drops: DropTable
                 return@itemOption
             }
             if (inventory.remove(slot, item.id)) {
-                reward(this, trail.tier(item.id))
+                reward(this, clueTier(item.id))
             }
         }
 

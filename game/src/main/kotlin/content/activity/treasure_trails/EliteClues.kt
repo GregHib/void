@@ -9,16 +9,21 @@ import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.replace
 import world.gregs.voidps.engine.queue.queue
 import world.gregs.voidps.network.login.protocol.encode.HintType
+import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.random
 
 /**
  * Clues which lead to one of many places in a region, either by scanning for it or following a compass.
  */
-class EliteClues(val trail: TreasureTrail) : Script {
+class EliteClues : Script {
 
     init {
         itemOption("Scan", "clue_scroll_elite*") { (item) ->
@@ -52,7 +57,7 @@ class EliteClues(val trail: TreasureTrail) : Script {
      * https://runescape.wiki/w/Treasure_Trails/Guide/Scans
      */
     private fun scan(player: Player, clue: String) {
-        val spot = trail.spot(player, clue)
+        val spot = player.clueSpot(clue)
         val range = Tables.int("elite_clues.$clue.range")
         player.clearHint(HintType.TILE)
         if (player.tile.within(spot, range)) {
@@ -73,9 +78,9 @@ class EliteClues(val trail: TreasureTrail) : Script {
      * https://runescape.wiki/w/Treasure_Trails/Guide/Compass
      */
     private fun openCompass(player: Player, clue: String) {
-        val spot = trail.spot(player, clue)
+        val spot = player.clueSpot(clue)
         player.open("clue_compass")
-        player["clue_compass_spot"] = spot.level shl 28 or (spot.x shl 14) or spot.y
+        player["clue_compass_spot"] = spot.id
         faceNorth(player)
         // The client applies variables after running scripts
         player.queue("clue_compass", 1) {
@@ -89,7 +94,49 @@ class EliteClues(val trail: TreasureTrail) : Script {
 
     private fun component(id: String): Int = InterfaceDefinitions.getComponent("clue_compass", id)!!.id
 
-    private companion object {
+    companion object {
         private const val NORTH_PITCH = 128
+
+        /**
+         * Where an elite [clue] leads, picked the first time it's needed or when the last was for a clue since lost
+         */
+        fun Player.clueSpot(clue: String): Tile {
+            val spots = EnumDefinitions.get(Tables.string("elite_clues.$clue.spots")).map!!.values.map {
+                val packed = it as Int
+                Tile(packed shr 14 and 0x3fff, packed and 0x3fff, packed shr 28)
+            }
+            val current: Int? = get("elite_clue_spot")
+            if (current != null && Tile(current) in spots) {
+                return Tile(current)
+            }
+            val spot = spots.random(random)
+            set("elite_clue_spot", spot.id)
+            return spot
+        }
+
+        /**
+         * Every elite clue has one of a puzzle box, celtic knot or wizard to get past; how common each is isn't documented.
+         */
+        fun Player.clueObstacle(): String = getOrPut("elite_clue_obstacle") { listOf("puzzle_box", "celtic_knot", "wizard").random(random) }
+
+        /**
+         * The puzzle keeping an elite scroll box or casket shut
+         */
+        fun Player.clueSeal(): String {
+            val seals = listOf("puzzle_box", "celtic_knot")
+            if (get("elite_clue_obstacle", "") !in seals) {
+                set("elite_clue_obstacle", seals.random(random))
+            }
+            return get("elite_clue_obstacle", "")
+        }
+
+        fun Player.unsealClue() {
+            clear("elite_clue_obstacle")
+            for (type in listOf("scroll_box_elite", "casket_elite")) {
+                if (inventory.replace("puzzle_$type", type)) {
+                    return
+                }
+            }
+        }
     }
 }

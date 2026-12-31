@@ -1,5 +1,7 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.EliteClues.Companion.clueSeal
+import content.activity.treasure_trails.EliteClues.Companion.unsealClue
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendInventoryItems
@@ -14,7 +16,7 @@ import world.gregs.voidps.type.random
  * A picture cut into 24 tiles which are slid into the one empty space until it's whole again.
  * https://runescape.wiki/w/Puzzle_box
  */
-class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions) : Script {
+class PuzzleBox(val inventories: InventoryDefinitions) : Script {
 
     init {
         itemOption("Open", "puzzle_box*") { (item) ->
@@ -22,7 +24,7 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
         }
 
         itemOption("Open", "puzzle_scroll_box_elite,puzzle_casket_elite") { (item) ->
-            if (trail.seal(this) == "puzzle_box") {
+            if (clueSeal() == "puzzle_box") {
                 openPuzzle(this, item.id)
             }
         }
@@ -75,7 +77,7 @@ class PuzzleBox(val trail: TreasureTrail, val inventories: InventoryDefinitions)
             player["puzzle_box_solved"] = true
         } else {
             player.clear("puzzle_box_tiles")
-            trail.unseal(player)
+            player.unsealClue()
         }
     }
 

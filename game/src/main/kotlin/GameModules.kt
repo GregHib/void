@@ -1,4 +1,3 @@
-import content.activity.treasure_trails.TreasureTrail
 import content.bot.BotManager
 import content.bot.behaviour.NavigationEdgeLoader
 import content.bot.behaviour.NavigationGraphLoader
@@ -22,7 +21,6 @@ import java.io.File
 
 fun gameModule(files: ConfigFiles) = module {
     single { Reports(get()) }
-    single { TreasureTrail(get()) }
     single(createdAtStart = true) { BotManager().load(files) }
     single { BotChatModel().load(files, get()) }
     single { InstructionHandlers(InterfaceHandler(get())) }

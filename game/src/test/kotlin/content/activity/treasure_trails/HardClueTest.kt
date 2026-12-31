@@ -2,6 +2,8 @@ package content.activity.treasure_trails
 
 import WorldTest
 import containsMessage
+import content.activity.treasure_trails.ClueDigging.Companion.unguardedClue
+import content.activity.treasure_trails.ClueGuardians.Companion.spawnClueNpc
 import content.entity.player.bank.bank
 import content.quest.clearInstance
 import content.quest.setInstanceLogout
@@ -150,18 +152,17 @@ class HardClueTest : WorldTest() {
 
     @Test
     fun `Guardians only count for the clue they were sent for`() {
-        val trail = get<TreasureTrail>()
         val (first, second) = Tables.get("clue_steps").rows().filter { it.string("tier") == "hard" && it.string("type") == "coordinate" }.map { it.rowId }
         val player = createPlayer(Tile(3221, 3218))
         player.levels.set(Skill.Constitution, 990)
-        assertFalse(trail.unguarded(player, first))
+        assertFalse(player.unguardedClue(first))
         tick()
         val wizard = NPCs.single { it.owner == player }
-        assertFalse(trail.unguarded(player, second))
+        assertFalse(player.unguardedClue(second))
         wizard.levels.set(Skill.Constitution, 0)
         tick(3)
-        assertFalse(trail.unguarded(player, second))
-        assertTrue(trail.unguarded(player, first))
+        assertFalse(player.unguardedClue(second))
+        assertTrue(player.unguardedClue(first))
     }
 
     @Test
@@ -357,7 +358,7 @@ class HardClueTest : WorldTest() {
         for (id in listOf("double_agent_level_65", "double_agent_level_108", "zamorak_wizard")) {
             val owner = createPlayer(tile, "owner_$id")
             val bystander = createPlayer(tile.addY(2), "bystander_$id")
-            val guardian = get<TreasureTrail>().spawn(owner, id)
+            val guardian = owner.spawnClueNpc(id)
             owner.tele(Tile(3221, 3218))
             repeat(15) {
                 tick()

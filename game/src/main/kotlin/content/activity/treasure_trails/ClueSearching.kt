@@ -1,5 +1,6 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.ClueScroll.Companion.clueStep
 import content.entity.combat.killer
 import content.entity.player.bank.ownsItem
 import world.gregs.voidps.engine.Script
@@ -13,7 +14,7 @@ import world.gregs.voidps.engine.entity.item.floor.FloorItems
 /**
  * Crates, drawers and chests searched for the next clue, some of which are locked.
  */
-class ClueSearching(val trail: TreasureTrail) : Script {
+class ClueSearching : Script {
 
     init {
         // Crates, drawers and chests with nothing else in them
@@ -29,7 +30,7 @@ class ClueSearching(val trail: TreasureTrail) : Script {
         npcDeath(droppers.joinToString(",")) {
             val killer = killer
             val player = (if (killer is NPC) Players.indexed(killer.ownerIndex) else killer as? Player) ?: return@npcDeath
-            val step = trail.step(player) { it.npcListOrNull("key_npcs")?.contains(id) == true } ?: return@npcDeath
+            val step = player.clueStep { it.npcListOrNull("key_npcs")?.contains(id) == true } ?: return@npcDeath
             val key = step.item("key")
             if (player.ownsItem(key)) {
                 return@npcDeath

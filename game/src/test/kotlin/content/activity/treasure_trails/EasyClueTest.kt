@@ -1,6 +1,7 @@
 package content.activity.treasure_trails
 
 import WorldTest
+import content.activity.treasure_trails.ClueGuardians.Companion.spawnClueNpc
 import dialogueContinue
 import interfaceOption
 import itemOption
@@ -152,9 +153,8 @@ class EasyClueTest : WorldTest() {
     fun `Uri never appears behind a fence`() {
         // Up against the south side of the monkey cage
         val player = createPlayer(Tile(2604, 3275))
-        val trail = get<TreasureTrail>()
         repeat(30) {
-            val uri = trail.spawn(player, "uri", ticks = 100)
+            val uri = player.spawnClueNpc("uri", ticks = 100)
             assertTrue(uri.tile.y <= 3275)
             assertNotEquals(player.tile, uri.tile)
             NPCs.remove(uri)

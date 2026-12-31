@@ -1,5 +1,6 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.EliteClues.Companion.clueObstacle
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -9,18 +10,24 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.config.RowDefinition
+import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.sound
+import world.gregs.voidps.engine.entity.item.drop.DropTables
 import world.gregs.voidps.engine.entity.obj.GameObject
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
+import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.network.login.protocol.encode.HintType
+import world.gregs.voidps.type.random
 
 /**
  * Solving clues by talking to people or searching places.
@@ -59,18 +66,97 @@ class ClueScroll : Script {
 
     companion object {
         /**
+         * The step of a carried clue scroll which meets [condition]
+         */
+        fun Player.clueStep(condition: (RowDefinition) -> Boolean): RowDefinition? {
+            for (item in inventory.items) {
+                if (!item.id.startsWith("clue_scroll_")) {
+                    continue
+                }
+                val row = Rows.getOrNull("clue_steps.${item.id}") ?: continue
+                if (condition(row)) {
+                    return row
+                }
+            }
+            return null
+        }
+
+        /**
+         * Replace the solved [scroll] with what comes next: the reward casket once the trail is over, otherwise
+         * the next clue, inside a scroll box unless it was handed over by [giver].
+         */
+        suspend fun Player.completeClue(scroll: String, giver: String? = null) {
+            val tier = clueTier(scroll)
+            val seal = if (tier == "elite") clueObstacle().takeIf { it != "wizard" } else null
+            val prefix = if (seal != null) "puzzle_" else ""
+            // Ignore any steps left over from a trail which was lost
+            val carriedOn: Int? = if (get("clue_trail_scroll", "") == scroll && !contains("clue_trail_dropped")) get("${tier}_clue_steps_left") else null
+            val left = (carriedOn ?: Tables.intRange("clue_tiers.$tier.length").random(random)) - 1
+            val finished = left <= 0
+            val next = when {
+                finished -> "${prefix}casket_$tier"
+                giver != null -> nextClue(tier, scroll)
+                else -> "${prefix}scroll_box_$tier"
+            }
+            if (!inventory.replace(scroll, next)) {
+                return
+            }
+            // Forget everything about the clue just solved
+            clear("${tier}_clue_steps_left")
+            clear("clue_trail_scroll")
+            clear("clue_trail_dropped")
+            if (contains("elite_clue_spot")) {
+                clear("elite_clue_spot")
+                clearHint(HintType.TILE)
+            }
+            clear("clue_guardian_defeated")
+            clear("clue_guardian_index")
+            clear("elite_clue_obstacle")
+            clear("puzzle_box_tiles")
+            clear("puzzle_box_solved")
+            if (!finished) {
+                set("${tier}_clue_steps_left", left)
+                // Scroll boxes don't have a clue until they're opened
+                if (giver != null) {
+                    set("clue_trail_scroll", next)
+                }
+            }
+            if (seal != null) {
+                set("elite_clue_obstacle", seal)
+            }
+            item(
+                next,
+                when {
+                    finished -> "You've found a casket!"
+                    giver != null -> "$giver has given you another clue scroll!"
+                    else -> "You've found a scroll box!"
+                },
+            )
+        }
+
+        fun Player.nextClue(tier: String, previous: String = ""): String {
+            val table = get<DropTables>().getValue("${tier}_clue_steps")
+            var clue: String
+            do {
+                clue = table.roll(player = this).first().id
+            } while (clue == previous)
+            return clue
+        }
+
+        fun clueTier(item: String): String = Tables.get("clue_tiers").rows().first { item.contains(it.rowId) }.rowId
+
+        /**
          * Talk to [target] about a carried clue scroll
          * @return false when none of [player]'s clues are for them
          */
         suspend fun challenge(player: Player, target: NPC): Boolean {
-            val trail = get<TreasureTrail>()
             val id = target.id
-            val step = trail.step(player) { it.string("type") == "npc" && (it.npcOrNull("npc") == id || it.npcListOrNull("npc_copies")?.contains(id) == true) } ?: return false
+            val step = player.clueStep { it.string("type") == "npc" && (it.npcOrNull("npc") == id || it.npcListOrNull("npc_copies")?.contains(id) == true) } ?: return false
             val name = target.def(player).name
             val challenge = step.itemOrNull("challenge")
             val puzzle = step.itemOrNull("puzzle")
             if ((challenge == null || player.question(challenge, name)) && (puzzle == null || player.puzzle(puzzle, name))) {
-                trail.complete(player, step.rowId, giver = name)
+                player.completeClue(step.rowId, giver = name)
             }
             return true
         }
@@ -80,12 +166,11 @@ class ClueScroll : Script {
          * @return false when none of [player]'s clues lead to it
          */
         suspend fun search(player: Player, target: GameObject): Boolean {
-            val trail = get<TreasureTrail>()
-            val step = trail.step(player) { it.string("type") == "search" && target.tile in it.tileList("tiles") } ?: return false
+            val step = player.clueStep { it.string("type") == "search" && target.tile in it.tileList("tiles") } ?: return false
             if (player.unlock(step, target)) {
                 player.anim("take")
                 player.delay(1)
-                trail.complete(player, step.rowId)
+                player.completeClue(step.rowId)
             }
             return true
         }

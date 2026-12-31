@@ -1,5 +1,9 @@
 package content.activity.treasure_trails
 
+import content.activity.treasure_trails.ClueGuardians.Companion.guardedClue
+import content.activity.treasure_trails.ClueGuardians.Companion.spawnClueNpc
+import content.activity.treasure_trails.ClueScroll.Companion.clueStep
+import content.activity.treasure_trails.ClueScroll.Companion.completeClue
 import content.area.wilderness.inWilderness
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.npc
@@ -21,7 +25,7 @@ import world.gregs.voidps.type.random
  * Emotes performed in the right place and outfit bring out Uri, or a double agent first for hard clues.
  * https://runescape.wiki/w/Uri
  */
-class ClueEmotes(val trail: TreasureTrail) : Script {
+class ClueEmotes : Script {
 
     private val quotes = listOf(
         "Once, I was a poor man, but then I found a party hat.",
@@ -52,7 +56,7 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
             npc<Neutral>(quotes.random(random))
             clear("clue_second_emote")
             NPCs.remove(target)
-            trail.complete(this, step.rowId)
+            completeClue(step.rowId)
         }
 
         npcDeath("double_agent*") {
@@ -66,11 +70,11 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
         }
     }
 
-    private fun Player.emoteStep(): RowDefinition? = trail.step(this) { it.string("type") == "emote" && tile in Areas[it.string("area")] }
+    private fun Player.emoteStep(): RowDefinition? = clueStep { it.string("type") == "emote" && tile in Areas[it.string("area")] }
 
     private fun summon(player: Player) {
         player.clear("clue_second_emote")
-        player["clue_uri_index"] = trail.spawn(player, "uri", ticks = 100).index
+        player["clue_uri_index"] = player.spawnClueNpc("uri", ticks = 100).index
     }
 
     private fun Player.perform(emote: String) {
@@ -84,7 +88,7 @@ class ClueEmotes(val trail: TreasureTrail) : Script {
         if (!matches(step.string("emote"), emote) || !dressed(step)) {
             return
         }
-        if (step.string("tier") == "hard" && trail.guarded(this, step.rowId, agent(), "I expect you to die!")) {
+        if (step.string("tier") == "hard" && guardedClue(step.rowId, agent(), "I expect you to die!")) {
             return
         }
         summon(this)
