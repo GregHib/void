@@ -8,10 +8,13 @@ import content.entity.player.dialogue.type.intEntry
 import content.entity.player.dialogue.type.item
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.statement
+import content.entity.player.logEvent
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.client.ui.chat.an
+import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.config.RowDefinition
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -114,7 +117,10 @@ class ClueScroll : Script {
             clear("elite_clue_obstacle")
             clear("puzzle_box_tiles")
             clear("puzzle_box_solved")
-            if (!finished) {
+            if (finished) {
+                val total = inc("${tier}_clue_trails_completed")
+                logEvent("Completed ${tier.an()} $tier treasure trail", "I have now completed $total $tier ${"treasure trail".plural(total)}.")
+            } else {
                 set("${tier}_clue_steps_left", left)
                 // Scroll boxes don't have a clue until they're opened
                 if (giver != null) {

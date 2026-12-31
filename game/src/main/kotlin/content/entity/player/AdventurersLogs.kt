@@ -2,6 +2,7 @@ package content.entity.player
 
 import content.entity.player.command.find
 import content.quest.questJournal
+import net.pearx.kasechange.toSentenceCase
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.command.playerCommand
 import world.gregs.voidps.engine.client.command.stringArg
@@ -85,6 +86,11 @@ class AdventurersLogs(
         val hours = TimeUnit.SECONDS.toDays(time).rem(24)
         list.add("<maroon>${target.name}")
         list.add("<blue>Time Played:</col> $days ${"Day".plural(days)} $hours ${"Hour".plural(hours)}")
+        list.add("")
+        list.add("<blue>Treasure Trails Completed")
+        for (tier in Tables.get("clue_tiers").rows()) {
+            list.add("${tier.rowId.toSentenceCase()}: ${target["${tier.rowId}_clue_trails_completed", 0].toDigitGroupString()}")
+        }
         list.add("")
         list.add("<blue>My Recent Events")
         if (target.recentEvents.isEmpty()) {

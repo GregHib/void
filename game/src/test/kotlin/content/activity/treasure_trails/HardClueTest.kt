@@ -341,6 +341,19 @@ class HardClueTest : WorldTest() {
         assertTrue(player.inventory.contains("casket_hard"))
     }
 
+    @Test
+    fun `Finishing a trail is counted and logged`() {
+        val player = lastStep()
+        player["hard_clue_trails_completed"] = 1
+
+        player.itemOption("Dig", "spade")
+        tick(4)
+
+        assertEquals(2, player["hard_clue_trails_completed", 0])
+        assertEquals(0, player["easy_clue_trails_completed", 0])
+        assertEquals("I have now completed 2 hard treasure trails.", player.recentEvents.last().description)
+    }
+
     private fun lastStep(): Player {
         val row = Tables.get("clue_steps").rows().first { it.string("tier") == "hard" && it.string("type") == "map" }
         val player = createPlayer(row.tileList("tiles").first())
