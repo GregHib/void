@@ -12,6 +12,7 @@ import npcOption
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -50,6 +51,28 @@ internal class LootShareTest : WorldTest() {
         assertFalse(player["loot_share", false])
         verify {
             client.message("LootShare is disabled by the clan owner.", ChatType.ClanChat.id)
+        }
+    }
+
+    @Test
+    fun `Loot can't be shared on worlds without loot share`() = runTest {
+        Settings.load(mapOf("world.lootShare" to "false"))
+        val (player, client) = createClient("player")
+        player["clan_chat"] = "player"
+        player["loot_share"] = true
+        repeat(2) {
+            player.instructions.send(ClanChatJoin("player"))
+            tick()
+        }
+        player.clan?.lootRank = ClanRank.Anyone
+        assertFalse(player["loot_share", false])
+
+        player.interfaceOption("clan_chat", "loot_share", "Toggle-LootShare")
+        tick(210)
+
+        assertFalse(player["loot_share", false])
+        verify {
+            client.message("LootShare is not available on this world.", ChatType.ClanChat.id)
         }
     }
 

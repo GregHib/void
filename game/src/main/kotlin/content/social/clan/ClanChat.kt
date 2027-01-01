@@ -156,8 +156,9 @@ class ClanChat(
             }
         }
 
-        if (player["clan_chat", ""] != clan.owner) {
+        if (player["clan_chat", ""] != clan.owner || !Settings["world.lootShare", true]) {
             // Channels are left without knowing about it when moving from the world to the lobby
+            // and sharing might have been turned on in a world which allows it
             player["loot_share"] = false
         }
         player.clan = clan
