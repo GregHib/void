@@ -1,12 +1,15 @@
 package content.social.trade
 
 import WorldTest
+import dialogueOption
 import equipItem
 import interfaceOption
+import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import playerOption
+import skipDialogues
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
@@ -122,7 +125,6 @@ internal class LendTest : WorldTest() {
         logout(lender)
         assertTrue(lender.contains("lent_to"))
         assertTrue(lender.contains("lent_item_id"))
-        lender.clear("lent_to") // not persistent
 
         lender["lend_timeout"] = epochSeconds()
         borrower.softTimers.stop("borrow_message")
@@ -226,6 +228,26 @@ internal class LendTest : WorldTest() {
 
         assertTrue(lender.inventory.contains("abyssal_whip"))
         assertFalse(borrower.equipment.contains("abyssal_whip_lent"))
+    }
+
+    @Test
+    fun `Discarding a borrowed item returns it early`() {
+        val (lender, borrower) = setupTradeWithLend()
+        lender.interfaceOption("trade_side", "offer", "Lend", item = Item("abyssal_whip"), slot = 0)
+        lender.interfaceOption("trade_main", "loan_time", option = "Specify")
+        lender.instructions.trySend(EnterInt(1))
+        acceptTrade(lender, borrower)
+
+        borrower.itemOption("Discard", "abyssal_whip_lent")
+        tick()
+        borrower.skipDialogues()
+        borrower.dialogueOption("line1")
+        tick()
+
+        assertFalse(borrower.inventory.contains("abyssal_whip_lent"))
+        assertFalse(borrower.contains("borrowed_item"))
+        assertFalse(lender.contains("lend_timeout"))
+        assertFalse(lender.contains("lent_item_id"))
     }
 
     private fun login(lender: Player) {

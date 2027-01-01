@@ -8,9 +8,8 @@ import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
-import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.event.AuditLog
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.*
 import world.gregs.voidps.engine.timer.epochSeconds
 import java.util.concurrent.TimeUnit
@@ -46,20 +45,14 @@ object Loan {
             logger.warn { "Player doesn't have lent item to remove $player $item" }
             return
         }
-        reset(player)
         logger.info { "$player discarded item $item" }
-        val name: String? = player["borrowed_from"]
-        AuditLog.event(player, "returned", item, name)
-        if (name == null) {
-            logger.error { "Unable to find borrowed item partner for $player" }
-            return
-        }
-        val lender = Players.find(name) ?: return
-        lender.softTimers.stop("loan_message")
+        AuditLog.event(player, "returned", item, player["borrowed_from", ""])
+        get<LoanReturns>().returned(player)
     }
 
-    private fun reset(player: Player) {
+    fun reset(player: Player) {
         player.clear("borrowed_item")
+        player.clear("borrowed_from")
         player.clear("borrow_timeout")
     }
 
@@ -76,10 +69,10 @@ object Loan {
             lender.start("lend_timeout", seconds, epochSeconds())
         }
         borrower["borrowed_item"] = lend
-        borrower["borrowed_from"] = lender.name
+        borrower["borrowed_from"] = lender.accountName
         borrower.softTimers.start("borrow_message")
 
-        lender["lent_to"] = borrower.name
+        lender["lent_to"] = borrower.accountName
         lender["lent_item_id"] = lender.loanReturnedItems[0].def.id
         lender["lent_item_amount"] = lender.loanReturnedItems[0].amount
         lender.softTimers.start("loan_message")

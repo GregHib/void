@@ -13,3 +13,12 @@ persist = true
 [lent_item]
 format = "string"
 persist = true
+
+# Account names
+[borrowed_from]
+format = "string"
+persist = true
+
+[lent_to]
+format = "string"
+persist = true

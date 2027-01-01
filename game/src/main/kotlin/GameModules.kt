@@ -9,6 +9,7 @@ import content.social.report.Punishments
 import content.social.trade.exchange.GrandExchange
 import content.social.trade.exchange.SharedGrandExchange
 import content.social.trade.exchange.history.ExchangeHistory
+import content.social.trade.lend.LoanReturns
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
 import world.gregs.voidps.cache.Cache
@@ -36,6 +37,7 @@ import java.io.File
 fun gameModule(files: ConfigFiles) = module {
     single { Reports(get()) }
     single { Punishments(get(), get(), get(), get(), get()) }
+    single { LoanReturns(get(), get(), get()) }
     single(createdAtStart = true) { BotManager().load(files) }
     single { BotChatModel().load(files, get()) }
     single { InstructionHandlers(InterfaceHandler(get())) }
