@@ -1,28 +1,19 @@
 package content.minigame.bounty_hunter
 
 import content.bot.isBot
-import content.entity.combat.attacking
-import content.entity.combat.target
-import content.entity.player.combat.CombatLevel
-import content.entity.player.effect.skull
-import content.entity.player.effect.skulled
 import content.entity.world.music.unlockTrack
 import content.quest.instanceOffset
 import content.skill.construction.House.Companion.leaveHouse
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.isAdmin
 import world.gregs.voidps.engine.inv.add
-import world.gregs.voidps.engine.inv.equipment
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.queue.strongQueue
-import world.gregs.voidps.engine.timer.epochSeconds
-import world.gregs.voidps.network.LoginRefusal
 import world.gregs.voidps.type.Direction
 import world.gregs.voidps.type.Tile
 
@@ -53,12 +44,6 @@ class BountyWorld : Script {
             if (!restrictedToBountyWorld) {
                 return@playerLogin null
             }
-            if (CombatLevel.calculateCombatLevel(levels) < 20) {
-                return@playerLogin LoginRefusal.COMBAT_LEVEL
-            }
-            if (carryingLoan()) {
-                return@playerLogin LoginRefusal.LENT_ITEMS
-            }
             if (outOfBounds(tile)) {
                 tile = Areas["edgeville_teleport"].random()
                 steps.previous = tile.add(Direction.WEST.delta)
@@ -67,16 +52,12 @@ class BountyWorld : Script {
         }
 
         playerSpawn {
-            set("bounty_world", bountyWorld)
-            markSkull()
             if (restrictedToBountyWorld && !get("bounty_world_introduction", false)) {
                 introduce()
             }
         }
 
         moved {
-            // Dying clears it
-            markSkull()
             if (!restrictedToBountyWorld || inEventArea() || !outOfBounds(original()) || queue.contains("bounty_world_bounds")) {
                 return@moved
             }
@@ -102,30 +83,6 @@ class BountyWorld : Script {
                 it.teleport = Areas["edgeville_teleport"].random()
             }
         }
-
-        variableSet("in_wilderness") { _, _, to ->
-            if (!bountyWorld || isBot) {
-                return@variableSet
-            }
-            if (to == true) {
-                softTimers.start("bounty_minute")
-            } else {
-                softTimers.stop("bounty_minute")
-            }
-        }
-
-        // Runs while in the Wilderness so only full minutes there count
-        timerStart("bounty_minute") { 100 }
-
-        // Stops players from risking less once a fight goes badly
-        droppable { item ->
-            val fighting = attackedByPlayer || (attacking && target is Player)
-            if (!bountyWorld || !fighting || item.def.cost.toLong() * item.amount <= 1000) {
-                return@droppable true
-            }
-            message("You can't drop anything that valuable while fighting another player.") // TODO proper message
-            false
-        }
     }
 
     /**
@@ -135,22 +92,7 @@ class BountyWorld : Script {
 
     private fun Player.inEventArea() = contains("random_event") && !contains("random_event_in_place")
 
-    /**
-     * Borrowed items have to be banked first, those which have expired are returned after logging in
-     * https://runescape.wiki/w/PvP_world?oldid=3809701
-     */
-    private fun Player.carryingLoan(): Boolean {
-        val item: String = get("borrowed_item") ?: return false
-        return remaining("borrow_timeout", epochSeconds()) > 0 && (inventory.contains(item) || equipment.contains(item))
-    }
-
     private fun outOfBounds(tile: Tile) = bounds.none { tile in it.area }
-
-    private fun Player.markSkull() {
-        if (bountyWorld && !isBot && !skulled) {
-            skull()
-        }
-    }
 
     private fun Player.introduce() {
         set("bounty_world_introduction", true)

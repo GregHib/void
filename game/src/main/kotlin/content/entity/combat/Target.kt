@@ -8,9 +8,11 @@ import content.area.wilderness.inWilderness
 import content.entity.combat.hit.Hit
 import content.entity.combat.hit.directHit
 import content.entity.player.equip.Equipment
-import content.minigame.bounty_hunter.bountyWorld
 import content.minigame.bounty_hunter.finishingFight
 import content.minigame.bounty_hunter.hunts
+import content.minigame.bounty_hunter.inDanger
+import content.minigame.bounty_hunter.playerKillingWorld
+import content.minigame.bounty_hunter.pvpWorld
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
@@ -116,20 +118,26 @@ object Target {
                 return false
             }
             val finishing = source.finishingFight(target)
-            if (!source.inPvp && !source.inWilderness && !finishing) {
+            if (!source.inPvp && !source.inDanger && !finishing) {
                 if (message) source.message("You can only attack players in a player-vs-player area.")
                 return false
             }
-            if (!target.inPvp && !target.inWilderness && !finishing) {
-                if (message) source.message("That player is not in the wilderness.")
+            if (!target.inPvp && !target.inDanger && !finishing) {
+                if (message) source.message(if (pvpWorld) "That player is in a safe zone." else "That player is not in the wilderness.")
                 return false
             }
-            if (target.inWilderness && !finishing && !source.hunts(target)) {
+            if (target.hasClock("pvp_protection")) {
+                if (message) source.message("That player has only just arrived.") // TODO proper message
+                return false
+            }
+            if (target.inDanger && !finishing && !source.hunts(target)) {
                 val range = Wilderness.combatRange(source)
                 if (target.combatLevel !in range) {
                     if (message) {
                         source.message("Your level difference is too great!")
-                        source.message("You need to move deeper into the Wilderness.")
+                        if (target.inWilderness) {
+                            source.message("You need to move deeper into the Wilderness.")
+                        }
                     }
                     return false
                 }
@@ -176,7 +184,7 @@ object Target {
         if (!Settings["combat.pvp", true]) {
             return false
         }
-        return source.inPvp || source.inWilderness || bountyWorld
+        return source.inPvp || source.inDanger || playerKillingWorld
     }
 
     /**

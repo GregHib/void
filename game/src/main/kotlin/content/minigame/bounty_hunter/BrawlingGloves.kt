@@ -1,6 +1,5 @@
 package content.minigame.bounty_hunter
 
-import content.area.wilderness.inWilderness
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -35,7 +34,7 @@ class BrawlingGloves : Script {
 
     init {
         experienceBonus { skill ->
-            if (!bountyWorld || skills[equipped(EquipSlot.Hands).id]?.contains(skill) != true) {
+            if (!playerKillingWorld || skills[equipped(EquipSlot.Hands).id]?.contains(skill) != true) {
                 return@experienceBonus 1.0
             }
             // A hit can train several skills but only uses one charge
@@ -46,7 +45,7 @@ class BrawlingGloves : Script {
                     message("Your brawling gloves have fallen apart.") // TODO proper message
                 }
             }
-            if (inWilderness) 4.0 else 1.5
+            if (inHotZone) 4.0 else 1.5
         }
     }
 }

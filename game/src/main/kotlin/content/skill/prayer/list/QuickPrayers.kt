@@ -2,7 +2,7 @@ package content.skill.prayer.list
 
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
-import content.minigame.bounty_hunter.bountyWorld
+import content.minigame.bounty_hunter.playerKillingWorld
 import content.skill.prayer.PrayerConfigs.QUICK_CURSES
 import content.skill.prayer.PrayerConfigs.QUICK_PRAYERS
 import content.skill.prayer.PrayerConfigs.SELECTING_QUICK_PRAYERS
@@ -68,7 +68,7 @@ class QuickPrayers(val definitions: PrayerDefinitions) : Script {
             val activePrayers = getActivePrayerVarKey()
             if (active) {
                 val selected: List<Any> = get(TEMP_QUICK_PRAYERS) ?: get(getQuickVarKey(), emptyList())
-                val quickPrayers = if (bountyWorld) selected.filter { it != PROTECT_ITEM } else selected
+                val quickPrayers = if (playerKillingWorld) selected.filter { it != PROTECT_ITEM } else selected
                 if (quickPrayers.isNotEmpty()) {
                     set(activePrayers, quickPrayers)
                 } else {
@@ -114,7 +114,7 @@ class QuickPrayers(val definitions: PrayerDefinitions) : Script {
         if (activated) {
             removeVarbit(listKey, name)
         } else {
-            if (bountyWorld && name == PROTECT_ITEM) {
+            if (playerKillingWorld && name == PROTECT_ITEM) {
                 message("You can't use that prayer on a Bounty World.") // TODO proper message
                 return
             }

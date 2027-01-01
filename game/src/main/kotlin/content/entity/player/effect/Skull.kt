@@ -1,8 +1,8 @@
 package content.entity.player.effect
 
-import content.area.wilderness.inWilderness
 import content.entity.combat.attackers
-import content.minigame.bounty_hunter.bountyWorld
+import content.minigame.bounty_hunter.inDanger
+import content.minigame.bounty_hunter.playerKillingWorld
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.appearance
@@ -38,7 +38,7 @@ class Skull : Script {
         }
 
         combatStart { target ->
-            if (inWilderness && target is Player && !attackers.contains(target)) {
+            if (inDanger && target is Player && !attackers.contains(target)) {
                 skull()
             }
         }
@@ -50,8 +50,8 @@ class Skull : Script {
         }
 
         timerTick("skull") {
-            // Skulls never wear off in a bounty world
-            if (!bountyWorld && --skullCounter <= 0) Timer.CANCEL else Timer.CONTINUE
+            // Skulls never wear off in a bounty or PvP world
+            if (!playerKillingWorld && --skullCounter <= 0) Timer.CANCEL else Timer.CONTINUE
         }
 
         timerStop("skull") {

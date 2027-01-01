@@ -1,11 +1,11 @@
 package content.skill.summoning
 
 import content.area.wilderness.inMultiCombat
-import content.area.wilderness.inWilderness
 import content.entity.combat.Target
 import content.entity.combat.target
 import content.entity.effect.clearTransform
 import content.entity.effect.transform
+import content.minigame.bounty_hunter.inDanger
 import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.duel
 import world.gregs.voidps.engine.Script
@@ -96,7 +96,7 @@ fun Player.updateFamiliarPvpForm() {
         return
     }
     val variant = "${familiar.id}_combat"
-    val pvp = inWilderness || CastleWars.playingTeam(this) != null || duel?.hasRule("summoning") == true
+    val pvp = inDanger || CastleWars.playingTeam(this) != null || duel?.hasRule("summoning") == true
     if (pvp && NPCDefinitions.contains(variant)) {
         if (familiar.transform != variant) {
             familiar.transform(variant)
@@ -150,7 +150,7 @@ class FamiliarCombat :
         // fighting familiar alone, so it only picks a new target once its own is dead/gone.
         combatAttack { assistFamiliar(it.target) }
 
-        variableSet("in_wilderness") { _, _, _ ->
+        variableSet("in_wilderness,pvp_zone") { _, _, _ ->
             updateFamiliarPvpForm()
         }
 

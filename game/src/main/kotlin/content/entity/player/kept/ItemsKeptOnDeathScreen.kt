@@ -1,7 +1,7 @@
 package content.entity.player.kept
 
 import content.entity.player.effect.skulled
-import content.minigame.bounty_hunter.bountyWorld
+import content.minigame.bounty_hunter.playerKillingWorld
 import content.minigame.bounty_hunter.riskedWealth
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.sendScript
@@ -23,7 +23,7 @@ class ItemsKeptOnDeathScreen : Script {
                 savedItems,
                 carriedWealth = carriedWealth,
                 // Coloured by whether it's enough to build up earning potential
-                riskedWealth = if (bountyWorld) riskedWealth().coerceAtMost(Int.MAX_VALUE.toLong()).toInt() else carriedWealth - savedWealth,
+                riskedWealth = if (playerKillingWorld) riskedWealth().coerceAtMost(Int.MAX_VALUE.toLong()).toInt() else carriedWealth - savedWealth,
                 skull = skulled,
             )
         }

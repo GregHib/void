@@ -2,6 +2,10 @@
 format = "boolean"
 persist = true
 
+[pvp_world_introduction]
+format = "boolean"
+persist = true
+
 [bounty_target]
 format = "string"
 persist = true

@@ -1,6 +1,5 @@
 package content.minigame.bounty_hunter
 
-import content.area.wilderness.inWilderness
 import content.entity.combat.attacker
 import content.entity.combat.attackers
 import content.entity.combat.target
@@ -17,7 +16,7 @@ import world.gregs.voidps.engine.timer.toTicks
 import java.util.concurrent.TimeUnit
 
 /**
- * Whether [this] left the Wilderness mid-fight and isn't safe from their attackers yet
+ * Whether [this] left the Wilderness, or dangerous part of a PvP world, mid-fight and isn't safe from their attackers yet
  */
 val Character.fleeing: Boolean
     get() = hasClock("bounty_fleeing")
@@ -36,7 +35,7 @@ val Player.attackedByPlayer: Boolean
 private fun Character.fledFrom(other: Character) = fleeing && get<Set<Character>>("bounty_pursuers")?.contains(other) == true
 
 /**
- * Leaving the Wilderness during a fight only becomes safe after ten seconds
+ * Reaching safety during a fight only becomes safe after ten seconds
  * https://runescape.wiki/w/PvP_world?oldid=3809701#Countdown_timer
  */
 class SafeCountdown : Script {
@@ -45,24 +44,23 @@ class SafeCountdown : Script {
 
     init {
         playerSpawn {
-            if (bountyWorld) {
+            if (playerKillingWorld) {
                 updateIcons()
             }
         }
 
         variableSet("in_wilderness") { _, _, to ->
-            if (!bountyWorld) {
-                return@variableSet
+            if (bountyWorld) {
+                moved(safe = to != true)
             }
-            softTimers.stop("bounty_countdown")
-            val pursuers = pursuers()
-            if (to != true && !dead && underAttack && pursuers.isNotEmpty()) {
-                set("bounty_pursuers", pursuers)
-                softTimers.start("bounty_countdown")
-                pursuers.forEach { it.updateAttackOption() }
+        }
+
+        variableSet("pvp_zone") { _, from, to ->
+            if (from == null || to == null) {
+                moved(safe = to == null)
+            } else {
+                updateIcons()
             }
-            updateIcons()
-            updateAttackOption()
         }
 
         timerStart("bounty_countdown") {
@@ -88,6 +86,18 @@ class SafeCountdown : Script {
         }
     }
 
+    private fun Player.moved(safe: Boolean) {
+        softTimers.stop("bounty_countdown")
+        val pursuers = pursuers()
+        if (safe && !dead && underAttack && pursuers.isNotEmpty()) {
+            set("bounty_pursuers", pursuers)
+            softTimers.start("bounty_countdown")
+            pursuers.forEach { it.updateAttackOption() }
+        }
+        updateIcons()
+        updateAttackOption()
+    }
+
     /**
      * Bounty targets who interrupted a single combat fight aren't tracked as attackers
      */
@@ -101,7 +111,7 @@ class SafeCountdown : Script {
     }
 
     private fun Player.updateAttackOption() {
-        if (inWilderness || Players.any { finishingFight(it) }) {
+        if (inDanger || Players.any { finishingFight(it) }) {
             options.set(1, "Attack")
         } else {
             options.remove("Attack")
@@ -109,8 +119,8 @@ class SafeCountdown : Script {
     }
 
     private fun Player.updateIcons() {
-        interfaces.sendVisibility("area_status_icon", "hot_spot", inWilderness)
-        interfaces.sendVisibility("area_status_icon", "safe_area", !inWilderness && !fleeing)
+        interfaces.sendVisibility("area_status_icon", "hot_spot", inHotZone)
+        interfaces.sendVisibility("area_status_icon", "safe_area", !inDanger && !fleeing)
         interfaces.sendVisibility("area_status_icon", "safe_countdown", fleeing)
         interfaces.sendVisibility("area_status_icon", "safe_countdown_text", fleeing)
     }

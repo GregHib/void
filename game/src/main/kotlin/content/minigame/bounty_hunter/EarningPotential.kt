@@ -1,7 +1,6 @@
 package content.minigame.bounty_hunter
 
 import content.area.wilderness.inFullPvp
-import content.area.wilderness.inWilderness
 import content.area.wilderness.wildernessLevel
 import content.entity.combat.killer
 import content.entity.player.bank.isNote
@@ -34,7 +33,7 @@ fun Player.risksEnough(): Boolean = risk() >= 1.0
  */
 fun Player.risk(): Double {
     var required = if (World.members) 75_000L else 25_000L
-    if (Settings["world.bounty.keepItem", false]) {
+    if (bountyWorld && Settings["world.bounty.keepItem", false]) {
         required += 1000
     }
     return riskedWealth() / required.toDouble()
@@ -54,29 +53,32 @@ fun Player.riskedWealth(): Long {
 private fun value(items: List<Item>) = items.filter { !it.isNote }.sumOf { it.def.cost.toLong() * it.amount }
 
 /**
- * Builds up while risking items in the Wilderness, all of which is a hot zone, and is spent on better drops
+ * Builds up while risking items in danger, slower and only up to a point outside of hot zones such as the Wilderness,
+ * and is spent on better drops
  * https://runescape.wiki/w/Earning_potential?oldid=3492732
  */
 class EarningPotential : Script {
 
     init {
         playerSpawn {
-            if (bountyWorld) {
+            if (playerKillingWorld) {
                 updateText()
             }
         }
 
         variableSet("earning_potential") { _, _, _ ->
-            if (bountyWorld) {
+            if (playerKillingWorld) {
                 updateText()
             }
         }
 
         timerTick("bounty_minute") {
             // Next to nobody can attack in the parts of the Wilderness without a level
-            if (wildernessLevel > 0 && earningPotential < MAX_EARNING_POTENTIAL && risksEnough() && inc("earning_potential_minutes") >= 30) {
+            val attackable = pvpWorld || wildernessLevel > 0
+            val limit = if (inHotZone) MAX_EARNING_POTENTIAL else 40
+            if (attackable && earningPotential < limit && risksEnough() && inc("earning_potential_minutes") >= 30) {
                 clear("earning_potential_minutes")
-                earningPotential += 25
+                earningPotential = (earningPotential + if (inHotZone) 25 else 10).coerceAtMost(limit)
             }
             Timer.CONTINUE
         }
@@ -84,7 +86,7 @@ class EarningPotential : Script {
         // Makes up for losing a lot, by how much and how often isn't known
         playerDeath {
             val killer = killer
-            if (!bountyWorld || killer !is Player || !(inFullPvp || finishingFight(killer)) || !risksEnough() || hasClock("earning_potential_compensated", epochSeconds())) {
+            if (!playerKillingWorld || killer !is Player || !(inFullPvp || finishingFight(killer)) || !risksEnough() || hasClock("earning_potential_compensated", epochSeconds())) {
                 return@playerDeath
             }
             start("earning_potential_compensated", TimeUnit.MINUTES.toSeconds(30).toInt(), epochSeconds())
@@ -93,7 +95,7 @@ class EarningPotential : Script {
 
         // Escaping a fight by teleporting costs a fifth, once it's certain to succeed
         teleportTakeOff("*") { item ->
-            if (bountyWorld && inWilderness && attackedByPlayer && item != "ring_of_life") {
+            if (playerKillingWorld && inDanger && attackedByPlayer && item != "ring_of_life") {
                 set("bounty_escaping", true)
             } else {
                 clear("bounty_escaping")

@@ -1365,6 +1365,7 @@ weight = 0.51
 destroy = "You can get another copy by searching bookshelves around Gielinor."
 examine = "A book about the Wilderness."
 kept = "Vanish"
+book = "wilderness_manual_pvp_worlds"
 
 [wilderness_manual_bounty_worlds]
 clone = "wilderness_manual_pvp_worlds"

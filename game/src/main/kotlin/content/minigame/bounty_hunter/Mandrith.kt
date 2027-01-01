@@ -22,8 +22,9 @@ import world.gregs.voidps.engine.inv.transact.operation.AddItem.add
 import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 
 /**
- * Buys the ancient artefacts dropped in bounty worlds for their full value, only appears in bounty worlds (varbit 6283)
+ * Mandrith and Nastroth buy the ancient artefacts dropped in bounty and PvP worlds for their full value, and only appear there (varbit 6283)
  * https://runescape.wiki/w/Transcript:Mandrith
+ * https://runescape.wiki/w/Transcript:Nastroth
  */
 class Mandrith(dropTables: DropTables) : Script {
 
@@ -38,7 +39,34 @@ class Mandrith(dropTables: DropTables) : Script {
                 menu()
             }
         }
+
+        npcOperate("Talk-to", "nastroth_lumbridge_2") {
+            npc<Neutral>("Greetings, brave warrior. What can I do for you?")
+            choice {
+                if (inventory.items.any { it.id in artefacts }) {
+                    option<Neutral>("I have some ancient artefacts to sell.") {
+                        // TODO proper message
+                        sell()
+                    }
+                }
+                option<Quiz>("Who are you?") {
+                    npc<Neutral>("I am Nastroth. Like my brother, Mandrith, I'm a collector of ancient artefacts. I'm just not as excited about it as he is.")
+                }
+                option<Quiz>("What do you do here?") {
+                    npc<Neutral>("I collect ancient artefacts acquired by warriors in return for money.")
+                }
+                if (!ownsItem(manual)) {
+                    option<Neutral>("I've lost my manual.") {
+                        replaceManual()
+                    }
+                }
+                option<Neutral>("I have to go now.")
+            }
+        }
     }
+
+    private val manual: String
+        get() = "wilderness_manual_${if (pvpWorld) "pvp" else "bounty"}_worlds"
 
     private suspend fun Player.offer(count: Int) {
         val some = if (count == 1) "one" else "some"
@@ -80,24 +108,30 @@ class Mandrith(dropTables: DropTables) : Script {
             option<Quiz>("Who are you?") {
                 introduce()
             }
-            option<Quiz>("Can you explain Bounty Worlds?") {
-                if (ownsItem("wilderness_manual_bounty_worlds")) {
+            option<Quiz>("Can you explain ${if (pvpWorld) "PvP" else "Bounty"} Worlds?") {
+                if (ownsItem(manual)) {
                     npc<Neutral>("The manual you were given explains it all.") // TODO proper message
+                } else if (pvpWorld) {
+                    npc<Neutral>("Fight anyone you meet outside of the safe zones, and bring me any artefacts they drop.") // TODO proper message
                 } else {
                     npc<Neutral>("Hunt your target north of the wall before they hunt you, and bring me any artefacts they drop.") // TODO proper message
                 }
             }
-            if (!ownsItem("wilderness_manual_bounty_worlds")) {
+            if (!ownsItem(manual)) {
                 option<Neutral>("I've lost my manual.") {
                     // TODO proper message
-                    if (inventory.add("wilderness_manual_bounty_worlds")) {
-                        npc<Neutral>("Here, take another.") // TODO proper message
-                    } else {
-                        inventoryFull()
-                    }
+                    replaceManual()
                 }
             }
             option<Neutral>("I have to go now.")
+        }
+    }
+
+    private suspend fun Player.replaceManual() {
+        if (inventory.add(manual)) {
+            npc<Neutral>("Here, take another.") // TODO proper message
+        } else {
+            inventoryFull()
         }
     }
 

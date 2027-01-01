@@ -1,6 +1,7 @@
 package content.area.misthalin.edgeville
 
 import content.minigame.bounty_hunter.bountyWorld
+import content.minigame.bounty_hunter.playerKillingWorld
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
@@ -24,8 +25,8 @@ class WildernessIcons : Script {
                 options.set(1, "Attack")
                 open("wilderness_skull")
             } else if (to == null) {
-                // Bounty worlds only take it away once any fight they left with is over
-                if (!bountyWorld) {
+                // Bounty and PvP worlds only take it away once any fight they left with is over
+                if (!playerKillingWorld) {
                     options.remove("Attack")
                 }
                 close("wilderness_skull")
