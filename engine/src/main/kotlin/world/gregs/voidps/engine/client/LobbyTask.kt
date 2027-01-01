@@ -7,6 +7,7 @@ import world.gregs.voidps.engine.client.instruction.InstructionTask
 import world.gregs.voidps.engine.client.variable.hasClock
 import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.Worlds
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.network.client.Instruction
@@ -39,6 +40,14 @@ class LobbyTask(
                 storage.save(player)
             }
             val client = player.client ?: continue
+            if (player.hasClock("lobby_loading")) {
+                // The client shows a message of its own once it has loaded, without telling when.
+                // Text can only be changed by scripts until in the world.
+                val text = InterfaceDefinitions.getComponent("lobby_message", "text")
+                if (text != null) {
+                    player.sendScript("interface_text", text.id, player["lobby_message", ""])
+                }
+            }
             if (player.hasClock("lobby_timeout")) {
                 client.flush()
             } else {
@@ -58,7 +67,7 @@ class LobbyTask(
                 handlers.handle(player, instruction)
                 return true
             }
-            is ChatPrivate, is ChatPublic, is ClanChatKick, is ReportAbuse -> handlers.handle(player, instruction)
+            is ChatPrivate, is ChatPublic, is ClanChatKick, is ReportAbuse, is OpenPage -> handlers.handle(player, instruction)
         }
         return false
     }

@@ -14,6 +14,7 @@ import world.gregs.voidps.engine.data.SettingsReload
 import world.gregs.voidps.engine.data.configFiles
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.npc.reloadNpcSpawns
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
@@ -128,6 +129,9 @@ class ServerCommands(val accountLoader: PlayerAccountLoader, val accountReloader
         }
         for (p in Players) {
             p.client?.systemUpdate(ticks)
+        }
+        for (p in Lobby) {
+            p.client?.systemUpdate(ticks, lobby = true)
         }
         shutdown(player, (ticks - 2).coerceAtLeast(0))
     }

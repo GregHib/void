@@ -4,6 +4,9 @@ id = 65
 [model_swapper]
 id = 67
 
+[interface_text]
+id = 68
+
 [refresh_bonus_experience]
 id = 776
 

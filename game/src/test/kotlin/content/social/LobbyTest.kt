@@ -1,6 +1,7 @@
 package content.social
 
 import WorldTest
+import com.sun.net.httpserver.HttpServer
 import content.bot.Bot
 import content.social.clan.clan
 import content.social.clan.ownClan
@@ -14,6 +15,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.cache.definition.data.InterfaceDefinition
 import world.gregs.voidps.engine.client.PlayerAccountLoader
 import world.gregs.voidps.engine.client.command.Commands
 import world.gregs.voidps.engine.client.variable.start
@@ -22,6 +24,7 @@ import world.gregs.voidps.engine.data.LobbyStorage
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
+import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
@@ -38,6 +41,7 @@ import world.gregs.voidps.network.login.protocol.encode.*
 import world.gregs.voidps.network.login.registration.RegistrationResponse
 import world.gregs.voidps.type.Tile
 import java.io.File
+import java.net.InetSocketAddress
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -50,7 +54,7 @@ internal class LobbyTest : WorldTest() {
 
     @BeforeEach
     fun start() {
-        for (encoder in listOf("Chat", "Clan", "Friends", "LobbyLogin", "Logout", "WorldList")) {
+        for (encoder in listOf("Chat", "Clan", "Friends", "LobbyLogin", "Logout", "OpenUrl", "WorldList")) {
             mockkStatic("world.gregs.voidps.network.login.protocol.encode.${encoder}EncoderKt")
         }
     }
@@ -294,6 +298,84 @@ internal class LobbyTest : WorldTest() {
         tick()
 
         verify { client.sendWorldList(match { it.single().players == 1 }, 42) }
+    }
+
+    @Test
+    fun `Quick chat reaches players in the lobby`() = runBlocking<Unit> {
+        val (player, _) = createClient("player")
+        player.ownClan?.name = "channel"
+        val (idler, client) = joinLobby("idler")
+        player.send(ClanChatJoin("player"))
+        idler.send(ClanChatJoin("player"))
+        tick()
+
+        player.send(QuickChatPrivate("idler", 1, byteArrayOf()))
+        player.send(QuickChatPublic(1, 1, byteArrayOf()))
+        tick()
+
+        verify {
+            client.privateQuickChatFrom("player", 0, 1, any())
+            client.clanQuickChat("player", "channel", 0, 1, any())
+        }
+    }
+
+    @Test
+    fun `Links open pages of the website`() = runBlocking<Unit> {
+        val (idler, client) = joinLobby("idler")
+        idler.send(OpenPage("ticketing", "inbox.ws"))
+        tick()
+        verify(exactly = 0) { client.openUrl(any()) }
+
+        settings["web.site.url"] = "https://example.com"
+        idler.send(OpenPage("ticketing", "inbox.ws"))
+        tick()
+
+        verify { client.openUrl("https://example.com/m=ticketing/inbox.ws") }
+    }
+
+    @Test
+    fun `Details from the website are shown in the lobby`() = runBlocking<Unit> {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/api/lobby") { exchange ->
+            val body = """{"email":"pending","recoveryDate":"2002-03-01","unreadMessages":4,"message":"Welcome"}""".toByteArray()
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        server.start()
+        settings["web.site.url"] = "http://127.0.0.1:${server.address.port}"
+        settings["world.lobby.message"] = "Website is down"
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.ScriptEncoderKt")
+        try {
+            val (_, client) = joinLobby("idler")
+            tick()
+            verify {
+                client.loginLobby("idler", 0, true, EmailStatus.Pending, 2, 4, any(), any(), any(), any(), any())
+                client.sendScript(68, listOf(InterfaceDefinition.pack(908, 19), "Welcome"))
+            }
+        } finally {
+            server.stop(0)
+        }
+
+        val (_, client) = joinLobby("sleeper")
+        tick(10)
+        verify {
+            client.loginLobby("sleeper", 0, true, EmailStatus.Unregistered, 0, 0, any(), any(), any(), any(), any())
+            client.sendScript(68, listOf(InterfaceDefinition.pack(908, 19), "Website is down"))
+        }
+    }
+
+    @Test
+    fun `Players in the lobby are told about updates`() = runBlocking<Unit> {
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        val admin = createPlayer(name = "admin")
+        admin.rights = PlayerRights.Admin
+        val (_, client) = joinLobby("idler")
+
+        Commands.call(admin, "update 5m")
+
+        verify { client.systemUpdate(500, lobby = true) }
+        World.clearQueue("system_shutdown")
+        World.clearQueue("system_update")
     }
 
     private suspend fun joinLobby(name: String, setup: (PlayerSave) -> PlayerSave = { it }): Pair<Player, Client> {

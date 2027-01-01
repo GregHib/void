@@ -51,6 +51,7 @@ class InstructionHandlers(
     var clanChatKickHandler: ClanChatKick.(Player) -> Unit = empty()
     var clanChatRankHandler: ClanChatRank.(Player) -> Unit = empty()
     var reportAbuseHandler: ReportAbuse.(Player) -> Unit = empty()
+    var openPageHandler: OpenPage.(Player) -> Unit = empty()
 
     private fun <I : Instruction> empty(): I.(Player) -> Unit {
         val logger = InlineLogger("InstructionHandler")
@@ -101,6 +102,7 @@ class InstructionHandlers(
             is ClanChatKick -> clanChatKickHandler.invoke(instruction, player)
             is ClanChatRank -> clanChatRankHandler.invoke(instruction, player)
             is ReportAbuse -> reportAbuseHandler.invoke(instruction, player)
+            is OpenPage -> openPageHandler.invoke(instruction, player)
             is SongEnd -> songEndHandler.invoke(instruction, player)
             else -> return false
         }
@@ -137,6 +139,7 @@ inline fun <reified I : Instruction> instruction(noinline handler: I.(Player) ->
         ClanChatKick::class -> get<InstructionHandlers>().clanChatKickHandler = handler as ClanChatKick.(Player) -> Unit
         ClanChatRank::class -> get<InstructionHandlers>().clanChatRankHandler = handler as ClanChatRank.(Player) -> Unit
         ReportAbuse::class -> get<InstructionHandlers>().reportAbuseHandler = handler as ReportAbuse.(Player) -> Unit
+        OpenPage::class -> get<InstructionHandlers>().openPageHandler = handler as OpenPage.(Player) -> Unit
         else -> throw UnsupportedOperationException("Unknown Instruction type: ${I::class}")
     }
 }

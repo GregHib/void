@@ -98,6 +98,15 @@ open class Client(
     }
 
     /**
+     * Sends [bytes] as the few packets the client reads encrypted
+     */
+    open fun sendEncrypted(opcode: Int, bytes: ByteArray) = send(opcode, bytes.size, BYTE) {
+        for (byte in bytes) {
+            writeByte(byte + (cipherOut?.nextInt() ?: 0))
+        }
+    }
+
+    /**
      * Writes to the channel, disconnecting if the connection has been closed or stopped reading
      * Locked so frames and [cipherOut] aren't interleaved by threads sending at the same time
      */

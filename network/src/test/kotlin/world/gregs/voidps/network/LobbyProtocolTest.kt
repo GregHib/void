@@ -24,8 +24,10 @@ import world.gregs.voidps.network.client.instruction.LobbyWorldListRefresh
 import world.gregs.voidps.network.login.AccountLoader
 import world.gregs.voidps.network.login.protocol.Decoder
 import world.gregs.voidps.network.login.protocol.decode.LobbyWorldListRefreshDecoder
+import world.gregs.voidps.network.login.protocol.encode.EmailStatus
 import world.gregs.voidps.network.login.protocol.encode.loginLobby
 import world.gregs.voidps.network.login.protocol.encode.logout
+import world.gregs.voidps.network.login.protocol.encode.openUrl
 import world.gregs.voidps.network.login.protocol.readString
 import world.gregs.voidps.network.login.protocol.writeByte
 import world.gregs.voidps.network.login.protocol.writeText
@@ -53,7 +55,7 @@ class LobbyProtocolTest {
         override suspend fun loadLobby(client: Client, username: String, passwordHash: String): SendChannel<Instruction> {
             client.onDisconnecting { events.add("left lobby") }
             events.add("lobby")
-            client.loginLobby(username, 0, false, false, 0, 0, 0, 16, "")
+            client.loginLobby(username, 0, false, EmailStatus.Unregistered, 0, 0, 0, 0, 0, 16, "")
             return instructions
         }
     }
@@ -63,13 +65,14 @@ class LobbyProtocolTest {
     fun `Lobby reply is read in the same order as the client`() = runTest {
         val output = ByteChannel(autoFlush = true)
         val client = Client(output, IsaacCipher(IntArray(4)), null, "localhost")
-        client.loginLobby("Tester", 2, true, true, 90, 3228, 0x7f000001, 16, "world.test:43595")
+        client.loginLobby("Tester", 2, true, EmailStatus.Registered, 3200, 5, 90, 3228, 0x7f000001, 16, "world.test:43595")
         assertEquals(Response.SUCCESS, output.readByte().toInt())
         val packet = output.readPacket(output.readByte().toInt() and 0xff)
         assertEquals(2, packet.readUByte().toInt()) // Rights
         repeat(4) { assertEquals(0, packet.readUByte().toInt()) }
         assertEquals(365, packet.readUShort().toInt()) // Membership days
-        repeat(2) { assertEquals(0, packet.readUShort().toInt()) }
+        assertEquals(3200, packet.readUShort().toInt()) // Day recovery questions were set
+        assertEquals(5, packet.readUShort().toInt()) // Unread messages
         assertEquals(3228, packet.readUShort().toInt()) // Last login day
         assertEquals(0x7f000001, packet.readInt()) // Last login address
         assertEquals(3, packet.readUByte().toInt()) // Email registered
@@ -83,6 +86,22 @@ class LobbyProtocolTest {
         assertEquals(0, packet.readUByte().toInt())
         assertEquals("world.test:43595", packet.readString())
         assertEquals(0L, packet.remaining)
+    }
+
+    @Test
+    fun `Opened pages are encrypted after the packet's header`() = runTest {
+        val output = ByteChannel(autoFlush = true)
+        val keys = intArrayOf(1, 2, 3, 4)
+        val client = Client(output, IsaacCipher(keys), IsaacCipher(keys), "localhost")
+        client.openUrl("https://example.com/m=ticketing/inbox.ws")
+        client.openUrl("https://example.com")
+
+        val cipher = IsaacCipher(keys)
+        for (url in listOf("https://example.com/m=ticketing/inbox.ws", "https://example.com")) {
+            assertEquals(100, (output.readByte() - cipher.nextInt()) and 0xff)
+            val packet = output.readPacket(output.readByte().toInt())
+            assertEquals(url, packet.readByteArray().map { (it - cipher.nextInt()).toByte() }.toByteArray().decodeToString())
+        }
     }
 
     @Test

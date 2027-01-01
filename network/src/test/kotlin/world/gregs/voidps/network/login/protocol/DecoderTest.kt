@@ -48,7 +48,7 @@ class DecoderTest {
         InteractFloorItem(12345, 5432, 6789, 2), // 45
         InteractFloorItem(12345, 5432, 6789, 3), // 24
         InteractFloorItem(12345, 5432, 6789, 4), // 26
-        null, // 67
+        OpenPage("www.google.com", "search"), // 67
         EnterInt(12345), // 32
         InterfaceClosedInstruction, // 70
         InteractInterfaceFloorItem(12345, 1234, 4321, 123, 456, 23456, 12), // 34
