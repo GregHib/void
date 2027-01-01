@@ -59,18 +59,18 @@ internal class SharedPlayersTest : WorldTest() {
 
     @Test
     fun `Friend's private status on another world is respected`() {
-        remote("offline", variables = mapOf("private_status" to "off"))
+        remote("hidden", variables = mapOf("private_status" to "off"))
         remote("friends", variables = mapOf("private_status" to "friends"))
         remote("ignoring", ignores = listOf("player"))
         remote("lobby", lobby = true)
         val (player, client) = createClient("player")
 
-        for (name in listOf("offline", "friends", "ignoring", "lobby")) {
+        for (name in listOf("hidden", "friends", "ignoring", "lobby")) {
             player.instructions.trySend(FriendAdd(name))
         }
         tick()
 
-        for (name in listOf("offline", "friends", "ignoring")) {
+        for (name in listOf("hidden", "friends", "ignoring")) {
             verify { client.sendFriendsList(match { it.single().name == name && it.single().world == 0 }) }
         }
         verify { client.sendFriendsList(match { it.single().name == "lobby" && it.single().worldName == "Lobby" }) }
