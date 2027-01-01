@@ -923,8 +923,8 @@ class BountyWorldTest : WorldTest() {
 
     @Test
     fun `Fights in multi combat count for dropping and teleporting`() {
-        val player = fighter(Tile(3083, 3530), "multi_victim")
-        val attacker = fighter(Tile(3084, 3530), "multi_attacker")
+        val player = fighter(Tile(3200, 3530), "multi_victim")
+        val attacker = fighter(Tile(3201, 3530), "multi_attacker")
         player.earningPotential = 100
         player.inventory.add("rune_platebody")
         attacker.playerOption(player, "Attack")
