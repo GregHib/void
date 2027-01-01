@@ -2,6 +2,7 @@ package content.social.trade.lend
 
 import com.github.michaelbull.logging.InlineLogger
 import content.social.trade.lend.Loan.getExpiry
+import content.social.trade.lend.Loan.getSecondsRemaining
 import content.social.trade.lend.Loan.returnLoan
 import content.social.trade.loanReturnedItems
 import world.gregs.voidps.engine.Script
@@ -24,12 +25,15 @@ class ItemReturning : Script {
         }
 
         interfaceOption("Reclaim", "returned_items:item") {
-            if (!contains("lent_item_id")) {
-                returnItem(this)
+            if (getSecondsRemaining(this, "lend_timeout") > 0) {
+                message("Your item will be returned to you ${getExpiry(this, "lend_timeout")}.") // TODO real message
                 return@interfaceOption
             }
             if (contains("lend_timeout")) {
-                message("Your item will be returned to you ${getExpiry(this, "lend_timeout")}.") // TODO real message
+                softTimers.stop("loan_message")
+            }
+            if (!contains("lent_item_id")) {
+                returnItem(this)
                 return@interfaceOption
             }
             if (!contains("lent_to")) {
@@ -39,7 +43,7 @@ class ItemReturning : Script {
 
             message("Demanding return of item.")
             val name: String? = get("lent_to")
-            val borrower = if (name == null) null else Players.findByAccount(name)
+            val borrower = if (name == null) null else Players.findByAccount(name)?.takeIf { it["borrowed_from", ""] == accountName }
             if (borrower == null) {
                 message("There was an issue returning your item.")
                 logger.warn { "Unable to find lent item borrower '$name'." }

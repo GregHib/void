@@ -4,7 +4,6 @@ import com.github.michaelbull.logging.InlineLogger
 import content.entity.player.bank.bank
 import content.social.trade.loanReturnedItems
 import world.gregs.voidps.engine.client.ui.chat.plural
-import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -18,17 +17,11 @@ object Loan {
     private val logger = InlineLogger()
 
     fun getSecondsRemaining(player: Player, timeKey: String): Int {
-        val remaining = player.remaining(timeKey, epochSeconds())
-        if (remaining == -1) {
-            return 0
-        }
-        return remaining
+        // Unlike Player.remaining this keeps the time once it's over, as loans without one last until logout
+        return (player[timeKey, 0] - epochSeconds()).coerceAtLeast(0)
     }
 
-    private fun getMinutesRemaining(player: Player, timeKey: String): Int {
-        val seconds = player.remaining(timeKey, epochSeconds())
-        return TimeUnit.SECONDS.toMinutes(seconds.toLong()).toInt()
-    }
+    private fun getMinutesRemaining(player: Player, timeKey: String): Int = TimeUnit.SECONDS.toMinutes(getSecondsRemaining(player, timeKey).toLong()).toInt()
 
     fun returnLoan(player: Player) {
         val item = player["borrowed_item", ""]

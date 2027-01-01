@@ -40,7 +40,8 @@ class LoanReturns(
             logger.error { "Unable to find borrowed item partner for $borrower" }
             return
         }
-        val lender = Players.findByAccount(name)
+        // Changes made after saving for logout would be lost
+        val lender = Players.findByAccount(name)?.takeUnless { it["logout_saved", false] }
         if (lender != null) {
             release(lender, borrower.accountName)
             return
