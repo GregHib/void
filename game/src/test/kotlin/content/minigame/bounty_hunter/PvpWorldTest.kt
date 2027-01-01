@@ -8,6 +8,8 @@ import content.entity.combat.attackers
 import content.entity.combat.damageDealers
 import content.entity.player.effect.skulled
 import content.entity.player.kept.ItemsKeptOnDeath
+import content.quest.clearInstance
+import content.quest.smallInstance
 import dialogueOption
 import npcOption
 import org.junit.jupiter.api.BeforeEach
@@ -29,6 +31,7 @@ import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.LoginRefusal
+import world.gregs.voidps.type.Region
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -76,8 +79,23 @@ class PvpWorldTest : WorldTest() {
         assertNull(zone(Tile(3190, 3355)))
         assertNull(zone(Tile(2835, 10210)))
         assertNull(zone(Tile(2440, 5170)))
+        assertNull(zone(Tile(2380, 9488)))
+        assertNull(zone(Tile(3363, 9640)))
         assertNull(zone(Tile(3052, 3490, 1)))
         assertEquals("normal", zone(Tile(3052, 3490)))
+    }
+
+    @Test
+    fun `Leaving an instance is dangerous straight away`() {
+        val player = fighter(field, "traveller")
+        val instance = player.smallInstance(Region(12850))
+        player.tele(instance.tile)
+        assertNull(player["pvp_zone"])
+
+        player.tele(field)
+
+        assertEquals("normal", player["pvp_zone"])
+        player.clearInstance()
     }
 
     @Test

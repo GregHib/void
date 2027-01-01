@@ -2,7 +2,6 @@ package content.minigame.bounty_hunter
 
 import content.bot.isBot
 import content.entity.combat.target
-import content.quest.instance
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.variable.hasClock
@@ -13,6 +12,7 @@ import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.map.instance.Instances
 import world.gregs.voidps.engine.timer.toTicks
 import world.gregs.voidps.type.Direction
 import java.util.concurrent.TimeUnit
@@ -96,7 +96,7 @@ class PvpWorld : Script {
      * @return null when safe
      */
     private fun Player.zone(): String? {
-        if (instance() != null || contains("random_event") && !contains("random_event_in_place")) {
+        if (Instances.reserved(tile.region) || contains("random_event") && !contains("random_event_in_place")) {
             return null
         }
         val tags = Areas.get(tile.zone).filter { tile in it.area }.flatMap { it.tags }
