@@ -1,0 +1,5 @@
+# https://runescape.wiki/w/Clue_scroll_(easy); how often clues are found isn't documented
+[evil_tree_reward_clue]
+drops = [
+    { table = "easy_clue_scroll", roll = 128 },
+]

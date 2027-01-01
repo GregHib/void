@@ -3,6 +3,8 @@ type = "all"
 drops = [
     { id = "ashes" },
     { table = "kril_tsutsaroth_secondary" },
+    # Elite clues are at least twice as rare as hard ones, the exact rate is an estimate
+    { table = "hard_clue_scroll", roll = 125 },
     { table = "elite_clue_scroll", roll = 250 },
 ]
 
@@ -37,6 +39,8 @@ drops = [
     { id = "ashes" },
     { table = "zamorak_bodyguard_secondary" },
     { table = "hard_clue_scroll", roll = 128 },
+    # Known to be very low, the exact rate is an estimate
+    { table = "elite_clue_scroll", roll = 500 },
 ]
 
 [zamorak_bodyguard_secondary]

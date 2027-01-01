@@ -126,7 +126,7 @@ option = "Climb-up"
 tile = { x = 2578, y = 9585}
 to = { x = 2567, y = 9524 }
 
-[20056]
+[watchtower_trellis]
 option = "Climb-up"
 tile = { x = 2548, y = 3119 }
 delta = { y = -1, level = 1 }

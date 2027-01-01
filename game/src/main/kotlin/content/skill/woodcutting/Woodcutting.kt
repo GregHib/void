@@ -1,6 +1,7 @@
 package content.skill.woodcutting
 
 import content.activity.evil_tree.evilTreeMagic
+import content.area.karamja.kharazi_jungle.KharaziJungle
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.bank.bank
 import content.entity.player.dialogue.type.statement
@@ -42,6 +43,8 @@ import world.gregs.voidps.type.random
 class Woodcutting(val drops: DropTables) : Script {
 
     private val unbankableLogs = setOf("teak_logs", "mahogany_logs", "arctic_pine_logs", "achey_tree_logs", "eucalyptus_logs")
+
+    private val kharaziTrees = setOf("jungle_tree_2", "jungle_tree_3")
 
     init {
         objectOperate("Chop", handler = ::chopDown)
@@ -97,7 +100,9 @@ class Woodcutting(val drops: DropTables) : Script {
             }
             if (success(player.levels.get(Skill.Woodcutting) + player.familiarBoost(Skill.Woodcutting), hatchet, log)) {
                 val xp = log.int("xp") / 10.0
+                player.set("clay_tool_used", true)
                 player.exp(Skill.Woodcutting, xp)
+                player.clear("clay_tool_used")
                 tryDropNest(player, ivy)
                 if (!addLog(player, log.rowId) || deplete(player, log, target)) {
                     break
@@ -110,6 +115,10 @@ class Woodcutting(val drops: DropTables) : Script {
         }
         player.softTimers.stop("woodcutting")
         player.clearAnim()
+        if (target.id in kharaziTrees && !GameObjects.contains(target)) {
+            player.message("You hack your way through the tree.")
+            KharaziJungle.pushThrough(player, target)
+        }
     }
 
     fun tryDropNest(player: Player, ivy: Boolean) {

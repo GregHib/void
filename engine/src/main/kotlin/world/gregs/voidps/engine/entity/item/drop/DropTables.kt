@@ -188,6 +188,7 @@ class DropTables {
             return ReferenceTable(table, roll, chance ?: -1, predicate)
         }
         require(id == "nothing" || !ItemDefinitions.loaded || ItemDefinitions.getOrNull(id) != null) { "Unable to find item with id '$id'." }
+        require(min <= max) { "Drop '$id' has a minimum amount $min above its maximum $max. ${exception()}" }
         return ItemDrop(
             id = id,
             amount = min..max,
@@ -299,9 +300,10 @@ class DropTables {
     }
 
     private fun ownsItem(player: Player, item: String): Boolean {
+        val ids = item.split(",")
         for (inventory in inventories) {
             val items = player.inventories.inventory(inventory).items
-            if (items.any { wildcardEquals(item, it.id) }) {
+            if (items.any { ids.any { id -> wildcardEquals(id, it.id) } }) {
                 return true
             }
         }

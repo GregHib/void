@@ -1,5 +1,6 @@
 [human_pickpocket]
 type = "all"
 drops = [
-    { id = "coins", amount = 3 }
+    { id = "coins", amount = 3 },
+    { table = "easy_clue_scroll", roll = 128 }, # How often clues are found isn't documented
 ]

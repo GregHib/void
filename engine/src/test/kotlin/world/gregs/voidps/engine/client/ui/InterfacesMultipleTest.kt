@@ -1,5 +1,6 @@
 package world.gregs.voidps.engine.client.ui
 
+import io.mockk.every
 import io.mockk.verify
 import io.mockk.verifyOrder
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -119,6 +120,29 @@ internal class InterfacesMultipleTest : InterfaceTest() {
             InterfaceApi.close(player, oneId)
             client.closeInterface(InterfaceDefinition.pack(1, 0))
             InterfaceApi.close(player, zeroId)
+        }
+    }
+
+    @Test
+    fun `Close handlers can open and close other interfaces`() {
+        val other = InterfaceDefinition(id = 3, stringId = "three", type = "3", permanent = false, fixed = InterfaceDefinition.pack(2, 0))
+        val opened = InterfaceDefinition(id = 4, stringId = "four", type = "4", permanent = false)
+        InterfaceDefinitions.set(arrayOf(zero, one, two, other, opened), mapOf(zeroId to 0, oneId to 1, twoId to 2, "three" to 3, "four" to 4), emptyMap())
+        interfaces.open(twoId)
+        interfaces.open(oneId)
+        interfaces.open("three")
+        every { InterfaceApi.close(player, oneId) } answers {
+            interfaces.close("three")
+            interfaces.open("four")
+        }
+
+        assertTrue(interfaces.close(twoId))
+
+        assertFalse(interfaces.contains(oneId))
+        assertFalse(interfaces.contains("three"))
+        assertTrue(interfaces.contains("four"))
+        verify(exactly = 1) {
+            InterfaceApi.close(player, "three")
         }
     }
 }

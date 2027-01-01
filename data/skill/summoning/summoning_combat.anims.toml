@@ -646,3 +646,11 @@ id = 8185
 [steel_titan_familiar_death]
 id = 8184
 
+[clay_familiar_attack]
+id = 10591
+
+[clay_familiar_defend]
+id = 10592
+
+[clay_familiar_death]
+id = 10597

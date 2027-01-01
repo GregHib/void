@@ -33,7 +33,6 @@ type = "all"
 drops = [
     { id = "bones" },
     { table = "salarin_the_twisted_secondary" },
-    { table = "elite_clue_scroll", roll = 500 },
 ]
 
 [salarin_the_twisted_secondary]

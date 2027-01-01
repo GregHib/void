@@ -1,5 +1,7 @@
 package world.gregs.voidps.engine.data.definition
 
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -7,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import world.gregs.voidps.engine.data.Storage
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -131,7 +134,32 @@ class AccountDefinitionsTest {
 
         definitions.merge(emptyMap(), mapOf("owner_account" to clan)) { false }
 
-        assertSame(clan, definitions.clan("owner_account"))
+        assertSame(clan, definitions.clan("Owner"))
+    }
+
+    @Test
+    fun `Clans are found by display name after loading`() {
+        val clan = clan("owner_account", "Owner")
+        val storage = mockk<Storage>()
+        every { storage.names() } returns mapOf("owner_account" to definition("owner_account", "Owner", hash = "hash"))
+        every { storage.clans() } returns mapOf("owner_account" to clan)
+
+        definitions.load(storage)
+
+        assertSame(clan, definitions.clan("Owner"))
+        assertNull(definitions.clan("owner_account"))
+    }
+
+    @Test
+    fun `Merge moves the clan of a renamed account`() {
+        val clan = clan("owner_account", "Owner")
+        definitions.merge(mapOf("owner_account" to definition("owner_account", "Owner", hash = "hash")), mapOf("owner_account" to clan)) { false }
+
+        definitions.merge(mapOf("owner_account" to definition("owner_account", "Renamed", hash = "hash")), mapOf("owner_account" to clan("owner_account", "Renamed"))) { false }
+
+        assertSame(clan, definitions.clan("Renamed"))
+        assertEquals("Renamed", clan.ownerDisplayName)
+        assertNull(definitions.clan("Owner"))
     }
 
     @Test
@@ -144,7 +172,7 @@ class AccountDefinitionsTest {
         val update = clan("owner_account", "Owner", name = "New clan", joinRank = ClanRank.Friend, friends = mapOf("friend" to ClanRank.Recruit))
         definitions.merge(emptyMap(), mapOf("owner_account" to update)) { false }
 
-        val merged = definitions.clan("owner_account")
+        val merged = definitions.clan("Owner")
         assertSame(existing, merged)
         assertEquals("New clan", merged?.name)
         assertEquals(ClanRank.Friend, merged?.joinRank)
@@ -160,7 +188,7 @@ class AccountDefinitionsTest {
             account == "online_account"
         }
 
-        assertNull(definitions.clan("online_account"))
+        assertNull(definitions.clan("Online"))
     }
 
     private fun definition(account: String, display: String, hash: String) = AccountDefinition(

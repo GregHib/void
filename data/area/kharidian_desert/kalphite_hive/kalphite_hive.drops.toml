@@ -59,6 +59,8 @@ drops = [
 [kalphite_queen_tertiary]
 roll = 3000
 drops = [
+    # Elite clues are at least twice as rare as hard ones, the exact rate is an estimate
+    { table = "hard_clue_scroll", chance = 60 },
     { table = "elite_clue_scroll", chance = 30 },
     { id = "kq_head", chance = 23 },
     { id = "dragon_chainbody", chance = 23 },

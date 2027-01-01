@@ -1,5 +1,6 @@
 package content.area.kandarin.tree_gnome_stronghold
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -16,7 +17,10 @@ import world.gregs.voidps.type.random
 class GnomeTrainer : Script {
 
     init {
-        npcOperate("Talk-to", "gnome_trainer") {
+        npcOperate("Talk-to", "gnome_trainer") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (random.nextInt(2)) {
                 0 -> npc<Idle>("This is training, soldier. Little time for chat! What do you want?")
                 1 -> npc<Idle>("This is a serious training area. What do you want?")

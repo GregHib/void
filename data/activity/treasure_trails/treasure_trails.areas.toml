@@ -1,0 +1,202 @@
+[clue_ardougne_monkey_cage]
+x = [2597, 2609]
+y = [3274, 3284]
+
+[clue_keep_le_faye]
+x = [2757, 2764]
+y = [3399, 3403]
+
+[clue_duel_arena_ticket_office]
+x = [3311, 3316]
+y = [3240, 3244]
+
+[clue_legends_guild_entrance]
+x = [2724, 2733]
+y = [3345, 3349]
+
+[clue_games_room]
+x = [2194, 2221]
+y = [4946, 4973]
+
+[clue_druids_circle]
+x = [2920, 2930]
+y = [3478, 3490]
+
+[clue_port_sarim_monks]
+x = [3041, 3052]
+y = [3233, 3238]
+
+[clue_exam_centre]
+x = [3357, 3367]
+y = [3332, 3348]
+
+[clue_wizards_tower_causeway]
+x = [3112, 3115]
+y = [3173, 3206]
+
+[clue_ardougne_mill_top]
+x = [2628, 2636]
+y = [3382, 3390]
+level = 2
+
+[clue_fishing_guild_entrance]
+x = [2608, 2613]
+y = [3389, 3393]
+
+[clue_draynor_crossroads]
+x = [3107, 3112]
+y = [3292, 3297]
+
+[clue_falador_party_room]
+x = [3036, 3055]
+y = [3371, 3386]
+
+[clue_lumbridge_swamp_shack]
+x = [3202, 3205]
+y = [3167, 3170]
+
+[clue_al_kharid_mine]
+x = [3295, 3303]
+y = [3276, 3316]
+
+[clue_beehives]
+x = [2752, 2766]
+y = [3437, 3450]
+
+[clue_sinclair_crossroads]
+x = [2735, 2747]
+y = [3532, 3539]
+
+[clue_limestone_mine]
+x = [3366, 3376]
+y = [3494, 3506]
+
+[clue_fishing_trawler_pier]
+x = [2675, 2677]
+y = [3162, 3175]
+
+[clue_rimmington_mine]
+x = [2970, 2987]
+y = [3230, 3251]
+
+[clue_rimmington_crossroads]
+x = [2979, 2985]
+y = [3275, 3279]
+
+[clue_draynor_manor_fountain]
+x = [3084, 3091]
+y = [3331, 3338]
+
+[clue_lumbridge_wheat_field]
+x = [3155, 3161]
+y = [3296, 3302]
+
+[clue_mudskipper_point]
+x = [2979, 3008]
+y = [3105, 3125]
+
+[clue_lumber_yard_fence]
+x = [3293, 3312]
+y = [3489, 3492]
+
+[clue_draynor_market]
+x = [3075, 3086]
+y = [3245, 3255]
+
+[clue_varrock_library]
+x = [3207, 3214]
+y = [3490, 3497]
+
+[clue_tai_bwo_wannai]
+x = [2771, 2814]
+y = [3053, 3074]
+
+[clue_digsite_winch]
+x = [3366, 3373]
+y = [3423, 3430]
+
+[clue_barbarian_agility_arena]
+x = [2529, 2553]
+y = [3542, 3559]
+
+[clue_training_camp_ogre_pen]
+x = [2523, 2533]
+y = [3373, 3377]
+
+[clue_catherby_archery_shop]
+x = [2821, 2825]
+y = [3441, 3445]
+
+[clue_gnome_agility_platform]
+x = [2472, 2477]
+y = [3418, 3421]
+level = 2
+
+[clue_shantay_awning]
+x = [3302, 3305]
+y = [3122, 3125]
+
+[clue_canifis_centre]
+x = [3489, 3498]
+y = [3484, 3493]
+
+[clue_yanille_bank]
+x = [2609, 2614]
+y = [3088, 3097]
+
+[clue_morytania_mausoleum]
+x = [3499, 3509]
+y = [3569, 3579]
+
+[clue_gunnarsgrunn_bridge]
+x = [3102, 3108]
+y = [3419, 3422]
+
+[clue_observatory_lens]
+x = [2437, 2444]
+y = [3158, 3165]
+
+[clue_castle_wars_lobby]
+x = [2435, 2446]
+y = [3081, 3098]
+
+[clue_shilo_village_bank]
+x = [2849, 2855]
+y = [2950, 2957]
+
+[clue_fishing_guild_bank]
+x = [2586, 2590]
+y = [3418, 3422]
+
+[clue_lighthouse_top]
+x = [2500, 2518]
+y = [3630, 3648]
+level = 2
+
+[clue_sophanem_pyramid]
+x = [3292, 3297]
+y = [2780, 2783]
+
+[clue_mountain_camp_tent]
+x = [2810, 2814]
+y = [3677, 3683]
+
+[clue_haunted_woods_heart]
+x = [3607, 3615]
+y = [3488, 3496]
+
+[clue_white_wolf_mountain_pilot]
+x = [2844, 2851]
+y = [3495, 3502]
+
+[clue_banana_plantation]
+x = [2911, 2935]
+y = [3156, 3175]
+
+[clue_wilderness_zamorak_temple]
+x = [3233, 3246]
+y = [3603, 3614]
+
+[clue_rogues_general_store]
+x = [3024, 3027]
+y = [3699, 3704]

@@ -1,0 +1,412 @@
+# Template zones in region 7769 copied into each game's arena, one 8x8 plot each
+[stealing_creation_plots]
+zone_x = "int"
+zone_y = "int"
+
+[.base]
+zone_x = 240
+zone_y = 712
+
+[.empty]
+zone_x = 241
+zone_y = 715
+
+[.kiln]
+zone_x = 240
+zone_y = 714
+
+[.altar]
+zone_x = 241
+zone_y = 714
+
+[.fog]
+zone_x = 240
+zone_y = 715
+
+[.rift]
+zone_x = 240
+zone_y = 716
+
+[.wall]
+zone_x = 241
+zone_y = 716
+
+[.large_rock]
+zone_x = 242
+zone_y = 716
+
+[.reserved_0]
+zone_x = 240
+zone_y = 713
+
+[.reserved_1]
+zone_x = 241
+zone_y = 712
+
+[.reserved_2]
+zone_x = 241
+zone_y = 713
+
+[.tree_1]
+zone_x = 246
+zone_y = 712
+
+[.tree_2]
+zone_x = 245
+zone_y = 712
+
+[.tree_3]
+zone_x = 244
+zone_y = 712
+
+[.tree_4]
+zone_x = 243
+zone_y = 712
+
+[.tree_5]
+zone_x = 242
+zone_y = 712
+
+[.swarm_1]
+zone_x = 246
+zone_y = 713
+
+[.swarm_2]
+zone_x = 245
+zone_y = 713
+
+[.swarm_3]
+zone_x = 244
+zone_y = 713
+
+[.swarm_4]
+zone_x = 243
+zone_y = 713
+
+[.swarm_5]
+zone_x = 242
+zone_y = 713
+
+[.pool_1]
+zone_x = 246
+zone_y = 714
+
+[.pool_2]
+zone_x = 245
+zone_y = 714
+
+[.pool_3]
+zone_x = 244
+zone_y = 714
+
+[.pool_4]
+zone_x = 243
+zone_y = 714
+
+[.pool_5]
+zone_x = 242
+zone_y = 714
+
+[.rock_1]
+zone_x = 246
+zone_y = 715
+
+[.rock_2]
+zone_x = 245
+zone_y = 715
+
+[.rock_3]
+zone_x = 244
+zone_y = 715
+
+[.rock_4]
+zone_x = 243
+zone_y = 715
+
+[.rock_5]
+zone_x = 242
+zone_y = 715
+
+# Clay gathering spots by type, class 1 spots are fragments collected by hand
+[stealing_creation_resources]
+skill = "skill"
+tool = "string"
+anim = "string"
+
+[.rock]
+skill = "mining"
+tool = "pickaxe"
+anim = "swing"
+
+[.tree]
+skill = "woodcutting"
+tool = "hatchet"
+anim = "chop"
+
+[.pool]
+skill = "fishing"
+tool = "harpoon"
+anim = "fish"
+
+[.swarm]
+skill = "hunter"
+tool = "butterfly_net"
+anim = "catch"
+
+[.fragments]
+skill = "hunter"
+tool = ""
+anim = ""
+
+# Creation kiln products, rows named after stealing_creation_kiln components. One clay of class N makes items[N - 1]
+# amount per clay, or amount times the clay class when per_class is set
+[stealing_creation_kiln_products]
+skill = "skill"
+items = "list<item>"
+amount = "int"
+per_class = "boolean"
+
+[.hatchet]
+skill = "smithing"
+items = ["hatchet_class_1", "hatchet_class_2", "hatchet_class_3", "hatchet_class_4", "hatchet_class_5"]
+amount = 1
+
+[.pickaxe]
+skill = "smithing"
+items = ["pickaxe_class_1", "pickaxe_class_2", "pickaxe_class_3", "pickaxe_class_4", "pickaxe_class_5"]
+amount = 1
+
+[.harpoon]
+skill = "crafting"
+items = ["harpoon_class_1", "harpoon_class_2", "harpoon_class_3", "harpoon_class_4", "harpoon_class_5"]
+amount = 1
+
+[.butterfly_net]
+skill = "crafting"
+items = ["butterfly_net_class_1", "butterfly_net_class_2", "butterfly_net_class_3", "butterfly_net_class_4", "butterfly_net_class_5"]
+amount = 1
+
+[.barrier]
+skill = "construction"
+items = ["barrier_class_1", "barrier_class_2", "barrier_class_3", "barrier_class_4", "barrier_class_5"]
+amount = 1
+
+[.food]
+skill = "cooking"
+items = ["food_class_1", "food_class_2", "food_class_3", "food_class_4", "food_class_5"]
+amount = 1
+
+[.helm]
+skill = "smithing"
+items = ["helm_class_1", "helm_class_2", "helm_class_3", "helm_class_4", "helm_class_5"]
+amount = 1
+
+[.platelegs]
+skill = "smithing"
+items = ["platelegs_class_1", "platelegs_class_2", "platelegs_class_3", "platelegs_class_4", "platelegs_class_5"]
+amount = 1
+
+[.platebody]
+skill = "smithing"
+items = ["platebody_class_1", "platebody_class_2", "platebody_class_3", "platebody_class_4", "platebody_class_5"]
+amount = 1
+
+[.coif]
+skill = "crafting"
+items = ["coif_class_1", "coif_class_2", "coif_class_3", "coif_class_4", "coif_class_5"]
+amount = 1
+
+[.chaps]
+skill = "crafting"
+items = ["chaps_class_1", "chaps_class_2", "chaps_class_3", "chaps_class_4", "chaps_class_5"]
+amount = 1
+
+[.leather_body]
+skill = "crafting"
+items = ["leather_body_class_1", "leather_body_class_2", "leather_body_class_3", "leather_body_class_4", "leather_body_class_5"]
+amount = 1
+
+[.hat]
+skill = "crafting"
+items = ["hat_class_1", "hat_class_2", "hat_class_3", "hat_class_4", "hat_class_5"]
+amount = 1
+
+[.robe_bottom]
+skill = "crafting"
+items = ["robe_bottom_class_1", "robe_bottom_class_2", "robe_bottom_class_3", "robe_bottom_class_4", "robe_bottom_class_5"]
+amount = 1
+
+[.robe_top]
+skill = "crafting"
+items = ["robe_top_class_1", "robe_top_class_2", "robe_top_class_3", "robe_top_class_4", "robe_top_class_5"]
+amount = 1
+
+[.dagger]
+skill = "smithing"
+items = ["dagger_class_1", "dagger_class_2", "dagger_class_3", "dagger_class_4", "dagger_class_5"]
+amount = 1
+
+[.scimitar]
+skill = "smithing"
+items = ["scimitar_class_1", "scimitar_class_2", "scimitar_class_3", "scimitar_class_4", "scimitar_class_5"]
+amount = 1
+
+[.warhammer]
+skill = "smithing"
+items = ["warhammer_class_1", "warhammer_class_2", "warhammer_class_3", "warhammer_class_4", "warhammer_class_5"]
+amount = 1
+
+[.bow]
+skill = "fletching"
+items = ["bow_class_1", "bow_class_2", "bow_class_3", "bow_class_4", "bow_class_5"]
+amount = 1
+
+[.arrows]
+skill = "fletching"
+items = ["arrows_class_1", "arrows_class_2", "arrows_class_3", "arrows_class_4", "arrows_class_5"]
+amount = 15
+
+[.sacred_clay_pouch]
+skill = "summoning"
+items = ["sacred_clay_pouch_class_1", "sacred_clay_pouch_class_2", "sacred_clay_pouch_class_3", "sacred_clay_pouch_class_4", "sacred_clay_pouch_class_5"]
+amount = 1
+
+[.staff]
+skill = "crafting"
+items = ["staff_class_1", "staff_class_2", "staff_class_3", "staff_class_4", "staff_class_5"]
+amount = 1
+
+[.elemental_rune]
+skill = "runecrafting"
+items = ["elemental_rune", "elemental_rune", "elemental_rune", "elemental_rune", "elemental_rune"]
+amount = 15
+per_class = true
+
+[.catalytic_rune]
+skill = "runecrafting"
+items = ["catalytic_rune", "catalytic_rune", "catalytic_rune", "catalytic_rune", "catalytic_rune"]
+amount = 15
+per_class = true
+
+[.clay_deposit_scroll]
+skill = "summoning"
+items = ["clay_deposit_scroll", "clay_deposit_scroll", "clay_deposit_scroll", "clay_deposit_scroll", "clay_deposit_scroll"]
+amount = 1
+per_class = true
+
+[.prayer_potion]
+skill = "herblore"
+items = ["prayer_potion_stealing_creation_1", "prayer_potion_stealing_creation_2", "prayer_potion_stealing_creation_3", "prayer_potion_stealing_creation_4", "prayer_potion_stealing_creation_5"]
+amount = 1
+
+[.energy_potion]
+skill = "herblore"
+items = ["energy_potion_stealing_creation_1", "energy_potion_stealing_creation_2", "energy_potion_stealing_creation_3", "energy_potion_stealing_creation_4", "energy_potion_stealing_creation_5"]
+amount = 1
+
+[.super_attack_potion]
+skill = "herblore"
+items = ["super_attack_potion_stealing_creation_1", "super_attack_potion_stealing_creation_2", "super_attack_potion_stealing_creation_3", "super_attack_potion_stealing_creation_4", "super_attack_potion_stealing_creation_5"]
+amount = 1
+
+[.super_strength_potion]
+skill = "herblore"
+items = ["super_strength_potion_stealing_creation_1", "super_strength_potion_stealing_creation_2", "super_strength_potion_stealing_creation_3", "super_strength_potion_stealing_creation_4", "super_strength_potion_stealing_creation_5"]
+amount = 1
+
+[.ranging_potion]
+skill = "herblore"
+items = ["ranging_potion_stealing_creation_1", "ranging_potion_stealing_creation_2", "ranging_potion_stealing_creation_3", "ranging_potion_stealing_creation_4", "ranging_potion_stealing_creation_5"]
+amount = 1
+
+[.defence_potion]
+skill = "herblore"
+items = ["defence_potion_stealing_creation_1", "defence_potion_stealing_creation_2", "defence_potion_stealing_creation_3", "defence_potion_stealing_creation_4", "defence_potion_stealing_creation_5"]
+amount = 1
+
+[.magic_potion]
+skill = "herblore"
+items = ["magic_potion_stealing_creation_1", "magic_potion_stealing_creation_2", "magic_potion_stealing_creation_3", "magic_potion_stealing_creation_4", "magic_potion_stealing_creation_5"]
+amount = 1
+
+[.summoning_potion]
+skill = "herblore"
+items = ["summoning_potion_stealing_creation_1", "summoning_potion_stealing_creation_2", "summoning_potion_stealing_creation_3", "summoning_potion_stealing_creation_4", "summoning_potion_stealing_creation_5"]
+amount = 1
+
+# Items each base table stores, rows named after the stealing_creation_*_table objects
+[stealing_creation_crates]
+items = "list<item>"
+
+[.clay]
+items = ["sacred_clay_class_1", "sacred_clay_class_2", "sacred_clay_class_3", "sacred_clay_class_4", "sacred_clay_class_5"]
+
+[.barrier]
+items = ["barrier_class_1", "barrier_class_2", "barrier_class_3", "barrier_class_4", "barrier_class_5"]
+
+[.tool]
+items = ["pickaxe_class_1", "pickaxe_class_2", "pickaxe_class_3", "pickaxe_class_4", "pickaxe_class_5", "hatchet_class_1", "hatchet_class_2", "hatchet_class_3", "hatchet_class_4", "hatchet_class_5", "harpoon_class_1", "harpoon_class_2", "harpoon_class_3", "harpoon_class_4", "harpoon_class_5", "butterfly_net_class_1", "butterfly_net_class_2", "butterfly_net_class_3", "butterfly_net_class_4", "butterfly_net_class_5"]
+
+[.melee_weapon]
+items = ["dagger_class_1", "dagger_class_2", "dagger_class_3", "dagger_class_4", "dagger_class_5", "scimitar_class_1", "scimitar_class_2", "scimitar_class_3", "scimitar_class_4", "scimitar_class_5", "warhammer_class_1", "warhammer_class_2", "warhammer_class_3", "warhammer_class_4", "warhammer_class_5"]
+
+[.melee_armour]
+items = ["helm_class_1", "helm_class_2", "helm_class_3", "helm_class_4", "helm_class_5", "platebody_class_1", "platebody_class_2", "platebody_class_3", "platebody_class_4", "platebody_class_5", "platelegs_class_1", "platelegs_class_2", "platelegs_class_3", "platelegs_class_4", "platelegs_class_5"]
+
+[.bow]
+items = ["bow_class_1", "bow_class_2", "bow_class_3", "bow_class_4", "bow_class_5", "arrows_class_1", "arrows_class_2", "arrows_class_3", "arrows_class_4", "arrows_class_5"]
+
+[.ranger_armour]
+items = ["coif_class_1", "coif_class_2", "coif_class_3", "coif_class_4", "coif_class_5", "leather_body_class_1", "leather_body_class_2", "leather_body_class_3", "leather_body_class_4", "leather_body_class_5", "chaps_class_1", "chaps_class_2", "chaps_class_3", "chaps_class_4", "chaps_class_5"]
+
+[.mage_weapon]
+items = ["staff_class_1", "staff_class_2", "staff_class_3", "staff_class_4", "staff_class_5", "elemental_rune", "catalytic_rune"]
+
+[.mage_armour]
+items = ["hat_class_1", "hat_class_2", "hat_class_3", "hat_class_4", "hat_class_5", "robe_top_class_1", "robe_top_class_2", "robe_top_class_3", "robe_top_class_4", "robe_top_class_5", "robe_bottom_class_1", "robe_bottom_class_2", "robe_bottom_class_3", "robe_bottom_class_4", "robe_bottom_class_5"]
+
+[.food]
+items = ["food_class_1", "food_class_2", "food_class_3", "food_class_4", "food_class_5"]
+
+[.summoning]
+items = ["sacred_clay_pouch_class_1", "sacred_clay_pouch_class_2", "sacred_clay_pouch_class_3", "sacred_clay_pouch_class_4", "sacred_clay_pouch_class_5", "clay_deposit_scroll"]
+
+[.potion]
+items = ["prayer_potion_stealing_creation_1", "prayer_potion_stealing_creation_2", "prayer_potion_stealing_creation_3", "prayer_potion_stealing_creation_4", "prayer_potion_stealing_creation_5", "energy_potion_stealing_creation_1", "energy_potion_stealing_creation_2", "energy_potion_stealing_creation_3", "energy_potion_stealing_creation_4", "energy_potion_stealing_creation_5", "super_attack_potion_stealing_creation_1", "super_attack_potion_stealing_creation_2", "super_attack_potion_stealing_creation_3", "super_attack_potion_stealing_creation_4", "super_attack_potion_stealing_creation_5", "super_strength_potion_stealing_creation_1", "super_strength_potion_stealing_creation_2", "super_strength_potion_stealing_creation_3", "super_strength_potion_stealing_creation_4", "super_strength_potion_stealing_creation_5", "ranging_potion_stealing_creation_1", "ranging_potion_stealing_creation_2", "ranging_potion_stealing_creation_3", "ranging_potion_stealing_creation_4", "ranging_potion_stealing_creation_5", "defence_potion_stealing_creation_1", "defence_potion_stealing_creation_2", "defence_potion_stealing_creation_3", "defence_potion_stealing_creation_4", "defence_potion_stealing_creation_5", "magic_potion_stealing_creation_1", "magic_potion_stealing_creation_2", "magic_potion_stealing_creation_3", "magic_potion_stealing_creation_4", "magic_potion_stealing_creation_5", "summoning_potion_stealing_creation_1", "summoning_potion_stealing_creation_2", "summoning_potion_stealing_creation_3", "summoning_potion_stealing_creation_4", "summoning_potion_stealing_creation_5"]
+
+# Rewards mystic shop, rows named after the reward's interface component
+[stealing_creation_rewards]
+item = "item"
+cost = "int"
+# Every form of the reward, any of them can be recharged
+forms = "list<item>"
+
+[.volatile_tool]
+item = "volatile_clay_tool"
+cost = 20
+forms = ["volatile_clay_tool", "volatile_clay_pickaxe", "volatile_clay_hatchet", "volatile_clay_harpoon", "volatile_clay_butterfly_net", "volatile_clay_fletching_knife", "volatile_clay_hammer", "volatile_clay_needle"]
+
+[.morphic_tool]
+item = "proto_tool"
+cost = 20
+forms = ["proto_tool", "sacred_clay_pickaxe", "sacred_clay_hatchet", "sacred_clay_harpoon", "sacred_clay_butterfly_net", "sacred_clay_fletching_knife", "sacred_clay_hammer", "sacred_clay_needle"]
+
+[.morphic_body]
+item = "sacred_clay_platebody"
+cost = 30
+forms = ["sacred_clay_platebody", "sacred_clay_body", "sacred_clay_robe_top"]
+
+[.morphic_legs]
+item = "sacred_clay_platelegs"
+cost = 28
+forms = ["sacred_clay_platelegs", "sacred_clay_chaps", "sacred_clay_robe_bottom"]
+
+[.morphic_head]
+item = "sacred_clay_helm"
+cost = 24
+forms = ["sacred_clay_helm", "sacred_clay_coif", "sacred_clay_hat"]
+
+[.morphic_weapon]
+item = "sacred_clay_scimitar"
+cost = 26
+forms = ["sacred_clay_scimitar", "sacred_clay_bow", "sacred_clay_staff"]

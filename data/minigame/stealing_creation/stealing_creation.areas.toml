@@ -1,0 +1,24 @@
+# Free-for-all waiting enclosures west of the Mystics' camp, entered over the stiles
+[stealing_creation_blue_lobby]
+x = [3124, 3131]
+y = [3624, 3630]
+
+[stealing_creation_red_lobby]
+x = [3124, 3131]
+y = [3617, 3623]
+
+# In front of the portal, where players appear when a game is over
+[stealing_creation_portal]
+x = [3133, 3135]
+y = [3634, 3634]
+
+# Where players leaving the lobby are put
+[stealing_creation_exit]
+x = [3133, 3136]
+y = [3620, 3628]
+tags = ["teleport"]
+
+# The larger enclosure east of the camp, where clans wait to challenge each other
+[stealing_creation_clan_lobby]
+x = [3139, 3146]
+y = [3617, 3630]

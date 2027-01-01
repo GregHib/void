@@ -1,5 +1,6 @@
 package content.area.misthalin.lumbridge.castle
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.AdventurersLogs
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
@@ -21,7 +22,10 @@ import world.gregs.voidps.engine.inv.remove
 class Cook : Script {
 
     init {
-        npcOperate("Talk-to", "cook_lumbridge") {
+        npcOperate("Talk-to", "cook_lumbridge") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("cooks_assistant")) {
                 "unstarted" -> {
                     npc<Disheartened>("What am I to do?")

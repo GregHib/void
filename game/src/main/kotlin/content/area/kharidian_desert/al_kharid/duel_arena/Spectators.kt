@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid.duel_arena
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
@@ -9,7 +10,10 @@ import world.gregs.voidps.type.random
 class Spectators : Script {
 
     init {
-        npcOperate("Talk-to", "afrah,dalal,jadid,jeed,ima,sabeil") {
+        npcOperate("Talk-to", "afrah,dalal,jadid,jeed,ima,sabeil") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Happy>("Hi!")
             when (random.nextInt(0, 14)) {
                 0 -> {

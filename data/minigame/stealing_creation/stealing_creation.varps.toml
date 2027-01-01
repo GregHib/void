@@ -1,0 +1,20 @@
+# Personal score parts shown by the game overlay (cs2 1941)
+[stealing_creation_gathered]
+id = 1332
+format = "int"
+
+[stealing_creation_deposited]
+id = 1333
+format = "int"
+
+[stealing_creation_processed]
+id = 1334
+format = "int"
+
+[stealing_creation_withdrawn]
+id = 1335
+format = "int"
+
+[stealing_creation_damage]
+id = 1337
+format = "int"

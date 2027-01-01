@@ -1,13 +1,17 @@
 package content.skill.agility.shortcut
 
 import WorldTest
+import containsMessage
 import objectOption
 import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.type.Delta
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 internal class StilesTest : WorldTest() {
 
@@ -79,5 +83,35 @@ internal class StilesTest : WorldTest() {
 
             assertEquals(target, player.tile)
         }
+    }
+
+    @TestFactory
+    fun `Squeeze through railings`() = listOf(
+        Triple("draynor_manor_broken_railing", Tile(3083, 3353), 28),
+        Triple("combat_training_camp_railing", Tile(2522, 3375), 1),
+    ).flatMap { (id, tile, level) ->
+        listOf(tile to tile.addX(1), tile.addX(1) to tile).map { (start, end) ->
+            dynamicTest("Squeeze through $id from $start") {
+                val player = createPlayer(start)
+                player.levels.set(Skill.Agility, level)
+
+                player.objectOption(GameObjects.find(tile, id), "Squeeze-through")
+                tick(6)
+
+                assertEquals(end, player.tile)
+            }
+        }
+    }
+
+    @Test
+    fun `Can't squeeze through draynor manor railing without level`() {
+        val player = createPlayer(Tile(3083, 3353))
+        player.levels.set(Skill.Agility, 27)
+
+        player.objectOption(GameObjects.find(Tile(3083, 3353), "draynor_manor_broken_railing"), "Squeeze-through")
+        tick(6)
+
+        assertTrue(player.containsMessage("You need an Agility level of 28"))
+        assertEquals(Tile(3083, 3353), player.tile)
     }
 }

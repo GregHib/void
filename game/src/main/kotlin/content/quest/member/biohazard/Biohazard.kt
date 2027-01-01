@@ -1,5 +1,6 @@
 package content.quest.member.biohazard
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.obj.door.enterDoor
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Angry
@@ -114,7 +115,10 @@ class Biohazard : Script {
             searchDistillatorCrate()
         }
 
-        objectOperate("Search", "crate_272,crate_273") {
+        objectOperate("Search", "crate_272,crate_273") { (target) ->
+            if (ClueScroll.search(this, target)) {
+                return@objectOperate
+            }
             message("You search the crate but find nothing.")
         }
 

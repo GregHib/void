@@ -124,6 +124,11 @@ class Furnace : Script {
             player.softTimers.stop("smelting")
             return
         }
+        val items = requiredOres(id)
+        if (!player.inventory.contains(items)) {
+            player.softTimers.stop("smelting")
+            return
+        }
         player.face(furnaceSide(player, target))
         player.anim("furnace_smelt")
         player.sound("smelt_bar")
@@ -139,14 +144,13 @@ class Furnace : Script {
             }
             val ringOfForging = RingOfForging.guaranteesIronBar(player, id)
             val success = ringOfForging || random.nextInt(255) < chance
-            val items = requiredOres(id)
             player.inventory.transaction {
                 remove(items)
                 if (success) {
                     add(id)
                 }
             }
-            when (player.inventory.transaction.error) {
+            when (val error = player.inventory.transaction.error) {
                 TransactionError.None -> {
                     var removed = 1
                     if (success) {
@@ -166,7 +170,11 @@ class Furnace : Script {
                     pause(1)
                     smelt(player, target, id, amount - removed)
                 }
-                else -> logger.warn { "Smelting transaction error $player $id $amount ${player.inventory.transaction.error}" }
+                is TransactionError.Deficient -> player.softTimers.stop("smelting")
+                else -> {
+                    player.softTimers.stop("smelting")
+                    logger.warn { "Smelting transaction error $player $id $amount $error" }
+                }
             }
         }
     }

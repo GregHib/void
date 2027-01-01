@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.palace
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
@@ -24,6 +25,9 @@ class SirPrysin : Script {
 
     init {
         npcOperate("Talk-to", "sir_prysin_*") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("demon_slayer")) {
                 "key_hunt" -> {
                     if (!get("demon_slayer_silverlight", false)) {

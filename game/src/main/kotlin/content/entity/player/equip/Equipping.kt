@@ -3,6 +3,7 @@ package content.entity.player.equip
 import com.github.michaelbull.logging.InlineLogger
 import content.minigame.castle_wars.CastleWars
 import content.minigame.castle_wars.CastleWarsFlag
+import content.minigame.stealing_creation.StealingCreation
 import content.quest.miniquest.barbarian_training.BarbarianTraining
 import content.quest.miniquest.barbarian_training.barbarianTraining
 import world.gregs.voidps.cache.definition.data.ItemDefinition
@@ -43,6 +44,14 @@ class Equipping : Script {
             }
             if (item.id.startsWith("falconers_glove")) {
                 message("You should return the falcon to Matthias instead of just dropping it.")
+                return@itemOption
+            }
+            if (item.id.startsWith("cape_stealing_creation") && StealingCreation.controller(this) != null) {
+                message("You can not take this object off during the minigame.")
+                return@itemOption
+            }
+            if (item.id.endsWith("_barrel") || item.id.endsWith("_barrels")) {
+                message("You can't remove the kegs from your head; you'd drop them!")
                 return@itemOption
             }
             val cloak = item.id.endsWith("_cloak_castle_wars")
@@ -121,6 +130,16 @@ class Equipping : Script {
         if (item.id.startsWith("bedsheet") && player.tile !in Areas["port_phasmatys"]) {
             player.message("I'll only wear the bedsheet inside Port Phasmatys!")
             return
+        }
+        if (item.id == "defensive_shield") {
+            if (player.tile !in Areas["warriors_guild_catapult_room"]) {
+                player.message("You may not equip this shield outside the shield defence room in the Warriors' Guild.")
+                return
+            }
+            if (player.has(EquipSlot.Weapon)) {
+                player.message("You will need to make sure your sword hand is free to equip this shield.")
+                return
+            }
         }
         if (!equip(player, item, slot)) {
             player.inventoryFull()

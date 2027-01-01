@@ -22,6 +22,9 @@ id = 4435
 [rocks_climb_down]
 id = 740
 
+[human_jump_hurdle]
+id = 1603
+
 [rock_jump]
 id = 1604
 
@@ -33,3 +36,9 @@ id = 4468
 
 [human_climbing_down]
 id = 1148
+
+[karamja_grapple_swim_north]
+id = 4464
+
+[karamja_grapple_swim_south]
+id = 4465

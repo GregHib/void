@@ -1,5 +1,6 @@
 package content.area.misthalin.edgeville
 
+import content.activity.treasure_trails.ClueScroll
 import content.area.misthalin.draynor_village.wise_old_man.OldMansMessage
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
@@ -18,7 +19,10 @@ import world.gregs.voidps.type.random
 
 class Oracle : Script {
     init {
-        npcOperate("Talk-to", "oracle") {
+        npcOperate("Talk-to", "oracle") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             wiseOldManLetter()
             player<Quiz>("Can you impart your wise knowledge to me, O Oracle?")
             when (random.nextInt(0, 30)) {

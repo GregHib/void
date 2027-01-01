@@ -340,3 +340,37 @@ id = 74
 [.title]
 id = 39
 
+[book_pictured]
+id = 937
+type = "main_screen"
+
+[.close]
+id = 40
+
+[.back]
+id = 41
+
+[.title]
+id = 43
+
+# There is a hidden picture for each line, these are the ones across the first four lines
+[.picture_left]
+id = 45
+
+[.picture_right]
+id = 56
+
+[.turn_page_left]
+id = 66
+
+[.turn_page_right]
+id = 67
+
+[.line1]
+id = "69-90"
+
+[.page_number_left]
+id = 91
+
+[.page_number_right]
+id = 92

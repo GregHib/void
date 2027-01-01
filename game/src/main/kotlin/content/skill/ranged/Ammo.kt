@@ -126,6 +126,7 @@ object Ammo {
                 // Hits monsters with a lot of life points for 1000 at most
                 // https://runescape.wiki/w/Ruby_bolts_(e)?oldid=3856033
                 damage = (target.levels.get(Skill.Constitution) * 0.2).toInt().coerceAtMost(1000)
+                source.start("blood_forfeit", 1)
                 val drain = (source.levels.get(Skill.Constitution) * 0.1).toInt()
                 source.levels.drain(Skill.Constitution, drain)
             }

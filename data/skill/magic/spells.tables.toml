@@ -628,3 +628,24 @@ xp = 1000
 [.gatestone_teleport]
 
 [.group_gatestone_teleport]
+
+[.tele_group_moonclan]
+xp = 670
+
+[.tele_group_waterbirth]
+xp = 720
+
+[.tele_group_barbarian]
+xp = 770
+
+[.tele_group_khazard]
+xp = 810
+
+[.tele_group_fishing_guild]
+xp = 900
+
+[.tele_group_catherby]
+xp = 930
+
+[.tele_group_ice_plateau]
+xp = 990

@@ -45,3 +45,9 @@ id = 2270
 
 [spinning_wheel]
 id = 466
+
+[craft_leather_sacred_clay_needle]
+id = 11064
+
+[craft_leather_volatile_clay_needle]
+id = 11065

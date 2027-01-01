@@ -16,7 +16,7 @@ import world.gregs.voidps.engine.timer.epochSeconds
 class Vengeance : Script {
 
     init {
-        interfaceOption("Cast", "lunar_spellbook:vengeance") {
+        interfaceOption("Cast", "lunar_spellbook:vengeance,dungeoneering_spellbook:vengeance") {
             val spell = it.component
             if (contains("vengeance")) {
                 message("You already have vengeance cast.")
@@ -40,6 +40,10 @@ class Vengeance : Script {
 
         combatDamage { (source, type, damage) ->
             if (!contains("vengeance") || type == "damage" || damage < 4) {
+                return@combatDamage
+            }
+            // Striking back from Stealing Creation's fog would give a hiding player away
+            if (get("stealing_creation_fog", false)) {
                 return@combatDamage
             }
             say("Taste vengeance!")

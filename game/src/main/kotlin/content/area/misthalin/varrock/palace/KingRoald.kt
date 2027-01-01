@@ -1,5 +1,6 @@
 package content.area.misthalin.varrock.palace
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Angry
 import content.entity.player.dialogue.Confused
 import content.entity.player.dialogue.Happy
@@ -20,7 +21,10 @@ import world.gregs.voidps.engine.inv.inventory
 
 class KingRoald : Script {
     init {
-        npcOperate("Talk-to", "king_roald") {
+        npcOperate("Talk-to", "king_roald") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             // Defender of Varrock zombie palace region
             if (tile.region.id == 7511) {
                 npc<Angry>("I'm rather busy right now. In case you hadn't noticed, there are zombies all over the palace.")

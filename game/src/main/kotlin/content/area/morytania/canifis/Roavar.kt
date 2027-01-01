@@ -1,5 +1,6 @@
 package content.area.morytania.canifis
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.ChoiceOption
 import content.entity.player.dialogue.type.choice
@@ -14,7 +15,10 @@ import world.gregs.voidps.engine.inv.transact.operation.RemoveItem.remove
 
 class Roavar : Script {
     init {
-        npcOperate("Talk-to", "roavar") {
+        npcOperate("Talk-to", "roavar") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Happy>("Hello there!")
             npc<Happy>("Greetings traveller. Welcome to 'The Hair Of The Dog' Tavern. What can I do you for?")
             choice {

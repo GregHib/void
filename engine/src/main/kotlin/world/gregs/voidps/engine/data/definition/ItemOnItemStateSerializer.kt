@@ -33,6 +33,7 @@ internal object ItemOnItemStateSerializer : KSerializer<Map<String, List<ItemOnI
         element("message", String.serializer().descriptor)
         element("failure", String.serializer().descriptor)
         element("requiresMessage", String.serializer().descriptor)
+        element("requiresOne", String.serializer().descriptor)
         element("question", String.serializer().descriptor)
         element("maximum", Int.serializer().descriptor)
         element("members", Boolean.serializer().descriptor)
@@ -63,6 +64,7 @@ internal object ItemOnItemStateSerializer : KSerializer<Map<String, List<ItemOnI
             encoder.encodeInt(definition.level)
             encoder.encodeDouble(definition.xp)
             items(encoder, definition.requires)
+            items(encoder, definition.requiresOne)
             items(encoder, definition.one)
             items(encoder, definition.remove)
             items(encoder, definition.add)
@@ -100,6 +102,7 @@ internal object ItemOnItemStateSerializer : KSerializer<Map<String, List<ItemOnI
                 level = decoder.decodeInt(),
                 xp = decoder.decodeDouble(),
                 requires = items(decoder),
+                requiresOne = items(decoder),
                 one = items(decoder),
                 remove = items(decoder),
                 add = items(decoder),

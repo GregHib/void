@@ -2528,7 +2528,7 @@ StablShaky
 StablWobble
 Stain
 Stalhrim
-StalkerStan
+StealthStan
 StandUpSam
 Star
 Star Gazer

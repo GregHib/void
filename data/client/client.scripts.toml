@@ -346,3 +346,7 @@ id = 3945
 
 [character_name_suggestions]
 id = 3952
+
+# Hides (1) or shows (0) the chat box inside the orb of oculus screen, the orb's own F2 key runs it
+[orb_of_oculus_chat]
+id = 835

@@ -6,7 +6,7 @@ spawns = [
     { id = "ref", x = 2867, y = 3556, level = 1, members = true },
     { id = "ref", x = 2867, y = 3544, level = 1, members = true },
     { id = "jimmy", x = 2872, y = 3540, level = 1, members = true },
-    { id = "jade", x = 2843, y = 3543, members = true },
+    { id = "jade", x = 2841, y = 3543, members = true },
     { id = "anton", x = 2857, y = 3537, level = 1, members = true },
     { id = "lilly", x = 2845, y = 3553, members = true },
     { id = "lidio", x = 2842, y = 3551, members = true },

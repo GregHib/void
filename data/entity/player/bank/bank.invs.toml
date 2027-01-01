@@ -1,6 +1,6 @@
 [bank]
 id = 95
-stack = "Always"
+stack = "Chargeless"
 
 [collection_box_0]
 id = 523

@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid.duel_arena
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -10,6 +11,9 @@ class Jaraah : Script {
 
     init {
         npcOperate("Talk-to", "jaraah") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Happy>("Hi!")
             npc<Frustrated>("What? Can't you see I'm busy?!")
             choice {

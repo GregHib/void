@@ -26,7 +26,8 @@ data class NPCCharacterTargetStrategy(
     override fun destination(source: Character): Tile {
         if (source is NPC && source.ownerIndex == -1) {
             val def = source.transformDef
-            if (def.walkMode.toInt() == ModeType.EMPTY && !def.stringId.startsWith("rand_ice_lord_boss_")) {
+            // Npcs that never walk stay put when fighting, unless their definition lets them find their way like a player
+            if (def.walkMode.toInt() == ModeType.EMPTY && !def.stringId.startsWith("rand_ice_lord_boss_") && !def["smart_pathing", false]) {
                 return Tile.EMPTY
             }
         }

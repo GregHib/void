@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.data.exchange.Claim
 import world.gregs.voidps.engine.data.exchange.ExchangeHistory
 import world.gregs.voidps.engine.data.exchange.ExchangeOffer
 import world.gregs.voidps.engine.data.exchange.OfferState
+import world.gregs.voidps.engine.data.exchange.OpenOffers
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
@@ -260,6 +261,18 @@ abstract class StorageTest {
     }
 
     @Test
+    fun `Load clan of account without any variables`() {
+        storage.save(listOf(save.copy(variables = emptyMap())))
+
+        val clan = storage.clans()[save.name]
+
+        assertNotNull(clan)
+        assertEquals(save.name, clan.ownerDisplayName)
+        assertEquals("", clan.name)
+        assertEquals(save.friends, clan.friends)
+    }
+
+    @Test
     fun `Load clan default values`() {
         storage.save(listOf(save.copy(variables = mapOf("display_name" to save.name))))
 
@@ -324,6 +337,34 @@ abstract class StorageTest {
     @Test
     fun `No accounts gives empty clans`() {
         assertTrue(storage.clans().isEmpty())
+    }
+
+    @Test
+    fun `Offers stay in the slot they were made in`() {
+        val offers = Array(6) { if (it == 3) ExchangeOffer(7, "whip", 1, 2, OfferState.OpenBuy) else ExchangeOffer() }
+        storage.save(listOf(save.copy(offers = offers)))
+
+        assertContentEquals(offers, storage.load(save.name)!!.offers)
+        assertContentEquals(offers, storage.accounts().single().offers)
+    }
+
+    @Test
+    fun `Load open offers`() {
+        storage.save(listOf(save, save.copy(name = "other", offers = emptyArray())))
+        val open = OpenOffers()
+        for (id in 11..13) {
+            val offer = ExchangeOffer(id, "whip", 5, 20, if (id == 13) OfferState.PendingBuy else OfferState.PendingSell)
+            open.add(offer)
+            if (offer.sell) open.sell(save.name, offer) else open.buy("other", offer)
+        }
+        storage.saveOffers(open)
+
+        for (days in listOf(0, 7)) {
+            val loaded = storage.offers(days)
+            assertEquals(listOf(11, 12), loaded.selling("whip")[20]?.map { it.id }?.sorted())
+            assertEquals(listOf("other"), loaded.buying("whip")[20]?.map { it.account })
+            assertEquals(3, loaded.size)
+        }
     }
 
     @Test

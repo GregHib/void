@@ -1,5 +1,6 @@
 package content.area.asgarnia.falador
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.AdventurersLogs
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
@@ -24,7 +25,10 @@ import world.gregs.voidps.engine.queue.longQueue
 class SquireAsrol : Script {
 
     init {
-        npcOperate("Talk-to", "squire_asrol") {
+        npcOperate("Talk-to", "squire_asrol") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             when (quest("the_knights_sword")) {
                 "unstarted" -> {
                     npc<Idle>("Hello. I am the squire to Sir Vyvin.")

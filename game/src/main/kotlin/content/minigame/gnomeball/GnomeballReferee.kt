@@ -1,5 +1,6 @@
 package content.minigame.gnomeball
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -20,6 +21,9 @@ class GnomeballReferee : Script {
 
     init {
         npcOperate("Talk-to", "gnome_ball_referee") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             if (!Gnomeball.playing(this)) {
                 // TODO unsure what the referee says to someone who isn't playing
                 npc<Neutral>("Come onto the pitch if you want a game.")

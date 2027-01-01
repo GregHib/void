@@ -2,7 +2,10 @@ package content.bot.behaviour.navigation
 
 import content.bot.behaviour.condition.BotAtTile
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import org.rsmod.game.pathfinder.collision.CollisionFlagMap
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import world.gregs.voidps.engine.data.definition.AreaDefinition
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -269,44 +272,94 @@ class NavigationGraphTest {
     }
 
     @Test
-    fun `Starting points include nearby tiles`() {
+    fun `Starting points include tiles within walking distance`() {
         val builder = NavigationGraph.Builder()
+        builder.add(Tile(1, 1))
+        builder.add(Tile(20, 20))
+        builder.add(Tile(100, 100))
+        builder.add(Tile(10, 10, 1))
 
-        val a = Tile(1, 1)
-        val b = Tile(20, 20)
-        val c = Tile(100, 100)
+        val starts = builder.build().startingPoints(player(), openGround(), limit = 20)
 
-        builder.add(a)
-        builder.add(b)
-        builder.add(c)
-
-        val graph = builder.build()
-        val player = Player()
-        player.tile = Tile(10, 10)
-
-        val starts = graph.startingPoints(player)
-
-        assertTrue(starts.contains(NavigationGraph.Node(1, 9)))
-        assertTrue(starts.contains(NavigationGraph.Node(2, 10)))
-        Assertions.assertFalse(starts.contains(NavigationGraph.Node(3, 90)))
+        assertEquals(setOf(NavigationGraph.Node(1, 9), NavigationGraph.Node(2, 10)), starts)
     }
 
     @Test
     fun `Unreachable nearby nodes are excluded from starting points`() {
         val builder = NavigationGraph.Builder()
-        val a = Tile(1, 1)
-        val b = Tile(20, 20)
-        builder.add(a)
-        builder.add(b)
+        builder.add(Tile(13, 10))
+        builder.add(Tile(5, 10))
+        val search = openGround()
+        fence(12, 0..127)
+
+        val starts = builder.build().startingPoints(player(), search)
+
+        assertEquals(setOf(NavigationGraph.Node(2, 5)), starts)
+    }
+
+    @Test
+    fun `Starting points cost the distance walked to them`() {
+        val builder = NavigationGraph.Builder()
+        builder.add(Tile(13, 10))
+        val search = openGround()
+        fence(12, 0..19)
+
+        val starts = builder.build().startingPoints(player(), search)
+
+        assertEquals(setOf(NavigationGraph.Node(1, 21)), starts)
+    }
+
+    @Test
+    fun `Routes start further away when there are no nodes nearby`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(60, 10, 60, 10))))
+        val builder = NavigationGraph.Builder()
+        builder.addEdge(Tile(50, 10), Tile(60, 10), 10, emptyList(), null)
 
         val graph = builder.build()
-        val player = Player()
-        player.tile = Tile(10, 10)
+        val path = mutableListOf<Int>()
 
-        val starts = graph.startingPoints(player) { it != a }
+        assertTrue(graph.find(player(), path, "home", openGround()))
+        assertEquals(listOf(0), path)
+        assertEquals(Tile(50, 10), graph.startTile(0))
+    }
 
-        Assertions.assertFalse(starts.contains(NavigationGraph.Node(1, 9)))
-        assertTrue(starts.contains(NavigationGraph.Node(2, 10)))
+    @Test
+    fun `Routes start further away when nearby nodes don't lead to the target`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(60, 10, 60, 10))))
+        val builder = NavigationGraph.Builder()
+        builder.addEdge(Tile(12, 10), Tile(14, 10), 2, emptyList(), null)
+        builder.addEdge(Tile(50, 10), Tile(60, 10), 10, emptyList(), null)
+
+        val path = mutableListOf<Int>()
+
+        assertTrue(builder.build().find(player(), path, "home", openGround()))
+        assertEquals(listOf(1), path)
+    }
+
+    @Test
+    fun `No route is found when fenced in`() {
+        Areas.set(mapOf("home" to AreaDefinition("home", Rectangle(60, 10, 60, 10))))
+        val builder = NavigationGraph.Builder()
+        builder.addEdge(Tile(13, 10), Tile(60, 10), 10, emptyList(), null)
+        val search = openGround()
+        fence(12, 0..127)
+
+        assertFalse(builder.build().find(player(), mutableListOf(), "home", search))
+    }
+
+    @Test
+    fun `Starting points are reached through an edge when it's cheaper than walking`() {
+        val builder = NavigationGraph.Builder()
+        val crossing = builder.addEdge(1, 2, weight = 5)
+        val onwards = builder.addEdge(2, 3, weight = 10)
+
+        val graph = builder.build()
+        val path = mutableListOf<Int>()
+        val start = setOf(NavigationGraph.Node(1, 1), NavigationGraph.Node(2, 90))
+        val found = graph.find(Player(), path, start, target = 3)
+
+        assertTrue(found)
+        assertEquals(listOf(crossing, onwards), path)
     }
 
     @Test
@@ -329,7 +382,7 @@ class NavigationGraphTest {
         val player = Player()
         player.tile = Tile(50, 50)
 
-        val starts = graph.startingPoints(player)
+        val starts = graph.startingPoints(player, openGround())
 
         assertTrue(starts.contains(NavigationGraph.Node(edge)))
     }
@@ -391,5 +444,28 @@ class NavigationGraphTest {
         val success = builder.build().find(Player(), output, NavigationGraph.Node(a), h)
         assertTrue(success)
         assertEquals(listOf(aj, jk, kl, lm, mh), output)
+    }
+
+    private val collisions = CollisionFlagMap()
+
+    private fun player() = Player(tile = Tile(10, 10))
+
+    private fun openGround(): NodeSearch {
+        for (x in 0 until 128 step 8) {
+            for (y in 0 until 128 step 8) {
+                collisions.allocateIfAbsent(x, y, 0)
+            }
+        }
+        return NodeSearch(collisions)
+    }
+
+    /**
+     * Adds a fence along the west side of [x]
+     */
+    private fun fence(x: Int, range: IntRange) {
+        for (y in range) {
+            collisions.add(x, y, 0, CollisionFlag.WALL_WEST_ROUTE_BLOCKER)
+            collisions.add(x - 1, y, 0, CollisionFlag.WALL_EAST_ROUTE_BLOCKER)
+        }
     }
 }

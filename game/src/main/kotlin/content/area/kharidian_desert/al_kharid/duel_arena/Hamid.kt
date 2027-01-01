@@ -1,5 +1,6 @@
 package content.area.kharidian_desert.al_kharid.duel_arena
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.choice
 import content.entity.player.dialogue.type.npc
@@ -9,7 +10,10 @@ import world.gregs.voidps.engine.Script
 class Hamid : Script {
 
     init {
-        npcOperate("Talk-to", "hamid") {
+        npcOperate("Talk-to", "hamid") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             player<Happy>("Hi!")
             npc<Idle>("Hello traveller. How can I be of assistance?")
             choice {

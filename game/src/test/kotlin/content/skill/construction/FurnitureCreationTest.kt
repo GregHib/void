@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.client.ui.hasOpen
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.Tables
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -69,6 +70,41 @@ class FurnitureCreationTest : WorldTest() {
         tickIf { !hasOpen("furniture_creation") }
         val slot = inventories.inventory("poh_furniture_menu_inv").indexOf(furniture)
         interfaceOption("furniture_creation", "items", "Build", item = Item(furniture), slot = slot)
+    }
+
+    @Test
+    fun `Build furniture with a sacred clay hammer`() {
+        val player = createBuilder()
+        player.inventory.remove("hammer")
+        player.inventory.set(0, "sacred_clay_hammer", 24450)
+        // Clay tools give their bonus from level 40
+        player.experience.set(Skill.Construction, 37_224.0)
+        player.inventory.add("plank", 2)
+        player.inventory.add("bronze_nails", 2)
+        player.enterPortal(2)
+
+        player.build("parlour_chair_space", "crude_wooden_chair")
+
+        assertEquals(1, player.objects("crude_wooden_chair").size)
+        assertEquals(0, player.inventory.count("plank"))
+        // Double experience for building with the hammer
+        assertEquals(37_224.0 + 116.0, player.experience.get(Skill.Construction))
+        assertEquals(AnimationDefinitions.get("construction_build_sacred_clay_hammer").id, player.visuals.animation.force)
+    }
+
+    @Test
+    fun `Can't build furniture without any hammer`() {
+        val player = createBuilder()
+        player.inventory.remove("hammer")
+        player.inventory.add("plank", 2)
+        player.inventory.add("bronze_nails", 2)
+        player.enterPortal(2)
+
+        player.objectOption(player.objects("parlour_chair_space").first(), "Build")
+        tick()
+
+        assertFalse(player.hasOpen("furniture_creation"))
+        assertEquals(2, player.inventory.count("plank"))
     }
 
     @Test

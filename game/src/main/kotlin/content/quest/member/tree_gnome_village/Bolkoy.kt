@@ -1,5 +1,6 @@
 package content.quest.member.tree_gnome_village
 
+import content.activity.treasure_trails.ClueScroll
 import content.entity.npc.shop.openShop
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.type.choice
@@ -16,7 +17,10 @@ class Bolkoy : Script {
             openShop("bolkoys_village_shop")
         }
 
-        npcOperate("Talk-to", "bolkoy") {
+        npcOperate("Talk-to", "bolkoy") { (target) ->
+            if (ClueScroll.challenge(this, target)) {
+                return@npcOperate
+            }
             greeting()
             choice {
                 option<Neutral>("What have you got?") {

@@ -847,22 +847,62 @@ interacts = false
 
 [clay_familiar_class_1_familiar]
 id = 8240
+summoning_beast_of_burden = 1
+hitpoints = 100
+att = 22
+str = 22
+def = 22
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_1"
 interacts = false
 
 [clay_familiar_class_2_familiar]
 id = 8242
+summoning_beast_of_burden = 1
+hitpoints = 250
+att = 32
+str = 32
+def = 32
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_2"
 interacts = false
 
 [clay_familiar_class_3_familiar]
 id = 8244
+summoning_beast_of_burden = 1
+hitpoints = 500
+att = 50
+str = 50
+def = 50
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_3"
 interacts = false
 
 [clay_familiar_class_4_familiar]
 id = 8246
+summoning_beast_of_burden = 1
+hitpoints = 750
+att = 81
+str = 81
+def = 81
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_4"
 interacts = false
 
 [clay_familiar_class_5_familiar]
 id = 8248
+summoning_beast_of_burden = 1
+hitpoints = 1000
+att = 121
+str = 121
+def = 121
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_5"
 interacts = false
 
 [phoenix_familiar]
@@ -1998,3 +2038,58 @@ range = 130
 mage = 130
 combat_def = "steel_titan_familiar"
 examine = "The King of the Titans!"
+
+[clay_familiar_class_1_familiar_combat]
+id = 8241
+interacts = false
+hitpoints = 100
+att = 22
+str = 22
+def = 22
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_1"
+
+[clay_familiar_class_2_familiar_combat]
+id = 8243
+interacts = false
+hitpoints = 250
+att = 32
+str = 32
+def = 32
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_2"
+
+[clay_familiar_class_3_familiar_combat]
+id = 8245
+interacts = false
+hitpoints = 500
+att = 50
+str = 50
+def = 50
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_3"
+
+[clay_familiar_class_4_familiar_combat]
+id = 8247
+interacts = false
+hitpoints = 750
+att = 81
+str = 81
+def = 81
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_4"
+
+[clay_familiar_class_5_familiar_combat]
+id = 8249
+interacts = false
+hitpoints = 1000
+att = 121
+str = 121
+def = 121
+range = 1
+mage = 1
+combat_def = "clay_familiar_class_5"

@@ -1,11 +1,11 @@
 package content.area.asgarnia.burthorpe.warriors_guild
 
 import WorldTest
-import dialogueContinue
 import dialogueOption
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import skipDialogues
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
@@ -21,11 +21,11 @@ internal class AjjatTest : WorldTest() {
 
         player.npcOption(ajjat, "Talk-to")
         tick()
-        player.dialogueContinue(4)
+        player.skipDialogues()
         player.dialogueOption(1)
-        player.dialogueContinue(2)
+        player.skipDialogues()
         player.dialogueOption(2)
-        player.dialogueContinue(2)
+        player.skipDialogues()
 
         assertEquals(1, player.inventory.count("attack_cape"))
         assertEquals(1, player.inventory.count("attack_hood"))
@@ -42,11 +42,11 @@ internal class AjjatTest : WorldTest() {
 
         player.npcOption(ajjat, "Talk-to")
         tick()
-        player.dialogueContinue(4)
+        player.skipDialogues()
         player.dialogueOption(1)
-        player.dialogueContinue(2)
+        player.skipDialogues()
         player.dialogueOption(2)
-        player.dialogueContinue(2)
+        player.skipDialogues()
 
         assertEquals(1, player.inventory.count("attack_cape_t"))
         assertEquals(1, player.inventory.count("attack_hood"))
@@ -60,9 +60,9 @@ internal class AjjatTest : WorldTest() {
 
         player.npcOption(ajjat, "Talk-to")
         tick()
-        player.dialogueContinue(3)
+        player.skipDialogues()
         player.dialogueOption(1)
-        player.dialogueContinue(2)
+        player.skipDialogues()
 
         assertEquals(0, player.inventory.count("attack_cape"))
         assertEquals(99_000, player.inventory.count("coins"))
@@ -76,11 +76,11 @@ internal class AjjatTest : WorldTest() {
 
         player.npcOption(ajjat, "Talk-to")
         tick()
-        player.dialogueContinue(4)
+        player.skipDialogues()
         player.dialogueOption(1)
-        player.dialogueContinue(2)
+        player.skipDialogues()
         player.dialogueOption(2)
-        player.dialogueContinue(2)
+        player.skipDialogues()
 
         assertEquals(0, player.inventory.count("attack_cape"))
         assertEquals(0, player.inventory.count("attack_hood"))

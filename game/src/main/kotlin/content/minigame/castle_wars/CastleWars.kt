@@ -353,6 +353,9 @@ class CastleWars : Script {
             val lanthus = lanthus()
             val players = playingList("saradomin") + playingList("zamorak")
             val summary = CastleWarsRewards.summarise(players)
+            if (summary.winner != null) {
+                lanthus.inc("castle_wars_${summary.winner}_wins")
+            }
             // Deactivate first so players leaving don't create free space offers
             lanthus.clear("castle_wars_game_active")
             lanthus.clear("castle_wars_timer")

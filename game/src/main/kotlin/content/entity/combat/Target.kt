@@ -17,6 +17,7 @@ import content.minigame.castle_wars.CastleWars
 import content.minigame.duel_arena.Duel
 import content.minigame.duel_arena.DuelStage
 import content.minigame.duel_arena.duel
+import content.minigame.stealing_creation.StealingCreation
 import content.skill.magic.spell.spell
 import content.skill.melee.weapon.combatStyle
 import content.skill.ranged.ammo
@@ -74,6 +75,11 @@ object Target {
                     if (message) attacker.message("${team.toTitleCase()} wants you to kill your enemies' familiars instead!")
                     return false
                 }
+                val creationTeam = StealingCreation.team(attacker)
+                if (creationTeam != null && owner != null && StealingCreation.team(owner) == creationTeam) {
+                    if (message) attacker.message("This clay familiar is on your team! You can't attack it!")
+                    return false
+                }
             }
             if ((source.spell == "bind" || source.spell == "snare" || source.spell == "entangle") && target.id.endsWith("_impling")) {
                 return true
@@ -107,11 +113,18 @@ object Target {
         if (duel != null) {
             return duelAttackable(duel, source, target, message)
         }
+        // A clay familiar can't hit anyone its owner couldn't
+        if (source is NPC && target is Player && StealingCreation.controller(target) != null && (target.hasClock("stealing_creation_kiln_protection") || StealingCreation.safe(target) || target["stealing_creation_fog", false])) {
+            return false
+        }
         if (source is Player && target is Player) {
             val sourceTeam = CastleWars.playingTeam(source)
             val targetTeam = CastleWars.playingTeam(target)
             if (sourceTeam != null || targetTeam != null) {
                 return castleWarsAttackable(source, sourceTeam, targetTeam, message)
+            }
+            if (StealingCreation.controller(source) != null || StealingCreation.controller(target) != null) {
+                return stealingCreationAttackable(source, target, message)
             }
             if (!Settings["combat.pvp", true]) {
                 if (message) source.message("Player-vs-player has been disabled in this world.")
@@ -213,6 +226,40 @@ object Target {
         return true
     }
 
+    /**
+     * Only the other team can be attacked, and not while they're safe in their own base or barriers, using a kiln, or hidden in fog from range
+     * https://runescape.wiki/w/Stealing_Creation?oldid=5087110#Combat
+     */
+    private fun stealingCreationAttackable(source: Player, target: Player, message: Boolean): Boolean {
+        val sourceTeam = StealingCreation.team(source)
+        val targetTeam = StealingCreation.team(target)
+        if (sourceTeam == null || targetTeam == null || StealingCreation.controller(source) != StealingCreation.controller(target)) {
+            if (message) source.message("You can only attack players taking part in the game.") // TODO proper message
+            return false
+        }
+        if (sourceTeam == targetTeam) {
+            if (message) source.message("That player is on your side. Don't attack them!")
+            return false
+        }
+        if (target.hasClock("stealing_creation_kiln_protection")) {
+            if (message) source.message("The magic of the creation kiln is protecting that player for the moment.")
+            return false
+        }
+        if (StealingCreation.safe(target)) {
+            if (message) source.message("That player is protected at the moment.") // TODO proper message
+            return false
+        }
+        if (source["stealing_creation_fog", false]) {
+            if (message) source.message("You can't attack from a hiding area. It would give your position away.")
+            return false
+        }
+        if (target["stealing_creation_fog", false]) {
+            if (message) source.message("You can't see your target through the fog.") // TODO proper message
+            return false
+        }
+        return true
+    }
+
     private fun duel(character: Character): Duel? = dueller(character)?.duel
 
     /**
@@ -261,10 +308,11 @@ object Target {
 
     fun isMetalDragon(target: Character): Boolean = target is NPC && (target.id == "bronze_dragon" || target.id == "iron_dragon" || target.id == "steel_dragon")
 
-    // TODO other staves and npcs
+    // TODO other npcs
     fun isFirey(target: Character): Boolean {
         if (target is Player) {
-            return target.equipped(EquipSlot.Weapon).id == "staff_of_fire"
+            val staff = target.equipped(EquipSlot.Weapon).id
+            return staff == "staff_of_fire" || staff.endsWith("fire_battlestaff") || staff.endsWith("lava_battlestaff") || staff.endsWith("steam_battlestaff") || staff == "mystic_fire_staff" || staff == "mystic_lava_staff" || staff == "mystic_steam_staff"
         } else if (target is NPC) {
             return target.categories.contains("dragons") || target.id.startsWith("fire_elemental") || target.id.startsWith("fire_giant") || target.id.startsWith("pyrefiend")
         }
@@ -285,10 +333,12 @@ object Target {
                     return 160
                 }
             }
-            if (source.id == "corporeal_beast" && (Hit.meleeType(type) || type == "magic")) {
-                if (target is Player && Equipment.isCorpbaneWeapon(weapon.id) && target.combatStyle == "stab") {
-                    return damage
-                }
+        }
+        // Everything but magic and stabbing with a spear, or the effect of ruby bolts, does half damage
+        // https://runescape.wiki/w/Corporeal_Beast?oldid=3871812
+        if (source is Player && target is NPC && target.id == "corporeal_beast" && !source.hasClock("blood_forfeit")) {
+            val stab = type == "stab" || (type == "melee" && source.combatStyle == "stab")
+            if (type == "range" || (Hit.meleeType(type) && !(stab && Equipment.isSpear(weapon.id)))) {
                 return damage / 2
             }
         }

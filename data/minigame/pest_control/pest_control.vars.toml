@@ -3,3 +3,9 @@ format = "boolean"
 
 [elite_void_set_effect]
 format = "boolean"
+
+# The Void Knight order a player's elite armour is coloured for, changed by Commodore Tyr
+[void_knight_order]
+format = "list"
+persist = true
+values = [ "none", "guardian", "justiciar", "executioner" ]
