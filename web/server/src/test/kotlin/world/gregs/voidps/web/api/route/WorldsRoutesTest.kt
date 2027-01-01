@@ -57,7 +57,7 @@ class WorldsRoutesTest {
     @Test
     fun `Worlds lists every world sharing accounts`() = testApplication {
         val worlds: Worlds = mockk()
-        every { worlds.list() } returns listOf(WorldListing(id = 2, flags = 0, players = 7), WorldListing(id = 1, flags = WorldFlag.MEMBERS, activity = "Trade", address = "one", players = 3))
+        every { worlds.list() } returns listOf(WorldListing(id = 2, flags = 0, players = 7), WorldListing(id = 1, flags = WorldFlag.MEMBERS, activity = "Trade", address = "one", players = 3), WorldListing(id = 3, flags = 0, players = WorldListing.OFFLINE))
         application {
             apiPlugins()
             routing { route(API_PATH) { worldsRoutes(worlds) } }
@@ -66,7 +66,7 @@ class WorldsRoutesTest {
         val response = client.get("$API_PATH/worlds")
 
         assertEquals("*", response.headers[HttpHeaders.AccessControlAllowOrigin])
-        val expected = listOf(WorldPlayers(1, "one", "Trade", true, 3), WorldPlayers(2, "", "", false, 7))
+        val expected = listOf(WorldPlayers(1, "one", "Trade", true, 3, online = true), WorldPlayers(2, "", "", false, 7, online = true), WorldPlayers(3, "", "", false, 0, online = false))
         assertEquals(expected, apiJson.decodeFromString<List<WorldPlayers>>(response.bodyAsText()))
     }
 

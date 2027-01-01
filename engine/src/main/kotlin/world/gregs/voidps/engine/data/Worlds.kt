@@ -28,7 +28,7 @@ interface Worlds {
     fun stop()
 
     /**
-     * Worlds which can be picked from the lobby
+     * Worlds shown in the lobby, including those which are offline
      */
     fun list(): List<WorldListing>
 

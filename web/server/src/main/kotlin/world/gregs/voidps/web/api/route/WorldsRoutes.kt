@@ -42,7 +42,7 @@ fun Route.worldsRoutes(worlds: Worlds = Worlds.Single) {
     }
     get("/worlds") {
         call.allowAnyOrigin()
-        call.respond(worlds.list().sortedBy { it.id }.map { WorldPlayers(it.id, it.address, it.activity, it.flags and WorldFlag.MEMBERS != 0, it.players) })
+        call.respond(worlds.list().sortedBy { it.id }.map { WorldPlayers(it.id, it.address, it.activity, it.flags and WorldFlag.MEMBERS != 0, it.players.coerceAtLeast(0), it.online) })
     }
     get("/players") {
         call.allowAnyOrigin()

@@ -116,7 +116,7 @@ class DatabaseWorlds(
         }
         scope.launch { heartbeats() }
         scope.launch { listen(connection) }
-        logger.info { "Sharing accounts with ${others.size} other worlds." }
+        logger.info { "Sharing accounts with ${others.count { it.online }} other worlds." }
     }
 
     /**
@@ -157,7 +157,9 @@ class DatabaseWorlds(
         runBlocking(ordered) {
             locking {
                 SessionsTable.deleteWhere { world eq worldId }
-                WorldsTable.deleteWhere { WorldsTable.id eq worldId }
+                // Kept so the lobby can show it's offline
+                val now = now()
+                WorldsTable.update({ WorldsTable.id eq worldId }) { it[heartbeat] = now - EXPIRY_MS }
             }
         }
     }
@@ -407,22 +409,23 @@ class DatabaseWorlds(
 
     private fun load(): Map<String, SharedPlayer> = locking {
         val now = now()
+        WorldsTable.deleteWhere { heartbeat less now - FORGET_MS }
         others = WorldsTable.selectAll()
-            .where { (WorldsTable.id neq worldId) and (WorldsTable.heartbeat greater now - EXPIRY_MS) }
+            .where { WorldsTable.id neq worldId }
             .map {
                 WorldListing(
                     id = it[WorldsTable.id],
                     flags = it[WorldsTable.flags],
                     activity = it[WorldsTable.activity],
                     address = it[WorldsTable.address],
-                    players = it[WorldsTable.players],
+                    players = if (now - it[WorldsTable.heartbeat] < EXPIRY_MS) it[WorldsTable.players] else WorldListing.OFFLINE,
                     country = it[WorldsTable.country],
                     location = it[WorldsTable.location],
                 )
             }
         val rows = SessionsTable.selectAll().toList()
         sessions = rows.associate { it[SessionsTable.account] to it[SessionsTable.world] }
-        val worlds = others.map { it.id }
+        val worlds = others.filter { it.online }.map { it.id }
         rows.filter { it[SessionsTable.world] in worlds }.mapNotNull(::player).associateBy { it.account }
     }
 
@@ -562,6 +565,7 @@ class DatabaseWorlds(
         internal fun <T> locking(block: Transaction.() -> T): T = transaction(Connection.TRANSACTION_READ_COMMITTED) { block() }
 
         internal const val EXPIRY_MS = 60_000L
+        private const val FORGET_MS = 7 * 24 * 60 * 60_000L
         private const val NAME_EXPIRY_MS = 24 * 60 * 60_000L
         private const val HEARTBEAT_MS = 10_000L
         private const val LISTEN_MS = 1_000

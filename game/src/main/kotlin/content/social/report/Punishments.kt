@@ -89,7 +89,7 @@ class Punishments(
      */
     private suspend fun ask(account: String, type: Punishment, hours: Int, rule: Rule?): Int? {
         val world = worlds.world(account)
-        if (world == null || world == Settings.world || worlds.list().none { it.id == world }) {
+        if (world == null || world == Settings.world || worlds.list().none { it.id == world && it.online }) {
             return null
         }
         val id = ++requests

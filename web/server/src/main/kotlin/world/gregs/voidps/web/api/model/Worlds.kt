@@ -20,6 +20,7 @@ data class WorldPlayers(
     val activity: String,
     val members: Boolean,
     val players: Int,
+    val online: Boolean,
 )
 
 @Serializable

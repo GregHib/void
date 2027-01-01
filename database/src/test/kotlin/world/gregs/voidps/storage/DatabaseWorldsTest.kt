@@ -20,6 +20,7 @@ import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
 import world.gregs.voidps.network.login.protocol.encode.WorldListing
 import world.gregs.voidps.type.Tile
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -178,6 +179,27 @@ class DatabaseWorldsTest : DatabaseTest {
         assertEquals(listOf(1, 2), first.list().map { it.id }.sorted())
 
         silence(2)
+        first.heartbeat()
+        assertEquals(mapOf(1 to true, 2 to false), first.list().associate { it.id to it.online })
+
+        worlds.last().heartbeat()
+        first.heartbeat()
+        assertEquals(mapOf(1 to true, 2 to true), first.list().associate { it.id to it.online })
+    }
+
+    @Test
+    fun `Stopped worlds are listed as offline until they've been gone for a week`() = runBlocking {
+        val first = world(1)
+        val second = world(2)
+        second.claim("bob")
+
+        second.stop()
+        first.heartbeat()
+        assertEquals(mapOf(1 to true, 2 to false), first.list().associate { it.id to it.online })
+        assertEquals(Claim.Granted, first.claim("bob"))
+
+        val week = TimeUnit.DAYS.toMillis(7)
+        transaction { WorldsTable.update({ WorldsTable.id eq 2 }) { it[heartbeat] = System.currentTimeMillis() - week } }
         first.heartbeat()
         assertEquals(listOf(1), first.list().map { it.id })
     }
@@ -380,7 +402,7 @@ class DatabaseWorldsTest : DatabaseTest {
     )
 
     private fun silence(id: Int) = transaction {
-        WorldsTable.update({ WorldsTable.id eq id }) { it[heartbeat] = 0 }
+        WorldsTable.update({ WorldsTable.id eq id }) { it[heartbeat] = System.currentTimeMillis() - DatabaseWorlds.EXPIRY_MS }
     }
 
     private suspend fun listening(count: Int) = eventually {
