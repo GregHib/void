@@ -3,6 +3,7 @@ package world.gregs.voidps.engine.data
 import com.github.michaelbull.logging.InlineLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.future.await
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.net.URI
@@ -18,7 +19,7 @@ import java.time.LocalDate
 class Website {
     private val logger = InlineLogger()
     private val json = Json { ignoreUnknownKeys = true }
-    private val client by lazy { HttpClient.newBuilder().connectTimeout(TIMEOUT).build() }
+    private val client by lazy { HttpClient.newBuilder().connectTimeout(Duration.ofMillis(TIMEOUT_MS)).build() }
 
     private val url: String
         get() = Settings["web.site.url", ""].trim().trimEnd('/')
@@ -49,14 +50,16 @@ class Website {
     /**
      * @return null without a website or if it didn't answer in time
      */
-    suspend fun details(accountName: String): Details? {
+    suspend fun details(accountName: String): Details? = withTimeoutOrNull(TIMEOUT_MS) { request(accountName) }
+
+    private suspend fun request(accountName: String): Details? {
         val url = url
         if (url.isEmpty()) {
             return null
         }
         try {
             val request = HttpRequest.newBuilder(URI("$url/api/lobby"))
-                .timeout(TIMEOUT)
+                .timeout(Duration.ofMillis(TIMEOUT_MS))
                 .header("Authorization", "Bearer ${Settings["web.api.token", ""]}")
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json")
@@ -74,7 +77,8 @@ class Website {
     }
 
     private companion object {
-        private val TIMEOUT = Duration.ofMillis(1500)
+        /** Of the whole request, its own timeout stops counting once the headers arrive */
+        private const val TIMEOUT_MS = 1500L
         private val name = Regex("[a-zA-Z0-9_.-]{1,64}")
     }
 }

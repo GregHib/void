@@ -88,6 +88,19 @@ class WebsiteTest {
     }
 
     @Test
+    fun `Websites which stop halfway aren't waited for`() = runBlocking {
+        server.createContext("/api/lobby") { exchange ->
+            exchange.sendResponseHeaders(200, 2)
+            exchange.responseBody.flush()
+            Thread.sleep(5_000)
+        }
+
+        val time = measureTimeMillis { assertNull(website.details("player")) }
+
+        assertTrue(time < 3_000)
+    }
+
+    @Test
     fun `Websites which are down have no details`() = runBlocking {
         server.stop(0)
 
