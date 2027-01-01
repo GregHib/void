@@ -173,7 +173,7 @@ class PlayerAccountLoader(
                 return@withContext
             }
             logger.info { "${if (viewport) "Player" else "Bot"} logged in ${player.accountName} index ${player.index}." }
-            client.login(player.name, player.index, player.rights.ordinal, member = World.members, membersWorld = World.members)
+            client.login(player.name, player.index, player.rights.ordinal, member = World.members, membersWorld = World.members, quickChatWorld = Settings["world.quickChat", false])
             accounts.spawn(player, client)
             AuditLog.event(player, "connected", player.tile)
         }

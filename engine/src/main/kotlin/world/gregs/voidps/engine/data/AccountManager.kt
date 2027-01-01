@@ -129,6 +129,9 @@ class AccountManager(
         if (World.members) {
             flags = flags or WorldFlag.MEMBERS
         }
+        if (Settings["world.quickChat", false]) {
+            flags = flags or WorldFlag.QUICK_CHAT
+        }
         if (Settings["world.bounty", false]) {
             flags = flags or WorldFlag.BOUNTY
         }
