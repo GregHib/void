@@ -14,6 +14,7 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.data.definition.CombatDefinitions
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObjects
@@ -407,6 +408,54 @@ class RumDealTest : WorldTest() {
 
         assertEquals(1, player.inventory.count("blindweed_seed"), "the seed should survive a failed level check")
         assertEquals("weeds_0", player["farming_blindweed_patch_braindeath_island", ""])
+    }
+
+    @Test
+    fun `Captain Braindeath replaces a lost seed until the patch is planted`() {
+        // An untouched patch stores no value
+        for (patch in listOf(null, "weeds_2", "weeds_1", "weeds_0")) {
+            val player = askCaptainWhatToDo(patch)
+            player.skipDialogues()
+
+            assertEquals(1, player.inventory.count("blindweed_seed"), "lost seed should be replaced with patch $patch")
+        }
+    }
+
+    @Test
+    fun `Captain Braindeath gives no second seed while one is carried`() {
+        val player = askCaptainWhatToDo("weeds_2") { inventory.add("blindweed_seed") }
+
+        assertNull(player.dialogue)
+        assertEquals(1, player.inventory.count("blindweed_seed"))
+    }
+
+    @Test
+    fun `Captain Braindeath gives no second seed once the patch is planted`() {
+        for (patch in listOf("blindweed_0", "blindweed_life1")) {
+            val player = askCaptainWhatToDo(patch)
+
+            assertEquals("dialogue_npc_chat1", player.dialogue, "he should mention the plants with patch $patch")
+            player.skipDialogues()
+            assertEquals(0, player.inventory.count("blindweed_seed"))
+        }
+    }
+
+    /** Stops at whatever follows "Best be careful...", where his answer depends on the patch. */
+    private fun askCaptainWhatToDo(patch: String?, setup: Player.() -> Unit = {}): Player {
+        val player = createPlayer(Tile(2144, 5108, 1))
+        player["rum_deal"] = "given_seeds"
+        if (patch != null) {
+            player["farming_blindweed_patch_braindeath_island"] = patch
+        }
+        player.setup()
+        val captain = createNPC("captain_braindeath", Tile(2144, 5109, 1))
+
+        player.npcOption(captain, "Talk-to")
+        tick(2)
+        player.skipDialogues() // So...
+        player.dialogueOption("line1") // What exactly do you want me to do?
+        player.dialogueContinue(3)
+        return player
     }
 
     @Test
