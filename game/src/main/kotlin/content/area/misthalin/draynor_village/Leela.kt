@@ -65,6 +65,11 @@ class Leela : Script {
                     player<Neutral>("He's been dealt with.")
                     npc<Happy>("Great! I think that means we're ready. Go in and use some rope to tie Keli up. Once she's dealt with, use the key to free the Prince. Don't forget to give him his disguise so the guards outside don't spot him.")
                 }
+                "keli_tied_up" -> {
+                    // Leela still replaces the key: https://runescape.wiki/w/Prince_Ali_Rescue?oldid=3800328#Hints
+                    npc<Quiz>("You're back. How are things going?")
+                    lostKey() // TODO find what she says at this stage when the player still has the key
+                }
                 "prince_ali_disguise", "completed" -> npc<Happy>("Thank you, Al-Kharid will forever owe you for your help. I think that if there is ever anything that needs to be done, you will be someone they can rely on.")
                 else -> {
                     player<Happy>("What are you waiting here for?")
@@ -129,7 +134,7 @@ class Leela : Script {
             } else {
                 npc<Neutral>("You will need to get a pink skirt, same as Keli's.")
             }
-            if (inventory.contains("skin_paste")) {
+            if (inventory.contains("paste")) {
                 npc<Neutral>("You have the skin paint, well done. I thought you would struggle to make that.")
             } else {
                 npc<Neutral>("We still need something to colour the Prince's skin lighter. There's a witch close to here. She knows about many things. She may know some way to make the skin lighter.")

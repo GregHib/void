@@ -246,7 +246,7 @@ class Osman : Script {
         } else {
             npc<Shifty>("You will need a skirt that looks the same as Keli's.")
         }
-        if (inventory.contains("skin_paint")) {
+        if (inventory.contains("paste")) {
             npc<Shifty>("You have the skin paint; well done. I thought you would struggle to make that.")
         } else {
             npc<Shifty>("Something to make the prince's skin appear lighter.")
