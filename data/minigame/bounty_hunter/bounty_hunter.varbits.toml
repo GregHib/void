@@ -1,0 +1,10 @@
+# Minutes in the Wilderness since the last target was killed or lost, fills in the bullseye
+[bounty_bullseye]
+id = 6101
+format = "int"
+persist = true
+
+# Mandrith and Nastroth only appear when set
+[bounty_world]
+id = 6283
+format = "boolean"

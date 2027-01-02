@@ -52,7 +52,7 @@ class Experience(
         } else {
             val current = direct(skill)
             AuditLog.event(player, "exp", skill, experience)
-            set(skill, current + actual.toInt())
+            set(skill, current + (actual * Skills.bonus(player, skill)).toInt())
         }
     }
 

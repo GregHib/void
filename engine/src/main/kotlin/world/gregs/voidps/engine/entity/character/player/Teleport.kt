@@ -40,6 +40,14 @@ interface Teleport {
         land.getOrPut(type) { mutableSetOf() }.add(block)
     }
 
+    /**
+     * Change where a teleport ends up
+     */
+    fun teleportDestination(block: Player.(Tile) -> Tile) {
+        Script.checkLoading()
+        destinations.add(block)
+    }
+
     fun teleportRemoveItems(type: String, block: Player.(String) -> Boolean) {
         Script.checkLoading()
         items.getOrPut(type) { mutableSetOf() }.add(block)
@@ -65,6 +73,8 @@ interface Teleport {
         private val land = Object2ObjectOpenHashMap<String, MutableSet<suspend Player.() -> Unit>>(5)
         private val objectTakeOff = Object2ObjectOpenHashMap<String, suspend Player.(GameObject, String) -> Int>(50)
         private val objectLand = Object2ObjectOpenHashMap<String, suspend Player.(GameObject, String) -> Unit>(20)
+
+        private val destinations = mutableListOf<Player.(Tile) -> Tile>()
 
         const val CONTINUE = 0
         const val CANCEL = -1
@@ -140,6 +150,7 @@ interface Teleport {
             items.clear()
             takeOff.clear()
             land.clear()
+            destinations.clear()
             objectTakeOff.clear()
             objectLand.clear()
         }
@@ -175,7 +186,8 @@ interface Teleport {
                 }
                 player.gfx("teleport_$type")
                 player.animDelay("teleport_$type")
-                val tile = destination.invoke(player) ?: return@strongQueue
+                val target = destination.invoke(player) ?: return@strongQueue
+                val tile = destinations.fold(target) { tile, redirect -> redirect(player, tile) }
                 player.tele(tile, clearInterfaces = clearInterfaces)
                 if (sound) {
                     player.sound("teleport_land_$type")

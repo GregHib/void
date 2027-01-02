@@ -4,6 +4,7 @@ import content.entity.npc.shop.openShop
 import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.*
 import content.entity.player.dialogue.type.*
+import content.minigame.bounty_hunter.restrictedToBountyWorld
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -274,6 +275,10 @@ class MageOfZamorak : Script {
     }
 
     fun teleport(player: Player, target: NPC) {
+        if (player.restrictedToBountyWorld) {
+            player.message("You can't enter the Abyss on a Bounty World.") // TODO proper message
+            return
+        }
         if (player.queue.contains(ActionPriority.Normal)) {
             return
         }

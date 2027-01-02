@@ -36,11 +36,14 @@ open class Client(
         disconnecting = block
     }
 
-    suspend fun disconnect(reason: Int) {
+    suspend fun disconnect(reason: Int, detail: Int? = null) {
         if (disconnected) {
             return
         }
         write.writeByte(reason)
+        if (detail != null) {
+            write.writeByte(detail)
+        }
         disconnect()
     }
 
