@@ -10,6 +10,7 @@ import io.ktor.server.request.header
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
@@ -50,6 +51,11 @@ fun Route.accountRoutes(service: AccountService) {
                 put("/name") {
                     val request = call.body<RenameRequest>()
                     call.respond(service.rename(call.name(), request.displayName))
+                }
+                delete("/offences/{id}") {
+                    val id = call.parameters["id"]?.toIntOrNull() ?: throw ApiException.Validation("id", "Must be a number")
+                    service.liftOffence(call.name(), id)
+                    call.respond(HttpStatusCode.NoContent)
                 }
             }
         }

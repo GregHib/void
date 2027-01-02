@@ -2,6 +2,7 @@ package world.gregs.voidps.web.api.route
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -206,6 +207,18 @@ internal class AccountRoutesTest {
 
         assertEquals(HttpStatusCode.NoContent, response.status)
         coVerify { service.password("bob", "newpass1") }
+    }
+
+    @Test
+    fun `Lift an offence`() = api { client ->
+        coEvery { service.liftOffence("bob", 7) } returns Unit
+
+        val response = client.delete("/api/v1/accounts/bob/offences/7") { bearerAuth("secret") }
+
+        assertEquals(HttpStatusCode.NoContent, response.status)
+        coVerify(exactly = 1) { service.liftOffence("bob", 7) }
+        assertEquals(HttpStatusCode.UnprocessableEntity, client.delete("/api/v1/accounts/bob/offences/x") { bearerAuth("secret") }.status)
+        assertEquals(HttpStatusCode.Unauthorized, client.delete("/api/v1/accounts/bob/offences/7").status)
     }
 
     @Test

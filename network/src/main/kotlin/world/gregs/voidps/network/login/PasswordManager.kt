@@ -8,12 +8,14 @@ import world.gregs.voidps.network.Response
  */
 class PasswordManager(private val account: AccountLoader) {
 
-    fun validate(username: String, password: String): Int {
+    /**
+     * @param passwordHash of the account, null if it isn't known
+     */
+    fun validate(username: String, password: String, passwordHash: String? = account.password(username)): Int {
         if (!AccountNames.valid(username)) {
             // The client shows 11 as a weak password warning, 3 is "Invalid username or password"
             return Response.INVALID_CREDENTIALS
         }
-        val passwordHash = account.password(username)
         if (passwordHash == null) {
             if (account.used(username)) {
                 // Username already in use as a display name
@@ -36,11 +38,5 @@ class PasswordManager(private val account: AccountLoader) {
         return Response.INVALID_CREDENTIALS
     }
 
-    fun encrypt(username: String, password: String): String {
-        val passwordHash = account.password(username)
-        if (passwordHash != null) {
-            return passwordHash
-        }
-        return BCrypt.hashpw(password, BCrypt.gensalt())
-    }
+    fun encrypt(password: String): String = BCrypt.hashpw(password, BCrypt.gensalt())
 }

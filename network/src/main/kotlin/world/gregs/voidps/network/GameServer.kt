@@ -74,7 +74,7 @@ class GameServer(
                                 socket.use {
                                     val read = socket.openReadChannel()
                                     val write = socket.openWriteChannel(autoFlush = false)
-                                    connect(read, write, socket.remoteAddress.toJavaAddress().hostname)
+                                    connect(read, write, socket.remoteAddress.toJavaAddress().address)
                                 }
                             } finally {
                                 open.decrementAndGet()

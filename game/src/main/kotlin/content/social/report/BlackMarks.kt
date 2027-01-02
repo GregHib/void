@@ -1,11 +1,14 @@
 package content.social.report
 
+import content.social.chat.ChatHistory
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.command.intArg
 import world.gregs.voidps.engine.client.command.modCommand
 import world.gregs.voidps.engine.client.command.stringArg
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
+import world.gregs.voidps.engine.data.Offence
+import world.gregs.voidps.engine.data.Reports
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
@@ -75,7 +78,7 @@ private fun describe(mark: String): String {
     return "$title - $expires"
 }
 
-class BlackMarks(val accounts: AccountDefinitions) : Script {
+class BlackMarks(val accounts: AccountDefinitions, val reports: Reports) : Script {
 
     init {
         modCommand("blackmark", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("rule-id", desc = "id of the rule broken"), desc = "Add a black mark to a player's account") { args ->
@@ -90,6 +93,20 @@ class BlackMarks(val accounts: AccountDefinitions) : Script {
                 return@modCommand
             }
             target.addBlackMark(rule)
+            val mark = target.activeBlackMarks().last()
+            reports.queue(
+                Offence(
+                    account = target.accountName,
+                    moderator = accountName,
+                    type = Offence.BLACK_MARK,
+                    rule = rule.id,
+                    ruleName = rule.title,
+                    issued = epochSeconds(),
+                    expires = expiry(mark),
+                    blackMark = mark,
+                    evidence = ChatHistory.recent(target.accountName),
+                ),
+            )
             message("Black mark added to ${target.name} for ${rule.title}; they now have ${target.blackMarks}.")
             AuditLog.event(this, "black_marked", target, rule.name)
         }

@@ -6,6 +6,7 @@ import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.data.definition.DisplayNames
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.claimName
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.entity.character.player.nameTaken
 import world.gregs.voidps.engine.entity.character.player.rename
@@ -63,13 +64,13 @@ class CharacterName : Script {
             this["character_name_pages"] = mutableListOf<List<String>>()
         }
 
-        fun Player.chooseCharacterName(entered: String) {
+        suspend fun Player.chooseCharacterName(entered: String) {
             val chosen = normalise(entered)
             if (!DisplayNames.valid(chosen)) {
                 reject(this, "Please enter a valid character name.")
                 return
             }
-            if (nameTaken(chosen)) {
+            if (!claimName(chosen)) {
                 reject(this, "'$chosen' is not available.")
                 // Swap the rules for suggestions based on the name they wanted
                 interfaces.sendVisibility("character_creation", "name_rules", false)

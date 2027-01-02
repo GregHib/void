@@ -5,6 +5,7 @@ import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.dungeonMe
 import content.area.wilderness.daemonheim.DungeoneeringParty.Companion.inDungeoneering
 import content.bot.chat.BotChat
 import content.social.clan.clan
+import content.social.friend.findOnline
 import content.social.ignore.ignores
 import world.gregs.voidps.cache.definition.data.QuickChatType
 import world.gregs.voidps.engine.Script
@@ -35,7 +36,7 @@ class QuickChat(
 
     init {
         instruction<QuickChatPrivate> { player ->
-            val target = Players.find(friend)
+            val target = findOnline(friend)
             if (target == null || target.ignores(player)) {
                 player.message("Unable to send message - player unavailable.")
                 return@instruction

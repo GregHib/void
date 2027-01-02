@@ -39,14 +39,16 @@ fun engineModule() = module {
         } else {
             storage
         }
-        SaveQueue(storage, SafeStorage(File(Settings["storage.players.errors"])), botStorage = bots)
+        SaveQueue(storage, SafeStorage(File(Settings["storage.players.errors"])), botStorage = bots, worlds = get())
     }
-    single { AccountManager(get(), get(), get(), AppearanceOverrides().apply { load() }) }
+    single { AccountManager(get(), get(), get(), AppearanceOverrides().apply { load() }, get()) }
     single { AccountDefinitionsReloader(get(), get(), get()) }
     // IO
-    single { PlayerAccountLoader(get(), get(), get(), get(), get(), Contexts.Game) }
+    single { PlayerAccountLoader(get(), get(), get(), get(), get(), Contexts.Game, get(), get(), get()) }
     single(createdAtStart = true) { AccountDefinitions().load() }
-    single { AccountStorage(OfflineStorage(get()), get(), get(), Contexts.Game) }
+    single { AccountStorage(OfflineStorage(get()), get(), get(), Contexts.Game, worlds = get(), locks = get()) }
+    single { AccountLocks() }
+    single { LobbyStorage(get()) }
     // Map
     single { DynamicZones(get()) }
     // Network

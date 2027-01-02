@@ -8,6 +8,7 @@ import world.gregs.voidps.engine.entity.character.Character
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.item.Item
+import world.gregs.voidps.engine.timer.epochSeconds
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
@@ -48,7 +49,7 @@ object Spell {
             val damageMultiplier = 1.0 + equipmentDamage + eliteVoidDamage
             damage = (damage * damageMultiplier).roundToInt()
         }
-        if (source.hasClock("charge") && source is Player && Equipment.wearingMatchingArenaGear(source, spell)) {
+        if (source.hasClock("charge", epochSeconds()) && source is Player && Equipment.wearingMatchingArenaGear(source, spell)) {
             damage += 100
         }
         return damage

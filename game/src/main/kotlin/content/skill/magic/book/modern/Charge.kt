@@ -12,13 +12,14 @@ import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.exp.exp
 import world.gregs.voidps.engine.entity.character.sound
 import world.gregs.voidps.engine.timer.TICKS
+import world.gregs.voidps.engine.timer.epochSeconds
 
 class Charge : Script {
 
     init {
         interfaceOption("Cast", "modern_spellbook:charge") {
-            if (hasClock("charge_delay")) {
-                val remaining = TICKS.toSeconds(remaining("charge_delay"))
+            if (hasClock("charge_delay", epochSeconds())) {
+                val remaining = remaining("charge_delay", epochSeconds())
                 message("You must wait another $remaining ${"second".plural(remaining)} before casting this spell again.")
                 return@interfaceOption
             }
@@ -31,8 +32,8 @@ class Charge : Script {
             anim(spell)
             sound(spell)
             exp(Skill.Magic, row.int("xp") / 10.0)
-            start("charge", row.int("effect_ticks"))
-            start("charge_delay", row.int("delay_ticks"))
+            start("charge", TICKS.toSeconds(row.int("effect_ticks")).toInt(), epochSeconds())
+            start("charge_delay", TICKS.toSeconds(row.int("delay_ticks")).toInt(), epochSeconds())
         }
     }
 }

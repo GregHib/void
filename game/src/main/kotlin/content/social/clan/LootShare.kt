@@ -42,12 +42,7 @@ class LootShare : Script {
         timerTick("clan_loot_rank_update") {
             val changes: List<Clan> = remove("clan_loot_rank_changes") ?: return@timerTick Timer.CANCEL
             for (clan in changes) {
-                for (member in clan.members) {
-                    if (clan.hasRank(member, clan.lootRank) || !member["loot_share", false]) {
-                        continue
-                    }
-                    ClanLootShare.update(member, clan, lootShare = false)
-                }
+                ClanLootShare.checkRank(clan)
             }
             return@timerTick Timer.CANCEL
         }

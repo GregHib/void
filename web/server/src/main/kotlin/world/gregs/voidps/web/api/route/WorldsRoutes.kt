@@ -10,13 +10,16 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.get
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.entity.MAX_PLAYERS
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.name
+import world.gregs.voidps.network.login.protocol.encode.WorldFlag
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.web.api.model.PlayerLocation
 import world.gregs.voidps.web.api.model.ServerInfo
+import world.gregs.voidps.web.api.model.WorldPlayers
 import java.lang.management.ManagementFactory
 
 /**
@@ -25,16 +28,21 @@ import java.lang.management.ManagementFactory
  * the site's `worlds.json`.
  *
  * `/info` reports this world's live state (status, members, players, xp/drop rates, uptime).
+ * `/worlds` lists this world and those it shares accounts with, with how many players (not bots) are on each.
  * `/ping` does no work at all — the browser times the round trip itself, so the latency shown is
  * the visitor's own, and it's cheap enough to poll far more often than `/info`.
  * `/players` lists where online players are for the site's world map, leaving out anyone in the
  * wilderness or who has opted out with the `::world_map` command. It's served from a snapshot
  * that only refreshes every [PLAYERS_REFRESH_MS] (see [PlayerSnapshot]).
  */
-fun Route.worldsRoutes() {
+fun Route.worldsRoutes(worlds: Worlds = Worlds.Single) {
     get("/info") {
         call.allowAnyOrigin()
         call.respond(info())
+    }
+    get("/worlds") {
+        call.allowAnyOrigin()
+        call.respond(worlds.list().sortedBy { it.id }.map { WorldPlayers(it.id, it.address, it.activity, it.flags and WorldFlag.MEMBERS != 0, it.players) })
     }
     get("/players") {
         call.allowAnyOrigin()

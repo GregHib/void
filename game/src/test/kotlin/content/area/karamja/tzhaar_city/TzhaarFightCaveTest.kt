@@ -5,6 +5,8 @@ import WorldTest
 import content.entity.combat.hit.directHit
 import content.entity.combat.hit.hit
 import intEntry
+import io.mockk.mockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -25,6 +27,7 @@ import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.map.instance.Instances
+import world.gregs.voidps.network.login.protocol.encode.logout
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 
@@ -164,6 +167,25 @@ class TzhaarFightCaveTest : WorldTest() {
         tick(3)
         assertTrue(player["logged_out", false])
         assertEquals(Tile(2413, 5106), player.tile)
+    }
+
+    @Test
+    fun `Logout at the end of a wave remembers it was to the lobby`() = runTest {
+        setRandom(object : FakeRandom() {
+            override fun nextBits(bitCount: Int): Int = 0
+        })
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.LogoutEncoderKt")
+        val (player, client) = createClient("JalYt-12", Tile(2438, 5168))
+        player["god_mode"] = true
+        val entrance = GameObjects.find(Tile(2437, 5166), "cave_entrance_fight_cave")
+        player.interactObject(entrance, "Enter")
+        tick(5)
+        get<AccountManager>().logout(player, true, toLobby = true)
+        tick()
+        killAll(player)
+        tick(3)
+        assertTrue(player["logged_out", false])
+        verify { client.logout(toLobby = true) }
     }
 
     @Test

@@ -41,6 +41,7 @@ class InstructionHandlers(
     var friendDeleteHandler: FriendDelete.(Player) -> Unit = empty()
     var ignoreAddHandler: IgnoreAdd.(Player) -> Unit = empty()
     var ignoreDeleteHandler: IgnoreDelete.(Player) -> Unit = empty()
+    var lobbyOnlineStatusHandler: LobbyOnlineStatus.(Player) -> Unit = empty()
     var chatPublicHandler: ChatPublic.(Player) -> Unit = empty()
     var chatPrivateHandler: ChatPrivate.(Player) -> Unit = empty()
     var quickChatPublicHandler: QuickChatPublic.(Player) -> Unit = empty()
@@ -90,6 +91,7 @@ class InstructionHandlers(
             is FriendDelete -> friendDeleteHandler.invoke(instruction, player)
             is IgnoreAdd -> ignoreAddHandler.invoke(instruction, player)
             is IgnoreDelete -> ignoreDeleteHandler.invoke(instruction, player)
+            is LobbyOnlineStatus -> lobbyOnlineStatusHandler.invoke(instruction, player)
             is ChatPublic -> chatPublicHandler.invoke(instruction, player)
             is ChatPrivate -> chatPrivateHandler.invoke(instruction, player)
             is QuickChatPublic -> quickChatPublicHandler.invoke(instruction, player)
@@ -125,6 +127,7 @@ inline fun <reified I : Instruction> instruction(noinline handler: I.(Player) ->
         FriendDelete::class -> get<InstructionHandlers>().friendDeleteHandler = handler as FriendDelete.(Player) -> Unit
         IgnoreAdd::class -> get<InstructionHandlers>().ignoreAddHandler = handler as IgnoreAdd.(Player) -> Unit
         IgnoreDelete::class -> get<InstructionHandlers>().ignoreDeleteHandler = handler as IgnoreDelete.(Player) -> Unit
+        LobbyOnlineStatus::class -> get<InstructionHandlers>().lobbyOnlineStatusHandler = handler as LobbyOnlineStatus.(Player) -> Unit
         ChatPublic::class -> get<InstructionHandlers>().chatPublicHandler = handler as ChatPublic.(Player) -> Unit
         ChatPrivate::class -> get<InstructionHandlers>().chatPrivateHandler = handler as ChatPrivate.(Player) -> Unit
         QuickChatPublic::class -> get<InstructionHandlers>().quickChatPublicHandler = handler as QuickChatPublic.(Player) -> Unit

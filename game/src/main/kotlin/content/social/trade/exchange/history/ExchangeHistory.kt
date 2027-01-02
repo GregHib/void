@@ -59,6 +59,13 @@ class ExchangeHistory(val history: MutableMap<String, PriceHistory> = mutableMap
         }
     }
 
+    fun prices(): Map<String, Int> = marketPrices.toMap()
+
+    fun set(prices: Map<String, Int>) {
+        marketPrices.clear()
+        marketPrices.putAll(prices)
+    }
+
     fun clear() {
         history.clear()
         marketPrices.clear()

@@ -6,6 +6,9 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import world.gregs.voidps.engine.data.AbuseReport
+import world.gregs.voidps.engine.data.Offence
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import kotlin.test.assertEquals
 
 class DatabaseStorageTest :
@@ -40,6 +43,52 @@ class DatabaseStorageTest :
             assertEquals(report.time, row[ReportsTable.time])
             assertEquals(report.evidence, row[ReportsTable.evidence])
         }
+    }
+
+    @Test
+    fun `Accounts created at the same time all succeed`() {
+        val threads = Executors.newFixedThreadPool(8)
+        try {
+            val created = threads.invokeAll((0 until 80).map { i -> Callable { !storage.exists("new$i") && storage.create(save.copy(name = "new$i", offers = emptyArray())) } })
+            assertEquals(80, created.count { it.get() })
+        } finally {
+            threads.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `Only one of the same name is created at the same time`() {
+        val threads = Executors.newFixedThreadPool(8)
+        try {
+            val created = threads.invokeAll((0 until 16).map { i -> Callable { storage.create(save.copy(name = if (i % 2 == 0) "Same" else "same", offers = emptyArray())) } })
+            assertEquals(1, created.count { it.get() })
+        } finally {
+            threads.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `Store and take back offences`() {
+        storage.save(listOf(save))
+        val offence = Offence(save.name.uppercase(), "mod_steve", Offence.MUTE, 15, "Scamming", 100, 200, "15:900", listOf("[00:00:01] public: free armour trimming"))
+        storage.saveOffence(offence)
+        storage.saveOffence(offence.copy(expires = 50))
+        storage.saveOffence(offence.copy(type = Offence.BAN, blackMark = null, expires = Int.MAX_VALUE))
+        assertThrows<IllegalStateException> {
+            storage.saveOffence(offence.copy(account = "nobody"))
+        }
+
+        val offences = storage.offences(save.name)
+        assertEquals(3, offences.size)
+        assertEquals(offence.copy(account = save.name, id = offences.first().id), offences.first())
+
+        storage.endOffences(save.name, Offence.MUTE, 150)
+        assertEquals(listOf(150, 50, Int.MAX_VALUE), storage.offences(save.name).map { it.expires })
+
+        storage.liftOffence(offences.last().id, 160)
+        storage.liftOffence(offences.last().id, 170)
+        assertEquals(listOf(null, null, 160), storage.offences(save.name).map { it.lifted })
+        assertEquals(emptyList(), storage.offences("nobody"))
     }
 
     @Test

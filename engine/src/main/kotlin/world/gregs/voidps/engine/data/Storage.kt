@@ -17,6 +17,11 @@ interface Storage {
     fun names(): Map<String, AccountDefinition>
 
     /**
+     * Loads the names of one account as they're currently stored
+     */
+    fun name(accountName: String): AccountDefinition? = null
+
+    /**
      * Loads all players clan chats
      */
     fun clans(): Map<String, Clan>
@@ -60,6 +65,30 @@ interface Storage {
      * Saves an abuse report
      */
     fun saveReport(report: AbuseReport)
+
+    /**
+     * Saves a punishment so it can be looked up and appealed on the website, which only reads the database
+     * @throws IllegalStateException if the account hasn't been saved yet
+     */
+    fun saveOffence(offence: Offence) {
+    }
+
+    /**
+     * Every punishment given to [accountName], including those lifted or expired
+     */
+    fun offences(accountName: String): List<Offence> = emptyList()
+
+    /**
+     * Ends the punishments of a [type] which [accountName] still has at [time], the offences stay on their record
+     */
+    fun endOffences(accountName: String, type: String, time: Int) {
+    }
+
+    /**
+     * Takes the offence with [id] off a player's record at [time]
+     */
+    fun liftOffence(id: Int, time: Int) {
+    }
 
     /**
      * Atomically persists a brand-new account

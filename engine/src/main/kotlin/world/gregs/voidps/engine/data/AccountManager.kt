@@ -11,6 +11,7 @@ import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
 import world.gregs.voidps.engine.entity.World
 import world.gregs.voidps.engine.entity.character.mode.move.Moved
+import world.gregs.voidps.engine.entity.character.player.Lobby
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.entity.character.player.appearance
@@ -26,7 +27,6 @@ import world.gregs.voidps.engine.queue.strongQueue
 import world.gregs.voidps.network.client.Client
 import world.gregs.voidps.network.client.ConnectionQueue
 import world.gregs.voidps.network.login.AccountNames
-import world.gregs.voidps.network.login.protocol.encode.WorldFlag
 import world.gregs.voidps.network.login.protocol.encode.logout
 import world.gregs.voidps.network.login.protocol.encode.sendWorldList
 import world.gregs.voidps.network.login.registration.RegistrationValidator
@@ -39,6 +39,7 @@ class AccountManager(
     private val saveQueue: SaveQueue,
     private val connectionQueue: ConnectionQueue,
     private val overrides: AppearanceOverrides,
+    private val worlds: Worlds = Worlds.Single,
 ) {
     private val validItems = ValidItemRestriction()
     private val homeTile: Tile
@@ -111,7 +112,7 @@ class AccountManager(
             logout(player, false)
         }
         loadCallback.invoke(player)
-        client?.sendWorldList(Settings.world, if (World.members) WorldFlag.MEMBERS else 0)
+        client?.sendWorldList(worlds.list())
         player.open(player.interfaces.gameFrame)
         player.variables.sendAll()
         Spawn.player(player)
@@ -124,32 +125,49 @@ class AccountManager(
         }
     }
 
-    suspend fun logout(player: Player, safely: Boolean) {
+    /**
+     * @param toLobby whether the client returns to the lobby or the login screen
+     */
+    suspend fun logout(player: Player, safely: Boolean, toLobby: Boolean = false) {
         if (player["logged_out", false]) {
+            return
+        }
+        if (player in Lobby) {
+            player.client?.logout()
+            player.client?.disconnect()
             return
         }
         if (safely && player.delayed) {
             player.message("You need to wait a few moments before you can log out.")
             return
         }
+        if (safely) {
+            player["logout_to_lobby"] = toLobby
+        }
         if (safely && !Despawn.logout(player)) {
             return
         }
         player["logged_out"] = true
-        player.client?.logout()
+        if (!player.contains("bot")) {
+            // Now rather than once they're removed next tick, as they could be logging in to another world already
+            worlds.leaving(player.accountName)
+        }
+        player.client?.logout(toLobby)
         if (safely) {
             player.strongQueue("logout") {
                 // Make sure nothing else starts
             }
         }
-        player.client?.disconnect()
         connectionQueue.disconnect {
             World.queue("logout_${player.accountName}", 1) {
                 Players.remove(player)
             }
             Despawn.player(player)
             saveQueue.save(player)
+            player["logout_saved"] = true
             AuditLog.event(player, "disconnected", player.tile)
         }
+        // Last as the account can log in again as soon as it's disconnected, which has to wait for the save above
+        player.client?.disconnect()
     }
 }
