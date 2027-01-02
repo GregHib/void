@@ -10,6 +10,7 @@ import content.quest.openTabs
 import content.skill.magic.spell.spellBook
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
+import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.sendInterfaceSettings
 import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.close
@@ -40,7 +41,7 @@ class ConquestBoard : Script {
     init {
         interfaceOption("View-unit", "conquest_troop_details:portrait") {
             val troop = NPCs.indexed(get("conquest_details", -1)) ?: return@interfaceOption
-            set("conquest_action_camera_tile", troop.tile.id)
+            panCamera(troop.tile)
         }
     }
 
@@ -62,10 +63,51 @@ class ConquestBoard : Script {
         fun opposite(side: String) = if (side == "dark") "light" else "dark"
 
         /**
-         * Key of a side's battle variable [name], e.g. "command_points" or "cooldown_charge".
-         * The player's own side uses the variables the client displays, the bot opponent's are kept alongside them.
+         * The other player in this battle, null against the bot or whilst they are logged out
          */
-        fun Player.sideKey(side: String, name: String) = if (side == get("conquest_bot", "")) "conquest_bot_$name" else "conquest_$name"
+        fun Player.opponent(): Player? {
+            val match = conquestMatch ?: return null
+            if (match.absent != null || match.stage != ConquestMatch.Stage.Battle) {
+                return null
+            }
+            return match.opponent(this)
+        }
+
+        /**
+         * Everyone watching this battle
+         */
+        fun Player.commanders(): List<Player> = listOfNotNull(this, opponent())
+
+        /**
+         * Sets a turn variable for both players
+         */
+        fun Player.setBattle(key: String, value: Any) {
+            for (player in commanders()) {
+                player[key] = value
+            }
+        }
+
+        fun Player.clearBattle(key: String) {
+            for (player in commanders()) {
+                player.clear(key)
+            }
+        }
+
+        /**
+         * Key of a side's battle variable [name], e.g. "command_points" or "cooldown_charge".
+         * Each player's own side uses the variables their client displays, a bot's or logged out opponent's are kept alongside them.
+         */
+        private fun Player.sideKey(side: String, name: String) = if (side == get("conquest_team", "dark") || opponent() != null) "conquest_$name" else "conquest_bot_$name"
+
+        private fun Player.sideHolder(side: String) = if (side == get("conquest_team", "dark")) this else opponent() ?: this
+
+        fun Player.sideInt(side: String, name: String): Int = sideHolder(side)[sideKey(side, name), 0]
+
+        fun Player.sideString(side: String, name: String): String = sideHolder(side)[sideKey(side, name), "none"]
+
+        fun Player.setSide(side: String, name: String, value: Any) {
+            sideHolder(side)[sideKey(side, name)] = value
+        }
 
         /**
          * A floor click whilst commanding moves the selected troop rather than the player.
@@ -129,16 +171,29 @@ class ConquestBoard : Script {
          * Detach the camera from the player, the overlay centres it on the player when loaded (cs2 413) and
          * then pans to [focus] looking down over the board (cs2 418), edge scrolling is limited to the board (cs2 412)
          */
-        fun Player.openConquestCamera(focus: Tile) {
+        fun Player.openConquestCamera(focus: Tile, yaw: Int = 0) {
             clearCamera()
-            // Face north looking down over the board, cs2 418 only eases towards this angle
-            turnCamera(pitch = 383, yaw = 0)
+            // Look down over the board from the player's own edge, cs2 418 only eases towards this angle
+            turnCamera(pitch = 383, yaw = yaw)
             open("conquest_scroll_overlay")
             interfaces.sendText("conquest_scroll_overlay", "time_left", "N/A")
             interfaces.sendVisibility("conquest_scroll_overlay", "time_left_layer", true)
             set("conquest_action_camera_pitch", 383)
-            set("conquest_action_camera_yaw", 0)
-            set("conquest_action_camera_tile", focus.id)
+            set("conquest_action_camera_yaw", yaw)
+            // The client's variables start at -1 and it won't pan until it has an angle (cs2 418), so north is sent as well
+            sendVariable("conquest_action_camera_yaw")
+            // The client only pans when the tile changes, and it may still hold the last Conquest's
+            set("conquest_action_camera_tile", -1)
+            panCamera(focus)
+        }
+
+        /**
+         * Eases the camera over to [tile] (cs2 418). Edge scrolling keeps a position of its own (cs2 412)
+         * which starts on the player, so it is moved as well or the first scroll would jump back there.
+         */
+        fun Player.panCamera(tile: Tile) {
+            set("conquest_camera_tile", tile.id)
+            set("conquest_action_camera_tile", tile.id)
         }
 
         fun Player.closeConquestInterfaces() {
@@ -157,31 +212,40 @@ class ConquestBoard : Script {
         }
 
         fun Player.startTurn(side: String) {
-            set("conquest_current_team", side)
-            // "dark" is the team's default value so isn't stored or reacted to, the turn count always changes
-            inc("conquest_turn")
-            set("conquest_phase", "selection")
-            val playerTurn = side == get("conquest_team", "dark")
-            interfaces.sendVisibility("conquest_turn_options", "buttons_layer", playerTurn)
-            interfaces.sendVisibility("conquest_turn_options", "opponent_layer", !playerTurn)
+            val players = commanders()
+            for (player in players) {
+                val playerTurn = side == player["conquest_team", "dark"]
+                player["conquest_current_team"] = side
+                player["conquest_phase"] = "selection"
+                // Selection is the default so isn't sent by itself, the client starts without a phase
+                player.sendVariable("conquest_phase")
+                // Highlighted squares are only coloured for the player taking their turn
+                player["conquest_my_turn"] = playerTurn || player.contains("conquest_tutorial")
+                player.interfaces.sendVisibility("conquest_turn_options", "buttons_layer", playerTurn)
+                player.interfaces.sendVisibility("conquest_turn_options", "opponent_layer", !playerTurn)
+            }
             for (troop in troops()) {
                 if (troop["conquest_side", ""] != side) {
                     continue
                 }
                 troop["conquest_movement"] = Rows.get("conquest_troops.${troop.id}").int("movement")
             }
+            // "dark" is the team's default value so isn't stored or reacted to, the turn count always changes
+            for (player in players) {
+                player.inc("conquest_turn")
+            }
         }
 
         fun Player.selectTroop(troop: NPC) {
             set("conquest_selected", troop.index)
-            set("conquest_phase", "movement")
+            setBattle("conquest_phase", "movement")
             troop.gfx("conquest_selected")
             showTroopDetails(troop)
         }
 
         fun Player.selectedTroop(): NPC? = NPCs.indexed(get("conquest_selected", -1))
 
-        fun Player.showTroopDetails(troop: NPC) {
+        fun Player.showTroopDetails(troop: NPC, switchTab: Boolean = true) {
             val row = Rows.get("conquest_troops.${troop.id}")
             set("conquest_details", troop.index)
             set("conquest_troop_details_type", troop.def.id)
@@ -202,7 +266,9 @@ class ConquestBoard : Script {
             interfaces.sendText("conquest_troop_details", "health", "Health: ${troop["conquest_health", 0]}")
             interfaces.sendText("conquest_troop_details", "range", "Range: ${row.int("range")}")
             interfaces.sendText("conquest_troop_details", "cost", "Cost: ${row.int("cost")}")
-            tab(Tab.QuestJournals)
+            if (switchTab) {
+                tab(Tab.QuestJournals)
+            }
         }
 
         /**
@@ -223,6 +289,16 @@ class ConquestBoard : Script {
                 }
             }
             return tiles
+        }
+
+        /**
+         * @return why [troop] can't be moved to [tile], or null if it can
+         */
+        fun Player.moveError(troop: NPC, tile: Tile): String? = when {
+            tile in movementTiles(troop) -> null
+            !board().contains(tile) || troops().any { it.tile == tile } -> "You can't move a troop to that location."
+            troop.tile.distanceTo(tile) > troop["conquest_movement", 0] -> "That location is outside of your troop's remaining movement range."
+            else -> "Your troop must be able to walk in an unobstructed line to its destination."
         }
 
         private fun clearLine(from: Tile, to: Tile, occupied: Set<Tile>): Boolean {
@@ -318,7 +394,7 @@ class ConquestBoard : Script {
         fun moveTroop(troop: NPC, tile: Tile): Int {
             val distance = troop.tile.distanceTo(tile)
             troop["conquest_movement"] = 0
-            // TODO guessed, rs3 scouts run whilst archers walk
+            // Scouts run, an Archer is seen walking in the tutorial
             troop.running = Rows.get("conquest_troops.${troop.id}").int("movement") > 4
             troop.walkTo(tile, noCollision = true, forceWalk = !troop.running)
             return if (troop.running) (distance + 1) / 2 else distance
@@ -330,8 +406,12 @@ class ConquestBoard : Script {
          */
         suspend fun Player.combat(attacker: NPC, defender: NPC) {
             attacker["conquest_movement"] = 0
+            for (player in commanders()) {
+                player.inc("conquest_actions")
+            }
             val retaliate = inRange(defender, attacker)
             if (retaliate && defender["conquest_vigilance", false]) {
+                sidePlayer(attacker["conquest_side", ""])?.message("Your opponent's troop is affected by Vigilance, and it attacks before your troop is able to strike!")
                 if (strike(defender, attacker)) {
                     return
                 }
@@ -352,14 +432,28 @@ class ConquestBoard : Script {
             val defeated = target.damageTroop(troop["conquest_damage", 0])
             if (defeated) {
                 // Command points equal to the cost of the troop defeated
-                inc(sideKey(troop["conquest_side", ""], "command_points"), Rows.get("conquest_troops.${target.id}").int("cost"))
+                val row = Rows.get("conquest_troops.${target.id}")
+                val side: String = troop["conquest_side", ""]
+                addCommandPoints(side, row.int("cost"))
+                sidePlayer(side)?.message("The enemy ${row.string("name")} has been defeated; you are awarded ${row.int("cost")} Command points!")
+                sidePlayer(opposite(side))?.message("Your ${row.string("name")} has been defeated.")
             }
             delay(STRIKE_TICKS)
             return defeated
         }
 
+        /**
+         * The player commanding [side], null for the bot or a logged out opponent
+         */
+        fun Player.sidePlayer(side: String): Player? = commanders().firstOrNull { it["conquest_team", "dark"] == side }
+
+        fun Player.addCommandPoints(side: String, amount: Int) {
+            setSide(side, "command_points", (sideInt(side, "command_points") + amount).coerceAtMost(MAX_POINTS))
+        }
+
+        private const val MAX_POINTS = 1000 // Guessed, the most the commands menu's default text shows
         private const val SHIELD_WALL_DAMAGE = 100
-        private const val STRIKE_TICKS = 2 // TODO guessed
+        private const val STRIKE_TICKS = 2 // Guessed
         private const val CAST = 1 shl 1
         private const val TARGET_NPC = 1 shl 12
     }

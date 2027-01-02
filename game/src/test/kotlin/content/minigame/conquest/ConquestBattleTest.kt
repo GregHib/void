@@ -1,5 +1,6 @@
 package content.minigame.conquest
 
+import FakeRandom
 import WorldTest
 import containsMessage
 import content.minigame.conquest.ConquestBoard.Companion.boardTile
@@ -26,17 +27,19 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.PlayerRights
 import world.gregs.voidps.engine.entity.character.player.appearance
 import world.gregs.voidps.engine.entity.character.player.rights
+import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.entity.obj.ObjectLayer
 import world.gregs.voidps.type.Tile
+import world.gregs.voidps.type.setRandom
 
 class ConquestBattleTest : WorldTest() {
 
     @Test
     fun `Start a battle against a bot`() {
-        val player = createPlayer(Tile(2630, 9051))
+        val player = commander("player")
         player.rights = PlayerRights.Admin
-        player.defaultSquad()
 
         Script.launch { Commands.call(player, "conquest") }
         tick(6)
@@ -62,8 +65,11 @@ class ConquestBattleTest : WorldTest() {
         assertTrue(player.troops("light").any { it.id == "conq_champion_light" && it.tile == player.boardTile(2666, 9059) })
         assertEquals("battle_cry", player["conquest_command_1", ""])
         assertEquals("battle_cry", player["conquest_bot_command_1", ""])
-        assertTrue(player["conquest_command_points", 0] >= 100)
-        assertTrue(player["conquest_bot_command_points", 0] >= 100)
+        // Nobody is awarded Command points on the first turn
+        assertEquals(0, player["conquest_command_points", 0])
+        assertEquals(0, player["conquest_bot_command_points", 0])
+        assertTrue(player.containsMessage("You will be playing as the dark squad."))
+        assertTrue(player.containsMessage("You will be taking the first turn."))
     }
 
     @Test
@@ -86,6 +92,23 @@ class ConquestBattleTest : WorldTest() {
     }
 
     @Test
+    fun `The commander stays put when ordering troops at the edges of the board`() {
+        val player = startBattle()
+        val origin = player.tile
+        val scout = place(player, "conq_scout_dark", 2659, 9041)
+        val enemy = place(player, "conq_scout_light", 2678, 9060)
+
+        player.npcOption(scout, "Select")
+        tick(3)
+        assertEquals(scout.index, player["conquest_selected", -1])
+        player.npcOption(enemy, "Details")
+        tick(3)
+        assertEquals(enemy.index, player["conquest_details", -1])
+
+        assertEquals(origin, player.tile)
+    }
+
+    @Test
     fun `Troops can't move out of reach`() {
         val player = startBattle()
         val scout = place(player, "conq_scout_dark", 2668, 9045)
@@ -98,7 +121,7 @@ class ConquestBattleTest : WorldTest() {
 
         assertEquals(player.boardTile(2668, 9045), scout.tile)
         assertEquals("movement", phase(player))
-        assertTrue(player.containsMessage("Your troop can't move there."))
+        assertTrue(player.containsMessage("That location is outside of your troop's remaining movement range."))
     }
 
     @Test
@@ -131,7 +154,7 @@ class ConquestBattleTest : WorldTest() {
         tick(5)
 
         assertEquals(500, defender["conquest_health", 0])
-        assertTrue(player.containsMessage("That troop is not within your troop's attack range."))
+        assertTrue(player.containsMessage("This enemy troop is outside of your troop's attack range."))
     }
 
     @Test
@@ -199,7 +222,7 @@ class ConquestBattleTest : WorldTest() {
         tick(2)
 
         assertFalse(knight["conquest_battle_cry", false])
-        assertTrue(player.containsMessage("You don't have enough Command Points to use that Command."))
+        assertTrue(player.containsMessage("You don't have enough Command points to use that Command."))
 
         player["conquest_command_points"] = 500
         player["conquest_cooldown_battle_cry"] = 2
@@ -391,7 +414,7 @@ class ConquestBattleTest : WorldTest() {
         assertEquals("dark", currentTeam(player))
         assertEquals("selection", phase(player))
         assertEquals(4, player["conquest_cooldown_battle_cry", 0])
-        assertEquals(points + 10, player["conquest_command_points", 0])
+        assertEquals(points + 25, player["conquest_command_points", 0])
         assertEquals(300, knight["conquest_damage", 0])
         assertEquals(300, knight["conquest_health", 0])
         assertEquals(300, knight["conquest_max_health", 0])
@@ -406,9 +429,13 @@ class ConquestBattleTest : WorldTest() {
         player.interfaceOption("conquest_turn_options", "end_phase", "End Phase")
         tick()
 
+        // The player is asked to confirm giving up their turn
         assertEquals("selection", phase(player))
         assertEquals("dark", currentTeam(player))
-        assertTrue(player.containsMessage("You need to select a troop before ending the Selection phase."))
+
+        player.interfaceOption("conquest_turn_options", "confirm_yes", "Yes")
+        tick()
+        assertEquals("light", currentTeam(player))
     }
 
     @Test
@@ -426,7 +453,8 @@ class ConquestBattleTest : WorldTest() {
         assertFalse(player.hasOpen("conquest_diplomacy"))
         assertFalse(player.appearance.hidden)
         assertEquals(Tile(2630, 9051), player.tile)
-        assertTrue(player.containsMessage("You have been defeated."))
+        assertTrue(player.containsMessage("Resignation accepted, please wait..."))
+        assertTrue(player.containsMessage("The dark squad resigned from the Conquest."))
         assertEquals(0, NPCs.filter { it.contains("conquest_side") && it["conquest_health", 0] > 0 }.size)
     }
 
@@ -443,7 +471,7 @@ class ConquestBattleTest : WorldTest() {
 
         assertEquals(0, last["conquest_health", -1])
         assertFalse(player.contains("conquest_battle"))
-        assertTrue(player.containsMessage("Congratulations! You have won the Conquest."))
+        assertTrue(player.containsMessage("The dark squad was victorious!"))
         tick(10)
         assertEquals(Tile(2630, 9051), player.tile)
         assertFalse(player.hasOpen("conquest_turn_options"))
@@ -457,15 +485,30 @@ class ConquestBattleTest : WorldTest() {
     private fun floor(player: Player, x: Int, y: Int): String = GameObjects.getLayer(player.boardTile(x, y), ObjectLayer.GROUND_DECORATION)!!.id
 
     private fun startBattle(): Player {
-        val player = createPlayer(Tile(2630, 9051))
+        val player = commander("player")
         player.rights = PlayerRights.Admin
-        player.defaultSquad()
         Script.launch { Commands.call(player, "conquest") }
         tick(6)
         assertNotNull(player["conquest_battle"])
         for (troop in player.troops()) {
             NPCs.remove(troop)
         }
+        return player
+    }
+
+    /**
+     * A player able to start a Conquest: combat level 40 with the default squad in formation
+     */
+    private fun commander(name: String, tile: Tile = Tile(2630, 9051)): Player {
+        // Play as the dark squad and take the first turn
+        setRandom(object : FakeRandom() {
+            override fun nextBoolean() = true
+        })
+        val player = createPlayer(tile, name)
+        for (skill in listOf(Skill.Attack, Skill.Strength, Skill.Defence, Skill.Constitution)) {
+            player.experience.set(skill, Level.experience(skill, 50))
+        }
+        player.defaultSquad()
         return player
     }
 

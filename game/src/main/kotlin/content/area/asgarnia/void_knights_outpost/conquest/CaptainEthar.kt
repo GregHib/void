@@ -12,6 +12,7 @@ import content.entity.player.dialogue.type.npc
 import content.entity.player.dialogue.type.player
 import content.minigame.conquest.ConquestTutorial.Companion.startConquestTutorial
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 
@@ -64,7 +65,7 @@ class CaptainEthar : Script {
             }
             option<Happy>("I'd like to spend some of my Commendations.") {
                 npc<Happy>("Certainly.")
-                // TODO interface
+                open("conquest_rewards")
             }
         }
     }

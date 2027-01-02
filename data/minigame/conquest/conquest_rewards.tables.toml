@@ -115,3 +115,164 @@ cost = 2
 [.shifter]
 item = "shifter_charm"
 cost = 2
+
+# Contents of the packs: every herb and ore row is given, a seed pack is three weighted picks
+[conquest_packs]
+pack = "string"
+item = "item"
+min = "int"
+max = "int"
+weight = "int"
+
+[.herb_harralander]
+pack = "herb_pack"
+item = "grimy_harralander_noted"
+min = 2
+max = 4
+
+[.herb_ranarr]
+pack = "herb_pack"
+item = "grimy_ranarr_noted"
+min = 2
+max = 3
+
+[.herb_toadflax]
+pack = "herb_pack"
+item = "grimy_toadflax_noted"
+min = 1
+max = 4
+
+[.herb_irit]
+pack = "herb_pack"
+item = "grimy_irit_noted"
+min = 2
+max = 4
+
+[.herb_avantoe]
+pack = "herb_pack"
+item = "grimy_avantoe_noted"
+min = 1
+max = 4
+
+[.herb_kwuarm]
+pack = "herb_pack"
+item = "grimy_kwuarm_noted"
+min = 1
+max = 5
+
+[.mineral_coal]
+pack = "mineral_pack"
+item = "coal_noted"
+min = 25
+max = 25
+
+[.mineral_iron]
+pack = "mineral_pack"
+item = "iron_ore_noted"
+min = 18
+max = 18
+
+[.seed_potato]
+pack = "seed_pack"
+item = "potato_seed"
+min = 14
+max = 14
+weight = 200
+
+[.seed_sweetcorn]
+pack = "seed_pack"
+item = "sweetcorn_seed"
+min = 3
+max = 3
+weight = 120
+
+[.seed_tomato]
+pack = "seed_pack"
+item = "tomato_seed"
+min = 6
+max = 6
+weight = 110
+
+[.seed_onion]
+pack = "seed_pack"
+item = "onion_seed"
+min = 11
+max = 11
+weight = 100
+
+[.seed_cabbage]
+pack = "seed_pack"
+item = "cabbage_seed"
+min = 9
+max = 9
+weight = 100
+
+[.seed_limpwurt]
+pack = "seed_pack"
+item = "limpwurt_seed"
+min = 2
+max = 2
+weight = 100
+
+[.seed_strawberry]
+pack = "seed_pack"
+item = "strawberry_seed"
+min = 2
+max = 2
+weight = 90
+
+[.seed_watermelon]
+pack = "seed_pack"
+item = "watermelon_seed"
+min = 2
+max = 2
+weight = 90
+
+[.seed_acorn]
+pack = "seed_pack"
+item = "acorn"
+min = 1
+max = 1
+weight = 30
+
+[.seed_willow]
+pack = "seed_pack"
+item = "willow_seed"
+min = 1
+max = 1
+weight = 20
+
+[.seed_ranarr]
+pack = "seed_pack"
+item = "ranarr_seed"
+min = 1
+max = 1
+weight = 20
+
+[.seed_maple]
+pack = "seed_pack"
+item = "maple_seed"
+min = 1
+max = 1
+weight = 10
+
+[.seed_yew]
+pack = "seed_pack"
+item = "yew_seed"
+min = 1
+max = 1
+weight = 8
+
+[.seed_magic]
+pack = "seed_pack"
+item = "magic_seed"
+min = 1
+max = 1
+weight = 1
+
+[.seed_spirit]
+pack = "seed_pack"
+item = "spirit_seed"
+min = 1
+max = 1
+weight = 1

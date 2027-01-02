@@ -6,7 +6,8 @@ import content.minigame.conquest.ConquestBoard.Companion.inRange
 import content.minigame.conquest.ConquestBoard.Companion.moveTroop
 import content.minigame.conquest.ConquestBoard.Companion.movementTiles
 import content.minigame.conquest.ConquestBoard.Companion.opposite
-import content.minigame.conquest.ConquestBoard.Companion.sideKey
+import content.minigame.conquest.ConquestBoard.Companion.sideInt
+import content.minigame.conquest.ConquestBoard.Companion.sideString
 import content.minigame.conquest.ConquestBoard.Companion.startTurn
 import content.minigame.conquest.ConquestBoard.Companion.troops
 import content.minigame.conquest.ConquestCommands.Companion.commandError
@@ -57,6 +58,7 @@ class ConquestBot : Script {
                 return
             }
             if (tile != troop.tile) {
+                inc("conquest_actions")
                 delay(moveTroop(troop, tile) + 1)
             }
             set("conquest_phase", "combat")
@@ -157,7 +159,7 @@ class ConquestBot : Script {
 
     private fun cost(troop: NPC) = Rows.get("conquest_troops.${troop.id}").int("cost")
 
-    private fun Player.commands(side: String): List<String> = (1..4).map { get(sideKey(side, "command_$it"), "none") }.filter { it != "none" }
+    private fun Player.commands(side: String): List<String> = (1..4).map { sideString(side, "command_$it") }.filter { it != "none" }
 
     private fun Player.cast(side: String, command: String, target: NPC?): Boolean {
         if (command !in commands(side) || commandError(side, command, target) != null) {
@@ -220,7 +222,7 @@ class ConquestBot : Script {
                 return
             }
         }
-        if (commands(side).any { it != "winds_of_fate" && get(sideKey(side, "cooldown_$it"), 0) > 0 }) {
+        if (commands(side).any { it != "winds_of_fate" && sideInt(side, "cooldown_$it") > 0 }) {
             cast(side, "winds_of_fate", null)
         }
     }

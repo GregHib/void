@@ -808,3 +808,173 @@ id = 224
 
 [.square_60]
 id = 225
+
+# Truce offered by the opponent
+[conquest_truce_offer]
+id = 1008
+type = "main_screen"
+
+[.close]
+id = 13
+
+[.decline]
+id = 28
+
+[.accept]
+id = 29
+
+[.ignore]
+id = 30
+
+# Regular challenge terms, the turn time radios follow conquest_turn_time (cs2 440)
+[conquest_options]
+id = 1016
+type = "main_screen"
+
+[.close]
+id = 16
+
+[.title]
+id = 21
+
+[.time_0]
+id = 30
+
+[.time_1]
+id = 31
+
+[.time_2]
+id = 32
+
+[.time_3]
+id = 33
+
+[.time_4]
+id = 34
+
+[.time_5]
+id = 35
+
+[.accept]
+id = 38
+
+[.status]
+id = 40
+
+[.decline]
+id = 42
+
+[conquest_options_confirm]
+id = 1021
+type = "main_screen"
+
+[.close]
+id = 16
+
+[.accept]
+id = 27
+
+[.status]
+id = 29
+
+[.decline]
+id = 31
+
+# Staked challenge terms, both stakes are drawn from the conquest_stake inventory (cs2 443)
+[conquest_stake_options]
+id = 1022
+type = "main_screen"
+
+[.other_value]
+id = 13
+
+[.other_offer]
+id = 14
+inventory = "conquest_stake"
+primary = false
+options = { Examine = 0 }
+
+[.value]
+id = 17
+
+[.offer]
+id = 18
+inventory = "conquest_stake"
+options = { "Remove 1" = 0, "Remove 5" = 1, "Remove 10" = 2, "Remove All" = 3, "Remove X" = 4, Examine = 9 }
+
+[.close]
+id = 33
+
+[.title]
+id = 38
+
+[.time_0]
+id = 47
+
+[.time_1]
+id = 48
+
+[.time_2]
+id = 49
+
+[.time_3]
+id = 50
+
+[.time_4]
+id = 51
+
+[.time_5]
+id = 52
+
+[.accept]
+id = 55
+
+[.status]
+id = 57
+
+[.decline]
+id = 59
+
+# Stake lists are built from the conquest_stake inventory when opened (cs2 444)
+[conquest_stake_confirm]
+id = 1023
+type = "main_screen"
+
+[.close]
+id = 36
+
+[.accept]
+id = 44
+
+[.decline]
+id = 47
+
+[.status]
+id = 48
+
+[conquest_challenge_type]
+id = 1026
+type = "main_screen"
+
+[.close]
+id = 13
+
+[.regular]
+id = 22
+
+[.staked]
+id = 24
+
+[.challenge]
+id = 27
+
+# Text counts the minutes from conquest_opponent_logout_ticks (cs2 424)
+[conquest_opponent_logged_out]
+id = 1027
+type = "main_screen"
+
+[.close]
+id = 16
+
+[.take_victory]
+id = 27

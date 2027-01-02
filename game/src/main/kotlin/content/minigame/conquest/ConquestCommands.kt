@@ -1,14 +1,21 @@
 package content.minigame.conquest
 
 import content.minigame.conquest.ConquestBattle.Companion.battleOver
+import content.minigame.conquest.ConquestBoard.Companion.addCommandPoints
 import content.minigame.conquest.ConquestBoard.Companion.clearHighlights
+import content.minigame.conquest.ConquestBoard.Companion.commanders
 import content.minigame.conquest.ConquestBoard.Companion.damageTroop
 import content.minigame.conquest.ConquestBoard.Companion.enemiesInRange
 import content.minigame.conquest.ConquestBoard.Companion.highlight
 import content.minigame.conquest.ConquestBoard.Companion.highlightMoves
+import content.minigame.conquest.ConquestBoard.Companion.opponent
+import content.minigame.conquest.ConquestBoard.Companion.opposite
 import content.minigame.conquest.ConquestBoard.Companion.selectedTroop
+import content.minigame.conquest.ConquestBoard.Companion.setSide
 import content.minigame.conquest.ConquestBoard.Companion.showTroopDetails
-import content.minigame.conquest.ConquestBoard.Companion.sideKey
+import content.minigame.conquest.ConquestBoard.Companion.sideInt
+import content.minigame.conquest.ConquestBoard.Companion.sidePlayer
+import content.minigame.conquest.ConquestBoard.Companion.sideString
 import content.minigame.conquest.ConquestBoard.Companion.troops
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -20,7 +27,7 @@ import world.gregs.voidps.engine.queue.queue
 
 /**
  * Commands are one-off effects cast on a troop (or nothing for Winds of Fate) during a side's turn, paid for with Command points.
- * Each side's points and cooldowns are kept under [ConquestBoard.sideKey], effects on the troops affected.
+ * Each side's points and cooldowns are kept with [ConquestBoard.setSide], effects on the troops affected.
  */
 class ConquestCommands : Script {
 
@@ -38,8 +45,10 @@ class ConquestCommands : Script {
         }
 
         variableSet("conquest_turn") { _, _, _ ->
-            if (contains("conquest_battle")) {
-                upkeep(get("conquest_current_team", "dark"))
+            val side: String = get("conquest_current_team", "dark")
+            // Each player looks after their own side, and the other when nobody else commands it
+            if (contains("conquest_battle") && !contains("conquest_returning") && (side == get("conquest_team", "dark") || opponent() == null)) {
+                upkeep(side)
             }
         }
     }
@@ -49,8 +58,11 @@ class ConquestCommands : Script {
         if (command == "none") {
             return
         }
-        if (get("conquest_current_team", "dark") != team || get("conquest_busy", false)) {
-            message("You can only use Commands during your turn.") // TODO proper message
+        if (get("conquest_busy", false)) {
+            return
+        }
+        if (get("conquest_current_team", "dark") != team) {
+            message("It is not currently your turn.")
             return
         }
         val error = commandError(team, command, target)
@@ -68,12 +80,15 @@ class ConquestCommands : Script {
      */
     private fun Player.upkeep(side: String) {
         for (slot in 1..4) {
-            val command: String = get(sideKey(side, "command_$slot"), "none")
+            val command = sideString(side, "command_$slot")
             if (command != "none") {
-                set(sideKey(side, "cooldown_$command"), (get(sideKey(side, "cooldown_$command"), 0) - 1).coerceAtLeast(0))
+                setSide(side, "cooldown_$command", (sideInt(side, "cooldown_$command") - 1).coerceAtLeast(0))
             }
         }
-        inc(sideKey(side, "command_points"), TURN_POINTS)
+        // No points are awarded on the very first turn of a Conquest
+        if (get("conquest_turn", 0) > 1) {
+            addCommandPoints(side, TURN_POINTS)
+        }
         for (troop in troops()) {
             if (troop["conquest_side", ""] == side) {
                 expire(troop)
@@ -82,7 +97,7 @@ class ConquestCommands : Script {
             }
         }
         // Not all of the cooldown varcs refresh the commands panel (cs2 429) but the points do
-        sendVariable("conquest_command_points")
+        sidePlayer(side)?.sendVariable("conquest_command_points")
     }
 
     private fun expire(troop: NPC) {
@@ -95,12 +110,12 @@ class ConquestCommands : Script {
         troop.clear("conquest_charge")
         val max = Rows.get("conquest_troops.${troop.id}").int("health")
         troop["conquest_max_health"] = max
-        // TODO guessed, the bonus health is lost first
+        // Guessed, the bonus health is lost first
         troop["conquest_health"] = troop["conquest_health", 0].coerceAtMost(max)
     }
 
     companion object {
-        private const val TURN_POINTS = 10 // TODO guessed, "a small number" of points each turn
+        private const val TURN_POINTS = 25
         private const val BATTLE_CRY_BONUS = 200
         private const val STOICISM_BONUS = 400
         private const val BOMBARD_DAMAGE = 100
@@ -112,13 +127,16 @@ class ConquestCommands : Script {
             val row = Rows.get("conquest_commands.$command")
             val friendly = target != null && target["conquest_side", ""] == side
             return when {
-                get(sideKey(side, "cooldown_$command"), 0) > 0 -> "That Command can't be used again yet." // TODO proper message
-                get(sideKey(side, "command_points"), 0) < row.int("cost") -> "You don't have enough Command Points to use that Command." // TODO proper message
-                row.string("target") == "none" && target != null -> "That Command doesn't need a target." // TODO proper message
-                row.string("target") != "none" && (target == null || target["conquest_health", 0] <= 0) -> "That Command needs to be used on a troop." // TODO proper message
-                row.string("target") == "friendly" && !friendly -> "You can only use that Command on your own troops." // TODO proper message
-                row.string("target") == "enemy" && friendly -> "You can only use that Command on an enemy troop." // TODO proper message
-                command == "winds_of_fate" && windsOfFateOptions(side).isEmpty() -> "None of your other Commands need refreshing." // TODO proper message
+                // Wording of the first four and the last is guessed
+                sideInt(side, "cooldown_$command") > 0 -> "That Command can't be used again yet."
+                sideInt(side, "command_points") < row.int("cost") -> "You don't have enough Command points to use that Command."
+                row.string("target") == "none" && target != null -> "That Command doesn't need a target."
+                row.string("target") != "none" && (target == null || target["conquest_health", 0] <= 0) -> "That Command needs to be used on a troop."
+                row.string("target") == "friendly" && !friendly -> "You cannot use ${row.string("name")} on an enemy troop."
+                row.string("target") == "enemy" && friendly -> "You cannot use ${row.string("name")} on one of your own troops."
+                command == "charge" && get("conquest_phase", "selection") != "selection" && get("conquest_phase", "selection") != "movement" && side == get("conquest_team", "dark") ->
+                    "You have already completed the Movement phase for this turn, so there is no need to use Charge."
+                command == "winds_of_fate" && windsOfFateOptions(side).isEmpty() -> "None of your other Commands need refreshing."
                 else -> null
             }
         }
@@ -128,16 +146,18 @@ class ConquestCommands : Script {
          */
         fun Player.useCommand(side: String, command: String, target: NPC?) {
             val row = Rows.get("conquest_commands.$command")
-            dec(sideKey(side, "command_points"), row.int("cost"))
-            set(sideKey(side, "cooldown_$command"), row.int("cooldown"))
+            setSide(side, "command_points", sideInt(side, "command_points") - row.int("cost"))
+            setSide(side, "cooldown_$command", row.int("cooldown"))
+            for (player in commanders()) {
+                player.inc("conquest_actions")
+            }
             val name = row.string("name")
             val troopName = target?.let { Rows.get("conquest_troops.${it.id}").string("name") }
-            if (side == get("conquest_team", "dark")) {
-                message(if (troopName == null) "You use $name." else "You use $name on ${if (target["conquest_side", ""] == side) "your" else "the enemy"} $troopName.")
-            } else {
-                // TODO proper message
-                message(if (troopName == null) "Your opponent uses $name." else "Your opponent uses $name on ${if (target["conquest_side", ""] == side) "their" else "your"} $troopName.")
+            val own = target != null && target["conquest_side", ""] == side
+            if (command != "winds_of_fate") {
+                sidePlayer(side)?.message(if (troopName == null) "You use $name." else "You use $name on ${if (own) "your" else "your opponent's"} $troopName.")
             }
+            sidePlayer(opposite(side))?.message(if (troopName == null) "Your opponent has used $name." else "Your opponent has used $name on ${if (own) "their" else "your"} $troopName.")
             when (command) {
                 "battle_cry" -> {
                     val troop = target!!
@@ -179,7 +199,7 @@ class ConquestCommands : Script {
                 }
                 "chastise" -> {
                     target!!["conquest_chastised"] = true
-                    target.gfx("conquest_power_up") // TODO guessed
+                    target.gfx("conquest_power_up") // Guessed
                 }
                 "vigilance", "shield_wall" -> {
                     val troop = target!!
@@ -188,20 +208,21 @@ class ConquestCommands : Script {
                 }
                 "winds_of_fate" -> {
                     val refreshed = windsOfFateOptions(side).random()
-                    set(sideKey(side, "cooldown_$refreshed"), 0)
-                    if (side == get("conquest_team", "dark")) {
-                        message("${Rows.get("conquest_commands.$refreshed").string("name")} is ready to use again.") // TODO proper message
-                    }
-                    // TODO gfx conquest_winds_of_fate target and sound
+                    setSide(side, "cooldown_$refreshed", 0)
+                    sidePlayer(side)?.message("You use Winds of Fate and your ${Rows.get("conquest_commands.$refreshed").string("name")} ability is ready to use again.")
                 }
             }
-            if (side == get("conquest_team", "dark")) {
-                sendVariable("conquest_command_points")
-                refreshHighlights()
+            val caster = sidePlayer(side)
+            if (caster != null) {
+                caster.sendVariable("conquest_command_points")
+                caster.refreshHighlights()
             }
-            val shown = NPCs.indexed(get("conquest_details", -1))
-            if (shown != null && shown == target) {
-                showTroopDetails(shown)
+            for (player in commanders()) {
+                val shown = NPCs.indexed(player["conquest_details", -1])
+                if (shown != null && shown == target) {
+                    // Only the caster is taken to the troop's details
+                    player.showTroopDetails(shown, switchTab = player == caster)
+                }
             }
         }
 
@@ -227,8 +248,8 @@ class ConquestCommands : Script {
          * [side]'s other Commands that are cooling down
          */
         private fun Player.windsOfFateOptions(side: String): List<String> = (1..4)
-            .map { get(sideKey(side, "command_$it"), "none") }
-            .filter { it != "none" && it != "winds_of_fate" && get(sideKey(side, "cooldown_$it"), 0) > 0 }
+            .map { sideString(side, "command_$it") }
+            .filter { it != "none" && it != "winds_of_fate" && sideInt(side, "cooldown_$it") > 0 }
 
         private fun powerUp(troop: NPC) {
             troop.anim(Rows.get("conquest_troops.${troop.id}").string("power_up"))

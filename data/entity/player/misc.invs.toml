@@ -515,8 +515,11 @@ defaults = [
     { id = "rope", amount = 10 },
 ]
 
-[inventory_583]
+# Staked Conquest offer, five columns (cs2 443)
+[conquest_stake]
 id = 583
+width = 5
+height = 8
 
 [inventory_584]
 id = 584

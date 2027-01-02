@@ -5,59 +5,60 @@ id = 52245
 id = 52221
 
 # Board squares alternate light and dark, each with three styles that have blue (move) and red (attack) highlighted versions
+# which only show their colour to the player whose conquest_my_turn is set
 [conquest_floor_light_1]
 id = 52257
 
 [conquest_floor_light_1_blue]
-id = 52258
+id = 54484
 
 [conquest_floor_light_1_red]
-id = 52259
+id = 54485
 
 [conquest_floor_light_2]
 id = 54486
 
 [conquest_floor_light_2_blue]
-id = 54487
+id = 54489
 
 [conquest_floor_light_2_red]
-id = 54488
+id = 55093
 
 [conquest_floor_light_3]
 id = 55094
 
 [conquest_floor_light_3_blue]
-id = 55097
+id = 55181
 
 [conquest_floor_light_3_red]
-id = 55098
+id = 55182
 
 [conquest_floor_dark_1]
 id = 55183
 
 [conquest_floor_dark_1_blue]
-id = 55184
+id = 55186
 
 [conquest_floor_dark_1_red]
-id = 55185
+id = 55187
 
 [conquest_floor_dark_2]
 id = 55188
 
 [conquest_floor_dark_2_blue]
-id = 55189
+id = 55191
 
 [conquest_floor_dark_2_red]
-id = 55190
+id = 55192
 
 [conquest_floor_dark_3]
 id = 55193
 
 [conquest_floor_dark_3_blue]
-id = 55194
+id = 55196
 
 [conquest_floor_dark_3_red]
-id = 55195
+id = 55197
 
 [conquest_recruitment_blackboard]
 id = 55223

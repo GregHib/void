@@ -127,7 +127,7 @@ class ConquestRecruitment : Script {
             return
         }
         if (troopCost(troop) - troopCost(current) > get("conquest_squad_resources", 1000)) {
-            message("You do not have enough resources to recruit that troop.") // TODO proper message
+            message("You do not have sufficient squad resources to recruit this troop.")
             return
         }
         set("conquest_troop_$slot", troop)
@@ -168,11 +168,11 @@ class ConquestRecruitment : Script {
             return
         }
         if (command != "none" && (1..4).any { get("conquest_command_$it", "none") == command }) {
-            message("That Command is already in your squad.") // TODO proper message
+            message("That Command is already in your squad.") // Guessed wording
             return
         }
         if (commandCost(command) - commandCost(current) > get("conquest_squad_resources", 1000)) {
-            message("You do not have enough resources to take that Command.") // TODO proper message
+            message("You do not have enough resources to take that Command.") // Guessed wording
             return
         }
         set("conquest_command_$slot", command)

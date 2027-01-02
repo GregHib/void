@@ -11,10 +11,12 @@ import content.minigame.conquest.ConquestBoard.Companion.damageTroop
 import content.minigame.conquest.ConquestBoard.Companion.highlight
 import content.minigame.conquest.ConquestBoard.Companion.highlightMoves
 import content.minigame.conquest.ConquestBoard.Companion.inRange
+import content.minigame.conquest.ConquestBoard.Companion.moveError
 import content.minigame.conquest.ConquestBoard.Companion.moveTroop
 import content.minigame.conquest.ConquestBoard.Companion.movementTiles
 import content.minigame.conquest.ConquestBoard.Companion.openConquestCamera
 import content.minigame.conquest.ConquestBoard.Companion.openConquestInterfaces
+import content.minigame.conquest.ConquestBoard.Companion.panCamera
 import content.minigame.conquest.ConquestBoard.Companion.reopenCommands
 import content.minigame.conquest.ConquestBoard.Companion.selectTroop
 import content.minigame.conquest.ConquestBoard.Companion.selectedTroop
@@ -31,6 +33,8 @@ import world.gregs.voidps.engine.client.clearHint
 import world.gregs.voidps.engine.client.markHint
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.client.variable.start
+import world.gregs.voidps.engine.client.variable.stop
 import world.gregs.voidps.engine.data.definition.AnimationDefinitions
 import world.gregs.voidps.engine.data.definition.FontDefinitions
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
@@ -232,7 +236,7 @@ class ConquestTutorial : Script {
      */
     private fun Player.showcase(id: String) {
         val troop = troop(id) ?: return
-        set("conquest_action_camera_tile", troop.tile.id)
+        panCamera(troop.tile)
         troop.anim(Rows.get("conquest_troops.$id").string("attack"))
         // TODO sounds e.g. rs3 conq_scout_slash_01_tut
     }
@@ -255,8 +259,8 @@ class ConquestTutorial : Script {
         when {
             stage == "use_battle_cry" -> wrong("You do not need to select a troop at the moment.")
             required == null && before(stage, "select_scout") -> wrong("Selecting troops will be covered later on in the tutorial.")
-            required == null -> wrong("You can only select a troop during the Selection phase.")
-            // TODO proper message
+            required == null -> wrong("You can only select a troop in the Selection phase.")
+            // Guessed wording, not shown in any recording
             troop.id != required && required == "conq_scout_dark" -> wrong("Try selecting your Scout for now.")
             troop.id != required -> wrong("Try selecting your Archer for now.")
             else -> {
@@ -277,13 +281,14 @@ class ConquestTutorial : Script {
 
     private fun Player.details(troop: NPC) {
         val stage: String = get("conquest_tutorial") ?: return
-        when (stage) {
-            "select_scout" -> wrong("You don't need to view another troop's details at the moment.")
-            "details" if troop.id == "conq_scout_dark" -> {
+        when {
+            stage == "select_scout" -> wrong("You don't need to view another troop's details at the moment.")
+            stage == "details" && troop.id == "conq_scout_dark" -> {
                 clearHint(HintType.NPC)
                 showTroopDetails(troop)
                 set("conquest_tutorial", "details_info")
             }
+            before(stage, "details") -> wrong("Troop details will be covered later in the tutorial.")
             else -> showTroopDetails(troop)
         }
     }
@@ -297,7 +302,7 @@ class ConquestTutorial : Script {
         when (stage) {
             "attack_scout" if target.id == "conq_scout_light" -> fire(archer, target, "officer")
             "skip_attack" if target.id == "conq_knight_light" -> fire(archer, target, "broken_advance")
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             else -> wrong("You do not need to attack at the moment.")
         }
     }
@@ -316,10 +321,10 @@ class ConquestTutorial : Script {
     private fun Player.command(id: String, target: NPC) {
         val stage: String = get("conquest_tutorial") ?: return
         when {
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             stage != "use_battle_cry" -> wrong("You do not need to use a Command at the moment.")
             id != "conquest_commands:command_1" -> wrong("You do not need to use this Command during the tutorial.")
-            // TODO proper message
+            // Guessed wording, not shown in any recording
             target.id != "conq_archer_dark" -> wrong("Try using Battle Cry on your Archer.")
             else -> {
                 clearHint(HintType.NPC)
@@ -445,9 +450,11 @@ class ConquestTutorial : Script {
         clear("conquest_current_team")
         clear("conquest_turn")
         clear("conquest_team")
+        clear("conquest_my_turn")
         clear("conquest_cooldown_battle_cry")
         restoreCommands()
         clear("conquest_command_points")
+        stop("movement_delay")
         closeConquestInterfaces()
         appearance.hidden = false
         flagAppearance()
@@ -463,11 +470,16 @@ class ConquestTutorial : Script {
             smallInstance(Region(10637), levels = 2)
             setInstanceLogout(lobby)
             delay(1)
+            // Loading the map from here lays the client's scene out with the board where its edge scrolling expects it (cs2 412)
+            tele(boardTile(2676, 9076))
+            delay(2)
             tele(boardTile(2668, 9051))
             // Hides the player from everyone including themselves, except staff (rights >= 2) who always see players
             appearance.hidden = true
             flagAppearance()
             playTrack("conflict_avoidant")
+            // Clicking a troop would otherwise take a step towards it
+            start("movement_delay", -1)
             set("conquest_in_tutorial", true)
             set("conquest_camera_limits", 0)
             set("conquest_tutorial", "welcome")
@@ -485,9 +497,9 @@ class ConquestTutorial : Script {
             val selected = selectedTroop()
             when {
                 stage == "move_scout" && selected != null -> {
-                    if (tile !in movementTiles(selected)) {
-                        // TODO proper message
-                        wrong("Your troop can't move there.")
+                    val error = moveError(selected, tile)
+                    if (error != null) {
+                        wrong(error)
                         return
                     }
                     move(selected, tile, "combat_phase")
