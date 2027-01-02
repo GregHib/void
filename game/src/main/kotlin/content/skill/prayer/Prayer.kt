@@ -11,9 +11,11 @@ import world.gregs.voidps.engine.entity.character.player.equip.equipped
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
-import kotlin.math.floor
 
 object Prayer {
+
+    // Whole results can come out just below, e.g. 100 * 1.15 = 114.99999999999999
+    private const val ROUNDING = 1e-9
 
     fun hasAnyActive(player: Player): Boolean = (player.variables as PlayerVariables).temp.any { (key, value) -> key.startsWith("prayer_") && value == true }
 
@@ -28,18 +30,18 @@ object Prayer {
 
     fun effectiveLevelModifier(character: Character, skill: Skill, accuracy: Boolean, level: Int): Int {
         val multiplier = when (character) {
-            is NPC -> 1.0 - ((character.getBaseDrain(skill) + character.getDrain(skill)) / 100.0)
+            is NPC -> 1.0 + ROUNDING - ((character.getBaseDrain(skill) + character.getDrain(skill)) / 100.0)
             is Player -> {
                 val style = if (skill == Skill.Ranged) if (accuracy) "_attack" else "_strength" else ""
-                var bonus = character["base_${skill.name.lowercase()}${style}_bonus", 1.0]
+                var bonus = 1.0 + character["base_${skill.name.lowercase()}${style}_bonus", 0] / 100.0
                 if (character.equipped(EquipSlot.Amulet).id == "amulet_of_zealots") {
-                    bonus = floor(1.0 + (bonus - 1.0) * 2)
+                    bonus += character["zealots_${skill.name.lowercase()}${style}_bonus", 0] / 100.0
                 }
                 if (!character.praying("turmoil")) {
                     bonus += character.getLeech(skill) * 100.0 / character.levels.getMax(skill) / 100.0
                 }
                 bonus -= (character.getBaseDrain(skill) + character.getDrain(skill)) / 100.0
-                bonus
+                bonus + ROUNDING
             }
             else -> 1.0
         }
