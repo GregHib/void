@@ -76,7 +76,10 @@ object SpellRunes {
             required.keys.removeIf { it.endsWith("_rune") }
         }
         dungeoneeringMagicBoxes(player, required, spell)
-        checkMinigame(player, required)
+        // The barbarians supply theirs to fight with, not to enchant or smelt with
+        if (player["minigame_format", "none"] != "barbarian_assault" || Tables.intOrNull("spells.$spell.max_hit") != null) {
+            checkMinigame(player, required)
+        }
         if (World.members) {
             removeCombo(required, "mist_rune", "air_rune", "water_rune")
             removeCombo(required, "dust_rune", "air_rune", "earth_rune")
@@ -88,6 +91,7 @@ object SpellRunes {
         dungeoneeringStaffCharges(required, player, message)
         ibansStaffCharges(required, player)
         checkStaves(player, required)
+        savePenanceRunes(player, required)
         // Regular runes
         required.keys.removeIf { key ->
             if (!key.endsWith("_rune") && key != "banana" && key != "unpowered_orb") {
@@ -218,6 +222,19 @@ object SpellRunes {
             }
         }
         remove("catalytic_rune", count)
+    }
+
+    /**
+     * "For each rune type the trident makes a 1 in 60 roll. If successful it will save all runes of that type"
+     * https://runescape.wiki/w/Penance_trident?oldid=4831937
+     */
+    private fun Transaction.savePenanceRunes(player: Player, required: MutableMap<String, Int>) {
+        val weapon = player.equipped(EquipSlot.Weapon).id
+        if (weapon != "penance_trident" && weapon != "penance_master_trident") {
+            return
+        }
+        // They still need to have been brought along
+        required.keys.removeIf { it.endsWith("_rune") && inventory.contains(it, required.getValue(it)) && random.nextInt(60) == 0 }
     }
 
     private fun checkStaves(player: Player, required: MutableMap<String, Int>) {

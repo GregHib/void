@@ -1,0 +1,56 @@
+[penance_fighter]
+retreat_range = 64
+defend_anim = "penance_fighter_defend"
+defend_sound = "penance_fighter_defend"
+death_anim = "penance_fighter_death"
+death_sound = "penance_fighter_death"
+
+[penance_fighter.melee]
+range = 1
+anim = "penance_fighter_attack"
+target_sound = "penance_fighter_attack"
+target_hit = { offense = "crush" }
+
+[penance_ranger]
+retreat_range = 64
+defend_anim = "penance_ranger_defend"
+defend_sound = "penance_ranger_defend"
+death_anim = "penance_ranger_death"
+death_sound = "penance_ranger_death"
+
+[penance_ranger.range]
+range = 7
+anim = "penance_ranger_attack"
+target_sound = "penance_ranger_attack"
+projectile = "penance_ranger_travel"
+target_hit = { offense = "range" }
+impact_gfx = "penance_ranger_impact"
+impact_sound = "penance_ranger_impact"
+
+[penance_runner]
+defend_anim = "penance_runner_defend"
+death_anim = "penance_runner_death"
+
+[penance_healer]
+defend_anim = "penance_healer_defend"
+death_anim = "penance_healer_death"
+
+[queen_spawn]
+retreat_range = 64
+defend_anim = "queen_spawn_defend"
+defend_sound = "queen_spawn_defend"
+death_anim = "queen_spawn_death"
+death_sound = "queen_spawn_death"
+
+[queen_spawn.melee]
+range = 1
+anim = "queen_spawn_attack"
+target_sound = "queen_spawn_attack"
+target_hit = { offense = "crush" }
+
+[penance_queen]
+retreat_range = 64
+defend_anim = "penance_queen_defend"
+defend_sound = "penance_queen_defend"
+death_anim = "penance_queen_death"
+death_sound = "penance_queen_death"

@@ -10,6 +10,7 @@ import content.skill.prayer.PrayerConfigs.USING_QUICK_PRAYERS
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.isCurses
 import content.skill.prayer.prayersBlocked
+import content.skill.prayer.refusePrayer
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
@@ -52,7 +53,7 @@ class QuickPrayers(val definitions: PrayerDefinitions) : Script {
 
         interfaceOption("Turn Quick Prayers On", "prayer_orb:orb") {
             if (prayersBlocked()) {
-                message("Prayers don't seem to work here.")
+                refusePrayer()
                 set(USING_QUICK_PRAYERS, false)
                 return@interfaceOption
             }
@@ -100,7 +101,7 @@ class QuickPrayers(val definitions: PrayerDefinitions) : Script {
 
     fun Player.togglePrayer(index: Int, listKey: String, quick: Boolean) {
         if (!quick && prayersBlocked()) {
-            message("Prayers don't seem to work here.")
+            refusePrayer()
             return
         }
         val curses = isCurses()

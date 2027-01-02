@@ -1,0 +1,104 @@
+[penance_queen_range_impact]
+id = 669
+
+[penance_fighter_attack]
+id = 670
+
+[penance_fighter_death]
+id = 671
+
+[penance_fighter_defend]
+id = 672
+
+[penance_healer_heal]
+id = 673
+
+[penance_healer_poison]
+id = 674
+
+[penance_queen_attack]
+id = 675
+
+[penance_queen_death]
+id = 676
+
+[penance_queen_defend]
+id = 677
+
+[penance_queen_range]
+id = 678
+
+[penance_ranger_impact]
+id = 679
+
+[penance_ranger_attack]
+id = 680
+
+[penance_ranger_death]
+id = 681
+
+[penance_ranger_defend]
+id = 682
+
+[queen_spawn_death]
+id = 683
+
+[queen_spawn_appear]
+id = 684
+
+[queen_spawn_defend]
+id = 685
+
+[queen_spawn_attack]
+id = 3311
+
+[penance_egg_explode]
+id = 1044
+
+[healing_vial_fill]
+id = 1045
+
+[runner_trap_attack]
+id = 1046
+
+[penance_queen_trapdoor]
+id = 1047
+
+[omega_egg_impact]
+id = 3296
+
+[penance_cave_block]
+id = 3297
+
+[runner_trap_repair]
+id = 3298
+
+[penance_egg_dunk]
+id = 3299
+
+[egg_launcher_fire]
+id = 3301
+
+[penance_call_horn]
+id = 3302
+
+[penance_queen_lay_egg]
+id = 3303
+
+[egg_hopper_load]
+id = 3304
+
+[poison_egg_impact]
+id = 3305
+
+[penance_cave_smash]
+id = 3306
+
+[petrified_mushroom_spikes]
+id = 3307
+
+[stun_egg_impact]
+id = 3309
+
+[item_machine_use]
+id = 3310

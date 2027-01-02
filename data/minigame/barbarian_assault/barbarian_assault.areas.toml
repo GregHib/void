@@ -1,0 +1,53 @@
+[barbarian_assault_room_1]
+x = [2574, 2583]
+y = [5295, 5308]
+
+[barbarian_assault_room_2]
+x = [2584, 2593]
+y = [5295, 5308]
+
+[barbarian_assault_room_3]
+x = [2594, 2603]
+y = [5295, 5308]
+
+[barbarian_assault_room_4]
+x = [2604, 2613]
+y = [5295, 5308]
+
+[barbarian_assault_room_5]
+x = [2573, 2582]
+y = [5280, 5292]
+
+[barbarian_assault_room_6]
+x = [2583, 2592]
+y = [5280, 5292]
+
+[barbarian_assault_room_7]
+x = [2595, 2604]
+y = [5280, 5292]
+
+[barbarian_assault_room_8]
+x = [2605, 2614]
+y = [5280, 5292]
+
+[barbarian_assault_room_9]
+x = [2573, 2582]
+y = [5263, 5276]
+
+[barbarian_assault_room_10]
+x = [2583, 2592]
+y = [5263, 5276]
+
+[barbarian_assault_quick_start_room]
+x = [2594, 2615]
+y = [5263, 5276]
+
+[barbarian_assault_lobby]
+x = [2560, 2623]
+y = [5248, 5311]
+
+# Both of the arenas teams are given a copy of
+[barbarian_assault_arena]
+x = [1856, 1919]
+y = [5376, 5503]
+tags = ["multi_combat"]
