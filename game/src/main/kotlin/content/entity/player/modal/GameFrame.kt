@@ -71,8 +71,9 @@ class GameFrame : Script {
 
         val components = listOf(
             "chat_box",
-            "chat_background",
+            // Has to be open first, chat_background adds the hooks which redraw the chat to it when it loads
             "filter_buttons",
+            "chat_background",
             "private_chat",
             "health_orb",
             "prayer_orb",
