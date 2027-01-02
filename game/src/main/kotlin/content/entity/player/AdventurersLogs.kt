@@ -33,7 +33,10 @@ class AdventurersLogs(
     val fonts: FontDefinitions,
 ) : Script {
     init {
-        experience { skill, from, to ->
+        experience { skill, previous, current ->
+            // Experience is stored multiplied by ten
+            val from = previous / 10
+            val to = current / 10
             if (to < 14_000_000 && from / 1_000_000 != to / 1_000_000) {
                 val xp = to - to.rem(1_000_000)
                 logEvent("${xp}XP in ${skill.name}", "I now have at least ${xp.toDigitGroupString()} experience points in the ${skill.name} skill.")
