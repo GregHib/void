@@ -1,0 +1,13 @@
+# Rates: https://oldschool.runescape.wiki/w/Wall_safe_(lobby)#Drops
+# Same items and close to the 1,042 safes counted at https://runescape.wiki/w/Wall_safe?oldid=4579254
+[roguesden_walldecor_safe_drop_table]
+roll = 128
+drops = [
+    { id = "coins", amount = 10, chance = 25 },
+    { id = "coins", amount = 20, chance = 56 },
+    { id = "coins", amount = 40, chance = 21 },
+    { id = "uncut_sapphire", chance = 12 },
+    { id = "uncut_emerald", chance = 9 },
+    { id = "uncut_ruby", chance = 4 },
+    { id = "uncut_diamond", chance = 1 },
+]

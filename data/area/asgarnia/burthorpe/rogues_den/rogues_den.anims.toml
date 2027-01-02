@@ -1,0 +1,14 @@
+[roguesden_player_disarm_floor]
+id = 2244
+
+[rogue_player_crack_safe_start]
+id = 2247
+
+[rogue_player_crack_safe_mid]
+id = 2248
+
+[rogue_player_crack_safe_end]
+id = 2249
+
+[player_spiked]
+id = 1113

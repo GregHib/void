@@ -9,3 +9,16 @@ examine = "It's the floor..."
 [roguesden_passage_to_pub]
 id = 7258
 examine = "An opening into the crumbling wall."
+
+# Level, exp: https://runescape.wiki/w/Wall_safe?oldid=4579254
+# Restock: https://runescape.wiki/images/archive/20120102052603%21Safecracking.gif
+[roguesden_walldecor_safe]
+id = 7236
+empty = "roguesden_walldecor_safe_open"
+level = 50
+exp = 70.0
+restock = 2
+examine = "I wonder what's inside."
+
+[roguesden_walldecor_safe_open]
+id = 7238
