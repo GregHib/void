@@ -71,6 +71,7 @@ fun Player.startInPlaceEvent(
     nagInterval: Int = 25,
 ): NPC {
     val npc = eventHerald(id, ticks = -1)
+    set("random_event_in_place", true)
     npc["random_event"] = get<String>("random_event") ?: id
     npc["random_event_life"] = lifetime
     npc["random_event_nag_interval"] = nagInterval

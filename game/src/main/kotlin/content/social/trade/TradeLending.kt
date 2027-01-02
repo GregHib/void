@@ -1,6 +1,8 @@
 package content.social.trade
 
 import content.entity.player.dialogue.type.intEntry
+import content.minigame.bounty_hunter.playerKillingWorld
+import content.minigame.bounty_hunter.pvpWorld
 import content.social.trade.Trade.getPartner
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -48,6 +50,10 @@ class TradeLending : Script {
 
     fun lend(player: Player, other: Player, id: String, slot: Int) {
         if (!Trade.isTrading(player, 1)) {
+            return
+        }
+        if (playerKillingWorld) {
+            player.message("You can't lend items on a ${if (pvpWorld) "PvP" else "Bounty"} World.") // TODO proper message
             return
         }
         if (player.loanReturnedItems.isFull()) {

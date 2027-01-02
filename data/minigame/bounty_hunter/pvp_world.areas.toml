@@ -1,0 +1,297 @@
+# Where players can't attack each other in PvP worlds, as well as areas tagged with bank and safe_zone.
+# https://runescape.wiki/w/PvP_world?oldid=3809701#Safe_zones
+
+[pvp_safe_lunar_isle_bank]
+x = [2097, 2104]
+y = [3916, 3921]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_neitiznot_bank]
+x = [2334, 2339]
+y = [3804, 3808]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_piscatoris_bank]
+x = [2327, 2332]
+y = [3686, 3693]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_castle_wars]
+x = [2368, 2447]
+y = [3072, 3135]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_castle_wars_basement]
+x = [2368, 2431]
+y = [9472, 9535]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_mage_training_arena]
+x = [3328, 3391]
+y = [9600, 9727]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_stronghold_bank]
+x = [2443, 2448]
+y = [3421, 3428]
+level = 1
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_lletya_bank]
+x = [2350, 2357]
+y = [3161, 3167]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_oo_glog_bank]
+x = [2553, 2559]
+y = [2836, 2841]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_fishing_guild]
+x = [2579, 2613]
+y = [3386, 3426]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_yanille_bank]
+x = [2609, 2616]
+y = [3088, 3097]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_ardougne_north_bank]
+x = [2610, 2621]
+y = [3330, 3336]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_ardougne_east_bank]
+x = [2648, 2658]
+y = [3279, 3288]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_pest_control]
+x = [2624, 2687]
+y = [2560, 2687]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_etceteria_bank]
+x = [2618, 2622]
+y = [3893, 3897]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_seers_village_bank]
+x = [2719, 2730]
+y = [3487, 3497]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_catherby_bank]
+x = [2806, 2812]
+y = [3438, 3445]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_shilo_village_bank]
+x = [2843, 2861]
+y = [2951, 2957]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_warriors_guild]
+x = [2837, 2877]
+y = [3533, 3557]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_keldagrim_bank]
+x = [2834, 2841]
+y = [10204, 10215]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_falador_west_bank]
+x = [2943, 2949]
+y = [3359, 3373]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_falador_east_bank]
+x = [3009, 3021]
+y = [3353, 3358]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_draynor_bank]
+x = [3086, 3099]
+y = [3238, 3248]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_edgeville_bank]
+x = [3090, 3098]
+y = [3488, 3499]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_tutorial_island]
+x = [3053, 3156]
+y = [3056, 3136]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_varrock_west_bank]
+x = [3179, 3194]
+y = [3432, 3446]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_varrock_east_bank]
+x = [3250, 3257]
+y = [3416, 3424]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_grand_exchange]
+x = [3145, 3189]
+y = [3469, 3513]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_al_kharid_bank]
+x = [3265, 3274]
+y = [3161, 3173]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_shantay_pass]
+x = [3299, 3312]
+y = [3116, 3126]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_duel_arena]
+x = [3311, 3391]
+y = [3199, 3290]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_nardah_bank]
+x = [3424, 3430]
+y = [2887, 2894]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_daemonheim_bank]
+x = [3445, 3452]
+y = [3715, 3724]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_burgh_de_rott_bank]
+x = [3492, 3500]
+y = [3208, 3213]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_canifis_bank]
+x = [3508, 3517]
+y = [3474, 3483]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_mos_le_harmless_bank]
+x = [3679, 3683]
+y = [2980, 2984]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_port_phasmatys_bank]
+x = [3686, 3699]
+y = [3461, 3471]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_trouble_brewing]
+x = [3776, 3839]
+y = [2944, 3071]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_entrana]
+x = [2783, 2879]
+y = [3328, 3391]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_monastery_upstairs]
+x = [3044, 3059]
+y = [3482, 3499]
+level = 1
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_lumbridge_castle]
+x = [3201, 3229]
+y = [3201, 3236]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_falador_castle]
+x = [2954, 2998]
+y = [3328, 3353]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_camelot]
+x = [2746, 2770]
+y = [3474, 3517]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_dancing_donkey_house]
+x = [3279, 3285]
+y = [3380, 3388]
+level = 1
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_champions_guild]
+x = [3188, 3194]
+y = [3350, 3362]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_crafting_guild]
+x = [2927, 2938]
+y = [3275, 3292]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_heroes_guild]
+x = [2889, 2902]
+y = [3504, 3517]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_wizards_guild]
+x = [2585, 2596]
+y = [3082, 3093]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_legends_guild]
+x = [2722, 2735]
+y = [3365, 3382]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_ranging_guild]
+x = [2650, 2685]
+y = [3412, 3446]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_cooking_guild]
+x = [3138, 3148]
+y = [3444, 3453]
+tags = ["pvp_safe_zone"]
+
+[pvp_safe_fishing_trawler]
+x = [2665, 2680]
+y = [3160, 3175]
+tags = ["pvp_safe_zone"]
+
+# The busiest places, besides the Wilderness
+# https://runescape.wiki/w/Hot_zone?oldid=3461925
+[pvp_hot_varrock]
+x = [3172, 3290]
+y = [3376, 3507]
+tags = ["pvp_hot_zone"]
+
+[pvp_hot_grand_exchange]
+x = [3136, 3199]
+y = [3456, 3519]
+tags = ["pvp_hot_zone"]
+
+[pvp_hot_varrock_al_kharid_crossroads]
+x = [3264, 3327]
+y = [3328, 3391]
+tags = ["pvp_hot_zone"]
+
+[pvp_hot_falador]
+x = [2936, 3067]
+y = [3308, 3399]
+tags = ["pvp_hot_zone"]
+
+[pvp_hot_east_ardougne]
+x = [2557, 2690]
+y = [3256, 3342]
+tags = ["pvp_hot_zone"]
+
+[pvp_hot_edgeville]
+x = [3072, 3135]
+y = [3464, 3523]
+tags = ["pvp_hot_zone"]

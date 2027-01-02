@@ -111,7 +111,7 @@ class AccountManager(
             logout(player, false)
         }
         loadCallback.invoke(player)
-        client?.sendWorldList(Settings.world, if (World.members) WorldFlag.MEMBERS else 0)
+        client?.sendWorldList(Settings.world, worldFlags())
         player.open(player.interfaces.gameFrame)
         player.variables.sendAll()
         Spawn.player(player)
@@ -122,6 +122,23 @@ class AccountManager(
                 Moved.enter(player, def.name, def)
             }
         }
+    }
+
+    private fun worldFlags(): Int {
+        var flags = 0
+        if (World.members) {
+            flags = flags or WorldFlag.MEMBERS
+        }
+        if (Settings["world.quickChat", false]) {
+            flags = flags or WorldFlag.QUICK_CHAT
+        }
+        if (Settings["world.pvp", false]) {
+            flags = flags or WorldFlag.PVP
+        }
+        if (Settings["world.bounty", false]) {
+            flags = flags or WorldFlag.BOUNTY
+        }
+        return flags
     }
 
     suspend fun logout(player: Player, safely: Boolean) {

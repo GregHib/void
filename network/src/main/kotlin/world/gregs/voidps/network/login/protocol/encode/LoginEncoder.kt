@@ -7,7 +7,10 @@ import world.gregs.voidps.network.login.protocol.writeMedium
 import world.gregs.voidps.network.login.protocol.writeShort
 import world.gregs.voidps.network.login.protocol.writeText
 
-fun Client.login(username: String, index: Int, rights: Int, member: Boolean = true, membersWorld: Boolean = true) = send(-1) {
+/**
+ * @param quickChatWorld whether only staff can type and see what was typed
+ */
+fun Client.login(username: String, index: Int, rights: Int, member: Boolean = true, membersWorld: Boolean = true, quickChatWorld: Boolean = false) = send(-1) {
     writeByte(Response.SUCCESS)
     writeByte(13 + Client.string(username))
     writeByte(rights)
@@ -15,7 +18,7 @@ fun Client.login(username: String, index: Int, rights: Int, member: Boolean = tr
     writeByte(0)
     writeByte(0)
     writeByte(0)
-    writeByte(0) // Moves chat box position
+    writeByte(quickChatWorld)
     writeShort(index)
     writeByte(member)
     writeMedium(0)

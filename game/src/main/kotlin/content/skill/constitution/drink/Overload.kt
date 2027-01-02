@@ -2,6 +2,7 @@ package content.skill.constitution.drink
 
 import content.area.wilderness.inWilderness
 import content.entity.combat.hit.directHit
+import content.minigame.bounty_hunter.inDanger
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -40,8 +41,8 @@ class Overload : Script {
         timerStop("overload_hits") { clear("overload_hits_remaining") }
 
         consumable("overload*") {
-            if (inWilderness) {
-                message("You cannot drink an overload potion while you're in the wilderness.", ChatType.Game)
+            if (inDanger) {
+                message("You cannot drink an overload potion while you're in ${if (inWilderness) "the wilderness" else "danger"}.", ChatType.Game)
                 false
             } else if (timers.contains("overload")) {
                 message("You may only use this potion every five minutes.")
@@ -95,7 +96,7 @@ class Overload : Script {
         if (player.dec("overload_refreshes_remaining") <= 0) {
             return Timer.CANCEL
         }
-        if (!player.inWilderness) {
+        if (!player.inDanger) {
             applyBoost(player)
         }
         return Timer.CONTINUE

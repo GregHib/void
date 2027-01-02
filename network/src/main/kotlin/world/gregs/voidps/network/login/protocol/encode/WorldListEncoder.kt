@@ -15,6 +15,7 @@ import world.gregs.voidps.network.login.protocol.writeText
  */
 object WorldFlag {
     const val MEMBERS = 0x1
+    const val QUICK_CHAT = 0x2
     const val PVP = 0x4
     const val BOUNTY = 0x20
 }

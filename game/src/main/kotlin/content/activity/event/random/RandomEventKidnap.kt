@@ -62,6 +62,7 @@ suspend fun Player.kidnap(destination: Tile) {
     gfx("teleport_other_impact")
     delay(3)
     clearAnim()
+    clear("random_event_in_place")
     tele(destination)
 }
 

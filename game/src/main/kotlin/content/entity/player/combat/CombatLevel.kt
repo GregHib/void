@@ -60,15 +60,17 @@ class CombatLevel : Script {
         }
     }
 
-    fun calculateCombatLevel(levels: Levels, summoning: Boolean = false): Int {
-        val melee = levels.getMax(Skill.Attack) + levels.getMax(Skill.Strength)
-        val ranged = (levels.getMax(Skill.Ranged) * 3) / 2
-        val mage = (levels.getMax(Skill.Magic) * 3) / 2
-        val highest = max(melee, max(ranged, mage)) * 13
-        var def = levels.getMax(Skill.Defence) + (levels.getMax(Skill.Constitution) / 10) + (levels.getMax(Skill.Prayer) / 2)
-        if (World.members && summoning) {
-            def += levels.getMax(Skill.Summoning) / 2
+    companion object {
+        fun calculateCombatLevel(levels: Levels, summoning: Boolean = false): Int {
+            val melee = levels.getMax(Skill.Attack) + levels.getMax(Skill.Strength)
+            val ranged = (levels.getMax(Skill.Ranged) * 3) / 2
+            val mage = (levels.getMax(Skill.Magic) * 3) / 2
+            val highest = max(melee, max(ranged, mage)) * 13
+            var def = levels.getMax(Skill.Defence) + (levels.getMax(Skill.Constitution) / 10) + (levels.getMax(Skill.Prayer) / 2)
+            if (World.members && summoning) {
+                def += levels.getMax(Skill.Summoning) / 2
+            }
+            return ((highest / 10) + def) / 4
         }
-        return ((highest / 10) + def) / 4
     }
 }

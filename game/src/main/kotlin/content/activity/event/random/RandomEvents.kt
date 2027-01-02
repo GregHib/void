@@ -198,6 +198,7 @@ object RandomEvents : AutoCloseable {
         player.clearInstance()
         player.clear("random_event")
         player.clear("random_event_origin")
+        player.clear("random_event_in_place")
         cooldown(player)
         return origin
     }

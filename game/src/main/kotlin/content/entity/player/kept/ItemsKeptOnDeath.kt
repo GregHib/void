@@ -2,7 +2,10 @@ package content.entity.player.kept
 
 import content.area.wilderness.inFullPvp
 import content.entity.player.effect.skulled
+import content.minigame.bounty_hunter.bountyWorld
+import content.minigame.bounty_hunter.playerKillingWorld
 import content.skill.prayer.praying
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
@@ -22,7 +25,9 @@ object ItemsKeptOnDeath {
         // Dangerous-arena deaths use skull-equivalent drop rules without applying the visible skull.
         val skullRules = player.skulled || player.tile in Areas["clan_wars_ffa_dangerous_arena"]
         var save = if (skullRules) 0 else 3
-        if (player.praying("protect_item")) {
+        if (playerKillingWorld) {
+            save = if (bountyWorld && Settings["world.bounty.keepItem", false]) 1 else 0
+        } else if (player.praying("protect_item")) {
             save++
         }
         if (items.isEmpty()) {
@@ -44,7 +49,7 @@ object ItemsKeptOnDeath {
                     continue
                 }
                 ItemKept.Always, ItemKept.Reclaim, ItemKept.Wilderness -> {
-                    if (type == ItemKept.Wilderness && player.inFullPvp) {
+                    if (type == ItemKept.Wilderness && player.inFullPvp && !playerKillingWorld) {
                         queue.pop()
                         continue
                     }
