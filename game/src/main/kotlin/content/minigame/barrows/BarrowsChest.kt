@@ -100,24 +100,39 @@ class BarrowsChest(val drops: DropTables) : Script {
     private fun reward(player: Player): List<Item> {
         val multiplier = Settings["world.itemDropRate", 1.0]
         // This is based off of the osrs algorithm which differs from rs2, but the original alg isn't known
-        val armour = drops.getValue("barrows_chest_armour")
+        // https://oldschool.runescape.wiki/w/Chest_(Barrows)#Reward_mechanics
+        val runes = drops.getValue("barrows_chest_runes")
         val kills = player["barrows_kills", 0].coerceAtMost(6)
+        val levels = player["barrows_kill_levels", 0].coerceAtMost(1012)
+        val armour = mutableListOf<ItemDrop>()
         val items = mutableListOf<ItemDrop>()
-        repeat(kills) {
-            armour.roll(maximumRoll = 450 - (58 * kills), list = items, player = player, multiplier = multiplier)
-        }
-        if (items.isNotEmpty()) {
-            for (item in items) {
-                val def = ItemDefinitions.get(item.id)
-                player.logEvent("I found ${def.name}.", "While plundering the Barrows, I looted ${def.name}")
+        repeat(kills + 1) {
+            val piece = rollArmour(player, kills, armour, multiplier)
+            if (piece != null) {
+                armour.add(piece)
+            } else if (levels > 0) {
+                runes.roll(maximumRoll = levels, list = items, player = player, multiplier = multiplier)
             }
         }
-        val runes = drops.getValue("barrows_chest_runes")
-        val levels = player["barrows_kill_levels", 0]
-        if (levels > 0) {
-            runes.roll(maximumRoll = levels.coerceAtMost(1012), list = items, player = player, multiplier = multiplier)
+        for (piece in armour) {
+            val def = ItemDefinitions.get(piece.id)
+            player.logEvent("I found ${def.name}.", "While plundering the Barrows, I looted ${def.name}")
         }
-        return items.map { it.toItem() }
+        return (armour + items).map { it.toItem() }
+    }
+
+    /**
+     * Roll for one of the killed brothers' pieces, the same piece can't be [found] twice in a chest
+     */
+    private fun rollArmour(player: Player, kills: Int, found: List<ItemDrop>, multiplier: Double): ItemDrop? {
+        val armour = drops.getValue("barrows_chest_armour")
+        val pieces = armour.drops.filter { it !in found && it.predicate?.invoke(player) != false }
+        if (pieces.isEmpty()) {
+            return null
+        }
+        // The chance is for any piece, so it's split evenly between them
+        val maximum = (450 - 58 * kills) * pieces.size
+        return armour.copy(drops = pieces).roll(maximumRoll = maximum, multiplier = multiplier).firstOrNull()
     }
 
     private fun reset(player: Player) {
