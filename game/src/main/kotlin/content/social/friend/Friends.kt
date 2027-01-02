@@ -37,10 +37,20 @@ fun findOnline(name: String): Player? {
  * World shown to others
  */
 val Player.worldId: Int
-    get() = if (inLobby) Lobby.WORLD_ID else RemotePlayers.shared(this)?.world ?: Settings.world
+    get() {
+        val world = RemotePlayers.shared(this)?.world ?: Settings.world
+        return if (inLobby) Lobby.worldId(world) else world
+    }
 
 val Player.worldName: String
-    get() = if (inLobby) Lobby.WORLD_NAME else RemotePlayers.shared(this)?.let { "World ${it.world}" } ?: Settings.worldName
+    get() {
+        val remote = RemotePlayers.shared(this)
+        return when {
+            inLobby -> Lobby.worldName(remote?.world ?: Settings.world)
+            remote != null -> "World ${remote.world}"
+            else -> Settings.worldName
+        }
+    }
 
 val Player.inLobby: Boolean
     get() = this in Lobby || RemotePlayers.shared(this)?.lobby == true

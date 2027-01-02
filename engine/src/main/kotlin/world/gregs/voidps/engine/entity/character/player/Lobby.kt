@@ -1,5 +1,6 @@
 package world.gregs.voidps.engine.entity.character.player
 
+import world.gregs.voidps.engine.data.Settings
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -7,9 +8,12 @@ import java.util.concurrent.CopyOnWriteArrayList
  * They're never in [Players], and should only be accessed from the game thread.
  */
 object Lobby : Iterable<Player> {
-    // TODO how the lobby is listed for friends in 2011 is unsourced; the id only has to differ from every world's
-    const val WORLD_ID = 1100
-    const val WORLD_NAME = "Lobby"
+    /**
+     * How the lobby of [world] is listed for friends, its id only has to differ from every world's
+     */
+    fun worldId(world: Int = Settings.world) = 1100 + world
+
+    fun worldName(world: Int = Settings.world) = "Lobby $world"
 
     // Also read by the thread stopping the server
     private val players = CopyOnWriteArrayList<Player>()

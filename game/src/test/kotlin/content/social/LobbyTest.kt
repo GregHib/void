@@ -74,7 +74,7 @@ internal class LobbyTest : WorldTest() {
         assertNull(Players.find("idler"))
         assertNotNull(Lobby.find("idler"))
         verify {
-            client.sendFriendsList(match { it.single().name == "idler" && it.single().worldName == "Lobby" })
+            client.sendFriendsList(match { it.single().name == "idler" && it.single().worldName == "Lobby 16" })
             idlerClient.sendFriendsList(match { it.single().name == "player" && it.single().worldName == "World 16" })
         }
 
@@ -124,7 +124,7 @@ internal class LobbyTest : WorldTest() {
         leave(firstClient)
 
         assertEquals(listOf(second), owner.ownClan!!.members.toList())
-        verify { secondClient.appendClanChat(match { it.displayName == "first" && it.rank == ClanRank.Anyone.value && it.worldName == "Lobby" }) }
+        verify { secondClient.appendClanChat(match { it.displayName == "first" && it.rank == ClanRank.Anyone.value && it.worldName == "Lobby 16" }) }
     }
 
     @Test
@@ -249,7 +249,7 @@ internal class LobbyTest : WorldTest() {
         idler.rename("sleeper")
 
         assertEquals(idler, Lobby.find("sleeper"))
-        verify { client.sendFriendsList(match { it.single().name == "sleeper" && it.single().renamed && it.single().worldName == "Lobby" }) }
+        verify { client.sendFriendsList(match { it.single().name == "sleeper" && it.single().renamed && it.single().worldName == "Lobby 16" }) }
         get<AccountDefinitions>().remove("idler")
     }
 

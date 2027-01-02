@@ -73,7 +73,7 @@ internal class SharedPlayersTest : WorldTest() {
         for (name in listOf("hidden", "friends", "ignoring")) {
             verify { client.sendFriendsList(match { it.single().name == name && it.single().world == 0 }) }
         }
-        verify { client.sendFriendsList(match { it.single().name == "lobby" && it.single().worldName == "Lobby" }) }
+        verify { client.sendFriendsList(match { it.single().name == "lobby" && it.single().worldName == "Lobby 2" }) }
     }
 
     @Test

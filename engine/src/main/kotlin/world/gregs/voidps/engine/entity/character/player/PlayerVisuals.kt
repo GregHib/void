@@ -131,7 +131,7 @@ fun Player.rename(toName: String) {
     val previous = name
     name = toName
     val lobby = this in Lobby
-    val friend = Friend(toName, previous, renamed = true, world = if (lobby) Lobby.WORLD_ID else Settings.world, worldName = if (lobby) Lobby.WORLD_NAME else Settings.worldName)
+    val friend = Friend(toName, previous, renamed = true, world = if (lobby) Lobby.worldId() else Settings.world, worldName = if (lobby) Lobby.worldName() else Settings.worldName)
     for (other in Players + Lobby) {
         if (other == this || !other.friends.contains(accountName)) {
             continue
