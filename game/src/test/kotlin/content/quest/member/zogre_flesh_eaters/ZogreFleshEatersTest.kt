@@ -1,6 +1,7 @@
 package content.quest.member.zogre_flesh_eaters
 
 import WorldTest
+import content.entity.player.bank.bank
 import content.quest.quest
 import dialogueOption
 import itemOnFloorItem
@@ -14,14 +15,19 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
 import skipDialogues
 import world.gregs.voidps.engine.client.instruction.handle.interactObject
+import world.gregs.voidps.engine.client.ui.dialogue
+import world.gregs.voidps.engine.client.ui.dialogue.talkWith
 import world.gregs.voidps.engine.entity.character.move.tele
+import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
 import world.gregs.voidps.engine.entity.item.floor.FloorItems
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.random.Random
@@ -247,5 +253,137 @@ class ZogreFleshEatersTest : WorldTest() {
         player.skipDialogues()
         tick(1)
         assertEquals("completed", player.quest("zogre_flesh_eaters"))
+    }
+
+    @Test
+    fun `Innkeeper signs the portrait after Zavistic has seen the tankard`() {
+        val player = investigatingSithik("dragon_inn_tankard", "necromancy_book", "zogre_sithik_portrait_good")
+
+        player.useOnZavistic("dragon_inn_tankard")
+        player.useOnInnkeeper("zogre_sithik_portrait_good")
+
+        assertFalse(player.inventory.contains("zogre_sithik_portrait_good"))
+        assertTrue(player.inventory.contains("zogre_sithik_portrait_signed"))
+
+        player.useOnZavistic("necromancy_book")
+        player.useOnZavistic("zogre_sithik_portrait_signed")
+
+        assertEquals("sithik", player.quest("zogre_flesh_eaters"))
+        assertTrue(player.inventory.contains("zogre_ogre_trans_potion"))
+    }
+
+    @Test
+    fun `Innkeeper signs the portrait for a save which was stuck`() {
+        val player = investigatingSithik("zogre_sithik_portrait_good")
+        player["thzfe_innkeepermugshown"] = true
+        player["thzfe_showntankard"] = true
+        player["thzfe_shownnecrobook"] = true
+        player["thzfe_shownhambook"] = true
+
+        player.useOnInnkeeper("zogre_sithik_portrait_good")
+        player.useOnZavistic("zogre_sithik_portrait_signed")
+
+        assertEquals("sithik", player.quest("zogre_flesh_eaters"))
+    }
+
+    @Test
+    fun `Innkeeper replaces a lost signed portrait`() {
+        val player = investigatingSithik("zogre_sithik_portrait_good")
+        player.useOnInnkeeper("zogre_sithik_portrait_good")
+        player.useOnZavistic("zogre_sithik_portrait_signed")
+        player.inventory.remove("zogre_sithik_portrait_signed")
+
+        player.inventory.add("zogre_sithik_portrait_good")
+        player.useOnInnkeeper("zogre_sithik_portrait_good")
+
+        assertTrue(player.inventory.contains("zogre_sithik_portrait_signed"))
+    }
+
+    @Test
+    fun `Innkeeper doesn't sign a second portrait`() {
+        val player = investigatingSithik("zogre_sithik_portrait_good")
+        player.bank.add("zogre_sithik_portrait_signed")
+
+        player.useOnInnkeeper("zogre_sithik_portrait_good")
+
+        assertTrue(player.inventory.contains("zogre_sithik_portrait_good"))
+        assertFalse(player.inventory.contains("zogre_sithik_portrait_signed"))
+    }
+
+    @Test
+    fun `Innkeeper doesn't sign a portrait once Zavistic is convinced`() {
+        val player = investigatingSithik("zogre_sithik_portrait_good")
+        player["zogre_flesh_eaters"] = "completed"
+
+        player.useOnInnkeeper("zogre_sithik_portrait_good")
+
+        assertFalse(player.inventory.contains("zogre_sithik_portrait_signed"))
+    }
+
+    @Test
+    fun `Showing a spare signed portrait doesn't restart a completed quest`() {
+        val player = investigatingSithik("zogre_sithik_portrait_signed")
+        player["zogre_flesh_eaters"] = "completed"
+        player["thzfe_shownnecrobook"] = true
+
+        player.useOnZavistic("zogre_sithik_portrait_signed")
+
+        assertEquals("completed", player.quest("zogre_flesh_eaters"))
+        assertFalse(player.inventory.contains("zogre_ogre_trans_potion"))
+    }
+
+    @Test
+    fun `Zavistic can be asked to look at only a signed portrait`() {
+        val player = investigatingSithik("zogre_sithik_portrait_signed")
+        player.tele(2588, 3090, 1)
+        val zavistic = NPCs.findBySpawn(Tile(2588, 3091, 1), "zavistic_rarve")
+
+        player.npcOption(zavistic, "Talk-to")
+        tick(1)
+        player.skipDialogues()
+        player.dialogueOption(3)
+        player.skipDialogues()
+
+        assertTrue(player["thzfe_shownsignedportrait", false])
+    }
+
+    @Test
+    fun `Sithik offers a bribe for the signed portrait`() {
+        val player = investigatingSithik("zogre_sithik_portrait_signed")
+        player.tele(2590, 3104, 1)
+        val sithik = GameObjects.find(Tile(2591, 3103, 1), "zogre_sithik_bed")
+
+        player.itemOnObject(sithik, player.inventory.indexOf("zogre_sithik_portrait_signed"))
+        tick(1)
+        player.skipDialogues()
+
+        assertEquals("dialogue_multi2", player.dialogue)
+    }
+
+    private fun investigatingSithik(vararg items: String): Player {
+        val player = createPlayer(Tile(2556, 3079))
+        player["zogre_flesh_eaters"] = "barricade"
+        player["thzfe_prismsearch"] = 5
+        for (item in items) {
+            player.inventory.add(item)
+        }
+        return player
+    }
+
+    private fun Player.useOnInnkeeper(item: String) {
+        tele(2556, 3079, 0)
+        useOnNpc(NPCs.findBySpawn(Tile(2556, 3078), "bartender_dragon_inn"), item)
+    }
+
+    private fun Player.useOnZavistic(item: String) {
+        tele(2588, 3090, 1)
+        useOnNpc(NPCs.findBySpawn(Tile(2588, 3091, 1), "zavistic_rarve"), item)
+    }
+
+    private fun Player.useOnNpc(npc: NPC, item: String) {
+        talkWith(npc) // Normally set by InterfaceOnNPCOptionHandler
+        itemOnNpc(npc, inventory.indexOf(item))
+        tick(1)
+        skipDialogues()
     }
 }
