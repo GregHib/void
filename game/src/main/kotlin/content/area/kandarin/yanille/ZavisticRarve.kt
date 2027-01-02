@@ -558,7 +558,7 @@ class ZavisticRarve : Script {
         if (inventory.contains("necromancy_book")) count++
         if (inventory.contains("book_of_ham")) count++
         if (inventory.contains("dragon_inn_tankard")) count++
-        if (inventory.contains("signed_portrait")) count++
+        if (inventory.contains("zogre_sithik_portrait_signed")) count++
         return count
     }
 
@@ -694,11 +694,11 @@ class ZavisticRarve : Script {
             npc<Neutral>("Yeah, you've shown me this before...if this is all the evidence you have?")
             player<Neutral>("Please just look at it again...")
             npc<Neutral>("Ok, let me look then.")
-            item(item = "signed_portrait", text = "You show the signed portrait of Sithik again to Zavistic.")
+            item(item = "zogre_sithik_portrait_signed", text = "You show the signed portrait of Sithik again to Zavistic.")
         }
         set("thzfe_shownsignedportrait", true)
         npc<Neutral>("Hmmm, well that is interesting.")
-        if (showedAllEvidence()) {
+        if (questStage("zogre_flesh_eaters") < 4 && showedAllEvidence()) {
             handOverPotion()
         }
     }

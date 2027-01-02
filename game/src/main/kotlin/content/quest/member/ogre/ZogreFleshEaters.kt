@@ -258,7 +258,7 @@ class ZogreFleshEaters : Script {
         }
 
         itemOption("Look-at", "zogre_sithik_portrait_signed") {
-            item("signed_portrait", "You see an image of Sithik with a message underneath '<blue>I, the bartender of the Dragon Inn, do swear that this <blue>is a true likeness of the wizzy who was talking to <blue>Brentle Vahn, my customer the other day.'")
+            item("zogre_sithik_portrait_signed", "You see an image of Sithik with a message underneath '<blue>I, the bartender of the Dragon Inn, do swear that this <blue>is a true likeness of the wizzy who was talking to <blue>Brentle Vahn, my customer the other day.'")
         }
 
         itemOption("Read", "necromancy_book") {
@@ -533,7 +533,7 @@ class ZogreFleshEaters : Script {
                     list += "<str>I killed a human zombie which dropped a backpack. The"
                     list += "<str>backpack had the name 'B. Vahn' on it, inside the backpack"
                     list += "<str>I found a tankard."
-                    if (inventory.contains("signed_portrait")) {
+                    if (inventory.contains("zogre_sithik_portrait_signed")) {
                         list += "<str>The Dragon Inn Innkeeper says the tankard belongs to one"
                         list += "<str>of his locals called Brentle Vahn. He was seen talking to a"
                         list += "<str>wizard the other day."
@@ -584,11 +584,11 @@ class ZogreFleshEaters : Script {
             list += "<navy>I've spoken to <maroon>Sithik<navy>, I need to see if he was <maroon>involved<navy> in"
             list += "<navy>some way."
             when {
-                inventory.contains("signed_portrait") -> {
+                inventory.contains("zogre_sithik_portrait_signed") -> {
                     list += "<navy>I've got a <maroon>signed portrait<navy> of <maroon>Sithik<navy>, this may help to"
                     list += "<navy>convince <maroon>Zavistic Rarve<navy>."
                 }
-                inventory.contains("good_portrait") || inventory.contains("bad_portrait") -> {
+                inventory.contains("zogre_sithik_portrait_good") || inventory.contains("zogre_sithik_portrait_bad") -> {
                     list += "<navy>I've made a <maroon>portrait<navy> of <maroon>Sithik<navy>...not sure what this will do?"
                 }
                 inventory.contains("book_of_portraiture") -> {

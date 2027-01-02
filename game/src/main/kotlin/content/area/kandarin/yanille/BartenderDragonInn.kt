@@ -1,6 +1,7 @@
 package content.area.kandarin.yanille
 
 import content.entity.npc.shop.buy
+import content.entity.player.bank.ownsItem
 import content.entity.player.dialogue.Happy
 import content.entity.player.dialogue.Neutral
 import content.entity.player.dialogue.Quiz
@@ -14,6 +15,7 @@ import content.entity.player.dialogue.type.player
 import content.entity.player.inv.item.addOrDrop
 import content.quest.miniquest.alfred_grimhands_barcrawl.barCrawlDrink
 import content.quest.miniquest.alfred_grimhands_barcrawl.onBarCrawl
+import content.quest.questStage
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.entity.character.npc.NPC
@@ -91,7 +93,8 @@ class BartenderDragonInn : Script {
         // ===== Good portrait =====
         itemOnNPCOperate("zogre_sithik_portrait_good", "bartender_dragon_inn") { (target) ->
             item(item = "zogre_sithik_portrait_good", text = "You show the portrait to the Inn keeper.")
-            if (get("thzfe_innkeepermugshown", false)) {
+            // A lost signed portrait can only be replaced here, so having signed one before isn't a reason to refuse
+            if (questStage("zogre_flesh_eaters") >= 4 || ownsItem("zogre_sithik_portrait_signed")) {
                 npc<Neutral>("Yeah, I recognise that Geezer, he was talking to one of my customers the other day.")
             } else {
                 signPortrait(target)

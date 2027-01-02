@@ -137,9 +137,9 @@ class SithikInts : Script {
         }
 
         // ===== Signed portrait (the bribe scene) =====
-        itemOnObjectOperate("signed_portrait", "zogre_sithik_bed_entity,ogre_bedman_loc") {
+        itemOnObjectOperate("zogre_sithik_portrait_signed", "zogre_sithik_bed_entity,ogre_bedman_loc") {
             player<Neutral>("Hey, what do you think of this? I'm going to show it to Zavistic and you're going to be in trouble!")
-            item(item = "signed_portrait", text = "You show the portrait to Sithik.")
+            item(item = "zogre_sithik_portrait_signed", text = "You show the portrait to Sithik.")
             sithik<Shifty>("Hmmm, well, I've got quite a common looking face, I'm often mistaken for other wizards, you know, when I'm wearing my wizard's hat, robes and staff. There's a lot of us around here you know.")
             player<Neutral>("I don't think so! This is a signed picture of you, someone recognised you, you're in deep trouble!")
             sithik<Shifty>("Ok, I'll pay you to keep this secret - how much do you want for the picture?")
