@@ -48,6 +48,8 @@ class PinballTest : WorldTest() {
         assertEquals("pinball", player.get<String>("random_event"))
         assertNotNull(player.instance())
         assertTrue(player.interfaces.contains("pinball_overlay"))
+        assertTrue(player.containsVarbit("unlocked_music_12", "pinball_wizard"))
+        assertEquals(412, player.get("current_track", -1), "Pinball Wizard should play on entry")
         assertEquals(1, player.get("pinball_target", 0)) // deterministic first post in tests
         assertEquals(0, player.get("pinball_score", 0))
     }
