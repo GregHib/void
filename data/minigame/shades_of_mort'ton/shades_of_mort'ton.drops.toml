@@ -1,0 +1,86 @@
+# Rewards on the stone stand next to a funeral pyre.
+# Weights: https://oldschool.runescape.wiki/w/Loar_remains (and the other remains), 79/100 for a key.
+# 2011 logs agree: 136 of 646 fiyr cremations gave coins https://runescape.wiki/w/Fiyr_remains?oldid=3702144
+# Coins: https://runescape.wiki/w/Shades_of_Mort'ton_(minigame)?oldid=3940664
+[loar_cremation]
+roll = 100
+drops = [
+    { id = "coins", min = 400, max = 500, chance = 21 },
+    { table = "loar_cremation_keys", chance = 79 },
+]
+
+[loar_cremation_keys]
+roll = 86
+drops = [
+    { id = "bronze_key_red", chance = 35 },
+    { id = "bronze_key_brown", chance = 30 },
+    { id = "bronze_key_crimson", chance = 21 },
+]
+
+[phrin_cremation]
+roll = 100
+drops = [
+    { id = "coins", min = 600, max = 700, chance = 21 },
+    { table = "phrin_cremation_keys", chance = 79 },
+]
+
+[phrin_cremation_keys]
+roll = 101
+drops = [
+    { id = "steel_key_red", chance = 35 },
+    { id = "steel_key_brown", chance = 30 },
+    { id = "steel_key_crimson", chance = 20 },
+    { id = "bronze_key_black", chance = 10 },
+    { id = "bronze_key_purple", chance = 6 },
+]
+
+[riyl_cremation]
+roll = 100
+drops = [
+    { id = "coins", min = 700, max = 800, chance = 21 },
+    { table = "riyl_cremation_keys", chance = 79 },
+]
+
+[riyl_cremation_keys]
+roll = 101
+drops = [
+    { id = "black_key_red", chance = 35 },
+    { id = "black_key_brown", chance = 30 },
+    { id = "black_key_crimson", chance = 20 },
+    { id = "steel_key_black", chance = 10 },
+    { id = "steel_key_purple", chance = 6 },
+]
+
+[asyn_cremation]
+roll = 100
+drops = [
+    { id = "coins", min = 800, max = 900, chance = 21 },
+    { table = "asyn_cremation_keys", chance = 79 },
+]
+
+[asyn_cremation_keys]
+roll = 101
+drops = [
+    { id = "silver_key_red", chance = 35 },
+    { id = "silver_key_brown", chance = 30 },
+    { id = "black_key_crimson", chance = 20 },
+    { id = "black_key_black", chance = 10 },
+    { id = "black_key_purple", chance = 6 },
+]
+
+[fiyr_cremation]
+roll = 100
+drops = [
+    { id = "coins", min = 1500, max = 5000, chance = 21 },
+    { table = "fiyr_cremation_keys", chance = 79 },
+]
+
+[fiyr_cremation_keys]
+roll = 101
+drops = [
+    { id = "silver_key_red", chance = 20 },
+    { id = "silver_key_brown", chance = 20 },
+    { id = "silver_key_crimson", chance = 45 },
+    { id = "silver_key_black", chance = 10 },
+    { id = "silver_key_purple", chance = 6 },
+]

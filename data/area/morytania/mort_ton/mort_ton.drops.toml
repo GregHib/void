@@ -18,3 +18,45 @@ type = "all"
 drops = [
     { id = "loar_remains" },
 ]
+
+# Thanks for being cured: https://oldschool.runescape.wiki/w/Mort'ton_local?oldid=15318038#Cure_rewards
+# TODO the 2011 wiki also lists an easy clue scroll, without a rate
+
+[serum_207_reward]
+roll = 256
+drops = [
+    { id = "coins", min = 10, max = 20, chance = 59 },
+    { id = "swamp_paste", min = 1, max = 20, chance = 26 },
+    { id = "olive_oil_1", min = 1, max = 3, chance = 20 },
+    { id = "olive_oil_2", min = 1, max = 3, chance = 15 },
+    { id = "olive_oil_3", chance = 8 },
+    { id = "olive_oil_4", chance = 11 },
+    { id = "vial_of_water", min = 1, max = 3, chance = 30 },
+    { id = "logs", min = 1, max = 5, chance = 40 },
+    { id = "grimy_tarromin", min = 1, max = 3, chance = 34 },
+    { id = "hammer", chance = 3 },
+    { id = "vial", min = 1, max = 3, chance = 10 },
+]
+
+[serum_208_reward]
+roll = 128
+drops = [
+    { id = "coins", min = 30, max = 40, chance = 30 },
+    { id = "grimy_tarromin", min = 2, max = 5, chance = 16 },
+    { id = "limestone_brick", min = 1, max = 5, chance = 14 },
+    { id = "swamp_paste", min = 10, max = 35, chance = 14 },
+    { id = "olive_oil_1", min = 2, max = 5, chance = 10 },
+    { id = "olive_oil_2", min = 2, max = 5, chance = 7 },
+    { id = "olive_oil_4", min = 1, max = 3, chance = 5 },
+    { id = "logs", min = 1, max = 5, chance = 5 },
+    { id = "olive_oil_3", min = 1, max = 3, chance = 4 },
+    { id = "bronze_key_red", chance = 4 },
+    { id = "oak_logs", min = 1, max = 5, chance = 4 },
+    { id = "bronze_key_crimson", chance = 3 },
+    { id = "bronze_key_brown", chance = 3 },
+    { id = "lean_snail", min = 1, max = 3, chance = 2 },
+    { id = "thin_snail", min = 1, max = 3, chance = 3 },
+    { id = "willow_logs", min = 1, max = 5, chance = 2 },
+    { id = "maple_logs", min = 1, max = 5, chance = 1 },
+    { id = "fat_snail", min = 1, max = 3, chance = 1 },
+]

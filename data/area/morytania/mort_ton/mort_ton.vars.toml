@@ -1,0 +1,8 @@
+# Serum 208 cures for good
+[ulsquire_shauncy_cured_permanently]
+format = "boolean"
+persist = true
+
+[razmire_keelgan_cured_permanently]
+format = "boolean"
+persist = true

@@ -2768,13 +2768,13 @@ max_range = 60
 #[.1242]
 #wander_range = 0
 
-[.phrin_shade_shade]
+[.phrin_shade]
 wander_range = 9
 
 [.riyl_shadow_shade_catacombs]
 wander_range = 9
 
-[.riyl_shade_shade]
+[.riyl_shade]
 wander_range = 9
 
 [.asyn_shadow_shade_catacombs]

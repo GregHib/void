@@ -28,6 +28,17 @@ add = ["strength_potion_3"]
 animation = "mixing_potion"
 message = "You mix the limpwurt root into your potion."
 
+# https://runescape.wiki/w/Serum_207?oldid=3892553
+[serum_207_finished]
+skill = "herblore"
+level = 15
+xp = 50.0
+ticks = 2
+remove = ["tarromin_potion_unf", "ashes"]
+add = ["serum_207_3"]
+animation = "mixing_potion"
+message = "You mix the ashes into your potion." # TODO proper message
+
 [stat_restore_potion_finished]
 skill = "herblore"
 level = 22

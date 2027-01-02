@@ -1,0 +1,7 @@
+# Sanctity * 0.1, lost on log out
+[flamtaer_sanctity]
+format = "int"
+
+# Successful repairs
+[flamtaer_repairs]
+format = "int"

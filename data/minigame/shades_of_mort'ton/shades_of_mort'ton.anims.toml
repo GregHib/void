@@ -1,0 +1,9 @@
+[shade_attack_wall]
+id = 1284
+
+[shade_spirit_ascend]
+id = 1308
+
+# Leans over the wall https://youtu.be/YjFjAm0NepE?t=334
+[repair_temple]
+id = 3676

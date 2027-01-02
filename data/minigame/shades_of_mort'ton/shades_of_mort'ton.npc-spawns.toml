@@ -1,0 +1,3 @@
+spawns = [
+  { id = "flamtaer_temple", x = 3506, y = 3316, members = true },
+]
