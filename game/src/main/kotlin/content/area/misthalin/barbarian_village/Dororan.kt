@@ -57,109 +57,135 @@ class Dororan : Script {
             }
         }
 
-        npcOperate("Talk-to", "dororan_after_quest") {
-            if (!questCompleted("gunnars_ground")) {
-                return@npcOperate
+        npcOperate("Talk-to", "dororan_after_quest2") {
+            if (questCompleted("gunnars_ground")) {
+                afterQuest()
             }
-            if (get("dororan_ruby_bracelet", 0) != 1) {
-                npc<Happy>("Come in, my friend, come in! There is another matter I could use your assistance with.")
-            } else if (get("dororan_dragonstone_necklace", 0) != 1) {
-                npc<Pleased>("I have another piece of jewellery to engrave.")
-            } else if (get("dororan_onyx_amulet", 0) != 1) {
-                npc<Pleased>("I have one last piece of jewellery to engrave.")
-            } else {
+        }
+    }
+
+    // https://runescape.wiki/w/Transcript:Dororan
+    // TODO the transcript was written later, the wording is unverified for January 2011
+    private suspend fun Player.afterQuest() {
+        when {
+            get("dororan_ruby_bracelet", 0) == 0 -> rubyBracelet()
+            get("dororan_dragonstone_necklace", 0) == 0 -> dragonstoneNecklace()
+            get("dororan_onyx_amulet", 0) == 0 -> onyxAmulet()
+            else -> {
                 npc<Pleased>("Thanks so much for everything you've done for us!")
                 npc<Pleased>("What can I do for you?")
-            }
-            if (get("dororan_ruby_bracelet", 0) != 1 || get("dororan_dragonstone_necklace", 0) != 1 || get("dororan_onyx_amulet", 0) != 1) {
-                choice {
-                    if (get("dororan_ruby_bracelet", 0) != 1) {
-                        option<Idle>("What is it?") {
-                            npc<Pleased>("I have some more jewellery for Gudrun and I need your help to engrave them.")
-                            choice {
-                                option<Idle>("What's the first piece?") {
-                                    npc<Pleased>("A magnificent ruby bracelet.")
-                                    npc<Happy>("'With beauty blessed.'")
-                                    choice {
-                                        option("Engrave the bracelet.") {
-                                            if (levels.get(Skill.Crafting) < 42) {
-                                                item("ruby_bracelet", "you need a Crafting level of at least 42 to engrave the ruby bracelet.")
-                                                npc<Disheartened>("That's a shame. Maybe you can try again another time.")
-                                                return@option
-                                            }
-                                            anim("engrave")
-                                            exp(Skill.Crafting, 2000.0)
-                                            set("dororan_ruby_bracelet", 1)
-                                            items("chisel", "ruby_bracelet", "You carefully engrave 'With beauty blessed' onto the ruby bracelet.")
-                                            npc<Happy>("Magnificent! Outstanding! I will give this to her immediately. Please, come back when you have time")
-                                        }
-                                        option("Don't engrave the bracelet.") {
-                                            npc<Disheartened>("That's a shame. Maybe you can try again another time.")
-                                        }
-                                    }
-                                }
-                                option<Idle>("I want to talk about something else.") {
-                                    npc<Pleased>("What can I do for you?")
-                                    someThingElse()
-                                }
-                                option<Idle>("I don't have time right now.")
-                            }
-                        }
-                    } else if (get("dororan_dragonstone_necklace", 0) != 1) {
-                        option<Idle>("What's this one?") {
-                            npc<Pleased>("A fine dragonstone necklace.")
-                            npc<Happy>("There's not much room...how about just 'Gudrun'?")
-                            choice {
-                                option("Engrave the necklace.") {
-                                    if (levels.get(Skill.Crafting) < 72) {
-                                        item("dragonstone_necklace", "you need a Crafting level of at least 72 to engrave the dragonstone necklace.")
-                                        npc<Disheartened>("That's a shame. Maybe you can try again another time.")
-                                        return@option
-                                    }
-                                    anim("engrave")
-                                    exp(Skill.Crafting, 10000.0)
-                                    set("dororan_dragonstone_necklace", 1)
-                                    items("chisel", "dragonstone_necklace", "You skillfully engrave 'Gudrun' onto the dragonstone necklace.")
-                                    npc<Happy>("Another astonishing piece of work! Please, come back later to see if I have other crafting tasks.")
-                                }
-                                option("Don't engrave the necklace.") {
-                                    npc<Disheartened>("That's a shame. Maybe you can try again another time.")
-                                }
-                            }
-                        }
-                    } else if (get("dororan_onyx_amulet", 0) != 1) {
-                        option<Idle>("What is it?") {
-                            npc<Pleased>("An onyx amulet!")
-                            npc<Happy>("'The most beautiful girl in the room.'")
-                            choice {
-                                option("Engrave the amulet.") {
-                                    if (levels.get(Skill.Crafting) < 90) {
-                                        item("onyx_amulet", "you need a Crafting level of at least 90 to engrave the onyx amulet.")
-                                        npc<Disheartened>("That's a shame. Maybe you can try again another time.")
-                                        return@option
-                                    }
-                                    anim("engrave")
-                                    exp(Skill.Crafting, 20000.0)
-                                    set("dororan_onyx_amulet", 1)
-                                    items("chisel", "onyx_amulet", "You expertly engrave 'The most beautiful girl in the room' onto the onyx amulet.")
-                                    npc<Happy>("That's fantastic! Excellent work.")
-                                }
-                                option("Don't engrave the amulet.") {
-                                    npc<Disheartened>("That's a shame. Maybe you can try again another time.")
-                                }
-                            }
-                        }
-                    }
-                    option<Idle>("I want to talk about something else.") {
-                        npc<Pleased>("What can I do for you?")
-                        someThingElse()
-                    }
-                    option<Idle>("I don't have time right now.")
-                }
-            } else {
                 someThingElse()
             }
         }
+    }
+
+    private suspend fun Player.rubyBracelet() {
+        if (get("dororan_engraving_declined", false)) {
+            tryAgain("ruby_bracelet") { engraveBracelet() }
+            return
+        }
+        npc<Happy>("Come in, my friend, come in! There is another matter I could use your assistance with.")
+        jewelleryMenu("What is it?") {
+            npc<Pleased>("I have some more jewellery for Gudrun and I need your help to engrave them.")
+            jewelleryMenu("What's the first piece?") {
+                npc<Pleased>("A magnificent ruby bracelet.")
+                engraveBracelet()
+            }
+        }
+    }
+
+    private suspend fun Player.dragonstoneNecklace() {
+        if (get("dororan_engraving_declined", false)) {
+            tryAgain("dragonstone_necklace") { engraveNecklace() }
+            return
+        }
+        npc<Pleased>("I have another piece of jewellery to engrave.")
+        jewelleryMenu("What's this one?") {
+            npc<Pleased>("A fine dragonstone necklace.")
+            engraveNecklace()
+        }
+    }
+
+    private suspend fun Player.onyxAmulet() {
+        if (get("dororan_engraving_declined", false)) {
+            tryAgain("onyx_amulet") { engraveAmulet() }
+            return
+        }
+        npc<Pleased>("I have one last piece of jewellery to engrave.")
+        jewelleryMenu("What is it?") {
+            npc<Pleased>("An onyx amulet!")
+            engraveAmulet()
+        }
+    }
+
+    private suspend fun Player.tryAgain(item: String, engrave: suspend Player.() -> Unit) {
+        npc<Quiz>("Do you want to try engraving the ${item.replace("_", " ")} again?")
+        jewelleryMenu("What do you want engraved on it?", engrave)
+    }
+
+    private suspend fun Player.jewelleryMenu(question: String, answer: suspend Player.() -> Unit) {
+        choice {
+            option<Idle>(question) {
+                answer()
+            }
+            option<Idle>("I want to talk about something else.") {
+                npc<Pleased>("What can I do for you?")
+                someThingElse()
+            }
+            option<Idle>("I don't have time right now.")
+        }
+    }
+
+    // Levels and experience: https://runescape.wiki/w/Dororan?oldid=3759600
+    private suspend fun Player.engraveBracelet() {
+        npc<Happy>("'With beauty blessed.'")
+        if (engraveJewellery("ruby_bracelet", 42, 2000.0, "You carefully engrave 'With beauty blessed' onto the ruby bracelet.")) {
+            npc<Happy>("Magnificent! Outstanding! I will give this to her immediately. Please, come back when you have time.")
+        }
+    }
+
+    private suspend fun Player.engraveNecklace() {
+        npc<Happy>("There's not much room...how about just 'Gudrun'?")
+        if (engraveJewellery("dragonstone_necklace", 72, 10000.0, "You skilfully engrave 'Gudrun' onto the dragonstone necklace.")) {
+            npc<Happy>("Another astonishing piece of work! Please, come back later to see if I have other crafting tasks.")
+        }
+    }
+
+    private suspend fun Player.engraveAmulet() {
+        npc<Happy>("'The most beautiful girl in the room.'")
+        if (engraveJewellery("onyx_amulet", 90, 20000.0, "You expertly engrave 'The most beautiful girl in the room' onto the onyx amulet.")) {
+            npc<Happy>("That's fantastic! Excellent work.")
+        }
+    }
+
+    private suspend fun Player.engraveJewellery(item: String, level: Int, experience: Double, message: String): Boolean {
+        val type = item.substringAfterLast("_")
+        var engraved = false
+        choice {
+            option("Engrave the $type.") {
+                if (levels.get(Skill.Crafting) < level) {
+                    item(item, "You need a Crafting level of at least $level to engrave the ${item.replace("_", " ")}.")
+                    declineEngraving()
+                    return@option
+                }
+                set("dororan_$item", 1)
+                clear("dororan_engraving_declined")
+                anim("engrave")
+                exp(Skill.Crafting, experience)
+                items("chisel", item, message)
+                engraved = true
+            }
+            option("Don't engrave the $type.") {
+                declineEngraving()
+            }
+        }
+        return engraved
+    }
+
+    private suspend fun Player.declineEngraving() {
+        // TODO unverified whether being told the level is too low also counts as declining
+        set("dororan_engraving_declined", true)
+        npc<Disheartened>("That's a shame. Maybe you can try again another time.")
     }
 
     suspend fun Player.poem() {
@@ -1175,30 +1201,58 @@ class Dororan : Script {
             }
             option<Idle>("I'd like to see the poem you wrote for Gunthor.") {
                 if (inventory.isFull()) {
-                    statement("You don't have room for the poem. Speak to Dororan again when you have room.")
+                    statement("You don't have room for the poem.")
                     return@option
                 }
-                inventory.add("gunnars_ground")
+                inventory.add("gunnars_ground_post_quest")
                 anim("pocket_item")
-                item("gunnars_ground", "Dororan gives you a copy of the poem.")
+                item("gunnars_ground_post_quest", "Dororan gives you a copy of the poem.")
                 npc<Pleased>("There you go!")
             }
-            if (!ownsItem("swanky_boots")) {
+            if (!ownsItem("swanky_boots") && !containsVarbit("poh_costume_room_ame_inv", "swanky_boots_poh")) {
                 option<Shock>("I seem to have mislaid my swanky boots.") {
-                    npc<Happy>("Not to worry! There are some left. Here you go.")
-                    if (inventory.isFull()) {
-                        statement("you don't have room for the boots.")
-                        return@option
-                    }
-                    anim("pocket_item")
-                    inventory.add("swanky_boots")
-                    item("swanky_boots", "Dororan gives you some more boots.")
-                    npc<Happy>("Be more careful with these ones! I don't have an infinite supply.")
+                    replaceBoots()
                 }
             }
             option<Idle>("Goodbye.") {
                 npc<Happy>("Goodbye!")
             }
+        }
+    }
+
+    private suspend fun Player.replaceBoots() {
+        // 11 free pairs on top of the quest reward, then each costs a ruby ring
+        // https://runescape.wiki/w/Swanky_boots?oldid=3819488
+        if (get("dororan_boots_replaced", 0) >= 11) {
+            tradeBoots()
+            return
+        }
+        npc<Happy>("Not to worry! There are some left. Here you go.")
+        if (!inventory.add("swanky_boots")) {
+            statement("You don't have room for the boots.")
+            return
+        }
+        inc("dororan_boots_replaced")
+        anim("pocket_item")
+        item("swanky_boots", "Dororan gives you some more boots.")
+        npc<Happy>("Be more careful with these ones! I don't have an infinite supply.")
+    }
+
+    private suspend fun Player.tradeBoots() {
+        npc<Disheartened>("You've exhausted my supply of boots!")
+        npc<Neutral>("I could rustle up another pair for you, but I'd have to trade for them.")
+        npc<Pleased>("I have been thinking of giving Gudrun a ruby ring. If you bring me one, I'll trade it for some more boots.")
+        choice {
+            if (inventory.contains("ruby_ring")) {
+                option<Idle>("Here's a ruby ring.") {
+                    if (inventory.replace("ruby_ring", "swanky_boots")) {
+                        items("ruby_ring", "swanky_boots", "You trade Dororan a ruby ring for the boots.")
+                    }
+                }
+            } else {
+                option<Idle>("I don't have one with me.")
+            }
+            option<Idle>("No thanks.")
         }
     }
 
