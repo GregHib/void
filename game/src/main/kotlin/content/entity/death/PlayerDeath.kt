@@ -21,6 +21,7 @@ import content.quest.instance
 import content.quest.instanceLogout
 import content.skill.prayer.getActivePrayerVarKey
 import content.skill.prayer.praying
+import content.skill.ranged.BoltPouch
 import content.skill.summoning.dismissFamiliar
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearHinted
@@ -138,6 +139,13 @@ class PlayerDeath : Script {
             pvpDrop && killer is Player -> 0
             tile in Areas["corporeal_beasts_lair"] -> TimeUnit.SECONDS.toTicks(210)
             else -> Gravestone.spawn(player, tile)
+        }
+        // A bolt pouch is always destroyed: https://runescape.wiki/w/Bolt_pouch?oldid=3825414
+        // TODO dropping the bolts held in it is a guess
+        if (player.inventory.remove("bolt_pouch")) {
+            for (bolts in BoltPouch.empty(player)) {
+                drop(player, bolts, tile, pvpDrop, killer, time)
+            }
         }
         // Drop everything
         drop(player, Item("bones"), tile, pvpDrop, killer, time)

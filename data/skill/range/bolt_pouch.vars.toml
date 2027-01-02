@@ -1,0 +1,15 @@
+[bolt_pouch_1]
+persist = true
+format = "string"
+
+[bolt_pouch_2]
+persist = true
+format = "string"
+
+[bolt_pouch_3]
+persist = true
+format = "string"
+
+[bolt_pouch_4]
+persist = true
+format = "string"

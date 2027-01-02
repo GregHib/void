@@ -1,0 +1,19 @@
+[bolt_pouch_amount_1]
+id = 2469
+persist = true
+format = "int"
+
+[bolt_pouch_amount_2]
+id = 2470
+persist = true
+format = "int"
+
+[bolt_pouch_amount_3]
+id = 2471
+persist = true
+format = "int"
+
+[bolt_pouch_amount_4]
+id = 2472
+persist = true
+format = "int"
