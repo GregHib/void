@@ -1,0 +1,6 @@
+[werewolf_stick_travel]
+id = 338
+delay = 30
+height = 40
+end_height = 36
+curve = 10

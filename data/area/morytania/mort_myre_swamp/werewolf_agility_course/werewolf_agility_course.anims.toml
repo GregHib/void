@@ -1,0 +1,23 @@
+[werewolf_goal_forward]
+id = 1598
+
+[werewolf_goal_backward]
+id = 1599
+
+[zipline_bite]
+id = 1601
+
+[zipline_slide]
+id = 1602
+
+[human_jump_hurdle]
+id = 1603
+
+[kick_skull_ball]
+id = 1606
+
+[werewolf_throw_stick]
+id = 6547
+
+[zipline_fall]
+id = 766

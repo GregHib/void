@@ -1,0 +1,49 @@
+# The goals in the order they have to be scored and the direction the ball has to go through them
+[skullball_goals]
+tile = "tile"
+direction = "dir"
+
+[.goal_1]
+tile = { x = 3555, y = 9870 }
+direction = "NORTH"
+
+[.goal_2]
+tile = { x = 3556, y = 9883 }
+direction = "NORTH"
+
+[.goal_3]
+tile = { x = 3558, y = 9891 }
+direction = "NORTH"
+
+[.goal_4]
+tile = { x = 3557, y = 9900 }
+direction = "NORTH"
+
+[.goal_5]
+tile = { x = 3558, y = 9906 }
+direction = "NORTH"
+
+[.goal_6]
+tile = { x = 3563, y = 9911 }
+direction = "EAST"
+
+[.goal_7]
+tile = { x = 3575, y = 9905 }
+direction = "SOUTH"
+
+[.goal_8]
+tile = { x = 3574, y = 9888 }
+direction = "SOUTH"
+
+[.goal_9]
+tile = { x = 3575, y = 9878 }
+direction = "SOUTH"
+
+[.goal_10]
+tile = { x = 3568, y = 9864 }
+direction = "WEST"
+
+# The hole in the cave wall
+[.final]
+tile = { x = 3563, y = 9866 }
+direction = "NORTH"

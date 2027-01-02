@@ -1,0 +1,50 @@
+[werewolf_course_ladder]
+id = 5130
+examine = "I can climb this."
+
+[werewolf_course_trapdoor_closed]
+id = 5131
+examine = "I wonder what's under it?"
+
+[werewolf_course_trapdoor_opened]
+id = 5132
+examine = "I wonder what's down there?"
+
+[werewolf_hurdle]
+id = 5133
+examine = "A hurdle."
+
+[werewolf_hurdle_right]
+id = 5134
+examine = "A hurdle."
+
+[werewolf_hurdle_left]
+id = 5135
+examine = "A hurdle."
+
+[werewolf_skull_slope]
+id = 5136
+examine = "A climbing wall made from skulls."
+
+[werewolf_zip_line]
+id = 5139
+examine = "A scary zip line for teeth?"
+
+[werewolf_zip_line_left]
+id = 5140
+examine = "A scary zip line for teeth?"
+
+[werewolf_zip_line_right]
+id = 5141
+examine = "A scary zip line for teeth?"
+
+[werewolf_goal]
+id = 5146
+
+[werewolf_pipe]
+id = 5152
+examine = "A pipe I can squeeze through."
+
+[werewolf_stepping_stone]
+id = 35996
+examine = "A very slippery stepping stone."
