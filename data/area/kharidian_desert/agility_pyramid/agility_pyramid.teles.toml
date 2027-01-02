@@ -1,0 +1,49 @@
+[agility_pyramid_stairs_up]
+option = "Climb-up"
+tile = { x = 3354, y = 2831 }
+delta = { y = 3, level = 1 }
+
+[agility_pyramid_stairs_down]
+option = "Climb-down"
+tile = { x = 3354, y = 2831, level = 1 }
+delta = { y = -3, level = -1 }
+
+[agility_pyramid_stairs_up]
+option = "Climb-up"
+tile = { x = 3356, y = 2833, level = 1 }
+delta = { y = 3, level = 1 }
+
+[agility_pyramid_stairs_down]
+option = "Climb-down"
+tile = { x = 3356, y = 2833, level = 2 }
+delta = { y = -3, level = -1 }
+
+[agility_pyramid_stairs_up]
+option = "Climb-up"
+tile = { x = 3358, y = 2835, level = 2 }
+delta = { y = 3, level = 1 }
+
+[agility_pyramid_stairs_down]
+option = "Climb-down"
+tile = { x = 3358, y = 2835, level = 3 }
+delta = { y = -3, level = -1 }
+
+[agility_pyramid_stairs_up]
+option = "Climb-up"
+tile = { x = 3360, y = 2837, level = 3 }
+delta = { x = -320, y = 1859, level = -1 }
+
+[agility_pyramid_stairs_down]
+option = "Climb-down"
+tile = { x = 3040, y = 4693, level = 2 }
+delta = { x = 320, y = -1859, level = 1 }
+
+[agility_pyramid_stairs_up]
+option = "Climb-up"
+tile = { x = 3042, y = 4695, level = 2 }
+delta = { y = 3, level = 1 }
+
+[agility_pyramid_stairs_down]
+option = "Climb-down"
+tile = { x = 3042, y = 4695, level = 3 }
+delta = { y = -3, level = -1 }

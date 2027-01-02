@@ -1,0 +1,71 @@
+[agility_pyramid_outer_rocks]
+id = 16535
+
+[agility_pyramid_inner_rocks]
+id = 16536
+
+[agility_pyramid_top_rocks]
+id = 10851
+
+[agility_pyramid_doorway]
+id = 10855
+
+[agility_pyramid_doorway_mirrored]
+id = 10856
+
+[agility_pyramid_stairs_up]
+id = 10857
+
+[agility_pyramid_stairs_down]
+id = 10858
+
+[agility_pyramid_low_wall]
+id = 10865
+
+[agility_pyramid_jump_gap]
+id = 10859
+
+[agility_pyramid_ledge]
+id = 10860
+
+[agility_pyramid_ledge_start_south]
+id = 10886
+
+[agility_pyramid_ledge_end_south]
+id = 10887
+
+[agility_pyramid_ledge_start_west]
+id = 10888
+
+[agility_pyramid_ledge_end_west]
+id = 10889
+
+[agility_pyramid_gap_start]
+id = 10861
+
+[agility_pyramid_gap_end]
+id = 10862
+
+[agility_pyramid_gap_start_wall]
+id = 10863
+
+[agility_pyramid_gap_end_wall]
+id = 10864
+
+[agility_pyramid_gap_start_south]
+id = 10882
+
+[agility_pyramid_gap_end_south]
+id = 10883
+
+[agility_pyramid_gap_start_west]
+id = 10884
+
+[agility_pyramid_gap_end_west]
+id = 10885
+
+[agility_pyramid_plank_start]
+id = 10868
+
+[agility_pyramid_plank_end]
+id = 10867

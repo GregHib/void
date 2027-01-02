@@ -1,0 +1,34 @@
+# Level the player is on, swaps the pushing block on levels 1 and 3 from scenery to a npc
+[agility_pyramid_level]
+id = 1550
+format = "int"
+
+[agility_pyramid_tilt_1]
+id = 1551
+format = "boolean"
+
+[agility_pyramid_tilt_2]
+id = 1552
+format = "boolean"
+
+[agility_pyramid_tilt_3]
+id = 1553
+format = "boolean"
+
+[agility_pyramid_tilt_4]
+id = 1554
+format = "boolean"
+
+[agility_pyramid_tilt_5]
+id = 1555
+format = "boolean"
+
+[agility_pyramid_top_taken]
+id = 1556
+format = "boolean"
+persist = true
+
+[agility_pyramid_met_simon]
+id = 1557
+format = "boolean"
+persist = true

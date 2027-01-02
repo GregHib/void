@@ -4,3 +4,9 @@ id = 892
 id = 891
 [vulture_attack]
 id = 890
+
+[agility_pyramid_block_slide]
+id = 1395
+
+[agility_pyramid_block_tilt]
+id = 1396

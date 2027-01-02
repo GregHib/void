@@ -1,0 +1,30 @@
+# https://runescape.wiki/w/Simon_Templeton?oldid=3968089
+[simon_templeton_artefacts]
+coins = "int"
+
+[.ivory_comb]
+coins = 50
+
+[.pottery_scarab]
+coins = 75
+
+[.pottery_statuette]
+coins = 100
+
+[.stone_seal]
+coins = 150
+
+[.stone_scarab]
+coins = 175
+
+[.stone_statuette]
+coins = 200
+
+[.gold_seal]
+coins = 750
+
+[.golden_scarab]
+coins = 1000
+
+[.golden_statuette]
+coins = 1250
