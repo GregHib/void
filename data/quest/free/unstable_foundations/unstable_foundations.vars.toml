@@ -1,0 +1,16 @@
+# The separate server marker avoids enrolling older saves with varp 281 < 1000.
+[unstable_foundations_active]
+format = "boolean"
+persist = true
+
+[unstable_foundations_task_hint_seen]
+format = "boolean"
+persist = true
+
+[unstable_foundations_supplies_explained]
+format = "boolean"
+persist = true
+
+[unstable_foundations_cabbage]
+format = "boolean"
+persist = true

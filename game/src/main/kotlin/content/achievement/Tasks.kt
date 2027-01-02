@@ -135,6 +135,7 @@ object Tasks {
         3015 -> player.hasMax(Skill.Attack, 65) || player.hasMax(Skill.Defence, 65)
         3031 -> player.summoningCombatLevel >= 48
         3034 -> player.levels.getMax(Skill.Strength) + player.levels.getMax(Skill.Attack) >= 130 || !player.hasMax(Skill.Attack, 99) || !player.hasMax(Skill.Strength, 99)
+        3522 -> unstableFoundationsStage(player) == 3522
         3500 -> unstableFoundationsStage(player) == 3500
         3501 -> unstableFoundationsStage(player) == 3501
         3505 -> unstableFoundationsStage(player) == 3505
@@ -151,10 +152,10 @@ object Tasks {
         3512 -> unstableFoundationsStage(player) == 3512
         3513 -> unstableFoundationsStage(player) == 3513
         3514 -> unstableFoundationsStage(player) == 3514
-        3515 -> player.getInt("unstable_foundations", "unstarted") in 135..160 && player["varbit_6495", 0] != 0 && player["varbit_6495", 0] != 1
-        3516 -> player.getInt("unstable_foundations", "unstarted") in 135..160 && player["varbit_6495", 0] != 2 && player["varbit_6495", 0] != 3
-        3517 -> player.getInt("unstable_foundations", "unstarted") >= 140 && player["varbit_6495", 0] != 0 && player["varbit_6495", 0] != 1 && !player.has(Skill.Woodcutting, 2)
-        3518 -> player.getInt("unstable_foundations", "unstarted") >= 140 && player["varbit_6495", 0] != 2 && player["varbit_6495", 0] != 3 && !player.has(Skill.Mining, 2)
+        3515 -> player.getInt("unstable_foundations", "unstarted") in 135..160 && player["unstable_foundations_route", 0] != 0 && player["unstable_foundations_route", 0] != 1
+        3516 -> player.getInt("unstable_foundations", "unstarted") in 135..160 && player["unstable_foundations_route", 0] != 2 && player["unstable_foundations_route", 0] != 3
+        3517 -> player.getInt("unstable_foundations", "unstarted") >= 140 && player["unstable_foundations_route", 0] != 0 && player["unstable_foundations_route", 0] != 1 && !player.has(Skill.Woodcutting, 2)
+        3518 -> player.getInt("unstable_foundations", "unstarted") >= 140 && player["unstable_foundations_route", 0] != 2 && player["unstable_foundations_route", 0] != 3 && !player.has(Skill.Mining, 2)
         3519 -> unstableFoundationsStage(player) == 3519
         3520 -> unstableFoundationsStage(player) == 3521 && player["varbit_6494", 0] <= 2
         3521 -> unstableFoundationsStage(player) == 3521 && player["varbit_6494", 0] == 5
@@ -233,6 +234,7 @@ object Tasks {
     private fun unstableFoundationsStage(player: Player): Int {
         val stage = player.getInt("unstable_foundations", "unstarted")
         when (stage) {
+            5, 6 -> return 3522
             7 -> return 3500
             9 -> return 3500
             10 -> return 3501
@@ -268,6 +270,7 @@ object Tasks {
             105 -> return 3512
             110 -> return 3512
             115 -> return 3512
+            117 -> return 3512
             120 -> return 3513
             123 -> return 3513
             125 -> return 3513

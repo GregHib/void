@@ -3,6 +3,7 @@ package content.achievement
 import content.area.misthalin.tutorial_island.inTutorial
 import content.entity.player.modal.Tab
 import content.entity.player.modal.tab
+import content.quest.free.unstable_foundations.inUnstableFoundations
 import content.quest.questCompleted
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
@@ -24,12 +25,12 @@ class TaskSystem : Script {
                 variables.data["introducing_explorer_jack_task"] = "completed"
                 sendVariable("introducing_explorer_jack_task")
             }
-            // The client treats anyone who hasn't finished it as being in the tutorial, blocking chat filters and closing tabs
-            if (!inTutorial) {
+            // Outside either tutorial, the client needs the completed quest varp to unlock normal gameplay.
+            if (!inTutorial && !inUnstableFoundations) {
                 set("unstable_foundations", "completed")
             }
             // Not persisted and only set by area events, which don't fire outside lumbridge and draynor on login
-            set("task_area", "dnd_activities")
+            set("task_area", if (inUnstableFoundations) "unstable_foundations" else "dnd_activities")
         }
 
         interfaceOpened("task_system") {
@@ -40,7 +41,7 @@ class TaskSystem : Script {
             if (contains("task_dont_show_again")) {
                 sendVariable("task_dont_show_again")
             }
-            if (get("introducing_explorer_jack_task", "unstarted") != "completed") {
+            if (!inUnstableFoundations && get("introducing_explorer_jack_task", "unstarted") != "completed") {
                 set("task_pinned", 3520) // Talk to explorer jack
                 set("task_pin_slot", 1)
             }
@@ -129,11 +130,15 @@ class TaskSystem : Script {
             open("world_map")
         }
 
+        variableSet("task_pinned,unstable_foundations") { _, _, _ ->
+            if (inUnstableFoundations) refreshSlots(this)
+        }
+
         variableSet("task_pin_slot,task_area,*_task") { key, _, to ->
             if (key == "task_pin_slot" || key == "task_area") {
                 refreshSlots(this)
             } else if (key.endsWith("_task") && (to == true || to == "completed")) {
-                if (inTutorial) {
+                if (inTutorial || inUnstableFoundations) {
                     // Tasks can't be earned on Tutorial Island; roll it back so it stays available.
                     clear(key)
                     return@variableSet

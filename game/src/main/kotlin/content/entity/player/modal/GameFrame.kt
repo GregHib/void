@@ -1,6 +1,7 @@
 package content.entity.player.modal
 
 import content.area.misthalin.tutorial_island.TutorialIsland
+import content.quest.free.unstable_foundations.UnstableFoundations
 import net.pearx.kasechange.toSnakeCase
 import net.pearx.kasechange.toTitleCase
 import world.gregs.voidps.engine.Script
@@ -47,7 +48,7 @@ class GameFrame : Script {
 
     fun openGameFrame(player: Player) {
         for (name in components) {
-            if (!TutorialIsland.unlockedTab(player, if (name.endsWith("_spellbook")) "modern_spellbook" else name)) {
+            if (!TutorialIsland.unlockedTab(player, if (name.endsWith("_spellbook")) "modern_spellbook" else name) || !UnstableFoundations.unlockedTab(player, name)) {
                 player.interfaces.sendVisibility(player.interfaces.gameFrame, tabComponent(name), false)
                 continue
             }

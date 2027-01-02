@@ -1,0 +1,108 @@
+[unstable_pillar_left]
+id = 45564
+
+[unstable_pillar_right]
+id = 45565
+
+[unstable_pillar_unprepared]
+id = 45566
+
+[unstable_pillar_oiled]
+id = 45567
+
+[unstable_pillar_fused]
+id = 45568
+
+[unstable_pillar_lit]
+id = 45569
+
+[unstable_pillar_burned]
+id = 45570
+
+[unstable_rock_1]
+id = 45571
+
+[unstable_rock_1_mine]
+id = 45573
+
+[unstable_rock_2]
+id = 45574
+
+[unstable_rock_2_mine]
+id = 45576
+
+[unstable_rock_3]
+id = 45577
+
+[unstable_rock_3_mine]
+id = 45579
+
+[unstable_rock_4]
+id = 45580
+
+[unstable_rock_4_mine]
+id = 45582
+
+[unstable_rock_5]
+id = 45583
+
+[unstable_rock_5_mine]
+id = 45585
+
+[unstable_root_1]
+id = 45586
+
+[unstable_root_1_chop]
+id = 45588
+
+[unstable_root_2]
+id = 45589
+
+[unstable_root_2_chop]
+id = 45591
+
+[unstable_root_3]
+id = 45592
+
+[unstable_root_3_chop]
+id = 45594
+
+[unstable_blockage_rock]
+id = 45595
+
+[unstable_blockage_rock_open]
+id = 45597
+
+[unstable_blockage_roots]
+id = 45598
+
+[unstable_blockage_roots_open]
+id = 45600
+
+[unstable_wall]
+id = 45603
+
+[unstable_wall_ramp]
+id = 45601
+
+[unstable_wall_state]
+id = 45604
+
+[unstable_bag]
+id = 45783
+
+[unstable_ladder]
+id = 45784
+
+[unstable_bowl]
+id = 45795
+
+
+[unstable_wall_high]
+id = 45602
+
+[unstable_bowl_empty]
+id = 1758
+
+[unstable_bowl_filled]
+id = 1761

@@ -138,6 +138,9 @@ id = 52
 [.stats_done]
 id = 64
 
+[.close_icon]
+id = 74
+
 [.close]
 id = 75
 

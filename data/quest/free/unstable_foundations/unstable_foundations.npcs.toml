@@ -1,3 +1,18 @@
 [sir_vant_unstable_foundations]
 id = 7942
 examine = "A White Knight from Falador."
+
+[unstable_sir_vant_door]
+id = 8852
+
+[unstable_squire]
+id = 8857
+
+[unstable_dragon]
+id = 8858
+
+[unstable_dragon_sleeping]
+id = 8861
+
+[unstable_roddeck]
+id = 8863

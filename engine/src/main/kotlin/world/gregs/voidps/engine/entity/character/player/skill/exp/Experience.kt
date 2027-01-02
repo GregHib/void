@@ -13,6 +13,18 @@ class Experience(
 ) {
 
     lateinit var player: Player
+    private var limits: MutableMap<Skill, Int>? = null
+
+    /** Temporary activity-specific ceiling, applied before any XP or level event. */
+    fun limit(skill: Skill, maximum: Double) {
+        val cap = (maximum * 10.0).toInt()
+        val limits = limits ?: mutableMapOf<Skill, Int>().also { limits = it }
+        limits[skill] = cap
+        if (direct(skill) > cap) set(skill, cap)
+    }
+    fun clearLimits() {
+        limits = null
+    }
 
     /**
      * Per-player experience multiplier applied on top of the "world.experienceRate" setting.
@@ -31,9 +43,11 @@ class Experience(
     fun set(skill: Skill, experience: Int) {
         if (experience in 0..MAXIMUM_EXPERIENCE && !blocked.contains(skill)) {
             val previous = direct(skill)
-            this.experience[skill.ordinal] = experience
+            val capped = experience.coerceAtMost(limits?.get(skill) ?: MAXIMUM_EXPERIENCE)
+            if (limits?.containsKey(skill) == true && capped == previous) return
+            this.experience[skill.ordinal] = capped
             update(skill, previous)
-            AuditLog.event(player, "set_exp", skill, experience)
+            AuditLog.event(player, "set_exp", skill, capped)
         }
     }
 

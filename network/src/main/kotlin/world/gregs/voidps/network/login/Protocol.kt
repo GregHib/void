@@ -39,6 +39,8 @@ object Protocol {
     const val PROJECTILE_ADD = 15
     const val SOUND_EFFECT = 103
     const val MIDI_SOUND = 106
+    const val SPEECH_SOUND = 11
+    const val STOP_SPEECH = 35
     const val PLAY_MUSIC = 85
     const val INTERFACE_WINDOW = 102
     const val PLAYER_UPDATING = 105

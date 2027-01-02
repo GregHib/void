@@ -1,0 +1,24 @@
+[unstable_foundations_bowl]
+id = 6487
+format = "int"
+persist = true
+
+[unstable_foundations_route]
+id = 6495
+format = "int"
+persist = true
+
+[unstable_foundations_pillar_left]
+id = 6496
+format = "int"
+persist = true
+
+[unstable_foundations_pillar_right]
+id = 6497
+format = "int"
+persist = true
+
+[unstable_foundations_account_type]
+id = 4895
+format = "int"
+persist = true

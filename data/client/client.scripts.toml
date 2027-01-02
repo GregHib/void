@@ -115,6 +115,10 @@ id = 3985
 [task_main_list_filter_set]
 id = 3986
 
+[task_summary_refresh]
+id = 3977
+params = ["task index"]
+
 [task_summary_accordion]
 id = 4000
 
