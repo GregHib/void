@@ -140,9 +140,17 @@ examine = "There's something caught in it."
 
 [rabbit_snare_inverse]
 id = 19336
+examine = "There's something caught in it."
+
+# Source: https://oldschool.runescape.wiki/w/Rabbit_hole?oldid=15159121
+[rabbit_hole]
+id = 19337
+examine = "Who knows what lies within..."
+
+[rabbitless_hole]
+id = 19338
 
 # Snare trap — triggered states (creature caught inside)
-examine = "There's something caught in it."
 
 [snare_crimson_swift]
 id = 19180

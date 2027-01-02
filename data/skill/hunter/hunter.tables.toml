@@ -17,6 +17,7 @@ npc = "hunting_ojibway_trap_npc"
 #fail = "rabbit_snare_fail"
 #setup_anim = "lay_trap_small"
 #take_down_anim = "lay_trap_small"
+level = 27
 items = ["rabbit_snare"]
 #collapse_ticks = 104
 #collapse_message = "The snare that you placed has fallen over."
