@@ -2,6 +2,7 @@ package content.quest.free.gunnars_ground
 
 import WorldTest
 import content.quest.quest
+import dialogueContinue
 import dialogueOption
 import itemOnItem
 import npcOption
@@ -11,8 +12,10 @@ import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
+import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.entity.character.player.skill.level.Level
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.clear
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.type.Tile
@@ -288,5 +291,64 @@ class GunnarsGroundTest : WorldTest() {
         assertEquals(1, player.inventory.count("swanky_boots"))
         assertEquals(1, player.inventory.count("antique_lamp_gunnars_ground"))
         assertEquals(playerCraftingExp + 300, player.experience.get(Skill.Crafting))
+    }
+
+    @Test
+    fun `Dororan finishes the quest after the recital`() {
+        val player = createAfterRecital()
+        val craftingExp = player.experience.get(Skill.Crafting)
+
+        player.npcOption(NPCs.find(Tile(3083, 3417), "dororan_after_cutscene"), "Talk-to")
+        tick(5)
+        player.skipDialogues()
+        player.dialogueOption(1)
+        player.skipDialogues()
+        tick(6)
+
+        assertEquals("completed", player.quest("gunnars_ground"))
+        assertEquals(5, player["quest_points", 0])
+        assertEquals(1, player.inventory.count("swanky_boots"))
+        assertEquals(1, player.inventory.count("antique_lamp_gunnars_ground"))
+        assertEquals(craftingExp + 300, player.experience.get(Skill.Crafting))
+    }
+
+    @Test
+    fun `Quest reward is given once after returning with room for it`() {
+        val player = createAfterRecital()
+        player.inventory.add("bronze_dagger", 27)
+
+        player.npcOption(NPCs.find(Tile(3083, 3417), "dororan_after_cutscene"), "Talk-to")
+        tick(5)
+        player.skipDialogues()
+        player.dialogueOption(1)
+        player.dialogueContinue(3)
+        assertEquals("dialogue_message2", player.dialogue) // No room for the reward
+        player.skipDialogues()
+
+        assertEquals("gunnars_ground", player.quest("gunnars_ground"))
+        assertEquals(0, player.inventory.count("swanky_boots"))
+
+        player.inventory.clear()
+        player.npcOption(NPCs.find(Tile(3082, 3417), "gudrun_after_cutscene"), "Talk-to")
+        tick(5)
+        player.skipDialogues()
+        player.dialogueOption(1)
+        player.skipDialogues()
+        tick(6)
+
+        assertEquals("completed", player.quest("gunnars_ground"))
+        assertEquals(5, player["quest_points", 0])
+        assertEquals(1, player.inventory.count("swanky_boots"))
+        assertEquals(1, player.inventory.count("antique_lamp_gunnars_ground"))
+    }
+
+    private fun createAfterRecital(): Player {
+        val player = createPlayer(Tile(3084, 3417))
+        player["gunnars_ground"] = "gunnars_ground"
+        player["dororan"] = "hidden"
+        player["gudrun"] = "hidden"
+        player["dororan_after_cutscene"] = "shown"
+        player["gudrun_after_cutscene"] = "shown"
+        return player
     }
 }

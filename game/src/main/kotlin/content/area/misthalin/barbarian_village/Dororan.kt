@@ -7,7 +7,9 @@ import content.quest.quest
 import content.quest.questCompleted
 import content.quest.refreshQuestJournal
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.client.instruction.handle.interactNpc
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.noInterest
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -16,6 +18,7 @@ import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.carriesItem
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.replace
+import world.gregs.voidps.type.Tile
 
 class Dororan : Script {
 
@@ -51,9 +54,10 @@ class Dororan : Script {
                 "one_more_poem" -> oneMore()
                 "poem_done" -> poemDone()
                 "poem", "recital" -> poem()
-                "completed" -> {
-                }
-                else -> unstarted()
+                // Either of them can be spoken to, Gudrun starts their shared closing dialogue
+                // https://runescape.wiki/w/Gunnar's_Ground?oldid=3816712
+                "gunnars_ground" -> interactNpc(NPCs.find(Tile(3082, 3417), "gudrun_after_cutscene"), "Talk-to")
+                "unstarted" -> unstarted()
             }
         }
 
