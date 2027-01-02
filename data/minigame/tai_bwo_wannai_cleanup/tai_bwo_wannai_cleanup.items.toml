@@ -424,6 +424,7 @@ farming_level = 29
 farming_crop = "cadantine"
 farming_xp = 105.0
 farming_patch = "herb"
+heals = 0
 examine = "Plant this in a herb patch to grow Goutweed."
 
 [gout_tuber_noted]

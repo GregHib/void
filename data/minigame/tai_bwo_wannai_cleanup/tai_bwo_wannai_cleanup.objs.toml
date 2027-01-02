@@ -1,0 +1,96 @@
+[light_jungle_1]
+id = 9010
+examine = "This has broad leaves."
+
+[light_jungle_2]
+id = 9011
+examine = "This has broad leaves."
+
+[light_jungle_3]
+id = 9012
+examine = "This has broad leaves."
+
+[light_jungle_4]
+id = 9013
+examine = "This has broad leaves."
+
+[light_jungle_cleared]
+id = 9014
+examine = "This has been chopped away."
+
+[medium_jungle_1]
+id = 9015
+examine = "This has broad leaves."
+
+[medium_jungle_2]
+id = 9016
+examine = "This has broad leaves."
+
+[medium_jungle_3]
+id = 9017
+examine = "This has broad leaves."
+
+[medium_jungle_4]
+id = 9018
+examine = "This has broad leaves."
+
+[medium_jungle_cleared]
+id = 9019
+examine = "This has been chopped away."
+
+[dense_jungle_1]
+id = 9020
+examine = "This has broad leaves."
+
+[dense_jungle_2]
+id = 9021
+examine = "This has broad leaves."
+
+[dense_jungle_3]
+id = 9022
+examine = "This has broad leaves."
+
+[dense_jungle_4]
+id = 9023
+examine = "This has broad leaves."
+
+[dense_jungle_cleared]
+id = 9024
+examine = "This has been chopped away."
+
+[village_fence_rotten]
+id = 9025
+examine = "A damaged wooden fence."
+
+[village_fence_partial]
+id = 9026
+examine = "A damaged wooden fence."
+
+[village_fence_short]
+id = 9027
+examine = "A damaged wooden fence."
+
+[village_fence_medium]
+id = 9028
+examine = "A damaged wooden fence."
+
+[village_fence]
+id = 9029
+examine = "A wooden fence."
+
+# The rock holds three gems and loses one of its colours each time it is mined
+[gem_rock_tai_bwo_wannai_1]
+id = 9030
+examine = "A rocky outcrop." # TODO proper examine
+
+[gem_rock_tai_bwo_wannai_2]
+id = 9031
+examine = "A rocky outcrop." # TODO proper examine
+
+[gem_rock_tai_bwo_wannai_3]
+id = 9032
+examine = "A rocky outcrop." # TODO proper examine
+
+[gout_tuber_plant]
+id = 9033
+examine = "Many plants such as this usually have exotic tubers."

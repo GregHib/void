@@ -263,6 +263,16 @@ examine = "A vicious warrior."
 drop_table = "tribesman"
 max_hit_stab = 40
 
+[tribesman_tai_bwo_wannai]
+id = 2497
+clone = "tribesman"
+combat_def = "tribesman"
+drop_table = "tribesman_tai_bwo_wannai"
+
+[tribesman_tai_bwo_wannai_hidden]
+id = 2496
+clone = "tribesman"
+
 [tinsay_karamja_2]
 id = 1165
 

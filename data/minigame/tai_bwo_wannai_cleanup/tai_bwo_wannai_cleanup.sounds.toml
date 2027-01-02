@@ -1,0 +1,62 @@
+[broodoo_victim_hit]
+id = 1266
+
+[broodoo_victim_appear]
+id = 1267
+
+[broodoo_victim_cure]
+id = 1268
+
+[find_gem_rock]
+id = 1270
+
+[large_mosquito_appear]
+id = 1271
+
+[mosquito_swarm_level_17_appear]
+id = 1272
+
+[mosquito_swarm_level_20_appear]
+id = 1273
+
+[prepare_wood]
+id = 1274
+
+[repair_fence]
+id = 1275
+
+[repair_fence_end]
+id = 1276
+
+[insect_repellent]
+id = 1277
+
+[bush_snake_appear]
+id = 1278
+
+[jungle_spider_appear]
+id = 1279
+
+[spider_on_stick_make]
+id = 1280
+
+[tribesman_appear]
+id = 1281
+
+[find_gout_tuber]
+id = 1282
+
+[trading_sticks]
+id = 1283
+
+[machete_fail]
+id = 1285
+
+[machete_slash]
+id = 1286
+
+[jungle_shake]
+id = 1287
+
+[jungle_hack_success]
+id = 1288

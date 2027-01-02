@@ -127,6 +127,11 @@ hitpoints = 500
 att = 35
 str = 37
 def = 35
+style = "stab"
+max_hit_melee = 50
+hunt_mode = "cowardly"
+slayer_xp = 50.0
+combat_def = "giant_spider"
 examine = "A very dangerous looking spider, with its fangs unsheathed."
 categories = ["spiders"]
 

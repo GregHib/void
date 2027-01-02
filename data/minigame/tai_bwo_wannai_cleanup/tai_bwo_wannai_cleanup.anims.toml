@@ -1,0 +1,80 @@
+[jungle_shake]
+id = 2380
+
+[jungle_hack_success]
+id = 2387
+
+[jungle_hack_fail]
+id = 2388
+
+[jungle_surprise_stepback]
+id = 2390
+
+[machete_chop]
+id = 2382
+
+[opal_machete_chop]
+id = 6085
+
+[jade_machete_chop]
+id = 6086
+
+[red_topaz_machete_chop]
+id = 6087
+
+[machete_repair_fence]
+id = 2385
+
+[opal_machete_repair_fence]
+id = 2421
+
+[jade_machete_repair_fence]
+id = 2424
+
+[red_topaz_machete_repair_fence]
+id = 2427
+
+[machete_repair_fence_end]
+id = 2386
+
+[opal_machete_repair_fence_end]
+id = 2422
+
+[jade_machete_repair_fence_end]
+id = 2425
+
+[red_topaz_machete_repair_fence_end]
+id = 2428
+
+[machete_prepare_wood]
+id = 2389
+
+[opal_machete_prepare_wood]
+id = 2429
+
+[jade_machete_prepare_wood]
+id = 2430
+
+[red_topaz_machete_prepare_wood]
+id = 2431
+
+[spider_on_stick_make]
+id = 2393
+
+[use_insect_repellent]
+id = 2394
+
+[jungle_spider_surprise]
+id = 5333
+ticks = 2
+
+[bush_snake_surprise]
+id = 2392
+ticks = 2
+
+[tribesman_surprise]
+id = 2400
+ticks = 3
+
+[broodoo_victim_dance]
+id = 2401
