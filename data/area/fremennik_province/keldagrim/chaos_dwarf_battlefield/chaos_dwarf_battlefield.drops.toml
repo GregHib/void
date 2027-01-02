@@ -151,44 +151,47 @@ type = "all"
 drops = [
     { id = "bones" },
     { table = "chaos_dwogre_secondary" },
+    { table = "chaos_dwogre_tertiary" },
+    { table = "chaos_dwogre_charms", members = true },
 ]
 
+# Source: https://runescape.wiki/w/Chaos_dwogre
+# Early 2011 drops: https://runescape.wiki/w/Chaos_dwogre?oldid=3791736
 [chaos_dwogre_secondary]
-roll = 1045
+roll = 148
 drops = [
-    { id = "chaos_rune", amount = 20, chance = 64 },
-    { id = "strawberry_seed", chance = 64 },
-    { id = "limpwurt_seed", chance = 64 },
-    { id = "belladonna_seed", chance = 64 },
-    { id = "watermelon_seed", chance = 64 },
-    { id = "toadflax_seed", chance = 64 },
-    { id = "jangerberry_seed", chance = 64 },
-    { id = "marrentill_seed", chance = 64 },
-    { id = "tarromin_seed", chance = 64 },
-    { id = "harralander_seed", chance = 64 },
-    { id = "muddy_key", chance = 64 },
-    { id = "mithril_bar", chance = 64 },
-    { id = "mithril_longsword", chance = 32 },
-    { id = "mithril_sq_shield", chance = 32 },
-    { id = "poison_ivy_seed", chance = 32 },
-    { id = "lantadyme_seed", chance = 32 },
-    { id = "rune_javelin", amount = 5, chance = 6 },
-    { id = "ranarr_seed", chance = 6 },
-    { id = "spirit_weed_seed", chance = 6 },
-    { id = "kwuarm_seed", chance = 6 },
-    { id = "avantoe_seed", chance = 6 },
-    { id = "snapdragon_seed", chance = 6 },
-    { id = "torstol_seed", chance = 6 },
-    { id = "uncut_sapphire", chance = 6 },
-    { id = "uncut_emerald", chance = 6 },
-    { id = "uncut_ruby", chance = 6 },
-    { id = "uncut_diamond", chance = 6 },
-    { id = "nature_talisman", chance = 6 },
-    { id = "starved_ancient_effigy", chance = 6 },
-    { id = "dragon_pickaxe", chance = 2 },
-    { id = "dragon_spear", chance = 2 },
-    { id = "rune_spear", chance = 2 },
-    { id = "shield_left_half", chance = 2 },
-    { id = "loop_half_of_a_key", chance = 2 },
-    { id = "tooth_half_of_a_key", chance = 2 },
+    { id = "nature_rune", amount = 18, chance = 6 },
+    { id = "chaos_rune", amount = 20, chance = 5 },
+    { id = "death_rune", amount = 6, chance = 5 },
+    { id = "cosmic_rune", amount = 6, chance = 5 },
+    { id = "law_rune", amount = 6, chance = 5 },
+    { id = "air_rune", amount = 24, chance = 3 },
+    { id = "water_rune", amount = 10 },
+    { table = "uncommon_seed_drop_table", chance = 20 },
+    { id = "coins", amount = 92, chance = 40 },
+    { id = "coins", amount = 47, chance = 18 },
+    { id = "coins", amount = 25, chance = 13 },
+    { id = "coins", amount = 250, chance = 5 },
+    { id = "coins", amount = 550, chance = 2 },
+    { id = "muddy_key", chance = 7 },
+    { id = "mithril_bar", chance = 6 },
+    { id = "mithril_sq_shield" },
+    { id = "mithril_longsword" },
+    { table = "gem_drop_table", chance = 5 },
+]
+
+[chaos_dwogre_tertiary]
+roll = 5000
+drops = [
+    { id = "dragon_pickaxe" }, # 1/5,000 before the update on 20 July 2026
+    { id = "starved_ancient_effigy", chance = 29 },
+]
+
+[chaos_dwogre_charms]
+roll = 100000
+drops = [
+    { id = "gold_charm", chance = 32537 },
+    { id = "green_charm", chance = 2324 },
+    { id = "crimson_charm", chance = 2324 },
+    { id = "blue_charm", chance = 465 },
 ]
