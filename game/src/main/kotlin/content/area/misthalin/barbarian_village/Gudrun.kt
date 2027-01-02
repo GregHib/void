@@ -10,7 +10,6 @@ import content.quest.startCutscene
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.clearCamera
 import world.gregs.voidps.engine.client.instruction.handle.interactNpc
-import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.moveCamera
 import world.gregs.voidps.engine.client.turnCamera
 import world.gregs.voidps.engine.client.ui.open
@@ -51,25 +50,23 @@ class Gudrun : Script {
                     meetChieftain()
                 }
                 "show_gudrun" -> showGudrun()
+                "completed" -> afterQuest()
                 else -> unstarted()
             }
         }
+    }
 
-        npcOperate("Talk-to", "gudrun_after_quest") {
-            when (quest("gunnars_ground")) {
-                "completed" -> {
-                    npc<Happy>("Hello!")
-                    choice {
-                        option<Idle>("I want to ask you something.") {
-                            npc<Quiz>("Of course, what is it?")
-                            menu()
-                        }
-                        option<Idle>("Just passing through.") {
-                            npc<Happy>("Goodbye!")
-                        }
-                    }
-                }
-                else -> message("error")
+    // https://runescape.wiki/w/Transcript:Gudrun
+    // TODO the transcript was written later, the wording is unverified for January 2011
+    private suspend fun Player.afterQuest() {
+        npc<Happy>("Hello!")
+        choice {
+            option<Idle>("I want to ask you something.") {
+                npc<Quiz>("Of course, what is it?")
+                menu()
+            }
+            option<Idle>("Just passing through.") {
+                npc<Happy>("Goodbye.")
             }
         }
     }
@@ -513,7 +510,7 @@ class Gudrun : Script {
     suspend fun Player.menu() {
         choice {
             option<Idle>("How are things with Dororan?") {
-                npc<Pleased>("I really like him. he's funny, vulnerable and nothing like my people.")
+                npc<Pleased>("I really like him. He's funny, vulnerable and nothing like my people.")
                 choice {
                     option<Idle>("You're going to stay together then?") {
                         npc<Happy>("Of course!")
@@ -524,7 +521,7 @@ class Gudrun : Script {
                         menu()
                     }
                     option<Idle>("Goodbye.") {
-                        npc<Happy>("Oh, Goodbye!")
+                        npc<Happy>("Oh, goodbye!")
                     }
                 }
             }
@@ -532,9 +529,22 @@ class Gudrun : Script {
                 npc<Idle>("I don't know. Papa said the previous owners left it to him. I don't know why they would do that.")
                 theory()
             }
-            option<Idle>("Goodbye.") {
-                npc<Happy>("Oh, Goodbye!")
+            if (get("dororan_ruby_bracelet", 0) == 1) {
+                option<Idle>("Did you like your present?") {
+                    present()
+                }
             }
+            option<Idle>("Goodbye.") {
+                npc<Happy>("Oh, goodbye!")
+            }
+        }
+    }
+
+    private suspend fun Player.present() {
+        when {
+            get("dororan_onyx_amulet", 0) == 1 -> npc<Happy>("I love my new onyx amulet! Aren't these things really expensive? 'The most beautiful girl in the room.' Dororan is so sweet! Now, whichever room I'm in, I know I'm the most beautiful!")
+            get("dororan_dragonstone_necklace", 0) == 1 -> npc<Happy>("I love this dragonstone necklace he got for me! Isn't it wonderful? I might have it enchanted, so I can easily visit Al Kharid.")
+            else -> npc<Happy>("Look at this ruby bracelet he got for me! 'With beauty blessed.' When I recited that line to papa, it took my breath away.")
         }
     }
 
@@ -549,7 +559,7 @@ class Gudrun : Script {
                 menu()
             }
             option<Idle>("Goodbye.") {
-                npc<Happy>("Oh, Goodbye!")
+                npc<Happy>("Oh, goodbye!")
             }
         }
     }
@@ -561,7 +571,7 @@ class Gudrun : Script {
                 menu()
             }
             option<Idle>("Goodbye.") {
-                npc<Happy>("Oh, Goodbye!")
+                npc<Happy>("Oh, goodbye!")
             }
         }
     }

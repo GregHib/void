@@ -1693,6 +1693,8 @@ variables = [
   "dororan_ruby_bracelet",
   "dororan_dragonstone_necklace",
   "dororan_onyx_amulet",
+  "dororan_engraving_declined",
+  "dororan_boots_replaced",
 ]
 items = [
   "ring_from_jeffery",

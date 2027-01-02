@@ -9,7 +9,7 @@ import world.gregs.voidps.engine.inv.carriesItem
 class GunnarsGround : Script {
 
     init {
-        itemOption("Read", "gunnars_ground") {
+        itemOption("Read", "gunnars_ground,gunnars_ground_post_quest") {
             letterScroll(
                 "Gunnar's Ground",
                 listOf(

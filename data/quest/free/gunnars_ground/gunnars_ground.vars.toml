@@ -1,11 +1,19 @@
 [dororan_ruby_bracelet]
-format = "boolean"
+format = "int"
 persist = true
 
 [dororan_dragonstone_necklace]
-format = "boolean"
+format = "int"
 persist = true
 
 [dororan_onyx_amulet]
+format = "int"
+persist = true
+
+[dororan_engraving_declined]
 format = "boolean"
+persist = true
+
+[dororan_boots_replaced]
+format = "int"
 persist = true
