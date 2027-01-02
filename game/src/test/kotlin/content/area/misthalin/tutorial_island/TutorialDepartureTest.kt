@@ -4,6 +4,9 @@ import WorldTest
 import content.entity.player.starterKit
 import dialogueOption
 import interfaceOption
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verifyOrder
 import npcOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -11,8 +14,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import skipDialogues
 import world.gregs.voidps.engine.data.Settings
+import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.network.login.protocol.encode.openInterface
 import world.gregs.voidps.type.Tile
 
 class TutorialDepartureTest : WorldTest() {
@@ -48,6 +53,28 @@ class TutorialDepartureTest : WorldTest() {
         assertTrue(player.inventory.contains("bronze_hatchet"), "starter kit missing")
         // The spell does the travelling, landing in the lumbridge_teleport area.
         assertTrue(player.tile.x in 3221..3222 && player.tile.y in 3217..3220, "expected Lumbridge, was ${player.tile}")
+    }
+
+    @Test
+    fun `Chat keeps updating after the tutorial ends`() {
+        mockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        try {
+            val (player, client) = createClient("leaver", Tile(3142, 3088))
+            player.startTutorial(TutorialIsland.lastStage)
+            tick(3) // Logging in reloads the chat too
+
+            player.interfaceOption("modern_spellbook", "lumbridge_home_teleport", "Cast")
+            tick(40)
+
+            assertFalse(player.inTutorial)
+            // The client hangs the hooks which redraw the chat on the filter buttons when it loads the chat
+            verifyOrder {
+                client.openInterface(any(), any(), InterfaceDefinitions.get("filter_buttons").id)
+                client.openInterface(any(), any(), InterfaceDefinitions.get("chat_background").id)
+            }
+        } finally {
+            unmockkStatic("world.gregs.voidps.network.login.protocol.encode.InterfaceEncodersKt")
+        }
     }
 
     @Test
