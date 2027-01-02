@@ -3,6 +3,7 @@ package content.entity.npc.shop
 import com.github.michaelbull.logging.InlineLogger
 import content.entity.npc.shop.general.GeneralStores
 import net.pearx.kasechange.toTitleCase
+import world.gregs.voidps.cache.config.data.InventoryDefinition
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.ui.close
 import world.gregs.voidps.engine.client.ui.open
@@ -55,8 +56,8 @@ class ShopOpen(val inventoryDefinitions: InventoryDefinitions) : Script {
             interfaceOptions.unlockAll("shop", "sample", 0 until sample.size * 5)
 
             set("main_inventory", definition.id)
+            sendAmounts(this, definition)
             val main = openShopInventory(this, id)
-            sendAmounts(this, main)
             interfaceOptions.unlockAll("shop", "stock", 0 until main.size * 6)
 
             interfaces.sendVisibility("shop", "store", id.endsWith("general_store"))
@@ -66,12 +67,6 @@ class ShopOpen(val inventoryDefinitions: InventoryDefinitions) : Script {
         interfaceRefresh("shop_side") {
             interfaceOptions.send("shop_side", "inventory")
             interfaceOptions.unlockAll("shop_side", "inventory", 0 until 28)
-        }
-
-        slotChanged { (inventory, index, item) ->
-            if (contains("shop") && get("shop", "") == inventory) {
-                set("amount_$index", if (item.isNotEmpty()) item.amount.coerceAtLeast(1) else 0)
-            }
         }
     }
 
@@ -100,9 +95,12 @@ class ShopOpen(val inventoryDefinitions: InventoryDefinitions) : Script {
         }
     }
 
-    fun sendAmounts(player: Player, inventory: Inventory) {
-        for ((index, item) in inventory.items.withIndex()) {
-            player["amount_$index"] = if (item.isNotEmpty()) item.amount.coerceAtLeast(1) else 0
+    /**
+     * Sends how much of each item a full shop has, which prices are based on
+     */
+    private fun sendAmounts(player: Player, definition: InventoryDefinition) {
+        for (index in 0 until definition.length) {
+            player["amount_$index"] = definition.amounts?.getOrNull(index) ?: 0
         }
     }
 }

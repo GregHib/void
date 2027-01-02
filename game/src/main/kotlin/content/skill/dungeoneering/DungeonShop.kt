@@ -103,7 +103,7 @@ class DungeonShop : Script {
             val price = buyPrice(item)
             // https://youtu.be/tg1Kf4iAkN4?t=337
             player["shop_currency"] = "rusty_coins"
-            ShopBuy.buy(player, item, amount, price, deficient = "You can't afford that many.")
+            ShopBuy.buy(player, item, amount, { price }, deficient = "You can't afford that many.")
         }
 
         private fun buyPrice(item: Item): Int = item.def.cost * item.def[Params.DUNGEONEERING_SHOP_MULTIPLIER, 100] / 100
