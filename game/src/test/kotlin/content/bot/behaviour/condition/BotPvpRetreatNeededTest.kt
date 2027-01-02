@@ -46,6 +46,16 @@ class BotPvpRetreatNeededTest {
     }
 
     @Test
+    fun `Returns true when the only food is a rock cake`() {
+        ItemDefinitions.set(
+            arrayOf(ItemDefinition(id = 100, options = arrayOf("Eat"))),
+            mapOf("dwarven_rock_cake" to 0),
+        )
+        player.inventory.add("dwarven_rock_cake")
+        assertTrue(condition.check(player))
+    }
+
+    @Test
     fun `Returns true when single-combat and inventory has no eat-able items`() {
         ItemDefinitions.set(
             arrayOf(ItemDefinition(id = 200, options = arrayOf("Wield"))),
