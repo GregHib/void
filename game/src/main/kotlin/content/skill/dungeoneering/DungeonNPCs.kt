@@ -1,7 +1,9 @@
 package content.skill.dungeoneering
 
 import com.github.michaelbull.logging.InlineLogger
+import org.rsmod.game.pathfinder.PathFinder
 import org.rsmod.game.pathfinder.flag.CollisionFlag
+import world.gregs.voidps.cache.definition.data.NPCDefinition
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.data.definition.Tables
@@ -9,6 +11,7 @@ import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.combatLevel
 import world.gregs.voidps.engine.entity.character.player.skill.level.Interpolation
 import world.gregs.voidps.engine.entity.obj.remove
+import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.map.collision.CollisionStrategyProvider
 import world.gregs.voidps.engine.map.collision.random
 import world.gregs.voidps.type.Direction
@@ -99,7 +102,7 @@ object DungeonNPCs {
                 "rand_npc_spawn_5x5" -> Rectangle(spawn.tile, 5, 5)
                 else -> continue
             }
-            val tile = rect.random(CollisionStrategyProvider.get(def), def.size, CollisionFlag.BLOCK_NPCS)
+            val tile = spawnTile(DungeonRoom.dungeonRoomBounds(dungeon.tile(room)), rect, def)
             if (tile == null) {
                 logger.warn { "Failed to find dungeoneering spawn combat=$total, zone=${room.zone} spawns=$npcSpawns" }
                 continue
@@ -109,6 +112,22 @@ object DungeonNPCs {
             total -= def.combat
             room.monsters++
         }
+    }
+
+    /**
+     * Rooms only have one [placeholder] but monsters are spread over the whole of it, https://youtu.be/C5G4sXKrVSI?t=375
+     * has two monsters nine tiles apart as the door opens. Estimated that any tile which can be reached is equally likely.
+     */
+    private fun spawnTile(room: Rectangle, placeholder: Rectangle, def: NPCDefinition): Tile? {
+        val collision = CollisionStrategyProvider.get(def)
+        val pathFinder = get<PathFinder>()
+        repeat(20) {
+            val tile = room.random(collision, def.size, CollisionFlag.BLOCK_NPCS) ?: return null
+            if (pathFinder.findPath(level = tile.level, srcX = placeholder.minX, srcZ = placeholder.minY, destX = tile.x, destZ = tile.y, moveNear = false).success) {
+                return tile
+            }
+        }
+        return placeholder.random(collision, def.size, CollisionFlag.BLOCK_NPCS)
     }
 
     /**
