@@ -68,3 +68,7 @@ examine = "I can climb these stairs."
 [ahoy_tower_stairs_lv1_top]
 id = 5281
 examine = "They go down."
+
+[port_phasmatys_brewery_ladder]
+id = 7433
+examine = "Goes up and down!"

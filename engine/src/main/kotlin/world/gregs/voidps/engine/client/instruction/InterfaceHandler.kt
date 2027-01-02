@@ -36,6 +36,7 @@ class InterfaceHandler(
                     item = Item(ItemDefinitions.get(expected).stringId)
                 }
                 id == "common_item_costs" -> item = Item(ItemDefinitions.get(itemId).stringId)
+                id == "gnome_cocktails" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "surprise_exam_pattern" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "costume_reward_select" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "poh_bookcase" -> item = Item(ItemDefinitions.get(itemId).stringId)

@@ -196,6 +196,7 @@ examine = "Glough's girlfriend."
 
 [barman_tree_gnome_stronghold]
 id = 849
+shop = "blurberrys_bar"
 examine = "He serves cocktails."
 
 [trainer_nacklepen]

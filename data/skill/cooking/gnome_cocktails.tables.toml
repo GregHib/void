@@ -1,0 +1,107 @@
+# https://runescape.wiki/w/Gnome_cooking?oldid=3662366
+# Ingredients are in the order of the "gnome_cocktails" interface, which also counts them
+[gnome_cocktails]
+row_id = "item"
+level = "int"
+mixed = "item"
+ingredients = "list<item>"
+amounts = "list<int>"
+dummies = "list<item>"
+
+[.fruit_blast]
+level = 6
+mixed = "mixed_blast"
+ingredients = ["pineapple", "lemon", "orange"]
+amounts = [1, 1, 1]
+dummies = ["pineapple_dummy", "lemon_dummy", "orange_dummy"]
+
+[.pineapple_punch]
+level = 8
+mixed = "mixed_punch"
+ingredients = ["pineapple", "orange", "lemon"]
+amounts = [2, 1, 1]
+dummies = ["pineapple_dummy", "orange_dummy", "lemon_dummy"]
+
+[.wizard_blizzard]
+level = 18
+mixed = "mixed_blizzard"
+ingredients = ["vodka", "gin", "orange", "lime", "lemon"]
+amounts = [2, 1, 1, 1, 1]
+dummies = ["bottle_dummy", "bottle_dummy", "orange_dummy", "lemon_dummy", "lemon_dummy"]
+
+[.short_green_guy]
+level = 20
+mixed = "mixed_sgg"
+ingredients = ["vodka", "lime"]
+amounts = [1, 3]
+dummies = ["bottle_dummy", "lemon_dummy"]
+
+[.drunk_dragon]
+level = 32
+mixed = "mixed_dragon_shaker"
+ingredients = ["vodka", "gin", "dwellberries"]
+amounts = [1, 1, 1]
+dummies = ["bottle_dummy", "bottle_dummy", "dwellberries_dummy"]
+
+[.chocolate_saturday]
+level = 33
+mixed = "mixed_saturday_shaker"
+ingredients = ["whisky", "equa_leaves", "bucket_of_milk", "chocolate_bar"]
+amounts = [1, 1, 1, 1]
+dummies = ["bottle_dummy", "equa_leaves_dummy", "milk_dummy", "chocolate_bar_dummy"]
+
+[.blurberry_special]
+level = 37
+mixed = "mixed_blurberry_special"
+ingredients = ["vodka", "brandy", "gin", "orange", "lemon"]
+amounts = [1, 1, 1, 1, 2]
+dummies = ["bottle_dummy", "bottle_dummy", "bottle_dummy", "orange_dummy", "lemon_dummy"]
+
+# Mixing gives 30 of each drink's total experience and finishing it the rest, https://oldschool.runescape.wiki/w/Mixed_blast
+[gnome_cocktail_garnishes]
+row_id = "item"
+xp = "int"
+xp_default = 0
+garnishes = "list<item>"
+garnishes_default = []
+product = "item"
+
+[.mixed_blast]
+xp = 200
+garnishes = ["lemon_slices"]
+product = "fruit_blast"
+
+[.mixed_punch]
+xp = 400
+garnishes = ["lime_chunks", "pineapple_chunks", "orange_slices"]
+product = "pineapple_punch"
+
+[.mixed_blizzard]
+xp = 800
+garnishes = ["pineapple_chunks", "lime_slices"]
+product = "wizard_blizzard"
+
+[.mixed_sgg]
+xp = 900
+garnishes = ["lime_slices", "equa_leaves"]
+product = "short_green_guy"
+
+[.mixed_dragon_shaker]
+product = "mixed_dragon_poured"
+
+[.mixed_dragon_poured]
+garnishes = ["pineapple_chunks", "pot_of_cream"]
+product = "mixed_dragon_garnished"
+
+[.mixed_saturday_shaker]
+product = "mixed_saturday_poured"
+
+[.mixed_saturday_heated]
+xp = 1400
+garnishes = ["chocolate_dust", "pot_of_cream"]
+product = "chocolate_saturday"
+
+[.mixed_blurberry_special]
+xp = 1500
+garnishes = ["lemon_chunks", "orange_chunks", "equa_leaves", "lime_slices"]
+product = "blurberry_special"

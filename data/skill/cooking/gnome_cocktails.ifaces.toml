@@ -1,0 +1,98 @@
+[gnome_cocktails]
+id = 436
+
+[.wizard_blizzard]
+id = 3
+
+[.wizard_blizzard_ingredient_1]
+id = 4
+
+[.wizard_blizzard_ingredient_2]
+id = 5
+
+[.wizard_blizzard_ingredient_3]
+id = 6
+
+[.wizard_blizzard_ingredient_4]
+id = 7
+
+[.wizard_blizzard_ingredient_5]
+id = 8
+
+[.short_green_guy]
+id = 16
+
+[.short_green_guy_ingredient_1]
+id = 17
+
+[.short_green_guy_ingredient_2]
+id = 18
+
+[.fruit_blast]
+id = 23
+
+[.fruit_blast_ingredient_1]
+id = 24
+
+[.fruit_blast_ingredient_2]
+id = 25
+
+[.fruit_blast_ingredient_3]
+id = 26
+
+[.pineapple_punch]
+id = 32
+
+[.pineapple_punch_ingredient_1]
+id = 33
+
+[.pineapple_punch_ingredient_2]
+id = 35
+
+[.pineapple_punch_ingredient_3]
+id = 34
+
+[.drunk_dragon]
+id = 41
+
+[.drunk_dragon_ingredient_1]
+id = 42
+
+[.drunk_dragon_ingredient_2]
+id = 43
+
+[.drunk_dragon_ingredient_3]
+id = 44
+
+[.chocolate_saturday]
+id = 50
+
+[.chocolate_saturday_ingredient_1]
+id = 51
+
+[.chocolate_saturday_ingredient_2]
+id = 52
+
+[.chocolate_saturday_ingredient_3]
+id = 53
+
+[.chocolate_saturday_ingredient_4]
+id = 54
+
+[.blurberry_special]
+id = 61
+
+[.blurberry_special_ingredient_1]
+id = 62
+
+[.blurberry_special_ingredient_2]
+id = 63
+
+[.blurberry_special_ingredient_3]
+id = 64
+
+[.blurberry_special_ingredient_4]
+id = 65
+
+[.blurberry_special_ingredient_5]
+id = 66

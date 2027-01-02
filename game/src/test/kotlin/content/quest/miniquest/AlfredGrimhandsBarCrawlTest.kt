@@ -6,6 +6,7 @@ import dialogueOption
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
+import skipDialogues
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
@@ -61,7 +62,7 @@ internal class AlfredGrimhandsBarCrawlTest : WorldTest() {
         bartender = findNpc(player, "blurberry")
         player.npcOption(bartender, 0) // Talk-to
         tick(2)
-        player.dialogueContinue(3)
+        player.skipDialogues()
         player.dialogueOption("line2") // Doing bar crawl
         player.dialogueContinue(2)
         assertEquals(940, player.inventory.count("coins"))
@@ -73,7 +74,7 @@ internal class AlfredGrimhandsBarCrawlTest : WorldTest() {
         bartender = findNpc(player, "blurberry")
         player.npcOption(bartender, 0) // Talk-to
         tickIf { player.dialogue == null }
-        player.dialogueContinue(3)
+        player.skipDialogues()
         player.dialogueOption("line2") // Doing bar crawl
         player.dialogueOption("continue")
         assertEquals(940, player.inventory.count("coins"))
@@ -85,7 +86,7 @@ internal class AlfredGrimhandsBarCrawlTest : WorldTest() {
         bartender = findNpc(player, "blurberry")
         player.npcOption(bartender, 0) // Talk-to
         tickIf { player.dialogue == null }
-        player.dialogueContinue(3)
+        player.skipDialogues()
         player.dialogueOption("line2") // Doing bar crawl
         player.dialogueOption("continue")
         assertEquals(940, player.inventory.count("coins"))

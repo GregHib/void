@@ -2,6 +2,7 @@ spawns = [
 # 11423
   { id = "rake", x = 2852, y = 10191, delay = 100, members = true },
 # 11679
+  { id = "empty_pot", x = 2918, y = 10191, level = 1, delay = 100, members = true },
   { id = "broken_glass", x = 2916, y = 10222, delay = 100, members = true },
   { id = "broken_glass", x = 2913, y = 10222, delay = 100, members = true },
   { id = "broken_glass", x = 2913, y = 10225, delay = 100, members = true },

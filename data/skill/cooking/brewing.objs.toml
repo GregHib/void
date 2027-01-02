@@ -1,0 +1,359 @@
+[farming_applebarrel_empty]
+id = 7403
+examine = "An empty barrel."
+
+[farming_applebarrel_mush]
+id = 7404
+examine = "A barrel full of mushed apples."
+
+[farming_applebarrel_tap]
+id = 7406
+examine = "This tap runs from the apple crushing barrel."
+
+[mourning_orchard_applebarrel_empty]
+id = 8807
+examine = "An empty barrel."
+
+[mourning_orchard_applebarrel_mush]
+id = 8808
+examine = "A barrel full of mushed apples."
+
+[mourning_orchard_applebarrel_tap]
+id = 8737
+examine = "This tap runs from the apple crushing barrel."
+
+[ale_barrel_empty]
+id = 7407
+examine = "An empty ale barrel."
+
+[ale_barrel_bad_ale]
+id = 7408
+examine = "A barrel of bad ale."
+
+[ale_barrel_unfinished_ale]
+id = 7409
+examine = "A barrel of unfermented liquid."
+
+[ale_barrel_bad_cider]
+id = 7410
+examine = "A barrel of bad cider."
+
+[ale_barrel_dwarven_stout]
+id = 7411
+examine = "A barrel of Dwarven Stout."
+
+[ale_barrel_dwarven_stout_mature]
+id = 7412
+examine = "A barrel of mature Dwarven Stout."
+
+[ale_barrel_asgarnian_ale]
+id = 7413
+examine = "A barrel of Asgarnian Ale."
+
+[ale_barrel_asgarnian_ale_mature]
+id = 7414
+examine = "A barrel of mature Asgarnian Ale."
+
+[ale_barrel_greenmans_ale]
+id = 7415
+examine = "A barrel of Greenmans Ale."
+
+[ale_barrel_greenmans_ale_mature]
+id = 7416
+examine = "A barrel of mature Greenmans Ale."
+
+[ale_barrel_wizards_mind_bomb]
+id = 7417
+examine = "A barrel of Wizards Mind Bomb."
+
+[ale_barrel_wizards_mind_bomb_mature]
+id = 7418
+examine = "A barrel of mature Wizards Mind Bomb."
+
+[ale_barrel_dragon_bitter]
+id = 7419
+examine = "A barrel of Dragon Bitter."
+
+[ale_barrel_dragon_bitter_mature]
+id = 7420
+examine = "A barrel of mature Dragon Bitter."
+
+[ale_barrel_moonlight_mead]
+id = 7421
+examine = "A barrel of Moonlight Mead."
+
+[ale_barrel_moonlight_mead_mature]
+id = 7422
+examine = "A barrel of mature Moonlight Mead."
+
+[ale_barrel_axemans_folly]
+id = 7423
+examine = "A barrel of Axeman's Folly."
+
+[ale_barrel_axemans_folly_mature]
+id = 7424
+examine = "A barrel of mature Axeman's Folly."
+
+[ale_barrel_chefs_delight]
+id = 7425
+examine = "A barrel of Chef's Delight."
+
+[ale_barrel_chefs_delight_mature]
+id = 7426
+examine = "A barrel of mature Chef's Delight."
+
+[ale_barrel_slayers_respite]
+id = 7427
+examine = "A barrel of Slayer's Respite."
+
+[ale_barrel_slayers_respite_mature]
+id = 7428
+examine = "A barrel of mature Slayer's Respite."
+
+[ale_barrel_cider]
+id = 7429
+examine = "A barrel of Cider."
+
+[ale_barrel_cider_mature]
+id = 7430
+examine = "A barrel of mature Cider."
+
+[brewing_barrel_1]
+id = 7431
+
+[brewing_barrel_2]
+id = 7432
+
+[brewing_vat_1]
+id = 7494
+
+[brewing_vat_2]
+id = 7495
+
+[vat_empty]
+id = 7437
+examine = "This vat is empty."
+
+[vat_water]
+id = 7438
+examine = "This vat is filled with water."
+
+[vat_bad_ale]
+id = 7439
+examine = "This vat is filled with bad ale."
+
+[vat_bad_cider]
+id = 7440
+examine = "This vat is filled with bad cider."
+
+[vat_barley]
+id = 7441
+examine = "This vat contains a mixture of water and barley malt."
+
+[brewing_valve_1]
+id = 7442
+examine = "This controls the flow of ale to the barrel."
+
+[brewing_valve_2]
+id = 7443
+examine = "This controls the flow of ale to the barrel."
+
+[vat_dwarven_stout_hops]
+id = 7444
+examine = "This vat contains a mixture of water, barley malt, and Hammerstone hops."
+
+[vat_dwarven_stout_brewing_1]
+id = 7445
+examine = "Dwarven Stout is fermenting in this vat."
+
+[vat_dwarven_stout_brewing_2]
+id = 7446
+examine = "Dwarven Stout is fermenting in this vat."
+
+[vat_dwarven_stout_normal]
+id = 7447
+examine = "This vat is filled with Dwarven Stout."
+
+[vat_dwarven_stout_mature]
+id = 7448
+examine = "This vat is filled with mature Dwarven Stout."
+
+[vat_asgarnian_ale_hops]
+id = 7449
+examine = "This vat contains a mixture of water, barley malt, and Asgarnian hops."
+
+[vat_asgarnian_ale_brewing_1]
+id = 7450
+examine = "Asgarnian Ale is fermenting in this vat."
+
+[vat_asgarnian_ale_brewing_2]
+id = 7451
+examine = "Asgarnian Ale is fermenting in this vat."
+
+[vat_asgarnian_ale_normal]
+id = 7452
+examine = "This vat is filled with Asgarnian Ale."
+
+[vat_asgarnian_ale_mature]
+id = 7453
+examine = "This vat is filled with mature Asgarnian Ale."
+
+[vat_greenmans_ale_hops]
+id = 7454
+examine = "This vat contains a mixture of water, barley malt, and Harralander."
+
+[vat_greenmans_ale_brewing_1]
+id = 7455
+examine = "Greenmans Ale is fermenting in this vat."
+
+[vat_greenmans_ale_brewing_2]
+id = 7456
+examine = "Greenmans Ale is fermenting in this vat."
+
+[vat_greenmans_ale_normal]
+id = 7457
+examine = "This vat is filled with Greenmans Ale."
+
+[vat_greenmans_ale_mature]
+id = 7458
+examine = "This vat is filled with mature Greenmans Ale."
+
+[vat_wizards_mind_bomb_hops]
+id = 7459
+examine = "This vat contains a mixture of water, barley malt, and Yanillian hops."
+
+[vat_wizards_mind_bomb_brewing_1]
+id = 7460
+examine = "Wizards Mind Bomb is fermenting in this vat."
+
+[vat_wizards_mind_bomb_brewing_2]
+id = 7461
+examine = "Wizards Mind Bomb is fermenting in this vat."
+
+[vat_wizards_mind_bomb_normal]
+id = 7462
+examine = "This vat is filled with Wizards Mind Bomb."
+
+[vat_wizards_mind_bomb_mature]
+id = 7463
+examine = "This vat is filled with mature Wizards Mind Bomb."
+
+[vat_dragon_bitter_hops]
+id = 7464
+examine = "This vat contains a mixture of water, barley malt, and Krandorian hops."
+
+[vat_dragon_bitter_brewing_1]
+id = 7465
+examine = "Dragon Bitter is fermenting in this vat."
+
+[vat_dragon_bitter_brewing_2]
+id = 7466
+examine = "Dragon Bitter is fermenting in this vat."
+
+[vat_dragon_bitter_normal]
+id = 7467
+examine = "This vat is filled with Dragon Bitter."
+
+[vat_dragon_bitter_mature]
+id = 7468
+examine = "This vat is filled with mature Dragon Bitter."
+
+[vat_moonlight_mead_hops]
+id = 7469
+examine = "This vat contains a mixture of water, barley malt, and Bittercap mushrooms."
+
+[vat_moonlight_mead_brewing_1]
+id = 7470
+examine = "Moonlight Mead is fermenting in this vat."
+
+[vat_moonlight_mead_brewing_2]
+id = 7471
+examine = "Moonlight Mead is fermenting in this vat."
+
+[vat_moonlight_mead_normal]
+id = 7472
+examine = "This vat is filled with Moonlight Mead."
+
+[vat_moonlight_mead_mature]
+id = 7473
+examine = "This vat is filled with mature Moonlight Mead."
+
+[vat_axemans_folly_hops]
+id = 7474
+examine = "This vat contains a mixture of water, barley malt, and oak roots."
+
+[vat_axemans_folly_brewing_1]
+id = 7475
+examine = "Axeman's Folly is fermenting in this vat."
+
+[vat_axemans_folly_brewing_2]
+id = 7476
+examine = "Axeman's Folly is fermenting in this vat."
+
+[vat_axemans_folly_normal]
+id = 7477
+examine = "This vat is filled with Axeman's Folly."
+
+[vat_axemans_folly_mature]
+id = 7478
+examine = "This vat is filled with mature Axeman's Folly."
+
+[vat_chefs_delight_hops]
+id = 7479
+examine = "This vat contains a mixture of water, barley malt, and chocolate dust."
+
+[vat_chefs_delight_brewing_1]
+id = 7480
+examine = "Chef's Delight is fermenting in this vat."
+
+[vat_chefs_delight_brewing_2]
+id = 7481
+examine = "Chef's Delight is fermenting in this vat."
+
+[vat_chefs_delight_normal]
+id = 7482
+examine = "This vat is filled with Chef's Delight."
+
+[vat_chefs_delight_mature]
+id = 7483
+examine = "This vat is filled with mature Chef's Delight."
+
+[vat_slayers_respite_hops]
+id = 7484
+examine = "This vat contains a mixture of water, barley malt, and Wildblood hops."
+
+[vat_slayers_respite_brewing_1]
+id = 7485
+examine = "Slayer's Respite is fermenting in this vat."
+
+[vat_slayers_respite_brewing_2]
+id = 7486
+examine = "Slayer's Respite is fermenting in this vat."
+
+[vat_slayers_respite_normal]
+id = 7487
+examine = "This vat is filled with Slayer's Respite."
+
+[vat_slayers_respite_mature]
+id = 7488
+examine = "This vat is filled with mature Slayer's Respite."
+
+[vat_cider_hops]
+id = 7489
+examine = "This vat contains some apple mush."
+
+[vat_cider_brewing_1]
+id = 7490
+examine = "Cider is fermenting in this vat."
+
+[vat_cider_brewing_2]
+id = 7491
+examine = "Cider is fermenting in this vat."
+
+[vat_cider_normal]
+id = 7492
+examine = "This vat is filled with cider."
+
+[vat_cider_mature]
+id = 7493
+examine = "This vat is filled with mature cider."

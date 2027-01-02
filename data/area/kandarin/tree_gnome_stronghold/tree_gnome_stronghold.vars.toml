@@ -1,0 +1,4 @@
+# The cocktail Blurberry is waiting for, one of started, fruit_blast, pineapple_punch, wizard_blizzard, short_green_guy or completed
+[blurberry_training]
+format = "string"
+persist = true
