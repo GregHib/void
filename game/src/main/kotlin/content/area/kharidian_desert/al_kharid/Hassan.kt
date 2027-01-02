@@ -30,8 +30,8 @@ class Hassan : Script {
                 }
                 "prince_ali_disguise" -> {
                     npc<Neutral>("You have the eternal gratitude for the Emir for rescuing his son. I am authorised to pay you 700 coins.")
-                    if (!inventory.add("coins")) {
-                        statement("Leela tries to give you a reward, but you don't have enough room for it.") // TODO proper message
+                    if (!inventory.add("coins", 700)) {
+                        statement("Hassan tries to give you a reward, but you don't have enough room for it.") // TODO proper message
                         return@npcOperate
                     }
                     jingle("quest_complete_1")

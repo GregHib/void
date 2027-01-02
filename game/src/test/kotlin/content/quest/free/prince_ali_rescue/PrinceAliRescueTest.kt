@@ -9,12 +9,15 @@ import itemOnNpc
 import npcOption
 import objectOption
 import org.junit.jupiter.api.Test
+import skipDialogues
+import world.gregs.voidps.engine.client.ui.closeInterfaces
 import world.gregs.voidps.engine.client.ui.dialogue
 import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.obj.GameObjects
 import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -249,5 +252,52 @@ class PrinceAliRescueTest : WorldTest() {
         tick()
         player.dialogueContinue()
         assertEquals("completed", player.quest("prince_ali_rescue"))
+        assertEquals(700, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Quest isn't completed until there is room for the reward`() {
+        val player = createPlayer(Tile(3302, 3164))
+        player["prince_ali_rescue"] = "prince_ali_disguise"
+        player.inventory.add("bronze_dagger", 28)
+        val hassan = NPCs.find(Tile(3302, 3163), "hassan")
+
+        player.npcOption(hassan, "Talk-to")
+        tick()
+        player.skipDialogues()
+        assertEquals("prince_ali_disguise", player.quest("prince_ali_rescue"))
+        assertEquals(0, player["quest_points", 0])
+        assertFalse(player.inventory.contains("coins"))
+
+        player.inventory.remove("bronze_dagger")
+        player.npcOption(hassan, "Talk-to")
+        tick()
+        player.skipDialogues()
+        assertEquals("completed", player.quest("prince_ali_rescue"))
+        assertEquals(3, player["quest_points", 0])
+        assertEquals(700, player.inventory.count("coins"))
+    }
+
+    @Test
+    fun `Reward is added once to coins in a full inventory`() {
+        val player = createPlayer(Tile(3302, 3164))
+        player["prince_ali_rescue"] = "prince_ali_disguise"
+        player.inventory.add("coins", 5)
+        player.inventory.add("bronze_dagger", 27)
+        val hassan = NPCs.find(Tile(3302, 3163), "hassan")
+
+        player.npcOption(hassan, "Talk-to")
+        tick()
+        player.skipDialogues()
+        assertEquals("completed", player.quest("prince_ali_rescue"))
+        assertEquals(705, player.inventory.count("coins"))
+
+        tick(2)
+        player.closeInterfaces()
+        player.npcOption(hassan, "Talk-to")
+        tick()
+        player.skipDialogues()
+        assertEquals(705, player.inventory.count("coins"))
+        assertEquals(3, player["quest_points", 0])
     }
 }
