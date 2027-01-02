@@ -1,7 +1,7 @@
 [ivory_shredflesh_cursed]
 id = 11352
 examine = "A cursed ivory version of General Shredflesh."
-drop_table = "ivory_shredflesh_cursed"
+drop_table = "ivory_ork_cursed"
 hitpoints = 1000
 att = 98
 str = 98
@@ -12,7 +12,7 @@ hunt_mode = "cowardly"
 [ivory_gromblod_cursed]
 id = 11353
 examine = "A cursed ivory version of General Gromblod."
-drop_table = "ivory_gromblod_cursed"
+drop_table = "ivory_ork_cursed"
 hitpoints = 1000
 att = 92
 str = 92
@@ -23,7 +23,7 @@ hunt_mode = "cowardly"
 [ivory_breegth_cursed]
 id = 11354
 examine = "A cursed ivory version of General Breegth."
-drop_table = "ivory_bre_egth_cursed"
+drop_table = "ivory_ork_cursed"
 hitpoints = 1000
 att = 1
 str = 1
