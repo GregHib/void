@@ -54,3 +54,7 @@ examine = "That white dot looks like an eye!"
 
 [molanisk_wall_empty]
 id = 22544
+
+[dorgesh_sandpit]
+id = 22726
+examine = "A sandpit used for glassmaking."

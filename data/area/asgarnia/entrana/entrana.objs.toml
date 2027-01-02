@@ -25,3 +25,7 @@ examine = "A large single door."
 [magic_door_closed]
 id = 2407
 examine = "The door is closed."
+
+[sandpit]
+id = 2645
+examine = "A tray of sand."

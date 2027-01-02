@@ -73,3 +73,7 @@ examine = "A wall jutting out into the path."
 [dairy_churn_zanaris]
 id = 12011
 examine = "Used to make dairy products."
+
+[fairykit_sandpit]
+id = 1344
+examine = "A tray of sand."
