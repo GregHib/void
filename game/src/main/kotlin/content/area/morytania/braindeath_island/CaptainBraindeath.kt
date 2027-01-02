@@ -400,7 +400,7 @@ class CaptainBraindeath : Script {
         npc<Neutral>("Arr, well I want ye to get outside and grow some Blindweed.")
         npc<Neutral>("Best be careful, ${ladOrLass()}, fer them pirates will skin ye alive if they catch ye.")
         when {
-            get("farming_blindweed_patch_braindeath_island", 0) >= 4 -> {
+            get("farming_blindweed_patch_braindeath_island", "weeds_3").startsWith("blindweed") -> {
                 npc<Happy>("Ye'll need ter keep an eye on yer plants, ${ladOrLass()}.")
                 npc<Neutral>("Wouldn't want them pirates to trample all over 'em, would ye?")
             }
