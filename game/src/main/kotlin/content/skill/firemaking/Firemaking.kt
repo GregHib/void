@@ -174,6 +174,10 @@ class Firemaking : Script {
     }
 
     private suspend fun Player.canLightOn(tile: Tile): Boolean {
+        if (tile in Areas["falador_party_room"]) {
+            message("Lighting a fire in the party room would be a safety hazard!")
+            return false
+        }
         val steps: StepValidator = get()
         if (
             GameObjects.getLayer(tile, ObjectLayer.GROUND) != null ||

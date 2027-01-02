@@ -23,6 +23,7 @@ class PartyPete : Script {
             }
             player<Happy>("Hi!")
             npc<Happy>("Hi! I'm Party Pete. Welcome to the Party Room!")
+            set("going_along_with_the_fro_task", true)
             menu(target)
         }
     }

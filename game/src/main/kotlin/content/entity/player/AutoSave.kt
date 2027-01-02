@@ -1,5 +1,6 @@
 package content.entity.player
 
+import content.area.asgarnia.falador.party_room.PartyRoomChest
 import content.social.trade.exchange.GrandExchange
 import kotlinx.coroutines.runBlocking
 import world.gregs.voidps.engine.Script
@@ -25,6 +26,7 @@ class AutoSave(
                 saveQueue.awaitInFlight()
                 saveQueue.direct().join()
                 exchange.save()
+                PartyRoomChest.save()
             }
         }
 
@@ -51,6 +53,7 @@ class AutoSave(
                 saveQueue.save(player)
             }
             exchange.save()
+            PartyRoomChest.save()
             autoSave()
         }
     }
