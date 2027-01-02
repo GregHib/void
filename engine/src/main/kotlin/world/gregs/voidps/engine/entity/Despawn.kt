@@ -20,6 +20,11 @@ interface Despawn {
         playerDespawns.add(handler)
     }
 
+    fun lobbyDespawn(handler: Player.() -> Unit) {
+        Script.checkLoading()
+        lobbyDespawns.add(handler)
+    }
+
     fun playerLogout(handler: Player.() -> Boolean) {
         Script.checkLoading()
         playerLogout.add(handler)
@@ -58,6 +63,7 @@ interface Despawn {
     companion object : AutoCloseable {
         private val playerLogout = ObjectArrayList<(Player) -> Boolean>(2)
         private val playerDespawns = ObjectArrayList<(Player) -> Unit>(20)
+        private val lobbyDespawns = ObjectArrayList<(Player) -> Unit>(5)
         private val npcDespawns = Object2ObjectOpenHashMap<String, MutableList<(NPC) -> Unit>>(30)
         private val objectDespawns = Object2ObjectOpenHashMap<String, MutableList<(GameObject) -> Unit>>(10)
         private val floorItemDespawns = Object2ObjectOpenHashMap<String, MutableList<(FloorItem) -> Unit>>(2)
@@ -86,6 +92,12 @@ interface Despawn {
             player.queue.logout()
             player.softTimers.stopAll()
             player.timers.stopAll()
+        }
+
+        fun lobby(player: Player) {
+            for (handler in lobbyDespawns) {
+                handler(player)
+            }
         }
 
         fun npc(npc: NPC) {
@@ -124,6 +136,7 @@ interface Despawn {
         override fun close() {
             playerLogout.clear()
             playerDespawns.clear()
+            lobbyDespawns.clear()
             npcDespawns.clear()
             objectDespawns.clear()
             floorItemDespawns.clear()

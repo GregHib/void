@@ -3,6 +3,7 @@ package world.gregs.voidps.web.hiscores
 import world.gregs.voidps.engine.data.PlayerSave
 import world.gregs.voidps.engine.data.RecentEvent
 import world.gregs.voidps.engine.data.Storage
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.NPCDefinitions
 import world.gregs.voidps.engine.data.definition.QuestDefinitions
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
@@ -69,7 +70,8 @@ class HiscoresService(
     }
 
     private fun rank(loaded: List<PlayerSave>): Rankings {
-        val accounts = loaded.map { it.slim() }
+        // Bots can have the same name as a player
+        val accounts = loaded.filterNot { Worlds.isBotAccount(it.name) }.map { it.slim() }
         val overall = rankOverall(accounts)
         val skills = Skill.all.associateWith { skill ->
             accounts

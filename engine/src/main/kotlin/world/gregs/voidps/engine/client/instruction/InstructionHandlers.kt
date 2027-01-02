@@ -41,6 +41,7 @@ class InstructionHandlers(
     var friendDeleteHandler: FriendDelete.(Player) -> Unit = empty()
     var ignoreAddHandler: IgnoreAdd.(Player) -> Unit = empty()
     var ignoreDeleteHandler: IgnoreDelete.(Player) -> Unit = empty()
+    var lobbyOnlineStatusHandler: LobbyOnlineStatus.(Player) -> Unit = empty()
     var chatPublicHandler: ChatPublic.(Player) -> Unit = empty()
     var chatPrivateHandler: ChatPrivate.(Player) -> Unit = empty()
     var quickChatPublicHandler: QuickChatPublic.(Player) -> Unit = empty()
@@ -50,6 +51,7 @@ class InstructionHandlers(
     var clanChatKickHandler: ClanChatKick.(Player) -> Unit = empty()
     var clanChatRankHandler: ClanChatRank.(Player) -> Unit = empty()
     var reportAbuseHandler: ReportAbuse.(Player) -> Unit = empty()
+    var openPageHandler: OpenPage.(Player) -> Unit = empty()
 
     private fun <I : Instruction> empty(): I.(Player) -> Unit {
         val logger = InlineLogger("InstructionHandler")
@@ -90,6 +92,7 @@ class InstructionHandlers(
             is FriendDelete -> friendDeleteHandler.invoke(instruction, player)
             is IgnoreAdd -> ignoreAddHandler.invoke(instruction, player)
             is IgnoreDelete -> ignoreDeleteHandler.invoke(instruction, player)
+            is LobbyOnlineStatus -> lobbyOnlineStatusHandler.invoke(instruction, player)
             is ChatPublic -> chatPublicHandler.invoke(instruction, player)
             is ChatPrivate -> chatPrivateHandler.invoke(instruction, player)
             is QuickChatPublic -> quickChatPublicHandler.invoke(instruction, player)
@@ -99,6 +102,7 @@ class InstructionHandlers(
             is ClanChatKick -> clanChatKickHandler.invoke(instruction, player)
             is ClanChatRank -> clanChatRankHandler.invoke(instruction, player)
             is ReportAbuse -> reportAbuseHandler.invoke(instruction, player)
+            is OpenPage -> openPageHandler.invoke(instruction, player)
             is SongEnd -> songEndHandler.invoke(instruction, player)
             else -> return false
         }
@@ -125,6 +129,7 @@ inline fun <reified I : Instruction> instruction(noinline handler: I.(Player) ->
         FriendDelete::class -> get<InstructionHandlers>().friendDeleteHandler = handler as FriendDelete.(Player) -> Unit
         IgnoreAdd::class -> get<InstructionHandlers>().ignoreAddHandler = handler as IgnoreAdd.(Player) -> Unit
         IgnoreDelete::class -> get<InstructionHandlers>().ignoreDeleteHandler = handler as IgnoreDelete.(Player) -> Unit
+        LobbyOnlineStatus::class -> get<InstructionHandlers>().lobbyOnlineStatusHandler = handler as LobbyOnlineStatus.(Player) -> Unit
         ChatPublic::class -> get<InstructionHandlers>().chatPublicHandler = handler as ChatPublic.(Player) -> Unit
         ChatPrivate::class -> get<InstructionHandlers>().chatPrivateHandler = handler as ChatPrivate.(Player) -> Unit
         QuickChatPublic::class -> get<InstructionHandlers>().quickChatPublicHandler = handler as QuickChatPublic.(Player) -> Unit
@@ -134,6 +139,7 @@ inline fun <reified I : Instruction> instruction(noinline handler: I.(Player) ->
         ClanChatKick::class -> get<InstructionHandlers>().clanChatKickHandler = handler as ClanChatKick.(Player) -> Unit
         ClanChatRank::class -> get<InstructionHandlers>().clanChatRankHandler = handler as ClanChatRank.(Player) -> Unit
         ReportAbuse::class -> get<InstructionHandlers>().reportAbuseHandler = handler as ReportAbuse.(Player) -> Unit
+        OpenPage::class -> get<InstructionHandlers>().openPageHandler = handler as OpenPage.(Player) -> Unit
         else -> throw UnsupportedOperationException("Unknown Instruction type: ${I::class}")
     }
 }

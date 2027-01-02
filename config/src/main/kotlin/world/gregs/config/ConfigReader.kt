@@ -443,7 +443,7 @@ class ConfigReader(
                 val value = readLong(0)
                 if (byte == DOT) {
                     -readDecimal(value)
-                } else if (value > Int.MIN_VALUE && value < Int.MAX_VALUE) {
+                } else if (value > Int.MIN_VALUE && value <= Int.MAX_VALUE) {
                     -value.toInt()
                 } else {
                     -value
@@ -453,7 +453,7 @@ class ConfigReader(
                 val value = readLong(0)
                 if (byte == DOT) {
                     readDecimal(value)
-                } else if (value > Int.MIN_VALUE && value < Int.MAX_VALUE) {
+                } else if (value > Int.MIN_VALUE && value <= Int.MAX_VALUE) {
                     value.toInt()
                 } else {
                     value
@@ -463,7 +463,7 @@ class ConfigReader(
                 val value = readLong(byte - ZERO.toLong())
                 if (byte == DOT) {
                     readDecimal(value)
-                } else if (value > Int.MIN_VALUE && value < Int.MAX_VALUE) {
+                } else if (value > Int.MIN_VALUE && value <= Int.MAX_VALUE) {
                     value.toInt()
                 } else {
                     value

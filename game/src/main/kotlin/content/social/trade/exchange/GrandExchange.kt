@@ -47,7 +47,7 @@ import kotlin.math.floor
  * There are [BuyLimits] on number of items that can be purchased within a 4-hour period.
  *
  */
-class GrandExchange(
+open class GrandExchange(
     val offers: OpenOffers,
     val history: ExchangeHistory,
     private val claims: MutableMap<Int, Claim> = mutableMapOf(),
@@ -56,9 +56,9 @@ class GrandExchange(
     private val loaded: Boolean = true,
 ) : Runnable {
 
-    private val limits = BuyLimits()
+    protected val limits = BuyLimits()
 
-    private data class PendingOffer(val account: String, val offer: ExchangeOffer)
+    protected data class PendingOffer(val account: String, val offer: ExchangeOffer)
 
     private val pending = mutableListOf<PendingOffer>()
 
@@ -69,9 +69,14 @@ class GrandExchange(
     private val logger = InlineLogger()
 
     /**
+     * Whether offers can be made, check before taking what's offered from a player
+     */
+    open fun ready(): Boolean = true
+
+    /**
      * Add an offer to sell an item starting next tick
      */
-    fun sell(player: Player, item: Item, price: Int): ExchangeOffer {
+    open fun sell(player: Player, item: Item, price: Int): ExchangeOffer {
         val id = offers.id()
         val offer = ExchangeOffer(id, item.id, item.amount, price, OfferState.PendingSell)
         offers.add(offer)
@@ -83,7 +88,7 @@ class GrandExchange(
     /**
      * Add an offer to buy an item starting next tick
      */
-    fun buy(player: Player, item: Item, price: Int): ExchangeOffer {
+    open fun buy(player: Player, item: Item, price: Int): ExchangeOffer {
         val id = offers.id()
         val offer = ExchangeOffer(id, item.id, item.amount, price, OfferState.PendingBuy)
         offers.add(offer)
@@ -95,7 +100,7 @@ class GrandExchange(
     /**
      * Cancel an offer starting next tick
      */
-    fun cancel(player: Player, slot: Int) {
+    open fun cancel(player: Player, slot: Int) {
         cancellations.add(Cancellation(player.accountName, slot))
     }
 
@@ -103,7 +108,7 @@ class GrandExchange(
      * Check for [claims] that were exchanged while the [player] was offline
      * Update existing [offers] with a new [OpenOffer.lastActive]
      */
-    fun login(player: Player) {
+    open fun login(player: Player) {
         val now = epochMilliseconds()
         var claimed = false
         for (slot in 0 until 6) {
@@ -133,24 +138,13 @@ class GrandExchange(
 
     override fun run() {
         for ((account, index) in cancellations) {
-            val player = Players.find(accounts.getByAccount(account)?.displayName ?: "") ?: continue
+            val player = online(account) ?: continue
             val offer = player.offers[index]
             if (offer.isEmpty()) {
                 continue
             }
             offers.remove(offer)
-            if (offer.state.cancelled) {
-                continue
-            }
-            val state = offer.state
-            offer.cancel()
-            val remaining = offer.amount - offer.completed
-            if (claim(player, offer, offer.item, offer.price, offer.price, remaining, !offer.sell)) {
-                refresh(player, index)
-            } else {
-                // Nowhere to put the refund, restore the offer so it can be aborted again later
-                offer.state = state
-            }
+            refund(player, index)
         }
         cancellations.clear()
         for (offer in pending) {
@@ -166,7 +160,33 @@ class GrandExchange(
         }
     }
 
-    fun save() {
+    /**
+     * Ends an offer, returning what wasn't traded
+     * @return false if there wasn't anywhere to put it
+     */
+    protected fun refund(player: Player, index: Int): Boolean {
+        val offer = player.offers[index]
+        if (offer.state.cancelled) {
+            return true
+        }
+        val state = offer.state
+        offer.cancel()
+        val remaining = offer.amount - offer.completed
+        if (!claim(player, offer, offer.item, offer.price, offer.price, remaining, !offer.sell)) {
+            // Restore the offer so it can be aborted again later
+            offer.state = state
+            return false
+        }
+        refresh(player, index)
+        return true
+    }
+
+    /**
+     * Whether an open [offer] can still be matched
+     */
+    open fun active(offer: ExchangeOffer): Boolean = offers.active(offer)
+
+    open fun save() {
         if (!loaded) {
             return
         }
@@ -181,7 +201,7 @@ class GrandExchange(
         logger.info { "Saved ${offers.size} open ${"offer".plural(offers.size)} in ${System.currentTimeMillis() - start}ms" }
     }
 
-    private fun process(pending: PendingOffer) {
+    protected fun process(pending: PendingOffer) {
         val offer = pending.offer
         if (offer.state.cancelled) {
             // Aborted before it was ever opened, it has already been refunded
@@ -232,12 +252,13 @@ class GrandExchange(
                 }
             }
         }
-        val definition = accounts.getByAccount(pending.account) ?: return
-        val player = Players.find(definition.displayName) ?: return
+        val player = online(pending.account) ?: return
         for (i in 0 until 6) {
             refresh(player, i)
         }
     }
+
+    private fun online(account: String): Player? = Players.findByAccount(accounts.getByAccount(account)?.accountName ?: return null)
 
     fun refresh(player: Player, index: Int) {
         player.sendInventory("collection_box_$index")
@@ -248,7 +269,7 @@ class GrandExchange(
             return
         }
         val price = history.marketPrice(offer.item)
-        if (!Settings["grandExchange.priceLimit", true] && offer.state.open && !offers.active(offer)) {
+        if (!Settings["grandExchange.priceLimit", true] && offer.state.open && !active(offer)) {
             // Use timer for inactive offers
             player.addVarbit("grand_exchange_ranges", "slot_$index")
         } else if (Settings["grandExchange.priceLimit", true] && offer.state.open && offer.price !in ceil(price * 0.95).toInt()..ceil(price * 1.05).toInt()) {
@@ -320,13 +341,12 @@ class GrandExchange(
     /**
      * Update offer and collect items if [account] is online, otherwise queue in [claims] for their next login
      */
-    private fun claim(id: Int, account: String, item: String, traded: Int, price: Int, otherPrice: Int, sell: Boolean, queueOnFailure: Boolean = true): Boolean {
+    protected open fun claim(id: Int, account: String, item: String, traded: Int, price: Int, otherPrice: Int, sell: Boolean, queueOnFailure: Boolean = true): Boolean {
         if (account.isEmpty()) {
             // Synthetic instant-offer counterparty has nothing to claim
             return true
         }
-        val definition = accounts.getByAccount(account)
-        val player = Players.find(definition?.displayName ?: "")
+        val player = online(account)
         val slot = player?.offers?.indexOfFirst { it.id == id } ?: -1
         val offer = player?.offers?.getOrNull(slot)
         if (offer == null) {
@@ -334,12 +354,24 @@ class GrandExchange(
             addClaim(id, traded, price)
             return true
         }
-        // Claim offer if player is online. Progress is only recorded once the claim succeeds so that a queued claim
-        // isn't counted twice when it's applied on login.
-        if (!claim(player, offer, item, price, otherPrice, traded, sell)) {
+        if (!fill(player, slot, traded, price, otherPrice)) {
             if (queueOnFailure) {
                 addClaim(id, traded, price)
             }
+            return false
+        }
+        return true
+    }
+
+    /**
+     * Collect items traded with a [player]'s offer
+     * @return false if there wasn't anywhere to put them
+     */
+    protected fun fill(player: Player, slot: Int, traded: Int, price: Int, otherPrice: Int): Boolean {
+        val offer = player.offers[slot]
+        // Progress is only recorded once the claim succeeds so that a queued claim isn't counted twice when it's
+        // applied on login.
+        if (!claim(player, offer, offer.item, price, otherPrice, traded, offer.sell)) {
             return false
         }
         offer.completed += traded

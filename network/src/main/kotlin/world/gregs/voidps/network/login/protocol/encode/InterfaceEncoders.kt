@@ -264,7 +264,8 @@ fun Client.grandExchange(slot: Int, state: Int = 0, item: Int = 0, price: Int = 
 
 /**
  * Send system update timer
+ * @param lobby where the client counts in units of 50ms, so at most 54 minutes can be shown
  */
-fun Client.systemUpdate(ticks: Int) = send(Protocol.SYSTEM_UPDATE) {
-    writeShort(ticks)
+fun Client.systemUpdate(ticks: Int, lobby: Boolean = false) = send(Protocol.SYSTEM_UPDATE) {
+    writeShort(if (lobby) (ticks * 12).coerceAtMost(65535) else ticks)
 }

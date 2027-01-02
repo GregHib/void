@@ -1,5 +1,6 @@
 package content.social.report
 
+import content.social.friend.findOnline
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.command.intArg
 import world.gregs.voidps.engine.client.command.modCommand
@@ -8,8 +9,6 @@ import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.client.ui.chat.plural
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
-import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.event.AuditLog
 import java.util.concurrent.TimeUnit
 
@@ -53,44 +52,32 @@ fun Player.sendMuteMessage() {
     }
 }
 
-class Mute(val accounts: AccountDefinitions) : Script {
+class Mute(val accounts: AccountDefinitions, val punishments: Punishments) : Script {
 
     init {
         modCommand("mute", stringArg("player-name", autofill = accounts.displayNames.keys), intArg("hours", optional = true), desc = "Temporarily mute a player so they can't chat") { args ->
-            val target = Players.find(args[0])
-            if (target == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
             val hours = args.getOrNull(1)?.toIntOrNull() ?: 48
-            target.mute(hours)
-            message("${target.name} has been muted for $hours hours.")
+            val target = findOnline(args[0]) ?: args[0]
+            punishments.punish(this, args[0], Punishment.Mute, hours) ?: return@modCommand
+            message("${args[0]} has been muted for $hours hours.")
             AuditLog.event(this, "muted", target, hours)
         }
 
         modCommand("perm_mute", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Permanently mute a player so they can't chat") { args ->
-            val target = Players.find(args[0])
-            if (target == null) {
-                message("Unable to find player '${args[0]}'.")
+            val target = findOnline(args[0]) ?: args[0]
+            val marks = punishments.punish(this, args[0], Punishment.PermMute) ?: return@modCommand
+            if (marks < BLACK_MARK_LIMIT) {
+                message("${args[0]} has $marks black marks; $BLACK_MARK_LIMIT are required for a permanent mute.")
                 return@modCommand
             }
-            if (target.blackMarks < BLACK_MARK_LIMIT) {
-                message("${target.name} has ${target.blackMarks} black marks; $BLACK_MARK_LIMIT are required for a permanent mute.")
-                return@modCommand
-            }
-            target.permMute()
-            message("${target.name} has been permanently muted.")
+            message("${args[0]} has been permanently muted.")
             AuditLog.event(this, "perm_muted", target)
         }
 
         modCommand("unmute", stringArg("player-name", autofill = accounts.displayNames.keys), desc = "Remove a player's mute") { args ->
-            val target = Players.find(args[0])
-            if (target == null) {
-                message("Unable to find player '${args[0]}'.")
-                return@modCommand
-            }
-            target.unmute()
-            message("${target.name} has been unmuted.")
+            val target = findOnline(args[0]) ?: args[0]
+            punishments.punish(this, args[0], Punishment.Unmute) ?: return@modCommand
+            message("${args[0]} has been unmuted.")
             AuditLog.event(this, "unmuted", target)
         }
     }

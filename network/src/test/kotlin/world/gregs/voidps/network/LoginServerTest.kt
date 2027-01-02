@@ -108,6 +108,33 @@ internal class LoginServerTest {
     }
 
     @Test
+    fun `Player is logged in with the hash their password was checked against`() = runTest {
+        val checked = password
+        val hashes = mutableListOf<String>()
+        val loader = accounts
+        accounts = object : AccountLoader by loader {
+            // Changed by another world as soon as it was read
+            override fun password(username: String) = password.also { password = "changed" }
+
+            override suspend fun load(client: Client, username: String, passwordHash: String, displayMode: Int): SendChannel<Instruction>? {
+                hashes.add(passwordHash)
+                return loader.load(client, username, passwordHash, displayMode)
+            }
+        }
+        server = LoginServer(protocol, 123, 10, modulus, BigInteger("10001", 16), accounts)
+        val readChannel = ByteChannel(autoFlush = true)
+        val writeChannel = ByteChannel(autoFlush = true)
+        val job = launch { server.connect(readChannel, writeChannel, "localhost") }
+        writeLoginPacket(readChannel, Request.LOGIN)
+        assertEquals(Response.DATA_CHANGE, writeChannel.readByte().toInt())
+        writeChannel.readByte()
+        assertEquals(Response.SUCCESS, writeChannel.readByte().toInt())
+
+        assertEquals(listOf(checked), hashes.toList<String?>())
+        job.cancelAndJoin()
+    }
+
+    @Test
     fun `Invalid connection request`() = runTest {
         val readChannel = ByteChannel(autoFlush = true)
         val writeChannel = ByteChannel(autoFlush = true)
@@ -115,7 +142,7 @@ internal class LoginServerTest {
         launch {
             server.connect(readChannel, writeChannel, "localhost")
         }
-        readChannel.writeByte(Request.LOBBY)
+        readChannel.writeByte(Request.SIGN_UP)
 
         assertEquals(Response.DATA_CHANGE, writeChannel.readByte().toInt())
         assertEquals(Response.LOGIN_SERVER_REJECTED_SESSION, writeChannel.readByte().toInt())

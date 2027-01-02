@@ -2,16 +2,24 @@ package content.entity.player.modal
 
 import WorldTest
 import interfaceOption
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import stringEntry
 import world.gregs.voidps.engine.client.ui.open
+import world.gregs.voidps.engine.data.Worlds
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.data.definition.DisplayNames
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.claimName
 import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.suspend.Suspension
 import world.gregs.voidps.type.setRandom
+import java.io.IOException
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,6 +78,48 @@ internal class CharacterNameTest : WorldTest() {
         assertNotNull(get<AccountDefinitions>().get("Cool Name"))
         assertFalse(player.contains("choose_name"))
         assertTrue(player.interfaces.contains(player.interfaces.gameFrame))
+    }
+
+    @Test
+    fun `Name can be tried again after it couldn't be checked`() {
+        mockkObject(Worlds.Single)
+        try {
+            coEvery { Worlds.Single.reserveName(any(), any()) } throws IOException("Connection lost") andThen true
+            val player = registered("newbie@example.com")
+            player.interfaceOption("character_creation", "confirm", optionIndex = 0)
+            player["character_name_locked"] = 1
+
+            player.interfaceOption("character_creation", "continue", "Continue")
+            tick()
+            player.stringEntry("Max")
+            assertEquals(0, player["character_name_locked", 0])
+            assertTrue(player.contains("choose_name"))
+
+            player.interfaceOption("character_creation", "continue", "Continue")
+            tick()
+            player.stringEntry("Max")
+            assertEquals("Max", player.name)
+        } finally {
+            unmockkObject(Worlds.Single)
+        }
+    }
+
+    @Test
+    fun `Name isn't given to a player who logged out while it was checked`() = runTest {
+        mockkObject(Worlds.Single)
+        try {
+            val player = registered("newbie@example.com")
+            coEvery { Worlds.Single.reserveName(any(), any()) } answers {
+                player["logged_out"] = true
+                true
+            }
+
+            assertFalse(player.claimName("Max"))
+
+            coVerify { Worlds.Single.releaseName("Max", "newbie@example.com") }
+        } finally {
+            unmockkObject(Worlds.Single)
+        }
     }
 
     @Test

@@ -3,6 +3,10 @@ package world.gregs.voidps.engine.data
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -11,6 +15,7 @@ import org.junit.jupiter.api.Test
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountDefinitionsReloaderTest {
 
     private lateinit var storage: Storage
@@ -67,6 +72,52 @@ class AccountDefinitionsReloaderTest {
 
         assertEquals(0, completed)
         assertEquals("memory_hash", definitions.get("Name")?.passwordHash)
+    }
+
+    @Test
+    fun `Reload skips accounts changed after storage was read`() {
+        val hash = { name: String -> AccountDefinition(name, name, "", "stored") }
+        definitions.merge(listOf("one", "two", "three").associateWith(hash), emptyMap()) { false }
+        every { storage.names() } returns listOf("one", "two", "three").associateWith(hash)
+        every { storage.clans() } answers {
+            // Changed by another world and here
+            definitions.merge(mapOf("one" to AccountDefinition("one", "Renamed", "one", "stored")), emptyMap()) { false }
+            definitions.changePassword("two", "new")
+            emptyMap()
+        }
+
+        assertTrue(reloader.reload())
+
+        assertEquals("Renamed", definitions.getByAccount("one")?.displayName)
+        assertEquals("new", definitions.getByAccount("two")?.passwordHash)
+
+        every { storage.names() } returns mapOf("two" to AccountDefinition("two", "two", "", "later"))
+        every { storage.clans() } returns emptyMap()
+        assertTrue(reloader.reload())
+        assertEquals("later", definitions.getByAccount("two")?.passwordHash)
+    }
+
+    @Test
+    fun `Catching up waits for a reload in progress and tries again when it fails`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val reloader = AccountDefinitionsReloader(storage, definitions, saveQueue, io = dispatcher, game = dispatcher)
+        var reads = 0
+        every { storage.names() } answers {
+            when (++reads) {
+                1 -> emptyMap()
+                2, 3 -> throw IllegalStateException("Storage unavailable")
+                else -> mapOf("account" to AccountDefinition("account", "Name", "", "hash"))
+            }
+        }
+        every { storage.clans() } returns emptyMap()
+
+        assertTrue(reloader.reload())
+        reloader.catchUp()
+        reloader.catchUp()
+        advanceUntilIdle()
+
+        assertEquals(4, reads)
+        assertEquals("hash", definitions.get("Name")?.passwordHash)
     }
 
     @Test

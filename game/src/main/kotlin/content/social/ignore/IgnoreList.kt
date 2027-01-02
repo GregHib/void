@@ -1,12 +1,14 @@
 package content.social.ignore
 
 import content.social.chat.privateStatus
+import content.social.friend.findOnline
 import content.social.friend.friend
 import content.social.friend.updateFriend
+import content.social.friend.worldId
+import content.social.friend.worldName
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.config.AccountDefinition
 import world.gregs.voidps.engine.data.definition.AccountDefinitions
 import world.gregs.voidps.engine.entity.character.player.*
@@ -21,6 +23,10 @@ class IgnoreList(val accounts: AccountDefinitions) : Script {
 
     init {
         playerSpawn {
+            sendIgnores()
+        }
+
+        lobbySpawn {
             sendIgnores()
         }
 
@@ -52,8 +58,9 @@ class IgnoreList(val accounts: AccountDefinitions) : Script {
             }
 
             player.ignores.add(account.accountName)
+            player.inc("friends_changed")
             player.sendIgnore(account)
-            val other = Players.find(name)
+            val other = findOnline(name)
             if (other != null && other.friend(player) && !other.isAdmin()) {
                 other.updateFriend(Friend(player.name, player.previousName, world = 0))
             }
@@ -77,12 +84,13 @@ class IgnoreList(val accounts: AccountDefinitions) : Script {
 
             val name = account.displayName
             player.ignores.remove(account.accountName)
+            player.inc("friends_changed")
             if (player.privateStatus != "on") {
                 return@instruction
             }
-            val other = Players.find(name)
+            val other = findOnline(name)
             if (other != null && (other.friend(player) || other.isAdmin())) {
-                other.updateFriend(Friend(player.name, player.previousName, world = Settings.world, worldName = Settings.worldName))
+                other.updateFriend(Friend(player.name, player.previousName, world = player.worldId, worldName = player.worldName))
             }
         }
     }

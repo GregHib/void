@@ -6,6 +6,8 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import world.gregs.voidps.engine.data.AbuseReport
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import kotlin.test.assertEquals
 
 class DatabaseStorageTest :
@@ -39,6 +41,28 @@ class DatabaseStorageTest :
             assertEquals(report.suggestion, row[ReportsTable.suggestion])
             assertEquals(report.time, row[ReportsTable.time])
             assertEquals(report.evidence, row[ReportsTable.evidence])
+        }
+    }
+
+    @Test
+    fun `Accounts created at the same time all succeed`() {
+        val threads = Executors.newFixedThreadPool(8)
+        try {
+            val created = threads.invokeAll((0 until 80).map { i -> Callable { !storage.exists("new$i") && storage.create(save.copy(name = "new$i", offers = emptyArray())) } })
+            assertEquals(80, created.count { it.get() })
+        } finally {
+            threads.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `Only one of the same name is created at the same time`() {
+        val threads = Executors.newFixedThreadPool(8)
+        try {
+            val created = threads.invokeAll((0 until 16).map { i -> Callable { storage.create(save.copy(name = if (i % 2 == 0) "Same" else "same", offers = emptyArray())) } })
+            assertEquals(1, created.count { it.get() })
+        } finally {
+            threads.shutdownNow()
         }
     }
 

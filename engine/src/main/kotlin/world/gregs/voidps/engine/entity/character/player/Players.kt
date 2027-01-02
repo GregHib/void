@@ -15,9 +15,22 @@ object Players : Iterable<Player>, CharacterSearch<Player> {
     val size: Int
         get() = players.size
 
+    /**
+     * Finds a player by display name, or a bot if no player has it as they can have the same one
+     */
     fun find(name: String): Player? {
         val displayName = name.replace('_', ' ')
-        return firstOrNull { it.name.equals(displayName, ignoreCase = true) }
+        var bot: Player? = null
+        for (player in players) {
+            if (!player.name.equals(displayName, ignoreCase = true)) {
+                continue
+            }
+            if (!player.contains("bot")) {
+                return player
+            }
+            bot = bot ?: player
+        }
+        return bot
     }
 
     fun findByAccount(name: String): Player? = firstOrNull { it.accountName == name }

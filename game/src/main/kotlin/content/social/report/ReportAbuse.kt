@@ -1,6 +1,7 @@
 package content.social.report
 
 import content.social.chat.ChatHistory
+import content.social.friend.findOnline
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.instruction.instruction
 import world.gregs.voidps.engine.client.message
@@ -22,7 +23,7 @@ import world.gregs.voidps.engine.entity.character.player.name
 import world.gregs.voidps.engine.event.AuditLog
 import world.gregs.voidps.network.client.instruction.ReportAbuse
 
-class ReportAbuse(val reports: Reports, val accounts: AccountDefinitions) : Script {
+class ReportAbuse(val reports: Reports, val accounts: AccountDefinitions, val punishments: Punishments) : Script {
 
     init {
         interfaceOption("Report Abuse", "filter_buttons:report") {
@@ -70,7 +71,7 @@ class ReportAbuse(val reports: Reports, val accounts: AccountDefinitions) : Scri
                 player.message("You can only submit one report per minute.")
                 return@instruction
             }
-            val target = Players.find(name)
+            val target = findOnline(name)
             val account = target?.accountName ?: accounts.get(name)?.accountName
             if (account == null) {
                 player.message("Unable to find player '$name'.")
@@ -92,7 +93,9 @@ class ReportAbuse(val reports: Reports, val accounts: AccountDefinitions) : Scri
             )
             AuditLog.event(player, "report_abuse", target ?: name, rule.name, muted)
             if (muted) {
-                target?.mute(rule = rule)
+                Script.launch {
+                    punishments.punish(player, name, Punishment.Mute, rule = rule)
+                }
             }
             for (mod in Players) {
                 if (mod.isMod()) {

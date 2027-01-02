@@ -1,5 +1,6 @@
 package content.social.trade.lend
 
+import content.social.trade.lend.Loan.getSecondsRemaining
 import content.social.trade.lend.Loan.returnLoan
 import content.social.trade.loanReturnedItems
 import world.gregs.voidps.engine.Script
@@ -32,8 +33,15 @@ class ItemLending : Script {
         timerStart("borrow_message") { TimeUnit.MINUTES.toTicks(1) }
 
         timerStart("loan_message") {
-            val remaining = remaining("lend_timeout", epochSeconds())
-            if (remaining == -1) 0 else TimeUnit.SECONDS.toTicks(remaining)
+            TimeUnit.SECONDS.toTicks(getSecondsRemaining(this, "lend_timeout"))
+        }
+
+        timerTick("loan_message") {
+            if (!contains("lend_timeout")) {
+                return@timerTick Timer.CONTINUE
+            }
+            val remaining = getSecondsRemaining(this, "lend_timeout")
+            if (remaining == 0) Timer.CANCEL else TimeUnit.SECONDS.toTicks(remaining).coerceAtLeast(1)
         }
 
         timerTick("borrow_message", ::checkExpiry)
@@ -52,6 +60,9 @@ class ItemLending : Script {
     }
 
     fun checkExpiry(player: Player): Int {
+        if (!player.contains("borrow_timeout")) {
+            return Timer.CONTINUE
+        }
         val remaining = player.remaining("borrow_timeout", epochSeconds())
         if (remaining <= 0) {
             player.message("Your loan has expired; the item you borrowed will now be returned to its owner.")
@@ -98,7 +109,7 @@ class ItemLending : Script {
             val name: String? = player["lent_to"]
             player.stop("lend_timeout")
             player.softTimers.stop("loan_message")
-            val borrower = Players.find(name ?: return) ?: return
+            val borrower = Players.findByAccount(name ?: return) ?: return
             borrower.stop("borrow_timeout")
             borrower.softTimers.stop("borrow_message")
             borrower.message("The item you borrowed has been returned to its owner.")
@@ -108,6 +119,7 @@ class ItemLending : Script {
     fun stopLending(player: Player) {
         player.message("The item you lent has been returned to your collection box.")
         player.clear("lent_to")
+        player.clear("lend_timeout")
         player.clear("lent_item_id")
         player.clear("lent_item_amount")
     }

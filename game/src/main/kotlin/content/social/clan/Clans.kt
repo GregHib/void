@@ -1,7 +1,8 @@
 package content.social.clan
 
+import content.social.friend.worldId
+import content.social.friend.worldName
 import world.gregs.voidps.engine.client.message
-import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
@@ -33,6 +34,18 @@ var Player.chatType: String
     set(value) = set("chat_type", value)
 
 object ClanLootShare {
+    /**
+     * Stops members on this world who don't have the rank any more from sharing, other worlds do so for theirs
+     */
+    fun checkRank(clan: Clan) {
+        for (member in clan.members) {
+            if (clan.hasRank(member, clan.lootRank) || !member["loot_share", false]) {
+                continue
+            }
+            update(member, clan, lootShare = false)
+        }
+    }
+
     fun update(player: Player, clan: Clan, lootShare: Boolean) {
         player["loot_share"] = lootShare
         player["coin_share"] = clan.coinShare
@@ -47,8 +60,8 @@ object ClanLootShare {
 object ClanMember {
     fun of(player: Player, rank: ClanRank) = Member(
         player.name,
-        Settings.world,
+        player.worldId,
         rank.value,
-        Settings.worldName,
+        player.worldName,
     )
 }

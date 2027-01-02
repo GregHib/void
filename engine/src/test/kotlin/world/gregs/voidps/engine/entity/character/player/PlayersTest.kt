@@ -50,6 +50,33 @@ internal class PlayersTest {
     }
 
     @Test
+    fun `Find prefers a player over a bot with the same name`() {
+        val bot = Player(index = 1, accountName = "Bob")
+        bot["bot"] = true
+        val player = Player(index = 2, accountName = "bob")
+        Players.add(bot)
+        assertEquals(bot, Players.find("bob"))
+
+        Players.add(player)
+        assertEquals(player, Players.find("Bob"))
+    }
+
+    @Test
+    fun `Lobby can be read while players leave`() {
+        repeat(3) { Lobby.add(Player(accountName = "player$it")) }
+        try {
+            val names = mutableListOf<String>()
+            for (player in Lobby) {
+                names.add(player.accountName)
+                Lobby.remove(player)
+            }
+            assertEquals(listOf("player0", "player1", "player2"), names)
+        } finally {
+            Lobby.clear()
+        }
+    }
+
+    @Test
     fun `Indexed returns null for invalid player indexes`() {
         assertNull(Players.indexed(-1))
         assertNull(Players.indexed(Int.MAX_VALUE))

@@ -217,3 +217,122 @@ internal object RecentEventsTable : Table("recent_events") {
         index(true, playerId, index)
     }
 }
+
+/**
+ * Worlds sharing accounts through this database
+ */
+internal object WorldsTable : Table("shared_worlds") {
+    val id = integer("id")
+    val flags = integer("flags")
+    val activity = text("activity")
+    val address = text("address")
+    val players = integer("players")
+    val country = integer("country")
+    val location = text("location")
+    val heartbeat = long("heartbeat")
+    val settings = text("settings")
+
+    override val primaryKey = PrimaryKey(id, name = "pk_shared_world_id")
+}
+
+/**
+ * Which world each account in use is on
+ */
+internal object SessionsTable : Table("shared_world_sessions") {
+    val account = varchar("account", 254)
+    val world = integer("world")
+    val leaving = bool("leaving").default(false)
+    val since = long("since")
+
+    // Empty until they've entered the lobby or world
+    val variables = array<String>("variables").default(emptyList())
+    val lobby = bool("lobby").default(false)
+    val friends = array<String>("friends").default(emptyList())
+    val ranks = array<String>("ranks").default(emptyList())
+    val ignores = array<String>("ignores").default(emptyList())
+    val channel = varchar("channel", 254).default("")
+
+    override val primaryKey = PrimaryKey(account, name = "pk_shared_world_session")
+}
+
+/**
+ * Display names given out recently, which might not have been saved with their accounts yet
+ */
+internal object NamesTable : Table("shared_world_names") {
+    val name = varchar("name", 254)
+    val account = varchar("account", 254)
+    val since = long("since")
+
+    override val primaryKey = PrimaryKey(name, name = "pk_shared_world_name")
+}
+
+internal object LoginAttemptsTable : Table("shared_world_login_attempts") {
+    val key = varchar("key", 300)
+    val count = integer("count")
+    val start = long("start")
+
+    override val primaryKey = PrimaryKey(key, name = "pk_shared_world_login_attempt")
+}
+
+/**
+ * The world matching the grand exchange offers of every world
+ */
+internal object ExchangeLeaderTable : Table("shared_exchange_leader") {
+    val id = integer("id")
+    val world = integer("world")
+    val term = integer("term")
+
+    override val primaryKey = PrimaryKey(id, name = "pk_shared_exchange_leader")
+}
+
+/**
+ * Offers made and cancelled, kept once [handled] so an offer can't be made twice
+ */
+internal object ExchangeRequestsTable : Table("shared_exchange_requests") {
+    val number = integer("number").autoIncrement()
+    val offer = integer("offer")
+    val cancel = bool("cancel")
+    val sell = bool("sell")
+    val account = varchar("account", 254)
+    val item = text("item")
+    val amount = integer("amount")
+    val price = integer("price")
+    val timestamp = long("timestamp")
+    val handled = bool("handled").default(false).index()
+
+    init {
+        uniqueIndex(offer, cancel)
+    }
+
+    override val primaryKey = PrimaryKey(number, name = "pk_shared_exchange_request")
+}
+
+/**
+ * What came of each offer, removed after the player has been saved with it
+ */
+internal object ExchangeFillsTable : Table("shared_exchange_fills") {
+    val number = integer("number").autoIncrement()
+    val offer = integer("offer")
+    val account = varchar("account", 254).index()
+    val amount = integer("amount")
+    val price = integer("price")
+    val cancelled = bool("cancelled").default(false)
+
+    override val primaryKey = PrimaryKey(number, name = "pk_shared_exchange_fill")
+}
+
+internal object ExchangeLimitsTable : Table("shared_exchange_limits") {
+    val account = varchar("account", 254)
+    val item = varchar("item", 254)
+    val amount = integer("amount")
+    val timestamp = long("timestamp")
+
+    override val primaryKey = PrimaryKey(account, item, name = "pk_shared_exchange_limit")
+}
+
+internal object ExchangePricesTable : Table("shared_exchange_prices") {
+    val item = varchar("item", 254)
+    val price = integer("price")
+
+    override val primaryKey = PrimaryKey(item, name = "pk_shared_exchange_price")
+}

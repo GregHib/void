@@ -42,6 +42,10 @@ interface DatabaseTest {
         private const val DEFAULT_PORT = 5432
         private const val TEST_PORT = 6543
 
+        internal var url = ""
+        internal var username = ""
+        internal const val PASSWORD = "password"
+
         @BeforeAll
         @JvmStatic
         fun startContainers() {
@@ -64,11 +68,13 @@ interface DatabaseTest {
                     driverClassName = "org.testcontainers.jdbc.ContainerDatabaseDriver",
                     dialect = "testcontainers",
                 )
+                url = "jdbc:tc:postgresql://localhost:$TEST_PORT/test?reWriteBatchedInserts=true"
+                username = "root"
                 DatabaseStorage.connect(
-                    username = "root",
-                    password = "password",
+                    username = username,
+                    password = PASSWORD,
                     driver = "org.testcontainers.jdbc.ContainerDatabaseDriver",
-                    url = "jdbc:tc:postgresql://localhost:$TEST_PORT/test?reWriteBatchedInserts=true",
+                    url = url,
                     poolSize = 2,
                 )
                 this.postgres = postgres
@@ -77,11 +83,13 @@ interface DatabaseTest {
                 db = EmbeddedPostgres.builder()
                     .setPort(TEST_PORT)
                     .start()
+                url = "jdbc:postgresql://localhost:$TEST_PORT/"
+                username = "postgres"
                 DatabaseStorage.connect(
-                    username = "postgres",
-                    password = "password",
+                    username = username,
+                    password = PASSWORD,
                     driver = "org.postgresql.Driver",
-                    url = "jdbc:postgresql://localhost:$TEST_PORT/",
+                    url = url,
                     poolSize = 2,
                 )
             }

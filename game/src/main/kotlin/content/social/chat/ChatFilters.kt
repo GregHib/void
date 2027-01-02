@@ -38,17 +38,9 @@ class ChatFilters : Script {
     )
 
     init {
-        playerSpawn {
-            // Left-clicking a filter button used to store its "View" option as a status,
-            // leaving an invalid value that hides the filter's messages every session
-            for ((key, values) in statuses) {
-                if (get(key, values.first()) !in values) {
-                    clear(key)
-                }
-            }
-            privateStatus(privateStatus)
-            publicStatus(publicStatus, tradeStatus)
-        }
+        playerSpawn(::sendFilters)
+
+        lobbySpawn(::sendFilters)
 
         interfaceOption(id = "filter_buttons:*") {
             if (it.option == "View") {
@@ -61,5 +53,17 @@ class ChatFilters : Script {
                 "trade" -> tradeStatus = it.option.lowercase()
             }
         }
+    }
+
+    private fun sendFilters(player: Player) {
+        // Left-clicking a filter button used to store its "View" option as a status,
+        // leaving an invalid value that hides the filter's messages every session
+        for ((key, values) in statuses) {
+            if (player.get(key, values.first()) !in values) {
+                player.clear(key)
+            }
+        }
+        player.privateStatus(player.privateStatus)
+        player.publicStatus(player.publicStatus, player.tradeStatus)
     }
 }

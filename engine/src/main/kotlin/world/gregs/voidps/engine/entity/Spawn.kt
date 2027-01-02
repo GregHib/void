@@ -17,6 +17,14 @@ interface Spawn {
         playerSpawns.add(handler)
     }
 
+    /**
+     * Player has logged in to the lobby, they aren't in the world so only social content should use this.
+     */
+    fun lobbySpawn(handler: Player.() -> Unit) {
+        Script.checkLoading()
+        lobbySpawns.add(handler)
+    }
+
     fun npcSpawn(id: String = "*", handler: NPC.() -> Unit) {
         Script.checkLoading()
         Wildcards.find(id, Wildcard.Npc) { key ->
@@ -49,6 +57,7 @@ interface Spawn {
 
     companion object : AutoCloseable {
         private val playerSpawns = ObjectArrayList<(Player) -> Unit>(100)
+        private val lobbySpawns = ObjectArrayList<(Player) -> Unit>(5)
         private val npcSpawns = Object2ObjectOpenHashMap<String, MutableList<(NPC) -> Unit>>(250)
         private val objectSpawns = Object2ObjectOpenHashMap<String, MutableList<(GameObject) -> Unit>>(2)
         private val floorItemSpawns = Object2ObjectOpenHashMap<String, MutableList<(FloorItem) -> Unit>>(2)
@@ -56,6 +65,12 @@ interface Spawn {
 
         fun player(player: Player) {
             for (handler in playerSpawns) {
+                handler(player)
+            }
+        }
+
+        fun lobby(player: Player) {
+            for (handler in lobbySpawns) {
                 handler(player)
             }
         }
@@ -95,6 +110,7 @@ interface Spawn {
 
         override fun close() {
             playerSpawns.clear()
+            lobbySpawns.clear()
             npcSpawns.clear()
             objectSpawns.clear()
             floorItemSpawns.clear()

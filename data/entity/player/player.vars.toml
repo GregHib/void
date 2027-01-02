@@ -38,3 +38,12 @@ persist = true
 [world_map_hidden]
 format = "boolean"
 persist = true
+
+# Day the player last logged in and the address they used, shown to them in the lobby
+[last_login_day]
+format = "int"
+persist = true
+
+[last_login_address]
+format = "string"
+persist = true

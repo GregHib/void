@@ -17,6 +17,11 @@ interface Storage {
     fun names(): Map<String, AccountDefinition>
 
     /**
+     * Loads the names of one account as they're currently stored
+     */
+    fun name(accountName: String): AccountDefinition? = null
+
+    /**
      * Loads all players clan chats
      */
     fun clans(): Map<String, Clan>

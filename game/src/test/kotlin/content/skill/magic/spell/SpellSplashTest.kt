@@ -23,6 +23,7 @@ import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
 import world.gregs.voidps.engine.get
 import world.gregs.voidps.engine.inv.equipment
+import world.gregs.voidps.engine.timer.epochSeconds
 import world.gregs.voidps.network.login.protocol.encode.playSoundEffect
 import world.gregs.voidps.network.login.protocol.visual.update.player.EquipSlot
 import world.gregs.voidps.type.setRandom
@@ -93,7 +94,7 @@ internal class SpellSplashTest : WorldTest() {
         val player = createPlayer(emptyTile)
         player.equipment.set(EquipSlot.Weapon.index, "saradomin_staff")
         player.equipment.set(EquipSlot.Cape.index, "saradomin_cape")
-        player.start("charge", 100)
+        player.start("charge", 60, epochSeconds())
         val target = target()
 
         player.hit(target, offensiveType = "magic", spell = "saradomin_strike")

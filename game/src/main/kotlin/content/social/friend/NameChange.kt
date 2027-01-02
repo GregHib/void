@@ -10,6 +10,7 @@ import world.gregs.voidps.engine.client.variable.remaining
 import world.gregs.voidps.engine.client.variable.start
 import world.gregs.voidps.engine.data.definition.DisplayNames
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.character.player.claimName
 import world.gregs.voidps.engine.entity.character.player.isAdmin
 import world.gregs.voidps.engine.entity.character.player.nameTaken
 import world.gregs.voidps.engine.entity.character.player.rename
@@ -44,6 +45,10 @@ class NameChange : Script {
             }
             player.choice("Change your name to '$toName'?") {
                 option("Yes, call me $toName") {
+                    if (!player.claimName(toName)) {
+                        player.message("That name is already taken, please try another.")
+                        return@option
+                    }
                     player.rename(toName)
                     player.message("Your name has been successfully changed to '$toName'.")
                     player.message("You can change your name again in 30 days.")

@@ -366,6 +366,23 @@ internal class ClanTest : WorldTest() {
     }
 
     @Test
+    fun `Settings of an owner who was just saved for the last time are saved with their account`() = runTest {
+        val owner = createPlayer(name = "player")
+        owner.ownClan!!.name = "clan"
+        owner["logout_saved"] = true
+        val admin = createPlayer(name = "admin")
+        admin.rights = PlayerRights.Admin
+        admin.instructions.send(ClanChatJoin("player"))
+        tick()
+
+        admin.interfaceOption("clan_chat", "settings", "Clan Setup")
+        admin.interfaceOption("clan_chat_setup", "talk", "Sergeant+")
+
+        assertEquals(ClanRank.Sergeant, owner.ownClan!!.talkRank)
+        assertFalse(owner.contains("clan_talk_rank"))
+    }
+
+    @Test
     fun `Turning coin share on and off again in an offline players channel leaves it off`() = runTest {
         val owner = createPlayer(name = "player")
         val clan = owner.ownClan!!

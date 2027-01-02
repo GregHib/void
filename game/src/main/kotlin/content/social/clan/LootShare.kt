@@ -2,6 +2,7 @@ package content.social.clan
 
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.entity.character.player.chat.ChatType
 import world.gregs.voidps.engine.entity.character.player.chat.clan.Clan
 import world.gregs.voidps.engine.entity.character.player.chat.clan.ClanRank
@@ -13,6 +14,10 @@ class LootShare : Script {
     init {
         interfaceOption(id = "clan_chat:loot_share") {
             val clan = clan ?: return@interfaceOption
+            if (!Settings["world.lootShare", true]) {
+                message("LootShare is not available on this world.", ChatType.ClanChat)
+                return@interfaceOption
+            }
             if (clan.lootRank == ClanRank.None) {
                 message("LootShare is disabled by the clan owner.", ChatType.ClanChat)
                 return@interfaceOption
@@ -42,12 +47,7 @@ class LootShare : Script {
         timerTick("clan_loot_rank_update") {
             val changes: List<Clan> = remove("clan_loot_rank_changes") ?: return@timerTick Timer.CANCEL
             for (clan in changes) {
-                for (member in clan.members) {
-                    if (clan.hasRank(member, clan.lootRank) || !member["loot_share", false]) {
-                        continue
-                    }
-                    ClanLootShare.update(member, clan, lootShare = false)
-                }
+                ClanLootShare.checkRank(clan)
             }
             return@timerTick Timer.CANCEL
         }

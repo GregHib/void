@@ -1,12 +1,15 @@
 package content.social.trade
 
 import WorldTest
+import dialogueOption
 import equipItem
 import interfaceOption
+import itemOption
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import playerOption
+import skipDialogues
 import world.gregs.voidps.engine.client.ui.open
 import world.gregs.voidps.engine.entity.Despawn
 import world.gregs.voidps.engine.entity.Spawn
@@ -122,7 +125,6 @@ internal class LendTest : WorldTest() {
         logout(lender)
         assertTrue(lender.contains("lent_to"))
         assertTrue(lender.contains("lent_item_id"))
-        lender.clear("lent_to") // not persistent
 
         lender["lend_timeout"] = epochSeconds()
         borrower.softTimers.stop("borrow_message")
@@ -149,9 +151,9 @@ internal class LendTest : WorldTest() {
         assertTrue(lender.contains("lent_to"))
         assertTrue(lender.contains("lent_item_id"))
         borrower["borrow_timeout"] = epochSeconds()
-        lender["lend_timeout"] = epochSeconds()
-        tick(100)
-        lender.softTimers.stop("loan_message")
+        expire(lender)
+        tick(2)
+        assertFalse(lender.softTimers.contains("loan_message"))
         assertFalse(lender.contains("lent_to"))
         assertFalse(lender.contains("lent_item_id"))
         assertTrue(borrower.inventory.contains("abyssal_whip_lent"))
@@ -226,6 +228,99 @@ internal class LendTest : WorldTest() {
 
         assertTrue(lender.inventory.contains("abyssal_whip"))
         assertFalse(borrower.equipment.contains("abyssal_whip_lent"))
+    }
+
+    @Test
+    fun `Discarding a borrowed item returns it early`() {
+        val (lender, borrower) = setupTradeWithLend()
+        lender.interfaceOption("trade_side", "offer", "Lend", item = Item("abyssal_whip"), slot = 0)
+        lender.interfaceOption("trade_main", "loan_time", option = "Specify")
+        lender.instructions.trySend(EnterInt(1))
+        acceptTrade(lender, borrower)
+
+        borrower.itemOption("Discard", "abyssal_whip_lent")
+        tick()
+        borrower.skipDialogues()
+        borrower.dialogueOption("line1")
+        tick()
+
+        assertFalse(borrower.inventory.contains("abyssal_whip_lent"))
+        assertFalse(borrower.contains("borrowed_item"))
+        assertFalse(lender.contains("lend_timeout"))
+        assertFalse(lender.contains("lent_item_id"))
+    }
+
+    @Test
+    fun `Lent items can't be collected before timeout after logging back in`() {
+        val (lender, borrower) = setupTradeWithLend()
+        val item = Item("abyssal_whip")
+        lender.interfaceOption("trade_side", "offer", "Lend", item = item, slot = 0)
+        lender.interfaceOption("trade_main", "loan_time", option = "Specify")
+        lender.instructions.trySend(EnterInt(1))
+        acceptTrade(lender, borrower)
+        logout(lender)
+        lender.clear("lent_item_id") // Not saved
+        login(lender)
+
+        lender.open("returned_items")
+        lender.interfaceOption("returned_items", "item", "Reclaim", item = item)
+
+        assertFalse(lender.inventory.contains("abyssal_whip"))
+        assertTrue(borrower.inventory.contains("abyssal_whip_lent"))
+    }
+
+    @Test
+    fun `Lent items can be collected once the time is up without waiting for the timer`() {
+        val (lender, borrower) = setupTradeWithLend()
+        val item = Item("abyssal_whip")
+        lender.interfaceOption("trade_side", "offer", "Lend", item = item, slot = 0)
+        lender.interfaceOption("trade_main", "loan_time", option = "Specify")
+        lender.instructions.trySend(EnterInt(1))
+        acceptTrade(lender, borrower)
+        logout(borrower)
+        lender["lend_timeout"] = epochSeconds()
+
+        lender.open("returned_items")
+        lender.interfaceOption("returned_items", "item", "Reclaim", item = item)
+
+        assertTrue(lender.inventory.contains("abyssal_whip"))
+        assertFalse(lender.softTimers.contains("loan_message"))
+    }
+
+    @Test
+    fun `Items lent until logout are kept for longer than a minute`() {
+        val (lender, borrower) = setupTradeWithLend()
+        lender.interfaceOption("trade_side", "offer", "Lend", item = Item("abyssal_whip"), slot = 0)
+        acceptTrade(lender, borrower)
+
+        tick(250)
+
+        assertTrue(borrower.inventory.contains("abyssal_whip_lent"))
+        assertTrue(lender.softTimers.contains("loan_message"))
+    }
+
+    @Test
+    fun `Looking at an expired loan doesn't extend it`() {
+        val (lender, borrower) = setupTradeWithLend()
+        lender.interfaceOption("trade_side", "offer", "Lend", item = Item("abyssal_whip"), slot = 0)
+        lender.interfaceOption("trade_main", "loan_time", option = "Specify")
+        lender.instructions.trySend(EnterInt(1))
+        acceptTrade(lender, borrower)
+        borrower["borrow_timeout"] = epochSeconds()
+
+        borrower.itemOption("Discard", "abyssal_whip_lent")
+        tick(101)
+
+        assertFalse(borrower.inventory.contains("abyssal_whip_lent"))
+    }
+
+    /**
+     * Starts the timer again as it waits for as long as the item was lent for
+     */
+    private fun expire(lender: Player) {
+        lender["lend_timeout"] = epochSeconds()
+        lender.softTimers.clear("loan_message")
+        lender.softTimers.start("loan_message")
     }
 
     private fun login(lender: Player) {

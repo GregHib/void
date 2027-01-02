@@ -14,6 +14,16 @@ data class ServerInfo(
 )
 
 @Serializable
+data class WorldPlayers(
+    val id: Int,
+    val address: String,
+    val activity: String,
+    val members: Boolean,
+    val players: Int,
+    val online: Boolean,
+)
+
+@Serializable
 data class PlayerLocation(
     val name: String,
     val x: Int,

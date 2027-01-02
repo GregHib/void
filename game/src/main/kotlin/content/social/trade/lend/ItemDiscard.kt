@@ -8,16 +8,15 @@ import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
 import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
-import world.gregs.voidps.engine.entity.character.player.Players
 import world.gregs.voidps.engine.inv.inventory
 import world.gregs.voidps.engine.inv.remove
 
-class ItemDiscard : Script {
+class ItemDiscard(private val returns: LoanReturns) : Script {
 
     val logger = InlineLogger()
 
     init {
-        itemOption("Discard", "inventory") { (item, slot) ->
+        itemOption("Discard") { (item, slot) ->
             if (!contains("borrowed_item")) {
                 if (inventory.remove(slot, item.id)) {
                     logger.info { "$this discarded un-borrowed item $item" }
@@ -38,14 +37,8 @@ class ItemDiscard : Script {
                 option("Yes, discard it. I won't need it again.") {
                     message("The item has been returned to it's owner.")
                     inventory.remove(slot, item.id)
-                    clear("borrowed_item")
-                    clear("borrow_timeout")
                     softTimers.clear("borrow_message")
-                    val name: String? = clear("borrowed_from") as? String
-                    if (name != null) {
-                        val lender = Players.find(name) ?: return@option
-                        lender.softTimers.stop("loan_message")
-                    }
+                    returns.returned(this)
                 }
                 option("No, I'll keep hold of it.")
             }
