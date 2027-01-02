@@ -62,7 +62,7 @@ class Ned : Script {
 
     fun ChoiceOption.otherThings(player: Player) {
         when (player.quest("prince_ali_rescue")) {
-            "leela", "equipment", "joe_one_beer", "joe_two_beers", "joe_three_beers", "tie_up_lady_keli" -> {
+            "leela", "guard", "joe_beer", "joe_beers", "keli_tied_up" -> {
                 option<Quiz>("Could you make other things apart from rope?") {
                     npc<Happy>("I'm sure I can. What are you thinking of?")
                     choice {

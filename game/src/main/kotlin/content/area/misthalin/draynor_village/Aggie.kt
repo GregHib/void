@@ -28,7 +28,7 @@ class Aggie : Script {
                     menu(target)
                 }
                 when (quest("prince_ali_rescue")) {
-                    "leela", "equipment", "joe_one_beer", "joe_two_beers", "joe_three_beers", "tie_up_lady_keli" -> {
+                    "leela", "guard", "joe_beer", "joe_beers", "keli_tied_up" -> {
                         option("Talk about Prince Ali Rescue.") {
                             player<Quiz>("Could you think of a way to make skin paste?")
                             if (carriesItem("ashes") && carriesItem("pot_of_flour") && carriesItem("bucket_of_water") && carriesItem("redberries")) {
