@@ -10,10 +10,13 @@ import world.gregs.voidps.engine.entity.character.move.tele
 import world.gregs.voidps.engine.entity.character.npc.NPCs
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.character.player.skill.Skill
+import world.gregs.voidps.engine.inv.add
 import world.gregs.voidps.engine.inv.inventory
+import world.gregs.voidps.engine.inv.remove
 import world.gregs.voidps.type.Tile
 import world.gregs.voidps.type.setRandom
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 internal class EnterTheAbyssTest : WorldTest() {
@@ -68,6 +71,7 @@ internal class EnterTheAbyssTest : WorldTest() {
         })
         tick(5)
         assertTrue(player["scrying_orb_aubury", false])
+        assertFalse(player.inventory.contains("scrying_orb_full"))
 
         player.tele(2681, 3324)
         tick()
@@ -75,6 +79,7 @@ internal class EnterTheAbyssTest : WorldTest() {
         player.npcOption(wizard, 2) // Teleport
         tick(5)
         assertTrue(player["scrying_orb_wizard_cromperty", false])
+        assertFalse(player.inventory.contains("scrying_orb_full"))
 
         player.tele(2409, 9815)
         tick()
@@ -96,6 +101,105 @@ internal class EnterTheAbyssTest : WorldTest() {
         player.dialogueContinue(11)
         assertEquals("completed", player["enter_the_abyss", "unstarted"])
         assertEquals(1000.0, player.experience.get(Skill.Runecrafting))
+    }
+
+    @Test
+    fun `Teleports without the orb aren't recorded`() {
+        val player = createScryingPlayer()
+
+        player.teleport("aubury")
+        player.teleport("sedridor")
+        assertFalse(player["scrying_orb_aubury", false])
+        assertFalse(player["scrying_orb_sedridor", false])
+
+        player.inventory.add("scrying_orb")
+        player.teleport("aubury")
+        player.teleport("sedridor")
+        assertFalse(player.inventory.contains("scrying_orb_full"))
+        player.teleport("brimstail")
+        assertTrue(player.inventory.contains("scrying_orb_full"))
+        assertFalse(player.inventory.contains("scrying_orb"))
+    }
+
+    @Test
+    fun `Repeat teleports by the same wizard don't fill the orb`() {
+        val player = createScryingPlayer()
+        player.inventory.add("scrying_orb")
+
+        repeat(3) {
+            player.teleport("aubury")
+        }
+
+        assertTrue(player.inventory.contains("scrying_orb"))
+        assertFalse(player.inventory.contains("scrying_orb_full"))
+    }
+
+    @Test
+    fun `Replacement orb keeps recorded locations`() {
+        val player = createScryingPlayer()
+        player.inventory.add("scrying_orb")
+        player.teleport("aubury")
+        player.teleport("sedridor")
+        assertFalse(player.inventory.contains("scrying_orb_full"))
+
+        player.inventory.remove("scrying_orb")
+        player.inventory.add("scrying_orb")
+        player.teleport("wizard_distentor")
+
+        assertTrue(player.inventory.contains("scrying_orb_full"))
+    }
+
+    @Test
+    fun `Save with two locations recorded can still fill the orb`() {
+        val player = createScryingPlayer()
+        player["scrying_orb_aubury"] = true
+        player["scrying_orb_sedridor"] = true
+        player.inventory.add("scrying_orb")
+
+        player.teleport("aubury")
+        assertFalse(player.inventory.contains("scrying_orb_full"))
+        player.teleport("wizard_cromperty")
+        assertTrue(player.inventory.contains("scrying_orb_full"))
+    }
+
+    @Test
+    fun `Save with every location recorded can still fill the orb`() {
+        val player = createScryingPlayer()
+        for (wizard in listOf("aubury", "sedridor", "wizard_cromperty", "brimstail", "wizard_distentor")) {
+            player["scrying_orb_$wizard"] = true
+        }
+        player.inventory.add("scrying_orb")
+
+        player.teleport("aubury")
+
+        assertTrue(player.inventory.contains("scrying_orb_full"))
+    }
+
+    private fun createScryingPlayer(): Player {
+        val player = createPlayer(emptyTile)
+        player["rune_mysteries"] = "completed"
+        player["enter_the_abyss"] = "scrying"
+        player["enter_abyss_has_orb"] = true
+        return player
+    }
+
+    private fun Player.teleport(id: String) {
+        // Any point of the mine which isn't blocked
+        setRandom(object : FakeRandom() {
+            override fun nextInt(from: Int, until: Int): Int = when (from) {
+                2884 -> 2911
+                4807 -> 4832
+                else -> from
+            }
+        })
+        tele(emptyTile)
+        tick()
+        val wizard = createNPC(id, emptyTile.addY(1))
+        npcOption(wizard, "Teleport")
+        tick(6)
+        assertEquals(Tile(2911, 4832), tile)
+        NPCs.remove(wizard)
+        tick()
     }
 
     private fun findNpc(player: Player, id: String) = NPCs.find(player.tile.region.toLevel(player.tile.level), id)
