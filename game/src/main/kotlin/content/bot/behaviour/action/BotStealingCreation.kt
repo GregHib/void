@@ -38,6 +38,7 @@ import world.gregs.voidps.engine.data.Settings
 import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.data.definition.EnumDefinitions
 import world.gregs.voidps.engine.data.definition.InterfaceDefinitions
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.data.definition.PrayerDefinitions
 import world.gregs.voidps.engine.data.definition.Rows
 import world.gregs.voidps.engine.entity.World
@@ -953,7 +954,7 @@ data class BotStealingCreation(val role: String, val style: String = "melee") : 
         if (difficulty(player) == 0 || player.beastOfBurdenCapacity < SCROLL_CAPACITY || !player.inventory.contains("clay_deposit_scroll") || player.underAttack) {
             return null
         }
-        if (player.hasClock("stealing_creation_bot_send_failed") || player["summoning_special_points_remaining", 0] < Item(SCROLL).def["special_points", 0]) {
+        if (player.hasClock("stealing_creation_bot_send_failed") || player["summoning_special_points_remaining", 0] < ItemDefinitions.get("clay_deposit_scroll")["special_points", 0]) {
             return null
         }
         val carried = player.beastOfBurden.items.count { it.isNotEmpty() }
