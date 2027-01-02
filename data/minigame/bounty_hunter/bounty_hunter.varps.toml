@@ -1,0 +1,8 @@
+# Restarts the client's ten second "Time Until Safe" countdown when changed
+[bounty_countdown_restart]
+id = 1317
+format = "int"
+
+[bounty_countdown_active]
+id = 1414
+format = "boolean"

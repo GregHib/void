@@ -1,6 +1,7 @@
 package world.gregs.voidps.engine.data.definition
 
 import it.unimi.dsi.fastutil.Hash
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
@@ -36,6 +37,7 @@ object InterfaceLoader : Loader<InterfaceState> {
         val ids = Object2IntOpenHashMap<String>()
         ids.defaultReturnValue(-1)
         val componentIds = Object2IntOpenHashMap<String>()
+        val resizeIndices = Int2IntOpenHashMap()
         for (path in paths) {
             Config.fileReader(path) {
                 var parentIntId = -1
@@ -101,6 +103,7 @@ object InterfaceLoader : Loader<InterfaceState> {
                     }
                     var interfaceId = -1
                     var type: String? = null
+                    var resizeIndex: Int? = null
                     while (nextPair()) {
                         when (val key = key()) {
                             "id" -> {
@@ -108,6 +111,7 @@ object InterfaceLoader : Loader<InterfaceState> {
                                 parentIntId = interfaceId
                             }
                             "type" -> type = string()
+                            "resizeIndex" -> resizeIndex = int()
                             else -> throw IllegalArgumentException("Unknown interface key '$key' in ${exception()}.")
                         }
                     }
@@ -117,6 +121,9 @@ object InterfaceLoader : Loader<InterfaceState> {
                         ids[interfaceStringId] = interfaceId
                         definitions[interfaceId].stringId = interfaceStringId
                         definitions[interfaceId].type = type
+                        if (resizeIndex != null) {
+                            resizeIndices[interfaceId] = resizeIndex
+                        }
                     }
                 }
             }
@@ -168,7 +175,7 @@ object InterfaceLoader : Loader<InterfaceState> {
             val type = definition.type ?: Interfaces.DEFAULT_TYPE
             val data = typeData[type] ?: continue
             definition.fixed = data.fixed
-            definition.resizable = data.resize
+            definition.resizable = if (resizeIndices.containsKey(definition.id)) InterfaceDefinition.pack(resizeDefault, resizeIndices.get(definition.id)) else data.resize
             definition.permanent = data.permanent
         }
         return InterfaceState(definitions, ids, componentIds)

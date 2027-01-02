@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.entity.character.npc.NPC
 import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.event.*
 import world.gregs.voidps.type.Tile
 
@@ -14,6 +15,8 @@ interface Death {
         var dropItems: Boolean = true,
         var teleport: Tile? = null,
         var respawn: Boolean = true,
+        /** Extra items dropped for the killer */
+        val loot: MutableList<Item> = mutableListOf(),
     )
 
     fun playerDeath(handler: Player.(OnDeath) -> Unit) {
