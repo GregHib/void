@@ -30,10 +30,13 @@ object EssenceMine {
         player["last_npc_teleport_to_rune_essence_mine"] = npc.id
         val tile = Areas["essence_mine_teleport"].random(player)!!
         player.tele(tile)
-        if (player["enter_the_abyss", "unstarted"] == "scrying") {
+        // Locations are only recorded while carrying the orb, and stay recorded if it's lost
+        // https://runescape.wiki/w/Scrying_orb?oldid=3565450
+        // https://oldschool.runescape.wiki/w/Scrying_orb?oldid=15185191
+        if (player["enter_the_abyss", "unstarted"] == "scrying" && player.inventory.contains("scrying_orb")) {
             player["scrying_orb_${npc.id}"] = true
             val count = player.variables.data.count { it.key.startsWith("scrying_orb_") }
-            if (count == 1) {
+            if (count >= 3) {
                 player.message("Your scrying orb has absorbed enough teleportation information.")
                 player.inventory.replace("scrying_orb", "scrying_orb_full")
             }
