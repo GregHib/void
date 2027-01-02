@@ -128,6 +128,9 @@ id = 28919
 [farming_fruit_tree_patch_catherby]
 id = 7965
 
+[farming_fruit_tree_patch_herblore_habitat]
+id = 56667
+
 [pineapple_tree_seedling]
 id = 7966
 examine = "A pineapple plant has been planted in this fruit tree patch."

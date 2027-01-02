@@ -18,12 +18,20 @@ class ToolLeprechaun : Script {
     val logger = InlineLogger()
 
     init {
-        npcOperate("Talk-to", "tool_leprechaun*") {
+        npcOperate("Talk-to", "tool_leprechaun*") { (target) ->
+            if (target.id == "tool_leprechaun_kharazi_jungle") {
+                habitatStorage()
+                return@npcOperate
+            }
             npc<Happy>("Ah, 'tis a foine day to be sure! Were yez wantin' me to store yer tools, or maybe ye might be wantin' yer stuff back from me?")
             menu()
         }
 
-        npcOperate("Exchange", "tool_leprechaun*") {
+        npcOperate("Exchange", "tool_leprechaun*") { (target) ->
+            if (target.id == "tool_leprechaun_kharazi_jungle") {
+                habitatStorage()
+                return@npcOperate
+            }
             open("farming_equipment_store")
         }
 
@@ -50,6 +58,26 @@ class ToolLeprechaun : Script {
                 }
                 else -> logger.warn { "Issue exchanging noted item $item" }
             }
+        }
+    }
+
+    /**
+     * The leprechaun in the Herblore Habitat stores juju potions as well as tools
+     * TODO proper messages
+     */
+    private suspend fun Player.habitatStorage() {
+        npc<Happy>("Ah, 'tis a foine day, to be sure! Can I help ye with tool storage, or potion storage, or what?")
+        choice {
+            option("Tool storage.") {
+                open("farming_equipment_store")
+            }
+            option("Potion storage.") {
+                open("habitat_potion_store")
+            }
+            option("What do you do with the tools you're storing?") {
+                whatDoYouDo()
+            }
+            option("Nothing, thanks.")
         }
     }
 
@@ -86,10 +114,14 @@ class ToolLeprechaun : Script {
 
     private fun ChoiceOption.whatDoYouDo() {
         option("What do you do with the tools you're storing?") {
-            player<Quiz>("What do you do with the tools you're storing? They can't possibly all fit in your pockets!")
-            npc<Laugh>("We leprechauns have a shed where we keep 'em. It's a magic shed, so ye can get yer items back from any of us leprechauns whenever ye want. Saves ye havin' to carry loads of stuff around the country!")
-            npc<Quiz>("So... do ye want to be using the store?")
-            menu()
+            whatDoYouDo()
         }
+    }
+
+    private suspend fun Player.whatDoYouDo() {
+        player<Quiz>("What do you do with the tools you're storing? They can't possibly all fit in your pockets!")
+        npc<Laugh>("We leprechauns have a shed where we keep 'em. It's a magic shed, so ye can get yer items back from any of us leprechauns whenever ye want. Saves ye havin' to carry loads of stuff around the country!")
+        npc<Quiz>("So... do ye want to be using the store?")
+        menu()
     }
 }

@@ -1,0 +1,13 @@
+[herblore_habitat]
+x = [2943, 2985]
+y = [2878, 2941]
+
+[herblore_habitat_middle_camp]
+x = [2944, 2965]
+y = [2902, 2916]
+level = 0
+
+[herblore_habitat_teleport]
+x = [2950, 2954]
+y = [2932, 2935]
+tags = ["teleport"]

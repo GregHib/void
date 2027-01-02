@@ -3,6 +3,7 @@ package content.skill.constitution.drink
 import content.entity.player.bank.BankDeposit
 import world.gregs.voidps.engine.Script
 import world.gregs.voidps.engine.client.message
+import world.gregs.voidps.engine.data.definition.ItemDefinitions
 import world.gregs.voidps.engine.entity.character.player.Player
 import world.gregs.voidps.engine.entity.item.Item
 import world.gregs.voidps.engine.inv.add
@@ -93,18 +94,39 @@ class Juju : Script {
         for (timer in EFFECTS + WINDOWS) {
             timerStart(timer) { INTERVAL }
             timerTick(timer) {
-                if (dec(timer) <= 0) Timer.CANCEL else Timer.CONTINUE
+                val remaining = dec(timer)
+                // https://runescape.wiki/w/Scentless_potion?oldid=3861365
+                if (remaining == 2 && timer in EFFECTS) {
+                    message("<orange>Your ${potionName(timer)} is about to wear off.")
+                }
+                if (remaining <= 0) Timer.CANCEL else Timer.CONTINUE
             }
             timerStop(timer) { logout ->
                 if (!logout) {
+                    // Cleared beforehand on death
+                    if (contains(timer) && timer in EFFECTS) {
+                        message("<orange>Your ${potionName(timer)} wears off.")
+                    }
                     clear(timer)
                 }
             }
+        }
+
+        // https://runescape.wiki/w/Juju_cooking_potion?oldid=3609890
+        consumable("juju_cooking_potion*") {
+            message("You can't bring yourself to drink the vile liquid. It's more of a marinade.")
+            false
         }
 
         consumable("juju_hunter_potion*") {
             message("You decide that only plants are likely to enjoy the taste of this potion.")
             false
         }
+    }
+
+    private fun potionName(effect: String): String {
+        val potion = ItemDefinitions.getOrNull("${effect}_potion_1") ?: ItemDefinitions.get("${effect}_1")
+        val name = potion.name.substringBefore(" (")
+        return if (name.endsWith("potion")) name.lowercase() else name
     }
 }

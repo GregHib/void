@@ -1,0 +1,154 @@
+# Trails are the same for every hunter: the eastern burrow only ever leads one way, the western one leads one of three
+# https://youtu.be/jNkDysQ6cj8 https://youtu.be/-z0Es9bMqeM
+# Each clue uncovers the tracks leading on to the next. 1 or 2 is the direction of a track, junctions have one value for
+# each way through them.
+[jadinko_trails]
+burrow = "obj"         # only on the first clue of a trail
+clues = "list<tile>"   # objects which can be inspected for this clue
+tracks = "list<string>"
+values = "list<int>"
+next = "string"
+
+[.east_1]
+burrow = "jadinko_burrow_east"
+clues = [{ x = 2963, y = 2900 }]
+next = "east_2"
+
+[.east_2]
+clues = [{ x = 2964, y = 2903 }]
+tracks = ["jadinko_track_9", "jadinko_junction_10", "jadinko_track_8"]
+values = [1, 5, 1]
+next = "east_3"
+
+[.east_3]
+clues = [{ x = 2967, y = 2898 }]
+tracks = ["jadinko_junction_9", "jadinko_track_5"]
+values = [6, 1]
+next = "east_4"
+
+[.east_4]
+clues = [{ x = 2960, y = 2894 }, { x = 2962, y = 2894 }, { x = 2960, y = 2896 }, { x = 2961, y = 2897 }]
+tracks = ["jadinko_junction_7", "jadinko_track_6", "jadinko_junction_8", "jadinko_track_15"]
+values = [3, 2, 2, 2]
+next = "east_5"
+
+[.east_5]
+clues = [{ x = 2945, y = 2888 }]
+tracks = ["jadinko_track_2"]
+values = [2]
+next = "east_6"
+
+[.east_6]
+clues = [{ x = 2953, y = 2888 }]
+tracks = ["jadinko_junction_3", "jadinko_track_16", "jadinko_junction_2", "jadinko_track_17"]
+values = [1, 1, 1, 1]
+next = "east_7"
+
+[.east_7]
+clues = [{ x = 2953, y = 2898 }]
+
+[.west_north_1]
+burrow = "jadinko_burrow_west"
+clues = [{ x = 2948, y = 2888 }]
+next = "west_north_2"
+
+[.west_north_2]
+clues = [{ x = 2950, y = 2898 }]
+next = "west_north_3"
+
+[.west_north_3]
+clues = [{ x = 2964, y = 2903 }]
+tracks = ["jadinko_track_9", "jadinko_junction_10", "jadinko_track_8"]
+values = [1, 5, 1]
+next = "west_north_4"
+
+[.west_north_4]
+clues = [{ x = 2967, y = 2898 }]
+tracks = ["jadinko_junction_9", "jadinko_track_5"]
+values = [6, 1]
+next = "west_north_5"
+
+[.west_north_5]
+clues = [{ x = 2960, y = 2894 }, { x = 2962, y = 2894 }, { x = 2960, y = 2896 }, { x = 2961, y = 2897 }]
+tracks = ["jadinko_junction_7", "jadinko_track_6"]
+values = [3, 2]
+next = "west_north_6"
+
+[.west_north_6]
+clues = [{ x = 2959, y = 2900 }]
+
+[.west_south_1]
+burrow = "jadinko_burrow_west"
+clues = [{ x = 2948, y = 2888 }]
+tracks = ["jadinko_track_10"]
+values = [1]
+next = "west_south_2"
+
+[.west_south_2]
+clues = [{ x = 2945, y = 2888 }]
+next = "west_south_3"
+
+[.west_south_3]
+clues = [{ x = 2950, y = 2898 }]
+tracks = ["jadinko_track_12", "jadinko_junction_4", "jadinko_track_17"]
+values = [2, 2, 2]
+next = "west_south_4"
+
+[.west_south_4]
+clues = [{ x = 2954, y = 2892 }]
+tracks = ["jadinko_junction_2", "jadinko_track_16"]
+values = [3, 2]
+next = "west_south_5"
+
+[.west_south_5]
+clues = [{ x = 2953, y = 2888 }]
+tracks = ["jadinko_junction_3", "jadinko_track_13", "jadinko_junction_5", "jadinko_track_18"]
+values = [4, 1, 1, 2]
+next = "west_south_6"
+
+[.west_south_6]
+clues = [{ x = 2958, y = 2894 }]
+tracks = ["jadinko_junction_6", "jadinko_track_14"]
+values = [1, 2]
+next = "west_south_7"
+
+[.west_south_7]
+clues = [{ x = 2960, y = 2894 }, { x = 2962, y = 2894 }, { x = 2960, y = 2896 }, { x = 2961, y = 2897 }]
+tracks = ["jadinko_junction_7", "jadinko_track_4"]
+values = [5, 1]
+next = "west_south_8"
+
+[.west_south_8]
+clues = [{ x = 2957, y = 2889 }]
+
+[.west_east_1]
+burrow = "jadinko_burrow_west"
+clues = [{ x = 2948, y = 2888 }]
+tracks = ["jadinko_track_1"]
+values = [1]
+next = "west_east_2"
+
+[.west_east_2]
+clues = [{ x = 2952, y = 2894 }]
+tracks = ["jadinko_junction_1", "jadinko_track_3"]
+values = [1, 1]
+next = "west_east_3"
+
+[.west_east_3]
+clues = [{ x = 2950, y = 2898 }]
+next = "west_east_4"
+
+[.west_east_4]
+clues = [{ x = 2964, y = 2903 }]
+tracks = ["jadinko_track_9", "jadinko_junction_10", "jadinko_track_8"]
+values = [1, 5, 1]
+next = "west_east_5"
+
+[.west_east_5]
+clues = [{ x = 2967, y = 2898 }]
+tracks = ["jadinko_junction_9", "jadinko_track_7"]
+values = [11, 2]
+next = "west_east_6"
+
+[.west_east_6]
+clues = [{ x = 2962, y = 2900 }]

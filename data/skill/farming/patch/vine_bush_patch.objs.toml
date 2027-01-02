@@ -1,0 +1,220 @@
+[vine_bush_patch_weeded]
+id = 56563
+examine = "You can grow vine bushes in this patch."
+
+[vine_bush_patch_weeds_1]
+id = 56564
+examine = "You can grow vine bushes in this patch."
+
+[vine_bush_patch_weeds_2]
+id = 56565
+examine = "You can grow vine bushes in this patch."
+
+[vine_bush_patch_weeds_3]
+id = 56566
+examine = "You can grow vine bushes in this patch."
+
+[farming_vine_bush_patch_herblore_habitat]
+id = 56562
+
+[lergberry_bush_seedling]
+id = 56567
+examine = "A lergberry bush is growing in this vine bush patch."
+
+[lergberry_bush_1]
+id = 56568
+examine = "A lergberry bush is growing in this vine bush patch."
+
+[lergberry_bush_2]
+id = 56569
+examine = "A lergberry bush is growing in this vine bush patch."
+
+[lergberry_bush_3]
+id = 56570
+examine = "A lergberry bush is growing in this vine bush patch."
+
+[lergberry_bush_4]
+id = 56571
+examine = "A lergberry bush is growing in this vine bush patch."
+
+[lergberry_bush_5]
+id = 56572
+examine = "A lergberry bush is growing in this vine bush patch."
+
+[lergberry_bush_fullygrown]
+id = 56573
+examine = "A fully grown lergberry bush."
+
+[lergberry_bush_berry_1]
+id = 56574
+harvest = "lergberries"
+examine = "A fully grown lergberry bush."
+
+[lergberry_bush_berry_2]
+id = 56575
+harvest = "lergberries"
+examine = "A fully grown lergberry bush."
+
+[lergberry_bush_berry_3]
+id = 56576
+harvest = "lergberries"
+examine = "A fully grown lergberry bush."
+
+[lergberry_bush_berry_4]
+id = 56577
+harvest = "lergberries"
+examine = "A fully grown lergberry bush."
+
+[lergberry_bush_claim_xp]
+id = 56578
+farming_xp = 236.3
+examine = "A fully grown lergberry bush."
+
+[lergberry_bush_1_diseased]
+id = 56579
+examine = "This diseased lergberry bush needs pruning with secateurs."
+
+[lergberry_bush_2_diseased]
+id = 56580
+examine = "This diseased lergberry bush needs pruning with secateurs."
+
+[lergberry_bush_3_diseased]
+id = 56581
+examine = "This diseased lergberry bush needs pruning with secateurs."
+
+[lergberry_bush_4_diseased]
+id = 56582
+examine = "This diseased lergberry bush needs pruning with secateurs."
+
+[lergberry_bush_5_diseased]
+id = 56583
+examine = "This diseased lergberry bush needs pruning with secateurs."
+
+[lergberry_bush_fullygrown_diseased]
+id = 56584
+examine = "This diseased lergberry bush needs pruning with secateurs."
+
+[lergberry_bush_1_dead]
+id = 56585
+examine = "This lergberry bush has died."
+
+[lergberry_bush_2_dead]
+id = 56586
+examine = "This lergberry bush has died."
+
+[lergberry_bush_3_dead]
+id = 56587
+examine = "This lergberry bush has died."
+
+[lergberry_bush_4_dead]
+id = 56588
+examine = "This lergberry bush has died."
+
+[lergberry_bush_5_dead]
+id = 56589
+examine = "This lergberry bush has died."
+
+[lergberry_bush_fullygrown_dead]
+id = 56590
+examine = "This lergberry bush has died."
+
+[kalferberry_bush_seedling]
+id = 56591
+examine = "A kalferberry bush is growing in this vine bush patch."
+
+[kalferberry_bush_1]
+id = 56592
+examine = "A kalferberry bush is growing in this vine bush patch."
+
+[kalferberry_bush_2]
+id = 56593
+examine = "A kalferberry bush is growing in this vine bush patch."
+
+[kalferberry_bush_3]
+id = 56594
+examine = "A kalferberry bush is growing in this vine bush patch."
+
+[kalferberry_bush_4]
+id = 56595
+examine = "A kalferberry bush is growing in this vine bush patch."
+
+[kalferberry_bush_5]
+id = 56596
+examine = "A kalferberry bush is growing in this vine bush patch."
+
+[kalferberry_bush_fullygrown]
+id = 56597
+examine = "A fully grown kalferberry bush."
+
+[kalferberry_bush_berry_1]
+id = 56598
+harvest = "kalferberries"
+examine = "A fully grown kalferberry bush."
+
+[kalferberry_bush_berry_2]
+id = 56599
+harvest = "kalferberries"
+examine = "A fully grown kalferberry bush."
+
+[kalferberry_bush_berry_3]
+id = 56600
+harvest = "kalferberries"
+examine = "A fully grown kalferberry bush."
+
+[kalferberry_bush_berry_4]
+id = 56601
+harvest = "kalferberries"
+examine = "A fully grown kalferberry bush."
+
+[kalferberry_bush_claim_xp]
+id = 56602
+farming_xp = 375.3
+examine = "A fully grown kalferberry bush."
+
+[kalferberry_bush_1_diseased]
+id = 56603
+examine = "This diseased kalferberry bush needs pruning with secateurs."
+
+[kalferberry_bush_2_diseased]
+id = 56604
+examine = "This diseased kalferberry bush needs pruning with secateurs."
+
+[kalferberry_bush_3_diseased]
+id = 56605
+examine = "This diseased kalferberry bush needs pruning with secateurs."
+
+[kalferberry_bush_4_diseased]
+id = 56606
+examine = "This diseased kalferberry bush needs pruning with secateurs."
+
+[kalferberry_bush_5_diseased]
+id = 56607
+examine = "This diseased kalferberry bush needs pruning with secateurs."
+
+[kalferberry_bush_fullygrown_diseased]
+id = 56608
+examine = "This diseased kalferberry bush needs pruning with secateurs."
+
+[kalferberry_bush_1_dead]
+id = 56609
+examine = "This kalferberry bush has died."
+
+[kalferberry_bush_2_dead]
+id = 56610
+examine = "This kalferberry bush has died."
+
+[kalferberry_bush_3_dead]
+id = 56611
+examine = "This kalferberry bush has died."
+
+[kalferberry_bush_4_dead]
+id = 56612
+examine = "This kalferberry bush has died."
+
+[kalferberry_bush_5_dead]
+id = 56613
+examine = "This kalferberry bush has died."
+
+[kalferberry_bush_fullygrown_dead]
+id = 56614
+examine = "This kalferberry bush has died."

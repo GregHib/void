@@ -1,0 +1,135 @@
+# Rates are the catches and seeds players logged on the wiki in 2011 and 2012
+
+# https://runescape.wiki/w/Module:Data/Common_jadinko?oldid=4440614
+[jadinko_common_seeds]
+roll = 5732
+drops = [
+    { id = "red_blossom_seed", chance = 145 },
+    { id = "green_blossom_seed", chance = 171 },
+    { id = "blue_blossom_seed", chance = 122 },
+    { id = "erzille_seed", chance = 105 },
+    { id = "argway_seed", chance = 55 },
+    { id = "ugune_seed", chance = 57 },
+    { id = "shengo_seed", chance = 59 },
+    { id = "samaden_seed", chance = 64 },
+    { id = "lergberry_seed", chance = 130 },
+    { id = "kalferberry_seed", chance = 144 },
+    { id = "apple_tree_seed", chance = 14 },
+    { id = "orange_tree_seed", chance = 14 },
+    { id = "banana_tree_seed", chance = 21 },
+]
+
+# https://runescape.wiki/w/Module:Data/Shadow_jadinko?oldid=4563121
+[jadinko_shadow_seeds]
+roll = 774
+drops = [
+    { id = "red_blossom_seed", chance = 6 },
+    { id = "green_blossom_seed", chance = 9 },
+    { id = "blue_blossom_seed", chance = 9 },
+    { id = "erzille_seed", chance = 6 },
+    { id = "argway_seed", chance = 7 },
+    { id = "ugune_seed", chance = 7 },
+    { id = "shengo_seed", chance = 5 },
+    { id = "samaden_seed", chance = 2 },
+    { id = "lergberry_seed", chance = 13 },
+    { id = "kalferberry_seed", chance = 14 },
+    { id = "apple_tree_seed", chance = 3 },
+    { id = "orange_tree_seed", chance = 4 },
+    { id = "banana_tree_seed", chance = 2 },
+]
+
+# https://runescape.wiki/w/Module:Data/Diseased_jadinko?oldid=5783590
+# Also used for the camouflaged jadinko, which only has a log of 8 seeds from 184 catches
+[jadinko_diseased_seeds]
+roll = 2500
+drops = [
+    { id = "red_blossom_seed", chance = 16 },
+    { id = "green_blossom_seed", chance = 18 },
+    { id = "blue_blossom_seed", chance = 30 },
+    { id = "erzille_seed", chance = 21 },
+    { id = "argway_seed", chance = 14 },
+    { id = "ugune_seed", chance = 22 },
+    { id = "shengo_seed", chance = 14 },
+    { id = "samaden_seed", chance = 21 },
+    { id = "lergberry_seed", chance = 46 },
+    { id = "kalferberry_seed", chance = 29 },
+    { id = "apple_tree_seed", chance = 3 },
+    { id = "orange_tree_seed", chance = 1 },
+    { id = "banana_tree_seed", chance = 6 },
+]
+
+# https://runescape.wiki/w/Module:Data/Igneous_jadinko?oldid=4431524
+[jadinko_igneous_seeds]
+roll = 1703
+drops = [
+    { id = "lergberry_seed", chance = 79 },
+    { id = "kalferberry_seed", chance = 36 },
+]
+
+# https://runescape.wiki/w/Module:Data/Cannibal_jadinko?oldid=5781408
+[jadinko_cannibal_seeds]
+roll = 981
+drops = [
+    { id = "lergberry_seed", chance = 39 },
+    { id = "kalferberry_seed", chance = 23 },
+]
+
+# https://runescape.wiki/w/Module:Data/Aquatic_jadinko?oldid=4454499
+[jadinko_aquatic_seeds]
+roll = 334
+drops = [
+    { id = "red_blossom_seed", chance = 8 },
+    { id = "green_blossom_seed", chance = 6 },
+    { id = "blue_blossom_seed", chance = 4 },
+]
+
+# https://runescape.wiki/w/Module:Data/Amphibious_jadinko?oldid=5588238
+[jadinko_amphibious_seeds]
+roll = 9434
+drops = [
+    { id = "apple_tree_seed", chance = 207 },
+    { id = "orange_tree_seed", chance = 94 },
+    { id = "banana_tree_seed", chance = 214 },
+]
+
+# https://runescape.wiki/w/Module:Data/Carrion_jadinko?oldid=4600813
+[jadinko_carrion_seeds]
+roll = 8477
+drops = [
+    { id = "erzille_seed", chance = 248 },
+    { id = "argway_seed", chance = 227 },
+    { id = "ugune_seed", chance = 231 },
+    { id = "shengo_seed", chance = 124 },
+    { id = "samaden_seed", chance = 97 },
+]
+
+# https://runescape.wiki/w/Module:Data/Draconic_jadinko?oldid=4440606
+[jadinko_draconic_seeds]
+roll = 4242
+drops = [
+    { id = "erzille_seed", chance = 61 },
+    { id = "argway_seed", chance = 60 },
+    { id = "ugune_seed", chance = 62 },
+    { id = "shengo_seed", chance = 41 },
+    { id = "samaden_seed", chance = 25 },
+]
+
+# https://runescape.wiki/w/Module:Data/Zamorak_jadinko?oldid=5647900
+# Nobody logged enough Saradomin or Guthix jadinkos to tell them apart
+[jadinko_god_seeds]
+roll = 1755
+drops = [
+    { id = "red_blossom_seed", chance = 21 },
+    { id = "green_blossom_seed", chance = 16 },
+    { id = "blue_blossom_seed", chance = 19 },
+    { id = "erzille_seed", chance = 9 },
+    { id = "argway_seed", chance = 8 },
+    { id = "ugune_seed", chance = 13 },
+    { id = "shengo_seed", chance = 7 },
+    { id = "samaden_seed", chance = 13 },
+    { id = "lergberry_seed", chance = 18 },
+    { id = "kalferberry_seed", chance = 20 },
+    { id = "apple_tree_seed", chance = 3 },
+    { id = "orange_tree_seed", chance = 1 },
+    { id = "banana_tree_seed", chance = 7 },
+]

@@ -42,6 +42,7 @@ class InterfaceHandler(
                 id == "battlestaff_enchant" -> item = Item(ItemDefinitions.get(itemId).stringId)
                 id == "clue_puzzle_box" -> {}
                 id == "farming_equipment_store" || id == "farming_equipment_store_side" -> {}
+                id == "habitat_potion_store" || id == "habitat_potion_store_side" -> {}
                 else -> {
                     val inventory = getInventory(player, id, component, componentDefinition) ?: return null
                     item = getInventoryItem(player, id, componentDefinition, inventory, itemId, itemSlot) ?: return null

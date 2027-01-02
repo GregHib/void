@@ -158,6 +158,7 @@ examine = "Looks after farming tools."
 
 [papa_mambo_kharazi_jungle]
 id = 3122
+shop = "papa_mambos_shop"
 examine = "I saw the witchdoctor, he told me what to do."
 
 [oomlie_bird_kharazi_jungle]
@@ -179,34 +180,34 @@ combat_def = "oomlie_bird"
 [baby_gecko_kharazi_jungle]
 id = 7287
 
-[common_jadinko_kharazi_jungle_11]
+[common_jadinko]
 id = 13119
 
-[draconic_jadinko_kharazi_jungle_10]
+[amphibious_jadinko]
 id = 13130
 
-[draconic_jadinko_kharazi_jungle_11]
+[draconic_jadinko]
 id = 13131
 
-[igneous_jadinko_kharazi_jungle_10]
+[aquatic_jadinko]
 id = 13142
 
-[igneous_jadinko_kharazi_jungle_11]
+[igneous_jadinko]
 id = 13143
 
-[cannibal_jadinko_kharazi_jungle_10]
+[carrion_jadinko]
 id = 13154
 
-[cannibal_jadinko_kharazi_jungle_11]
+[cannibal_jadinko]
 id = 13155
 
-[zamorak_jadinko_kharazi_jungle_7]
+[saradomin_jadinko]
 id = 13163
 
-[zamorak_jadinko_kharazi_jungle_8]
+[guthix_jadinko]
 id = 13164
 
-[zamorak_jadinko_kharazi_jungle_9]
+[zamorak_jadinko]
 id = 13165
 
 [tribesman_2]

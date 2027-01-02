@@ -84,6 +84,7 @@ class FarmingCommands(
         rot(target, "compost_bin_catherby")
         rot(target, "compost_bin_port_phasmatys")
         rot(target, "compost_bin_ardougne")
+        rot(target, "compost_bin_herblore_habitat")
     }
 
     private fun rot(player: Player, variable: String) {

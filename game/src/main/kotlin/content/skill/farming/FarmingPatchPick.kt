@@ -34,7 +34,7 @@ class FarmingPatchPick : Script {
             harvest(Item(item), target)
         }
         objectOperate("Pick", "*_fullygrown") { (target) ->
-            if (target.id.startsWith("farming_herb_patch")) {
+            if (target.id.contains("herb_patch")) {
                 val item = get<String>(target.id)?.substringBeforeLast("_life") ?: return@objectOperate
                 message("You begin to harvest the ${target.patchName()}.", ChatType.Filter)
                 harvest(Item("grimy_$item"), target)
@@ -56,7 +56,7 @@ class FarmingPatchPick : Script {
         objectOperate("Pick-spine", "cactus_spines_#", handler = ::pick)
         itemOnObjectOperate("spade", "*_fullygrown") { (target) ->
             val def = target.def(this)
-            val item: String = def["harvest"]
+            val item: String = def.getOrNull("harvest") ?: return@itemOnObjectOperate
             message("You begin to harvest the ${target.patchName()}.", ChatType.Filter)
             harvest(Item(item), target)
         }
@@ -90,7 +90,7 @@ class FarmingPatchPick : Script {
         face(obj)
         val animation = when {
             tree -> "picking_high"
-            obj.id.startsWith("farming_herb_patch") -> "picking_low"
+            obj.id.contains("herb_patch") -> "picking_low"
             else -> "human_dig"
         }
         anim(animation)
@@ -100,7 +100,7 @@ class FarmingPatchPick : Script {
                 message("You have run out of inventory space.", ChatType.Filter)
                 return@weakQueue
             }
-            if (jujuActive("juju_farming") && obj.id.startsWith("farming_herb_patch") && random.nextInt(JUJU_HERB_ONE_IN) == 0) {
+            if (jujuActive("juju_farming") && obj.id.contains("herb_patch") && random.nextInt(JUJU_HERB_ONE_IN) == 0) {
                 inventory.add(item.id)
             }
             if (tree) {
@@ -132,6 +132,10 @@ class FarmingPatchPick : Script {
                         return@weakQueue
                     }
                     set(obj.id, next)
+                    if (tree && obj.def(this).getOrNull<String>("harvest") == null) {
+                        clearAnim()
+                        return@weakQueue
+                    }
                 }
             }
             harvest(item, obj, tree)

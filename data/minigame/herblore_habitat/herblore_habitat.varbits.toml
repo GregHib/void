@@ -1,0 +1,402 @@
+# Environmental feature chosen by the player, the order matches the transforms of the feature patch
+[habitat_feature]
+id = 8354
+format = "map"
+persist = true
+default = "none"
+values = { none = 0, pond = 1, tall_grass = 2, abandoned_house = 3, thermal_vent = 4, standing_stones = 5, dark_pit = 6, boneyard = 7 }
+
+# Jadinkos the player has attracted before, shown on the requirements interface
+[jadinko_known_common]
+id = 8386
+format = "int"
+persist = true
+
+[jadinko_known_aquatic]
+id = 8387
+format = "int"
+persist = true
+
+[jadinko_known_amphibious]
+id = 8388
+format = "int"
+persist = true
+
+[jadinko_known_camouflaged]
+id = 8389
+format = "int"
+persist = true
+
+[jadinko_known_carrion]
+id = 8390
+format = "int"
+persist = true
+
+[jadinko_known_cannibal]
+id = 8391
+format = "int"
+persist = true
+
+[jadinko_known_draconic]
+id = 8392
+format = "int"
+persist = true
+
+[jadinko_known_shadow]
+id = 8393
+format = "int"
+persist = true
+
+[jadinko_known_diseased]
+id = 8394
+format = "int"
+persist = true
+
+[jadinko_known_igneous]
+id = 8395
+format = "int"
+persist = true
+
+# Juju potions held by the tool leprechaun
+[habitat_store_juju_hunter_potion]
+id = 8399
+format = "int"
+persist = true
+
+[habitat_store_juju_farming_potion]
+id = 8400
+format = "int"
+persist = true
+
+[habitat_store_scentless_potion]
+id = 8401
+format = "int"
+persist = true
+
+[habitat_store_guthixs_gift]
+id = 8402
+format = "int"
+persist = true
+
+[habitat_store_saradomins_blessing]
+id = 8403
+format = "int"
+persist = true
+
+[habitat_store_zamoraks_favour]
+id = 8404
+format = "int"
+persist = true
+
+# Every jadinko spawn has its own varbit so each player only sees the species they have attracted.
+# The visitor is the one which appears beside the player in the middle camp.
+
+[jadinko_common_1]
+id = 8405
+format = "int"
+
+[jadinko_common_2]
+id = 8406
+format = "int"
+
+[jadinko_common_3]
+id = 8407
+format = "int"
+
+[jadinko_common_4]
+id = 8408
+format = "int"
+
+[jadinko_common_5]
+id = 8409
+format = "int"
+
+[jadinko_common_6]
+id = 8410
+format = "int"
+
+[jadinko_common_7]
+id = 8411
+format = "int"
+
+[jadinko_common_8]
+id = 8412
+format = "int"
+
+[jadinko_common_9]
+id = 8413
+format = "int"
+
+[jadinko_common_10]
+id = 8414
+format = "int"
+
+[jadinko_common_visitor]
+id = 8415
+format = "int"
+
+[jadinko_amphibious_draconic_1]
+id = 8416
+format = "int"
+
+[jadinko_amphibious_draconic_2]
+id = 8417
+format = "int"
+
+[jadinko_amphibious_draconic_3]
+id = 8418
+format = "int"
+
+[jadinko_amphibious_draconic_4]
+id = 8419
+format = "int"
+
+[jadinko_amphibious_draconic_5]
+id = 8420
+format = "int"
+
+[jadinko_amphibious_draconic_6]
+id = 8421
+format = "int"
+
+[jadinko_amphibious_draconic_7]
+id = 8422
+format = "int"
+
+[jadinko_amphibious_draconic_8]
+id = 8423
+format = "int"
+
+[jadinko_amphibious_draconic_9]
+id = 8424
+format = "int"
+
+[jadinko_amphibious_draconic_visitor]
+id = 8425
+format = "int"
+
+[jadinko_aquatic_igneous_1]
+id = 8426
+format = "int"
+
+[jadinko_aquatic_igneous_2]
+id = 8427
+format = "int"
+
+[jadinko_aquatic_igneous_3]
+id = 8428
+format = "int"
+
+[jadinko_aquatic_igneous_4]
+id = 8429
+format = "int"
+
+[jadinko_aquatic_igneous_5]
+id = 8430
+format = "int"
+
+[jadinko_aquatic_igneous_6]
+id = 8431
+format = "int"
+
+[jadinko_aquatic_igneous_7]
+id = 8432
+format = "int"
+
+[jadinko_aquatic_igneous_8]
+id = 8433
+format = "int"
+
+[jadinko_aquatic_igneous_9]
+id = 8434
+format = "int"
+
+[jadinko_aquatic_igneous_visitor]
+id = 8435
+format = "int"
+
+[jadinko_carrion_cannibal_1]
+id = 8436
+format = "int"
+
+[jadinko_carrion_cannibal_2]
+id = 8437
+format = "int"
+
+[jadinko_carrion_cannibal_3]
+id = 8438
+format = "int"
+
+[jadinko_carrion_cannibal_4]
+id = 8439
+format = "int"
+
+[jadinko_carrion_cannibal_5]
+id = 8440
+format = "int"
+
+[jadinko_carrion_cannibal_6]
+id = 8441
+format = "int"
+
+[jadinko_carrion_cannibal_7]
+id = 8442
+format = "int"
+
+[jadinko_carrion_cannibal_8]
+id = 8443
+format = "int"
+
+[jadinko_carrion_cannibal_9]
+id = 8444
+format = "int"
+
+[jadinko_carrion_cannibal_visitor]
+id = 8445
+format = "int"
+
+[jadinko_god_1]
+id = 8446
+format = "int"
+
+[jadinko_god_2]
+id = 8447
+format = "int"
+
+[jadinko_god_3]
+id = 8448
+format = "int"
+
+[jadinko_god_4]
+id = 8449
+format = "int"
+
+[jadinko_god_5]
+id = 8450
+format = "int"
+
+[jadinko_god_6]
+id = 8451
+format = "int"
+
+[jadinko_god_visitor]
+id = 8452
+format = "int"
+
+# Tracks left by hidden jadinkos, one varbit for each stretch between two clues
+[jadinko_track_1]
+id = 8462
+format = "int"
+
+[jadinko_track_2]
+id = 8463
+format = "int"
+
+[jadinko_track_3]
+id = 8464
+format = "int"
+
+[jadinko_track_4]
+id = 8465
+format = "int"
+
+[jadinko_track_5]
+id = 8466
+format = "int"
+
+[jadinko_track_6]
+id = 8467
+format = "int"
+
+[jadinko_track_7]
+id = 8468
+format = "int"
+
+[jadinko_track_8]
+id = 8469
+format = "int"
+
+[jadinko_track_9]
+id = 8470
+format = "int"
+
+[jadinko_track_10]
+id = 8471
+format = "int"
+
+[jadinko_track_11]
+id = 8472
+format = "int"
+
+[jadinko_track_12]
+id = 8473
+format = "int"
+
+[jadinko_track_13]
+id = 8474
+format = "int"
+
+[jadinko_track_14]
+id = 8475
+format = "int"
+
+[jadinko_track_15]
+id = 8476
+format = "int"
+
+[jadinko_track_16]
+id = 8477
+format = "int"
+
+[jadinko_track_17]
+id = 8478
+format = "int"
+
+[jadinko_track_18]
+id = 8479
+format = "int"
+
+[jadinko_track_19]
+id = 8480
+format = "int"
+
+# Tracks at the points where stretches meet
+[jadinko_junction_1]
+id = 8481
+format = "int"
+
+[jadinko_junction_2]
+id = 8482
+format = "int"
+
+[jadinko_junction_3]
+id = 8483
+format = "int"
+
+[jadinko_junction_4]
+id = 8484
+format = "int"
+
+[jadinko_junction_5]
+id = 8485
+format = "int"
+
+[jadinko_junction_6]
+id = 8486
+format = "int"
+
+[jadinko_junction_7]
+id = 8487
+format = "int"
+
+[jadinko_junction_8]
+id = 8488
+format = "int"
+
+[jadinko_junction_9]
+id = 8489
+format = "int"
+
+[jadinko_junction_10]
+id = 8490
+format = "int"

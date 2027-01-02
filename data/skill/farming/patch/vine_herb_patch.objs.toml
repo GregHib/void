@@ -1,0 +1,65 @@
+[vine_herb_patch_weeded]
+id = 56697
+examine = "You can grow vine herbs in this patch."
+
+[vine_herb_patch_weeds_1]
+id = 56698
+examine = "You can grow vine herbs in this patch."
+
+[vine_herb_patch_weeds_2]
+id = 56699
+examine = "You can grow vine herbs in this patch."
+
+[vine_herb_patch_weeds_3]
+id = 56700
+examine = "You can grow vine herbs in this patch."
+
+[farming_vine_herb_patch_herblore_habitat]
+id = 56682
+
+[farming_vine_herb_patch_herblore_habitat_island]
+id = 56683
+
+[vine_herb_seed]
+id = 56701
+examine = "Some vine herb seeds have been sown in this patch."
+
+[vine_herb_1]
+id = 56702
+examine = "A vine herb is growing in this patch."
+
+[vine_herb_2]
+id = 56703
+examine = "A vine herb is growing in this patch."
+
+[vine_herb_3]
+id = 56704
+examine = "A vine herb is growing in this patch."
+
+[vine_herb_fullygrown]
+id = 56705
+examine = "A fully grown vine herb."
+
+[vine_herb_1_dead]
+id = 56706
+examine = "These vine herbs have become diseased and died."
+
+[vine_herb_2_dead]
+id = 56707
+examine = "These vine herbs have become diseased and died."
+
+[vine_herb_3_dead]
+id = 56708
+examine = "These vine herbs have become diseased and died."
+
+[vine_herb_1_diseased]
+id = 56709
+examine = "These vine herbs have become diseased."
+
+[vine_herb_2_diseased]
+id = 56710
+examine = "These vine herbs have become diseased."
+
+[vine_herb_3_diseased]
+id = 56711
+examine = "These vine herbs have become diseased."
