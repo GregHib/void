@@ -1756,8 +1756,10 @@ examine = "The sacred clay has transformed into a flexible, protective mesh."
 [coif_class_5_noted]
 id = 14420
 
+# Pre-EoC Clay Deposit used 30 special-move points: https://runescape.wiki/w/Clay_familiar?oldid=5540276
 [clay_deposit_scroll]
 id = 14421
+special_points = 30
 examine = "This scroll will make your familiar deposit its items at your base."
 
 [sacred_clay_pouch_class_1]

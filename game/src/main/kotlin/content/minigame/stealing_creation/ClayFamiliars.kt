@@ -14,7 +14,7 @@ class ClayFamiliars : Script {
 
     init {
         FamiliarSpecialMoves.instant(*(1..5).map { "clay_familiar_class_${it}_familiar" }.toTypedArray()) {
-            if (StealingCreation.controller(this) == null) {
+            if (StealingCreation.team(this) == null) {
                 return@instant false
             }
             val items = beastOfBurden.items.filter { it.isNotEmpty() }

@@ -44,6 +44,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import playerOption
 import skipDialogues
 import walk
@@ -658,31 +660,45 @@ internal class StealingCreationTest : WorldTest() {
         assertEquals(1, blue["stealing_creation_kills", 0])
     }
 
-    @Test
-    fun `Clay familiar deposits its load at the base`() {
+    @ParameterizedTest
+    @ValueSource(ints = [1, 2, 3, 4, 5])
+    fun `Clay familiar deposits its load from the actual familiar tab and minimap orb`(tier: Int) {
         val (blue, _) = start()
         val npc = StealingCreation.controller(blue)!!
         blue.levels.set(Skill.Summoning, 99)
         blue.experience.set(Skill.Summoning, 14_000_000.0)
-        blue.inventory.add("sacred_clay_pouch_class_1")
-        blue.inventory.add("clay_deposit_scroll")
-
-        blue.itemOption("Summon", "sacred_clay_pouch_class_1")
-        tick(2)
+        val pouch = "sacred_clay_pouch_class_$tier"
+        blue.inventory.add(pouch)
+        blue.inventory.add("clay_deposit_scroll", 3)
+        blue.itemOption("Summon", pouch)
+        tick(3)
         assertNotNull(blue.follower)
-        // The arena is a PvP area so familiars take the form enemies can attack
-        assertEquals("clay_familiar_class_1_familiar_combat", blue.follower!!.transform)
-        assertTrue(blue.containsMessage("will be placed on the floor"))
+        assertEquals("clay_familiar_class_${tier}_familiar_combat", blue.follower!!.transform)
+        assertEquals(60, blue["summoning_special_points_remaining", 0])
+        assertEquals(30, blue["summoning_special_points_needed", 0])
+        val deposit = world.gregs.voidps.engine.data.definition.InterfaceDefinitions.getComponent("familiar_details", "cast_clay_deposit")!!
+        assertEquals(201, deposit.index)
+        assertTrue(deposit.options!!.contains("Cast"))
+        for ((index, iface) in listOf("familiar_details", "summoning_orb").withIndex()) {
+            blue.inventory.add("sacred_clay_class_2")
+            blue.itemOnNpc(blue.follower!!, blue.inventory.indexOf("sacred_clay_class_2"))
+            tick(3)
+            assertEquals(1, blue.beastOfBurden.count("sacred_clay_class_2"))
+            blue.interfaceOption(iface, "cast_clay_deposit", "Cast")
+            tick(4)
+            assertTrue(blue.beastOfBurden.isEmpty())
+            assertEquals(2 - index, blue.inventory.count("clay_deposit_scroll"))
+            assertEquals(30 - 30 * index, blue["summoning_special_points_remaining", 0])
+            assertEquals(index + 1, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_2"])
+        }
         blue.inventory.add("sacred_clay_class_2")
         blue.itemOnNpc(blue.follower!!, blue.inventory.indexOf("sacred_clay_class_2"))
         tick(3)
-        assertEquals(1, blue.beastOfBurden.count("sacred_clay_class_2"))
-        blue.interfaceOption("summoning_orb", "cast_clay_deposit", "Cast")
+        blue.interfaceOption("familiar_details", "cast_clay_deposit", "Cast")
         tick(2)
-
-        assertTrue(blue.beastOfBurden.isEmpty())
-        assertEquals(0, blue.inventory.count("clay_deposit_scroll"))
-        assertEquals(1, npc.get<MutableMap<String, Int>>("stealing_creation_blue_stock")!!["sacred_clay_class_2"])
+        assertTrue(blue.containsMessage("does not have enough special move points"))
+        assertEquals(1, blue.beastOfBurden.count("sacred_clay_class_2"))
+        assertEquals(1, blue.inventory.count("clay_deposit_scroll"))
     }
 
     @Test
